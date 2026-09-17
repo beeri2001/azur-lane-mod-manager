@@ -4,7 +4,7 @@ Mod management application(s) for Azur Lane.
 
 ## Solution layout
 
-This repository now contains a single `.NET 10` solution with the following projects under `/src`:
+This repository now contains a single `.NET 10` solution with the following top-level project directories:
 
 - `AzurLaneModManager.MobileApp` - MAUI Android app
 - `AzurLaneModManager.Api` - Windows-targeted minimal API
