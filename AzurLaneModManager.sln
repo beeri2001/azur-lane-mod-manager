@@ -3,13 +3,21 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Api", "AzurLaneModManager.Api\AzurLaneModManager.Api.csproj", "{BBC5FD7F-1DD2-471D-9C18-3D72E0278333}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Api", "Api\AzurLaneModManager.Api\AzurLaneModManager.Api.csproj", "{BBC5FD7F-1DD2-471D-9C18-3D72E0278333}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileApp", "AzurLaneModManager.MobileApp\AzurLaneModManager.MobileApp.csproj", "{9515F811-4888-4D1B-B3DE-4A95EB9EA267}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileApp", "MobileApp\AzurLaneModManager.MobileApp\AzurLaneModManager.MobileApp.csproj", "{9515F811-4888-4D1B-B3DE-4A95EB9EA267}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.DesktopApp", "AzurLaneModManager.DesktopApp\AzurLaneModManager.DesktopApp.csproj", "{EAAFD0AE-339D-43D6-8FF1-FA7420C2C0A7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.DesktopApp", "DesktopApp\AzurLaneModManager.DesktopApp\AzurLaneModManager.DesktopApp.csproj", "{EAAFD0AE-339D-43D6-8FF1-FA7420C2C0A7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Core", "AzurLaneModManager.Core\AzurLaneModManager.Core.csproj", "{2AD436AA-C804-4AA3-A35B-E8943C35044A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileApp.ShizukuAccess", "MobileApp\AzurLaneModManager.MobileApp.ShizukuAccess\AzurLaneModManager.MobileApp.ShizukuAccess.csproj", "{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Api", "Api", "{9378C662-97F7-45C7-A5A6-07559153787E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DesktopApp", "DesktopApp", "{A45A8694-215A-418D-A076-1A3A368A1F36}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MobileApp", "MobileApp", "{52EA9C98-1EF1-4354-A959-D0A21A55A6A7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -69,8 +77,26 @@ Global
 		{2AD436AA-C804-4AA3-A35B-E8943C35044A}.Release|x64.Build.0 = Release|Any CPU
 		{2AD436AA-C804-4AA3-A35B-E8943C35044A}.Release|x86.ActiveCfg = Release|Any CPU
 		{2AD436AA-C804-4AA3-A35B-E8943C35044A}.Release|x86.Build.0 = Release|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Debug|x64.Build.0 = Debug|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Debug|x86.Build.0 = Debug|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Release|x64.ActiveCfg = Release|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Release|x64.Build.0 = Release|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Release|x86.ActiveCfg = Release|Any CPU
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{BBC5FD7F-1DD2-471D-9C18-3D72E0278333} = {9378C662-97F7-45C7-A5A6-07559153787E}
+		{EAAFD0AE-339D-43D6-8FF1-FA7420C2C0A7} = {A45A8694-215A-418D-A076-1A3A368A1F36}
+		{9515F811-4888-4D1B-B3DE-4A95EB9EA267} = {52EA9C98-1EF1-4354-A959-D0A21A55A6A7}
+		{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C} = {52EA9C98-1EF1-4354-A959-D0A21A55A6A7}
 	EndGlobalSection
 EndGlobal
