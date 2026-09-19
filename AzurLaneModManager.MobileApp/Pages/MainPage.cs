@@ -1,6 +1,4 @@
-using Microsoft.Maui.Controls;
-
-namespace AzurLaneModManager.MobileApp;
+namespace AzurLaneModManager.MobileApp.Pages;
 
 public class MainPage : ContentPage
 {
