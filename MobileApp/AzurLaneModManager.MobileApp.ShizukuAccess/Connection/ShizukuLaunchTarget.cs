@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.ShizukuAccess;
+namespace AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
 /// <summary>
 /// What <see cref="ShizukuService.OpenShizuku"/> ended up opening.

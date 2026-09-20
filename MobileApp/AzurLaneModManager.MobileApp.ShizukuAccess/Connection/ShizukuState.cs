@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.ShizukuAccess;
+namespace AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
 /// <summary>
 /// Where the Shizuku connection currently stands, from "nothing works yet" to "ready for privileged file access".

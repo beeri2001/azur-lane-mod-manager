@@ -1,3 +1,5 @@
+using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.FileScanning.Models;
 
 namespace AzurLaneModManager.MobileApp.FileScanning;
@@ -9,83 +11,56 @@ public class BundleFileScanner
 {
     /// <summary>
     /// Scan a directory for asset bundle files of a specific type.
+    /// A directory that does not exist has no bundles.
     /// </summary>
-    /// <param name="dir">Directory to scan</param>
+    /// <param name="fileReader">Reader used to list the directory</param>
+    /// <param name="directoryPath">Directory to scan</param>
     /// <param name="type">Type of bundles to look for</param>
+    /// <param name="cancellationToken">Cancels the scan</param>
     /// <returns>List of bundle files found</returns>
-    public static List<BundleInfo> ScanDirectory(DirectoryInfo dir, BundleType type)
+    public static async Task<List<BundleInfo>> ScanDirectoryAsync(IAzurLaneFileReader fileReader, string directoryPath, BundleType type, CancellationToken cancellationToken = default)
     {
-        var bundles = new List<BundleInfo>();
+        List<BundleInfo> bundles = new();
 
-        if (!dir.Exists)
-            return bundles;
-
+        IReadOnlyList<AzurLaneFileEntry> entries;
         try
         {
-            foreach (var file in dir.GetFiles("*", SearchOption.TopDirectoryOnly))
-            {
-                // Skip small files (likely metadata or system files, not actual bundles)
-                if (file.Length < FileScanningConstants.MinimumBundleSize)
-                    continue;
-
-                // Accept all files that meet the minimum size requirement
-                // Bundle files typically don't have extensions (e.g., "tiancheng_cv_2")
-                var bundleInfo = CreateBundleInfo(file, type);
-                bundles.Add(bundleInfo);
-            }
+            entries = await fileReader.ListAsync(directoryPath, cancellationToken);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (AzurLaneFileNotFoundException)
         {
-            System.Diagnostics.Debug.WriteLine($"Access denied scanning {dir.FullName}: {ex.Message}");
+            return bundles;
+        }
+
+        foreach (AzurLaneFileEntry entry in entries)
+        {
+            if (entry.IsDirectory)
+                continue;
+
+            // Skip small files (likely metadata or system files, not actual bundles)
+            if (entry.Length < FileScanningConstants.MinimumBundleSize)
+                continue;
+
+            // Accept all files that meet the minimum size requirement
+            // Bundle files typically don't have extensions (e.g., "tiancheng_cv_2")
+            bundles.Add(CreateBundleInfo(entry, type));
         }
 
         return bundles;
     }
 
     /// <summary>
-    /// Recursively scan a directory for asset bundle files of a specific type.
+    /// Create a BundleInfo object from a listed file.
     /// </summary>
-    /// <param name="dir">Directory to scan</param>
-    /// <param name="type">Type of bundles to look for</param>
-    /// <returns>List of bundle files found</returns>
-    public static List<BundleInfo> ScanDirectoryRecursive(DirectoryInfo dir, BundleType type)
-    {
-        var bundles = new List<BundleInfo>();
-
-        if (!dir.Exists)
-            return bundles;
-
-        try
-        {
-            // Scan current directory
-            bundles.AddRange(ScanDirectory(dir, type));
-
-            // Recursively scan subdirectories
-            foreach (var subdir in dir.GetDirectories())
-            {
-                bundles.AddRange(ScanDirectoryRecursive(subdir, type));
-            }
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Access denied scanning {dir.FullName}: {ex.Message}");
-        }
-
-        return bundles;
-    }
-
-    /// <summary>
-    /// Create a BundleInfo object from a file.
-    /// </summary>
-    private static BundleInfo CreateBundleInfo(FileInfo file, BundleType type)
+    private static BundleInfo CreateBundleInfo(AzurLaneFileEntry entry, BundleType type)
     {
         return new BundleInfo
         {
-            Id = $"{type.ToString().ToLower()}:{file.Name}",
-            Name = Path.GetFileNameWithoutExtension(file.Name),
-            Path = file.FullName,
+            Id = $"{type.ToString().ToLower()}:{entry.Name}",
+            Name = Path.GetFileNameWithoutExtension(entry.Name),
+            Path = entry.FullPath,
             Type = type,
-            FileSize = file.Length
+            FileSize = entry.Length
         };
     }
 }

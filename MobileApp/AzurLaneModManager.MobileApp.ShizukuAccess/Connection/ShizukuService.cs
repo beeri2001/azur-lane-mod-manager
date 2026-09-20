@@ -3,7 +3,7 @@ using Android.Content.PM;
 using Microsoft.Maui.ApplicationModel;
 using RikkaShizuku = Rikka.Shizuku.Shizuku;
 
-namespace AzurLaneModManager.MobileApp.ShizukuAccess;
+namespace AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
 /// <summary>
 /// Tracks the Shizuku connection: whether Shizuku is installed and running, and whether this app has permission.
@@ -96,7 +96,7 @@ public sealed class ShizukuService
         }
         catch (Exception exception)
         {
-            System.Diagnostics.Debug.WriteLine($"[ShizukuService] Requesting permission failed: {exception.Message}");
+            System.Diagnostics.Debug.WriteLine($"[{nameof(ShizukuService)}] Requesting permission failed: {exception.Message}");
             permissionRequest.TrySetResult(false);
             RefreshState();
         }
@@ -160,7 +160,7 @@ public sealed class ShizukuService
         if (newState == _state)
             return;
 
-        System.Diagnostics.Debug.WriteLine($"[ShizukuService] State changed: {_state} -> {newState}");
+        System.Diagnostics.Debug.WriteLine($"[{nameof(ShizukuService)}] State changed: {_state} -> {newState}");
         _state = newState;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -181,7 +181,7 @@ public sealed class ShizukuService
         catch (Exception exception)
         {
             // The binder can die between the ping and the next call; treat that as "not running".
-            System.Diagnostics.Debug.WriteLine($"[ShizukuService] Checking Shizuku failed: {exception.Message}");
+            System.Diagnostics.Debug.WriteLine($"[{nameof(ShizukuService)}] Checking Shizuku failed: {exception.Message}");
         }
 
         return IsShizukuInstalled() ? ShizukuState.NotRunning : ShizukuState.NotInstalled;
@@ -213,18 +213,39 @@ public sealed class ShizukuService
         RefreshState();
     }
 
-    private sealed class BinderReceivedListener(ShizukuService service) : Java.Lang.Object, RikkaShizuku.IOnBinderReceivedListener
+    private sealed class BinderReceivedListener : Java.Lang.Object, RikkaShizuku.IOnBinderReceivedListener
     {
-        public void OnBinderReceived() => service.RefreshState();
+        private readonly ShizukuService _service;
+
+        public BinderReceivedListener(ShizukuService service)
+        {
+            _service = service;
+        }
+
+        public void OnBinderReceived() => _service.RefreshState();
     }
 
-    private sealed class BinderDeadListener(ShizukuService service) : Java.Lang.Object, RikkaShizuku.IOnBinderDeadListener
+    private sealed class BinderDeadListener : Java.Lang.Object, RikkaShizuku.IOnBinderDeadListener
     {
-        public void OnBinderDead() => service.RefreshState();
+        private readonly ShizukuService _service;
+
+        public BinderDeadListener(ShizukuService service)
+        {
+            _service = service;
+        }
+
+        public void OnBinderDead() => _service.RefreshState();
     }
 
-    private sealed class RequestPermissionResultListener(ShizukuService service) : Java.Lang.Object, RikkaShizuku.IOnRequestPermissionResultListener
+    private sealed class RequestPermissionResultListener : Java.Lang.Object, RikkaShizuku.IOnRequestPermissionResultListener
     {
-        public void OnRequestPermissionResult(int requestCode, int grantResult) => service.HandlePermissionResult(requestCode, grantResult);
+        private readonly ShizukuService _service;
+
+        public RequestPermissionResultListener(ShizukuService service)
+        {
+            _service = service;
+        }
+
+        public void OnRequestPermissionResult(int requestCode, int grantResult) => _service.HandlePermissionResult(requestCode, grantResult);
     }
 }

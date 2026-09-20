@@ -1,17 +1,21 @@
-using AzurLaneModManager.MobileApp.ShizukuAccess;
+using AzurLaneModManager.MobileApp.Services;
+using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
 namespace AzurLaneModManager.MobileApp.Pages;
 
 public class MainPage : ContentPage
 {
     private readonly ShizukuService _shizukuService;
+    private readonly FileScanDebugService _fileScanDebugService;
     private readonly Label _statusLabel;
     private readonly Label _detailLabel;
     private readonly Button _actionButton;
+    private readonly Label _scanLabel;
 
-    public MainPage(ShizukuService shizukuService)
+    public MainPage(ShizukuService shizukuService, FileScanDebugService fileScanDebugService)
     {
         _shizukuService = shizukuService;
+        _fileScanDebugService = fileScanDebugService;
 
         _statusLabel = new Label
         {
@@ -22,6 +26,7 @@ public class MainPage : ContentPage
         _detailLabel = new Label { HorizontalTextAlignment = TextAlignment.Center };
         _actionButton = new Button();
         _actionButton.Clicked += OnActionButtonClicked;
+        _scanLabel = new Label();
 
         Title = "AzurLaneModManager.MobileApp";
         Content = new VerticalStackLayout
@@ -38,11 +43,13 @@ public class MainPage : ContentPage
                 },
                 _statusLabel,
                 _detailLabel,
-                _actionButton
+                _actionButton,
+                _scanLabel
             }
         };
 
         ShowState(_shizukuService.State);
+        ShowScanSummary();
     }
 
     protected override void OnAppearing()
@@ -50,7 +57,9 @@ public class MainPage : ContentPage
         base.OnAppearing();
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
+        _fileScanDebugService.ScanStateChanged += OnScanStateChanged;
         ShowState(_shizukuService.State);
+        ShowScanSummary();
     }
 
     protected override void OnDisappearing()
@@ -58,11 +67,24 @@ public class MainPage : ContentPage
         base.OnDisappearing();
 
         _shizukuService.StateChanged -= OnShizukuStateChanged;
+        _fileScanDebugService.ScanStateChanged -= OnScanStateChanged;
     }
 
     private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
     {
         ShowState(_shizukuService.State);
+    }
+
+    private void OnScanStateChanged(object? sender, EventArgs eventArgs)
+    {
+        MainThread.BeginInvokeOnMainThread(ShowScanSummary);
+    }
+
+    private void ShowScanSummary()
+    {
+        MainThreadGuard.ThrowIfNotOnMainThread();
+
+        _scanLabel.Text = _fileScanDebugService.GetSummary();
     }
 
     private void ShowState(ShizukuState state)
@@ -118,7 +140,7 @@ public class MainPage : ContentPage
         }
         catch (Exception exception)
         {
-            System.Diagnostics.Debug.WriteLine($"[MainPage] Shizuku action failed: {exception}");
+            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Shizuku action failed: {exception}");
         }
     }
 }

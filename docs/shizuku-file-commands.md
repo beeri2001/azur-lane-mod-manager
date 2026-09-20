@@ -2,7 +2,8 @@
 
 Pre-check for the Shizuku file-access layer. Every command below was run by hand with
 `adb shell` on two devices (the MuMu emulator and a Samsung phone) before any C# was written.
-Nothing here has been run through Shizuku itself yet (see "Not verified").
+The read commands were later run through Shizuku itself in M4 (see "Verified through Shizuku"); the write commands
+have not been (see "Not verified").
 
 ## Test environment
 
@@ -120,17 +121,32 @@ Surprises to remember:
   the phone (0.8.12) returned exit 1 with `File exists`. Do not rely on either; check with `test -d` first.
 - A first binary test appeared to fail: a 4096-byte input arrived as 95 bytes. Cause: `adb.exe` on Windows treats byte `0x1A`
   (Ctrl-Z) on stdin as end-of-file; the first `0x1A` in that data was at offset 95. This is a test-harness artifact
-  (Windows `adb.exe`), not a device or `cat` problem. It does not apply to Shizuku's file-descriptor pipes, but that is unverified.
+  (Windows `adb.exe`), not a device or `cat` problem. It should not apply to Shizuku's file-descriptor pipes, but that is unverified for stdin (see "Not verified").
+
+## Verified through Shizuku (M4, 2026-09-20)
+
+The app ran the read commands through Shizuku's `NewProcess` as argv arrays (no shell) on both devices. On the emulator
+Shizuku's server runs as root; on the phone it runs as `shell`.
+
+- **Listing and exists.** `test -d` and the typed `find` (with the parentheses as bare argv entries) worked on both devices.
+  The app's entry counts equal adb's counts taken at the same time, and its summed sizes equal adb's on the emulator:
+  emulator 259 / 10250 / 450 / 686, phone 262 / 5696 / 456 / 190 (`live2d` / `painting` / `spinepainting` / `shipyardicon`).
+  The phone's `painting` count is higher than the 5655 in the table above because the game downloaded more files since the pre-check.
+  Timings from the app: `test` 27-67 ms, `find` 8-88 ms per directory, 10250 entries in about 190 ms.
+- **Reading contents (`cat` over Shizuku's pipe).** One bundle per directory was streamed completely (0.03 - 11 MB) on each device.
+  The SHA-256 of every file equals `sha256sum` on the device and the byte count equals the listed size, so binary data
+  arrives intact through `IRemoteProcess`'s stdout pipe.
 
 ## Not verified (must be checked at the matching milestone)
 
-1. **Through Shizuku.** All commands ran as `adb shell` (`u:r:adbd:s0` on the emulator, `u:r:shell:s0` on the phone).
-   Shizuku's server spawns processes under its own context. Re-run the read commands through `newProcess` in M4 and
-   confirm the same output and exit codes.
-2. **Passing the `find` expression as bare argv** (no shell, unescaped parentheses). Tested only through a shell with escaped parentheses.
-3. **Other Android versions / toybox builds.** Android 12 (toybox 0.8.4) and Android 16 (0.8.12) agree on everything that
+1. **Other Android versions / toybox builds.** Android 12 (toybox 0.8.4) and Android 16 (0.8.12) agree on everything that
    matters here. Versions in between and older were not tested; keep the `ls -l` fallback.
-4. **Can the game read files the shell user wrote?** Files created by shell are owned `shell:ext_data_rw`, mode 660,
+2. **Can the game read files the shell user wrote?** Files created by shell are owned `shell:ext_data_rw`, mode 660,
    while the game runs as its own app user. Whether the game can read them was not tested, because that requires writing into the
    game's own directory. Test with one harmless new file in M5, with approval, before any real write feature.
-5. **Shizuku pipe transport for stdin/stdout** (`IRemoteProcess.getOutputStream/getInputStream`) for large binary data.
+   (Shizuku on the emulator runs as root, so files it creates may have different ownership than on the phone.)
+3. **Write and delete through Shizuku.** All write/delete/mkdir commands above ran as `adb shell`. The stdin half of the
+   pipe transport (`IRemoteProcess.getOutputStream`) with large binary data has not been used yet, including whether a
+   `0x1A` byte survives it (the Windows `adb.exe` artifact above should not apply).
+4. **Error paths in the app.** Not exercised yet: Shizuku dying or its permission being revoked while a scan or read runs,
+   a missing file or directory reported through the reader's exceptions, and the app's UI while it happens.

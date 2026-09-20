@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
     <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.20" />
   </ItemGroup>
 
