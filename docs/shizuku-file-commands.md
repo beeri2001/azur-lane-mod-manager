@@ -2,8 +2,8 @@
 
 Pre-check for the Shizuku file-access layer. Every command below was run by hand with
 `adb shell` on two devices (the MuMu emulator and a Samsung phone) before any C# was written.
-The read commands were later run through Shizuku itself in M4 (see "Verified through Shizuku"); the write commands
-have not been (see "Not verified").
+The read and write commands were later run through Shizuku itself, in M4 and M5 (see "Verified through Shizuku"),
+including against real game data and a real mod (see "Verified against real game data").
 
 ## Test environment
 
@@ -96,11 +96,12 @@ Exit codes are not informative: everything is `1`. Classify by stderr text.
 
 Treat any non-zero exit as failure and ignore stdout when it is non-zero.
 
-## Write / delete / mkdir commands (declare now, implement later)
+## Write / delete / mkdir commands (implemented in M5)
 
-Tested **only** in a scratch folder inside this manager app's own external directory
+The pre-check by hand was done **only** in a scratch folder inside this manager app's own external directory
 (`Android/data/com.beeri2001.azurlanemodmanager.mobileapp/files/alm_probe`), never in the game's directory.
 Everything created was removed, including the parent directories the test had to create.
+(The M5 check through Shizuku, below, ran in a scratch folder inside the game's files directory.)
 Both devices behaved the same except where noted. On the phone the manager app is not installed, and the shell user
 could still create directories under `Android/data/<package>` on Android 16.
 
@@ -137,16 +138,112 @@ Shizuku's server runs as root; on the phone it runs as `shell`.
   The SHA-256 of every file equals `sha256sum` on the device and the byte count equals the listed size, so binary data
   arrives intact through `IRemoteProcess`'s stdout pipe.
 
+## Verified through Shizuku (M5, 2026-09-20)
+
+The app's "Debug: run write check" button (`FileWriteDebugService`) ran the writer against a scratch folder
+`<game files>/alm_probe` on both devices (emulator: Shizuku as root, phone: Shizuku as `shell`). All 11 steps passed on both,
+and afterwards no `alm_probe` was left in the game's files directory.
+
+- **Create directory** with `mkdir -p`, including creating the same directory twice (the plain `mkdir` difference between the devices is avoided).
+- **Write over Shizuku's stdin pipe:** a 2 MB pseudo-random file (fixed seed, so it contains `0x0A`, `0x0D` and `0x1A`) was written with
+  `sh -c 'cat > "$1"' sh P.alm-part` and moved into place with `mv -f`, then read back through the reader: SHA-256 equal, listed size equal, and
+  only one entry in the directory (no temporary file left). This also covers the `0x1A` question in the surprises above: it does not
+  affect Shizuku's pipes. Times: 79 ms (emulator) and 315 ms (phone) for 2 MB.
+- **Replace** an existing file with different, smaller content (300 KB): verified the same way.
+- **Refused as expected:** write into a missing directory (`AzurLaneFileNotFoundException`), write over a directory
+  (`AzurLaneFileOperationFailedException`, checked before `mv` could move the temporary file into it), `rmdir` of a non-empty directory
+  (`AzurLaneFileOperationFailedException`), deleting the game's files directory (`AzurLaneFilePathNotAllowedException` from the path guard,
+  before any command runs), deleting a missing file (`AzurLaneFileNotFoundException`).
+- **Delete** a file (`rm`) and an empty directory (`rmdir`).
+
+## Verified through Shizuku (M5 extra checks, both devices, 2026-09-20 and 2026-09-22)
+
+The app's "Debug: run extra checks" button (`FileWriteDebugService.RunExtraChecksAsync`) ran on the MuMu emulator (Shizuku as root,
+2026-09-20) and on the phone (Shizuku as `shell`, 2026-09-22), both times in the same `alm_probe` scratch folder. All steps passed
+on both devices, and the scratch folder was removed at the end every time.
+
+- **Source fails halfway.** Overwriting a 1 MB file with a source that throws after 512 KB is refused (`AzurLaneFileOperationFailedException`),
+  the original file is byte-identical afterwards, and no `.alm-part` file is left. (The command sees end-of-file when the input stream closes and
+  exits 0, so this relies on the runner rethrowing the source's error before `mv` runs.)
+- **Cancelled write.** Cancelling after 300 ms while data is still arriving throws `OperationCanceledException`; the original file is unchanged and
+  no temporary file is left.
+- **Recursive delete.** `rm -r` on a tree (`tree/a/b/file.bin`) works, and the check's final cleanup (`rm -r` of the whole scratch folder, with files
+  and subdirectories in it) works.
+- **Shizuku stopped during use.** `kill` of the Shizuku server while the check was running: the app did not crash, the remaining steps failed with
+  `AzurLaneFileAccessUnavailableException` ("Shizuku is not ready (state: NotRunning)"), the screen changed to "Shizuku is not running" with an
+  "Open Shizuku" button, and the scratch folder stayed behind (its cleanup failed with the same exception, as expected). After starting Shizuku again
+  from its own screen the same app process went back to Ready, rescanned by itself, and the next run removed the leftover folder with `rm -r`.
+- **Ownership of files Shizuku creates.** Owner `root` on the emulator (rooted Shizuku) or `shell` on the phone (adb-started Shizuku), group
+  `ext_data_rw`, files mode `660`, directories `2770` (setgid), SELinux type `media_rw_data_file`. The game's own files are owned by the
+  game's own app uid with the same modes, so only the owner differs — see "Verified against real game data" below for how this tells
+  apart game-written and Shizuku-written files.
+
+## Verified through Shizuku (Shizuku dying mid-command, 2026-09-22)
+
+Every earlier "Shizuku stopped during use" test (above) killed the server *between* commands, where the app's own readiness check
+(`ShizukuFileCommandExecutor.ExecuteAsync`, checking `ShizukuState.Ready` before starting) already stops it before anything runs. This
+tests the harder case: Shizuku dying while a command is actually talking to it.
+
+- **Found a real gap.** A debug tool read a large file slowly (10 ms delay per 64 KB chunk) so there was a wide window to kill
+  `shizuku_server` mid-transfer. Doing so surfaced a raw, untranslated `Android.OS.DeadObjectException` instead of
+  `AzurLaneFileAccessUnavailableException`. Cause: `RunAsync`/`RunWithInputAsync` (used by list/exists/write) run their entire lifecycle
+  inside `ExecuteAsync`'s try/catch, so a mid-command death is always caught and translated; but `OpenReadAsync`'s returned stream
+  (`ShizukuProcessStream`) does its `Read`/`ReadAsync` and exit-code check *after* that guard already returned, so nothing was
+  translating exceptions from those calls. Killing the server appears to also break the spawned `cat` process, so the pipe hits an
+  unexpected EOF; checking the exit code then makes a Binder call to an already-dead remote object, which is what throws
+  `DeadObjectException`.
+- **Fixed.** `ShizukuProcessStream` now takes a `Func<Exception, Exception>` translator (`ShizukuFileCommandExecutor.Translate`, the
+  same logic `ExecuteAsync` uses, including refreshing `ShizukuService`'s state) and wraps its `Read`/`ReadAsync` and `WaitFor()` calls
+  with it. Re-running the same kill now throws `AzurLaneFileAccessUnavailableException` wrapping the `DeadObjectException`, consistent
+  with every other operation, verified on the emulator.
+- **No new exception type was added.** `AzurLaneFileAccessUnavailableException` already means "Shizuku is not usable right now, for
+  any reason" — the app's UI already reacts to the state refresh this exception triggers, regardless of which code path threw it, so a
+  separate type for "died mid-operation" specifically wasn't needed.
+
+## Verified against real game data (M5, 2026-09-22)
+
+Everything above used a scratch folder (`alm_probe`) the app created itself. This section is the first test against the
+game's own real `AssetBundles` files, using a real mod from the user's mod library, on both the emulator and the phone.
+
+- **The game reads files our writer wrote.** A real mod bundle (`live2d/tiancheng_cv_2`, Amagi(CV)'s Live2D skin) was
+  written from the user's mod library over the game's own genuine bundle through `AzurLaneFileWriter_Shizuku`. Azur Lane
+  was opened and the modded skin rendered correctly, on both the emulator and the phone. This settles the "can the game
+  read files Shizuku wrote" question below: yes.
+- **Deleting a real bundle triggers the game's own repair.** Deleting `tiancheng_cv_2` through the writer and opening the
+  game produced an in-game download popup (15.8 MB) and the game redownloaded its own genuine copy of the bundle by
+  itself; no crash, no missing-asset error. The redownloaded file was byte-identical on both devices and matched the
+  phone's own untouched original exactly, so this is the one true current server bundle, not a restore of whatever was
+  on disk before. See the `game-auto-repair-behavior` note in the project's Claude memory for the full detail.
+- **File ownership tells apart game-written and Shizuku-written files.** The game's own files (including the bundle it
+  redownloaded) are owned by the game's own app user (`u0_a50` on the emulator, `u0_a428` on the phone); everything
+  Shizuku itself writes is owned by whatever Shizuku runs as (`root` on the rooted emulator, `shell` on the phone),
+  never the game's uid. A candidate signal for a future "is this bundle modded" check without hashing.
+
+## Concurrency, and delete/mkdir idempotency (2026-09-23)
+
+`WriteAsync` is not safe to call twice concurrently for the *same* path: the two calls would race for the same
+temporary file. The writer now refuses a second concurrent write to a path already being written, with a new
+`AzurLaneFileWriteInProgressException`, rather than letting them corrupt each other. Concurrent writes to
+*different* paths, and any number of concurrent reads (same file or different files), are safe and were verified
+on both devices with real, multi-`Task` concurrency (see the project's `concurrency-test-todo` Claude memory).
+
+`DeleteAsync` and `CreateDirectoryAsync` do **not** need the same kind of guard, and were deliberately left
+without one, because unlike a write they are idempotent: there is no "which content wins" ambiguity, only "is the
+end state reached". `CreateDirectoryAsync` already used `mkdir -p`, which was already idempotent for "directory
+already exists". `DeleteAsync` was changed to also be idempotent for "already gone": it now checks existence
+first and returns instead of failing, and separately catches a not-found failure from the delete command itself
+(for the case where something else deletes the path in the small window between that check and the command). A
+non-empty directory with `recursive: false` is still refused; that is a real conflict, not an already-reached end
+state. Verified with 5 repeated runs of a real write raced against a real delete of the same path on the emulator:
+the delete never failed, and the final state was always either "gone" or exactly the new write's content, never
+anything else — confirming there is no corruption, only an unsurprising "last action wins" outcome under a race.
+
 ## Not verified (must be checked at the matching milestone)
 
-1. **Other Android versions / toybox builds.** Android 12 (toybox 0.8.4) and Android 16 (0.8.12) agree on everything that
-   matters here. Versions in between and older were not tested; keep the `ls -l` fallback.
-2. **Can the game read files the shell user wrote?** Files created by shell are owned `shell:ext_data_rw`, mode 660,
-   while the game runs as its own app user. Whether the game can read them was not tested, because that requires writing into the
-   game's own directory. Test with one harmless new file in M5, with approval, before any real write feature.
-   (Shizuku on the emulator runs as root, so files it creates may have different ownership than on the phone.)
-3. **Write and delete through Shizuku.** All write/delete/mkdir commands above ran as `adb shell`. The stdin half of the
-   pipe transport (`IRemoteProcess.getOutputStream`) with large binary data has not been used yet, including whether a
-   `0x1A` byte survives it (the Windows `adb.exe` artifact above should not apply).
-4. **Error paths in the app.** Not exercised yet: Shizuku dying or its permission being revoked while a scan or read runs,
-   a missing file or directory reported through the reader's exceptions, and the app's UI while it happens.
+1. **A permission revoked while the app is running.** Shizuku kills the app when its permission is revoked, so this only matters at the
+   next launch, and has not been specifically re-tested since M3.
+
+Older Android versions than the two tested here are no longer in scope: `minSdkVersion` was raised to 32 (Android 12, the older of
+the two tested devices) on 2026-09-23, at the user's request, specifically so nothing untested is supported. Android 12
+(toybox 0.8.4) and Android 16 (toybox 0.8.12) agree on everything that matters in this document; the `ls -l` listing fallback is
+kept regardless, since it costs nothing to keep.

@@ -19,6 +19,8 @@
     <package android:name="moe.shizuku.privileged.api" />
   </queries>
 
-  <!-- minSdk 24: the Shizuku api library (dev.rikka.shizuku:api 13.1.5) declares 24. -->
-  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
+  <!-- minSdk 32 (Android 12): raised above the Shizuku api library's own floor of 24 (dev.rikka.shizuku:api 13.1.5)
+       to match Android 12, the oldest version this has actually been tested on (the MuMu emulator); raising above
+       a dependency's declared floor is safe, only going below it risks a manifest-merge or runtime failure. -->
+  <uses-sdk android:minSdkVersion="32" android:targetSdkVersion="36" />
 </manifest>

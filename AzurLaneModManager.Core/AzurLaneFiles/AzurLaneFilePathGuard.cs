@@ -33,6 +33,21 @@ public sealed class AzurLaneFilePathGuard
         return normalizedPath;
     }
 
+    /// <summary>
+    /// Like <see cref="Validate"/>, but for paths that are about to be written, created or deleted: the allowed
+    /// directory itself is refused, only things inside it may be changed.
+    /// </summary>
+    /// <exception cref="AzurLaneFilePathNotAllowedException">The path is not acceptable.</exception>
+    public string ValidateForChange(string path)
+    {
+        string normalizedPath = Validate(path);
+
+        if (normalizedPath == _allowedRoot)
+            throw new AzurLaneFilePathNotAllowedException(path, "the allowed directory itself cannot be changed");
+
+        return normalizedPath;
+    }
+
     private static string Normalize(string path)
     {
         if (string.IsNullOrEmpty(path))

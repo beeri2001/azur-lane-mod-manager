@@ -12,15 +12,17 @@ internal sealed class ShizukuProcessStream : Stream
     private readonly string _filePath;
     private readonly FileStream _standardOutput;
     private readonly FileStream _standardError;
+    private readonly Func<Exception, Exception> _translateException;
     private bool _exitCodeChecked;
     private bool _disposed;
 
-    public ShizukuProcessStream(IRemoteProcess process, string filePath, FileStream standardOutput, FileStream standardError)
+    public ShizukuProcessStream(IRemoteProcess process, string filePath, FileStream standardOutput, FileStream standardError, Func<Exception, Exception> translateException)
     {
         _process = process;
         _filePath = filePath;
         _standardOutput = standardOutput;
         _standardError = standardError;
+        _translateException = translateException;
     }
 
     public override bool CanRead => true;
@@ -48,7 +50,16 @@ internal sealed class ShizukuProcessStream : Stream
 
     public override int Read(Span<byte> buffer)
     {
-        int readCount = _standardOutput.Read(buffer);
+        int readCount;
+        try
+        {
+            readCount = _standardOutput.Read(buffer);
+        }
+        catch (Exception exception)
+        {
+            throw _translateException(exception);
+        }
+
         if (readCount == 0)
             ThrowIfCommandFailed();
 
@@ -62,7 +73,16 @@ internal sealed class ShizukuProcessStream : Stream
 
     public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        int readCount = await _standardOutput.ReadAsync(buffer, cancellationToken);
+        int readCount;
+        try
+        {
+            readCount = await _standardOutput.ReadAsync(buffer, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            throw _translateException(exception);
+        }
+
         if (readCount == 0)
             await ThrowIfCommandFailedAsync();
 
@@ -95,7 +115,17 @@ internal sealed class ShizukuProcessStream : Stream
             return;
 
         _exitCodeChecked = true;
-        int exitCode = _process.WaitFor();
+
+        int exitCode;
+        try
+        {
+            exitCode = _process.WaitFor();
+        }
+        catch (Exception exception)
+        {
+            throw _translateException(exception);
+        }
+
         if (exitCode != 0)
             throw ShizukuCommandFailure.ToException(_filePath, "read", new ShizukuCommandResult(exitCode, string.Empty, ReadStandardError()));
     }
@@ -106,7 +136,17 @@ internal sealed class ShizukuProcessStream : Stream
             return;
 
         _exitCodeChecked = true;
-        int exitCode = await Task.Run(_process.WaitFor);
+
+        int exitCode;
+        try
+        {
+            exitCode = await Task.Run(_process.WaitFor);
+        }
+        catch (Exception exception)
+        {
+            throw _translateException(exception);
+        }
+
         if (exitCode != 0)
             throw ShizukuCommandFailure.ToException(_filePath, "read", new ShizukuCommandResult(exitCode, string.Empty, ReadStandardError()));
     }
