@@ -1,0 +1,47 @@
+using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+
+namespace AzurLaneModManager.Core.AzurLaneFiles;
+
+/// <summary>
+/// Reads Azur Lane files. Implementations decide how the files are reached (for example through Shizuku).
+/// Every failure is reported as an <see cref="AzurLaneFileAccessException"/>.
+/// </summary>
+public interface IAzurLaneFileReader
+{
+    /// <summary>
+    /// Whether a file or directory exists at the path.
+    /// </summary>
+    /// <exception cref="AzurLaneFilePathNotAllowedException">The path is outside the allowed area.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">The files cannot be reached right now.</exception>
+    /// <exception cref="AzurLaneFileOperationFailedException">The check itself failed.</exception>
+    Task<bool> ExistsAsync(string path, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether a directory exists at the path.
+    /// </summary>
+    /// <exception cref="AzurLaneFilePathNotAllowedException">The path is outside the allowed area.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">The files cannot be reached right now.</exception>
+    /// <exception cref="AzurLaneFileOperationFailedException">The check itself failed.</exception>
+    Task<bool> DirectoryExistsAsync(string path, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists the files and directories directly inside a directory (not recursive).
+    /// </summary>
+    /// <exception cref="AzurLaneFilePathNotAllowedException">The path is outside the allowed area.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">The files cannot be reached right now.</exception>
+    /// <exception cref="AzurLaneFileNotFoundException">The directory does not exist.</exception>
+    /// <exception cref="AzurLaneFilePermissionDeniedException">The directory cannot be read.</exception>
+    /// <exception cref="AzurLaneFileOperationFailedException">The listing failed for another reason.</exception>
+    Task<IReadOnlyList<AzurLaneFileEntry>> ListAsync(string directoryPath, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Opens a file for reading. The returned stream must be disposed. Problems that only show up while
+    /// reading (for example the file disappearing) are thrown from the stream's read methods.
+    /// </summary>
+    /// <exception cref="AzurLaneFilePathNotAllowedException">The path is outside the allowed area.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">The files cannot be reached right now.</exception>
+    /// <exception cref="AzurLaneFileNotFoundException">The file does not exist (thrown when reading).</exception>
+    /// <exception cref="AzurLaneFilePermissionDeniedException">The file cannot be read (thrown when reading).</exception>
+    /// <exception cref="AzurLaneFileOperationFailedException">Reading failed for another reason.</exception>
+    Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default);
+}

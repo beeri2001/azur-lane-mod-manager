@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Lets this app request Shizuku permission (also declared by the Shizuku provider library; explicit here). -->
+  <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+  <application android:allowBackup="true" android:supportsRtl="true">
+    <!-- Shizuku delivers its binder to this app through this provider. The authority must be "<applicationId>.shizuku". -->
+    <provider
+        android:name="rikka.shizuku.ShizukuProvider"
+        android:authorities="com.beeri2001.azurlanemodmanager.mobileapp.shizuku"
+        android:enabled="true"
+        android:exported="true"
+        android:multiprocess="false"
+        android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+  </application>
+
+  <!-- Package visibility (Android 11+): without this, GetLaunchIntentForPackage silently returns null for Shizuku. -->
+  <queries>
+    <package android:name="moe.shizuku.privileged.api" />
+  </queries>
+
+  <!-- minSdk 32 (Android 12): raised above the Shizuku api library's own floor of 24 (dev.rikka.shizuku:api 13.1.5)
+       to match Android 12, the oldest version this has actually been tested on (the MuMu emulator); raising above
+       a dependency's declared floor is safe, only going below it risks a manifest-merge or runtime failure. -->
+  <uses-sdk android:minSdkVersion="32" android:targetSdkVersion="36" />
+</manifest>
