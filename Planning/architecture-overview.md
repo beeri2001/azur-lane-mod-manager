@@ -1,0 +1,108 @@
+# Architecture overview
+
+## Roles
+
+- **Api** - the central mod-catalog service. Owns all data (the database); the single source of truth
+  both other apps read from and write to. Runs on Windows.
+- **DesktopApp** - a frontend for the catalog. Used to import, change and manage mods. Will normally run
+  on the *same device* as the Api (see "Topology" below).
+- **MobileApp** - runs on the Android device that has Azur Lane installed. Discovers the Api on the local
+  network, syncs the catalog, and is the only one of the three that actually touches the game's files (via
+  the Shizuku-based file access layer, already built - see [mobile-app.md](mobile-app.md)).
+
+```
++------------------+        same device, most of the time
+|   DesktopApp     |<------------------------------+
+|   (frontend)     |                                |
++------------------+                                v
+                                              +--------------+
+                                              |     Api      |  <- owns the database /
+                                              | (Windows)    |     mod catalog
+                                              +--------------+
+                                                     ^
+                                                     | LAN, mDNS discovery
+                                                     v
+                                              +--------------+
+                                              |  MobileApp   |  <- applies mods to the
+                                              |  (Android)   |     Azur Lane install via
+                                              +--------------+     Shizuku
+```
+
+## Topology
+
+- Api + DesktopApp: expected to usually be co-located on the same Windows machine. Exact process model
+  (Api as a background/tray service the DesktopApp launches or attaches to, vs. something the user starts
+  separately) is an open question - see below.
+- MobileApp: a separate device on the same local network. Not always reachable (phone leaves the network,
+  Api isn't running, etc.) - the MobileApp side needs to tolerate the Api being absent.
+
+## Discovery
+
+The MobileApp finds the Api automatically via **mDNS/DNS-SD**: the Api advertises a service (e.g.
+`_azurlanemodmanager._tcp.local`) as soon as it starts, and the MobileApp browses for that service type in
+the background. No IP entry or QR scanning needed in the normal case.
+
+Caveat: mDNS relies on multicast (UDP 224.0.0.251:5353), which a minority of routers or "AP isolation"
+guest networks block. A manual-IP fallback should exist for that case, but it's a fallback, not the primary
+flow.
+
+Decided 2026-09-23 (user).
+
+## Trust model
+
+**No auth for now - LAN presence is treated as sufficient trust.** Any device that can reach the Api's port
+on the local network can use it. Accepted as fine for the target use case (single-user home network).
+Revisit if the Api is ever exposed beyond the LAN, or if multi-user/shared-network use becomes a real
+scenario.
+
+Decided 2026-09-23 (user).
+
+## Sync model
+
+Designed - see [domain-model.md](domain-model.md) (the shared entities and the desired-vs-actual install
+state pattern) and [mobile-api-contract.md](mobile-api-contract.md) (the endpoints and the typical flow).
+Summary:
+- The Api is the source of truth (SQLite), both for catalog metadata and for the mod files themselves.
+- The DesktopApp talks to the Api directly over HTTP - no offline handling needed, since it's expected to
+  be co-located with the Api almost all the time.
+- The MobileApp is the one that needs real offline handling: it keeps its own local SQLite cache of the
+  catalog and its last-known install state, diffs against the Api when it reconnects, and always initiates
+  the conversation (the Api never calls out to it).
+
+Remaining open questions live in [mobile-api-contract.md](mobile-api-contract.md) and
+[domain-model.md](domain-model.md) (partial-failure handling, conflict rules, local cache schema, etc.).
+
+## Known limitation: sync only happens when Api and MobileApp are online together
+
+Since the Api normally runs on the same PC as `DesktopApp` (see "Topology") and there's no cloud or
+always-on component, a catalog change made on `DesktopApp` doesn't reach `MobileApp` until both the Api's
+host PC is on *and* the phone is on the same LAN with the app able to sync, at the same time. Nothing is
+lost - the change sits in the Api's SQLite database (which persists across restarts) until that next
+overlap - but it can feel like "the phone never got the update" if, say, the PC is shut down again before
+the phone ever connects.
+
+Noted 2026-09-23 (user), explicitly **not being solved now**. Candidate future mitigations, not designed:
+- Keep the Api running as a background service independent of whether `DesktopApp`'s UI is open (helps
+  "desktop app closed" but not "PC shut down entirely" - ties into the Api process-model open question).
+- A visible "N changes haven't reached your phone yet" indicator in `DesktopApp` while the PC is still on,
+  so the user knows to open `MobileApp` before shutting down - cheap, addresses the habit/timing problem
+  without solving the underlying "Api isn't always reachable" constraint.
+- Hosting the Api somewhere always-on (contradicts the current "same device as the frontend, most of the
+  time" assumption - a real architecture change, not a tweak).
+
+## Data ownership recap
+
+| Concern                              | Owner        |
+|---------------------------------------|--------------|
+| Mod catalog / database                | Api          |
+| Import / edit / manage mods           | DesktopApp   |
+| Writing to the Azur Lane installation | MobileApp    |
+
+## Open items to resolve before implementation starts
+
+1. Api process model when co-located with DesktopApp (see "Topology").
+2. `DesktopApp`'s actual target platform - see [desktop-app.md](desktop-app.md), it currently only builds
+   for Android despite being the "frontend" role described here.
+3. Remaining open questions in [domain-model.md](domain-model.md) and
+   [mobile-api-contract.md](mobile-api-contract.md) (partial-failure handling, conflict rules, mod file
+   storage layout on disk, local cache schema).

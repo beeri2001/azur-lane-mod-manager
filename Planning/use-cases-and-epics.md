@@ -1,0 +1,47 @@
+# Use cases & epics
+
+The general use-case the whole suite is being built around, and a running list of the larger
+features/initiatives ("epics") needed to get there. Individual technical decisions live in the other
+Planning docs; this one tracks *what* we're building and *why*, so it doesn't get lost across sessions.
+
+## Core use case: import a mod and apply it in-game
+
+This is the scenario every other design decision in this folder is validated against (see
+[domain-model.md](domain-model.md)'s worked examples).
+
+1. User has a mod file (or set of files) on their PC - e.g. downloaded from Discord - such as
+   Amagi(CV)'s "Throne of Fallen Petals" live2d skin, or a loading-screen background rework.
+2. User imports it through `DesktopApp`: picks the file(s), fills in metadata (name, character/ship if
+   applicable, category, which in-game file each part replaces).
+3. `DesktopApp` uploads the mod (metadata + file bytes) to the `Api`. The Api stores metadata in its SQLite
+   catalog and the file bytes in its own data directory (see [api.md](api.md)).
+4. User marks the mod "installed" (from either `DesktopApp` or `MobileApp` - "desired state").
+5. `MobileApp`, once on the same local network as the Api (discovered via mDNS), syncs the catalog and
+   notices a mod where desired state != what's actually on the phone.
+6. `MobileApp` downloads that mod's target files from the Api and writes them over the real Azur Lane
+   bundles via the Shizuku file-access layer, then reports back what it actually wrote.
+7. User opens Azur Lane and sees the mod applied. Uninstalling is the same flow in reverse (desired state
+   -> false, `MobileApp` deletes the target files - already idempotent).
+
+Full technical shape of this flow: [mobile-api-contract.md](mobile-api-contract.md)'s "Sync flow" section.
+
+## Epics
+
+Status: **Done** (built and verified) / **Planned** (designed, not built) / **Designing** (this Planning
+folder, in progress) / **Idea** (noted, not scoped) / **Deferred** (explicitly parked).
+
+| Epic | Status | Notes |
+|---|---|---|
+| Mobile file access foundation (Shizuku) | Done | Read/write/delete/mkdir on the Azur Lane install, verified on MuMu + a real phone, with concurrency safety. See `shizuku-file-access-plan` memory, `docs/shizuku-file-commands.md`. |
+| Core mod workflow (import -> catalog -> sync -> apply) | Designing | The use case above. Domain model and Api<->MobileApp contract are drafted; nothing implemented yet. See [domain-model.md](domain-model.md), [mobile-api-contract.md](mobile-api-contract.md), [api.md](api.md). |
+| Character/skin reference catalog | Designing | `Character`/`CharacterSkin`/`SkinFile` schema drafted so the app knows character-skin -> bundle-file mappings as real data, not just inferred from a mod's own declared path. See [domain-model.md](domain-model.md). Populating it (manual curation vs. scraping game data) is a separate, unscoped effort. |
+| MobileApp discovery of the Api | Planned | mDNS/DNS-SD, manual-IP fallback. See [architecture-overview.md](architecture-overview.md). |
+| DesktopApp target platform + real UI | Planned, blocked | Currently only builds for Android despite being the desktop frontend - platform decision needed first. See [desktop-app.md](desktop-app.md). |
+| MobileApp real UI (replacing debug buttons) | Deferred | User wants a full redesign; explicitly parked until that starts, not to be raised again before then. |
+| Mod detection via file ownership | Idea | A bundle's file owner (game uid vs. Shizuku's uid) can flag it as modded without hashing - candidate for a "scan for currently-modded files" feature. See `mod-detection-via-ownership` memory. |
+| Auth/pairing between devices | Deferred | Currently LAN-presence-is-trust; revisit if the Api is ever exposed beyond a single home network. See [architecture-overview.md](architecture-overview.md). |
+| Sync availability when Api's host PC is off | Deferred | Catalog changes made on `DesktopApp` don't reach `MobileApp` until the Api's host PC and the phone are online together - nothing is lost, but it can feel like updates never arrived. Explicitly not being solved now. See [architecture-overview.md](architecture-overview.md)'s "Known limitation" section. |
+| Multi-device MobileApp support | Deferred | Domain model currently assumes exactly one phone; revisit if a second device becomes real. See [domain-model.md](domain-model.md). |
+
+Related: [architecture-overview.md](architecture-overview.md), [domain-model.md](domain-model.md),
+[mobile-api-contract.md](mobile-api-contract.md).
