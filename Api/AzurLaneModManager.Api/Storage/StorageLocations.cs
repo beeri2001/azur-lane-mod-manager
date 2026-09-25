@@ -1,16 +1,16 @@
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Where the Api keeps its database and its files, read from the <c>Storage</c> configuration section. Every setting
-/// is optional: <c>DataDirectory</c> is the base (default: <c>%LocalAppData%\AzurLaneModManager\Api</c>), and the
-/// database file, the mod files and the preview images each default to a place inside it but can be moved anywhere.
+/// Where the Api keeps its database and its mod library, read from the <c>Storage</c> configuration section. Every
+/// setting is optional: <c>DataDirectory</c> is the base (default: <c>%LocalAppData%\AzurLaneModManager\Api</c>), and the
+/// database file and the mod library each default to a place inside it but can be moved anywhere. The mod library holds
+/// one folder per mod, with the mod's files and its preview image in it.
 /// </summary>
 public sealed class StorageLocations
 {
     private const string SectionName = "Storage";
     private const string DatabaseFileName = "catalog.db";
-    private const string ModFilesFolderName = "ModLibrary";
-    private const string PreviewImagesFolderName = "PreviewImages";
+    private const string ModLibraryFolderName = "ModLibrary";
 
     /// <summary>
     /// The SQLite file holding the catalog.
@@ -18,17 +18,14 @@ public sealed class StorageLocations
     public string DatabasePath { get; }
 
     /// <summary>
-    /// Where the mod files' bytes are kept.
+    /// The folder with one folder per mod.
     /// </summary>
-    public string ModFilesDirectory { get; }
+    public string ModLibraryDirectory { get; }
 
-    public string PreviewImagesDirectory { get; }
-
-    public StorageLocations(string databasePath, string modFilesDirectory, string previewImagesDirectory)
+    public StorageLocations(string databasePath, string modLibraryDirectory)
     {
         DatabasePath = databasePath;
-        ModFilesDirectory = modFilesDirectory;
-        PreviewImagesDirectory = previewImagesDirectory;
+        ModLibraryDirectory = modLibraryDirectory;
     }
 
     public static StorageLocations FromConfiguration(IConfiguration configuration)
@@ -39,8 +36,7 @@ public sealed class StorageLocations
 
         return new StorageLocations(
             ValueOrDefault(section["DatabasePath"], Path.Combine(dataDirectory, DatabaseFileName)),
-            ValueOrDefault(section["ModFilesDirectory"], Path.Combine(dataDirectory, ModFilesFolderName)),
-            ValueOrDefault(section["PreviewImagesDirectory"], Path.Combine(dataDirectory, PreviewImagesFolderName)));
+            ValueOrDefault(section["ModLibraryDirectory"], Path.Combine(dataDirectory, ModLibraryFolderName)));
     }
 
     /// <summary>
@@ -49,8 +45,7 @@ public sealed class StorageLocations
     public void CreateDirectories()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(DatabasePath))!);
-        Directory.CreateDirectory(ModFilesDirectory);
-        Directory.CreateDirectory(PreviewImagesDirectory);
+        Directory.CreateDirectory(ModLibraryDirectory);
     }
 
     private static string ValueOrDefault(string? value, string defaultValue)

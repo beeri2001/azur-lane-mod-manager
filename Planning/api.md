@@ -11,11 +11,10 @@ write through it rather than holding their own independent copies of the truth. 
 `AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net10.0`, so it builds for Windows and Linux; plain
 `MapGet` endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
 - SQLite catalog through the shared `AzurLaneModManager.Data` project (the same mapping the phone uses) and the
-  mod files' bytes in `<data dir>/ModLibrary/{fileId}` as designed below.
+  mod files' bytes in one folder per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
-  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModFilesDirectory` and `PreviewImagesDirectory`,
-  which default to `catalog.db`, `ModLibrary` and `PreviewImages` inside the data directory but can each point
-  anywhere (for example the mod files on another drive). Machine-specific values belong in
+  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
+  `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
   Environment variables inside a path, such as `%LocalAppData%`, are expanded.
@@ -141,19 +140,35 @@ a handful of clients at most). Holds `Mod`/`ModFile` metadata only - never the f
 
 ## Mod file storage
 
-When `DesktopApp` imports a mod, it uploads each file's bytes to the Api, which stores them in its own data
-directory - a flat store keyed by `ModFile.Id` (e.g. `<data dir>/ModLibrary/{fileId}`), not by the file's
-in-game `TargetPath` or any mirror of the `AL Mods` folder layout. Reasons: `ModFile.Id` is already unique
-and stable, a flat layout needs no path-sanitization of user-supplied mod names, and it keeps "where a file
-is stored" and "where it's written on the phone" (`TargetPath`) fully decoupled - exactly the separation
-that makes new mod categories (loading screens, etc.) not need any code change, see
-[domain-model.md](domain-model.md). Clients never see this physical path - they only ever use
-`GET /mods/{modId}/files/{fileId}` (see [mobile-api-contract.md](mobile-api-contract.md)).
+The Api keeps every mod's files in **one folder of its own** in the mod library (decided 2026-09-25, user), so a
+mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Core.Mods.ModFolderLayout`, and the phone
+uses exactly the same one:
 
-Preview images (see [domain-model.md](domain-model.md)) are stored the same way, keyed by the mod's own
-`Id` instead of a `ModFile.Id` (e.g. `<data dir>/PreviewImages/{modId}`), since there's at most one per mod.
+```
+<mod library>/
+    Amagi - Throne of Fallen Petals [3f9a12bc]/     <- the mod's name, and the first 8 characters of its id
+        live2d/tiancheng_cv_2                        <- the game path relative to AssetBundles
+        painting/tiancheng_cv_2
+        shipyardicon/tiancheng_cv_2
+        preview.png                                  <- the preview image, named for what it really is
+```
 
-Implemented 2026-09-25 (the flat store keyed by file id, and the same for previews).
+- Inside a mod's folder the files sit at their `TargetPath` **without the `AssetBundles` level** (nothing outside
+  `AssetBundles` is of interest); the subfolders are the game's own.
+- The folder name is the mod's name (readable when browsing; characters that are not allowed in file names on
+  Windows are replaced, and the name is cut at 80 characters) plus the start of its id, which keeps two mods with the
+  same name apart. The folder follows the name, so it has to be renamed when a mod is renamed (the phone does that
+  when it syncs a renamed mod; the Api has no rename yet).
+- A path that would leave the mod's folder (`..`) is refused. The catalog still identifies files by `ModFile.Id`, and
+  clients never see the physical path: they use `GET /mods/{modId}/files/{fileId}` (see
+  [mobile-api-contract.md](mobile-api-contract.md)) and the Api finds the file from the mod's folder and the file's
+  `TargetPath`. Removing a mod deletes its whole folder; a failed import deletes what it copied so far.
+- Configuration: `Storage:ModLibraryDirectory` (default `<data dir>/ModLibrary`). There is no separate previews folder
+  any more.
+- **No migration:** a library made before this layout (files kept flat, named by their id, and a separate previews folder)
+  is not converted (user's decision, 2026-09-25): delete the Api's data directory and import again.
+
+Implemented 2026-09-25.
 
 ## Open questions
 

@@ -109,14 +109,15 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
 - **Install/uninstall toggling lives on the phone** (2026-09-25, user) - see Scope.
 - **Preview images are cached locally on the phone** (2026-09-25, user): downloaded once during sync via
   `GET /mods/{modId}/preview` and stored on the phone, so the mod list looks right offline. Stored as files
-  on the phone's own storage keyed by mod `Id`, not as blobs in the SQLite cache (keeps the cache rows the
+  on the phone's own storage (inside the mod's folder, see below), not as blobs in the SQLite cache (keeps the cache rows the
   same shape as the Api's - see [domain-model.md](domain-model.md)). Re-fetched when the mod changes.
 - **The phone syncs every mod in full, file bytes included** (2026-09-25, user), so installing, switching and
   uninstalling all work with the Api unreachable. Installing is then a local file copy from the phone's own
   mod storage into the game via the Shizuku writer; only the sync itself needs the Api. "Default" needs no
   stored file: uninstall = delete, and the game auto-repairs to vanilla (requires the game itself to be able
-  to download, i.e. internet, not the Api). Files are stored on the phone keyed by `ModFile.Id` and checked
-  against `ContentHash`, so a sync only downloads new or changed files.
+  to download, i.e. internet, not the Api). Files are stored on the phone in the same per-mod folder layout as the
+  Api's library (one folder per mod, the files at their game paths relative to `AssetBundles`, the preview next to
+  them; see [api.md](api.md)), and checked against `ContentHash`, so a sync only downloads new or changed files.
 - **Changes are tracked with a last-changed date and last-known file hashes** (2026-09-25, user): a mod
   changed on the phone is pushed to the Api, one changed on the Api is synced to the phone, and a bundle file
   swapped by hand in the phone's mod storage is caught by comparing its hash with the last-known one. The

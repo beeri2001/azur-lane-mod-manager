@@ -69,46 +69,42 @@ public sealed class ModImporter
 
     private async Task<Mod> StoreModAsync(DiscoveredMod discoveredMod, CancellationToken cancellationToken)
     {
-        Guid modId = Guid.NewGuid();
-        List<ModFile> files = [];
+        DateTime now = DateTime.UtcNow;
+        Mod mod = new()
+        {
+            Id = Guid.NewGuid(),
+            Name = discoveredMod.Name,
+            Category = discoveredMod.Category,
+            SubCategory = discoveredMod.SubCategory,
+            Tags = discoveredMod.Tags.ToList(),
+            CharacterOrShip = discoveredMod.CharacterOrShip,
+            ImportedAt = now,
+            LastChangedAt = now,
+            Revision = 1
+        };
 
         try
         {
             foreach (DiscoveredFile discoveredFile in discoveredMod.Files)
             {
-                Guid fileId = Guid.NewGuid();
-                (string hash, long length) = await _modLibraryStorage.SaveFileAsync(fileId, discoveredFile.SourcePath, cancellationToken);
+                (string hash, long length) = await _modLibraryStorage.SaveFileAsync(mod, discoveredFile.TargetPath, discoveredFile.SourcePath, cancellationToken);
 
-                files.Add(new ModFile { Id = fileId, ModId = modId, TargetPath = discoveredFile.TargetPath, ContentHash = hash, ContentLength = length });
+                mod.Files.Add(new ModFile { Id = Guid.NewGuid(), ModId = mod.Id, TargetPath = discoveredFile.TargetPath, ContentHash = hash, ContentLength = length });
             }
 
-            bool hasPreviewImage = discoveredMod.PreviewImagePath is not null;
             if (discoveredMod.PreviewImagePath is not null)
-                _modLibraryStorage.SavePreview(modId, discoveredMod.PreviewImagePath);
-
-            DateTime now = DateTime.UtcNow;
-            Mod mod = new()
             {
-                Id = modId,
-                Name = discoveredMod.Name,
-                Category = discoveredMod.Category,
-                SubCategory = discoveredMod.SubCategory,
-                Tags = discoveredMod.Tags.ToList(),
-                CharacterOrShip = discoveredMod.CharacterOrShip,
-                HasPreviewImage = hasPreviewImage,
-                ImportedAt = now,
-                LastChangedAt = now,
-                Revision = 1,
-                Files = files
-            };
+                _modLibraryStorage.SavePreview(mod, discoveredMod.PreviewImagePath);
+                mod.HasPreviewImage = true;
+            }
 
             await _modCatalogStore.AddModAsync(mod, cancellationToken);
             return mod;
         }
         catch
         {
-            foreach (ModFile file in files)
-                _modLibraryStorage.DeleteFile(file.Id);
+            // Whatever was copied so far goes, so a failed import leaves nothing behind.
+            _modLibraryStorage.DeleteMod(mod);
 
             throw;
         }

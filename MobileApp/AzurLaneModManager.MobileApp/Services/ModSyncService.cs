@@ -121,7 +121,7 @@ public sealed class ModSyncService
             else if (localMod.Revision != remoteMod.Revision)
             {
                 updatedCount++;
-                DeleteOutdatedFiles(localMod, remoteMod);
+                UpdateLocalFiles(localMod, remoteMod);
             }
             else
             {
@@ -136,31 +136,31 @@ public sealed class ModSyncService
         foreach (Mod removedMod in removedMods)
         {
             await _modCatalogStore.RemoveModAsync(removedMod.Id);
-            DeleteAllFiles(removedMod);
+            LocalModStorage.DeleteModFolder(removedMod);
         }
 
         return new CatalogChanges(addedCount, updatedCount, removedMods.Count);
     }
 
-    // The preview may have changed with the mod, and a file whose hash differs (or that is gone) is downloaded again.
-    private static void DeleteOutdatedFiles(Mod localMod, Mod remoteMod)
+    // The mod's folder follows its name, so a renamed mod's folder is renamed too. Its preview may have changed with it,
+    // and a file that changed (different hash or path) or is gone is downloaded again.
+    private static void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
-        DeleteLocalFile(LocalModStorage.GetPreviewPath(localMod.Id));
+        string localFolder = LocalModStorage.GetModFolder(localMod);
+        string remoteFolder = LocalModStorage.GetModFolder(remoteMod);
+
+        if (localFolder != remoteFolder && Directory.Exists(localFolder) && !Directory.Exists(remoteFolder))
+            Directory.Move(localFolder, remoteFolder);
+
+        if (LocalModStorage.FindPreview(remoteMod) is string preview)
+            File.Delete(preview);
 
         foreach (ModFile localFile in localMod.Files)
         {
             ModFile? remoteFile = remoteMod.Files.FirstOrDefault(file => file.Id == localFile.Id);
-            if (remoteFile is null || remoteFile.ContentHash != localFile.ContentHash)
-                DeleteLocalFile(LocalModStorage.GetFilePath(localFile.Id));
+            if (remoteFile is null || remoteFile.ContentHash != localFile.ContentHash || remoteFile.TargetPath != localFile.TargetPath)
+                DeleteLocalFile(LocalModStorage.GetFilePath(remoteMod, localFile));
         }
-    }
-
-    private static void DeleteAllFiles(Mod mod)
-    {
-        DeleteLocalFile(LocalModStorage.GetPreviewPath(mod.Id));
-
-        foreach (ModFile file in mod.Files)
-            DeleteLocalFile(LocalModStorage.GetFilePath(file.Id));
     }
 
     private static void DeleteLocalFile(string path)
@@ -211,25 +211,25 @@ public sealed class ModSyncService
     {
         return mods
             .Where(mod => mod.HasPreviewImage)
-            .Select(mod => new FileDownload(new GetModPreviewRequest(mod.Id), LocalModStorage.GetPreviewPath(mod.Id), null, null));
+            .Select(FileDownload.ForPreview);
     }
 
     private static IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods)
     {
-        return mods
-            .SelectMany(mod => mod.Files.Select(file => new FileDownload(new GetModFileRequest(mod.Id, file.Id), LocalModStorage.GetFilePath(file.Id), file.ContentHash, file.ContentLength)));
+        return mods.SelectMany(mod => mod.Files.Select(file => FileDownload.ForFile(mod, file)));
     }
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
     private async Task DownloadAsync(DiscoveredApi api, FileDownload download)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(download.TargetPath)!);
-        string temporaryPath = $"{download.TargetPath}.download";
-
         using HttpRequestMessage request = download.Request.ToHttpRequest(api.BaseUri);
         using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
+
+        string targetPath = download.GetTargetPath(response.Content.Headers.ContentType?.MediaType);
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+        string temporaryPath = $"{targetPath}.download";
 
         try
         {
@@ -238,7 +238,7 @@ public sealed class ModSyncService
             if (download.ExpectedHash is not null && !string.Equals(hash, download.ExpectedHash, StringComparison.OrdinalIgnoreCase))
                 throw new IOException($"The downloaded file has hash {hash}, expected {download.ExpectedHash}.");
 
-            File.Move(temporaryPath, download.TargetPath, overwrite: true);
+            File.Move(temporaryPath, targetPath, overwrite: true);
         }
         catch
         {
@@ -306,12 +306,13 @@ public sealed class ModSyncService
         }
     }
 
-    // One file to fetch from the Api: a preview image or a mod's bundle file.
+    // One file to fetch from the Api: a preview image or a mod's bundle file, both going into the mod's folder.
     private sealed class FileDownload
     {
-        public ApiRequest Request { get; }
+        private readonly string _modFolder;
+        private readonly string? _filePath;
 
-        public string TargetPath { get; }
+        public ApiRequest Request { get; }
 
         /// <summary>
         /// SHA-256 the file must have, or null when the Api does not publish one (previews).
@@ -323,12 +324,24 @@ public sealed class ModSyncService
         /// </summary>
         public long? ExpectedLength { get; }
 
-        public FileDownload(ApiRequest request, string targetPath, string? expectedHash, long? expectedLength)
+        private FileDownload(ApiRequest request, string modFolder, string? filePath, string? expectedHash, long? expectedLength)
         {
             Request = request;
-            TargetPath = targetPath;
+            _modFolder = modFolder;
+            _filePath = filePath;
             ExpectedHash = expectedHash;
             ExpectedLength = expectedLength;
+        }
+
+        public static FileDownload ForFile(Mod mod, ModFile file)
+        {
+            return new FileDownload(new GetModFileRequest(mod.Id, file.Id), LocalModStorage.GetModFolder(mod), LocalModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+        }
+
+        // A preview has no path of its own: its extension depends on what the Api sends.
+        public static FileDownload ForPreview(Mod mod)
+        {
+            return new FileDownload(new GetModPreviewRequest(mod.Id), LocalModStorage.GetModFolder(mod), null, null, null);
         }
 
         /// <summary>
@@ -336,9 +349,20 @@ public sealed class ModSyncService
         /// </summary>
         public bool IsOnPhone()
         {
-            FileInfo file = new(TargetPath);
+            if (_filePath is null)
+                return ModFolderLayout.FindPreview(_modFolder) is not null;
+
+            FileInfo file = new(_filePath);
 
             return file.Exists && (ExpectedLength is null || file.Length == ExpectedLength);
+        }
+
+        /// <summary>
+        /// Where the file goes; for a preview the extension follows the content type the Api answered with.
+        /// </summary>
+        public string GetTargetPath(string? contentType)
+        {
+            return _filePath ?? Path.Combine(_modFolder, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
         }
     }
 }

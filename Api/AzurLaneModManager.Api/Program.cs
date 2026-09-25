@@ -112,12 +112,7 @@ async Task RunRemoveAsync()
         return;
     }
 
-    ModLibraryStorage modLibraryStorage = app.Services.GetRequiredService<ModLibraryStorage>();
-    foreach (ModFile file in removedMod.Files)
-        modLibraryStorage.DeleteFile(file.Id);
-
-    if (removedMod.HasPreviewImage)
-        modLibraryStorage.DeletePreview(removedMod.Id);
+    app.Services.GetRequiredService<ModLibraryStorage>().DeleteMod(removedMod);
 
     Console.WriteLine($"Removed '{removedMod.Name}' with {removedMod.Files.Count} file(s).");
 }
@@ -149,7 +144,7 @@ async Task RunImportAsync()
 
     Console.WriteLine($"Importing '{folder}' as {format.Name}");
     Console.WriteLine($"  database: {storageLocations.DatabasePath}");
-    Console.WriteLine($"  mod files: {storageLocations.ModFilesDirectory}");
+    Console.WriteLine($"  mod library: {storageLocations.ModLibraryDirectory}");
 
     ImportReport report = await app.Services.GetRequiredService<ModImporter>().ImportAsync(format, folder, new Progress<string>(Console.WriteLine));
 

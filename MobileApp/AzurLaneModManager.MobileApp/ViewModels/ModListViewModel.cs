@@ -199,9 +199,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     {
         (ModListStatus status, string statusText) = DescribeStatus(mod.InstallState);
 
-        string previewPath = LocalModStorage.GetPreviewPath(mod.Id);
-
-        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, File.Exists(previewPath) ? previewPath : null, DescribeMod(mod), status, statusText);
+        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, LocalModStorage.FindPreview(mod), DescribeMod(mod), status, statusText);
     }
 
     private static string DescribeMod(Mod mod)
