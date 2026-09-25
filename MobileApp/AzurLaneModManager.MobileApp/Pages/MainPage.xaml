@@ -17,11 +17,22 @@
                 <Label x:Name="_shizukuStatusLabel"
                        Style="{DynamicResource StatusChipLabel}" />
             </Border>
+            <Border x:Name="_apiStatusChip"
+                    Style="{DynamicResource StatusChip}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnApiStatusTapped" />
+                </Border.GestureRecognizers>
+                <Label x:Name="_apiStatusLabel"
+                       Style="{DynamicResource StatusChipLabel}" />
+            </Border>
             <BoxView HeightRequest="8"
                      Color="Transparent" />
             <Button Text="Mod library"
                     Style="{DynamicResource PrimaryButton}"
                     Clicked="OnModLibraryButtonClicked" />
+            <Button Text="Server address"
+                    Style="{DynamicResource SecondaryButton}"
+                    Clicked="OnServerAddressButtonClicked" />
             <Button Text="Shizuku settings"
                     Style="{DynamicResource SecondaryButton}"
                     Clicked="OnShizukuSettingsButtonClicked" />

@@ -8,8 +8,8 @@ write through it rather than holding their own independent copies of the truth. 
 
 ## Current state
 
-`AzurLaneModManager.Api` is an ASP.NET Core minimal API (`net10.0-windows10.0.19041.0`, plain `MapGet`
-endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
+`AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net10.0`, so it builds for Windows and Linux; plain
+`MapGet` endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
 - SQLite catalog through the shared `AzurLaneModManager.Data` project (the same mapping the phone uses) and the
   mod files' bytes in `<data dir>/ModLibrary/{fileId}` as designed below.
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
@@ -21,10 +21,39 @@ endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, ver
   Environment variables inside a path, such as `%LocalAppData%`, are expanded.
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
   range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
-  original (same SHA-256). `GET /` still returns the app name. It listens on `http://localhost:5050` by default
-  (launch settings), so the phone cannot reach it yet - that needs a LAN binding, decided together with discovery.
-- Not built: uploading mods over HTTP (for the desktop app), desired-state and reconcile endpoints, mDNS, auth
-  (none by decision).
+  original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
+- Not built: uploading mods over HTTP (for the desktop app), desired-state and reconcile endpoints, auth (none by
+  decision).
+
+### Networking and discovery (built 2026-09-25, on the `feature/api-discovery` branch)
+
+- The Api listens on **every network interface** (so the phone can reach it) on a **fixed port from the
+  configuration**: `Api:Port`, default 5050 (`ApiDiscovery.DefaultPort` in Core). Decided with the user.
+- It advertises itself with mDNS/DNS-SD as `_azurlanemodmanager._tcp` (`ApiAdvertiser`, package
+  `Makaretu.Dns.Multicast.New`, chosen over the unmaintained original `Makaretu.Dns.Multicast` 0.27 from 2019). The
+  advertisement carries the real port. It advertises only the addresses of networks that have a gateway, because
+  advertising every adapter's address also lists the virtual ones (Hyper-V, WSL, Docker, VPN) that a phone cannot
+  reach (seen on the first phone test); the phone also tries every advertised address. If advertising fails the Api
+  logs a warning and keeps serving.
+- The phone (`ApiDiscoveryService`, Android `NsdManager`) browses for that service; if mDNS finds nothing within 3
+  seconds (an emulator behind NAT, a router that blocks multicast) it asks the gateway and every address on its own
+  /24 at the default port, and accepts only an address that answers like the Api. A manually typed address is the last
+  resort and is remembered. Verified 2026-09-25: on the MuMu emulator (found through the gateway `10.0.2.2` by the
+  scan, mDNS does not work there) and on the real phone (Samsung, Android 16; found through mDNS at the PC's LAN
+  address). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
+- **Known limit:** the fallback scan only tries the default port, so a changed `Api:Port` is found through mDNS or
+  the manual address only.
+- **Firewall:** the Api never changes it. `dotnet run --project Api/AzurLaneModManager.Api -- firewall` prints the
+  rules for the current OS (Windows `netsh`, Linux `ufw`/`firewalld`). On Windows the first run also shows the
+  system's "allow this app" prompt, and a network marked "Public" blocks incoming connections unless allowed.
+  **Not verified on a default Windows install:** on the development PC the Public profile's default for incoming
+  connections was changed to Allow, so the phone got through without any prompt or rule; the prompt and the `firewall`
+  command still need testing on a PC with default settings.
+- **Running the Api on another machine** (a Raspberry Pi or a home server, so it is always available) is expected to
+  be a real setup, for the user as well as other users, so keep it working: the data (database, mod files, previews) lives where the Api runs, and the `import`
+  command reads folders on that machine, so mods would have to be copied there or uploaded from the desktop app
+  (upload endpoints are not built yet). A phone on the same Wi-Fi finds it with mDNS; the fallback scan covers only the
+  phone's own /24; the emulator cannot find a machine other than its host without a typed address.
 
 ### Importing mods (command line)
 

@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Importing;
+using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Core;
+using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
 using Microsoft.AspNetCore.Http.Json;
@@ -10,6 +12,7 @@ using Microsoft.AspNetCore.Http.Json;
 const string ImportCommand = "import";
 const string FormatsCommand = "formats";
 const string RemoveCommand = "remove";
+const string FirewallCommand = "firewall";
 
 // The formats a folder of mods can be in. There is no standard layout, so a new one is added here when it turns up.
 IModFolderFormat[] formats = [new TypedBundleFoldersFormat(), new LoadingBackgroundFilesFormat()];
@@ -26,6 +29,11 @@ builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, relo
 StorageLocations storageLocations = StorageLocations.FromConfiguration(builder.Configuration);
 storageLocations.CreateDirectories();
 
+// The phone has to reach the Api, so it listens on every network interface, on the port from the configuration.
+ApiNetworkSettings networkSettings = ApiNetworkSettings.FromConfiguration(builder.Configuration);
+builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(networkSettings.Port));
+builder.Services.AddSingleton(networkSettings);
+
 builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
 builder.Services.ConfigureHttpJsonOptions(ConfigureJson);
 builder.Services.AddModCatalog(storageLocations.DatabasePath);
@@ -33,11 +41,22 @@ builder.Services.AddSingleton(storageLocations);
 builder.Services.AddSingleton<ModLibraryStorage>();
 builder.Services.AddSingleton<ModImporter>();
 
+// Only the server itself advertises, not the import and remove commands.
+bool isCommand = commandArguments.Length > 0;
+if (!isCommand)
+    builder.Services.AddHostedService<ApiAdvertiser>();
+
 WebApplication app = builder.Build();
 
 if (commandArguments.Length > 0 && commandArguments[0] == FormatsCommand)
 {
     PrintFormats();
+    return;
+}
+
+if (commandArguments.Length > 0 && commandArguments[0] == FirewallCommand)
+{
+    PrintFirewallHelp();
     return;
 }
 
@@ -53,7 +72,7 @@ if (commandArguments.Length > 0 && commandArguments[0] == RemoveCommand)
     return;
 }
 
-app.MapGet("/", () => AppIdentity.Name);
+app.MapGet(ApiDiscovery.IdentityPath, () => AppIdentity.Name);
 app.MapModEndpoints();
 
 app.Run();
@@ -61,6 +80,13 @@ app.Run();
 void ConfigureJson(JsonOptions options)
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+}
+
+void PrintFirewallHelp()
+{
+    Console.WriteLine($"Letting the phone reach the Api (port {networkSettings.Port}):");
+    foreach (string line in FirewallHelp.Describe(networkSettings.Port))
+        Console.WriteLine(line);
 }
 
 void PrintFormats()

@@ -3,7 +3,15 @@
   <!-- Lets this app request Shizuku permission (also declared by the Shizuku provider library; explicit here). -->
   <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
-  <application android:allowBackup="true" android:supportsRtl="true">
+  <!-- Finding and talking to the Api on the local network. -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+  <!-- The Api is reached over plain http on the local network (no authentication or certificate by design, see
+       Planning/architecture-overview.md); Android blocks cleartext traffic unless allowed. -->
+  <application android:allowBackup="true" android:supportsRtl="true" android:usesCleartextTraffic="true">
     <!-- Shizuku delivers its binder to this app through this provider. The authority must be "<applicationId>.shizuku". -->
     <provider
         android:name="rikka.shizuku.ShizukuProvider"

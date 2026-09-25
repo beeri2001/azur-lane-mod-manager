@@ -38,6 +38,7 @@ public static class MauiProgram
         // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
         // the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
+        builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<SampleModSeeder>();
         builder.Services.AddSingleton<ModListViewModel>();
         builder.Services.AddSingleton<ModListPage>();
