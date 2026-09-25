@@ -1,5 +1,5 @@
-using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
+using AzurLaneModManager.MobileApp.ViewModels;
 
 namespace AzurLaneModManager.MobileApp.Services;
 
@@ -9,17 +9,17 @@ namespace AzurLaneModManager.MobileApp.Services;
 public sealed class ShizukuFormLauncher : IShizukuFormLauncher
 {
     private readonly ShizukuService _shizukuService;
-    private readonly ShizukuPage _shizukuPage;
+    private readonly INavigationService _navigationService;
 
-    public ShizukuFormLauncher(ShizukuService shizukuService, ShizukuPage shizukuPage)
+    public ShizukuFormLauncher(ShizukuService shizukuService, INavigationService navigationService)
     {
         _shizukuService = shizukuService;
-        _shizukuPage = shizukuPage;
+        _navigationService = navigationService;
     }
 
     public Task ShowAsync()
     {
-        return MainThread.InvokeOnMainThreadAsync(ShowOnMainThreadAsync);
+        return _navigationService.PushModalAsync<ShizukuViewModel>();
     }
 
     public Task ShowIfUnavailableAsync()
@@ -28,14 +28,5 @@ public sealed class ShizukuFormLauncher : IShizukuFormLauncher
             return Task.CompletedTask;
 
         return ShowAsync();
-    }
-
-    private async Task ShowOnMainThreadAsync()
-    {
-        INavigation? navigation = Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation;
-        if (navigation is null || navigation.ModalStack.Contains(_shizukuPage))
-            return;
-
-        await navigation.PushModalAsync(_shizukuPage);
     }
 }

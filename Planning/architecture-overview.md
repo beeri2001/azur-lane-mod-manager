@@ -76,6 +76,28 @@ Summary:
 Remaining open questions live in [mobile-api-contract.md](mobile-api-contract.md) and
 [domain-model.md](domain-model.md) (partial-failure handling, conflict rules, local cache schema, etc.).
 
+## App structure (the apps with a UI)
+
+Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is meant to follow the same structure.
+
+- **MVVM, no code-behind logic.** A page is XAML that binds to a view model (`Command="{Binding ...}"`); its code-behind
+  only sets the binding context (and, where the page has view-specific work such as the number of columns, does that).
+  UI actions are commands on the view model. **Never `async void` and never `_ = SomeAsync();`**: background work uses
+  `Task.Run` without an await, commands run asynchronous work and report failures.
+- **`AzurLaneModManager.Mvvm`** (its own project: the Api has no use for it): `ViewModelBase` (property change
+  notification and the helpers that create commands), `RelayCommand` and `AsyncRelayCommand` (an async command cannot
+  be started again while it runs; a failure is reported and never escapes) and `IErrorReporter` (where failures that
+  nobody can catch end up; the mobile app logs them and stops an attached debugger).
+- **Events between parts of the app: `IEventBus`** (`AzurLaneModManager.Core/Events`). Typed events derive from
+  `AppEvent` (`ApiDiscoveryStateChanged`, `SyncStateChanged`); `Publish` calls every subscriber of that event type,
+  `Subscribe` returns an `IDisposable` to unsubscribe, a subscriber can ask for delivery on the main thread
+  (`EventDelivery.OnMainThread`), and a handler may return a Task (the bus reports a failing task). A handler that
+  throws does not stop the others. Parts of the app do not hold references to each other just to listen.
+- **Navigation and dialogs go through services** (mobile app): `INavigationService` (push a page, push or close a
+  modal, by view model) and `IDialogService` (prompt, alert); a view model never touches a page. `PageRegistry` maps a
+  view model to its page, filled by `AddPage<TPage, TViewModel>()` in `MauiProgram`.
+- Not converted on purpose: the debug page in the Prototyping project (throwaway code that builds its UI in C#).
+
 ## Known limitation: sync only happens when Api and MobileApp are online together
 
 Since the Api normally runs on the same PC as `DesktopApp` (see "Topology") and there's no cloud or

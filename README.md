@@ -6,8 +6,9 @@ Mod management application(s) for Azur Lane.
 
 This repository contains a single `.NET 10` solution. Each application has its own directory (and a matching solution folder) holding its projects:
 
-- `AzurLaneModManager.Core` - shared code library (the mod models, the colour palette, the game file access interfaces)
+- `AzurLaneModManager.Core` - shared code library (the mod models, the colour palette, the game file access interfaces, the typed event bus)
 - `AzurLaneModManager.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app
+- `AzurLaneModManager.Mvvm` - the MVVM building blocks for the apps with a UI (commands, `ViewModelBase`, the error reporter); no UI framework dependency, and the Api does not use it
 - `MobileApp/`
   - `AzurLaneModManager.MobileApp` - MAUI Android app
   - `AzurLaneModManager.MobileApp.ShizukuAccess` - Shizuku access for the mobile app: the bound Shizuku libraries plus the service that tracks Shizuku's state

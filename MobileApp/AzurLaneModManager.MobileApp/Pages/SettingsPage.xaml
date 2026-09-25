@@ -32,7 +32,7 @@
                                   Padding="20,12"
                                   BackgroundColor="{Binding SelectionTint}">
                                 <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnThemeOptionTapped"
+                                    <TapGestureRecognizer Command="{Binding SelectCommand}"
                                                           CommandParameter="{Binding}" />
                                 </Grid.GestureRecognizers>
                                 <BoxView Grid.Column="0"

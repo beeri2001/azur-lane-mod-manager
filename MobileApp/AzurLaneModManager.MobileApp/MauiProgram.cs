@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using AzurLaneModManager.Core.AzurLaneFiles;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
@@ -40,23 +40,28 @@ public static class MauiProgram
         // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
         // the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
+        AndroidErrorReporter errorReporter = new();
+        builder.Services.AddSingleton<IErrorReporter>(errorReporter);
         builder.Services.AddSingleton<IEventBus>(new EventBus(
             MainThread.BeginInvokeOnMainThread,
-            exception => Android.Util.Log.Error(nameof(EventBus), $"An event handler failed: {exception}")));
+            exception => errorReporter.Report(exception, "An event handler")));
+
+        // View models ask for pages and dialogs through these, and never touch a page themselves.
+        PageRegistry pageRegistry = new();
+        builder.Services.AddSingleton(pageRegistry);
+        builder.Services.AddSingleton<INavigationService, NavigationService>();
+        builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<SampleModSeeder>();
-        builder.Services.AddSingleton<ModListViewModel>();
-        builder.Services.AddSingleton<ModListPage>();
-
         builder.Services.AddSingleton<ThemeService>();
-        builder.Services.AddSingleton<SettingsViewModel>();
-        builder.Services.AddSingleton<SettingsPage>();
 
-        builder.Services.AddSingleton<ShizukuPage>();
+        AddPage<ModListPage, ModListViewModel>();
+        AddPage<SettingsPage, SettingsViewModel>();
+        AddPage<ShizukuPage, ShizukuViewModel>();
         builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
         builder.Services.AddSingleton<DebugPage>();
-        builder.Services.AddSingleton<MainPage>();
+        AddPage<MainPage, MainViewModel>();
 
         // The app avoids borders and lines, and Android draws an underline under every text field.
         EntryHandler.Mapper.AppendToMapping(nameof(RemoveEntryUnderline), RemoveEntryUnderline);
@@ -66,13 +71,22 @@ public static class MauiProgram
 
         return app;
 
+        // A page with its view model: the page shows the view model, and view models ask for the page by view model.
+        void AddPage<TPage, TViewModel>() where TPage : Page where TViewModel : ViewModelBase
+        {
+            builder.Services.AddSingleton<TViewModel>();
+            builder.Services.AddSingleton<TPage>();
+            pageRegistry.Add<TViewModel, TPage>();
+        }
+
         // The first use of the database costs over a second on a phone (opening it, building the model, compiling the
         // query), so it happens now, in the background, and not when the user opens the mod library. The library reads
-        // the catalog again itself, but a failure here means something is wrong with the database, so it is logged and
-        // stops the debugger when one is attached.
-        static void WarmUpModCatalog(ModCatalogStore modCatalogStore)
+        // the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
+        void WarmUpModCatalog(ModCatalogStore modCatalogStore)
         {
-            Task.Run(async () =>
+            Task.Run(ReadCatalogAsync);
+
+            async Task ReadCatalogAsync()
             {
                 try
                 {
@@ -80,12 +94,9 @@ public static class MauiProgram
                 }
                 catch (Exception exception)
                 {
-                    Android.Util.Log.Error(nameof(MauiProgram), $"Warming up the mod catalog failed: {exception}");
-
-                    if (Debugger.IsAttached)
-                        Debugger.Break();
+                    errorReporter.Report(exception, "Warming up the mod catalog");
                 }
-            });
+            }
         }
 
         static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry)

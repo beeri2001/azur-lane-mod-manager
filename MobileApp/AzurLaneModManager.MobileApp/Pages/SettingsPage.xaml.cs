@@ -7,19 +7,9 @@ namespace AzurLaneModManager.MobileApp.Pages;
 /// </summary>
 public partial class SettingsPage : ContentPage
 {
-    private readonly SettingsViewModel _viewModel;
-
     public SettingsPage(SettingsViewModel viewModel)
     {
-        _viewModel = viewModel;
-
         InitializeComponent();
-        BindingContext = _viewModel;
-    }
-
-    private void OnThemeOptionTapped(object? sender, TappedEventArgs eventArgs)
-    {
-        if (eventArgs.Parameter is FilterChip chip)
-            _viewModel.SelectTheme(chip);
+        BindingContext = viewModel;
     }
 }

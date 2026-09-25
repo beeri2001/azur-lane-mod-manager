@@ -1,13 +1,13 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
+using System.Windows.Input;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Events;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.Theme;
+using AzurLaneModManager.Mvvm;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
@@ -16,7 +16,7 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// state, type and subtype filters that apply as soon as they change. Each filter is a button that opens a popup with
 /// its options.
 /// </summary>
-public sealed class ModListViewModel : INotifyPropertyChanged
+public sealed class ModListViewModel : ViewModelBase
 {
     private const string StateTitle = "State";
     private const string TypeTitle = "Type";
@@ -30,6 +30,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     private const string LoadFailedText = "The mod library could not be read.";
 
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly RelayCommand _selectChipCommand;
     private List<ModListItem> _allItems = [];
     private string _searchText = string.Empty;
     private FilterChip _selectedStateChip;
@@ -134,20 +135,44 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         private set => SetProperty(ref _emptyText, value);
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>
+    /// Open the popup with the options of the state, type or subtype filter.
+    /// </summary>
+    public ICommand OpenStateChooserCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, IEventBus eventBus)
+    public ICommand OpenTypeChooserCommand { get; }
+
+    public ICommand OpenSubTypeChooserCommand { get; }
+
+    /// <summary>
+    /// Close the popup without choosing.
+    /// </summary>
+    public ICommand CloseChooserCommand { get; }
+
+    /// <summary>
+    /// Read the local catalog and show it (<see cref="LoadAsync"/>), for when the page appears.
+    /// </summary>
+    public ICommand LoadCommand { get; }
+
+    public ModListViewModel(ModCatalogStore modCatalogStore, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
     {
         _modCatalogStore = modCatalogStore;
 
         // A sync that ended may have added, changed or removed mods, so the list shows them without being reopened.
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
 
-        FilterChip allStatesChip = new(AllStatesLabel, null, AppColors.FilterAll) { IsSelected = true };
+        _selectChipCommand = CreateCommand<FilterChip>("Choosing a filter option", SelectChooserChip);
+        OpenStateChooserCommand = CreateCommand("Opening the state filter", OpenStateChooser);
+        OpenTypeChooserCommand = CreateCommand("Opening the type filter", OpenTypeChooser);
+        OpenSubTypeChooserCommand = CreateCommand("Opening the subtype filter", OpenSubTypeChooser);
+        CloseChooserCommand = CreateCommand("Closing the filter popup", CloseChooser);
+        LoadCommand = CreateAsyncCommand("Loading the mod list", LoadAsync);
+
+        FilterChip allStatesChip = new(AllStatesLabel, null, AppColors.FilterAll, _selectChipCommand) { IsSelected = true };
         List<FilterChip> stateChips = [allStatesChip];
         stateChips.AddRange(Enum.GetValues<ModListStatus>()
             .OrderBy(status => status.ToLabel(), StringComparer.OrdinalIgnoreCase)
-            .Select(status => new FilterChip(status.ToLabel(), status, status.ToColor())));
+            .Select(status => new FilterChip(status.ToLabel(), status, status.ToColor(), _selectChipCommand)));
         StateChips = stateChips;
         _selectedStateChip = allStatesChip;
 
@@ -180,30 +205,28 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         Task<IReadOnlyList<Mod>> GetModsAsync() => _modCatalogStore.GetModsAsync();
     }
 
-    public void OpenStateChooser()
+    private void OpenStateChooser()
     {
         OpenChooser(StateTitle, StateChips);
     }
 
-    public void OpenTypeChooser()
+    private void OpenTypeChooser()
     {
         OpenChooser(TypeTitle, _typeChips);
     }
 
-    public void OpenSubTypeChooser()
+    private void OpenSubTypeChooser()
     {
         OpenChooser(SubTypeTitle, _subTypeChips);
     }
 
-    public void CloseChooser()
+    private void CloseChooser()
     {
         IsChooserOpen = false;
     }
 
-    /// <summary>
-    /// Choose an option in the popup: the filter changes at once and the popup closes.
-    /// </summary>
-    public void SelectChooserChip(FilterChip chip)
+    // Choose an option in the popup: the filter changes at once and the popup closes.
+    private void SelectChooserChip(FilterChip chip)
     {
         if (StateChips.Contains(chip))
             SelectStateChip(chip);
@@ -262,7 +285,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
 
     // An "all" chip followed by a chip for every value, in alphabetical order, with the previously chosen value kept
     // selected when it still exists.
-    private static (List<FilterChip> Chips, FilterChip SelectedChip) BuildValueChips(string allLabel, IEnumerable<string?> values, string? selectedValue, Func<string, Color> colorFor)
+    private static (List<FilterChip> Chips, FilterChip SelectedChip) BuildValueChips(string allLabel, IEnumerable<string?> values, string? selectedValue, Func<string, Color> colorFor, ICommand selectCommand)
     {
         List<string> distinctValues = values
             .Where(value => !string.IsNullOrEmpty(value))
@@ -271,9 +294,9 @@ public sealed class ModListViewModel : INotifyPropertyChanged
             .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        FilterChip allChip = new(allLabel, null, AppColors.FilterAll);
+        FilterChip allChip = new(allLabel, null, AppColors.FilterAll, selectCommand);
         List<FilterChip> chips = [allChip];
-        chips.AddRange(distinctValues.Select(value => new FilterChip(value, value, colorFor(value))));
+        chips.AddRange(distinctValues.Select(value => new FilterChip(value, value, colorFor(value), selectCommand)));
 
         FilterChip selectedChip = chips.FirstOrDefault(chip => chip.Value is string value && string.Equals(value, selectedValue, StringComparison.OrdinalIgnoreCase)) ?? allChip;
         selectedChip.IsSelected = true;
@@ -324,8 +347,8 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     private void UpdateValueFilters()
     {
         // On the first call nothing is chosen yet.
-        (_typeChips, _selectedTypeChip) = BuildValueChips(AllTypesLabel, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, _ => AppColors.FilterAll);
-        (_subTypeChips, _selectedSubTypeChip) = BuildValueChips(AllSubTypesLabel, _allItems.Select(item => item.SubCategory), _selectedSubTypeChip?.Value as string, AppColors.ForSubType);
+        (_typeChips, _selectedTypeChip) = BuildValueChips(AllTypesLabel, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, _ => AppColors.FilterAll, _selectChipCommand);
+        (_subTypeChips, _selectedSubTypeChip) = BuildValueChips(AllSubTypesLabel, _allItems.Select(item => item.SubCategory), _selectedSubTypeChip?.Value as string, AppColors.ForSubType, _selectChipCommand);
 
         OnPropertyChanged(nameof(SelectedTypeChip));
         OnPropertyChanged(nameof(TypeFilterText));
@@ -353,20 +376,5 @@ public sealed class ModListViewModel : INotifyPropertyChanged
 
         ResultSummary = matches.Count == _allItems.Count ? $"{_allItems.Count} mods" : $"{matches.Count} of {_allItems.Count} mods";
         EmptyText = _allItems.Count == 0 ? NoModsText : NoMatchesText;
-    }
-
-    private bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-            return false;
-
-        field = value;
-        OnPropertyChanged(propertyName);
-        return true;
-    }
-
-    private void OnPropertyChanged(string? propertyName)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

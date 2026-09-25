@@ -29,18 +29,11 @@ public partial class ModListPage : ContentPage
             _itemsLayout.Span = Math.Max(MinimumColumnCount, (int)(width / MinimumCardWidth));
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        try
-        {
-            await _viewModel.LoadAsync();
-        }
-        catch (Exception exception)
-        {
-            System.Diagnostics.Debug.WriteLine($"[{nameof(ModListPage)}] Loading the mod list failed: {exception}");
-        }
+        _viewModel.LoadCommand.Execute(null);
     }
 
     // While a filter's popup is open, the back button closes it instead of leaving the page.
@@ -49,33 +42,7 @@ public partial class ModListPage : ContentPage
         if (!_viewModel.IsChooserOpen)
             return base.OnBackButtonPressed();
 
-        _viewModel.CloseChooser();
+        _viewModel.CloseChooserCommand.Execute(null);
         return true;
-    }
-
-    private void OnStateFilterTapped(object? sender, TappedEventArgs eventArgs)
-    {
-        _viewModel.OpenStateChooser();
-    }
-
-    private void OnTypeFilterTapped(object? sender, TappedEventArgs eventArgs)
-    {
-        _viewModel.OpenTypeChooser();
-    }
-
-    private void OnSubTypeFilterTapped(object? sender, TappedEventArgs eventArgs)
-    {
-        _viewModel.OpenSubTypeChooser();
-    }
-
-    private void OnChooserBackdropTapped(object? sender, TappedEventArgs eventArgs)
-    {
-        _viewModel.CloseChooser();
-    }
-
-    private void OnChooserOptionTapped(object? sender, TappedEventArgs eventArgs)
-    {
-        if (eventArgs.Parameter is FilterChip chip)
-            _viewModel.SelectChooserChip(chip);
     }
 }

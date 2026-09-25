@@ -12,8 +12,9 @@ The Shizuku-based file access layer is complete and verified on real devices (Mu
 a Samsung phone, Android 16): reading, writing, deleting and creating directories under the Azur Lane
 EN/Global install, with a write-in-progress guard for concurrent same-path writes and idempotent
 delete/mkdir. Full detail in the project's own memory (`shizuku-file-access-plan`) and
-`docs/shizuku-file-commands.md`. The UI so far is a minimal home page (`MainPage`, XAML), the Shizuku form
-(`ShizukuPage`, XAML - see [mobile-app-ui.md](mobile-app-ui.md)), and the old debug buttons, which now live
+`docs/shizuku-file-commands.md`. The UI so far is a minimal home page (`MainPage`, XAML, with `MainViewModel`), the mod library, the settings and the Shizuku form
+(`ShizukuPage`, XAML - see [mobile-app-ui.md](mobile-app-ui.md)), all as XAML pages bound to view models (see the
+"App structure" section in [architecture-overview.md](architecture-overview.md)), and the old debug buttons, which now live
 in `DebugPage` in the `AzurLaneModManager.MobileApp.Prototyping` project - a real UI is planned as part of a full redesign,
 scoped separately from this planning effort.
 

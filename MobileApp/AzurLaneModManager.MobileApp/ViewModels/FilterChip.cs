@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Windows.Input;
 using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
@@ -18,6 +19,11 @@ public sealed class FilterChip : INotifyPropertyChanged
     public object? Value { get; }
 
     public Color AccentColor { get; }
+
+    /// <summary>
+    /// What tapping the choice does; its parameter is this chip. Set by the view model that owns the chip.
+    /// </summary>
+    public ICommand? SelectCommand { get; }
 
     public bool IsSelected
     {
@@ -40,10 +46,11 @@ public sealed class FilterChip : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public FilterChip(string label, object? value, Color accentColor)
+    public FilterChip(string label, object? value, Color accentColor, ICommand? selectCommand = null)
     {
         Label = label;
         Value = value;
         AccentColor = accentColor;
+        SelectCommand = selectCommand;
     }
 }

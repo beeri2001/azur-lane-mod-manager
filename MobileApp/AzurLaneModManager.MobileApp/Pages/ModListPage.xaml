@@ -41,7 +41,7 @@
                     <Border Grid.Column="0"
                             Style="{StaticResource FilterButton}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnStateFilterTapped" />
+                            <TapGestureRecognizer Command="{Binding OpenStateChooserCommand}" />
                         </Border.GestureRecognizers>
                         <!-- The tint is on the grid, not the border: a see-through fill on a rounded border is
                              painted twice at its edge, which shows as a faint outline. -->
@@ -70,7 +70,7 @@
                     <Border Grid.Column="1"
                             Style="{StaticResource FilterButton}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnTypeFilterTapped" />
+                            <TapGestureRecognizer Command="{Binding OpenTypeChooserCommand}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="8"
@@ -97,7 +97,7 @@
                     <Border Grid.Column="2"
                             Style="{StaticResource FilterButton}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnSubTypeFilterTapped" />
+                            <TapGestureRecognizer Command="{Binding OpenSubTypeChooserCommand}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="8"
@@ -215,7 +215,7 @@
         <Grid IsVisible="{Binding IsChooserOpen}">
             <BoxView Color="{x:Static theme:AppColors.PopupBackdrop}">
                 <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnChooserBackdropTapped" />
+                    <TapGestureRecognizer Command="{Binding CloseChooserCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
             <Border MaximumWidthRequest="380"
@@ -242,7 +242,7 @@
                                           Padding="20,12"
                                           BackgroundColor="{Binding SelectionTint}">
                                         <Grid.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnChooserOptionTapped"
+                                            <TapGestureRecognizer Command="{Binding SelectCommand}"
                                                                   CommandParameter="{Binding}" />
                                         </Grid.GestureRecognizers>
                                         <BoxView Grid.Column="0"

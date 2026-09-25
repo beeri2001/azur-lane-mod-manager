@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Pages.MainPage"
+             x:DataType="viewModels:MainViewModel"
              Title="Azur Lane Mod Manager">
     <ScrollView>
         <VerticalStackLayout Padding="24,48"
@@ -12,44 +14,44 @@
                    FontAttributes="Bold"
                    FontSize="30"
                    HorizontalTextAlignment="Center" />
-            <Border x:Name="_shizukuStatusChip"
+            <Border BackgroundColor="{Binding ShizukuStatusColor}"
                     Style="{DynamicResource StatusChip}">
-                <Label x:Name="_shizukuStatusLabel"
+                <Label Text="{Binding ShizukuStatusText}"
                        Style="{DynamicResource StatusChipLabel}" />
             </Border>
-            <Border x:Name="_apiStatusChip"
+            <Border BackgroundColor="{Binding ApiStatusColor}"
                     Style="{DynamicResource StatusChip}">
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnApiStatusTapped" />
+                    <TapGestureRecognizer Command="{Binding SearchApiCommand}" />
                 </Border.GestureRecognizers>
-                <Label x:Name="_apiStatusLabel"
+                <Label Text="{Binding ApiStatusText}"
                        Style="{DynamicResource StatusChipLabel}" />
             </Border>
-            <Border x:Name="_syncStatusChip"
+            <Border BackgroundColor="{Binding SyncStatusColor}"
                     Style="{DynamicResource StatusChip}">
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnSyncStatusTapped" />
+                    <TapGestureRecognizer Command="{Binding SyncCommand}" />
                 </Border.GestureRecognizers>
-                <Label x:Name="_syncStatusLabel"
+                <Label Text="{Binding SyncStatusText}"
                        Style="{DynamicResource StatusChipLabel}" />
             </Border>
             <BoxView HeightRequest="8"
                      Color="Transparent" />
             <Button Text="Mod library"
                     Style="{DynamicResource PrimaryButton}"
-                    Clicked="OnModLibraryButtonClicked" />
+                    Command="{Binding OpenModLibraryCommand}" />
             <Button Text="Server address"
                     Style="{DynamicResource SecondaryButton}"
-                    Clicked="OnServerAddressButtonClicked" />
+                    Command="{Binding EnterServerAddressCommand}" />
             <Button Text="Shizuku settings"
                     Style="{DynamicResource SecondaryButton}"
-                    Clicked="OnShizukuSettingsButtonClicked" />
+                    Command="{Binding OpenShizukuFormCommand}" />
             <Button Text="Settings"
                     Style="{DynamicResource SecondaryButton}"
-                    Clicked="OnSettingsButtonClicked" />
+                    Command="{Binding OpenSettingsCommand}" />
             <Button Text="Debug tools"
                     Style="{DynamicResource SecondaryButton}"
-                    Clicked="OnDebugToolsButtonClicked" />
+                    Command="{Binding OpenDebugToolsCommand}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

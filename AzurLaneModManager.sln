@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileAp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Data", "AzurLaneModManager.Data\AzurLaneModManager.Data.csproj", "{CCB07BC6-EDAF-4F03-94A8-2CED2A2355EC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Mvvm", "AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj", "{244F17DB-BB8C-43EC-94EC-370CE5FB468F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -117,6 +119,18 @@ Global
 		{CCB07BC6-EDAF-4F03-94A8-2CED2A2355EC}.Release|x64.Build.0 = Release|Any CPU
 		{CCB07BC6-EDAF-4F03-94A8-2CED2A2355EC}.Release|x86.ActiveCfg = Release|Any CPU
 		{CCB07BC6-EDAF-4F03-94A8-2CED2A2355EC}.Release|x86.Build.0 = Release|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Debug|x64.Build.0 = Debug|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Debug|x86.Build.0 = Debug|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Release|x64.ActiveCfg = Release|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Release|x64.Build.0 = Release|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Release|x86.ActiveCfg = Release|Any CPU
+		{244F17DB-BB8C-43EC-94EC-370CE5FB468F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

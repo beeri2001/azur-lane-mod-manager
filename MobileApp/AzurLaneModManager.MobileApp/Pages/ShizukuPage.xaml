@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Pages.ShizukuPage"
+             x:DataType="viewModels:ShizukuViewModel"
              Title="Shizuku">
     <ScrollView>
         <VerticalStackLayout Padding="24"
@@ -9,22 +11,23 @@
                              MaximumWidthRequest="480"
                              HorizontalOptions="Center"
                              VerticalOptions="Center">
-            <Border x:Name="_statusChip"
+            <Border BackgroundColor="{Binding StatusColor}"
                     Style="{DynamicResource StatusChip}"
                     Padding="24,12">
-                <Label x:Name="_statusLabel"
+                <Label Text="{Binding StatusText}"
                        Style="{DynamicResource StatusChipLabel}"
                        FontSize="20" />
             </Border>
-            <Label x:Name="_detailLabel"
+            <Label Text="{Binding DetailText}"
                    HorizontalTextAlignment="Center"
                    Opacity="0.8" />
-            <Button x:Name="_actionButton"
+            <Button Text="{Binding ActionText}"
+                    IsVisible="{Binding HasAction}"
                     Style="{DynamicResource PrimaryButton}"
-                    Clicked="OnActionButtonClicked" />
+                    Command="{Binding ActionCommand}" />
             <Button Text="Close"
                     Style="{DynamicResource SecondaryButton}"
-                    Clicked="OnCloseButtonClicked" />
+                    Command="{Binding CloseCommand}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
