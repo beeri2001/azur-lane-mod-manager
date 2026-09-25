@@ -100,19 +100,12 @@ public sealed class ModSyncService
     }
 
     // The discovery reports from Android's own threads, and SyncAsync reports its own failures.
-    private async void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
+    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
     {
         if (discoveryChange.State != ApiDiscoveryState.Found)
             return;
 
-        try
-        {
-            await SyncAsync();
-        }
-        catch (Exception exception)
-        {
-            Android.Util.Log.Error(nameof(ModSyncService), $"Syncing after the Api was found failed: {exception}");
-        }
+        await SyncAsync();
     }
 
     private async Task<List<Mod>> FetchModsAsync(DiscoveredApi api)

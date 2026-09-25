@@ -30,6 +30,17 @@ public sealed class EventBus : IEventBus
 
     public IDisposable Subscribe<TEvent>(Action<TEvent> handler, EventDelivery delivery = EventDelivery.OnPublishingThread) where TEvent : AppEvent
     {
+        return Subscribe<TEvent>(HandleAsync, delivery);
+
+        Task HandleAsync(TEvent appEvent)
+        {
+            handler(appEvent);
+            return Task.CompletedTask;
+        }
+    }
+
+    public IDisposable Subscribe<TEvent>(Func<TEvent, Task> handler, EventDelivery delivery = EventDelivery.OnPublishingThread) where TEvent : AppEvent
+    {
         Action<Action>? runOn = null;
         if (delivery == EventDelivery.OnMainThread)
         {
@@ -38,7 +49,6 @@ public sealed class EventBus : IEventBus
         }
 
         Subscription subscription = new(this, typeof(TEvent), appEvent => handler((TEvent)appEvent), runOn);
-
         lock (_lock)
         {
             Subscription[] current = _subscriptionsByType.GetValueOrDefault(typeof(TEvent)) ?? [];
@@ -72,10 +82,10 @@ public sealed class EventBus : IEventBus
     {
         private readonly EventBus _eventBus;
         private readonly Type _eventType;
-        private readonly Action<AppEvent> _handler;
+        private readonly Func<AppEvent, Task> _handler;
         private readonly Action<Action>? _runOn;
 
-        public Subscription(EventBus eventBus, Type eventType, Action<AppEvent> handler, Action<Action>? runOn)
+        public Subscription(EventBus eventBus, Type eventType, Func<AppEvent, Task> handler, Action<Action>? runOn)
         {
             _eventBus = eventBus;
             _eventType = eventType;
@@ -94,7 +104,10 @@ public sealed class EventBus : IEventBus
             {
                 try
                 {
-                    _handler(appEvent);
+                    // Not awaited: the bus does not wait for a handler's asynchronous work, it only reports it failing.
+                    _handler(appEvent).ContinueWith(
+                        task => handlerFailed(task.Exception!.GetBaseException()),
+                        TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
                 }
                 catch (Exception exception)
                 {

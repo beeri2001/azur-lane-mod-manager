@@ -215,19 +215,12 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         CloseChooser();
     }
 
-    private async void OnSyncStateChanged(SyncStateChanged syncChange)
+    private async Task OnSyncStateChanged(SyncStateChanged syncChange)
     {
         if (syncChange.State is not (ModSyncState.Synced or ModSyncState.Failed))
             return;
 
-        try
-        {
-            await LoadAsync();
-        }
-        catch (Exception exception)
-        {
-            Android.Util.Log.Error(nameof(ModListViewModel), $"Reloading the mod list after a sync failed: {exception}");
-        }
+        await LoadAsync();
     }
 
     private static ModListItem CreateItem(Mod mod)

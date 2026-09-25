@@ -56,7 +56,7 @@ public partial class MainPage : ContentPage
         {
             _startupChecksDone = true;
             _apiDiscoveryService.Start();
-            _ = ShowShizukuFormIfUnavailableAsync();
+            Dispatcher.DispatchAsync(ShowShizukuFormIfUnavailableAsync);
         }
     }
 
@@ -79,21 +79,10 @@ public partial class MainPage : ContentPage
         ShowSyncState();
     }
 
+    // SyncAsync reports its own failures (the sync state becomes Failed).
     private void OnSyncStatusTapped(object? sender, TappedEventArgs eventArgs)
     {
-        _ = SyncAsync();
-    }
-
-    private async Task SyncAsync()
-    {
-        try
-        {
-            await _modSyncService.SyncAsync();
-        }
-        catch (Exception exception)
-        {
-            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Syncing failed: {exception}");
-        }
+        Task.Run(_modSyncService.SyncAsync);
     }
 
     private void ShowSyncState()

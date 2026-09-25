@@ -20,4 +20,10 @@ public interface IEventBus
     /// <see cref="EventDelivery.OnMainThread"/> was asked for, but this bus has no way to reach a main thread.
     /// </exception>
     IDisposable Subscribe<TEvent>(Action<TEvent> handler, EventDelivery delivery = EventDelivery.OnPublishingThread) where TEvent : AppEvent;
+
+    /// <summary>
+    /// The same for a handler that does asynchronous work. The bus starts it and does not wait for it; when the returned
+    /// task fails, the failure is reported like an exception thrown by a normal handler.
+    /// </summary>
+    IDisposable Subscribe<TEvent>(Func<TEvent, Task> handler, EventDelivery delivery = EventDelivery.OnPublishingThread) where TEvent : AppEvent;
 }

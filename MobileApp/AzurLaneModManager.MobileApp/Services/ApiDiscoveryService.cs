@@ -99,9 +99,25 @@ public sealed class ApiDiscoveryService
         }
 
         PublishStateChanged();
-        _ = TrySavedAddressAsync(searchId);
-        _ = ScanLocalNetworkAsync(searchId);
-        _ = GiveUpAfterTimeoutAsync(searchId);
+        RunInBackground(() => TrySavedAddressAsync(searchId), "Trying the saved address");
+        RunInBackground(() => ScanLocalNetworkAsync(searchId), "Scanning the local network");
+        RunInBackground(() => GiveUpAfterTimeoutAsync(searchId), "Giving up the search");
+    }
+
+    // Starts work that nobody waits for. A failure is logged, and does not disappear with the task.
+    private static void RunInBackground(Func<Task> work, string description)
+    {
+        Task.Run(async () =>
+        {
+            try
+            {
+                await work();
+            }
+            catch (Exception exception)
+            {
+                Android.Util.Log.Error(nameof(ApiDiscoveryService), $"{description} failed: {exception}");
+            }
+        });
     }
 
     private async Task GiveUpAfterTimeoutAsync(int searchId)
@@ -175,7 +191,7 @@ public sealed class ApiDiscoveryService
 
     private void OnResolved(int searchId, NsdServiceInfo serviceInfo)
     {
-        _ = VerifyAsync(searchId, serviceInfo);
+        RunInBackground(() => VerifyAsync(searchId, serviceInfo), "Verifying the found service");
     }
 
     private void OnResolveFinished(int searchId)
