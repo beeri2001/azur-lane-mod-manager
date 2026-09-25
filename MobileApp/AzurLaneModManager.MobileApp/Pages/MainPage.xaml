@@ -25,6 +25,14 @@
                 <Label x:Name="_apiStatusLabel"
                        Style="{DynamicResource StatusChipLabel}" />
             </Border>
+            <Border x:Name="_syncStatusChip"
+                    Style="{DynamicResource StatusChip}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSyncStatusTapped" />
+                </Border.GestureRecognizers>
+                <Label x:Name="_syncStatusLabel"
+                       Style="{DynamicResource StatusChipLabel}" />
+            </Border>
             <BoxView HeightRequest="8"
                      Color="Transparent" />
             <Button Text="Mod library"

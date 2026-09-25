@@ -16,9 +16,4 @@ public static class ApiDiscovery
     /// advertisement; this is what a manually typed address falls back to.
     /// </summary>
     public const int DefaultPort = 5050;
-
-    /// <summary>
-    /// The path that answers with <see cref="AppIdentity.Name"/>, so an app can check that an address really is the Api.
-    /// </summary>
-    public const string IdentityPath = "/";
 }

@@ -80,6 +80,27 @@ Uninstall is the same shape with `DesiredInstalled = false` and `MobileApp` dele
 instead (already idempotent - see the Shizuku writer's delete behavior). A character's "default" state needs
 no stored file: deleting the modded file makes the game re-download its own genuine copy.
 
+## Built so far (2026-09-25)
+
+The Api-to-phone direction of the sync: `ModSyncService` on the phone finds the Api (see [api.md](api.md)), reads
+`GET /mods`, adds/updates mods whose `Revision` differs and removes mods the Api no longer has (the phone's own install
+state is kept when a mod is updated), then downloads every preview image and every mod file that is not on the phone yet.
+Previews and mod files go through one download path: the request object (from `AzurLaneModManager.Core/Requests`, the
+same route definitions the Api maps its endpoints from), streamed to a temporary file, checked against `ContentHash`
+when there is one (previews have none), and moved into place. Files live in the app's own storage
+(`Previews/<modId>`, `ModFiles/<fileId>`). A failed download does not stop the others and is tried again by the next
+sync. A file already on the phone only counts as present when its size matches `ContentLength`, and a failed or
+interrupted download deletes its temporary file. Verified on the MuMu emulator with a small test catalog (37 checks,
+all passing): fresh sync with matching hashes; a second sync that changes nothing; a mod removed and one added on the
+Api; a changed mod (new revision and file content); a file the Api cannot serve (404) and one whose bytes do not match
+its hash (refused, nothing left behind, the retry completes); a truncated local file downloaded again; the Api stopped
+in the middle of a 400 MB download; the Api stopped altogether (the cached library still shows); repeated taps on the
+chip; and 12 mods with 14 MB previews (they render, scrolling is fine, about 85 MB Java heap). Not verified: the real
+phone, and a full-size catalog (about 2.75 GB). Known limits: a same-size corruption of a local file is not noticed,
+there is no resuming of a half-downloaded file, and full-size previews are downloaded and decoded as they are (a
+thumbnail from the Api would be lighter). Not built yet: pushing changes from the phone, the reconcile report,
+conflicts, progress in bytes, a manual "sync now" outside the home page chip.
+
 ## Open questions
 
 - Push vs poll on the MobileApp side: does it check for pending desired-state changes only when the user

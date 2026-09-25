@@ -1,11 +1,10 @@
-using System.Text.Json.Serialization;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Importing;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Core;
-using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
 using Microsoft.AspNetCore.Http.Json;
 
@@ -72,14 +71,14 @@ if (commandArguments.Length > 0 && commandArguments[0] == RemoveCommand)
     return;
 }
 
-app.MapGet(ApiDiscovery.IdentityPath, () => AppIdentity.Name);
+app.MapGet(GetIdentityRequest.Route, () => AppIdentity.Name);
 app.MapModEndpoints();
 
 app.Run();
 
 void ConfigureJson(JsonOptions options)
 {
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    ApiJson.Configure(options.SerializerOptions);
 }
 
 void PrintFirewallHelp()

@@ -31,7 +31,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<IReadOnlyList<Mod>> GetModsAsync(CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         return await database.Mods
             .Include(mod => mod.Files)
@@ -43,7 +43,7 @@ public sealed class ModCatalogStore
 
     public async Task<int> CountModsAsync(CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         return await database.Mods.CountAsync(cancellationToken);
     }
@@ -53,7 +53,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<Mod?> GetModAsync(Guid modId, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         return await database.Mods
             .Include(mod => mod.Files)
@@ -67,7 +67,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<ModFile?> FindFileAsync(Guid modId, Guid fileId, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         return await database.ModFiles
             .AsNoTracking()
@@ -80,7 +80,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<Mod?> RemoveModAsync(string name, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         Mod? mod = await database.Mods
             .Include(entity => entity.Files)
@@ -97,7 +97,7 @@ public sealed class ModCatalogStore
 
     public async Task<bool> ModNameExistsAsync(string name, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         return await database.Mods.AnyAsync(mod => mod.Name == name, cancellationToken);
     }
@@ -108,19 +108,80 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task AddModAsync(Mod mod, CancellationToken cancellationToken = default)
     {
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
+
+        AddMod(database, mod);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Bring a mod in line with a copy from the Api: add it when it is new, otherwise update its metadata and files and
+    /// leave this device's own install state alone.
+    /// </summary>
+    public async Task UpsertModAsync(Mod mod, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
+
+        Mod? existing = await database.Mods
+            .Include(entity => entity.Files)
+            .FirstOrDefaultAsync(entity => entity.Id == mod.Id, cancellationToken);
+
+        if (existing is null)
+            AddMod(database, mod);
+        else
+            UpdateMod(database, existing, mod);
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    // Its files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
+    private static void AddMod(ModCatalogDbContext database, Mod mod)
+    {
         foreach (ModFile file in mod.Files)
             file.ModId = mod.Id;
 
         mod.InstallState ??= new ModInstallState();
         mod.InstallState.ModId = mod.Id;
 
-        await using ModCatalogDbContext database = await CreateDatabaseAsync(cancellationToken);
-
         database.Mods.Add(mod);
+    }
+
+    // Copies the metadata and the files of the new version onto the stored mod; its install state is not touched.
+    private static void UpdateMod(ModCatalogDbContext database, Mod existing, Mod updated)
+    {
+        database.Entry(existing).CurrentValues.SetValues(updated);
+
+        foreach (ModFile removedFile in existing.Files.Where(file => updated.Files.All(updatedFile => updatedFile.Id != file.Id)).ToList())
+            existing.Files.Remove(removedFile);
+
+        foreach (ModFile updatedFile in updated.Files)
+        {
+            updatedFile.ModId = updated.Id;
+
+            ModFile? existingFile = existing.Files.FirstOrDefault(file => file.Id == updatedFile.Id);
+            if (existingFile is null)
+                existing.Files.Add(updatedFile);
+            else
+                database.Entry(existingFile).CurrentValues.SetValues(updatedFile);
+        }
+    }
+
+    /// <summary>
+    /// Remove the mod with this id, with its files and install state. Does nothing when there is no such mod.
+    /// </summary>
+    public async Task RemoveModAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
+
+        Mod? mod = await database.Mods.FirstOrDefaultAsync(entity => entity.Id == modId, cancellationToken);
+        if (mod is null)
+            return;
+
+        database.Mods.Remove(mod);
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task<ModCatalogDbContext> CreateDatabaseAsync(CancellationToken cancellationToken)
+    private async Task<ModCatalogDbContext> GetDatabaseAsync(CancellationToken cancellationToken)
     {
         ModCatalogDbContext database = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
 

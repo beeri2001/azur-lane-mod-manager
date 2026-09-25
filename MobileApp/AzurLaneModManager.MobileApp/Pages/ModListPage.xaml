@@ -154,7 +154,11 @@
                                 <Grid Grid.Row="0"
                                       HeightRequest="104"
                                       BackgroundColor="{Binding PlaceholderColor}">
+                                    <Image Source="{Binding PreviewPath}"
+                                           IsVisible="{Binding HasPreview}"
+                                           Aspect="AspectFill" />
                                     <Label Text="{Binding Initial}"
+                                           IsVisible="{Binding HasPlaceholder}"
                                            FontSize="44"
                                            FontAttributes="Bold"
                                            TextColor="{x:Static theme:AppColors.OnAccent}"

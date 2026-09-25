@@ -31,6 +31,18 @@ public sealed class ModListItem
     public string? SubCategory { get; }
 
     /// <summary>
+    /// The file with the mod's preview image, or null when the mod has none on this phone (yet).
+    /// </summary>
+    public string? PreviewPath { get; }
+
+    public bool HasPreview => PreviewPath is not null;
+
+    /// <summary>
+    /// Whether the card shows the letter placeholder, which it does until the mod's preview image is on the phone.
+    /// </summary>
+    public bool HasPlaceholder => PreviewPath is null;
+
+    /// <summary>
     /// A faint tint of the subtype's colour for the text area of the card; see-through when the mod has no subtype or is static.
     /// </summary>
     public Color SubTypeTint { get; }
@@ -40,9 +52,10 @@ public sealed class ModListItem
     /// </summary>
     public string SearchText { get; }
 
-    public ModListItem(string name, string? characterOrShip, string category, string? subCategory, string subtitle, ModListStatus status, string statusText)
+    public ModListItem(string name, string? characterOrShip, string category, string? subCategory, string? previewPath, string subtitle, ModListStatus status, string statusText)
     {
         SubCategory = subCategory;
+        PreviewPath = previewPath;
         // Static skins are the plain case, so their cards look like every card without a subtype.
         SubTypeTint = string.IsNullOrEmpty(subCategory) || string.Equals(subCategory, "static", StringComparison.OrdinalIgnoreCase)
             ? Colors.Transparent

@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
@@ -198,7 +199,9 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     {
         (ModListStatus status, string statusText) = DescribeStatus(mod.InstallState);
 
-        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, DescribeMod(mod), status, statusText);
+        string previewPath = LocalModStorage.GetPreviewPath(mod.Id);
+
+        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, File.Exists(previewPath) ? previewPath : null, DescribeMod(mod), status, statusText);
     }
 
     private static string DescribeMod(Mod mod)

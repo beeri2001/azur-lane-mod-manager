@@ -39,6 +39,7 @@ public static class MauiProgram
         // the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
         builder.Services.AddSingleton<ApiDiscoveryService>();
+        builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<SampleModSeeder>();
         builder.Services.AddSingleton<ModListViewModel>();
         builder.Services.AddSingleton<ModListPage>();

@@ -13,21 +13,24 @@ public partial class MainPage : ContentPage
     private readonly ShizukuService _shizukuService;
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly ModSyncService _modSyncService;
     private readonly ModListPage _modListPage;
     private readonly DebugPage _debugPage;
     private bool _startupChecksDone;
 
-    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ApiDiscoveryService apiDiscoveryService, ModListPage modListPage, DebugPage debugPage)
+    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ApiDiscoveryService apiDiscoveryService, ModSyncService modSyncService, ModListPage modListPage, DebugPage debugPage)
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscoveryService = apiDiscoveryService;
+        _modSyncService = modSyncService;
         _modListPage = modListPage;
         _debugPage = debugPage;
 
         InitializeComponent();
         ShowState(_shizukuService.State);
         ShowApiState();
+        ShowSyncState();
     }
 
     protected override void OnAppearing()
@@ -36,8 +39,10 @@ public partial class MainPage : ContentPage
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         _apiDiscoveryService.StateChanged += OnApiDiscoveryStateChanged;
+        _modSyncService.StateChanged += OnSyncStateChanged;
         ShowState(_shizukuService.State);
         ShowApiState();
+        ShowSyncState();
 
         if (!_startupChecksDone)
         {
@@ -53,12 +58,64 @@ public partial class MainPage : ContentPage
 
         _shizukuService.StateChanged -= OnShizukuStateChanged;
         _apiDiscoveryService.StateChanged -= OnApiDiscoveryStateChanged;
+        _modSyncService.StateChanged -= OnSyncStateChanged;
     }
 
     private void OnApiDiscoveryStateChanged(object? sender, EventArgs eventArgs)
     {
         // The discovery reports from Android's own threads.
         MainThread.BeginInvokeOnMainThread(ShowApiState);
+
+        // The library is synced as soon as the Api is found.
+        if (_apiDiscoveryService.State == ApiDiscoveryState.Found)
+            _ = SyncAsync();
+    }
+
+    private void OnSyncStateChanged(object? sender, EventArgs eventArgs)
+    {
+        MainThread.BeginInvokeOnMainThread(ShowSyncState);
+    }
+
+    private void OnSyncStatusTapped(object? sender, TappedEventArgs eventArgs)
+    {
+        _ = SyncAsync();
+    }
+
+    private async Task SyncAsync()
+    {
+        try
+        {
+            await _modSyncService.SyncAsync();
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Syncing failed: {exception}");
+        }
+    }
+
+    private void ShowSyncState()
+    {
+        MainThreadGuard.ThrowIfNotOnMainThread();
+
+        switch (_modSyncService.State)
+        {
+            case ModSyncState.Syncing:
+                _syncStatusLabel.Text = $"Library: {_modSyncService.Message}";
+                _syncStatusChip.BackgroundColor = AppColors.StatusPending;
+                break;
+            case ModSyncState.Synced:
+                _syncStatusLabel.Text = $"Library: {_modSyncService.Message}";
+                _syncStatusChip.BackgroundColor = AppColors.StatusInstalled;
+                break;
+            case ModSyncState.Failed:
+                _syncStatusLabel.Text = $"Library: {_modSyncService.Message} (tap to retry)";
+                _syncStatusChip.BackgroundColor = AppColors.StatusWarning;
+                break;
+            default:
+                _syncStatusLabel.Text = "Library: not synced yet";
+                _syncStatusChip.BackgroundColor = AppColors.StatusNotInstalled;
+                break;
+        }
     }
 
     private void ShowApiState()

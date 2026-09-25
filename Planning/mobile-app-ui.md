@@ -52,8 +52,10 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip,
    the name, and character/category plus file count. The column count follows the screen width (2 on a phone
    in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
-   page's "add sample mods" button, since syncing with the Api doesn't exist yet). Not built yet: preview
-   images, refresh/sync, tapping into a mod.
+   page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
+   page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs
+   again), and cards show the mod's real preview image once it is on the phone (the letter placeholder until then, and
+   for mods without a preview). Not built yet: tapping into a mod, a refresh on the library page itself.
    **Filters (built 2026-09-25, user's request):** a search box (matches the mod's name, which is the skin name,
    and the ship's name) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
    2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter

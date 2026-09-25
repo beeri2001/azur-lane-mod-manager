@@ -1,5 +1,6 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
 
 namespace AzurLaneModManager.Api.Endpoints;
@@ -15,10 +16,10 @@ public static class ModEndpoints
 
     public static void MapModEndpoints(this WebApplication app)
     {
-        app.MapGet("/mods", GetModsAsync);
-        app.MapGet("/mods/{modId:guid}", GetModAsync);
-        app.MapGet("/mods/{modId:guid}/files/{fileId:guid}", GetFileAsync);
-        app.MapGet("/mods/{modId:guid}/preview", GetPreviewAsync);
+        app.MapGet(GetModsRequest.Route, GetModsAsync);
+        app.MapGet(GetModRequest.Route, GetModAsync);
+        app.MapGet(GetModFileRequest.Route, GetFileAsync);
+        app.MapGet(GetModPreviewRequest.Route, GetPreviewAsync);
     }
 
     private static async Task<IResult> GetModsAsync(ModCatalogStore modCatalogStore, CancellationToken cancellationToken)

@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Discovery;
+using AzurLaneModManager.Core.Requests;
 
 namespace AzurLaneModManager.MobileApp.Services;
 
@@ -54,8 +55,10 @@ public sealed class ApiDiscoveryService
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
     private int _searchId;
-    private ApiDiscoveryState _state = ApiDiscoveryState.NotStarted;
-    private DiscoveredApi? _api;
+    // Changed under the lock, read without it: each is a single value, and a reader that sees a new state before the
+    // matching Api (or the other way round) only shows the change a moment late.
+    private volatile ApiDiscoveryState _state = ApiDiscoveryState.NotStarted;
+    private volatile DiscoveredApi? _api;
 
     /// <summary>
     /// Raised when the state or the found Api changes, on whichever thread made the change.
@@ -68,23 +71,9 @@ public sealed class ApiDiscoveryService
             ?? throw new InvalidOperationException("Android has no network service discovery."));
     }
 
-    public ApiDiscoveryState State
-    {
-        get
-        {
-            lock (_lock)
-                return _state;
-        }
-    }
+    public ApiDiscoveryState State => _state;
 
-    public DiscoveredApi? Api
-    {
-        get
-        {
-            lock (_lock)
-                return _api;
-        }
-    }
+    public DiscoveredApi? Api => _api;
 
     /// <summary>
     /// Start (or restart) looking for the Api. Gives up with <see cref="ApiDiscoveryState.NotFound"/> after a while.
@@ -228,15 +217,13 @@ public sealed class ApiDiscoveryService
     // With a search id the result only counts while that search is still the current one.
     private void SetFound(int? searchId, string name, Uri baseUri, string route)
     {
-        Android.Util.Log.Info(nameof(ApiDiscoveryService), $"Found '{name}' at {baseUri} ({route}).");
-
         lock (_lock)
         {
+            // Once one answer is accepted the search id moves on, so the other answers that arrive after it are ignored.
             if (searchId is not null && searchId != _searchId)
                 return;
 
-            if (searchId is not null && _state == ApiDiscoveryState.Found)
-                return;
+            Android.Util.Log.Info(nameof(ApiDiscoveryService), $"Found '{name}' at {baseUri} ({route}).");
 
             StopDiscovery();
             _searchId++;
@@ -325,8 +312,10 @@ public sealed class ApiDiscoveryService
     {
         try
         {
-            string answer = await httpClient.GetStringAsync(new Uri(baseUri, ApiDiscovery.IdentityPath));
-            return answer == AppIdentity.Name;
+            using HttpRequestMessage request = new GetIdentityRequest().ToHttpRequest(baseUri);
+            using HttpResponseMessage response = await httpClient.SendAsync(request);
+
+            return response.IsSuccessStatusCode && await response.Content.ReadAsStringAsync() == AppIdentity.Name;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
