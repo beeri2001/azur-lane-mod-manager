@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.FileScanning.Models;
+namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 
 /// <summary>
 /// Result of scanning a game's asset directory.

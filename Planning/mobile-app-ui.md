@@ -32,6 +32,12 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    `AzurLaneFileAccessUnavailableException`, which by design means "send the user to Shizuku setup", so the
    app catches that in one place and opens this form. Once the state becomes `Ready` the form can close.
    It can be dismissed: Shizuku is only required when actually touching the game's files (see Decisions).
+   **Built 2026-09-25** (`ShizukuPage`, XAML, opened through `IShizukuFormLauncher`) and verified on the MuMu
+   emulator: opens at startup when Shizuku isn't running, follows the live state (stopping Shizuku while it
+   is open switches it to "not running"), closes by itself when Shizuku becomes ready, and opens on demand
+   from a "Shizuku settings" button. The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
+   and opening the form) is wired in the debug page but not exercised yet, since the debug test services
+   catch their own errors; the real screens will exercise it.
 2. **Api connection.** Discovery status (searching / found `<name/IP>` / not found), manual-IP entry as the
    fallback (see [architecture-overview.md](architecture-overview.md)), and a persistent "working offline
    from cache, last synced `<time>`" banner when the Api isn't currently reachable - the local SQLite cache

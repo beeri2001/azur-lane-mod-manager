@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AzurLaneModManager.MobileApp.Pages.MainPage"
+             Title="Azur Lane Mod Manager">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+            <Label Text="Azur Lane Mod Manager"
+                   FontAttributes="Bold"
+                   FontSize="28"
+                   HorizontalTextAlignment="Center" />
+            <Label x:Name="_shizukuStatusLabel"
+                   HorizontalTextAlignment="Center" />
+            <Button Text="Shizuku settings"
+                    Clicked="OnShizukuSettingsButtonClicked" />
+            <Button Text="Debug tools"
+                    Clicked="OnDebugToolsButtonClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,20 +1,22 @@
-using AzurLaneModManager.MobileApp.Prototyping;
-using AzurLaneModManager.MobileApp.Services;
+using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
-namespace AzurLaneModManager.MobileApp.Pages;
+namespace AzurLaneModManager.MobileApp.Prototyping;
 
-public class MainPage : ContentPage
+/// <summary>
+/// The old main page, kept as a home for all the debug and test buttons.
+/// </summary>
+public class DebugPage : ContentPage
 {
     private readonly ShizukuService _shizukuService;
+    private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly FileScanDebugService _fileScanDebugService;
     private readonly FileWriteDebugService _fileWriteDebugService;
     private readonly ModInstallDebugService _modInstallDebugService;
     private readonly ShizukuKillMidReadDebugService _shizukuKillMidReadDebugService;
     private readonly ConcurrencyDebugService _concurrencyDebugService;
-    private readonly Label _statusLabel;
-    private readonly Label _detailLabel;
-    private readonly Button _actionButton;
+    private readonly Label _shizukuStatusLabel;
+    private readonly Button _shizukuSettingsButton;
     private readonly Label _scanLabel;
     private readonly Button _writeCheckButton;
     private readonly Button _extraChecksButton;
@@ -26,25 +28,26 @@ public class MainPage : ContentPage
     private readonly Button _concurrentWriteAndDeleteButton;
     private readonly Label _writeCheckLabel;
 
-    public MainPage(ShizukuService shizukuService, FileScanDebugService fileScanDebugService, FileWriteDebugService fileWriteDebugService,
-        ModInstallDebugService modInstallDebugService, ShizukuKillMidReadDebugService shizukuKillMidReadDebugService, ConcurrencyDebugService concurrencyDebugService)
+    public DebugPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, FileScanDebugService fileScanDebugService,
+        FileWriteDebugService fileWriteDebugService, ModInstallDebugService modInstallDebugService,
+        ShizukuKillMidReadDebugService shizukuKillMidReadDebugService, ConcurrencyDebugService concurrencyDebugService)
     {
         _shizukuService = shizukuService;
+        _shizukuFormLauncher = shizukuFormLauncher;
         _fileScanDebugService = fileScanDebugService;
         _fileWriteDebugService = fileWriteDebugService;
         _modInstallDebugService = modInstallDebugService;
         _shizukuKillMidReadDebugService = shizukuKillMidReadDebugService;
         _concurrencyDebugService = concurrencyDebugService;
 
-        _statusLabel = new Label
+        _shizukuStatusLabel = new Label
         {
             FontAttributes = FontAttributes.Bold,
             FontSize = 20,
             HorizontalTextAlignment = TextAlignment.Center
         };
-        _detailLabel = new Label { HorizontalTextAlignment = TextAlignment.Center };
-        _actionButton = new Button();
-        _actionButton.Clicked += OnActionButtonClicked;
+        _shizukuSettingsButton = new Button { Text = "Shizuku settings" };
+        _shizukuSettingsButton.Clicked += OnShizukuSettingsButtonClicked;
         _scanLabel = new Label();
         _writeCheckButton = new Button { Text = "Debug: run write check" };
         _writeCheckButton.Clicked += OnWriteCheckButtonClicked;
@@ -64,7 +67,7 @@ public class MainPage : ContentPage
         _concurrentWriteAndDeleteButton.Clicked += OnConcurrentWriteAndDeleteButtonClicked;
         _writeCheckLabel = new Label();
 
-        Title = "AzurLaneModManager.MobileApp";
+        Title = "Debug tools";
         // A plain VerticalStackLayout stopped fitting the screen once enough debug buttons were added; wrapped
         // in a ScrollView so everything below the fold, including the result label, stays reachable.
         Content = new ScrollView
@@ -78,12 +81,11 @@ public class MainPage : ContentPage
                     new Label
                     {
                         HorizontalOptions = LayoutOptions.Center,
-                        Text = "Azur Lane Mod Manager Mobile App",
+                        Text = "Debug tools",
                         VerticalOptions = LayoutOptions.Center
                     },
-                    _statusLabel,
-                    _detailLabel,
-                    _actionButton,
+                    _shizukuStatusLabel,
+                    _shizukuSettingsButton,
                     _scanLabel,
                     _writeCheckButton,
                     _extraChecksButton,
@@ -141,35 +143,7 @@ public class MainPage : ContentPage
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        (string status, string detail, string? actionText) = state switch
-        {
-            ShizukuState.NotInstalled => (
-                "Shizuku is not installed",
-                "This app needs Shizuku to read the game's files.",
-                "Get Shizuku"),
-            ShizukuState.NotRunning => (
-                "Shizuku is not running",
-                "Open Shizuku and tap Start, then come back here.",
-                "Open Shizuku"),
-            ShizukuState.PermissionRequired => (
-                "Permission needed",
-                "Allow this app in Shizuku so it can read the game's files.",
-                "Grant permission"),
-            ShizukuState.PermissionDenied => (
-                "Permission denied",
-                "Allow this app in Shizuku's list of authorized apps, then come back here.",
-                "Open Shizuku"),
-            ShizukuState.Ready => (
-                "Shizuku is ready",
-                "This app can access the game's files.",
-                null),
-            _ => (state.ToString(), string.Empty, null)
-        };
-
-        _statusLabel.Text = status;
-        _detailLabel.Text = detail;
-        _actionButton.Text = actionText;
-        _actionButton.IsVisible = actionText is not null;
+        _shizukuStatusLabel.Text = $"Shizuku: {state}";
         _writeCheckButton.IsVisible = state == ShizukuState.Ready;
         _extraChecksButton.IsVisible = state == ShizukuState.Ready;
         _modInstallButton.IsVisible = state == ShizukuState.Ready;
@@ -236,9 +210,15 @@ public class MainPage : ContentPage
         {
             _writeCheckLabel.Text = await Task.Run(check);
         }
+        catch (AzurLaneFileAccessUnavailableException exception)
+        {
+            System.Diagnostics.Debug.WriteLine($"[{nameof(DebugPage)}] The {name} failed, Shizuku is unavailable: {exception}");
+            _writeCheckLabel.Text = $"The {name} failed: {exception.Message}";
+            await ShowShizukuFormAsync();
+        }
         catch (Exception exception)
         {
-            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] The {name} failed: {exception}");
+            System.Diagnostics.Debug.WriteLine($"[{nameof(DebugPage)}] The {name} failed: {exception}");
             _writeCheckLabel.Text = $"The {name} failed: {exception.Message}";
         }
         finally
@@ -254,25 +234,21 @@ public class MainPage : ContentPage
         }
     }
 
-    private async void OnActionButtonClicked(object? sender, EventArgs eventArgs)
+    private async void OnShizukuSettingsButtonClicked(object? sender, EventArgs eventArgs)
+    {
+        await ShowShizukuFormAsync();
+    }
+
+    private async Task ShowShizukuFormAsync()
     {
         try
         {
-            switch (_shizukuService.State)
-            {
-                case ShizukuState.PermissionRequired:
-                    await _shizukuService.RequestPermissionAsync();
-                    break;
-                case ShizukuState.Ready:
-                    break;
-                default:
-                    _shizukuService.OpenShizuku();
-                    break;
-            }
+            await _shizukuFormLauncher.ShowAsync();
         }
         catch (Exception exception)
         {
-            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Shizuku action failed: {exception}");
+            System.Diagnostics.Debug.WriteLine($"[{nameof(DebugPage)}] Opening the Shizuku form failed: {exception}");
         }
     }
+
 }

@@ -44,7 +44,7 @@ A single importable mod, made of one or more target files.
 - `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: the existing
   scan code already treats a "skin" as a combination of multiple bundles of different types (e.g. a
   `live2d` bundle plus a `spinepainting` one together), see
-  `MobileApp/.../FileScanning/Models/BundleInfo.cs`. A future loading-screen mod might replace one or two
+  `MobileApp.Prototyping/FileScanning/Models/BundleInfo.cs`. A future loading-screen mod might replace one or two
   files somewhere else entirely in the game's files.
 
 ## ModFile
@@ -64,7 +64,7 @@ One target file within a mod.
   compare. The existing debug tooling already hashes this way; reusing it here is just applying it as an
   identity, not new tech.
 
-Note: the existing `BundleType` enum (`MobileApp.FileScanning.Models.BundleType`) and `BundleInfo` stay
+Note: the existing `BundleType` enum (`MobileApp.Prototyping.FileScanning.Models.BundleType`) and `BundleInfo` stay
 MobileApp-only - they're about *scanning what already exists* under the 4 known `AssetBundles` types today,
 a narrower and separate concern from *what a mod's files target*. They don't move to Core and `ModFile`
 doesn't depend on them.

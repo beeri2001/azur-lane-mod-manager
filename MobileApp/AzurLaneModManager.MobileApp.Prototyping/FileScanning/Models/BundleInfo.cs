@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.FileScanning.Models;
+namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 
 /// <summary>
 /// Represents an individual asset bundle file.

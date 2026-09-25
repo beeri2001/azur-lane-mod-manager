@@ -1,8 +1,8 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
 using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
-using AzurLaneModManager.MobileApp.FileScanning.Models;
+using AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 
-namespace AzurLaneModManager.MobileApp.FileScanning;
+namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 /// <summary>
 /// Orchestrates the scanning of Azur Lane asset bundles across multiple bundle types.

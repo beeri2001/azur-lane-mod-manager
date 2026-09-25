@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.FileScanning;
+namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 /// <summary>
 /// Constants used throughout the file scanning module.

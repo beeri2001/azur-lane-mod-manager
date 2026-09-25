@@ -2,11 +2,11 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.MobileApp.FileScanning;
-using AzurLaneModManager.MobileApp.FileScanning.Models;
+using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
+using AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.Prototyping;
 
 /// <summary>
 /// In-memory service that runs the game file scan and keeps its latest result, for showing and debugging.

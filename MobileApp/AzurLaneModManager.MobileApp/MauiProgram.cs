@@ -1,7 +1,7 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.MobileApp.FileScanning;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.Prototyping;
+using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
@@ -32,6 +32,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShizukuKillMidReadDebugService>(CreateShizukuKillMidReadDebugService);
         builder.Services.AddSingleton<ConcurrencyDebugService>(CreateConcurrencyDebugService);
 
+        builder.Services.AddSingleton<ShizukuPage>();
+        builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
+        builder.Services.AddSingleton<DebugPage>();
         builder.Services.AddSingleton<MainPage>();
 
         return builder.Build();

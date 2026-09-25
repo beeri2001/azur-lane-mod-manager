@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.FileScanning.Models;
+namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 
 /// <summary>
 /// Type of asset bundle, corresponding to directories in game asset files.
