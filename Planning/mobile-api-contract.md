@@ -30,10 +30,11 @@ This also answers the "does MobileApp cache a local copy" open question from
    what changed.
 2. **File content** - `GET /mods/{modId}/files/{fileId}`: streams one `ModFile`'s bytes (addressed by its
    own `Id`, not its path - see [domain-model.md](domain-model.md)), so `MobileApp` can write it to
-   `TargetPath` via the existing `AzurLaneFileWriter_Shizuku`. Fetched on demand per file, not bundled into
-   the catalog response.
+   `TargetPath` via the existing `AzurLaneFileWriter_Shizuku`. Downloaded per file during sync (the phone
+   keeps the full library locally, see the sync flow below), not bundled into the catalog response.
 3. **Preview image** - `GET /mods/{modId}/preview`: streams the mod's preview image if `HasPreviewImage` is
-   true (see [domain-model.md](domain-model.md)). Same on-demand shape as file content.
+   true (see [domain-model.md](domain-model.md)). Same per-file shape as file content, also downloaded during
+   sync and cached on the phone.
 4. **Discovery** - not HTTP; mDNS/DNS-SD as decided in [architecture-overview.md](architecture-overview.md).
 
 ## What Api needs from MobileApp
@@ -59,28 +60,44 @@ Included here since it shares the same catalog rather than a separate surface:
 
 1. User marks a mod "installed" in `DesktopApp` -> `PUT /mods/{id}/desired-state` -> Api records
    `DesiredInstalled = true` (in its SQLite database).
-2. `MobileApp` (next time it's on the LAN and open, or on a periodic check) calls `GET /mods`, diffs the
-   result against its local SQLite cache, and finds a mod where desired != actual.
-3. `MobileApp` downloads that mod's files (`GET /mods/{id}/files/...`) and writes them via the Shizuku
-   writer.
-4. `MobileApp` reports back (`POST /mods/{id}/state`) with what it actually wrote and the hashes it
-   confirmed, and updates its own local SQLite cache to match.
+2. `MobileApp` (next time it's on the LAN and open, or on a periodic check) calls `GET /mods` and syncs
+   **everything**: it diffs the result against its local SQLite cache and downloads every new or changed
+   file (`GET /mods/{id}/files/...`, checked against `ContentHash`) and preview image into its own local mod
+   storage, and removes local copies of mods deleted on the Api. Decided 2026-09-25 (user): the phone holds
+   the full library so it can switch mods with the Api unreachable - see [mobile-app-ui.md](mobile-app-ui.md).
+3. For each mod where desired != actual, `MobileApp` applies it from its **local** copy via the Shizuku
+   writer - no Api needed for this step.
+4. `MobileApp` records the result in its local SQLite cache immediately, and reports it back
+   (`POST /mods/{id}/state`, what it actually wrote and the hashes it confirmed) as soon as the Api is
+   reachable - possibly later than the change itself.
 5. `Api` updates `ActualInstalled`; `DesktopApp`'s next `GET /mods` reflects it.
 
+Steps 2 and 4's report need the Api; step 3 does not. A toggle made on the phone while offline sets
+`DesiredInstalled` locally and is applied immediately, then pushed to the Api on the next connection - which
+makes "who wins" if the desktop changed the same mod meanwhile a real conflict question (see below).
+
 Uninstall is the same shape with `DesiredInstalled = false` and `MobileApp` deleting the target files
-instead (already idempotent - see the Shizuku writer's delete behavior).
+instead (already idempotent - see the Shizuku writer's delete behavior). A character's "default" state needs
+no stored file: deleting the modded file makes the game re-download its own genuine copy.
 
 ## Open questions
 
 - Push vs poll on the MobileApp side: does it check for pending desired-state changes only when the user
   opens the app, or on some background schedule? Affects how "live" the desktop -> mobile direction feels.
-- Partial failure handling - a mod with 3 target files where 2 write successfully and 1 fails (disk full,
-  permission, etc.). Needs a state richer than a single bool eventually, or an explicit failure state.
+- How **Broken install** (some of a mod's files written, some failed) is represented in the reconcile report
+  (`POST /mods/{modId}/state`): the state itself is decided (see [domain-model.md](domain-model.md)), but the
+  report needs to carry which files succeeded/failed.
 - Whether `GET /mods` needs to be paginated/filterable once a real catalog exists, or whether the whole
   thing is small enough to always fetch in full.
-- Exact schema for MobileApp's local SQLite cache (mirrors the Api's `Mod`/`ModFile`/install-state shapes,
-  but not necessarily identical - e.g. it may not need to cache file bytes at all, only hashes) - not
-  designed yet.
+- Exact schema for MobileApp's local SQLite cache (mirrors the Api's `Mod`/`ModFile`/install-state shapes;
+  file bytes and preview images live as files on the phone, not in SQLite) - not designed yet.
+- How changes flow in each direction and how conflicts are detected: `Mod.LastChangedAt` for display, the
+  last-known file hashes, and an `Api` revision counter (decided) - see "Change tracking and conflicts" in
+  [domain-model.md](domain-model.md). Conflicts are never resolved silently; the user chooses. Still needs
+  concrete endpoints: a phone-to-Api way to push a changed mod (metadata and file bytes), and a way for the
+  Api to reject a push whose base revision is stale (which is what surfaces the conflict).
+- Sync size/progress/resume behavior for a full-library sync - storage limits and optimizations are
+  explicitly deferred (2026-09-25, user), see [mobile-app-ui.md](mobile-app-ui.md).
 
 Related: [domain-model.md](domain-model.md), [architecture-overview.md](architecture-overview.md),
 [mobile-app.md](mobile-app.md), [api.md](api.md).

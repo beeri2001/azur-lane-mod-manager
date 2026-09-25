@@ -18,8 +18,8 @@ This is the scenario every other design decision in this folder is validated aga
 4. User marks the mod "installed" (from either `DesktopApp` or `MobileApp` - "desired state").
 5. `MobileApp`, once on the same local network as the Api (discovered via mDNS), syncs the catalog and
    notices a mod where desired state != what's actually on the phone.
-6. `MobileApp` downloads that mod's target files from the Api and writes them over the real Azur Lane
-   bundles via the Shizuku file-access layer, then reports back what it actually wrote.
+6. `MobileApp` (which has already synced the whole library to the phone) writes that mod's files over the
+   real Azur Lane bundles via the Shizuku file-access layer, then reports back what it actually wrote.
 7. User opens Azur Lane and sees the mod applied. Uninstalling is the same flow in reverse (desired state
    -> false, `MobileApp` deletes the target files - already idempotent).
 
@@ -37,8 +37,10 @@ folder, in progress) / **Idea** (noted, not scoped) / **Deferred** (explicitly p
 | Character/skin reference catalog | Designing | `Character`/`CharacterSkin`/`SkinFile` schema drafted so the app knows character-skin -> bundle-file mappings as real data, not just inferred from a mod's own declared path. See [domain-model.md](domain-model.md). Populating it (manual curation vs. scraping game data) is a separate, unscoped effort. |
 | MobileApp discovery of the Api | Planned | mDNS/DNS-SD, manual-IP fallback. See [architecture-overview.md](architecture-overview.md). |
 | DesktopApp target platform + real UI | Planned, blocked | Currently only builds for Android despite being the desktop frontend - platform decision needed first. See [desktop-app.md](desktop-app.md). |
-| MobileApp real UI (replacing debug buttons) | Deferred | User wants a full redesign; explicitly parked until that starts, not to be raised again before then. |
+| MobileApp real UI (replacing debug buttons) | Designing | Full redesign; screen/flow planning in progress, no implementation yet (started 2026-09-25). Whether the debug buttons/Prototyping project survive is still to be decided as part of it. See [mobile-app-ui.md](mobile-app-ui.md). |
 | Mod detection via file ownership | Idea | A bundle's file owner (game uid vs. Shizuku's uid) can flag it as modded without hashing - candidate for a "scan for currently-modded files" feature. See `mod-detection-via-ownership` memory. |
+| Change tracking + conflict resolution | Designing | `LastChangedAt` and last-known file hashes track changes on both sides; conflicts are shown to the user, who chooses (keep phone / keep Api / keep both as a renamed duplicate). Details still open. See [domain-model.md](domain-model.md), [mobile-app-ui.md](mobile-app-ui.md). |
+| Phone storage limits and sync optimization | Deferred | The phone syncs the full library (test library ~6.3 GB); limits, eviction and free-space handling are explicitly left for later (2026-09-25, user). See [mobile-app-ui.md](mobile-app-ui.md). |
 | Auth/pairing between devices | Deferred | Currently LAN-presence-is-trust; revisit if the Api is ever exposed beyond a single home network. See [architecture-overview.md](architecture-overview.md). |
 | Sync availability when Api's host PC is off | Deferred | Catalog changes made on `DesktopApp` don't reach `MobileApp` until the Api's host PC and the phone are online together - nothing is lost, but it can feel like updates never arrived. Explicitly not being solved now. See [architecture-overview.md](architecture-overview.md)'s "Known limitation" section. |
 | Multi-device MobileApp support | Deferred | Domain model currently assumes exactly one phone; revisit if a second device becomes real. See [domain-model.md](domain-model.md). |

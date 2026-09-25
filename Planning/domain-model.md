@@ -39,6 +39,8 @@ A single importable mod, made of one or more target files.
 - `CharacterOrShip` (optional, free text - e.g. "Amagi")
 - `Tags` (list of strings)
 - `ImportedAt`
+- `LastChangedAt` (UTC timestamp) - when the mod's metadata or files last changed, on whichever side made the
+  change. Decided 2026-09-25 (user); see "Change tracking and conflicts" below.
 - `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: the existing
   scan code already treats a "skin" as a combination of multiple bundles of different types (e.g. a
   `live2d` bundle plus a `spinepainting` one together), see
@@ -127,6 +129,36 @@ oddly next to it (typos, `"Amagi"` vs `"amagi"` not matching, etc.). Natural fol
 `SkinFileId` link, since populating the skin catalog itself is a separate effort (see
 [use-cases-and-epics.md](use-cases-and-epics.md)). Not decided yet, just falls out of this change.
 
+## Change tracking and conflicts
+
+Both the Api and the phone hold a full copy of every mod (see [mobile-api-contract.md](mobile-api-contract.md)),
+so either side can end up with a changed version. Decided 2026-09-25 (user):
+
+- **`Mod.LastChangedAt`** says when a mod last changed. A change on the phone is sent to the Api, and a
+  change on the Api is synced to the phone.
+- **The app has no way to edit a mod from within yet**, but a user could still swap a bundle file inside the
+  phone's local mod storage. That is detected through the **last-known hash**: `ModFile.ContentHash` is the
+  hash recorded when the file was last synced, and the phone compares it with the hash of the file it
+  actually has. A mismatch means "changed locally": `LastChangedAt` is bumped on the phone and the mod is
+  pushed to the Api on the next sync.
+- **What counts as a change:** only changes to the mod's **metadata** or its **bundle files**. Toggling
+  install/uninstall does not count - it is a preference that resolves itself (most recent toggle wins), never
+  a conflict. Decided 2026-09-25 (user).
+- **`Mod.Id` never changes.** A mod keeps the same `Id` for its whole life on both sides. (This is what makes
+  "same mod changed on both sides" detectable, and why "keep both" below has to create a *new* mod.)
+- **Conflict** = the same mod changed on both sides since they last synced. It is never resolved silently:
+  the user is told and chooses. The choices (decided 2026-09-25, user): keep the phone's version, keep the
+  Api's version, or keep both - duplicate one as a new mod (new `Id`, renamed) so the user can consolidate
+  later. A mod deleted on one side and changed on the other gets the same three choices, worded for that case
+  (for example "keep both" there means restoring the deleted mod). The conflict screen shows what changed on
+  each side, not just "conflict" (see [mobile-app-ui.md](mobile-app-ui.md)).
+- **Detection uses an Api revision counter** (decided 2026-09-25, user, on my recommendation): timestamps
+  alone can't tell "changed on both sides" from "changed on one side", and the PC and phone clocks can
+  differ. So the Api has a `Revision` counter bumped on every change to a mod's metadata or files. The phone
+  remembers the `Revision` it last synced and whether it has local changes since. Conflict = the Api's
+  revision moved past the phone's synced one AND the phone has local changes. `LastChangedAt` stays for
+  display and ordering only, and is never compared across the two clocks.
+
 ## Install state
 
 **Scope decision: v1 assumes exactly one MobileApp device.** No per-device tracking - install state is a
@@ -141,6 +173,21 @@ second device actually shows up.
   pending, phone hasn't synced yet" vs. "mismatch", instead of the UI just assuming a desired-state change
   succeeded.
 
+The states a mod's install can be in on the phone (decided 2026-09-25, user, on my recommendation):
+- **Not installed**, **Installed**, and **Pending** (desired differs from actual, not applied yet).
+- **Broken install** - a multi-file mod where only some files were written (for example a full disk on the
+  third file). The state records which file(s) failed. The user can retry, or revert (delete the files that
+  did get written). A single boolean can't express this.
+- **No longer applied** - the game updated and replaced a bundle the mod had written. Detected by a cheap
+  check (see below), not a full hash scan.
+
+**Detecting a game update** (decided 2026-09-25, user): file ownership. A bundle we wrote is owned by
+Shizuku's user (`shell` or `root`), while a bundle the game wrote itself is owned by the game's app user - so
+a bundle we believe is installed that is now owned by the game means the game replaced it. Checked at app
+start and after a sync. This needs the ownership field the file layer doesn't have yet - see the
+`mod-detection-via-ownership` memory (`AzurLaneFileEntry` has no owner today; the listing command would need
+`%u` added, or a `stat` lookup).
+
 This is a small declarative/reconcile pattern: something sets a desire, `MobileApp` is the only thing that
 acts on it (it's the only one that touches real game files), and reports back what actually happened. It's
 what lets an install/uninstall be queued from `DesktopApp` while the phone is off the network and get
@@ -148,12 +195,10 @@ applied whenever it reconnects - see the sync flow in [mobile-api-contract.md](m
 
 ## Open questions
 
-- What happens when a game update changes a bundle's genuine content - does that invalidate an
-  `ActualInstalled: true` state, and how would `MobileApp` even notice without a background rescan? Not
-  designed yet.
-- Conflict handling if `DesiredInstalled` changes on the Api while `MobileApp` is mid-reconcile - low risk
-  given single-device scope and one person driving both ends, but worth a rule once real implementation
-  starts (candidate: last write to desired state wins, actual state always reflects the most recently
-  completed reconcile).
+- How the phone stores the "last synced revision" and "has local changes" markers per mod (part of the local
+  cache schema, see [mobile-api-contract.md](mobile-api-contract.md)).
+- Whether the ownership check for game updates is reliable enough on its own (caveats in the
+  `mod-detection-via-ownership` memory: the game's app user differs per device, and something resetting
+  ownership without changing content would fool it).
 
 Related: [architecture-overview.md](architecture-overview.md), [mobile-api-contract.md](mobile-api-contract.md).

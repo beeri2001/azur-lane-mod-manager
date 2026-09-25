@@ -1,0 +1,107 @@
+# MobileApp UI
+
+Screen/flow planning for `MobileApp`'s real UI (replacing the current debug buttons - see
+[use-cases-and-epics.md](use-cases-and-epics.md)'s epics table). Grounded in
+[domain-model.md](domain-model.md) and [mobile-api-contract.md](mobile-api-contract.md) - read those first.
+`DesktopApp`'s UI gets its own doc.
+
+## Scope
+
+Primary purpose: browse the synced mod catalog and apply/remove mods against the real Azur Lane install.
+**Not** for importing new mods - that stays `DesktopApp`'s job (it's the one with the files on the PC to
+import from). The domain model already allows `MobileApp` to set `DesiredInstalled` itself, not just
+`DesktopApp`. **Decided 2026-09-25 (user): the phone can toggle install/uninstall itself**, since you're
+standing right next to the phone the mod actually lives on and having to go find a PC just to toggle a mod
+off would be a bad experience.
+
+Offline use: the phone syncs **all** mods from the Api, file bytes included (decided 2026-09-25, user - see
+Decisions), so switching mods around works with the Api unreachable. Restoring a character's default look
+is just deleting the modded file: the game then re-downloads its own genuine copy (see the
+`game-auto-repair-behavior` memory), so no default file needs to be stored or synced.
+
+## Flows / screens
+
+1. **Shizuku form (the single place for everything Shizuku).** Decided 2026-09-25 (user): all Shizuku
+   management lives in one form, and that form is simply opened whenever Shizuku isn't available - at
+   startup, or when a Shizuku-related error happens mid-use. It is not a separate onboarding gate plus a
+   separate settings section; the settings screen (8) just links to this same form. It reuses the existing
+   `ShizukuState` machine (NotInstalled / NotRunning / PermissionRequired / PermissionDenied / Ready), whose
+   states are all verified - see `shizuku-file-access-plan` memory - so it shows the current state, what to
+   do about it, and the action button for it (get Shizuku / open Shizuku / grant permission). The
+   mid-use trigger already exists in the file layer: every Shizuku failure surfaces as the one
+   `AzurLaneFileAccessUnavailableException`, which by design means "send the user to Shizuku setup", so the
+   app catches that in one place and opens this form. Once the state becomes `Ready` the form can close.
+   It can be dismissed: Shizuku is only required when actually touching the game's files (see Decisions).
+2. **Api connection.** Discovery status (searching / found `<name/IP>` / not found), manual-IP entry as the
+   fallback (see [architecture-overview.md](architecture-overview.md)), and a persistent "working offline
+   from cache, last synced `<time>`" banner when the Api isn't currently reachable - the local SQLite cache
+   means the rest of the UI should stay usable in that state, just not able to apply new changes.
+3. **Mod list (primary screen).** Reads from the local cache. Per mod: name, character/skin (if linked via
+   `ModFile.SkinFileId`) or `Category` otherwise, and install status (Not installed / Installed / Pending /
+   Broken install / No longer applied - see the install states in [domain-model.md](domain-model.md)).
+   Manual refresh/sync action. Needs an explicit empty/first-run state
+   (no cache yet and Api unreachable) distinct from "cache exists but is empty".
+4. **Mod detail.** Full metadata (description, author, character/skin, target files) and the
+   install/uninstall toggle.
+5. **Apply/remove progress + result.** Triggered by the toggle in (4): writes the mod's already-synced local
+   files via the existing Shizuku writer, then records the result locally and sends the
+   `POST /mods/{modId}/state` reconcile report when the Api is reachable. Needs a real result state, not just
+   success/fail: a multi-file mod like the Amagi example can partially succeed, which ends in the **Broken
+   install** state, naming the file(s) that failed, with **Retry** and **Revert** (delete what did get
+   written) actions.
+6. **Sync status.** Shows the full-library sync (see Decisions): progress, last synced time, and anything that
+   needs attention. Storage limits and optimizations for it are deferred, see below.
+7. **Conflict resolution.** When the same mod changed on both the phone and the Api, the user is informed and
+   must choose - never resolved silently (2026-09-25, user). Per conflicting mod, show both versions (what
+   changed, when) and offer: keep the phone's, keep the Api's, or keep both by duplicating one as a renamed
+   mod with a new `Id` so it can be consolidated later. A mod deleted on one side and changed on the other
+   gets the same three choices, worded for that case. It shows what changed on each side, not just
+   "conflict". Only metadata and file changes conflict; install toggles never do. See
+   [domain-model.md](domain-model.md)'s "Change tracking and conflicts".
+8. **Settings.** A link to the Shizuku form (1), Api reconnect / forget-and-rediscover, manual cache clear.
+
+## Decisions
+
+- **Install/uninstall toggling lives on the phone** (2026-09-25, user) - see Scope.
+- **Preview images are cached locally on the phone** (2026-09-25, user): downloaded once during sync via
+  `GET /mods/{modId}/preview` and stored on the phone, so the mod list looks right offline. Stored as files
+  on the phone's own storage keyed by mod `Id`, not as blobs in the SQLite cache (keeps the cache rows the
+  same shape as the Api's - see [domain-model.md](domain-model.md)). Re-fetched when the mod changes.
+- **The phone syncs every mod in full, file bytes included** (2026-09-25, user), so installing, switching and
+  uninstalling all work with the Api unreachable. Installing is then a local file copy from the phone's own
+  mod storage into the game via the Shizuku writer; only the sync itself needs the Api. "Default" needs no
+  stored file: uninstall = delete, and the game auto-repairs to vanilla (requires the game itself to be able
+  to download, i.e. internet, not the Api). Files are stored on the phone keyed by `ModFile.Id` and checked
+  against `ContentHash`, so a sync only downloads new or changed files.
+- **Changes are tracked with a last-changed date and last-known file hashes** (2026-09-25, user): a mod
+  changed on the phone is pushed to the Api, one changed on the Api is synced to the phone, and a bundle file
+  swapped by hand in the phone's mod storage is caught by comparing its hash with the last-known one. The
+  app can't edit mods itself yet. Conflicts go to the user (screen 7). See
+  [domain-model.md](domain-model.md).
+- **Storage limits and optimizations are deferred** (2026-09-25, user) - handle later.
+- **Shizuku is only required when necessary** (2026-09-25, user): applying/removing a mod and scanning the
+  game's files need it; browsing the catalog and syncing with the Api don't. The Shizuku form can therefore
+  be dismissed. After Shizuku is fixed, the user presses the action again; nothing is retried automatically,
+  so files are never written at a surprising moment.
+- **Stale local files** (2026-09-25, user): when a mod is deleted or changed on the Api, the catalog change
+  syncs, but the installed game files are left alone. The mod shows as "removed from library, still
+  installed" (or similar) and the user decides whether to uninstall.
+- **Broken install** is the state for a partially applied multi-file mod, with retry and revert (2026-09-25,
+  user). **No longer applied** covers a game update replacing a mod's bundle, found by the file-ownership
+  check at app start and after sync. Both are defined in [domain-model.md](domain-model.md).
+
+## Open questions
+
+- **Sync UX basics, when we get to them:** sync progress (per file and overall), resume after an interrupted
+  sync (phone leaves Wi-Fi mid-download), and whether the very first sync should be an explicit user action
+  rather than automatic. The size side (the test `AL Mods` folder is ~6.3 GB, free-space checks, where files
+  live) is the deferred storage work above.
+- The exact wording/labels of the conflict choices and of the "removed from library, still installed" state.
+- The file-ownership check needs the file layer to expose ownership, which it doesn't yet (see
+  `mod-detection-via-ownership` memory) - a prerequisite for the "No longer applied" state.
+- Filter/search/grouping by character in the mod list - nice-to-have, not required for a first version.
+- Any indicator that the catalog changed since last sync (a "what's new" badge) - not designed, low
+  priority.
+
+Related: [domain-model.md](domain-model.md), [mobile-api-contract.md](mobile-api-contract.md),
+[use-cases-and-epics.md](use-cases-and-epics.md).

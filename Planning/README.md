@@ -11,5 +11,6 @@ removed rather than left stale.
 - [api.md](api.md) - the `Api` project: what it owns, what it exposes.
 - [desktop-app.md](desktop-app.md) - the `DesktopApp` project: role, current state, open items.
 - [mobile-app.md](mobile-app.md) - the `MobileApp` project: role, what's already built (Shizuku file access), what's next.
+- [mobile-app-ui.md](mobile-app-ui.md) - screen/flow planning for `MobileApp`'s real UI.
 
 Read `architecture-overview.md` first; the per-project docs assume it.
