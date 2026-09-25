@@ -2,8 +2,10 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.MobileApp.Events;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.Theme;
 
@@ -134,9 +136,12 @@ public sealed class ModListViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public ModListViewModel(ModCatalogStore modCatalogStore)
+    public ModListViewModel(ModCatalogStore modCatalogStore, IEventBus eventBus)
     {
         _modCatalogStore = modCatalogStore;
+
+        // A sync that ended may have added, changed or removed mods, so the list shows them without being reopened.
+        eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
 
         FilterChip allStatesChip = new(AllStatesLabel, null, AppColors.FilterAll) { IsSelected = true };
         List<FilterChip> stateChips = [allStatesChip];
@@ -208,6 +213,21 @@ public sealed class ModListViewModel : INotifyPropertyChanged
             SelectTypeChip(chip);
 
         CloseChooser();
+    }
+
+    private async void OnSyncStateChanged(SyncStateChanged syncChange)
+    {
+        if (syncChange.State is not (ModSyncState.Synced or ModSyncState.Failed))
+            return;
+
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            Android.Util.Log.Error(nameof(ModListViewModel), $"Reloading the mod list after a sync failed: {exception}");
+        }
     }
 
     private static ModListItem CreateItem(Mod mod)
