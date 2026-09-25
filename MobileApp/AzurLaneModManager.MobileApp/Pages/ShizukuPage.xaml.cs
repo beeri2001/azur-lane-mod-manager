@@ -1,4 +1,5 @@
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
+using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp.Pages;
 
@@ -71,6 +72,7 @@ public partial class ShizukuPage : ContentPage
         };
 
         _statusLabel.Text = status;
+        _statusChip.BackgroundColor = state.ToColor();
         _detailLabel.Text = detail;
         _actionButton.Text = actionText;
         _actionButton.IsVisible = actionText is not null;

@@ -4,16 +4,26 @@
              x:Class="AzurLaneModManager.MobileApp.Pages.ShizukuPage"
              Title="Shizuku">
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
-            <Label x:Name="_statusLabel"
-                   FontAttributes="Bold"
-                   FontSize="20"
-                   HorizontalTextAlignment="Center" />
+        <VerticalStackLayout Padding="24"
+                             Spacing="16"
+                             MaximumWidthRequest="480"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center">
+            <Border x:Name="_statusChip"
+                    Style="{DynamicResource StatusChip}"
+                    Padding="24,12">
+                <Label x:Name="_statusLabel"
+                       Style="{DynamicResource StatusChipLabel}"
+                       FontSize="20" />
+            </Border>
             <Label x:Name="_detailLabel"
-                   HorizontalTextAlignment="Center" />
+                   HorizontalTextAlignment="Center"
+                   Opacity="0.8" />
             <Button x:Name="_actionButton"
+                    Style="{DynamicResource PrimaryButton}"
                     Clicked="OnActionButtonClicked" />
             <Button Text="Close"
+                    Style="{DynamicResource SecondaryButton}"
                     Clicked="OnCloseButtonClicked" />
         </VerticalStackLayout>
     </ScrollView>

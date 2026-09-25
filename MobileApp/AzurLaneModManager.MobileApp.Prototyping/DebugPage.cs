@@ -17,6 +17,8 @@ public class DebugPage : ContentPage
     private readonly ConcurrencyDebugService _concurrencyDebugService;
     private readonly Label _shizukuStatusLabel;
     private readonly Button _shizukuSettingsButton;
+    private readonly Button _sampleModsButton;
+    private readonly SampleModSeeder _sampleModSeeder;
     private readonly Label _scanLabel;
     private readonly Button _writeCheckButton;
     private readonly Button _extraChecksButton;
@@ -30,8 +32,10 @@ public class DebugPage : ContentPage
 
     public DebugPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, FileScanDebugService fileScanDebugService,
         FileWriteDebugService fileWriteDebugService, ModInstallDebugService modInstallDebugService,
-        ShizukuKillMidReadDebugService shizukuKillMidReadDebugService, ConcurrencyDebugService concurrencyDebugService)
+        ShizukuKillMidReadDebugService shizukuKillMidReadDebugService, ConcurrencyDebugService concurrencyDebugService,
+        SampleModSeeder sampleModSeeder)
     {
+        _sampleModSeeder = sampleModSeeder;
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
         _fileScanDebugService = fileScanDebugService;
@@ -48,6 +52,8 @@ public class DebugPage : ContentPage
         };
         _shizukuSettingsButton = new Button { Text = "Shizuku settings" };
         _shizukuSettingsButton.Clicked += OnShizukuSettingsButtonClicked;
+        _sampleModsButton = new Button { Text = "Debug: add sample mods to the catalog" };
+        _sampleModsButton.Clicked += OnSampleModsButtonClicked;
         _scanLabel = new Label();
         _writeCheckButton = new Button { Text = "Debug: run write check" };
         _writeCheckButton.Clicked += OnWriteCheckButtonClicked;
@@ -86,6 +92,7 @@ public class DebugPage : ContentPage
                     },
                     _shizukuStatusLabel,
                     _shizukuSettingsButton,
+                    _sampleModsButton,
                     _scanLabel,
                     _writeCheckButton,
                     _extraChecksButton,
@@ -232,6 +239,11 @@ public class DebugPage : ContentPage
             _concurrentWritesButton.IsEnabled = true;
             _concurrentWriteAndDeleteButton.IsEnabled = true;
         }
+    }
+
+    private async void OnSampleModsButtonClicked(object? sender, EventArgs eventArgs)
+    {
+        await RunDebugCheckAsync("add sample mods", _sampleModSeeder.AddSampleModsAsync);
     }
 
     private async void OnShizukuSettingsButtonClicked(object? sender, EventArgs eventArgs)

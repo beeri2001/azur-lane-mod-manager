@@ -4,16 +4,29 @@
              x:Class="AzurLaneModManager.MobileApp.Pages.MainPage"
              Title="Azur Lane Mod Manager">
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="16">
+        <VerticalStackLayout Padding="24,48"
+                             Spacing="18"
+                             MaximumWidthRequest="480"
+                             HorizontalOptions="Center">
             <Label Text="Azur Lane Mod Manager"
                    FontAttributes="Bold"
-                   FontSize="28"
+                   FontSize="30"
                    HorizontalTextAlignment="Center" />
-            <Label x:Name="_shizukuStatusLabel"
-                   HorizontalTextAlignment="Center" />
+            <Border x:Name="_shizukuStatusChip"
+                    Style="{DynamicResource StatusChip}">
+                <Label x:Name="_shizukuStatusLabel"
+                       Style="{DynamicResource StatusChipLabel}" />
+            </Border>
+            <BoxView HeightRequest="8"
+                     Color="Transparent" />
+            <Button Text="Mod library"
+                    Style="{DynamicResource PrimaryButton}"
+                    Clicked="OnModLibraryButtonClicked" />
             <Button Text="Shizuku settings"
+                    Style="{DynamicResource SecondaryButton}"
                     Clicked="OnShizukuSettingsButtonClicked" />
             <Button Text="Debug tools"
+                    Style="{DynamicResource SecondaryButton}"
                     Clicked="OnDebugToolsButtonClicked" />
         </VerticalStackLayout>
     </ScrollView>

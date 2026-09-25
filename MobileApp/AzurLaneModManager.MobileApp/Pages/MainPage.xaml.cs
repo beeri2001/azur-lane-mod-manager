@@ -1,5 +1,6 @@
 using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
+using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp.Pages;
 
@@ -10,13 +11,15 @@ public partial class MainPage : ContentPage
 {
     private readonly ShizukuService _shizukuService;
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
+    private readonly ModListPage _modListPage;
     private readonly DebugPage _debugPage;
     private bool _startupShizukuCheckDone;
 
-    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, DebugPage debugPage)
+    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ModListPage modListPage, DebugPage debugPage)
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
+        _modListPage = modListPage;
         _debugPage = debugPage;
 
         InitializeComponent();
@@ -54,6 +57,7 @@ public partial class MainPage : ContentPage
         MainThreadGuard.ThrowIfNotOnMainThread();
 
         _shizukuStatusLabel.Text = $"Shizuku: {state}";
+        _shizukuStatusChip.BackgroundColor = state.ToColor();
     }
 
     private async void OnShizukuSettingsButtonClicked(object? sender, EventArgs eventArgs)
@@ -68,11 +72,23 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private async void OnModLibraryButtonClicked(object? sender, EventArgs eventArgs)
+    {
+        try
+        {
+            await Navigation.PushAsync(_modListPage);
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Opening the mod library failed: {exception}");
+        }
+    }
+
     private async void OnDebugToolsButtonClicked(object? sender, EventArgs eventArgs)
     {
         try
         {
-            await Navigation.PushModalAsync(_debugPage);
+            await Navigation.PushAsync(_debugPage);
         }
         catch (Exception exception)
         {

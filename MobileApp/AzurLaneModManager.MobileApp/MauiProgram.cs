@@ -1,10 +1,13 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.MobileApp.Data;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 using AzurLaneModManager.MobileApp.Services;
+using AzurLaneModManager.MobileApp.ViewModels;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
+using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.MobileApp;
@@ -32,12 +35,25 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShizukuKillMidReadDebugService>(CreateShizukuKillMidReadDebugService);
         builder.Services.AddSingleton<ConcurrencyDebugService>(CreateConcurrencyDebugService);
 
+        builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"));
+        builder.Services.AddSingleton<SampleModSeeder>();
+        builder.Services.AddSingleton<ModListViewModel>();
+        builder.Services.AddSingleton<ModListPage>();
+
         builder.Services.AddSingleton<ShizukuPage>();
         builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
         builder.Services.AddSingleton<DebugPage>();
         builder.Services.AddSingleton<MainPage>();
 
+        // The app avoids borders and lines, and Android draws an underline under every text field.
+        EntryHandler.Mapper.AppendToMapping(nameof(RemoveEntryUnderline), RemoveEntryUnderline);
+
         return builder.Build();
+
+        static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry)
+        {
+            handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+        }
 
         static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) => new(
             services.GetRequiredService<IAzurLaneFileReader>(),

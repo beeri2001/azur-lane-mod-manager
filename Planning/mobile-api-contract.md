@@ -89,8 +89,10 @@ no stored file: deleting the modded file makes the game re-download its own genu
   report needs to carry which files succeeded/failed.
 - Whether `GET /mods` needs to be paginated/filterable once a real catalog exists, or whether the whole
   thing is small enough to always fetch in full.
-- Exact schema for MobileApp's local SQLite cache (mirrors the Api's `Mod`/`ModFile`/install-state shapes;
-  file bytes and preview images live as files on the phone, not in SQLite) - not designed yet.
+- MobileApp's local SQLite cache: the catalog part is built (the shared `Mod`/`ModFile`/install-state models
+  mapped by `ModCatalogDbContext` in `AzurLaneModManager.MobileApp.Data`; file bytes and preview images live as
+  files on the phone, not in SQLite). Still open: the sync markers per mod and real schema migrations
+  (`EnsureCreated` is used for now).
 - How changes flow in each direction and how conflicts are detected: `Mod.LastChangedAt` for display, the
   last-known file hashes, and an `Api` revision counter (decided) - see "Change tracking and conflicts" in
   [domain-model.md](domain-model.md). Conflicts are never resolved silently; the user chooses. Still needs

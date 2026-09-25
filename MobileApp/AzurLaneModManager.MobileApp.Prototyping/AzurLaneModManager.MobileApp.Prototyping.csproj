@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ShizukuAccess\AzurLaneModManager.MobileApp.ShizukuAccess.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.Data\AzurLaneModManager.MobileApp.Data.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
   </ItemGroup>
 

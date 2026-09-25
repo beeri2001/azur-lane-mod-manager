@@ -47,6 +47,39 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    Broken install / No longer applied - see the install states in [domain-model.md](domain-model.md)).
    Manual refresh/sync action. Needs an explicit empty/first-run state
    (no cache yet and Api unreachable) distinct from "cache exists but is empty".
+   **First version built 2026-09-25** (`ModListPage`, XAML, reached from the home page's "Mod library" button):
+   lists the mods from the local SQLite catalog as a grid of cards (user's request: more modern, quicker
+   overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip,
+   the name, and character/category plus file count. The column count follows the screen width (2 on a phone
+   in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
+   page's "add sample mods" button, since syncing with the Api doesn't exist yet). Not built yet: preview
+   images, refresh/sync, tapping into a mod.
+   **Filters (built 2026-09-25, user's request):** a search box (matches the mod's name, which is the skin name,
+   and the ship's name) plus a State and a Type filter. They apply live as they change, with no filter button. The
+   State options are generated from the `ModListStatus` enum and the Type options from the categories that occur
+   in the catalog (category is a free-form string, not an enum); both lists are alphabetical with "All ..."
+   first. A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
+   **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
+   shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
+   rounded card, closed by tapping outside or with the back button) listing the options, each with its colour.
+   State options use the status colours (the same as the cards' chips), each type has a colour of its own, the
+   search box is a rounded field, and the cards have coloured placeholders. All colours are defined once, in
+   `AzurLaneModManager.Core.Theme.AppPalette` as hex codes (so the desktop app can reuse them), wrapped as MAUI
+   colours by `AppColors` in the app; shared button/chip styles are in `Theme/Styles.xaml`. Do not hardcode colours
+   in pages. Status is always shown as a coloured rounded background with white text (never coloured text). The UI
+   avoids borders (user's preference): surfaces are told apart by their fill (grey cards, tonal secondary buttons,
+   tinted filter buttons, a plain search pill) and every `Border` sets `StrokeThickness="0"`.
+   The filters are not the MAUI `Picker`, and not a platform action-sheet either (which cannot be coloured): on Android a
+   `Picker` opens its dialog whenever it gains focus, and after navigating away and back it reopened by itself (we saw
+   it, once with two dialogs stacked). This matches known MAUI issues, closest
+   [dotnet/maui#14211](https://github.com/dotnet/maui/issues/14211) ("unintended focus control in
+   NavigationPage and Shell": the picker gets focus and opens its dialog under a `NavigationPage`, not under
+   `Shell`; closed, but I could not confirm it is fixed). Related:
+   [#24862](https://github.com/dotnet/maui/issues/24862) (fixed in .NET 9 SR9, modal navigation only),
+   [#8130](https://github.com/dotnet/maui/issues/8130), [#15394](https://github.com/dotnet/maui/issues/15394)
+   (older Android versions). Calling `Unfocus()` when the page disappears did not help. Not tried: switching
+   the app to `Shell`, or the commonly quoted custom-Picker workaround. Seen on the MuMu emulator (Android 12)
+   only, not on a phone. Use this popup approach for any future dropdown too.
 4. **Mod detail.** Full metadata (description, author, character/skin, target files) and the
    install/uninstall toggle.
 5. **Apply/remove progress + result.** Triggered by the toggle in (4): writes the mod's already-synced local

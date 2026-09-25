@@ -1,5 +1,6 @@
 using Microsoft.Maui.Controls;
 using AzurLaneModManager.MobileApp.Pages;
+using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp;
 
@@ -10,10 +11,12 @@ public class App : Application
     public App(MainPage mainPage)
     {
         _mainPage = mainPage;
+
+        Resources.MergedDictionaries.Add(new Styles());
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(_mainPage);
+        return new Window(new NavigationPage(_mainPage) { BarTextColor = AppColors.NavigationBarText });
     }
 }
