@@ -2,9 +2,11 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AzurLaneModManager.Core;
+using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.MobileApp.Events;
 
 namespace AzurLaneModManager.MobileApp.Services;
 
@@ -31,6 +33,7 @@ public sealed class ModSyncService
 
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly IEventBus _eventBus;
     private readonly HttpClient _httpClient = new() { Timeout = RequestTimeout };
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private readonly object _stateLock = new();
@@ -38,15 +41,14 @@ public sealed class ModSyncService
     private volatile ModSyncState _state = ModSyncState.NotStarted;
     private volatile string _message = string.Empty;
 
-    /// <summary>
-    /// Raised when the state or the message changes, on whichever thread made the change.
-    /// </summary>
-    public event EventHandler? StateChanged;
-
-    public ModSyncService(ApiDiscoveryService apiDiscoveryService, ModCatalogStore modCatalogStore)
+    public ModSyncService(ApiDiscoveryService apiDiscoveryService, ModCatalogStore modCatalogStore, IEventBus eventBus)
     {
         _apiDiscoveryService = apiDiscoveryService;
         _modCatalogStore = modCatalogStore;
+        _eventBus = eventBus;
+
+        // The library is synced as soon as the Api is found, whichever page is showing at that moment.
+        _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
     }
 
     public ModSyncState State => _state;
@@ -94,6 +96,22 @@ public sealed class ModSyncService
         finally
         {
             _syncLock.Release();
+        }
+    }
+
+    // The discovery reports from Android's own threads, and SyncAsync reports its own failures.
+    private async void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
+    {
+        if (discoveryChange.State != ApiDiscoveryState.Found)
+            return;
+
+        try
+        {
+            await SyncAsync();
+        }
+        catch (Exception exception)
+        {
+            Android.Util.Log.Error(nameof(ModSyncService), $"Syncing after the Api was found failed: {exception}");
         }
     }
 
@@ -276,7 +294,7 @@ public sealed class ModSyncService
             _message = message;
         }
 
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        _eventBus.Publish(new SyncStateChanged(state, message));
     }
 
     private sealed class CatalogChanges

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.Prototyping;
@@ -39,6 +40,9 @@ public static class MauiProgram
         // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
         // the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
+        builder.Services.AddSingleton<IEventBus>(new EventBus(
+            MainThread.BeginInvokeOnMainThread,
+            exception => Android.Util.Log.Error(nameof(EventBus), $"An event handler failed: {exception}")));
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<SampleModSeeder>();

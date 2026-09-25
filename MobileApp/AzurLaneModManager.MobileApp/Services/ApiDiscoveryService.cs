@@ -4,7 +4,9 @@ using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Discovery;
+using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.MobileApp.Events;
 
 namespace AzurLaneModManager.MobileApp.Services;
 
@@ -51,6 +53,7 @@ public sealed class ApiDiscoveryService
     private static readonly TimeSpan ScanAnswerTimeout = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan ScanConnectTimeout = TimeSpan.FromMilliseconds(500);
 
+    private readonly IEventBus _eventBus;
     private readonly NsdManager _nsdManager;
     private readonly HttpClient _httpClient = new() { Timeout = VerifyTimeout };
     private readonly HttpClient _scanHttpClient = new() { Timeout = ScanAnswerTimeout };
@@ -64,13 +67,9 @@ public sealed class ApiDiscoveryService
     private volatile ApiDiscoveryState _state = ApiDiscoveryState.NotStarted;
     private volatile DiscoveredApi? _api;
 
-    /// <summary>
-    /// Raised when the state or the found Api changes, on whichever thread made the change.
-    /// </summary>
-    public event EventHandler? StateChanged;
-
-    public ApiDiscoveryService()
+    public ApiDiscoveryService(IEventBus eventBus)
     {
+        _eventBus = eventBus;
         _nsdManager = (NsdManager)(Android.App.Application.Context.GetSystemService(Context.NsdService)
             ?? throw new InvalidOperationException("Android has no network service discovery."));
     }
@@ -99,7 +98,7 @@ public sealed class ApiDiscoveryService
             _nsdManager.DiscoverServices(ApiDiscovery.ServiceType, NsdProtocol.DnsSd, _discoveryListener);
         }
 
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        PublishStateChanged();
         _ = TrySavedAddressAsync(searchId);
         _ = ScanLocalNetworkAsync(searchId);
         _ = GiveUpAfterTimeoutAsync(searchId);
@@ -118,7 +117,12 @@ public sealed class ApiDiscoveryService
             _state = ApiDiscoveryState.NotFound;
         }
 
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        PublishStateChanged();
+    }
+
+    private void PublishStateChanged()
+    {
+        _eventBus.Publish(new ApiDiscoveryStateChanged(_state, _api));
     }
 
     // The caller holds the lock.
@@ -235,7 +239,7 @@ public sealed class ApiDiscoveryService
             _state = ApiDiscoveryState.Found;
         }
 
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        PublishStateChanged();
     }
 
     // The fallback for when mDNS cannot reach the Api (an emulator, or a router that blocks multicast): ask every address

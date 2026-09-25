@@ -1,3 +1,5 @@
+using AzurLaneModManager.Core.Events;
+using AzurLaneModManager.MobileApp.Events;
 using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
@@ -14,17 +16,21 @@ public partial class MainPage : ContentPage
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ModSyncService _modSyncService;
+    private readonly IEventBus _eventBus;
     private readonly ModListPage _modListPage;
     private readonly SettingsPage _settingsPage;
     private readonly DebugPage _debugPage;
+    private IDisposable? _apiDiscoverySubscription;
+    private IDisposable? _syncSubscription;
     private bool _startupChecksDone;
 
-    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ApiDiscoveryService apiDiscoveryService, ModSyncService modSyncService, ModListPage modListPage, SettingsPage settingsPage, DebugPage debugPage)
+    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ApiDiscoveryService apiDiscoveryService, ModSyncService modSyncService, IEventBus eventBus, ModListPage modListPage, SettingsPage settingsPage, DebugPage debugPage)
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscoveryService = apiDiscoveryService;
         _modSyncService = modSyncService;
+        _eventBus = eventBus;
         _modListPage = modListPage;
         _settingsPage = settingsPage;
         _debugPage = debugPage;
@@ -40,8 +46,8 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
-        _apiDiscoveryService.StateChanged += OnApiDiscoveryStateChanged;
-        _modSyncService.StateChanged += OnSyncStateChanged;
+        _apiDiscoverySubscription = _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
+        _syncSubscription = _eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
         ShowState(_shizukuService.State);
         ShowApiState();
         ShowSyncState();
@@ -59,23 +65,18 @@ public partial class MainPage : ContentPage
         base.OnDisappearing();
 
         _shizukuService.StateChanged -= OnShizukuStateChanged;
-        _apiDiscoveryService.StateChanged -= OnApiDiscoveryStateChanged;
-        _modSyncService.StateChanged -= OnSyncStateChanged;
+        _apiDiscoverySubscription?.Dispose();
+        _syncSubscription?.Dispose();
     }
 
-    private void OnApiDiscoveryStateChanged(object? sender, EventArgs eventArgs)
+    private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
     {
-        // The discovery reports from Android's own threads.
-        MainThread.BeginInvokeOnMainThread(ShowApiState);
-
-        // The library is synced as soon as the Api is found.
-        if (_apiDiscoveryService.State == ApiDiscoveryState.Found)
-            _ = SyncAsync();
+        ShowApiState();
     }
 
-    private void OnSyncStateChanged(object? sender, EventArgs eventArgs)
+    private void OnSyncStateChanged(SyncStateChanged syncChange)
     {
-        MainThread.BeginInvokeOnMainThread(ShowSyncState);
+        ShowSyncState();
     }
 
     private void OnSyncStatusTapped(object? sender, TappedEventArgs eventArgs)
