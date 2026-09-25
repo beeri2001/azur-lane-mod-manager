@@ -100,7 +100,7 @@ void PrintFormats()
         Console.WriteLine($"  {format.Name}: {format.Description}");
 }
 
-// remove <mod name>: takes the mod out of the catalog and deletes its stored files
+// remove <mod name>: deletes the mod's stored files and takes it out of the catalog
 async Task RunRemoveAsync()
 {
     if (commandArguments.Length != 2)
@@ -109,17 +109,33 @@ async Task RunRemoveAsync()
         return;
     }
 
-    Mod? removedMod = await app.Services.GetRequiredService<ModCatalogStore>().RemoveModAsync(commandArguments[1]);
-    if (removedMod is null)
+    ModCatalogStore modCatalogStore = app.Services.GetRequiredService<ModCatalogStore>();
+
+    Mod? mod = await modCatalogStore.FindModByNameAsync(commandArguments[1]);
+    if (mod is null)
     {
         Console.WriteLine($"There is no mod named '{commandArguments[1]}'.");
         Environment.ExitCode = 1;
         return;
     }
 
-    app.Services.GetRequiredService<ModLibraryStorage>().DeleteMod(removedMod);
+    // The files go first: when one cannot be deleted (in use, for example while a phone is downloading it) the mod stays
+    // in the catalog, so no folder is left behind without an entry, and the command can simply be run again.
+    try
+    {
+        app.Services.GetRequiredService<ModLibraryStorage>().DeleteMod(mod);
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+        Console.WriteLine($"Could not delete the files of '{mod.Name}': {exception.Message}");
+        Console.WriteLine("The mod is still in the catalog. Close whatever uses its files and run remove again.");
+        Environment.ExitCode = 1;
+        return;
+    }
 
-    Console.WriteLine($"Removed '{removedMod.Name}' with {removedMod.Files.Count} file(s).");
+    await modCatalogStore.RemoveModAsync(mod.Id);
+
+    Console.WriteLine($"Removed '{mod.Name}' with {mod.Files.Count} file(s).");
 }
 
 // import <format> <folder>

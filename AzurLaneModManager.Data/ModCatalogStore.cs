@@ -86,26 +86,20 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Remove the mod with this name, with its files and install state. Returns the removed mod (so its stored files
-    /// can be deleted too), or null when there is no mod with that name.
+    /// One mod with its files, or null when there is no mod with that name.
     /// </summary>
-    public async Task<Mod?> RemoveModAsync(string name, CancellationToken cancellationToken = default)
+    public async Task<Mod?> FindModByNameAsync(string name, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await GetDatabaseAsync(cancellationToken);
 
         IQueryable<Mod> query =
-            from mod in database.Mods.Include(entity => entity.Files)
+            from mod in database.Mods
+                .Include(entity => entity.Files)
+                .AsNoTracking()
             where mod.Name == name
             select mod;
 
-        Mod? removedMod = await query.FirstOrDefaultAsync(cancellationToken);
-        if (removedMod is null)
-            return null;
-
-        database.Mods.Remove(removedMod);
-        await database.SaveChangesAsync(cancellationToken);
-
-        return removedMod;
+        return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<bool> ModNameExistsAsync(string name, CancellationToken cancellationToken = default)
