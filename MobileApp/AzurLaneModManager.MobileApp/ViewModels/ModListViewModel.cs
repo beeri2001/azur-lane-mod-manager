@@ -24,6 +24,8 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     private const string AllSubTypesLabel = "All subtypes";
     private const string NoModsText = "No mods in the library yet.";
     private const string NoMatchesText = "No mods match the filters.";
+    private const string LoadingText = "Loading mods...";
+    private const string LoadFailedText = "The mod library could not be read.";
 
     private readonly ModCatalogStore _modCatalogStore;
     private List<ModListItem> _allItems = [];
@@ -37,7 +39,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     private string _chooserTitle = string.Empty;
     private IList<FilterChip> _chooserChips = [];
     private string _resultSummary = string.Empty;
-    private string _emptyText = NoModsText;
+    private string _emptyText = LoadingText;
 
     public ObservableCollection<ModListItem> Items { get; } = [];
 
@@ -122,7 +124,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// What to show instead of the list when it is empty: no mods at all, or no mods matching the filters.
+    /// What to show instead of the list when it is empty: still loading, no mods at all, or no mods matching the filters.
     /// </summary>
     public string EmptyText
     {
@@ -154,7 +156,17 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        IReadOnlyList<Mod> mods = await Task.Run(GetModsAsync);
+        IReadOnlyList<Mod> mods;
+        try
+        {
+            mods = await Task.Run(GetModsAsync);
+        }
+        catch (Exception)
+        {
+            // Not "no mods": the list is empty because reading failed, and the page must not claim otherwise.
+            EmptyText = LoadFailedText;
+            throw;
+        }
 
         _allItems = mods.Select(CreateItem).ToList();
         UpdateValueFilters();

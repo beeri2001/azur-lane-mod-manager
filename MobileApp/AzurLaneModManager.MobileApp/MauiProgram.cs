@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AzurLaneModManager.Core.AzurLaneFiles;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Pages;
@@ -56,7 +57,32 @@ public static class MauiProgram
         // The app avoids borders and lines, and Android draws an underline under every text field.
         EntryHandler.Mapper.AppendToMapping(nameof(RemoveEntryUnderline), RemoveEntryUnderline);
 
-        return builder.Build();
+        MauiApp app = builder.Build();
+        WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
+
+        return app;
+
+        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the
+        // query), so it happens now, in the background, and not when the user opens the mod library. The library reads
+        // the catalog again itself, but a failure here means something is wrong with the database, so it is logged and
+        // stops the debugger when one is attached.
+        static void WarmUpModCatalog(ModCatalogStore modCatalogStore)
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await modCatalogStore.GetModsAsync();
+                }
+                catch (Exception exception)
+                {
+                    Android.Util.Log.Error(nameof(MauiProgram), $"Warming up the mod catalog failed: {exception}");
+
+                    if (Debugger.IsAttached)
+                        Debugger.Break();
+                }
+            });
+        }
 
         static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry)
         {

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Sockets;
 using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.Core;
@@ -39,13 +40,16 @@ public sealed class ApiDiscoveryService
 {
     private const string SavedAddressKey = "ApiAddress";
 
-    private const int ScanParallelism = 64;
+    // A few at a time: every address that does not answer ends in an exception, and hundreds of those at once starve the
+    // thread pool, which made the rest of the app (the mod library's database read) wait seconds for a thread.
+    private const int ScanParallelism = 16;
 
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan VerifyTimeout = TimeSpan.FromSeconds(3);
     // mDNS gets a head start; the scan only runs when it found nothing by then.
     private static readonly TimeSpan ScanDelay = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ScanAnswerTimeout = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan ScanConnectTimeout = TimeSpan.FromMilliseconds(500);
 
     private readonly NsdManager _nsdManager;
     private readonly HttpClient _httpClient = new() { Timeout = VerifyTimeout };
@@ -261,7 +265,8 @@ public sealed class ApiDiscoveryService
                         return;
                 }
 
-                if (await AnswersLikeApiAsync(candidate, _scanHttpClient, logFailure: false))
+                // A plain connect first: only an address with the port open gets the (much heavier) HTTP request.
+                if (await IsPortOpenAsync(candidate) && await AnswersLikeApiAsync(candidate, _scanHttpClient, logFailure: false))
                     SetFound(searchId, AppIdentity.Name, candidate, "network scan");
             }
             finally
@@ -301,6 +306,23 @@ public sealed class ApiDiscoveryService
         }
 
         return candidates;
+    }
+
+    private static async Task<bool> IsPortOpenAsync(Uri baseUri)
+    {
+        using CancellationTokenSource timeout = new(ScanConnectTimeout);
+        using TcpClient client = new();
+
+        try
+        {
+            await client.ConnectAsync(baseUri.Host, baseUri.Port, timeout.Token);
+            return true;
+        }
+        catch (Exception exception) when (exception is SocketException or OperationCanceledException)
+        {
+            // Nothing listens there, or nothing answered in time.
+            return false;
+        }
     }
 
     private Task<bool> AnswersLikeApiAsync(Uri baseUri)
