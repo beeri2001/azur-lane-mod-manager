@@ -17,7 +17,10 @@ write through it rather than holding their own independent copies of the truth. 
   `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
-  Environment variables inside a path, such as `%LocalAppData%`, are expanded.
+  Environment variables inside a path, such as `%LocalAppData%`, are expanded. On the development PC the data
+  directory is the repo's own `Data/` folder (2026-09-25), set in `appsettings.Local.json`, so it is easy to reach from
+  the editor; `Data/.gitignore` ignores everything in it except itself, so the folder exists in git but its contents never
+  get committed.
 - The routes are defined once, as request objects in `AzurLaneModManager.Core/Requests` (`GetModsRequest`,
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.

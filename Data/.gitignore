@@ -1,0 +1,4 @@
+# The Api's data directory (catalog database and mod library) lives here on this machine.
+# Everything in it is ignored, except this file, which keeps the folder in git.
+*
+!.gitignore
