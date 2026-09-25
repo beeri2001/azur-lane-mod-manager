@@ -105,14 +105,17 @@ public sealed class EventBus : IEventBus
                 try
                 {
                     // Not awaited: the bus does not wait for a handler's asynchronous work, it only reports it failing.
-                    _handler(appEvent).ContinueWith(
-                        task => handlerFailed(task.Exception!.GetBaseException()),
-                        TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
+                    _handler(appEvent).ContinueWith(ReportFailure, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
                 }
                 catch (Exception exception)
                 {
                     handlerFailed(exception);
                 }
+            }
+
+            void ReportFailure(Task task)
+            {
+                handlerFailed(task.Exception!.GetBaseException());
             }
         }
 

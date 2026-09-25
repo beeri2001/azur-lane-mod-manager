@@ -107,7 +107,9 @@ public sealed class ApiDiscoveryService
     // Starts work that nobody waits for. A failure is logged, and does not disappear with the task.
     private static void RunInBackground(Func<Task> work, string description)
     {
-        Task.Run(async () =>
+        Task.Run(WorkOrLogAsync);
+
+        async Task WorkOrLogAsync()
         {
             try
             {
@@ -117,7 +119,7 @@ public sealed class ApiDiscoveryService
             {
                 Android.Util.Log.Error(nameof(ApiDiscoveryService), $"{description} failed: {exception}");
             }
-        });
+        }
     }
 
     private async Task GiveUpAfterTimeoutAsync(int searchId)
@@ -274,7 +276,9 @@ public sealed class ApiDiscoveryService
         Android.Util.Log.Info(nameof(ApiDiscoveryService), $"mDNS found nothing yet, asking {candidates.Count} addresses on the local network.");
 
         using SemaphoreSlim limit = new(ScanParallelism);
-        await Task.WhenAll(candidates.Select(async candidate =>
+        await Task.WhenAll(candidates.Select(AskCandidateAsync));
+
+        async Task AskCandidateAsync(Uri candidate)
         {
             await limit.WaitAsync();
             try
@@ -293,7 +297,7 @@ public sealed class ApiDiscoveryService
             {
                 limit.Release();
             }
-        }));
+        }
     }
 
     // The gateway addresses, then the other addresses of the phone's own subnet (at most a /24: a bigger network is not scanned whole).

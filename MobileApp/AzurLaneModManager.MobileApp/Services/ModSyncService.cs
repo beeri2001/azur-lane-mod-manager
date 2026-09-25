@@ -195,7 +195,11 @@ public sealed class ModSyncService
         int failedCount = 0;
 
         using SemaphoreSlim limit = new(DownloadParallelism);
-        await Task.WhenAll(missingDownloads.Select(async download =>
+        await Task.WhenAll(missingDownloads.Select(DownloadOneAsync));
+
+        return new DownloadResult(downloadedCount, failedCount);
+
+        async Task DownloadOneAsync(FileDownload download)
         {
             await limit.WaitAsync();
             try
@@ -215,9 +219,7 @@ public sealed class ModSyncService
                 SetState(ModSyncState.Syncing, $"Syncing... {finished} of {missingDownloads.Count} files");
                 limit.Release();
             }
-        }));
-
-        return new DownloadResult(downloadedCount, failedCount);
+        }
     }
 
     private static IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods)
