@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
+using System.Runtime.Versioning;
 using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.Core;
@@ -188,7 +189,12 @@ public sealed class ApiDiscoveryService
             serviceInfo = next;
         }
 
-        _nsdManager.ResolveService(serviceInfo, new ResolveListener(this, searchId));
+        // ResolveService is deprecated from Android 34, where RegisterServiceInfoCallback replaces it; the app supports
+        // Android 12 (API 32) and up, so each is used only on the versions that have it.
+        if (OperatingSystem.IsAndroidVersionAtLeast(34))
+            _nsdManager.RegisterServiceInfoCallback(serviceInfo, Android.App.Application.Context.MainExecutor!, new ServiceInfoCallback(this, searchId, _nsdManager));
+        else
+            _nsdManager.ResolveService(serviceInfo, new ResolveListener(this, searchId));
     }
 
     private void OnResolved(int searchId, NsdServiceInfo serviceInfo)
@@ -491,6 +497,68 @@ public sealed class ApiDiscoveryService
         {
             Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"Resolving {serviceInfo?.ServiceName} failed: {errorCode}");
             _owner.OnResolveFinished(_searchId);
+        }
+    }
+
+    // Resolves a service on Android 34 and up. Android may report the same service again when it changes; only the first
+    // answer counts, after which the callback is unregistered.
+    [SupportedOSPlatform("android34.0")]
+    private sealed class ServiceInfoCallback : Java.Lang.Object, NsdManager.IServiceInfoCallback
+    {
+        private readonly ApiDiscoveryService _owner;
+        private readonly int _searchId;
+        private readonly NsdManager _nsdManager;
+        private bool _isFinished;
+
+        public ServiceInfoCallback(ApiDiscoveryService owner, int searchId, NsdManager nsdManager)
+        {
+            _owner = owner;
+            _searchId = searchId;
+            _nsdManager = nsdManager;
+        }
+
+        public void OnServiceUpdated(NsdServiceInfo serviceInfo)
+        {
+            if (Finish())
+                _owner.OnResolved(_searchId, serviceInfo);
+        }
+
+        public void OnServiceLost()
+        {
+            if (Finish())
+                _owner.OnResolveFinished(_searchId);
+        }
+
+        public void OnServiceInfoCallbackRegistrationFailed(NsdFailure errorCode)
+        {
+            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"Resolving a service failed: {errorCode}");
+
+            if (Finish())
+                _owner.OnResolveFinished(_searchId);
+        }
+
+        public void OnServiceInfoCallbackUnregistered()
+        {
+        }
+
+        // Returns whether this was the first answer; the callback is unregistered by then.
+        private bool Finish()
+        {
+            if (_isFinished)
+                return false;
+
+            _isFinished = true;
+
+            try
+            {
+                _nsdManager.UnregisterServiceInfoCallback(this);
+            }
+            catch (Java.Lang.IllegalArgumentException)
+            {
+                // The registration failed, so there is nothing to unregister.
+            }
+
+            return true;
         }
     }
 }

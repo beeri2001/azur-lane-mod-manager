@@ -3,5 +3,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
+    <!-- A new warning fails the build, so warnings cannot pile up again. Suppress a specific one where it is raised (or with
+         NoWarn in the project), with a comment that says why. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>
