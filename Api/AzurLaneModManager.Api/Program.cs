@@ -25,6 +25,11 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(settingArguments);
 // Machine-specific settings (such as where the database and files go) can live in a file that is not committed.
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
 
+// Added after the local file, so that environment variables and command-line settings still win over it (a later source
+// overrides an earlier one).
+builder.Configuration.AddEnvironmentVariables();
+builder.Configuration.AddCommandLine(settingArguments);
+
 StorageLocations storageLocations = StorageLocations.FromConfiguration(builder.Configuration);
 storageLocations.CreateDirectories();
 
