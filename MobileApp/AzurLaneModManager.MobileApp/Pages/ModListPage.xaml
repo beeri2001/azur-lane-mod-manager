@@ -144,16 +144,26 @@
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="viewModels:ModListItem">
+                        <!-- A fixed card height: the preview takes most of it and the text area the rest. -->
                         <Border Padding="0"
+                                HeightRequest="200"
                                 StrokeThickness="0"
                                 BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="16" />
                             </Border.StrokeShape>
-                            <Grid RowDefinitions="Auto,*">
+                            <Grid RowDefinitions="128,*">
                                 <Grid Grid.Row="0"
-                                      HeightRequest="104"
                                       BackgroundColor="{Binding PlaceholderColor}">
+                                    <!-- A card with a preview image sits on a quiet grey; the random colour is only for the letter placeholder. -->
+                                    <Grid.Triggers>
+                                        <DataTrigger x:DataType="viewModels:ModListItem"
+                                                     TargetType="Grid"
+                                                     Binding="{Binding HasPreview}"
+                                                     Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
+                                        </DataTrigger>
+                                    </Grid.Triggers>
                                     <Image Source="{Binding PreviewPath}"
                                            IsVisible="{Binding HasPreview}"
                                            Aspect="AspectFill" />
@@ -180,18 +190,18 @@
                                     </Border>
                                 </Grid>
                                 <VerticalStackLayout Grid.Row="1"
-                                                     Padding="14,12"
-                                                     Spacing="3"
+                                                     Padding="14,8"
+                                                     Spacing="2"
                                                      BackgroundColor="{Binding SubTypeTint}">
                                     <Label Text="{Binding Name}"
                                            FontAttributes="Bold"
-                                           FontSize="15"
+                                           FontSize="14"
                                            MaxLines="2"
                                            LineBreakMode="TailTruncation" />
                                     <Label Text="{Binding Subtitle}"
-                                           FontSize="12"
+                                           FontSize="11"
                                            Opacity="0.7"
-                                           MaxLines="2"
+                                           MaxLines="1"
                                            LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
                             </Grid>

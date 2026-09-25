@@ -28,8 +28,18 @@ public static class AppColors
 
     public static readonly Color PopupBackdrop = FromHex(AppPalette.PopupBackdrop);
 
+    public static readonly Color PageBackgroundLight = FromHex(AppPalette.PageBackgroundLight);
+    public static readonly Color PageBackgroundDark = FromHex(AppPalette.PageBackgroundDark);
+    public static readonly Color BodyTextLight = FromHex(AppPalette.BodyTextLight);
+    public static readonly Color BodyTextDark = FromHex(AppPalette.BodyTextDark);
+    public static readonly Color PlaceholderTextLight = FromHex(AppPalette.PlaceholderTextLight);
+    public static readonly Color PlaceholderTextDark = FromHex(AppPalette.PlaceholderTextDark);
+
     public static readonly Color CardBackgroundLight = FromHex(AppPalette.CardBackgroundLight);
     public static readonly Color CardBackgroundDark = FromHex(AppPalette.CardBackgroundDark);
+
+    public static readonly Color PreviewBackgroundLight = FromHex(AppPalette.PreviewBackgroundLight);
+    public static readonly Color PreviewBackgroundDark = FromHex(AppPalette.PreviewBackgroundDark);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.SearchBackgroundLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.SearchBackgroundDark);
