@@ -29,7 +29,7 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="24" />
                     </Border.StrokeShape>
-                    <Entry Placeholder="Search ship or skin"
+                    <Entry Placeholder="Search mods"
                            BackgroundColor="Transparent"
                            ReturnType="Search"
                            ClearButtonVisibility="WhileEditing"
