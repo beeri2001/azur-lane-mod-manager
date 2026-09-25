@@ -84,8 +84,10 @@ public sealed class ModSyncService
             else
                 SetState(ModSyncState.Synced, message);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or IOException)
+        catch (Exception exception)
         {
+            // This is where a sync ends up in a state the user can see, so whatever went wrong (no connection, a broken answer, a
+            // path the layout refuses, a full disk) is reported here instead of leaving the chip on "Syncing...".
             Android.Util.Log.Warn(nameof(ModSyncService), $"Syncing failed: {exception}");
             SetState(ModSyncState.Failed, $"Sync failed: {exception.Message}");
         }

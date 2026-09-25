@@ -1,126 +1,153 @@
+using AzurLaneModManager.Core.Mods;
+
 namespace AzurLaneModManager.Core.Theme;
 
 /// <summary>
 /// The colours all the apps share, as hex codes (<c>#RRGGBB</c>, or <c>#AARRGGBB</c> with transparency), so any app
-/// can turn them into its own colour type. Colours that differ between the light and dark theme come as a Light and
-/// a Dark pair.
+/// can turn them into its own colour type. Colours that belong together are in a group of their own. Colours that differ
+/// between the light and dark theme come as a Light and a Dark pair.
 /// </summary>
 public static class AppPalette
 {
-    /// <summary>Text and icons drawn on top of a coloured background.</summary>
-    public const string OnAccent = "#FFFFFF";
-
-    public const string NavigationBarText = "#FFFFFF";
-
-    // Install statuses: the same colour wherever a status shows.
-    public const string StatusInstalled = "#2E7D32";
-    public const string StatusPending = "#1565C0";
-    public const string StatusWarning = "#EF6C00";
-    public const string StatusProblem = "#C62828";
-    public const string StatusNotInstalled = "#616161";
-
-    // Shizuku states.
-    public const string ShizukuReady = StatusInstalled;
-    public const string ShizukuNeedsAttention = StatusWarning;
-    public const string ShizukuUnavailable = StatusProblem;
-
-    /// <summary>The "all" choice of a filter. Types get a colour of their own from <see cref="TypeColors"/>.</summary>
-    public const string FilterAll = "#546E7A";
-
-    // Skin subtypes.
-    public const string SubTypeStatic = "#9E9E9E";
-    public const string SubTypeDynamic = "#87CEEB";
-    public const string SubTypeLive2D = "#F48FB1";
-
-    // The theme choices in the settings (the "follow the system" choice uses FilterAll).
-    public const string ThemeLight = "#F9A825";
-    public const string ThemeDark = "#5C6BC0";
-
-    public const string ChipTextLight = "#1F2933";
-    public const string ChipTextDark = "#F1F3F5";
-
-    /// <summary>How see-through the tint of a selected filter or option is (0 to 1).</summary>
-    public const float SelectionTintAlpha = 0.16f;
-
-    /// <summary>The dimmed area behind a popup.</summary>
-    public const string PopupBackdrop = "#80000000";
-
-    // The page behind everything, and the text on it. Set explicitly (not left to the platform's defaults) so they change
-    // together with the theme while the app is open.
-    public const string PageBackgroundLight = "#FFFFFF";
-    public const string PageBackgroundDark = "#121212";
-    public const string BodyTextLight = "#1F2933";
-    public const string BodyTextDark = "#F1F3F5";
-    public const string PlaceholderTextLight = "#7A8593";
-    public const string PlaceholderTextDark = "#9AA3AE";
-
-    // The app avoids borders: surfaces are told apart by their fill instead.
-    public const string CardBackgroundLight = "#F2F4F7";
-    public const string CardBackgroundDark = "#23272E";
-
-    /// <summary>
-    /// Behind a mod's preview image on its card: a quiet grey, slightly darker than the card, so an image that does not
-    /// fill the area sits on a neutral background instead of a random colour.
-    /// </summary>
-    public const string PreviewBackgroundLight = "#E4E7EC";
-    public const string PreviewBackgroundDark = "#30353D";
-
-    public const string SearchBackgroundLight = "#F2F4F7";
-    public const string SearchBackgroundDark = "#2A2F37";
-
-    public const string SecondaryButtonBackgroundLight = "#E6EAF0";
-    public const string SecondaryButtonBackgroundDark = "#2F343C";
-    public const string SecondaryButtonTextLight = "#1F2933";
-    public const string SecondaryButtonTextDark = "#F1F3F5";
-
-    /// <summary>
-    /// Colours for the types (categories), chosen to look different from the status colours.
-    /// </summary>
-    public static readonly IReadOnlyList<string> TypeColors =
-    [
-        "#5C6BC0",
-        "#00897B",
-        "#8E24AA",
-        "#6D4C41",
-        "#D81B60",
-        "#00838F",
-        "#7B8B1F"
-    ];
-
-    /// <summary>
-    /// Backgrounds for the placeholder shown on a mod card until its preview image is available.
-    /// </summary>
-    public static readonly IReadOnlyList<string> PlaceholderColors =
-    [
-        "#355C7D",
-        "#6C5B7B",
-        "#2A7B7B",
-        "#7B5B3A",
-        "#5B7B3A",
-        "#7B3A5B",
-        "#3A5B7B",
-        "#4E5D6C"
-    ];
-
-    /// <summary>
-    /// The colour of a skin subtype (static, dynamic or live2d); any other subtype gets a colour picked from its name.
-    /// </summary>
-    public static string ForSubType(string subType)
+    /// <summary>Text and icons drawn on top of a coloured background, and the text colours of the pages.</summary>
+    public static class Text
     {
-        return subType.ToLowerInvariant() switch
-        {
-            "static" => SubTypeStatic,
-            "dynamic" => SubTypeDynamic,
-            "live2d" => SubTypeLive2D,
-            _ => PickForName(TypeColors, subType)
-        };
+        public const string OnAccent = "#FFFFFF";
+        public const string NavigationBar = "#FFFFFF";
+
+        // The text on a page, and the hint in an empty text field. Set explicitly (not left to the platform's defaults) so they
+        // change together with the theme while the app is open.
+        public const string BodyLight = "#1F2933";
+        public const string BodyDark = "#F1F3F5";
+        public const string PlaceholderLight = "#7A8593";
+        public const string PlaceholderDark = "#9AA3AE";
+
+        public const string ChipLight = "#1F2933";
+        public const string ChipDark = "#F1F3F5";
     }
 
-    /// <summary>
-    /// Picks a colour for a name, always the same one for the same name.
-    /// </summary>
-    public static string PickForName(IReadOnlyList<string> palette, string name)
+    /// <summary>Install statuses: the same colour wherever a status shows.</summary>
+    public static class Status
     {
-        return palette[name.Sum(letter => (int)letter) % palette.Count];
+        public const string Installed = "#2E7D32";
+        public const string Pending = "#1565C0";
+        public const string Warning = "#EF6C00";
+        public const string Problem = "#C62828";
+        public const string NotInstalled = "#616161";
+    }
+
+    /// <summary>Shizuku states.</summary>
+    public static class Shizuku
+    {
+        public const string Ready = Status.Installed;
+        public const string NeedsAttention = Status.Warning;
+        public const string Unavailable = Status.Problem;
+    }
+
+    /// <summary>The choices of the filters. Only the state and subtype options have colours of their own.</summary>
+    public static class Filter
+    {
+        /// <summary>The "all" choice of a filter, and the neutral colour of options that have no colour of their own.</summary>
+        public const string All = "#546E7A";
+
+        /// <summary>How see-through the tint of a selected filter or option is (0 to 1).</summary>
+        public const float SelectionTintAlpha = 0.16f;
+    }
+
+    /// <summary>The subtypes of a skin: how it is animated.</summary>
+    public static class SubType
+    {
+        public const string Static = "#9E9E9E";
+        public const string Dynamic = "#87CEEB";
+        public const string Live2D = "#F48FB1";
+
+        /// <summary>
+        /// The colour of a skin subtype.
+        /// </summary>
+        public static string For(SkinSubType subType)
+        {
+            return subType switch
+            {
+                SkinSubType.Static => Static,
+                SkinSubType.Dynamic => Dynamic,
+                SkinSubType.Live2D => Live2D,
+                _ => Filter.All
+            };
+        }
+
+        /// <summary>
+        /// The colour of a stored subtype (<see cref="Mod.SubCategory"/>); one that is not a known skin subtype gets the
+        /// neutral filter colour.
+        /// </summary>
+        public static string For(string? subType)
+        {
+            return SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) ? For(knownSubType) : Filter.All;
+        }
+    }
+
+    /// <summary>The theme choices in the settings (the "follow the system" choice uses <see cref="Filter.All"/>).</summary>
+    public static class ThemeChoice
+    {
+        public const string Light = "#F9A825";
+        public const string Dark = "#5C6BC0";
+    }
+
+    /// <summary>The page behind everything.</summary>
+    public static class Page
+    {
+        public const string BackgroundLight = "#FFFFFF";
+        public const string BackgroundDark = "#121212";
+    }
+
+    /// <summary>The app avoids borders: surfaces are told apart by their fill instead.</summary>
+    public static class Surface
+    {
+        public const string CardLight = "#F2F4F7";
+        public const string CardDark = "#23272E";
+
+        /// <summary>
+        /// Behind a mod's preview image on its card: a quiet grey, slightly darker than the card, so an image that does not
+        /// fill the area sits on a neutral background instead of a random colour.
+        /// </summary>
+        public const string PreviewLight = "#E4E7EC";
+        public const string PreviewDark = "#30353D";
+
+        public const string SearchLight = "#F2F4F7";
+        public const string SearchDark = "#2A2F37";
+
+        /// <summary>The dimmed area behind a popup.</summary>
+        public const string PopupBackdrop = "#80000000";
+    }
+
+    public static class SecondaryButton
+    {
+        public const string BackgroundLight = "#E6EAF0";
+        public const string BackgroundDark = "#2F343C";
+        public const string TextLight = "#1F2933";
+        public const string TextDark = "#F1F3F5";
+    }
+
+    /// <summary>The placeholder shown on a mod card until its preview image is available.</summary>
+    public static class Placeholder
+    {
+        private static readonly IReadOnlyList<string> Backgrounds =
+        [
+            "#355C7D",
+            "#6C5B7B",
+            "#2A7B7B",
+            "#7B5B3A",
+            "#5B7B3A",
+            "#7B3A5B",
+            "#3A5B7B",
+            "#4E5D6C"
+        ];
+
+        /// <summary>
+        /// A background for a mod's placeholder, always the same one for the same mod name.
+        /// </summary>
+        public static string ForName(string modName)
+        {
+            return Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Count];
+        }
     }
 }

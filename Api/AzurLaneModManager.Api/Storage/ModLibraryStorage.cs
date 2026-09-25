@@ -71,13 +71,21 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// The stored file's path, or null when it is not in the library.
+    /// The stored file's path, or null when it is not in the library (a path that would leave the mod's folder is never
+    /// in the library).
     /// </summary>
     public string? FindFile(Mod mod, ModFile file)
     {
-        string path = GetFilePath(mod, file.TargetPath);
+        try
+        {
+            string path = GetFilePath(mod, file.TargetPath);
 
-        return File.Exists(path) ? path : null;
+            return File.Exists(path) ? path : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     public string? FindPreview(Mod mod)

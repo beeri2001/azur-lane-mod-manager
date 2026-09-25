@@ -24,6 +24,9 @@ write through it rather than holding their own independent copies of the truth. 
 - The routes are defined once, as request objects in `AzurLaneModManager.Core/Requests` (`GetModsRequest`,
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
+- Each endpoint is in its own file in `Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
+  `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
+  `AzurLaneModManager.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
   range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.

@@ -60,20 +60,23 @@ public sealed class ModListViewModel : INotifyPropertyChanged
 
     public FilterChip SelectedSubTypeChip => _selectedSubTypeChip;
 
-    /// <summary>
-    /// The state filter's button text: what is chosen, for example "Installed".
-    /// </summary>
-    public string StateFilterText => _selectedStateChip.Label;
+    // The three filter buttons share the width of a narrow (portrait) screen, so while nothing is chosen a button shows
+    // the short name of its filter ("State") instead of the long "All states" option; the popup still says "All ...".
 
     /// <summary>
-    /// The type filter's button text, for example "skin".
+    /// The state filter's button text: what is chosen, for example "Installed", or "State" while nothing is.
     /// </summary>
-    public string TypeFilterText => _selectedTypeChip.Label;
+    public string StateFilterText => _selectedStateChip.Value is null ? StateTitle : _selectedStateChip.Label;
 
     /// <summary>
-    /// The subtype filter's button text, for example "live2d".
+    /// The type filter's button text, for example "skin", or "Type" while nothing is chosen.
     /// </summary>
-    public string SubTypeFilterText => _selectedSubTypeChip.Label;
+    public string TypeFilterText => _selectedTypeChip.Value is null ? TypeTitle : _selectedTypeChip.Label;
+
+    /// <summary>
+    /// The subtype filter's button text, for example "live2d", or "Subtype" while nothing is chosen.
+    /// </summary>
+    public string SubTypeFilterText => _selectedSubTypeChip.Value is null ? SubTypeTitle : _selectedSubTypeChip.Label;
 
     public string SearchText
     {
@@ -296,7 +299,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     private void UpdateValueFilters()
     {
         // On the first call nothing is chosen yet.
-        (_typeChips, _selectedTypeChip) = BuildValueChips(AllTypesLabel, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, AppColors.ForType);
+        (_typeChips, _selectedTypeChip) = BuildValueChips(AllTypesLabel, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, _ => AppColors.FilterAll);
         (_subTypeChips, _selectedSubTypeChip) = BuildValueChips(AllSubTypesLabel, _allItems.Select(item => item.SubCategory), _selectedSubTypeChip?.Value as string, AppColors.ForSubType);
 
         OnPropertyChanged(nameof(SelectedTypeChip));

@@ -61,15 +61,19 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
    button. The State options are generated from the `ModListStatus` enum, the Type and Subtype options from the
    categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
-   with "All ..." first. A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
+   with "All ..." first. On a narrow (portrait) screen the three buttons share one row, so while nothing is chosen a
+   button just says "State", "Type" or "Subtype" (the popup still lists "All ..."); a chosen value is shown in full.
+   A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
    **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
    shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
    rounded card, closed by tapping outside or with the back button) listing the options, each with its colour.
-   State options use the status colours (the same as the cards' chips), each type has a colour of its own, the
+   State options use the status colours (the same as the cards' chips), the type options have no colour of their own
+   (user, 2026-09-25: colours for mod types are not needed; they use the neutral filter grey), the
    subtypes have fixed colours (static grey, dynamic sky blue, live2d pink) that also tint the text area of the
    card faintly (static cards stay plain, like cards without a subtype), the
    search box is a rounded field, and the cards have coloured placeholders. All colours are defined once, in
-   `AzurLaneModManager.Core.Theme.AppPalette` as hex codes (so the desktop app can reuse them), wrapped as MAUI
+   `AzurLaneModManager.Core.Theme.AppPalette` as hex codes in groups (`AppPalette.Status`, `.Surface`, `.SubType`,
+   `.Text` and so on; so the desktop app can reuse them), wrapped as MAUI
    colours by `AppColors` in the app; shared button/chip styles are in `Theme/Styles.xaml`. Do not hardcode colours
    in pages. Status is always shown as a coloured rounded background with white text (never coloured text). The UI
    avoids borders (user's preference): surfaces are told apart by their fill (grey cards, tonal secondary buttons,

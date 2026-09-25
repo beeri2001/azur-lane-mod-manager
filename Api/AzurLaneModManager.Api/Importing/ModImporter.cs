@@ -57,7 +57,7 @@ public sealed class ModImporter
                 report.ImportedBytes += mod.Files.Sum(file => file.ContentLength);
                 progress.Report($"imported: {mod.Name} [{mod.Category}{(mod.SubCategory is null ? string.Empty : $"/{mod.SubCategory}")}], {mod.Files.Count} file(s)");
             }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
             {
                 report.FailedMods++;
                 progress.Report($"FAILED: {discoveredMod.Name}: {exception.Message}");

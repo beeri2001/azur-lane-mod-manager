@@ -1,3 +1,4 @@
+using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
@@ -57,7 +58,7 @@ public sealed class ModListItem
         SubCategory = subCategory;
         PreviewPath = previewPath;
         // Static skins are the plain case, so their cards look like every card without a subtype.
-        SubTypeTint = string.IsNullOrEmpty(subCategory) || string.Equals(subCategory, "static", StringComparison.OrdinalIgnoreCase)
+        SubTypeTint = string.IsNullOrEmpty(subCategory) || (SkinSubTypes.TryParse(subCategory, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
             ? Colors.Transparent
             : AppColors.ForSubType(subCategory).WithAlpha(SubTypeTintAlpha);
         Name = name;

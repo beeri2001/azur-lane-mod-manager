@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AzurLaneModManager.Core.Mods;
 
 namespace AzurLaneModManager.Api.Importing;
 
@@ -18,9 +19,9 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
     private const string SkinCategory = "skin";
     private const string LoadingCategory = "loading-screen";
     private const string LoginCategory = "login-screen";
-    private const string Live2dSubCategory = "live2d";
-    private const string DynamicSubCategory = "dynamic";
-    private const string StaticSubCategory = "static";
+    private static readonly string Live2dSubCategory = SkinSubType.Live2D.ToValue();
+    private static readonly string DynamicSubCategory = SkinSubType.Dynamic.ToValue();
+    private static readonly string StaticSubCategory = SkinSubType.Static.ToValue();
 
     // Folders of the game's AssetBundles that mods put files in. Taken from the game's own AssetBundles folder
     // (2026-09-25); a mod using any other folder name (a typo, "texture2d", "live2d backup", ...) is invalid and not
@@ -117,7 +118,7 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
             return (isLogin ? LoginCategory : LoadingCategory, null);
         }
 
-        string? taggedSubCategory = tags.FirstOrDefault(tag => tag is Live2dSubCategory or DynamicSubCategory);
+        string? taggedSubCategory = tags.FirstOrDefault(tag => tag == Live2dSubCategory || tag == DynamicSubCategory);
         if (taggedSubCategory is not null)
             return (SkinCategory, taggedSubCategory);
 
