@@ -7,6 +7,8 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public sealed class ModListItem
 {
+    private const float SubTypeTintAlpha = 0.22f;
+
     public string Name { get; }
 
     /// <summary>
@@ -26,13 +28,25 @@ public sealed class ModListItem
 
     public string Category { get; }
 
+    public string? SubCategory { get; }
+
+    /// <summary>
+    /// A faint tint of the subtype's colour for the text area of the card; see-through when the mod has no subtype or is static.
+    /// </summary>
+    public Color SubTypeTint { get; }
+
     /// <summary>
     /// The text the search box looks in: the mod's (skin) name and the ship it is for.
     /// </summary>
     public string SearchText { get; }
 
-    public ModListItem(string name, string? characterOrShip, string category, string subtitle, ModListStatus status, string statusText)
+    public ModListItem(string name, string? characterOrShip, string category, string? subCategory, string subtitle, ModListStatus status, string statusText)
     {
+        SubCategory = subCategory;
+        // Static skins are the plain case, so their cards look like every card without a subtype.
+        SubTypeTint = string.IsNullOrEmpty(subCategory) || string.Equals(subCategory, "static", StringComparison.OrdinalIgnoreCase)
+            ? Colors.Transparent
+            : AppColors.ForSubType(subCategory).WithAlpha(SubTypeTintAlpha);
         Name = name;
         Initial = name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
         // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name,

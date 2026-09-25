@@ -27,6 +27,11 @@ public static class AppPalette
     /// <summary>The "all" choice of a filter. Types get a colour of their own from <see cref="TypeColors"/>.</summary>
     public const string FilterAll = "#546E7A";
 
+    // Skin subtypes.
+    public const string SubTypeStatic = "#9E9E9E";
+    public const string SubTypeDynamic = "#87CEEB";
+    public const string SubTypeLive2D = "#F48FB1";
+
     public const string ChipTextLight = "#1F2933";
     public const string ChipTextDark = "#F1F3F5";
 
@@ -76,6 +81,20 @@ public static class AppPalette
         "#3A5B7B",
         "#4E5D6C"
     ];
+
+    /// <summary>
+    /// The colour of a skin subtype (static, dynamic or live2d); any other subtype gets a colour picked from its name.
+    /// </summary>
+    public static string ForSubType(string subType)
+    {
+        return subType.ToLowerInvariant() switch
+        {
+            "static" => SubTypeStatic,
+            "dynamic" => SubTypeDynamic,
+            "live2d" => SubTypeLive2D,
+            _ => PickForName(TypeColors, subType)
+        };
+    }
 
     /// <summary>
     /// Picks a colour for a name, always the same one for the same name.

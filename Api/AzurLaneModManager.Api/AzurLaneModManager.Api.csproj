@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Data\AzurLaneModManager.Data.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

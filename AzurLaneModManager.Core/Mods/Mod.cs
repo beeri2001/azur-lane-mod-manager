@@ -30,9 +30,15 @@ public class Mod
     public bool HasPreviewImage { get; set; }
 
     /// <summary>
-    /// Free-form grouping such as "live2d" or "loading-screen". Has no bearing on where files are written.
+    /// The kind of mod, free-form: "skin", "loading-screen" or "login-screen". Has no bearing on where files are written.
     /// </summary>
     public string Category { get; set; } = string.Empty;
+
+    /// <summary>
+    /// A finer split of the category, free-form. For a skin: "live2d", "dynamic" or "static". Null when the category
+    /// has no finer split.
+    /// </summary>
+    public string? SubCategory { get; set; }
 
     /// <summary>
     /// The ship this mod is for, when it is a skin mod.

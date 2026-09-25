@@ -1,5 +1,5 @@
 using AzurLaneModManager.Core.Mods;
-using AzurLaneModManager.MobileApp.Data;
+using AzurLaneModManager.Data;
 
 namespace AzurLaneModManager.MobileApp.Prototyping;
 
@@ -30,23 +30,23 @@ public sealed class SampleModSeeder
         Mod[] sampleMods =
         [
             CreateMod(
-                "Amagi(CV) - Throne of Fallen Petals", "character-skin", "Amagi", ["Sample Author"],
+                "Amagi(CV) - Throne of Fallen Petals", "skin", "live2d", "Amagi", ["Sample Author"],
                 ["AssetBundles/live2d/tiancheng_cv_2", "AssetBundles/painting/tiancheng_cv_2", "AssetBundles/shipyardicon/tiancheng_cv_2"],
                 desiredInstalled: true, ModInstallStatus.Installed),
             CreateMod(
-                "Unzen - Swimsuit", "character-skin", "Unzen", ["Sample Author", "Sample Porter"],
+                "Unzen - Swimsuit", "skin", "live2d", "Unzen", ["Sample Author", "Sample Porter"],
                 ["AssetBundles/live2d/yunxian_2"],
                 desiredInstalled: false, ModInstallStatus.NotInstalled),
             CreateMod(
-                "Sunset loading screen", "loading-screen", null, ["Sample Author"],
+                "Sunset loading screen", "loading-screen", null, null, ["Sample Author"],
                 ["AssetBundles/sample_loading_background"],
                 desiredInstalled: true, ModInstallStatus.NotInstalled),
             CreateMod(
-                "Enterprise - Summer", "character-skin", "Enterprise", ["Sample Author"],
+                "Enterprise - Summer", "skin", "dynamic", "Enterprise", ["Sample Author"],
                 ["AssetBundles/live2d/enterprise_2", "AssetBundles/painting/enterprise_2"],
                 desiredInstalled: true, ModInstallStatus.BrokenInstall),
             CreateMod(
-                "Belfast - Maid", "character-skin", "Belfast", ["Sample Author"],
+                "Belfast - Maid", "skin", "static", "Belfast", ["Sample Author"],
                 ["AssetBundles/live2d/belfast_2"],
                 desiredInstalled: true, ModInstallStatus.NoLongerApplied)
         ];
@@ -57,7 +57,7 @@ public sealed class SampleModSeeder
         return $"Added {sampleMods.Length} sample mods.";
     }
 
-    private static Mod CreateMod(string name, string category, string? characterOrShip, List<string> authors,
+    private static Mod CreateMod(string name, string category, string? subCategory, string? characterOrShip, List<string> authors,
         string[] targetPaths, bool desiredInstalled, ModInstallStatus status)
     {
         DateTime now = DateTime.UtcNow;
@@ -70,6 +70,7 @@ public sealed class SampleModSeeder
             Authors = authors,
             Source = "Sample data",
             Category = category,
+            SubCategory = subCategory,
             CharacterOrShip = characterOrShip,
             ImportedAt = now,
             LastChangedAt = now,

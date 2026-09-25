@@ -21,15 +21,19 @@ interfaces: Core defines the shape, the app-specific project wires it to real st
 
 **Built 2026-09-25:** the models are in `AzurLaneModManager.Core` (`Mods/`: `Mod`, `ModFile`, `ModInstallState`,
 `ModInstallStatus`; `Characters/`: `Character`, `CharacterSkin`, `SkinFile`). The phone's persistence is its own
-project, `AzurLaneModManager.MobileApp.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
-Fluent mapping and `ModCatalogStore` the reads/writes. Choices made while building it:
+project, `AzurLaneModManager.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
+Fluent mapping and `ModCatalogStore` the reads/writes. It started as a phone-only project and was moved to the repo
+root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
+cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choices made while building it:
 - The install state is a separate class, referenced from `Mod.InstallState` (one per mod). It stores
   `DesiredInstalled` and a `Status` of `NotInstalled` / `Installed` / `BrokenInstall` / `NoLongerApplied`;
   "Pending" is not stored but derived (`IsPending`: desired differs from actually installed).
 - Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
   for the Api's conflict counter.
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
-  an open item.
+  an open item. Until then a schema version (`ModCatalogStore.SchemaVersion`, stored in SQLite's `user_version`)
+  guards against a database made by another version: the Api refuses to start and says to delete the database and
+  import again, the phone recreates its database (it is only a copy of the Api's catalog).
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 
 ## Mod
@@ -46,8 +50,11 @@ A single importable mod, made of one or more target files.
 - `HasPreviewImage` (bool) - whether a preview image exists for this mod. The image itself is fetched
   separately (see below and [mobile-api-contract.md](mobile-api-contract.md)), same reasoning as `ModFile`
   content: keeps the catalog listing cheap, and a mod without one yet is valid (older/incomplete imports).
-- `Category` (free-form string, not a closed enum - see `ModFile` below for why) - e.g. `"live2d"`,
-  `"loading-screen"`. Purely for UI grouping/filtering; has no bearing on where a file gets written.
+- `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
+  `"skin"`, `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a
+  file gets written.
+- `SubCategory` (optional, free-form string) - narrows the category; for skins it is how the skin is animated:
+  `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
 - `CharacterOrShip` (optional, free text - e.g. "Amagi")
 - `Tags` (list of strings)
 - `ImportedAt`

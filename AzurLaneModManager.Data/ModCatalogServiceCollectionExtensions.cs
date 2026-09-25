@@ -1,15 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AzurLaneModManager.MobileApp.Data;
+namespace AzurLaneModManager.Data;
 
 public static class ModCatalogServiceCollectionExtensions
 {
     /// <summary>
-    /// Register the local mod catalog, stored in the SQLite file at <paramref name="databasePath"/>.
+    /// Register the mod catalog, stored in the SQLite file at <paramref name="databasePath"/>. See
+    /// <see cref="ModCatalogOptions.RecreateWhenSchemaChanges"/> for <paramref name="recreateWhenSchemaChanges"/>.
     /// </summary>
-    public static IServiceCollection AddModCatalog(this IServiceCollection services, string databasePath)
+    public static IServiceCollection AddModCatalog(this IServiceCollection services, string databasePath, bool recreateWhenSchemaChanges = false)
     {
+        services.AddSingleton(new ModCatalogOptions(recreateWhenSchemaChanges));
         services.AddDbContextFactory<ModCatalogDbContext>(ConfigureDatabase);
         services.AddSingleton<ModCatalogStore>();
 

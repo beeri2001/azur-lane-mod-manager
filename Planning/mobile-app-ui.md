@@ -55,14 +55,17 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    page's "add sample mods" button, since syncing with the Api doesn't exist yet). Not built yet: preview
    images, refresh/sync, tapping into a mod.
    **Filters (built 2026-09-25, user's request):** a search box (matches the mod's name, which is the skin name,
-   and the ship's name) plus a State and a Type filter. They apply live as they change, with no filter button. The
-   State options are generated from the `ModListStatus` enum and the Type options from the categories that occur
-   in the catalog (category is a free-form string, not an enum); both lists are alphabetical with "All ..."
-   first. A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
+   and the ship's name) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
+   2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
+   button. The State options are generated from the `ModListStatus` enum, the Type and Subtype options from the
+   categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
+   with "All ..." first. A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
    **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
    shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
    rounded card, closed by tapping outside or with the back button) listing the options, each with its colour.
    State options use the status colours (the same as the cards' chips), each type has a colour of its own, the
+   subtypes have fixed colours (static grey, dynamic sky blue, live2d pink) that also tint the text area of the
+   card faintly (static cards stay plain, like cards without a subtype), the
    search box is a rounded field, and the cards have coloured placeholders. All colours are defined once, in
    `AzurLaneModManager.Core.Theme.AppPalette` as hex codes (so the desktop app can reuse them), wrapped as MAUI
    colours by `AppColors` in the app; shared button/chip styles are in `Theme/Styles.xaml`. Do not hardcode colours

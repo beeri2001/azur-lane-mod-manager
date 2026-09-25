@@ -90,7 +90,7 @@ no stored file: deleting the modded file makes the game re-download its own genu
 - Whether `GET /mods` needs to be paginated/filterable once a real catalog exists, or whether the whole
   thing is small enough to always fetch in full.
 - MobileApp's local SQLite cache: the catalog part is built (the shared `Mod`/`ModFile`/install-state models
-  mapped by `ModCatalogDbContext` in `AzurLaneModManager.MobileApp.Data`; file bytes and preview images live as
+  mapped by `ModCatalogDbContext` in the shared `AzurLaneModManager.Data`; file bytes and preview images live as
   files on the phone, not in SQLite). Still open: the sync markers per mod and real schema migrations
   (`EnsureCreated` is used for now).
 - How changes flow in each direction and how conflicts are detected: `Mod.LastChangedAt` for display, the

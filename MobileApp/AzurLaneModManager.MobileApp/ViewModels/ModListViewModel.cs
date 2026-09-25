@@ -3,21 +3,24 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using AzurLaneModManager.Core.Mods;
-using AzurLaneModManager.MobileApp.Data;
+using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
 /// The mod list: every mod in the local catalog with its install status, narrowed down by a text search and by
-/// state and type filters that apply as soon as they change. Each filter is a button that opens a popup with its options.
+/// state, type and subtype filters that apply as soon as they change. Each filter is a button that opens a popup with
+/// its options.
 /// </summary>
 public sealed class ModListViewModel : INotifyPropertyChanged
 {
     private const string StateTitle = "State";
     private const string TypeTitle = "Type";
+    private const string SubTypeTitle = "Subtype";
     private const string AllStatesLabel = "All states";
     private const string AllTypesLabel = "All types";
+    private const string AllSubTypesLabel = "All subtypes";
     private const string NoModsText = "No mods in the library yet.";
     private const string NoMatchesText = "No mods match the filters.";
 
@@ -26,7 +29,9 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     private string _searchText = string.Empty;
     private FilterChip _selectedStateChip;
     private FilterChip _selectedTypeChip;
+    private FilterChip _selectedSubTypeChip;
     private IList<FilterChip> _typeChips = [];
+    private IList<FilterChip> _subTypeChips = [];
     private bool _isChooserOpen;
     private string _chooserTitle = string.Empty;
     private IList<FilterChip> _chooserChips = [];
@@ -50,25 +55,24 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         }
     }
 
-    public FilterChip SelectedTypeChip
-    {
-        get => _selectedTypeChip;
-        private set
-        {
-            if (SetProperty(ref _selectedTypeChip, value))
-                OnPropertyChanged(nameof(TypeFilterText));
-        }
-    }
+    public FilterChip SelectedTypeChip => _selectedTypeChip;
+
+    public FilterChip SelectedSubTypeChip => _selectedSubTypeChip;
 
     /// <summary>
-    /// The state filter's button text, for example "State: Installed".
+    /// The state filter's button text: what is chosen, for example "Installed".
     /// </summary>
-    public string StateFilterText => $"{StateTitle}: {_selectedStateChip.Label}";
+    public string StateFilterText => _selectedStateChip.Label;
 
     /// <summary>
-    /// The type filter's button text, for example "Type: loading-screen".
+    /// The type filter's button text, for example "skin".
     /// </summary>
-    public string TypeFilterText => $"{TypeTitle}: {_selectedTypeChip.Label}";
+    public string TypeFilterText => _selectedTypeChip.Label;
+
+    /// <summary>
+    /// The subtype filter's button text, for example "live2d".
+    /// </summary>
+    public string SubTypeFilterText => _selectedSubTypeChip.Label;
 
     public string SearchText
     {
@@ -136,7 +140,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         StateChips = stateChips;
         _selectedStateChip = allStatesChip;
 
-        UpdateTypeChips();
+        UpdateValueFilters();
     }
 
     /// <summary>
@@ -149,7 +153,7 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         IReadOnlyList<Mod> mods = await Task.Run(GetModsAsync);
 
         _allItems = mods.Select(CreateItem).ToList();
-        UpdateTypeChips();
+        UpdateValueFilters();
         ApplyFilters();
 
         Task<IReadOnlyList<Mod>> GetModsAsync() => _modCatalogStore.GetModsAsync();
@@ -165,6 +169,11 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         OpenChooser(TypeTitle, _typeChips);
     }
 
+    public void OpenSubTypeChooser()
+    {
+        OpenChooser(SubTypeTitle, _subTypeChips);
+    }
+
     public void CloseChooser()
     {
         IsChooserOpen = false;
@@ -177,6 +186,8 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     {
         if (StateChips.Contains(chip))
             SelectStateChip(chip);
+        else if (_subTypeChips.Contains(chip))
+            SelectSubTypeChip(chip);
         else
             SelectTypeChip(chip);
 
@@ -187,12 +198,13 @@ public sealed class ModListViewModel : INotifyPropertyChanged
     {
         (ModListStatus status, string statusText) = DescribeStatus(mod.InstallState);
 
-        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, DescribeMod(mod), status, statusText);
+        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, DescribeMod(mod), status, statusText);
     }
 
     private static string DescribeMod(Mod mod)
     {
-        string subject = string.IsNullOrEmpty(mod.CharacterOrShip) ? mod.Category : $"{mod.CharacterOrShip} ({mod.Category})";
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : mod.SubCategory;
+        string subject = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : $"{mod.CharacterOrShip} ({kind})";
         string fileCount = mod.Files.Count == 1 ? "1 file" : $"{mod.Files.Count} files";
 
         return $"{subject} - {fileCount}";
@@ -219,6 +231,27 @@ public sealed class ModListViewModel : INotifyPropertyChanged
             : (ModListStatus.NotInstalled, ModListStatus.NotInstalled.ToLabel());
     }
 
+    // An "all" chip followed by a chip for every value, in alphabetical order, with the previously chosen value kept
+    // selected when it still exists.
+    private static (List<FilterChip> Chips, FilterChip SelectedChip) BuildValueChips(string allLabel, IEnumerable<string?> values, string? selectedValue, Func<string, Color> colorFor)
+    {
+        List<string> distinctValues = values
+            .Where(value => !string.IsNullOrEmpty(value))
+            .Select(value => value!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        FilterChip allChip = new(allLabel, null, AppColors.FilterAll);
+        List<FilterChip> chips = [allChip];
+        chips.AddRange(distinctValues.Select(value => new FilterChip(value, value, colorFor(value))));
+
+        FilterChip selectedChip = chips.FirstOrDefault(chip => chip.Value is string value && string.Equals(value, selectedValue, StringComparison.OrdinalIgnoreCase)) ?? allChip;
+        selectedChip.IsSelected = true;
+
+        return (chips, selectedChip);
+    }
+
     private void OpenChooser(string title, IList<FilterChip> chips)
     {
         ChooserTitle = title;
@@ -240,35 +273,35 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         foreach (FilterChip typeChip in _typeChips)
             typeChip.IsSelected = typeChip == chip;
 
-        SelectedTypeChip = chip;
+        _selectedTypeChip = chip;
+        OnPropertyChanged(nameof(SelectedTypeChip));
+        OnPropertyChanged(nameof(TypeFilterText));
         ApplyFilters();
     }
 
-    // Rebuilds the type options from the catalog and keeps the type the user had picked, if it still exists.
-    [MemberNotNull(nameof(_selectedTypeChip))]
-    private void UpdateTypeChips()
+    private void SelectSubTypeChip(FilterChip chip)
     {
-        // On the first call there is no selected type chip yet.
-        string? selectedType = _selectedTypeChip?.Value as string;
+        foreach (FilterChip subTypeChip in _subTypeChips)
+            subTypeChip.IsSelected = subTypeChip == chip;
 
-        List<string> types = _allItems
-            .Select(item => item.Category)
-            .Where(category => !string.IsNullOrEmpty(category))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(category => category, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        _selectedSubTypeChip = chip;
+        OnPropertyChanged(nameof(SelectedSubTypeChip));
+        OnPropertyChanged(nameof(SubTypeFilterText));
+        ApplyFilters();
+    }
 
-        FilterChip allTypesChip = new(AllTypesLabel, null, AppColors.FilterAll);
-        List<FilterChip> typeChips = [allTypesChip];
-        typeChips.AddRange(types.Select(type => new FilterChip(type, type, AppColors.ForType(type))));
+    // Rebuilds the type and subtype options from the catalog, keeping what the user had chosen when it still exists.
+    [MemberNotNull(nameof(_selectedTypeChip), nameof(_selectedSubTypeChip))]
+    private void UpdateValueFilters()
+    {
+        // On the first call nothing is chosen yet.
+        (_typeChips, _selectedTypeChip) = BuildValueChips(AllTypesLabel, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, AppColors.ForType);
+        (_subTypeChips, _selectedSubTypeChip) = BuildValueChips(AllSubTypesLabel, _allItems.Select(item => item.SubCategory), _selectedSubTypeChip?.Value as string, AppColors.ForSubType);
 
-        FilterChip selectedChip = typeChips.FirstOrDefault(chip => chip.Value is string type && string.Equals(type, selectedType, StringComparison.OrdinalIgnoreCase)) ?? allTypesChip;
-        selectedChip.IsSelected = true;
-
-        _typeChips = typeChips;
-        _selectedTypeChip = selectedChip;
         OnPropertyChanged(nameof(SelectedTypeChip));
         OnPropertyChanged(nameof(TypeFilterText));
+        OnPropertyChanged(nameof(SelectedSubTypeChip));
+        OnPropertyChanged(nameof(SubTypeFilterText));
     }
 
     private void ApplyFilters()
@@ -276,11 +309,13 @@ public sealed class ModListViewModel : INotifyPropertyChanged
         string searchText = _searchText.Trim();
         ModListStatus? selectedStatus = _selectedStateChip.Value as ModListStatus?;
         string? selectedType = _selectedTypeChip.Value as string;
+        string? selectedSubType = _selectedSubTypeChip.Value as string;
 
         List<ModListItem> matches = _allItems
             .Where(item => searchText.Length == 0 || item.SearchText.Contains(searchText, StringComparison.OrdinalIgnoreCase))
             .Where(item => selectedStatus is null || item.Status == selectedStatus)
             .Where(item => selectedType is null || string.Equals(item.Category, selectedType, StringComparison.OrdinalIgnoreCase))
+            .Where(item => selectedSubType is null || string.Equals(item.SubCategory, selectedSubType, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         Items.Clear();

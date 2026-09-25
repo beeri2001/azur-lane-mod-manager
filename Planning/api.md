@@ -8,8 +8,90 @@ write through it rather than holding their own independent copies of the truth. 
 
 ## Current state
 
-`AzurLaneModManager.Api` is a bare ASP.NET Core minimal API (`net10.0-windows10.0.19041.0`) with a single
-`GET /` endpoint returning `AppIdentity.Name`. No database, no real endpoints yet - scaffold only.
+`AzurLaneModManager.Api` is an ASP.NET Core minimal API (`net10.0-windows10.0.19041.0`, plain `MapGet`
+endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
+- SQLite catalog through the shared `AzurLaneModManager.Data` project (the same mapping the phone uses) and the
+  mod files' bytes in `<data dir>/ModLibrary/{fileId}` as designed below.
+- Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
+  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModFilesDirectory` and `PreviewImagesDirectory`,
+  which default to `catalog.db`, `ModLibrary` and `PreviewImages` inside the data directory but can each point
+  anywhere (for example the mod files on another drive). Machine-specific values belong in
+  `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
+  (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
+  Environment variables inside a path, such as `%LocalAppData%`, are expanded.
+- Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
+  range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
+  original (same SHA-256). `GET /` still returns the app name. It listens on `http://localhost:5050` by default
+  (launch settings), so the phone cannot reach it yet - that needs a LAN binding, decided together with discovery.
+- Not built: uploading mods over HTTP (for the desktop app), desired-state and reconcile endpoints, mDNS, auth
+  (none by decision).
+
+### Importing mods (command line)
+
+`dotnet run --project Api/AzurLaneModManager.Api -- import <format> <folder>` reads a folder of mods, copies the
+files into the library while hashing them, and adds the mods to the catalog; running it again skips mods whose
+name is already in the catalog. `-- formats` lists the formats, and `-- remove "<mod name>"` takes a mod out of
+the catalog and deletes its stored files.
+
+**Lenient, but not too lenient** (user, 2026-09-25): formats ignore harmless things (loose notes and images, files
+with an extension, empty folders, odd casing, version and region subfolders) but a folder that is *wrong* is not
+imported and comes back as a validation error: the import prints `INVALID (not imported): <folder>: <reason>`, still
+imports the rest of the pack, and ends with exit code 1 so it cannot be missed. For `typed-bundles` a mod is invalid
+when a folder with files in it is not a game folder (the allow-list is in the format, taken from the game's own
+`AssetBundles`: `live2d`, `painting`, `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`,
+`herohrzicon`, `squareicon`, `storyicon`), so typos such as `shipyardicom`, `pantingface` and `ive2d backup`
+are rejected, and when a type folder has subfolders of its own (such as the nested `paintingface/texture2d` in
+`Scylla Bathed in the Limelight`). A folder with nothing to import is only noted, not an error. There is no standard mod layout (and the user
+arranged the PC library themselves), so each layout is a small `IModFolderFormat` class and the format is chosen
+by name; add a class and register it in `Program.cs` when a new layout turns up. Formats so far:
+- `typed-bundles`: `<mod folder>/<bundle type>/<bundle files>`, for example
+  `Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2`. A mod folder is a folder whose
+  subfolders all hold only files (or that has a game folder in it). Target path = `AssetBundles/<bundle type>/<file>`,
+  trailing `[tags]` become the mod's tags (a `live2d` or `dynamic` tag sets the subcategory of a `skin`; without
+  a tag it is inferred: `live2d` for a `live2d` folder, `dynamic` for spinepainting, else `static`; a mod that only
+  has `loadingbg` files is a `loading-screen`, or a `login-screen` when its name or file starts with "login"), the text before " - " becomes
+  the ship name, folders named like a version or region (`v1`, `JPCN`, `Global`) are named after their parent
+  (`Baltimore Evening Breeze Minuet v1`), and files with an extension or of size 0 are ignored.
+  **One mod folder is one `Mod`, with one `ModFile` per bundle file across all its type folders**: verified
+  on a real multi-type mod (minori's `Amagi (CV) Throne of Fallen Petals`: one mod with 7 files, in `painting`,
+  `paintingface` and `shipyardicon`). Every mod imported from `Download 2026-09-16` has a single file, because
+  those folders hold a single bundle. The preview is an image in the mod folder: images named like a preview
+  (`p`, `preview`, `*-pic`) win, otherwise the smallest image, because a folder can also hold the full artwork
+  (18 MB there) and the preview is synced to the phone for every mod.
+  **Decided 2026-09-25 (user):** the same skin can be spread over sources (the Download folder has that Amagi
+  skin's `live2d` only, the minori one has its `painting`/`shipyardicon`), and they stay **two separate mods**:
+  mods from different packs are never merged at import. Later the application should be able to *recognize* that
+  two mods belong to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/skin; both are
+  left for later (see the epics table). Candidate hook for the recognition, not decided: their `ModFile` target
+  paths name the same skin's bundles (`tiancheng_cv_2` in both), which ties in with `SkinFileId` and the
+  character/skin catalog.
+- `loading-backgrounds`: loose files such as `bg_10` and `login`, each its own mod, targeting
+  `AssetBundles/loadingbg/<file>` (category `login-screen` for names starting with "login", else
+  `loading-screen`). The location comes from the game's own files: `loadingbg/bg_10` and `loadingbg/login` exist
+  there. Not yet confirmed in the game itself (note `bg_10` also exists as an unrelated `gallerypic/bg_10`).
+
+Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a folder
+path would let anyone on the network make the Api read arbitrary folders and serve them back. Uploading mod
+bytes from the desktop app later does not have that problem.
+
+The in-game mod types the user means (2026-09-25): live2d skin, dynamic skin, static skin, loading background and
+login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-screen`) and, for skins, a
+`SubCategory` (`live2d`, `dynamic`, `static`), so the apps can filter on either level. The catalog has several of
+each, and no other in-game mod type turned up in the user's sources.
+
+The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
+version, with a message to delete it and import again (see [domain-model.md](domain-model.md)). The read endpoints
+return both `category` and `subCategory`.
+
+Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): the
+115 mods (2.75 GB) of `Third Party Mods/Discord/Download 2026-09-16` (70 `live2d`, 45 `dynamic`), the three
+login/background files of `Discord/Small Files`, and one example of each structure found in `AL Modpack v0.92`
+and `minori_uwu - f95zone` (20 mods, about 250 MB: static skins with `painting`/`paintingface`/`shipyardicon`
+in their combinations, live2d and dynamic combinations, the extra `herohrzicon`/`squareicon` folders, version and
+region subfolders, a spinepainting-only mod, and two loading-screen mods). The catalog is now 138 mods and 204
+files, 14 with previews, 17 with several files. The rest of the modpack and the 62 GB minori collection are not
+imported; the modpack also has structures the format rejects on purpose (typo'd folders, nested `texture2d`,
+`.rar` archives), which would each need a fix in the pack or a new format.
 
 ## Responsibilities (target)
 
@@ -39,7 +121,7 @@ that makes new mod categories (loading screens, etc.) not need any code change, 
 Preview images (see [domain-model.md](domain-model.md)) are stored the same way, keyed by the mod's own
 `Id` instead of a `ModFile.Id` (e.g. `<data dir>/PreviewImages/{modId}`), since there's at most one per mod.
 
-Proposed 2026-09-23, not yet implemented.
+Implemented 2026-09-25 (the flat store keyed by file id, and the same for previews).
 
 ## Open questions
 

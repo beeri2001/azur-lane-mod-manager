@@ -3,11 +3,11 @@ using AzurLaneModManager.Core.Mods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.MobileApp.Data;
+namespace AzurLaneModManager.Data;
 
 /// <summary>
-/// The phone's local copy of the mod catalog. Maps the shared Core models to SQLite tables; the models themselves
-/// stay free of any database attributes.
+/// The mod catalog database, used by both the Api (the source of truth) and the phone (its local copy). Maps the
+/// shared Core models to SQLite tables; the models themselves stay free of any database attributes.
 /// </summary>
 public class ModCatalogDbContext : DbContext
 {

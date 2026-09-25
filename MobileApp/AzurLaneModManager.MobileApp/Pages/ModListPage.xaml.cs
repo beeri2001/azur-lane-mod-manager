@@ -63,6 +63,11 @@ public partial class ModListPage : ContentPage
         _viewModel.OpenTypeChooser();
     }
 
+    private void OnSubTypeFilterTapped(object? sender, TappedEventArgs eventArgs)
+    {
+        _viewModel.OpenSubTypeChooser();
+    }
+
     private void OnChooserBackdropTapped(object? sender, TappedEventArgs eventArgs)
     {
         _viewModel.CloseChooser();

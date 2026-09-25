@@ -36,8 +36,8 @@
                            Text="{Binding SearchText}" />
                 </Border>
 
-                <Grid ColumnDefinitions="*,*"
-                      ColumnSpacing="10">
+                <Grid ColumnDefinitions="*,*,*"
+                      ColumnSpacing="8">
                     <Border Grid.Column="0"
                             Style="{StaticResource FilterButton}">
                         <Border.GestureRecognizers>
@@ -94,6 +94,33 @@
                                    VerticalOptions="Center" />
                         </Grid>
                     </Border>
+                    <Border Grid.Column="2"
+                            Style="{StaticResource FilterButton}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSubTypeFilterTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="8"
+                              Padding="14,12"
+                              BackgroundColor="{Binding SelectedSubTypeChip.SelectionTint}">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     CornerRadius="5"
+                                     Color="{Binding SelectedSubTypeChip.AccentColor}"
+                                     VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding SubTypeFilterText}"
+                                   FontSize="13"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2"
+                                   Text="v"
+                                   FontSize="12"
+                                   Opacity="0.6"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
                 </Grid>
 
                 <Label Text="{Binding ResultSummary}"
@@ -123,8 +150,9 @@
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="16" />
                             </Border.StrokeShape>
-                            <VerticalStackLayout>
-                                <Grid HeightRequest="104"
+                            <Grid RowDefinitions="Auto,*">
+                                <Grid Grid.Row="0"
+                                      HeightRequest="104"
                                       BackgroundColor="{Binding PlaceholderColor}">
                                     <Label Text="{Binding Initial}"
                                            FontSize="44"
@@ -147,8 +175,10 @@
                                                FontSize="11" />
                                     </Border>
                                 </Grid>
-                                <VerticalStackLayout Padding="14,12"
-                                                     Spacing="3">
+                                <VerticalStackLayout Grid.Row="1"
+                                                     Padding="14,12"
+                                                     Spacing="3"
+                                                     BackgroundColor="{Binding SubTypeTint}">
                                     <Label Text="{Binding Name}"
                                            FontAttributes="Bold"
                                            FontSize="15"
@@ -160,7 +190,7 @@
                                            MaxLines="2"
                                            LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

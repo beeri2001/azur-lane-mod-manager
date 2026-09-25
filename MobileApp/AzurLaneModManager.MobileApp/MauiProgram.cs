@@ -1,5 +1,5 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.MobileApp.Data;
+using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
@@ -35,7 +35,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShizukuKillMidReadDebugService>(CreateShizukuKillMidReadDebugService);
         builder.Services.AddSingleton<ConcurrencyDebugService>(CreateConcurrencyDebugService);
 
-        builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"));
+        // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
+        // the schema is simply recreated.
+        builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
         builder.Services.AddSingleton<SampleModSeeder>();
         builder.Services.AddSingleton<ModListViewModel>();
         builder.Services.AddSingleton<ModListPage>();
