@@ -44,6 +44,9 @@
             <Button Text="Shizuku settings"
                     Style="{DynamicResource SecondaryButton}"
                     Clicked="OnShizukuSettingsButtonClicked" />
+            <Button Text="Settings"
+                    Style="{DynamicResource SecondaryButton}"
+                    Clicked="OnSettingsButtonClicked" />
             <Button Text="Debug tools"
                     Style="{DynamicResource SecondaryButton}"
                     Clicked="OnDebugToolsButtonClicked" />

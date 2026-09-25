@@ -32,6 +32,10 @@ public static class AppPalette
     public const string SubTypeDynamic = "#87CEEB";
     public const string SubTypeLive2D = "#F48FB1";
 
+    // The theme choices in the settings (the "follow the system" choice uses FilterAll).
+    public const string ThemeLight = "#F9A825";
+    public const string ThemeDark = "#5C6BC0";
+
     public const string ChipTextLight = "#1F2933";
     public const string ChipTextDark = "#F1F3F5";
 

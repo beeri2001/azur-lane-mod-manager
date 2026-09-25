@@ -15,16 +15,18 @@ public partial class MainPage : ContentPage
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ModSyncService _modSyncService;
     private readonly ModListPage _modListPage;
+    private readonly SettingsPage _settingsPage;
     private readonly DebugPage _debugPage;
     private bool _startupChecksDone;
 
-    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ApiDiscoveryService apiDiscoveryService, ModSyncService modSyncService, ModListPage modListPage, DebugPage debugPage)
+    public MainPage(ShizukuService shizukuService, IShizukuFormLauncher shizukuFormLauncher, ApiDiscoveryService apiDiscoveryService, ModSyncService modSyncService, ModListPage modListPage, SettingsPage settingsPage, DebugPage debugPage)
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscoveryService = apiDiscoveryService;
         _modSyncService = modSyncService;
         _modListPage = modListPage;
+        _settingsPage = settingsPage;
         _debugPage = debugPage;
 
         InitializeComponent();
@@ -203,6 +205,18 @@ public partial class MainPage : ContentPage
         catch (Exception exception)
         {
             System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Opening the mod library failed: {exception}");
+        }
+    }
+
+    private async void OnSettingsButtonClicked(object? sender, EventArgs eventArgs)
+    {
+        try
+        {
+            await Navigation.PushAsync(_settingsPage);
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Debug.WriteLine($"[{nameof(MainPage)}] Opening the settings failed: {exception}");
         }
     }
 

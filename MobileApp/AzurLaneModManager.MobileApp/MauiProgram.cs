@@ -44,6 +44,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModListViewModel>();
         builder.Services.AddSingleton<ModListPage>();
 
+        builder.Services.AddSingleton<ThemeService>();
+        builder.Services.AddSingleton<SettingsViewModel>();
+        builder.Services.AddSingleton<SettingsPage>();
+
         builder.Services.AddSingleton<ShizukuPage>();
         builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
         builder.Services.AddSingleton<DebugPage>();

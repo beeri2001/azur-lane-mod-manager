@@ -23,6 +23,9 @@ public static class AppColors
 
     public static readonly Color FilterAll = FromHex(AppPalette.FilterAll);
 
+    public static readonly Color ThemeLight = FromHex(AppPalette.ThemeLight);
+    public static readonly Color ThemeDark = FromHex(AppPalette.ThemeDark);
+
     public static readonly Color ChipTextLight = FromHex(AppPalette.ChipTextLight);
     public static readonly Color ChipTextDark = FromHex(AppPalette.ChipTextDark);
 

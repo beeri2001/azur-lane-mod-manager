@@ -103,6 +103,12 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    "conflict". Only metadata and file changes conflict; install toggles never do. See
    [domain-model.md](domain-model.md)'s "Change tracking and conflicts".
 8. **Settings.** A link to the Shizuku form (1), Api reconnect / forget-and-rediscover, manual cache clear.
+   **Theme built 2026-09-25** (user's request): `SettingsPage`, opened from the "Settings" button on the home page, has
+   a Theme section with three choices: "Follow phone" (the default), "Light" and "Dark". The choice applies at once,
+   is remembered (Preferences, key `AppTheme`) and is applied again at startup (`ThemeService`, which sets
+   `Application.UserAppTheme`). While the choice is "Follow phone", the app changes with the phone's theme even
+   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet; the server
+   address and Shizuku buttons are still on the home page.
 
 ## Decisions
 
