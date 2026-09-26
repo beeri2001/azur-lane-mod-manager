@@ -12,10 +12,8 @@ namespace AzurLaneModManager.Api.Endpoints;
 /// </summary>
 public sealed class DeleteStaleDirectoriesEndpoint : ApiEndpoint
 {
-    public override void Map(WebApplication app)
-    {
+    public override void Map(WebApplication app) =>
         app.MapDelete(DeleteStaleDirectoriesRequest.Route, HandleAsync);
-    }
 
     private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
     {

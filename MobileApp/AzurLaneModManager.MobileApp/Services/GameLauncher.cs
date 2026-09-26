@@ -18,6 +18,6 @@ public sealed class GameLauncher : IGameLauncher
     }
 
     // Null when the game is not installed (or the manifest's <queries> does not let this app see it).
-    private static Intent? GetLaunchIntent()
-        => Android.App.Application.Context.PackageManager?.GetLaunchIntentForPackage(AzurLaneGame.PackageName);
+    private static Intent? GetLaunchIntent() =>
+        Android.App.Application.Context.PackageManager?.GetLaunchIntentForPackage(AzurLaneGame.PackageName);
 }

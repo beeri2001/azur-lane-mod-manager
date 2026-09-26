@@ -24,8 +24,8 @@ public sealed class StaleDirectory
     /// <summary>
     /// What the Api tells its callers about the directory: its name, not the server's path.
     /// </summary>
-    public StaleDirectoryInfo ToInfo()
-        => new StaleDirectoryInfo
+    public StaleDirectoryInfo ToInfo() =>
+        new StaleDirectoryInfo
         {
             Name = Path.GetFileName(FullPath),
             FileCount = FileCount,

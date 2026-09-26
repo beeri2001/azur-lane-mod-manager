@@ -1,30 +1,26 @@
 # Expression-bodied members for single-line methods
 
-- **Status:** To do (mechanical cleanup)
+- **Status:** Done (2026-09-26)
 - **Origin:** user, 2026-09-26 (code review of new code: "when a pure method is a single line, prefer `Method() => line;` over `Method() { return line; }`")
 - **Related:** the C# style rules in the pre-commit review
 
 ## What
 
-A pure method (or local function) that just returns one expression on one line should be written expression-bodied, with the
-expression on a new line under the signature, not as a block with a `return` and not with the `=>` on the signature's line:
+A method (or local function) whose body is one expression or one statement is written expression-bodied, with the `=>` at the
+end of the signature line and the expression on a new line under it, not as a block and not all on one line:
 
 ```csharp
-Task CloseAsync()
-    => _navigationService.CloseModalAsync<ShizukuViewModel>();
+Task CloseAsync() =>
+    _navigationService.CloseModalAsync<ShizukuViewModel>();
 ```
 
-The criterion is **one `return` expression, even when the expression runs over several lines** (a LINQ chain or an object
-initializer keeps its lines, indented under the `=>` line). A body with two or more statements stays a block. Get-only
-properties are not part of this remark and stay as they are.
+The criterion is **one `return` expression, even when the expression runs over several lines** (a LINQ chain, a `switch`
+expression or an object initializer keeps its lines, indented under the signature). It applies to void methods whose body is a
+single call or assignment as well. A body with two or more statements stays a block. Get-only properties and constructors are
+not part of this and stay as they are.
 
-## Size
+## Done
 
-A search for a block that holds a single one-line `return` finds about 55 places in 29 files (the Mvvm project, Core, the Api,
-the mobile app and its Shizuku access project, the desktop app template, the prototyping project). That is a lower bound:
-methods whose single `return` expression runs over several lines count as well, so search for those too.
-
-## How
-
-One mechanical change on its own branch, one commit, checked with a full build (warnings are errors). New code follows the
-rule from now on, so this only concerns code written before 2026-09-26.
+All existing code was converted in one commit (about 90 members in about 45 files: Core, Data, Mvvm, Api, mobile app, Shizuku
+access, desktop app), and the code merged in afterwards (the stale-directory endpoints and the game launcher) was aligned. The
+throwaway prototyping project was left out on purpose. New code follows the rule from now on.

@@ -138,8 +138,8 @@ public sealed class ModLibraryStorage
     }
 
     // The newest write to the directory itself or to anything inside it.
-    private static DateTime GetLastWriteTimeUtc(string directory)
-        => new DirectoryInfo(directory)
+    private static DateTime GetLastWriteTimeUtc(string directory) =>
+        new DirectoryInfo(directory)
             .EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
             .Select(entry => entry.LastWriteTimeUtc)
             .Append(Directory.GetLastWriteTimeUtc(directory))
