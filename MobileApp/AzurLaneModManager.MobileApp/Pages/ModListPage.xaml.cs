@@ -18,6 +18,12 @@ public partial class ModListPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
+
+        // The list builds its native layout with the span it has when it is attached, and Android can miss a span change made
+        // while the list is laying out (the cards then stay in two wide columns). So the span is right from the start, worked
+        // out from the screen's width, and OnSizeAllocated normally finds nothing to change.
+        DisplayInfo display = DeviceDisplay.Current.MainDisplayInfo;
+        _itemsLayout.Span = GetColumnCount(display.Width / display.Density);
     }
 
     // As many columns as fit at the minimum card width, so a phone shows two and a wider screen shows more.
@@ -25,8 +31,16 @@ public partial class ModListPage : ContentPage
     {
         base.OnSizeAllocated(width, height);
 
-        if (width > 0)
-            _itemsLayout.Span = Math.Max(MinimumColumnCount, (int)(width / MinimumCardWidth));
+        if (width <= 0)
+            return;
+
+        int columnCount = GetColumnCount(width);
+        if (columnCount == _itemsLayout.Span)
+            return;
+
+        // The page is not as wide as the screen (it was rotated, or the window resized): the change is made after this layout
+        // pass, not inside it.
+        Dispatcher.Dispatch(() => _itemsLayout.Span = columnCount);
     }
 
     protected override void OnAppearing()
@@ -45,4 +59,7 @@ public partial class ModListPage : ContentPage
         _viewModel.CloseChooserCommand.Execute(null);
         return true;
     }
+
+    private static int GetColumnCount(double width) =>
+        Math.Max(MinimumColumnCount, (int)(width / MinimumCardWidth));
 }

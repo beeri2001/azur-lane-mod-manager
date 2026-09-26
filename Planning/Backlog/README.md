@@ -35,7 +35,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Open, to check later |
 | [Start the discovery's fallback scan sooner](faster-discovery-fallback-scan.md) | Idea (small); gateway first is the suggestion, mDNS timing not measured |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
-| [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Open; captured with logs 2026-09-26: the span is set to 6 but the list keeps its 2-column layout |
 
 ## Done
 
@@ -45,6 +44,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |
 | [Library search: what it should search](library-search-scope.md) | Done (2026-09-26): broad search over all the mod's texts |
+| [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Fixed (2026-09-26): the span is set before the list is attached |
 | [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Done (2026-09-26): the list updates in place |
 | [Reload the mod library when a sync finishes](reload-library-after-sync.md) | Done (2026-09-25) |
 | [Move UI actions from code-behind handlers to view-model commands (MVVM)](mvvm-ui-actions-to-commands.md) | Done for the mobile app (2026-09-25); the debug page is left out on purpose |
