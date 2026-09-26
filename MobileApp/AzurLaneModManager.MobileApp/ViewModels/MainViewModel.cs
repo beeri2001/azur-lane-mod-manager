@@ -177,7 +177,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         string? address = await _dialogService.PromptAsync(
             "Mod server",
-            "The address of the computer that runs the Api, for example 192.168.1.20",
+            "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)",
             "Connect",
             "Cancel",
             _apiDiscoveryService.SavedAddress ?? string.Empty,
