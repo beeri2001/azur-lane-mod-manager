@@ -20,7 +20,7 @@ internal static class ShizukuListingParser
     public static IReadOnlyList<AzurLaneFileEntry> Parse(string directoryPath, string output)
     {
         string directoryPrefix = directoryPath.TrimEnd('/') + "/";
-        List<AzurLaneFileEntry> entries = new();
+        List<AzurLaneFileEntry> entries = [];
 
         foreach (string line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {

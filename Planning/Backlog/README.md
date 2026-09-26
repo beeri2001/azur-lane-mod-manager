@@ -17,7 +17,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
-| [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Compiler warnings done; IDE suggestions open |
 | [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | In progress (home-page chip done; install/uninstall buttons wait for those buttons) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
@@ -43,6 +42,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |
 | [Library search: what it should search](library-search-scope.md) | Done (2026-09-26): broad search over all the mod's texts |
+| [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Done (2026-09-26): 227 IDE suggestions triaged, 0 left; rules recorded in `.editorconfig` |
 | [Start the discovery's fallback scan sooner](faster-discovery-fallback-scan.md) | Done (2026-09-26): the gateway is asked at once; mDNS on the phone answers within a fraction of a second; the 3 s delay could be shorter |
 | [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Fixed (2026-09-26): the span is set before the list is attached |
 | [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Done (2026-09-26): the list updates in place |

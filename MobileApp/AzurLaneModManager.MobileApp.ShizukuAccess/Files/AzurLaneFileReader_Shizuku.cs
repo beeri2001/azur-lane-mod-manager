@@ -47,7 +47,8 @@ public sealed class AzurLaneFileReader_Shizuku : IAzurLaneFileReader
 
         return ShizukuListingParser.Parse(allowedPath, result.StandardOutput);
 
-        Task<ShizukuCommandResult> ListCommandAsync() => _commandRunner.RunAsync(arguments, cancellationToken);
+        Task<ShizukuCommandResult> ListCommandAsync() =>
+            _commandRunner.RunAsync(arguments, cancellationToken);
     }
 
     public Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default)
@@ -56,7 +57,8 @@ public sealed class AzurLaneFileReader_Shizuku : IAzurLaneFileReader
 
         return _executor.ExecuteAsync(StartStreamingAsync);
 
-        Task<Stream> StartStreamingAsync() => Task.FromResult(_commandRunner.StartStreaming(["cat", allowedPath], allowedPath, _executor.Translate));
+        Task<Stream> StartStreamingAsync() =>
+            Task.FromResult(_commandRunner.StartStreaming(["cat", allowedPath], allowedPath, _executor.Translate));
     }
 
     private async Task<bool> TestAsync(string option, string path, CancellationToken cancellationToken)
@@ -73,6 +75,7 @@ public sealed class AzurLaneFileReader_Shizuku : IAzurLaneFileReader
 
         throw ShizukuCommandFailure.ToException(allowedPath, "exists", result);
 
-        Task<ShizukuCommandResult> TestCommandAsync() => _commandRunner.RunAsync(["test", option, allowedPath], cancellationToken);
+        Task<ShizukuCommandResult> TestCommandAsync() =>
+            _commandRunner.RunAsync(["test", option, allowedPath], cancellationToken);
     }
 }

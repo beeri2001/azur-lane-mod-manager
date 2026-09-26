@@ -103,10 +103,11 @@ public static class MauiProgram
         static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry) =>
             handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
 
-        static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) => new(
-            services.GetRequiredService<IAzurLaneFileReader>(),
-            services.GetRequiredService<IAzurLaneFileWriter>(),
-            FileScanningConstants.GameFilesPath);
+        static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) =>
+            new(
+                services.GetRequiredService<IAzurLaneFileReader>(),
+                services.GetRequiredService<IAzurLaneFileWriter>(),
+                FileScanningConstants.GameFilesPath);
 
         static ModInstallDebugService CreateModInstallDebugService(IServiceProvider services)
         {
@@ -136,10 +137,11 @@ public static class MauiProgram
 
         // Uses the SAME shared IAzurLaneFileWriter as the rest of the app, because the write-in-progress guard
         // this tests lives on that one instance; a fresh writer would have its own, empty guard.
-        static ConcurrencyDebugService CreateConcurrencyDebugService(IServiceProvider services) => new(
-            services.GetRequiredService<IAzurLaneFileReader>(),
-            services.GetRequiredService<IAzurLaneFileWriter>(),
-            $"{FileScanningConstants.AssetBundlesPath}/shipyardicon",
-            FileScanningConstants.GameFilesPath);
+        static ConcurrencyDebugService CreateConcurrencyDebugService(IServiceProvider services) =>
+            new(
+                services.GetRequiredService<IAzurLaneFileReader>(),
+                services.GetRequiredService<IAzurLaneFileWriter>(),
+                $"{FileScanningConstants.AssetBundlesPath}/shipyardicon",
+                FileScanningConstants.GameFilesPath);
     }
 }

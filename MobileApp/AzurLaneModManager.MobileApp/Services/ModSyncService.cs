@@ -36,7 +36,7 @@ public sealed class ModSyncService
     private readonly IEventBus _eventBus;
     private readonly HttpClient _httpClient = new() { Timeout = RequestTimeout };
     private readonly SemaphoreSlim _syncLock = new(1, 1);
-    private readonly object _stateLock = new();
+    private readonly Lock _stateLock = new();
     // Changed under the lock, read without it: each is a single value.
     private volatile ModSyncState _state = ModSyncState.NotStarted;
     private volatile string _message = string.Empty;

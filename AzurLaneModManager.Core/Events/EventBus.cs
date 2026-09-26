@@ -6,8 +6,8 @@ namespace AzurLaneModManager.Core.Events;
 /// </summary>
 public sealed class EventBus : IEventBus
 {
-    private readonly object _lock = new();
-    private readonly Dictionary<Type, Subscription[]> _subscriptionsByType = new();
+    private readonly Lock _lock = new();
+    private readonly Dictionary<Type, Subscription[]> _subscriptionsByType = [];
     private readonly Action<Action>? _runOnMainThread;
     private readonly Action<Exception> _handlerFailed;
 

@@ -7,7 +7,7 @@ namespace AzurLaneModManager.MobileApp.Services;
 /// </summary>
 public sealed class PageRegistry
 {
-    private readonly Dictionary<Type, Type> _pageTypeByViewModelType = new();
+    private readonly Dictionary<Type, Type> _pageTypeByViewModelType = [];
 
     public void Add<TViewModel, TPage>() where TViewModel : ViewModelBase where TPage : Page =>
         _pageTypeByViewModelType[typeof(TViewModel)] = typeof(TPage);

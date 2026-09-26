@@ -134,9 +134,8 @@ internal sealed class ShizukuCommandRunner
     private static IRemoteProcess StartProcess(IReadOnlyList<string> arguments)
     {
         IBinder? binder = RikkaShizuku.Binder;
-        IShizukuService? service = binder is null ? null : IShizukuService.Stub.AsInterface(binder);
-        if (service is null)
-            throw new AzurLaneFileAccessUnavailableException("The Shizuku service is not connected");
+        IShizukuService service = (binder is null ? null : IShizukuService.Stub.AsInterface(binder))
+            ?? throw new AzurLaneFileAccessUnavailableException("The Shizuku service is not connected");
 
         IRemoteProcess? process = service.NewProcess(arguments.ToArray(), null, null);
         return process ?? throw new AzurLaneFileAccessUnavailableException("Shizuku did not start the process");

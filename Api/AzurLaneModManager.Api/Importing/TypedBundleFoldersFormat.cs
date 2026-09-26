@@ -123,7 +123,8 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
 
         return (SkinCategory, files.Any(file => IsIn(file, "spinepainting")) ? DynamicSubCategory : StaticSubCategory);
 
-        bool IsIn(DiscoveredFile file, string gameFolder) => file.TargetPath.StartsWith($"{GameBundlesFolder}/{gameFolder}/", StringComparison.Ordinal);
+        static bool IsIn(DiscoveredFile file, string gameFolder) =>
+            file.TargetPath.StartsWith($"{GameBundlesFolder}/{gameFolder}/", StringComparison.Ordinal);
     }
 
     // Game bundles have no file extension; anything with one (notes, images) is not part of the mod itself.

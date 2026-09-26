@@ -203,7 +203,8 @@ public sealed class ModListViewModel : ViewModelBase
         UpdateValueFilters();
         ApplyFilters();
 
-        Task<IReadOnlyList<Mod>> GetModsAsync() => _modCatalogStore.GetModsAsync();
+        Task<IReadOnlyList<Mod>> GetModsAsync() =>
+            _modCatalogStore.GetModsAsync();
     }
 
     private void OpenStateChooser() =>

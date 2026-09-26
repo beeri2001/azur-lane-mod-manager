@@ -58,7 +58,7 @@ public sealed class ApiDiscoveryService
     private readonly NsdManager _nsdManager;
     private readonly HttpClient _httpClient = new() { Timeout = VerifyTimeout };
     private readonly HttpClient _scanHttpClient = new() { Timeout = ScanAnswerTimeout };
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private readonly Queue<NsdServiceInfo> _servicesToResolve = new();
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
