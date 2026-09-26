@@ -1,0 +1,45 @@
+# Backlog
+
+Smaller work items, ideas, open bugs and reminders, one file per item. The larger initiatives are the epics in
+[../use-cases-and-epics.md](../use-cases-and-epics.md); this folder is for the pieces that are not an epic of their own.
+
+Each file has the same layout: a title, a short header (status, origin, related items), then what it is about, what has
+been done, and the open points. When an item is finished, set its status to Done and keep the file, so the decisions stay
+findable. New items go here as a new file, plus a line in the tables below.
+
+## Open
+
+| Item | Status |
+|---|---|
+| [Central progress service](central-progress-service.md) | Design open, not built |
+| [Empty library during a long first sync](empty-library-during-first-sync.md) | Design open, not built |
+| [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
+| [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
+| [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
+| [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
+| [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Compiler warnings done; IDE suggestions open |
+| [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Order fixed; finding orphan folders open |
+| [Library search: what it should search](library-search-scope.md) | Hint done; scope open |
+| [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Idea |
+| [Setting for the mod card size](mod-card-size-setting.md) | Idea |
+| [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Idea (small) |
+| [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
+| [Move the importing into its own project](importing-into-own-project.md) | Idea |
+| [Update check](update-check.md) | Idea, needed before other people use the apps |
+| [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
+| [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
+| [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |
+| [Phone storage limits and sync optimization](phone-storage-limits.md) | Deferred |
+| [Auth/pairing between devices](auth-and-pairing.md) | Deferred |
+| [Sync availability when the Api's host PC is off](sync-when-the-api-host-is-off.md) | Deferred |
+| [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
+| [The discovery scan only tries the default port](discovery-port-limit.md) | Open, to check later |
+| [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
+| [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Open, waiting for it to recur |
+
+## Done
+
+| Item | Status |
+|---|---|
+| [Reload the mod library when a sync finishes](reload-library-after-sync.md) | Done (2026-09-25) |
+| [Move UI actions from code-behind handlers to view-model commands (MVVM)](mvvm-ui-actions-to-commands.md) | Done for the mobile app (2026-09-25); the debug page is left out on purpose |
