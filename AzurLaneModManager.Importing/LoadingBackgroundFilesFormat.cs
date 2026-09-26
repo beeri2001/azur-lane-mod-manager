@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Api.Importing;
+namespace AzurLaneModManager.Importing;
 
 /// <summary>
 /// Loose loading and login screen backgrounds: single bundle files, such as <c>bg_10</c> or <c>login</c>, each its own

@@ -76,7 +76,14 @@ write through it rather than holding their own independent copies of the truth. 
   (upload endpoints are not built yet). A phone on the same Wi-Fi finds it with mDNS; the fallback scan covers only the
   phone's own /24; the emulator cannot find a machine other than its host without a typed address.
 
-### Importing mods (command line)
+### Importing mods (command line, a test tool)
+
+The code that reads mods from folders lives in its own project, `AzurLaneModManager.Importing` (split out 2026-09-26):
+the formats and the types that describe what they find, with no storage or database. The Api keeps `ModImporter`, which
+stores a mod's files in the library and adds it to the catalog. Decided 2026-09-26: the Api will not read folders over HTTP
+at all; the desktop UI reads the folder (with the formats) and sends the mods to the Api, see
+[the import backlog item](Backlog/import-and-remove-through-the-api.md). Until the desktop app can do that, the commands stay
+as test tools:
 
 `dotnet run --project Api/AzurLaneModManager.Api -- import <format> <folder>` reads a folder of mods, copies the
 files into the library while hashing them, and adds the mods to the catalog; running it again skips mods whose

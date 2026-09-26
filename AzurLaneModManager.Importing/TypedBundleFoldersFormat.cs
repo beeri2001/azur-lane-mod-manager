@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using AzurLaneModManager.Core.Mods;
 
-namespace AzurLaneModManager.Api.Importing;
+namespace AzurLaneModManager.Importing;
 
 /// <summary>
 /// A folder per mod, holding a folder per kind of game file (<c>live2d</c>, <c>painting</c>, <c>paintingface</c>,

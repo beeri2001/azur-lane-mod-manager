@@ -22,7 +22,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | To do, design open |
-| [Move the importing into its own project](importing-into-own-project.md) | Idea |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
 | [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
@@ -42,6 +41,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |
 | [Library search: what it should search](library-search-scope.md) | Done (2026-09-26): broad search over all the mod's texts |
+| [Move the importing into its own project](importing-into-own-project.md) | Done (2026-09-26): `AzurLaneModManager.Importing` holds the formats; the Api keeps `ModImporter` |
 | [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Done (2026-09-26): 227 IDE suggestions triaged, 0 left; rules recorded in `.editorconfig` |
 | [Start the discovery's fallback scan sooner](faster-discovery-fallback-scan.md) | Done (2026-09-26): the gateway is asked at once; mDNS on the phone answers within a fraction of a second; the 3 s delay could be shorter |
 | [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Fixed (2026-09-26): the span is set before the list is attached |

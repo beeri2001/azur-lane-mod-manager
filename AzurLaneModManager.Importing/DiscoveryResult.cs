@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Api.Importing;
+namespace AzurLaneModManager.Importing;
 
 public enum DiscoveryResultKind
 {
