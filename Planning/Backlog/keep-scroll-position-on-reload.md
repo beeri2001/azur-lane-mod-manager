@@ -46,4 +46,4 @@ never absent, no app restart), and removed (the placeholder, no file left).
 
 - A search or filter change also keeps the list where it is now, instead of jumping to the top; when the list gets shorter the
   view simply clamps to its end.
-- `FilterChip` still has its own copy of the change notification; it could derive from `ObservableObject` too.
+- `FilterChip` had its own copy of the change notification; it derives from `ObservableObject` too now (2026-09-26).
