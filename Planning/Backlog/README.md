@@ -19,7 +19,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
 | [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Compiler warnings done; IDE suggestions open |
 | [Library search: what it should search](library-search-scope.md) | Hint done; scope open |
-| [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Idea |
+| [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | To do |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Idea (small) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | To do (mechanical cleanup, about 55 places) |
@@ -42,6 +42,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Done (2026-09-26): files first, plus `orphans` / `remove-orphans` |
+| [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Done (2026-09-26): files first, plus the `/stale-directories` endpoints |
+| [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Reload the mod library when a sync finishes](reload-library-after-sync.md) | Done (2026-09-25) |
 | [Move UI actions from code-behind handlers to view-model commands (MVVM)](mvvm-ui-actions-to-commands.md) | Done for the mobile app (2026-09-25); the debug page is left out on purpose |

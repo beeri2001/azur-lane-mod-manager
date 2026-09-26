@@ -21,7 +21,9 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ModSyncService _modSyncService;
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
+    private readonly IGameLauncher _gameLauncher;
     private bool _startupDone;
+    private bool _isGameInstalled;
     private string _shizukuStatusText = string.Empty;
     private Color _shizukuStatusColor = AppColors.StatusNotInstalled;
     private string _apiStatusText = string.Empty;
@@ -66,10 +68,25 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// What the page does once, the first time it appears: search for the Api, and open the Shizuku form when Shizuku is
-    /// not available.
+    /// Whether Azur Lane is installed, checked each time the page appears; the "Open Azur Lane" button is hidden while it is
+    /// not.
     /// </summary>
-    public ICommand StartCommand { get; }
+    public bool IsGameInstalled
+    {
+        get => _isGameInstalled;
+        private set => SetProperty(ref _isGameInstalled, value);
+    }
+
+    /// <summary>
+    /// What the page does whenever it appears: check whether the game is installed. The first time it also searches for the
+    /// Api, and opens the Shizuku form when Shizuku is not available.
+    /// </summary>
+    public ICommand AppearingCommand { get; }
+
+    /// <summary>
+    /// Start Azur Lane. The button is only shown while the game is installed (<see cref="IsGameInstalled"/>).
+    /// </summary>
+    public ICommand OpenGameCommand { get; }
 
     /// <summary>
     /// Search for the Api again (tapping the mod server chip).
@@ -101,6 +118,7 @@ public sealed class MainViewModel : ViewModelBase
         ModSyncService modSyncService,
         INavigationService navigationService,
         IDialogService dialogService,
+        IGameLauncher gameLauncher,
         IEventBus eventBus,
         IErrorReporter errorReporter) : base(errorReporter)
     {
@@ -110,8 +128,10 @@ public sealed class MainViewModel : ViewModelBase
         _modSyncService = modSyncService;
         _navigationService = navigationService;
         _dialogService = dialogService;
+        _gameLauncher = gameLauncher;
 
-        StartCommand = CreateAsyncCommand("Starting the home page", StartAsync);
+        AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
+        OpenGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch);
         SearchApiCommand = CreateCommand("Searching for the mod server", _apiDiscoveryService.Start);
         SyncCommand = CreateAsyncCommand("Syncing the library", SyncAsync);
         OpenModLibraryCommand = CreateAsyncCommand("Opening the mod library", _navigationService.PushAsync<ModListViewModel>);
@@ -129,8 +149,11 @@ public sealed class MainViewModel : ViewModelBase
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
     }
 
-    private async Task StartAsync()
+    private async Task AppearAsync()
     {
+        // The game may have been installed or removed since the page last showed.
+        IsGameInstalled = _gameLauncher.IsInstalled;
+
         if (_startupDone)
             return;
 
