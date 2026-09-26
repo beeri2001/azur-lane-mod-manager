@@ -33,8 +33,9 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Sync availability when the Api's host PC is off](sync-when-the-api-host-is-off.md) | Deferred |
 | [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Open, to check later |
+| [Start the discovery's fallback scan sooner](faster-discovery-fallback-scan.md) | Idea (small); gateway first is the suggestion, mDNS timing not measured |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
-| [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Open, waiting for it to recur |
+| [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Open; captured with logs 2026-09-26: the span is set to 6 but the list keeps its 2-column layout |
 
 ## Done
 
