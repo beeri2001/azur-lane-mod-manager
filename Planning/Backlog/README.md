@@ -34,7 +34,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Auth/pairing between devices](auth-and-pairing.md) | Deferred |
 | [Sync availability when the Api's host PC is off](sync-when-the-api-host-is-off.md) | Deferred |
 | [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
-| [The discovery scan only tries the default port](discovery-port-limit.md) | Open, to check later |
+| [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
 | [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Open, waiting for it to recur |
 
