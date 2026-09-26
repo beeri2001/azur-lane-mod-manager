@@ -1,17 +1,12 @@
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Windows.Input;
-
 namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
-/// The base of the view models: property change notification and the way commands are made.
+/// The base of the view models: property change notification (from <see cref="ObservableObject"/>) and the way commands are
+/// made.
 /// </summary>
-public abstract class ViewModelBase : INotifyPropertyChanged
+public abstract class ViewModelBase : ObservableObject
 {
     private readonly IErrorReporter _errorReporter;
-
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     protected ViewModelBase(IErrorReporter errorReporter)
     {
@@ -41,18 +36,4 @@ public abstract class ViewModelBase : INotifyPropertyChanged
     /// </summary>
     protected AsyncRelayCommand CreateAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute) =>
         new AsyncRelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
-
-    /// <returns>Whether the value changed (and <see cref="PropertyChanged"/> was raised).</returns>
-    protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-            return false;
-
-        field = value;
-        OnPropertyChanged(propertyName);
-        return true;
-    }
-
-    protected void OnPropertyChanged(string? propertyName) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }

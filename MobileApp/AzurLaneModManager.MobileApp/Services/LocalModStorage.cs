@@ -5,7 +5,8 @@ namespace AzurLaneModManager.MobileApp.Services;
 /// <summary>
 /// Where the synced mods are kept on the phone, in the app's own storage: the same layout as the Api's library (see
 /// <see cref="ModFolderLayout"/>), one folder per mod with its files at their game paths relative to <c>AssetBundles</c>
-/// and its preview image next to them.
+/// and its preview image next to them. The one difference is the preview's name: once shown, it carries the time it was noticed
+/// (<c>preview.638...png</c>, see <see cref="StampPreview"/>), so a replaced preview is a different file to the image cache.
 /// </summary>
 public static class LocalModStorage
 {
@@ -29,6 +30,21 @@ public static class LocalModStorage
     /// </summary>
     public static string? FindPreview(Mod mod) =>
         ModFolderLayout.FindPreview(GetModFolder(mod));
+
+    /// <summary>
+    /// Give a preview that was just downloaded (<c>preview.png</c>) a name with the time it was noticed,
+    /// <c>preview.&lt;UTC ticks&gt;.png</c>. The phone's image cache is keyed by the file path, so a replaced preview needs a new
+    /// path, or the old picture keeps showing. A preview that has such a name already is left alone.
+    /// </summary>
+    public static void StampPreview(Mod mod)
+    {
+        string? preview = FindPreview(mod);
+
+        if (preview is null || Path.GetFileNameWithoutExtension(preview) != ModFolderLayout.PreviewFileName)
+            return;
+
+        File.Move(preview, Path.Combine(GetModFolder(mod), $"{ModFolderLayout.PreviewFileName}.{DateTime.UtcNow.Ticks}{Path.GetExtension(preview)}"));
+    }
 
     public static void DeleteModFolder(Mod mod)
     {

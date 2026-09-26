@@ -21,7 +21,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | In progress (home-page chip done; install/uninstall buttons wait for those buttons) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
-| [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Idea (small) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | To do, design open |
 | [Move the importing into its own project](importing-into-own-project.md) | Idea |
@@ -45,5 +44,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |
 | [Library search: what it should search](library-search-scope.md) | Done (2026-09-26): broad search over all the mod's texts |
+| [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Done (2026-09-26): the list updates in place |
 | [Reload the mod library when a sync finishes](reload-library-after-sync.md) | Done (2026-09-25) |
 | [Move UI actions from code-behind handlers to view-model commands (MVVM)](mvvm-ui-actions-to-commands.md) | Done for the mobile app (2026-09-25); the debug page is left out on purpose |

@@ -1,6 +1,6 @@
 # Reload the mod library when a sync finishes
 
-- **Status:** Done (2026-09-25); the scroll position is still lost, see [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
+- **Status:** Done (2026-09-25); the scroll position is kept since 2026-09-26, see [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
 - **Origin:** user, 2026-09-25
 - **Related:** [empty-library-during-first-sync.md](empty-library-during-first-sync.md)
 

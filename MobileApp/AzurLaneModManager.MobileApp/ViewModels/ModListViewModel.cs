@@ -198,7 +198,8 @@ public sealed class ModListViewModel : ViewModelBase
             throw;
         }
 
-        _allItems = mods.Select(CreateItem).ToList();
+        Dictionary<Guid, ModListItem> itemsById = _allItems.ToDictionary(item => item.Id);
+        _allItems = mods.Select(mod => ShowMod(mod, itemsById)).ToList();
         UpdateValueFilters();
         ApplyFilters();
 
@@ -238,41 +239,18 @@ public sealed class ModListViewModel : ViewModelBase
         await LoadAsync();
     }
 
-    private static ModListItem CreateItem(Mod mod)
+    // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
+    private static ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById)
     {
-        (ModListStatus status, string statusText) = DescribeStatus(mod.InstallState);
+        LocalModStorage.StampPreview(mod);
+        string? previewPath = LocalModStorage.FindPreview(mod);
 
-        return new ModListItem(mod.Name, ModSearch.BuildSearchText(mod), mod.Category, mod.SubCategory, LocalModStorage.FindPreview(mod), DescribeMod(mod), status, statusText);
-    }
+        if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
+            return new ModListItem(mod, previewPath);
 
-    private static string DescribeMod(Mod mod)
-    {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : mod.SubCategory;
-        string subject = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : $"{mod.CharacterOrShip} ({kind})";
-        string fileCount = mod.Files.Count == 1 ? "1 file" : $"{mod.Files.Count} files";
+        item.Update(mod, previewPath);
 
-        return $"{subject} - {fileCount}";
-    }
-
-    private static (ModListStatus Status, string Text) DescribeStatus(ModInstallState? installState)
-    {
-        if (installState is null)
-            return (ModListStatus.NotInstalled, ModListStatus.NotInstalled.ToLabel());
-
-        // These two need the user's attention, so they show even when the mod is also waiting to be applied.
-        if (installState.Status == ModInstallStatus.BrokenInstall)
-            return (ModListStatus.BrokenInstall, ModListStatus.BrokenInstall.ToLabel());
-
-        if (installState.Status == ModInstallStatus.NoLongerApplied)
-            return (ModListStatus.NoLongerApplied, ModListStatus.NoLongerApplied.ToLabel());
-
-        // The card says which way the pending change goes; the filter treats both as "Pending".
-        if (installState.IsPending)
-            return (ModListStatus.Pending, installState.DesiredInstalled ? "Pending install" : "Pending removal");
-
-        return installState.Status == ModInstallStatus.Installed
-            ? (ModListStatus.Installed, ModListStatus.Installed.ToLabel())
-            : (ModListStatus.NotInstalled, ModListStatus.NotInstalled.ToLabel());
+        return item;
     }
 
     // An "all" chip followed by a chip for every value, in alphabetical order, with the previously chosen value kept
@@ -362,11 +340,32 @@ public sealed class ModListViewModel : ViewModelBase
             .Where(item => selectedSubType is null || string.Equals(item.SubCategory, selectedSubType, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        Items.Clear();
-        foreach (ModListItem match in matches)
-            Items.Add(match);
+        ShowMatches(matches);
 
         ResultSummary = matches.Count == _allItems.Count ? $"{_allItems.Count} mods" : $"{matches.Count} of {_allItems.Count} mods";
         EmptyText = _allItems.Count == 0 ? NoModsText : NoMatchesText;
+    }
+
+    // Changes the list in place instead of clearing and refilling it, so the page keeps its scroll position: a card that is
+    // no longer shown is removed, a card that is new (or now matches) is inserted where it belongs, and every other card is
+    // not touched (a card whose mod changed updates itself, see ModListItem.Update).
+    private void ShowMatches(List<ModListItem> matches)
+    {
+        HashSet<ModListItem> shown = matches.ToHashSet();
+
+        for (int index = Items.Count - 1; index >= 0; index--)
+        {
+            if (!shown.Contains(Items[index]))
+                Items.RemoveAt(index);
+        }
+
+        for (int index = 0; index < matches.Count; index++)
+        {
+            if (index >= Items.Count || Items[index] != matches[index])
+                Items.Insert(index, matches[index]);
+        }
+
+        while (Items.Count > matches.Count)
+            Items.RemoveAt(Items.Count - 1);
     }
 }
