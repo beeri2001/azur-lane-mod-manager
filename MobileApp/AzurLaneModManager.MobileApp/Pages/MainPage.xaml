@@ -40,6 +40,10 @@
             <Button Text="Mod library"
                     Style="{DynamicResource PrimaryButton}"
                     Command="{Binding OpenModLibraryCommand}" />
+            <Button Text="Open Azur Lane"
+                    IsVisible="{Binding IsGameInstalled}"
+                    Style="{DynamicResource SecondaryButton}"
+                    Command="{Binding OpenGameCommand}" />
             <Button Text="Server address"
                     Style="{DynamicResource SecondaryButton}"
                     Command="{Binding EnterServerAddressCommand}" />

@@ -1,3 +1,5 @@
+using AzurLaneModManager.Core.AzurLaneFiles;
+
 namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 /// <summary>
@@ -8,7 +10,7 @@ public static class FileScanningConstants
     /// <summary>
     /// Package name of the Azur Lane EN/Global client (the only client supported).
     /// </summary>
-    public const string GamePackageName = "com.YoStarEN.AzurLane";
+    public const string GamePackageName = AzurLaneGame.PackageName;
 
     /// <summary>
     /// Primary external storage root. /sdcard, /mnt/sdcard and /storage/self/primary are aliases of this path.

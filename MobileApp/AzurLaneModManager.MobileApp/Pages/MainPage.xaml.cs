@@ -21,6 +21,6 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
 
-        _viewModel.StartCommand.Execute(null);
+        _viewModel.AppearingCommand.Execute(null);
     }
 }

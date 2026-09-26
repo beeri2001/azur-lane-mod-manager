@@ -22,9 +22,11 @@
         android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
   </application>
 
-  <!-- Package visibility (Android 11+): without this, GetLaunchIntentForPackage silently returns null for Shizuku. -->
+  <!-- Package visibility (Android 11+): without this, GetLaunchIntentForPackage silently returns null for Shizuku, and for
+       Azur Lane (the "Open Azur Lane" button on the home page). -->
   <queries>
     <package android:name="moe.shizuku.privileged.api" />
+    <package android:name="com.YoStarEN.AzurLane" />
   </queries>
 
   <!-- minSdk 32 (Android 12): raised above the Shizuku api library's own floor of 24 (dev.rikka.shizuku:api 13.1.5)

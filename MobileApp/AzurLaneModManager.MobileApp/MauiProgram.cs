@@ -51,6 +51,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(pageRegistry);
         builder.Services.AddSingleton<INavigationService, NavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<SampleModSeeder>();
