@@ -1,34 +1,54 @@
 # Import and remove through the Api (retire the command-line commands)
 
-- **Status:** To do (design open)
+- **Status:** Api side done (2026-09-26); the desktop client that uses it, and retiring the test commands, are still to do
 - **Origin:** user, 2026-09-26 ("the import functionality is part of the intended behaviour of the suite, so it should also happen through an API")
 - **Related:** [importing-into-own-project.md](importing-into-own-project.md), [delete-dangling-files-on-remove.md](delete-dangling-files-on-remove.md), [api.md](../api.md), [mobile-api-contract.md](../mobile-api-contract.md), the core use case in [../use-cases-and-epics.md](../use-cases-and-epics.md)
 
 ## What
 
-In the intended design the DesktopApp imports a mod and uploads its metadata and file bytes to the Api. Today mods get into
-the Api only through command-line arguments in `Program.cs`: `import <format> <folder>` reads a folder on the Api's own disk,
-and `remove "<mod name>"` deletes a mod. Those were built as a stopgap to fill the real catalog, and there are no upload
-endpoints. The commands should become Api endpoints, so the desktop app (and later anything else) can do the same over
-HTTP, and the command-line commands can go.
+In the intended design the DesktopApp imports a mod and uploads its metadata and file bytes to the Api. Until now mods got
+into the Api only through command-line arguments in `Program.cs` (`import <format> <folder>`, which reads a folder on the
+Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real catalog.
 
-`formats` (lists the import formats) and `firewall` (prints how to open the port) only print help; they can stay as commands
-or become small endpoints (for example `GET /import-formats`).
+## Decisions (user, 2026-09-26)
 
-## Open points
+1. **Staged upload:** start (metadata and the files to expect), one request per file, commit; atomic, and a failed file can
+   be sent again.
+2. **The Api does not read folders at all.** The folder reading and the folder import live in the desktop UI, which sends the
+   results to the Api. So no endpoint lists the import formats either.
+3. **Everyone can write, no checks for now** (see [auth-and-pairing.md](auth-and-pairing.md)).
+4. **The `import`, `formats` and `remove` commands stay as test tools** until the desktop app can do the same.
+5. **Previews** go through their own route that mirrors the read side (`PUT .../preview` beside `GET .../preview`), not through
+   the files route: a preview is not a game file (no game path, no hash) and its type is detected from its bytes.
 
-- **What the upload looks like:** the client sends a mod's metadata and its files (multipart, or a metadata call followed by
-  one request per file), and the Api hashes while it stores them (`ModLibraryStorage.SaveFileAsync` already does that).
-  Large files and resuming an interrupted upload.
-- **Where the folder formats run:** the folder formats (`TypedBundleFoldersFormat`, `LoadingBackgroundFilesFormat`) read a
-  folder on the machine that runs them. Either the desktop app reads the folder on the user's PC and uploads the result
-  (the formats then live with the desktop app, or in the importing project, see
-  [importing-into-own-project.md](importing-into-own-project.md)), or the Api offers an endpoint that imports a folder on its
-  own disk (useful when the Api runs on a Pi or home server and the mods are already there).
-- **Remove:** for example `DELETE /mods/{id}`, with the files-first order already in place.
-- **Editing:** renaming a mod and changing its metadata (the Api already handles a renamed mod's folder when the catalog
-  changes).
-- **Safety:** these endpoints change data, and the Api has no login (the network is the trust). See
-  [auth-and-pairing.md](auth-and-pairing.md). The stale-directory cleanup endpoint is the first one that deletes.
-- **Concurrent imports:** an import creates a mod's folder before its catalog entry exists; the stale-directory guard (only
-  directories nothing has written to for 10 minutes) exists because of that.
+## Done (2026-09-26)
+
+- The endpoints (an upload is a **draft** of the mod, named so by the user): `POST /mods/drafts`,
+  `PUT /mods/{id}/draft/files/{game path}`, `PUT /mods/{id}/draft/preview`, `POST /mods/{id}/draft/commit`,
+  `DELETE /mods/{id}/draft` (cancel), `GET /mods/drafts` (so a client that lost the id of its draft finds it again by name)
+  and `DELETE /mods/{id}`; described in [api.md](../api.md) ("Drafts: uploading and deleting mods"). The request classes are in Core, so the Api and the desktop app share
+  the routes; the rules live in `ModDraftService`; each endpoint is a thin class of its own.
+- `ModLibraryStorage` got a stream-based `SaveFileAsync` and a `SavePreviewAsync` (PNG or JPEG only); the folder import uses
+  the same code through the old path-based method.
+- **Drafts are persistent, in the database** (user, 2026-09-26): a draft is a `ModDraft` row (with its files) in its own
+  tables, written after every step; drafts do not expire, and the stale-directory cleanup counts their folders as pointed
+  to. A draft goes away by commit (one transaction with adding the mod) or cancel. `Mod` and `ModDraft` share an abstract
+  `ModMetadata`. This needed catalog schema version 3: the Api's database has to be deleted and imported again (there are
+  no migrations; real migrations are an action point for later).
+- Checked with a scratch client that reads the test library with the importing formats and uploads it: 62 checks (every file
+  and preview byte for byte, duplicate names, unknown and escaping paths, an incomplete commit, cancel, delete, a 100 MB file
+  over the server's default body limit, the draft list and resuming a draft by name), an Api restart in the middle of an
+  upload, and the uploaded catalog synced to the app on MuMu like an imported one.
+
+## Still open
+
+- **The desktop client:** the DesktopApp is still an empty template. It has to pick a folder, read it with the formats from
+  `AzurLaneModManager.Importing`, and upload the mods with the request classes; then the test commands can go.
+- **Editing a mod** (`PUT /mods/{id}`): renaming and changing its metadata, bumping the revision (the sync already handles a
+  renamed mod's folder). Not built.
+- **Safety:** these endpoints change data and the Api has no login; the network is the trust ([auth-and-pairing.md](auth-and-pairing.md)).
+- **Resuming inside one file:** an interrupted big file is sent again from the start (per-file resume is not built).
+- **Abandoned drafts:** they never expire, so a client (or the user) has to cancel a draft it no longer wants; a cleanup of
+  old drafts could come later if they pile up.
+- **`ModImporter` and `ModDraftService` overlap** (both build a mod from its files and add it to the catalog): the importer
+  could use the draft service once the test commands are retired.

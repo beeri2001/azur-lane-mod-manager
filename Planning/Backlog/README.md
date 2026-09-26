@@ -17,11 +17,12 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
+| [Tests for the Api's draft endpoints](api-draft-tests.md) | Notes only: what the scratch checks do, to become real tests |
 | [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | In progress (home-page chip done; install/uninstall buttons wait for those buttons) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | To do, design open |
+| [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
 | [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |

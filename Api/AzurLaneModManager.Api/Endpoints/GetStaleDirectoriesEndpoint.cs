@@ -13,11 +13,12 @@ public sealed class GetStaleDirectoriesEndpoint : ApiEndpoint
     public override void Map(WebApplication app) =>
         app.MapGet(GetStaleDirectoriesRequest.Route, HandleAsync);
 
-    private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
     {
         IReadOnlyList<Mod> mods = await modCatalogStore.GetModsAsync(cancellationToken);
+        IReadOnlyList<ModDraft> drafts = await modDraftStore.GetDraftsAsync(cancellationToken);
 
-        List<StaleDirectoryInfo> staleDirectories = modLibraryStorage.FindStaleDirectories(mods)
+        List<StaleDirectoryInfo> staleDirectories = modLibraryStorage.FindStaleDirectories([.. mods, .. drafts])
             .Select(staleDirectory => staleDirectory.ToInfo())
             .ToList();
 

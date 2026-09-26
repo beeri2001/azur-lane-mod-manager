@@ -20,6 +20,7 @@ into it:
 - the catalog store's first-use lock: many callers on a new database, and a failing setup
 - `ModFolderLayout`: path rules such as `..` and the removed `AssetBundles` level
 - the Api's `remove` order
+- the Api's draft endpoints: 62 checks and a restart run, described in [api-draft-tests.md](api-draft-tests.md)
 
 ## What does not convert
 

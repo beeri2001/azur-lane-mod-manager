@@ -15,8 +15,14 @@ public abstract class ApiRequest
     public abstract string Path { get; }
 
     /// <summary>
-    /// The HTTP request to send to the Api at this address.
+    /// The HTTP request to send to the Api at this address, with the request's body when it has one.
     /// </summary>
     public HttpRequestMessage ToHttpRequest(Uri apiBaseUri) =>
-        new HttpRequestMessage(Method, new Uri(apiBaseUri, Path));
+        new HttpRequestMessage(Method, new Uri(apiBaseUri, Path)) { Content = CreateContent() };
+
+    /// <summary>
+    /// The body of the request, or null when it has none. A body can only be sent once, so every call makes a new one.
+    /// </summary>
+    protected virtual HttpContent? CreateContent() =>
+        null;
 }

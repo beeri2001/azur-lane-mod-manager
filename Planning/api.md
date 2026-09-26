@@ -22,7 +22,8 @@ write through it rather than holding their own independent copies of the truth. 
   the editor; `Data/.gitignore` ignores everything in it except itself, so the folder exists in git but its contents never
   get committed.
 - The routes are defined once, as request objects in `AzurLaneModManager.Core/Requests` (`GetModsRequest`,
-  `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`): each has a route template that the
+  `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`, and the draft, upload and delete requests
+  below): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
 - Each endpoint is in its own file in `Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
@@ -41,8 +42,41 @@ write through it rather than holding their own independent copies of the truth. 
   a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
   delete anything, and like all of them they have no login (see
   [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
-- Not built: uploading mods over HTTP (for the desktop app), desired-state and reconcile endpoints, auth (none by
-  decision).
+- **Drafts: uploading and deleting mods** (built 2026-09-26, for the desktop app; `Api/AzurLaneModManager.Api/Drafts` and
+  the `...ModDraft...`/`UploadMod...`/`DeleteMod` endpoints). The Api never reads folders over HTTP: the desktop UI reads a
+  folder (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
+  in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
+  so the draft lives under the mod's own route, `/mods/{modId}/draft`:
+  1. `POST /mods/drafts` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors, source, the
+     game paths of the files to expect, and whether a preview follows) answers `201` with the id the mod will get,
+     a plain GUID as JSON. `409` when a mod with that name exists or is being drafted; `400` for no name, no
+     category, no files, a game path that leaves the mod's folder, or the same path twice.
+  2. `PUT /mods/{modId}/draft/files/{game path}` streams one announced file as the body (no size limit; the Api hashes
+     while it writes, into the mod's folder in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
+     length), so the client can compare the hash with its own. The path is matched ignoring letter case; sending a file
+     again replaces it; `400` for a file that was not announced. `PUT /mods/{modId}/draft/preview` does the same for the
+     preview (PNG or JPEG only, kept as `preview.<extension>`, no hash, `204`), and only when the draft announced one. (The
+     routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
+  3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
+     to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
+  `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
+  files first, and when one cannot be deleted (in use) the mod stays in the catalog and the answer is `409`, so it can be sent
+  again; `404` for an unknown mod. A mod exists in the catalog only after the commit. Drafts are **kept in the catalog
+  database**, in their own tables (`ModDrafts`, `ModDraftFiles`, apart from `Mods` and `ModFiles`), so a draft survives an Api
+  restart and waits until it is committed or cancelled; drafts never expire. `Mod` and `ModDraft` share their description
+  through an abstract `ModMetadata` (mapped as table per concrete type), so no query for mods can return a draft, and the
+  stale-directory cleanup counts a draft's folder as pointed to, like a mod's. The commit is one database transaction: the mod
+  is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
+  with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
+  `start` (or restarted) finds its draft again by name, sends the files that are still missing and commits. The requests are
+  `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
+  `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in Core. Like all endpoints they have no login:
+  everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
+  Checked with a scratch client that read the test library with the importing formats and uploaded it (62 checks: hashes,
+  previews, the failure cases above, a 100 MB file, cancel and delete, the draft list and finding a draft again), by
+  restarting the Api in the middle of a draft, and by syncing the uploaded catalog to the app on MuMu. The checks are listed
+  in [Backlog/api-draft-tests.md](Backlog/api-draft-tests.md), for when they become real tests.
+- Not built: editing a mod (`PUT /mods/{id}`), desired-state and reconcile endpoints, auth (none by decision).
 
 ### Networking and discovery (built 2026-09-25, on the `feature/api-discovery` branch)
 
@@ -129,7 +163,7 @@ by name; add a class and register it in `Program.cs` when a new layout turns up.
 
 Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a folder
 path would let anyone on the network make the Api read arbitrary folders and serve them back. Uploading mod
-bytes from the desktop app later does not have that problem.
+bytes from the desktop app does not have that problem, and is built (see "Drafts: uploading and deleting mods" above).
 
 The in-game mod types the user means (2026-09-25): live2d skin, dynamic skin, static skin, loading background and
 login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-screen`) and, for skins, a
@@ -137,7 +171,8 @@ login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-
 each, and no other in-game mod type turned up in the user's sources.
 
 The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
-version, with a message to delete it and import again (see [domain-model.md](domain-model.md)). The read endpoints
+version, with a message to delete it and import again (see [domain-model.md](domain-model.md)). Version 3 (the drafts
+tables) needed exactly that, and the real catalog has to be recreated once; real migrations are an action point for later. The read endpoints
 return both `category` and `subCategory`.
 
 Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): the

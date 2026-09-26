@@ -15,6 +15,10 @@ public class ModCatalogDbContext : DbContext
 
     public DbSet<ModFile> ModFiles => Set<ModFile>();
 
+    public DbSet<ModDraft> ModDrafts => Set<ModDraft>();
+
+    public DbSet<ModDraftFile> ModDraftFiles => Set<ModDraftFile>();
+
     public DbSet<ModInstallState> ModInstallStates => Set<ModInstallState>();
 
     public DbSet<Character> Characters => Set<Character>();

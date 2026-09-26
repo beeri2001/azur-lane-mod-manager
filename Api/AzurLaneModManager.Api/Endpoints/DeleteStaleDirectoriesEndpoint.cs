@@ -15,12 +15,13 @@ public sealed class DeleteStaleDirectoriesEndpoint : ApiEndpoint
     public override void Map(WebApplication app) =>
         app.MapDelete(DeleteStaleDirectoriesRequest.Route, HandleAsync);
 
-    private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
     {
         IReadOnlyList<Mod> mods = await modCatalogStore.GetModsAsync(cancellationToken);
+        IReadOnlyList<ModDraft> drafts = await modDraftStore.GetDraftsAsync(cancellationToken);
         DeleteStaleDirectoriesResult result = new();
 
-        foreach (StaleDirectory staleDirectory in modLibraryStorage.FindStaleDirectories(mods))
+        foreach (StaleDirectory staleDirectory in modLibraryStorage.FindStaleDirectories([.. mods, .. drafts]))
         {
             string name = Path.GetFileName(staleDirectory.FullPath);
 

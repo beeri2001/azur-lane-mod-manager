@@ -1,3 +1,4 @@
+using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Importing;
 using AzurLaneModManager.Api.Networking;
@@ -45,6 +46,7 @@ builder.Services.AddModCatalog(storageLocations.DatabasePath);
 builder.Services.AddSingleton(storageLocations);
 builder.Services.AddSingleton<ModLibraryStorage>();
 builder.Services.AddSingleton<ModImporter>();
+builder.Services.AddSingleton<ModDraftService>();
 
 // Only the server itself advertises, not the import and remove commands.
 bool isCommand = commandArguments.Length > 0;

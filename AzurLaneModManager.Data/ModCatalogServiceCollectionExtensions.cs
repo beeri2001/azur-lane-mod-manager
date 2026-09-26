@@ -13,7 +13,9 @@ public static class ModCatalogServiceCollectionExtensions
     {
         services.AddSingleton(new ModCatalogOptions(recreateWhenSchemaChanges));
         services.AddDbContextFactory<ModCatalogDbContext>(ConfigureDatabase);
+        services.AddSingleton<ModCatalogDatabase>();
         services.AddSingleton<ModCatalogStore>();
+        services.AddSingleton<ModDraftStore>();
 
         return services;
 
