@@ -10,6 +10,11 @@ namespace AzurLaneModManager.Api.Storage;
 /// </summary>
 public sealed class ModLibraryStorage
 {
+    /// <summary>
+    /// How long nothing must have written to a directory that no mod points to before it counts as stale.
+    /// </summary>
+    public static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(10);
+
     private const int CopyBufferSize = 81920;
 
     private readonly string _libraryFolder;
@@ -102,6 +107,53 @@ public sealed class ModLibraryStorage
 
         if (Directory.Exists(modFolder))
             Directory.Delete(modFolder, recursive: true);
+    }
+
+    /// <summary>
+    /// The stale directories: directories directly inside the library that none of the given mods point to and that nothing
+    /// has written to for <see cref="StaleAfter"/>. A directory written to more recently may belong to an import that is
+    /// still running (its directory exists before its catalog entry does), so it is left alone. This is the one place that
+    /// says what is stale: what it returns is exactly what <see cref="DeleteStaleDirectory"/> is meant to delete.
+    /// </summary>
+    public IReadOnlyList<StaleDirectory> FindStaleDirectories(IEnumerable<Mod> mods)
+    {
+        HashSet<string> modFolders = mods
+            .Select(GetModFolder)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        DateTime staleBefore = DateTime.UtcNow - StaleAfter;
+
+        return Directory.EnumerateDirectories(_libraryFolder)
+            .Where(directory => !modFolders.Contains(directory))
+            .Where(directory => GetLastWriteTimeUtc(directory) < staleBefore)
+            .Select(DescribeDirectory)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Delete a stale directory with everything in it. Only a directory directly inside the library is deleted.
+    /// </summary>
+    public void DeleteStaleDirectory(StaleDirectory staleDirectory)
+    {
+        string? parentDirectory = Path.GetDirectoryName(staleDirectory.FullPath);
+        if (!string.Equals(parentDirectory, Path.TrimEndingDirectorySeparator(_libraryFolder), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"'{staleDirectory.FullPath}' is not a directory directly inside the mod library.");
+
+        Directory.Delete(staleDirectory.FullPath, recursive: true);
+    }
+
+    // The newest write to the directory itself or to anything inside it.
+    private static DateTime GetLastWriteTimeUtc(string directory)
+        => new DirectoryInfo(directory)
+            .EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
+            .Select(entry => entry.LastWriteTimeUtc)
+            .Append(Directory.GetLastWriteTimeUtc(directory))
+            .Max();
+
+    private static StaleDirectory DescribeDirectory(string directory)
+    {
+        FileInfo[] files = new DirectoryInfo(directory).GetFiles("*", SearchOption.AllDirectories);
+
+        return new StaleDirectory(directory, files.Length, files.Sum(file => file.Length));
     }
 
     private void DeletePreview(Mod mod)

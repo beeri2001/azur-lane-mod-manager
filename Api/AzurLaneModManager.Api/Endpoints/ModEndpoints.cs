@@ -13,7 +13,9 @@ public static class ModEndpoints
             new GetModsEndpoint(),
             new GetModEndpoint(),
             new GetModFileEndpoint(),
-            new GetModPreviewEndpoint()
+            new GetModPreviewEndpoint(),
+            new GetStaleDirectoriesEndpoint(),
+            new DeleteStaleDirectoriesEndpoint()
         ];
 
         foreach (ApiEndpoint endpoint in endpoints)

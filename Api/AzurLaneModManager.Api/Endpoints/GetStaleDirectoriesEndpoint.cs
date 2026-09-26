@@ -1,0 +1,28 @@
+using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.Data;
+
+namespace AzurLaneModManager.Api.Endpoints;
+
+/// <summary>
+/// The stale directories in the mod library: exactly the ones <see cref="DeleteStaleDirectoriesEndpoint"/> deletes.
+/// </summary>
+public sealed class GetStaleDirectoriesEndpoint : ApiEndpoint
+{
+    public override void Map(WebApplication app)
+    {
+        app.MapGet(GetStaleDirectoriesRequest.Route, HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<Mod> mods = await modCatalogStore.GetModsAsync(cancellationToken);
+
+        List<StaleDirectoryInfo> staleDirectories = modLibraryStorage.FindStaleDirectories(mods)
+            .Select(staleDirectory => staleDirectory.ToInfo())
+            .ToList();
+
+        return TypedResults.Ok(staleDirectories);
+    }
+}
