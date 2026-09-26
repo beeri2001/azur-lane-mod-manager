@@ -68,14 +68,20 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether Azur Lane is installed, checked each time the page appears; the "Open Azur Lane" button is hidden while it is
-    /// not.
+    /// Whether Azur Lane is installed, checked each time the page appears. While it is, the page shows the "Open Azur Lane"
+    /// button; while it is not, a chip that says so takes the button's place (<see cref="IsGameNotInstalled"/>).
     /// </summary>
     public bool IsGameInstalled
     {
         get => _isGameInstalled;
-        private set => SetProperty(ref _isGameInstalled, value);
+        private set
+        {
+            if (SetProperty(ref _isGameInstalled, value))
+                OnPropertyChanged(nameof(IsGameNotInstalled));
+        }
     }
+
+    public bool IsGameNotInstalled => !_isGameInstalled;
 
     /// <summary>
     /// What the page does whenever it appears: check whether the game is installed. The first time it also searches for the
@@ -129,6 +135,7 @@ public sealed class MainViewModel : ViewModelBase
         _navigationService = navigationService;
         _dialogService = dialogService;
         _gameLauncher = gameLauncher;
+        _isGameInstalled = _gameLauncher.IsInstalled;
 
         AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
         OpenGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch);

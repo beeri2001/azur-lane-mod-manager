@@ -19,7 +19,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
 | [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Compiler warnings done; IDE suggestions open |
 | [Library search: what it should search](library-search-scope.md) | Hint done; scope open |
-| [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | To do |
+| [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | In progress (home-page chip done; install/uninstall buttons wait for those buttons) |
+| [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Idea (small) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |

@@ -14,14 +14,16 @@ place.
 - **"Open Azur Lane" button** on the home page (`MainPage`), bound to `MainViewModel.OpenGameCommand`. The view model asks an
   `IGameLauncher` (`GameLauncher`, in the mobile app's services), which finds the game's launch intent through Android's
   package manager and starts it in its own task. It never stops the game (see the rule below).
-- **Hidden while the game is not installed:** `MainViewModel.IsGameInstalled` is checked every time the home page appears
-  (`AppearingCommand`), so installing or removing the game shows up when the user comes back to the page.
+- **Replaced by a chip while the game is not installed:** `MainViewModel.IsGameInstalled` is checked every time the home page
+  appears (`AppearingCommand`), so installing or removing the game shows up when the user comes back to the page. While the
+  game is missing, a chip ("Azur Lane (EN) is not installed") takes the button's place; the two are never shown together (see
+  [validate-azur-lane-is-installed.md](validate-azur-lane-is-installed.md)).
 - **Package name:** `AzurLaneGame.PackageName` in Core (`com.YoStarEN.AzurLane`, the EN/Global client, the only client
   supported); the prototyping constants use it too.
 - **Android 11+ package visibility:** the manifest's `<queries>` lists the game's package (without it the package manager
   reports the game as not installed).
 - Tested on MuMu: the button shows while the game is installed, tapping it puts Azur Lane in the foreground, and the
-  button is hidden while the game is disabled and back once it is enabled again.
+  button is gone while the game is disabled and back once it is enabled again.
 
 ## Rule: the app never stops the game
 
