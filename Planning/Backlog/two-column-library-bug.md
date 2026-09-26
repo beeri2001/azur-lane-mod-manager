@@ -15,6 +15,12 @@ gives six. The page is meant to fit as many columns as fit at the minimum card w
   the normal path the log shows `OnAppearing Width -1`, then `OnSizeAllocated width 1137.8` and a span of 6.
 - Only seen on MuMu; the user suspects an emulator quirk.
 
+## Testing rule
+
+It is not tested for separately (it was tried and could not be reproduced). Instead, every test that opens the mod library
+checks how many columns the page shows (6 on MuMu landscape, 2 on the phone in portrait); when the count is wrong, the
+`SPAN` logging is read at once and compared with a normal open.
+
 ## How to catch it
 
 Temporary `SPAN` logging is kept in the working tree of `ModListPage.xaml.cs` (never committed). When it recurs, read

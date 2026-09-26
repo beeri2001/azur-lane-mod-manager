@@ -30,6 +30,17 @@ write through it rather than holding their own independent copies of the truth. 
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
   range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
+- **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
+  the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
+  10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
+  file count and a size (the server's path is not exposed). `DELETE /stale-directories` deletes them; the request carries
+  nothing, the Api decides itself, and it deletes exactly what the `GET` lists (both use `FindStaleDirectories`), so calling
+  it can only do what it is meant to. A directory that cannot be deleted (a file in use) is reported with its reason and
+  does not stop the others (`DeleteStaleDirectoriesResult`). The 10 minutes protect an import that is still running: its
+  directory exists before its catalog entry does. A directory that was only partly deleted counts as recently written (deleting
+  a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
+  delete anything, and like all of them they have no login (see
+  [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
 - Not built: uploading mods over HTTP (for the desktop app), desired-state and reconcile endpoints, auth (none by
   decision).
 
