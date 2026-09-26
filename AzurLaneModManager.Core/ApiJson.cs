@@ -19,8 +19,6 @@ public static class ApiJson
     /// <summary>
     /// Add what the web defaults do not cover to options that already have them (the Api's own JSON options).
     /// </summary>
-    public static void Configure(JsonSerializerOptions options)
-    {
+    public static void Configure(JsonSerializerOptions options) =>
         options.Converters.Add(new JsonStringEnumConverter());
-    }
 }

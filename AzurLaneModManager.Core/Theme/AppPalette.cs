@@ -64,25 +64,21 @@ public static class AppPalette
         /// <summary>
         /// The colour of a skin subtype.
         /// </summary>
-        public static string For(SkinSubType subType)
-        {
-            return subType switch
+        public static string For(SkinSubType subType) =>
+            subType switch
             {
                 SkinSubType.Static => Static,
                 SkinSubType.Dynamic => Dynamic,
                 SkinSubType.Live2D => Live2D,
                 _ => Filter.All
             };
-        }
 
         /// <summary>
         /// The colour of a stored subtype (<see cref="Mod.SubCategory"/>); one that is not a known skin subtype gets the
         /// neutral filter colour.
         /// </summary>
-        public static string For(string? subType)
-        {
-            return SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) ? For(knownSubType) : Filter.All;
-        }
+        public static string For(string? subType) =>
+            SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) ? For(knownSubType) : Filter.All;
     }
 
     /// <summary>The theme choices in the settings (the "follow the system" choice uses <see cref="Filter.All"/>).</summary>
@@ -145,9 +141,7 @@ public static class AppPalette
         /// <summary>
         /// A background for a mod's placeholder, always the same one for the same mod name.
         /// </summary>
-        public static string ForName(string modName)
-        {
-            return Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Count];
-        }
+        public static string ForName(string modName) =>
+            Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Count];
     }
 }

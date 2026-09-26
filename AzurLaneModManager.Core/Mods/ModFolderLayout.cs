@@ -43,10 +43,8 @@ public static class ModFolderLayout
     /// The name of the mod's folder: the mod's name (readable when browsing) and the start of its id (which keeps two
     /// mods with the same name apart and never changes).
     /// </summary>
-    public static string GetFolderName(Guid modId, string modName)
-    {
-        return $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
-    }
+    public static string GetFolderName(Guid modId, string modName) =>
+        $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
     /// The path of a mod file inside its mod's folder, from the file's game path (<c>AssetBundles/live2d/x</c> gives
@@ -68,28 +66,24 @@ public static class ModFolderLayout
     /// <summary>
     /// The extension for a preview image of this content type (<c>image/png</c> gives <c>.png</c>).
     /// </summary>
-    public static string GetPreviewExtension(string? contentType)
-    {
-        return contentType?.ToLowerInvariant() switch
+    public static string GetPreviewExtension(string? contentType) =>
+        contentType?.ToLowerInvariant() switch
         {
             PngContentType => PngExtension,
             JpegContentType => JpegExtension,
             _ => UnknownImageExtension
         };
-    }
 
     /// <summary>
     /// The content type of a preview image, from its file name.
     /// </summary>
-    public static string GetPreviewContentType(string path)
-    {
-        return Path.GetExtension(path).ToLowerInvariant() switch
+    public static string GetPreviewContentType(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() switch
         {
             PngExtension => PngContentType,
             JpegExtension or ".jpeg" => JpegContentType,
             _ => BinaryContentType
         };
-    }
 
     /// <summary>
     /// The preview image inside a mod's folder, or null when there is none.

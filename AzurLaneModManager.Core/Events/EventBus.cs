@@ -113,15 +113,11 @@ public sealed class EventBus : IEventBus
                 }
             }
 
-            void ReportFailure(Task task)
-            {
+            void ReportFailure(Task task) =>
                 handlerFailed(task.Exception!.GetBaseException());
-            }
         }
 
-        public void Dispose()
-        {
+        public void Dispose() =>
             _eventBus.Unsubscribe(_eventType, this);
-        }
     }
 }

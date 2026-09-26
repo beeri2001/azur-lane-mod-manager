@@ -17,20 +17,16 @@ public sealed class NavigationService : INavigationService
     {
         return MainThread.InvokeOnMainThreadAsync(PushOnMainThreadAsync);
 
-        Task PushOnMainThreadAsync()
-        {
-            return GetNavigation().PushAsync(GetPage<TViewModel>());
-        }
+        Task PushOnMainThreadAsync() =>
+            GetNavigation().PushAsync(GetPage<TViewModel>());
     }
 
     public Task PushPageAsync<TPage>() where TPage : Page
     {
         return MainThread.InvokeOnMainThreadAsync(PushOnMainThreadAsync);
 
-        Task PushOnMainThreadAsync()
-        {
-            return GetNavigation().PushAsync(_services.GetRequiredService<TPage>());
-        }
+        Task PushOnMainThreadAsync() =>
+            GetNavigation().PushAsync(_services.GetRequiredService<TPage>());
     }
 
     public Task PushModalAsync<TViewModel>() where TViewModel : ViewModelBase
@@ -59,14 +55,10 @@ public sealed class NavigationService : INavigationService
         }
     }
 
-    private Page GetPage<TViewModel>() where TViewModel : ViewModelBase
-    {
-        return (Page)_services.GetRequiredService(_pageRegistry.GetPageType(typeof(TViewModel)));
-    }
+    private Page GetPage<TViewModel>() where TViewModel : ViewModelBase =>
+        (Page)_services.GetRequiredService(_pageRegistry.GetPageType(typeof(TViewModel)));
 
-    private static INavigation GetNavigation()
-    {
-        return Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation
+    private static INavigation GetNavigation() =>
+        Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation
             ?? throw new InvalidOperationException("The app has no window with a page to navigate in yet.");
-    }
 }

@@ -17,10 +17,8 @@ public sealed class ShizukuFormLauncher : IShizukuFormLauncher
         _navigationService = navigationService;
     }
 
-    public Task ShowAsync()
-    {
-        return _navigationService.PushModalAsync<ShizukuViewModel>();
-    }
+    public Task ShowAsync() =>
+        _navigationService.PushModalAsync<ShizukuViewModel>();
 
     public Task ShowIfUnavailableAsync()
     {

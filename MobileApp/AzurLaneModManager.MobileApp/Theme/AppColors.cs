@@ -58,21 +58,15 @@ public static class AppColors
     /// <summary>
     /// The colour of a skin subtype (static, dynamic, live2d).
     /// </summary>
-    public static Color ForSubType(string subType)
-    {
-        return FromHex(AppPalette.SubType.For(subType));
-    }
+    public static Color ForSubType(string subType) =>
+        FromHex(AppPalette.SubType.For(subType));
 
     /// <summary>
     /// The colour of the placeholder on a mod's card, always the same one for the same mod name.
     /// </summary>
-    public static Color PlaceholderFor(string modName)
-    {
-        return FromHex(AppPalette.Placeholder.ForName(modName));
-    }
+    public static Color PlaceholderFor(string modName) =>
+        FromHex(AppPalette.Placeholder.ForName(modName));
 
-    private static Color FromHex(string hex)
-    {
-        return Color.FromArgb(hex);
-    }
+    private static Color FromHex(string hex) =>
+        Color.FromArgb(hex);
 }

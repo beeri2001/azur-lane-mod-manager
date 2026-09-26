@@ -33,18 +33,12 @@ public sealed class DiscoveryResult
         Message = message;
     }
 
-    public static DiscoveryResult ForMod(DiscoveredMod mod)
-    {
-        return new DiscoveryResult(DiscoveryResultKind.Mod, mod, null, null);
-    }
+    public static DiscoveryResult ForMod(DiscoveredMod mod) =>
+        new DiscoveryResult(DiscoveryResultKind.Mod, mod, null, null);
 
-    public static DiscoveryResult Skipped(string folder, string message)
-    {
-        return new DiscoveryResult(DiscoveryResultKind.Skipped, null, folder, message);
-    }
+    public static DiscoveryResult Skipped(string folder, string message) =>
+        new DiscoveryResult(DiscoveryResultKind.Skipped, null, folder, message);
 
-    public static DiscoveryResult Invalid(string folder, string message)
-    {
-        return new DiscoveryResult(DiscoveryResultKind.Invalid, null, folder, message);
-    }
+    public static DiscoveryResult Invalid(string folder, string message) =>
+        new DiscoveryResult(DiscoveryResultKind.Invalid, null, folder, message);
 }

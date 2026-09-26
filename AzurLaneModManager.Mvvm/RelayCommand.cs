@@ -24,10 +24,8 @@ public sealed class RelayCommand : ICommand
         _name = name;
     }
 
-    public bool CanExecute(object? parameter)
-    {
-        return _canExecute?.Invoke(parameter) ?? true;
-    }
+    public bool CanExecute(object? parameter) =>
+        _canExecute?.Invoke(parameter) ?? true;
 
     public void Execute(object? parameter)
     {
@@ -47,8 +45,6 @@ public sealed class RelayCommand : ICommand
     /// <summary>
     /// Tell the UI to ask <see cref="CanExecute"/> again, after what it depends on changed.
     /// </summary>
-    public void RaiseCanExecuteChanged()
-    {
+    public void RaiseCanExecuteChanged() =>
         CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-    }
 }

@@ -63,15 +63,11 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
         }
     }
 
-    private static bool IsFolderWithoutSubfolders(string folder)
-    {
-        return Directory.GetDirectories(folder).Length == 0;
-    }
+    private static bool IsFolderWithoutSubfolders(string folder) =>
+        Directory.GetDirectories(folder).Length == 0;
 
-    private static bool IsGameFolder(string folder)
-    {
-        return KnownGameFolders.Contains(Path.GetFileName(folder));
-    }
+    private static bool IsGameFolder(string folder) =>
+        KnownGameFolders.Contains(Path.GetFileName(folder));
 
     private static DiscoveryResult ReadMod(string modFolder)
     {
@@ -131,10 +127,8 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
     }
 
     // Game bundles have no file extension; anything with one (notes, images) is not part of the mod itself.
-    private static bool IsBundleFile(string filePath)
-    {
-        return Path.GetExtension(filePath).Length == 0 && new FileInfo(filePath).Length > 0;
-    }
+    private static bool IsBundleFile(string filePath) =>
+        Path.GetExtension(filePath).Length == 0 && new FileInfo(filePath).Length > 0;
 
     // "Some Mod [live2d] [dynamic]" -> ("Some Mod", ["live2d", "dynamic"])
     private static (string Name, List<string> Tags) SplitTags(string folderName)
@@ -154,10 +148,8 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
     }
 
     // Folder names that only mean something next to their parent: "v1", "v2.1", "JPCN", "Global".
-    private static bool IsGenericFolderName(string folderName)
-    {
-        return VersionPattern().IsMatch(folderName) || RegionCodePattern().IsMatch(folderName);
-    }
+    private static bool IsGenericFolderName(string folderName) =>
+        VersionPattern().IsMatch(folderName) || RegionCodePattern().IsMatch(folderName);
 
     // "Amagi(CV) - Throne of Fallen Petals Mod" -> "Amagi(CV)"; names without " - " give no ship.
     private static string? ReadShipName(string modName)
@@ -169,14 +161,12 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
 
     // Mod folders can hold several images (a preview, the full artwork, ...). Images named like a preview win; among
     // the rest the smallest is taken, since the preview is fetched for every mod when syncing to the phone.
-    private static string? FindPreviewImage(string modFolder)
-    {
-        return Directory.GetFiles(modFolder)
+    private static string? FindPreviewImage(string modFolder) =>
+        Directory.GetFiles(modFolder)
             .Where(HasPreviewImageExtension)
             .OrderByDescending(IsNamedLikePreview)
             .ThenBy(imagePath => new FileInfo(imagePath).Length)
             .FirstOrDefault();
-    }
 
     // "p.png", "preview.png" and "chicheng_6_rw-pic.png" are previews.
     private static bool IsNamedLikePreview(string imagePath)
@@ -188,10 +178,8 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
             || name.EndsWith("-pic", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static bool HasPreviewImageExtension(string filePath)
-    {
-        return PreviewImageExtensions.Contains(Path.GetExtension(filePath), StringComparer.OrdinalIgnoreCase);
-    }
+    private static bool HasPreviewImageExtension(string filePath) =>
+        PreviewImageExtensions.Contains(Path.GetExtension(filePath), StringComparer.OrdinalIgnoreCase);
 
     [GeneratedRegex(@"\[([^\[\]]*)\]\s*$")]
     private static partial Regex TrailingTagPattern();

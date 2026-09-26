@@ -18,19 +18,15 @@ internal sealed class ShizukuCommandRunner
     /// <summary>
     /// Runs a command to completion and returns its exit code and output.
     /// </summary>
-    public Task<ShizukuCommandResult> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken, TimeSpan? timeout = null)
-    {
-        return RunCoreAsync(arguments, null, cancellationToken, timeout);
-    }
+    public Task<ShizukuCommandResult> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken, TimeSpan? timeout = null) =>
+        RunCoreAsync(arguments, null, cancellationToken, timeout);
 
     /// <summary>
     /// Runs a command to completion with the input stream as its standard input, and returns its exit code and output.
     /// The command sees the end of its input once the stream has been read completely.
     /// </summary>
-    public Task<ShizukuCommandResult> RunWithInputAsync(IReadOnlyList<string> arguments, Stream input, CancellationToken cancellationToken, TimeSpan? timeout = null)
-    {
-        return RunCoreAsync(arguments, input, cancellationToken, timeout);
-    }
+    public Task<ShizukuCommandResult> RunWithInputAsync(IReadOnlyList<string> arguments, Stream input, CancellationToken cancellationToken, TimeSpan? timeout = null) =>
+        RunCoreAsync(arguments, input, cancellationToken, timeout);
 
     /// <summary>
     /// Starts a command and returns a stream over its output. Disposing the stream stops the command.

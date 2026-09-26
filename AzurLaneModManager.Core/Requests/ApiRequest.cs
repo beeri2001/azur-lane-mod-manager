@@ -17,8 +17,6 @@ public abstract class ApiRequest
     /// <summary>
     /// The HTTP request to send to the Api at this address.
     /// </summary>
-    public HttpRequestMessage ToHttpRequest(Uri apiBaseUri)
-    {
-        return new HttpRequestMessage(Method, new Uri(apiBaseUri, Path));
-    }
+    public HttpRequestMessage ToHttpRequest(Uri apiBaseUri) =>
+        new HttpRequestMessage(Method, new Uri(apiBaseUri, Path));
 }

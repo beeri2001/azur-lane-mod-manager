@@ -21,34 +21,26 @@ public abstract class ViewModelBase : INotifyPropertyChanged
     /// <summary>
     /// A command that runs <paramref name="execute"/>. <paramref name="name"/> says what it does, for the failure report.
     /// </summary>
-    protected RelayCommand CreateCommand(string name, Action execute, Func<bool>? canExecute = null)
-    {
-        return new RelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
-    }
+    protected RelayCommand CreateCommand(string name, Action execute, Func<bool>? canExecute = null) =>
+        new RelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
 
     /// <summary>
     /// A command that gets the binding's <c>CommandParameter</c>, as a <typeparamref name="TParameter"/>.
     /// </summary>
-    protected RelayCommand CreateCommand<TParameter>(string name, Action<TParameter> execute)
-    {
-        return new RelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
-    }
+    protected RelayCommand CreateCommand<TParameter>(string name, Action<TParameter> execute) =>
+        new RelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
 
     /// <summary>
     /// A command that runs asynchronous work, and cannot be started again while it runs.
     /// </summary>
-    protected AsyncRelayCommand CreateAsyncCommand(string name, Func<Task> execute, Func<bool>? canExecute = null)
-    {
-        return new AsyncRelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
-    }
+    protected AsyncRelayCommand CreateAsyncCommand(string name, Func<Task> execute, Func<bool>? canExecute = null) =>
+        new AsyncRelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
 
     /// <summary>
     /// The same, getting the binding's <c>CommandParameter</c> as a <typeparamref name="TParameter"/>.
     /// </summary>
-    protected AsyncRelayCommand CreateAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute)
-    {
-        return new AsyncRelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
-    }
+    protected AsyncRelayCommand CreateAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute) =>
+        new AsyncRelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
 
     /// <returns>Whether the value changed (and <see cref="PropertyChanged"/> was raised).</returns>
     protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
@@ -61,8 +53,6 @@ public abstract class ViewModelBase : INotifyPropertyChanged
         return true;
     }
 
-    protected void OnPropertyChanged(string? propertyName)
-    {
+    protected void OnPropertyChanged(string? propertyName) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
 }

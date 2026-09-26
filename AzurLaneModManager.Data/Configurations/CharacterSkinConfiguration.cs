@@ -9,11 +9,9 @@ namespace AzurLaneModManager.Data.Configurations;
 /// </summary>
 internal sealed class CharacterSkinConfiguration : IEntityTypeConfiguration<CharacterSkin>
 {
-    public void Configure(EntityTypeBuilder<CharacterSkin> characterSkin)
-    {
+    public void Configure(EntityTypeBuilder<CharacterSkin> characterSkin) =>
         characterSkin.HasMany(entity => entity.Files)
             .WithOne()
             .HasForeignKey(file => file.CharacterSkinId)
             .OnDelete(DeleteBehavior.Cascade);
-    }
 }

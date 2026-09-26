@@ -81,10 +81,8 @@ app.MapModEndpoints();
 
 app.Run();
 
-void ConfigureJson(JsonOptions options)
-{
+void ConfigureJson(JsonOptions options) =>
     ApiJson.Configure(options.SerializerOptions);
-}
 
 void PrintFirewallHelp()
 {

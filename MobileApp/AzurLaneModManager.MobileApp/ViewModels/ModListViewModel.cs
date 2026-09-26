@@ -205,25 +205,17 @@ public sealed class ModListViewModel : ViewModelBase
         Task<IReadOnlyList<Mod>> GetModsAsync() => _modCatalogStore.GetModsAsync();
     }
 
-    private void OpenStateChooser()
-    {
+    private void OpenStateChooser() =>
         OpenChooser(StateTitle, StateChips);
-    }
 
-    private void OpenTypeChooser()
-    {
+    private void OpenTypeChooser() =>
         OpenChooser(TypeTitle, _typeChips);
-    }
 
-    private void OpenSubTypeChooser()
-    {
+    private void OpenSubTypeChooser() =>
         OpenChooser(SubTypeTitle, _subTypeChips);
-    }
 
-    private void CloseChooser()
-    {
+    private void CloseChooser() =>
         IsChooserOpen = false;
-    }
 
     // Choose an option in the popup: the filter changes at once and the popup closes.
     private void SelectChooserChip(FilterChip chip)

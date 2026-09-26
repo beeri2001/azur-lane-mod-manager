@@ -12,10 +12,8 @@ public sealed class GetModFileEndpoint : ApiEndpoint
 {
     private const string BinaryContentType = "application/octet-stream";
 
-    public override void Map(WebApplication app)
-    {
+    public override void Map(WebApplication app) =>
         app.MapGet(GetModFileRequest.Route, HandleAsync);
-    }
 
     private static async Task<IResult> HandleAsync(Guid modId, Guid fileId, ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
     {

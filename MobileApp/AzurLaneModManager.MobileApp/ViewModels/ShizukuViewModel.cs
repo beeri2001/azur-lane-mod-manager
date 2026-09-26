@@ -133,8 +133,6 @@ public sealed class ShizukuViewModel : ViewModelBase
         }
     }
 
-    private Task CloseAsync()
-    {
-        return _navigationService.CloseModalAsync<ShizukuViewModel>();
-    }
+    private Task CloseAsync() =>
+        _navigationService.CloseModalAsync<ShizukuViewModel>();
 }

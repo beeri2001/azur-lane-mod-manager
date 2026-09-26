@@ -222,17 +222,13 @@ public sealed class ModSyncService
         }
     }
 
-    private static IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods)
-    {
-        return mods
+    private static IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
+        mods
             .Where(mod => mod.HasPreviewImage)
             .Select(FileDownload.ForPreview);
-    }
 
-    private static IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods)
-    {
-        return mods.SelectMany(mod => mod.Files.Select(file => FileDownload.ForFile(mod, file)));
-    }
+    private static IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
+        mods.SelectMany(mod => mod.Files.Select(file => FileDownload.ForFile(mod, file)));
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
@@ -348,16 +344,12 @@ public sealed class ModSyncService
             ExpectedLength = expectedLength;
         }
 
-        public static FileDownload ForFile(Mod mod, ModFile file)
-        {
-            return new FileDownload(new GetModFileRequest(mod.Id, file.Id), LocalModStorage.GetModFolder(mod), LocalModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
-        }
+        public static FileDownload ForFile(Mod mod, ModFile file) =>
+            new FileDownload(new GetModFileRequest(mod.Id, file.Id), LocalModStorage.GetModFolder(mod), LocalModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
 
         // A preview has no path of its own: its extension depends on what the Api sends.
-        public static FileDownload ForPreview(Mod mod)
-        {
-            return new FileDownload(new GetModPreviewRequest(mod.Id), LocalModStorage.GetModFolder(mod), null, null, null);
-        }
+        public static FileDownload ForPreview(Mod mod) =>
+            new FileDownload(new GetModPreviewRequest(mod.Id), LocalModStorage.GetModFolder(mod), null, null, null);
 
         /// <summary>
         /// Whether the file is already on the phone (with the right size, when the size is known).
@@ -375,9 +367,7 @@ public sealed class ModSyncService
         /// <summary>
         /// Where the file goes; for a preview the extension follows the content type the Api answered with.
         /// </summary>
-        public string GetTargetPath(string? contentType)
-        {
-            return _filePath ?? Path.Combine(_modFolder, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
-        }
+        public string GetTargetPath(string? contentType) =>
+            _filePath ?? Path.Combine(_modFolder, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
     }
 }

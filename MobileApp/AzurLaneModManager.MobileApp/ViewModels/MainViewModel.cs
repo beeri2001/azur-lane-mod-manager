@@ -140,10 +140,8 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     // The sync hashes and copies files, which must not happen on the main thread. It reports its own failures.
-    private Task SyncAsync()
-    {
-        return Task.Run(_modSyncService.SyncAsync);
-    }
+    private Task SyncAsync() =>
+        Task.Run(_modSyncService.SyncAsync);
 
     private async Task EnterServerAddressAsync()
     {
@@ -162,20 +160,14 @@ public sealed class MainViewModel : ViewModelBase
             await _dialogService.AlertAsync("Could not connect", $"Nothing at '{address}' answered like the mod server. Check the address, that the Api is running, and that the firewall allows it.", "OK");
     }
 
-    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
-    {
+    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs) =>
         ShowShizukuState(_shizukuService.State);
-    }
 
-    private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
-    {
+    private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         ShowApiState(discoveryChange.State, discoveryChange.Api);
-    }
 
-    private void OnSyncStateChanged(SyncStateChanged syncChange)
-    {
+    private void OnSyncStateChanged(SyncStateChanged syncChange) =>
         ShowSyncState(syncChange.State, syncChange.Message);
-    }
 
     private void ShowShizukuState(ShizukuState state)
     {

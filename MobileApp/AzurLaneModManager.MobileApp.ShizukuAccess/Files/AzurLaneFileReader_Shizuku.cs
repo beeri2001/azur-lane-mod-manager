@@ -21,15 +21,11 @@ public sealed class AzurLaneFileReader_Shizuku : IAzurLaneFileReader
         _pathGuard = pathGuard;
     }
 
-    public Task<bool> ExistsAsync(string path, CancellationToken cancellationToken = default)
-    {
-        return TestAsync("-e", path, cancellationToken);
-    }
+    public Task<bool> ExistsAsync(string path, CancellationToken cancellationToken = default) =>
+        TestAsync("-e", path, cancellationToken);
 
-    public Task<bool> DirectoryExistsAsync(string path, CancellationToken cancellationToken = default)
-    {
-        return TestAsync("-d", path, cancellationToken);
-    }
+    public Task<bool> DirectoryExistsAsync(string path, CancellationToken cancellationToken = default) =>
+        TestAsync("-d", path, cancellationToken);
 
     public async Task<IReadOnlyList<AzurLaneFileEntry>> ListAsync(string directoryPath, CancellationToken cancellationToken = default)
     {

@@ -139,10 +139,8 @@ public sealed class ApiDiscoveryService
         PublishStateChanged();
     }
 
-    private void PublishStateChanged()
-    {
+    private void PublishStateChanged() =>
         _eventBus.Publish(new ApiDiscoveryStateChanged(_state, _api));
-    }
 
     // The caller holds the lock.
     private void StopDiscovery()
@@ -197,10 +195,8 @@ public sealed class ApiDiscoveryService
             _nsdManager.ResolveService(serviceInfo, new ResolveListener(this, searchId));
     }
 
-    private void OnResolved(int searchId, NsdServiceInfo serviceInfo)
-    {
+    private void OnResolved(int searchId, NsdServiceInfo serviceInfo) =>
         RunInBackground(() => VerifyAsync(searchId, serviceInfo), "Verifying the found service");
-    }
 
     private void OnResolveFinished(int searchId)
     {
@@ -355,10 +351,8 @@ public sealed class ApiDiscoveryService
         }
     }
 
-    private Task<bool> AnswersLikeApiAsync(Uri baseUri)
-    {
-        return AnswersLikeApiAsync(baseUri, _httpClient, logFailure: true);
-    }
+    private Task<bool> AnswersLikeApiAsync(Uri baseUri) =>
+        AnswersLikeApiAsync(baseUri, _httpClient, logFailure: true);
 
     private static async Task<bool> AnswersLikeApiAsync(Uri baseUri, HttpClient httpClient, bool logFailure)
     {

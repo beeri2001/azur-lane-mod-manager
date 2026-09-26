@@ -16,16 +16,14 @@ public static class SkinSubTypes
     /// <summary>
     /// The text that is stored in <see cref="Mod.SubCategory"/> for this subtype.
     /// </summary>
-    public static string ToValue(this SkinSubType subType)
-    {
-        return subType switch
+    public static string ToValue(this SkinSubType subType) =>
+        subType switch
         {
             SkinSubType.Static => "static",
             SkinSubType.Dynamic => "dynamic",
             SkinSubType.Live2D => "live2d",
             _ => throw new ArgumentOutOfRangeException(nameof(subType), subType, null)
         };
-    }
 
     /// <summary>
     /// Reads a stored subtype (any capitalisation). False for a subtype that is not one of the known ones, or none at all.

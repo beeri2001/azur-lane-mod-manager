@@ -26,9 +26,8 @@ public static class ModListStatusExtensions
     /// <summary>
     /// The colour of the status, the same on the cards and in the state filter.
     /// </summary>
-    public static Color ToColor(this ModListStatus status)
-    {
-        return status switch
+    public static Color ToColor(this ModListStatus status) =>
+        status switch
         {
             ModListStatus.Installed => AppColors.StatusInstalled,
             ModListStatus.Pending => AppColors.StatusPending,
@@ -36,5 +35,4 @@ public static class ModListStatusExtensions
             ModListStatus.BrokenInstall => AppColors.StatusProblem,
             _ => AppColors.StatusNotInstalled
         };
-    }
 }

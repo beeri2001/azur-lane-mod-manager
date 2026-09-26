@@ -24,10 +24,8 @@ public sealed class ModLibraryStorage
     /// <summary>
     /// The folder of a mod (which may not exist yet).
     /// </summary>
-    public string GetModFolder(Mod mod)
-    {
-        return Path.Combine(_libraryFolder, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
-    }
+    public string GetModFolder(Mod mod) =>
+        Path.Combine(_libraryFolder, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
 
     /// <summary>
     /// Copy a file into the mod's folder while hashing it, and return its SHA-256 (lowercase hex) and length.
@@ -88,10 +86,8 @@ public sealed class ModLibraryStorage
         }
     }
 
-    public string? FindPreview(Mod mod)
-    {
-        return ModFolderLayout.FindPreview(GetModFolder(mod));
-    }
+    public string? FindPreview(Mod mod) =>
+        ModFolderLayout.FindPreview(GetModFolder(mod));
 
     /// <summary>
     /// Delete the mod's whole folder: its files and its preview.
@@ -113,10 +109,8 @@ public sealed class ModLibraryStorage
     }
 
     // A path that would leave the mod's folder is refused (ModFolderLayout throws InvalidDataException).
-    private string GetFilePath(Mod mod, string targetPath)
-    {
-        return Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(targetPath));
-    }
+    private string GetFilePath(Mod mod, string targetPath) =>
+        Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(targetPath));
 
     // PNG and JPEG are recognised by their first bytes; anything else keeps the extension it had.
     private static string DetectExtension(string imagePath)

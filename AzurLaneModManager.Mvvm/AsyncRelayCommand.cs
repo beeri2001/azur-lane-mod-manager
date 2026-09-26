@@ -31,19 +31,15 @@ public sealed class AsyncRelayCommand : ICommand
     /// </summary>
     public bool IsRunning => _isRunning;
 
-    public bool CanExecute(object? parameter)
-    {
-        return !_isRunning && (_canExecute?.Invoke(parameter) ?? true);
-    }
+    public bool CanExecute(object? parameter) =>
+        !_isRunning && (_canExecute?.Invoke(parameter) ?? true);
 
     /// <summary>
     /// The UI's entry point. It starts <see cref="ExecuteAsync"/> and does not wait for it, which is safe because
     /// <see cref="ExecuteAsync"/> never throws.
     /// </summary>
-    public void Execute(object? parameter)
-    {
+    public void Execute(object? parameter) =>
         _lastExecution = ExecuteAsync(parameter);
-    }
 
     /// <summary>
     /// The run that <see cref="Execute"/> started last (finished when there was none), for whoever needs to wait for it.
@@ -76,10 +72,8 @@ public sealed class AsyncRelayCommand : ICommand
     /// <summary>
     /// Tell the UI to ask <see cref="CanExecute"/> again, after what it depends on changed.
     /// </summary>
-    public void RaiseCanExecuteChanged()
-    {
+    public void RaiseCanExecuteChanged() =>
         CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-    }
 
     private void SetRunning(bool isRunning)
     {

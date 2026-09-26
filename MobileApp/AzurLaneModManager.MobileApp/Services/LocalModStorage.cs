@@ -14,27 +14,21 @@ public static class LocalModStorage
     /// <summary>
     /// The folder of a mod (which may not exist yet).
     /// </summary>
-    public static string GetModFolder(Mod mod)
-    {
-        return Path.Combine(FileSystem.AppDataDirectory, ModLibraryFolderName, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
-    }
+    public static string GetModFolder(Mod mod) =>
+        Path.Combine(FileSystem.AppDataDirectory, ModLibraryFolderName, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
 
     /// <summary>
     /// Where a mod's file is (or will be) stored. Throws <see cref="InvalidDataException"/> for a path that would leave the
     /// mod's folder.
     /// </summary>
-    public static string GetFilePath(Mod mod, ModFile file)
-    {
-        return Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(file.TargetPath));
-    }
+    public static string GetFilePath(Mod mod, ModFile file) =>
+        Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(file.TargetPath));
 
     /// <summary>
     /// The mod's preview image, or null when it is not on the phone (yet).
     /// </summary>
-    public static string? FindPreview(Mod mod)
-    {
-        return ModFolderLayout.FindPreview(GetModFolder(mod));
-    }
+    public static string? FindPreview(Mod mod) =>
+        ModFolderLayout.FindPreview(GetModFolder(mod));
 
     public static void DeleteModFolder(Mod mod)
     {

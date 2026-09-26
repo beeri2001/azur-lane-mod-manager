@@ -48,8 +48,6 @@ public sealed class StorageLocations
         Directory.CreateDirectory(ModLibraryDirectory);
     }
 
-    private static string ValueOrDefault(string? value, string defaultValue)
-    {
-        return string.IsNullOrWhiteSpace(value) ? defaultValue : Environment.ExpandEnvironmentVariables(value.Trim());
-    }
+    private static string ValueOrDefault(string? value, string defaultValue) =>
+        string.IsNullOrWhiteSpace(value) ? defaultValue : Environment.ExpandEnvironmentVariables(value.Trim());
 }

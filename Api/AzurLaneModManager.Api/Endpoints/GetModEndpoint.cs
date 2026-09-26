@@ -9,10 +9,8 @@ namespace AzurLaneModManager.Api.Endpoints;
 /// </summary>
 public sealed class GetModEndpoint : ApiEndpoint
 {
-    public override void Map(WebApplication app)
-    {
+    public override void Map(WebApplication app) =>
         app.MapGet(GetModRequest.Route, HandleAsync);
-    }
 
     private static async Task<IResult> HandleAsync(Guid modId, ModCatalogStore modCatalogStore, CancellationToken cancellationToken)
     {

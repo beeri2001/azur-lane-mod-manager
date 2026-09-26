@@ -99,10 +99,8 @@ public static class MauiProgram
             }
         }
 
-        static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry)
-        {
+        static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry) =>
             handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
-        }
 
         static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) => new(
             services.GetRequiredService<IAzurLaneFileReader>(),

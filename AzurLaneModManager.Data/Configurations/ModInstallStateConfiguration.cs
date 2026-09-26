@@ -9,8 +9,6 @@ namespace AzurLaneModManager.Data.Configurations;
 /// </summary>
 internal sealed class ModInstallStateConfiguration : IEntityTypeConfiguration<ModInstallState>
 {
-    public void Configure(EntityTypeBuilder<ModInstallState> installState)
-    {
+    public void Configure(EntityTypeBuilder<ModInstallState> installState) =>
         installState.HasKey(state => state.ModId);
-    }
 }
