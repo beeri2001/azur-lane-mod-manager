@@ -49,11 +49,11 @@ public sealed class ModListItem
     public Color SubTypeTint { get; }
 
     /// <summary>
-    /// The text the search box looks in: the mod's (skin) name and the ship it is for.
+    /// The text the search box looks in (see <see cref="ModSearch"/>).
     /// </summary>
     public string SearchText { get; }
 
-    public ModListItem(string name, string? characterOrShip, string category, string? subCategory, string? previewPath, string subtitle, ModListStatus status, string statusText)
+    public ModListItem(string name, string searchText, string category, string? subCategory, string? previewPath, string subtitle, ModListStatus status, string statusText)
     {
         SubCategory = subCategory;
         PreviewPath = previewPath;
@@ -71,6 +71,6 @@ public sealed class ModListItem
         Status = status;
         StatusText = statusText;
         StatusColor = status.ToColor();
-        SearchText = $"{name} {characterOrShip}";
+        SearchText = searchText;
     }
 }

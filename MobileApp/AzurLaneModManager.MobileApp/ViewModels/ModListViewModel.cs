@@ -242,7 +242,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         (ModListStatus status, string statusText) = DescribeStatus(mod.InstallState);
 
-        return new ModListItem(mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, LocalModStorage.FindPreview(mod), DescribeMod(mod), status, statusText);
+        return new ModListItem(mod.Name, ModSearch.BuildSearchText(mod), mod.Category, mod.SubCategory, LocalModStorage.FindPreview(mod), DescribeMod(mod), status, statusText);
     }
 
     private static string DescribeMod(Mod mod)
@@ -356,7 +356,7 @@ public sealed class ModListViewModel : ViewModelBase
         string? selectedSubType = _selectedSubTypeChip.Value as string;
 
         List<ModListItem> matches = _allItems
-            .Where(item => searchText.Length == 0 || item.SearchText.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .Where(item => ModSearch.Matches(item.SearchText, searchText))
             .Where(item => selectedStatus is null || item.Status == selectedStatus)
             .Where(item => selectedType is null || string.Equals(item.Category, selectedType, StringComparison.OrdinalIgnoreCase))
             .Where(item => selectedSubType is null || string.Equals(item.SubCategory, selectedSubType, StringComparison.OrdinalIgnoreCase))
