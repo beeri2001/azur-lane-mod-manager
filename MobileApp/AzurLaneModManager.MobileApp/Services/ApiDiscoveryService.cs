@@ -49,7 +49,7 @@ public sealed class ApiDiscoveryService
 
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan VerifyTimeout = TimeSpan.FromSeconds(3);
-    // mDNS gets a head start; the scan only runs when it found nothing by then.
+    // mDNS gets a head start; the scan of the whole subnet only runs when it found nothing by then (the gateway is asked at once).
     private static readonly TimeSpan ScanDelay = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ScanAnswerTimeout = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan ScanConnectTimeout = TimeSpan.FromMilliseconds(500);
@@ -101,6 +101,7 @@ public sealed class ApiDiscoveryService
 
         PublishStateChanged();
         RunInBackground(() => TrySavedAddressAsync(searchId), "Trying the saved address");
+        RunInBackground(() => AskGatewaysAsync(searchId), "Asking the gateway");
         RunInBackground(() => ScanLocalNetworkAsync(searchId), "Scanning the local network");
         RunInBackground(() => GiveUpAfterTimeoutAsync(searchId), "Giving up the search");
     }
@@ -262,8 +263,13 @@ public sealed class ApiDiscoveryService
         PublishStateChanged();
     }
 
-    // The fallback for when mDNS cannot reach the Api (an emulator, or a router that blocks multicast): ask every address
-    // that could be the computer running the Api, the gateway first (on an emulator that is the host computer).
+    // The first part of the fallback for when mDNS cannot reach the Api (an emulator, or a router that blocks multicast): ask
+    // the gateway at once. On an emulator that is the host computer, and it is only two or three addresses, so there is no
+    // reason to wait for mDNS first.
+    private Task AskGatewaysAsync(int searchId) =>
+        AskAddressesAsync(searchId, GetGatewayAddresses(), "gateway");
+
+    // The rest of the fallback: ask every other address of the phone's own subnet, once mDNS has had its head start.
     private async Task ScanLocalNetworkAsync(int searchId)
     {
         await Task.Delay(ScanDelay);
@@ -274,8 +280,15 @@ public sealed class ApiDiscoveryService
                 return;
         }
 
-        List<Uri> candidates = GetScanCandidates().Select(address => new Uri($"http://{address}:{ApiDiscovery.DefaultPort}")).ToList();
-        Android.Util.Log.Info(nameof(ApiDiscoveryService), $"mDNS found nothing yet, asking {candidates.Count} addresses on the local network.");
+        List<string> addresses = GetSubnetAddresses(GetGatewayAddresses());
+        Android.Util.Log.Info(nameof(ApiDiscoveryService), $"mDNS found nothing yet, asking {addresses.Count} more addresses on the local network.");
+
+        await AskAddressesAsync(searchId, addresses, "network scan");
+    }
+
+    private async Task AskAddressesAsync(int searchId, List<string> addresses, string route)
+    {
+        List<Uri> candidates = addresses.Select(address => new Uri($"http://{address}:{ApiDiscovery.DefaultPort}")).ToList();
 
         using SemaphoreSlim limit = new(ScanParallelism);
         await Task.WhenAll(candidates.Select(AskCandidateAsync));
@@ -293,7 +306,7 @@ public sealed class ApiDiscoveryService
 
                 // A plain connect first: only an address with the port open gets the (much heavier) HTTP request.
                 if (await IsPortOpenAsync(candidate) && await AnswersLikeApiAsync(candidate, _scanHttpClient, logFailure: false))
-                    SetFound(searchId, AppIdentity.Name, candidate, "network scan");
+                    SetFound(searchId, AppIdentity.Name, candidate, route);
             }
             finally
             {
@@ -302,36 +315,45 @@ public sealed class ApiDiscoveryService
         }
     }
 
-    // The gateway addresses, then the other addresses of the phone's own subnet (at most a /24: a bigger network is not scanned whole).
-    private List<string> GetScanCandidates()
+    private static Android.Net.LinkProperties? GetLinkProperties()
     {
-        List<string> candidates = [];
-
         Android.Net.ConnectivityManager? connectivityManager = (Android.Net.ConnectivityManager?)Android.App.Application.Context.GetSystemService(Context.ConnectivityService);
-        Android.Net.LinkProperties? properties = connectivityManager?.GetLinkProperties(connectivityManager.ActiveNetwork);
-        if (properties is null)
-            return candidates;
 
-        foreach (Android.Net.RouteInfo route in properties.Routes ?? [])
+        return connectivityManager?.GetLinkProperties(connectivityManager.ActiveNetwork);
+    }
+
+    private static List<string> GetGatewayAddresses()
+    {
+        List<string> gateways = [];
+
+        foreach (Android.Net.RouteInfo route in GetLinkProperties()?.Routes ?? [])
         {
             if (route.IsDefaultRoute && route.Gateway is Java.Net.Inet4Address gateway && gateway.HostAddress is string gatewayAddress)
-                candidates.Add(gatewayAddress);
+                gateways.Add(gatewayAddress);
         }
 
-        foreach (Android.Net.LinkAddress linkAddress in properties.LinkAddresses ?? [])
+        return gateways;
+    }
+
+    // The other addresses of the phone's own subnet, without the ones given (at most a /24: a bigger network is not scanned whole).
+    private static List<string> GetSubnetAddresses(List<string> excluded)
+    {
+        List<string> addresses = [];
+
+        foreach (Android.Net.LinkAddress linkAddress in GetLinkProperties()?.LinkAddresses ?? [])
         {
             if (linkAddress.Address is not Java.Net.Inet4Address own || own.GetAddress() is not byte[] octets || octets.Length != 4)
                 continue;
 
             for (int host = 1; host < 255; host++)
             {
-                string candidate = $"{octets[0]}.{octets[1]}.{octets[2]}.{host}";
-                if (candidate != own.HostAddress && !candidates.Contains(candidate))
-                    candidates.Add(candidate);
+                string address = $"{octets[0]}.{octets[1]}.{octets[2]}.{host}";
+                if (address != own.HostAddress && !excluded.Contains(address) && !addresses.Contains(address))
+                    addresses.Add(address);
             }
         }
 
-        return candidates;
+        return addresses;
     }
 
     private static async Task<bool> IsPortOpenAsync(Uri baseUri)

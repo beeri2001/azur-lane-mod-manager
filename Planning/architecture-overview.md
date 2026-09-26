@@ -42,9 +42,10 @@ The MobileApp finds the Api automatically via **mDNS/DNS-SD**: the Api advertise
 `_azurlanemodmanager._tcp.local`) as soon as it starts, and the MobileApp browses for that service type in
 the background. No IP entry or QR scanning needed in the normal case.
 
-Built 2026-09-25, with an automatic fallback: when mDNS finds nothing within a few seconds (an emulator behind NAT,
-or a router that blocks multicast), the app asks the network's gateway and the other addresses of its own subnet at
-the Api's default port; a typed address remains as a last resort. Details in [api.md](api.md).
+Built 2026-09-25, with an automatic fallback: the app asks the network's gateway at the Api's default port at once (on
+an emulator that is the host computer), and when mDNS has found nothing within a few seconds (a router that blocks
+multicast) it also asks the other addresses of its own subnet; a typed address remains as a last resort. Details in
+[api.md](api.md).
 
 Caveat: mDNS relies on multicast (UDP 224.0.0.251:5353), which a minority of routers or "AP isolation"
 guest networks block. A manual-IP fallback should exist for that case, but it's a fallback, not the primary

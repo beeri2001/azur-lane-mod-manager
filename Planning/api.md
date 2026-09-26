@@ -54,12 +54,14 @@ write through it rather than holding their own independent copies of the truth. 
   advertising every adapter's address also lists the virtual ones (Hyper-V, WSL, Docker, VPN) that a phone cannot
   reach (seen on the first phone test); the phone also tries every advertised address. If advertising fails the Api
   logs a warning and keeps serving.
-- The phone (`ApiDiscoveryService`, Android `NsdManager`) browses for that service; if mDNS finds nothing within 3
-  seconds (an emulator behind NAT, a router that blocks multicast) it asks the gateway and every address on its own
-  /24 at the default port, and accepts only an address that answers like the Api. A manually typed address is the last
-  resort and is remembered. Verified 2026-09-25: on the MuMu emulator (found through the gateway `10.0.2.2` by the
-  scan, mDNS does not work there) and on the real phone (Samsung, Android 16; found through mDNS at the PC's LAN
-  address). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
+- The phone (`ApiDiscoveryService`, Android `NsdManager`) browses for that service. At the same time it tries the
+  address the user typed last time and asks the gateway at the default port (two or three probes, no measurable load; on an
+  emulator the gateway is the host computer). If mDNS finds nothing within 3 seconds (a router that blocks multicast, or the
+  Api is not on the gateway) it also asks every other address on its own /24 at the default port. It accepts only an address
+  that answers like the Api. A manually typed address is the last resort and is remembered. Verified: on the MuMu emulator
+  (mDNS does not work there) the Api is found through the gateway `10.0.2.2` right when the app starts (2026-09-26; before
+  that it needed the 3-second delay and the scan), and on the real phone (Samsung, Android 16) through mDNS at the PC's LAN
+  address (2026-09-25). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
 - **Known limit:** the fallback scan only tries the default port, so a changed `Api:Port` is found through mDNS or
   the manual address only.
 - **Firewall:** the Api never changes it. `dotnet run --project Api/AzurLaneModManager.Api -- firewall` prints the
