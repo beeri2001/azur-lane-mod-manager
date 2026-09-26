@@ -12,7 +12,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Central progress service](central-progress-service.md) | Design open, not built |
-| [Empty library during a long first sync](empty-library-during-first-sync.md) | Design open, not built |
+| [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
