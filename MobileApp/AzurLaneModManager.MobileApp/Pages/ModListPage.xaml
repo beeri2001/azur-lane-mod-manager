@@ -28,6 +28,15 @@
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="16" />
                 </Border.StrokeShape>
+                <!-- Faded while the game is not installed: CardTapCommand already refuses to run, this is just the visible half. -->
+                <Border.Triggers>
+                    <DataTrigger x:DataType="viewModels:ModListItem"
+                                 TargetType="Border"
+                                 Binding="{Binding IsGameInstalled}"
+                                 Value="False">
+                        <Setter Property="Opacity" Value="0.45" />
+                    </DataTrigger>
+                </Border.Triggers>
                 <Grid RowDefinitions="128,*">
                     <Grid.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding CardTapCommand}" />

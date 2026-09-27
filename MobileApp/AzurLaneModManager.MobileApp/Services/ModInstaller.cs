@@ -24,14 +24,16 @@ public sealed class ModInstaller
     private readonly IAzurLaneFileReader _fileReader;
     private readonly IAzurLaneFileWriter _fileWriter;
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly IGameLauncher _gameLauncher;
     private readonly IEventBus _eventBus;
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _modGates = [];
 
-    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, IEventBus eventBus)
+    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, IGameLauncher gameLauncher, IEventBus eventBus)
     {
         _fileReader = fileReader;
         _fileWriter = fileWriter;
         _modCatalogStore = modCatalogStore;
+        _gameLauncher = gameLauncher;
         _eventBus = eventBus;
 
         eventBus.Subscribe<ModCatalogChanged>(ForgetRemovedMods);
@@ -59,12 +61,15 @@ public sealed class ModInstaller
     /// Install a mod. Mods that replace one of the same game files are taken out first when <paramref name="replaceConflicts"/>
     /// is true. A failed install deletes what it wrote.
     /// </summary>
+    /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
     /// <exception cref="ModInstallException">
     /// This mod (or one it would replace) is already being installed or removed, a mod that overlaps was not allowed to be
     /// replaced, a file of the mod is not completely on the phone, or writing to the game failed.
     /// </exception>
     public async Task InstallAsync(Mod mod, bool replaceConflicts, CancellationToken cancellationToken = default)
     {
+        EnsureGameIsInstalled();
+
         IReadOnlyList<Mod> conflicts = await FindConflictsAsync(mod, cancellationToken);
         if (conflicts.Count > 0 && !replaceConflicts)
             throw new ModInstallException($"'{mod.Name}' replaces the same game files as {DescribeNames(conflicts)}, which must be removed first.");
@@ -85,9 +90,12 @@ public sealed class ModInstaller
     /// <summary>
     /// Remove a mod: delete its files from the game. A failure leaves the mod as a broken install, and can be repeated.
     /// </summary>
+    /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
     /// <exception cref="ModInstallException">This mod is already being installed or removed, or deleting a file failed.</exception>
     public async Task UninstallAsync(Mod mod, CancellationToken cancellationToken = default)
     {
+        EnsureGameIsInstalled();
+
         IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod.Id], cancellationToken);
         try
         {
@@ -106,9 +114,13 @@ public sealed class ModInstaller
     /// left alone; one still marked that way with nothing actually running (the app was closed mid-way, for example) becomes
     /// "broken install". Every mod's chip hides together at the start (see <see cref="ModInstallActivity.Checking"/>), including
     /// a mod that is not installed and so has nothing to check, and each one comes back as soon as its own turn is done.
+    /// Does nothing while Azur Lane is not installed: there are no game files to compare against.
     /// </summary>
     public async Task VerifyInstalledAsync(CancellationToken cancellationToken = default)
     {
+        if (!_gameLauncher.IsInstalled)
+            return;
+
         IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
 
         foreach (Mod mod in mods)
@@ -278,6 +290,14 @@ public sealed class ModInstaller
     {
         if (!LocalModStorage.IsFullyPresent(mod))
             throw new ModInstallException($"'{mod.Name}' is not completely on this phone. Sync the library and try again.");
+    }
+
+    // Without this, Shizuku (running as root) would happily write or delete files under a game data folder that does not
+    // exist, leaving the mod marked installed with nothing real behind it.
+    private void EnsureGameIsInstalled()
+    {
+        if (!_gameLauncher.IsInstalled)
+            throw new RequiresAzurLaneInstalledException();
     }
 
     private async Task WriteFilesAsync(Mod mod, CancellationToken cancellationToken)

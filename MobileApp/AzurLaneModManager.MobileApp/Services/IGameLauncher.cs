@@ -13,6 +13,6 @@ public interface IGameLauncher
     /// <summary>
     /// Start the game.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game is not installed.</exception>
+    /// <exception cref="RequiresAzurLaneInstalledException">The game is not installed.</exception>
     void Launch();
 }

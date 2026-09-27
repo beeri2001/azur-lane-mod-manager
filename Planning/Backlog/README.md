@@ -18,7 +18,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
 | [Tests for the Api's draft endpoints](api-draft-tests.md) | Notes only: what the scratch checks do, to become real tests |
-| [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | In progress (home-page chip done; install/uninstall buttons wait for those buttons) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -48,6 +47,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | Done (2026-09-27): `RequiresAzurLaneInstalledException` guards `ModInstaller`/`GameLauncher`, mod cards fade and stop reacting to taps while the game is not installed |
 | [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | Done (2026-09-27): three comments fixed, nothing else found in a repo-wide sweep |
 | [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | Done (2026-09-27): every page swept, at both the page level and inside dense templates |
 | [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Done (2026-09-26): files first, plus the `/stale-directories` endpoints |

@@ -10,7 +10,7 @@ public sealed class GameLauncher : IGameLauncher
     public void Launch()
     {
         Intent launchIntent = GetLaunchIntent()
-            ?? throw new InvalidOperationException($"{AzurLaneGame.PackageName} is not installed.");
+            ?? throw new RequiresAzurLaneInstalledException();
 
         // Started from the app's context, which is not an activity, so the game gets its own task.
         launchIntent.AddFlags(ActivityFlags.NewTask);

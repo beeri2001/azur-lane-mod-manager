@@ -30,6 +30,7 @@ public sealed class ModListItem : ObservableObject
     private string? _previewPath;
     private Color _subTypeTint = Colors.Transparent;
     private string _searchText = string.Empty;
+    private bool _isGameInstalled = true;
 
     /// <summary>
     /// The mod this card shows, as of the last <see cref="Update"/>.
@@ -43,14 +44,24 @@ public sealed class ModListItem : ObservableObject
 
     /// <summary>
     /// Tapping the card runs this. Each card has its own instance, so installing or removing this mod cannot be started
-    /// again while it runs, without blocking any other card.
+    /// again while it runs, without blocking any other card. Does nothing while <see cref="IsGameInstalled"/> is false.
     /// </summary>
-    public ICommand CardTapCommand { get; }
+    public AsyncRelayCommand CardTapCommand { get; }
 
     /// <summary>
     /// The card's small button runs this with the card as its parameter, to open the mod's details.
     /// </summary>
     public ICommand OpenDetailsCommand { get; }
+
+    /// <summary>
+    /// Whether Azur Lane is installed, as of the last <see cref="SetGameInstalled"/>. The card fades and stops reacting
+    /// to taps while it is not - the home page already says why (see <see cref="MainViewModel.IsGameNotInstalled"/>).
+    /// </summary>
+    public bool IsGameInstalled
+    {
+        get => _isGameInstalled;
+        private set => SetProperty(ref _isGameInstalled, value);
+    }
 
     public string Name
     {
@@ -166,7 +177,7 @@ public sealed class ModListItem : ObservableObject
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
-    public ModListItem(Mod mod, string? previewPath, bool isFullySynced, ICommand cardTapCommand, ICommand openDetailsCommand)
+    public ModListItem(Mod mod, string? previewPath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand)
     {
         Mod = mod;
         CardTapCommand = cardTapCommand;
@@ -182,6 +193,18 @@ public sealed class ModListItem : ObservableObject
     {
         _activity = activity;
         ShowStatus();
+    }
+
+    /// <summary>
+    /// Tell the card whether Azur Lane is installed, checked each time the list loads.
+    /// </summary>
+    public void SetGameInstalled(bool isGameInstalled)
+    {
+        if (IsGameInstalled == isGameInstalled)
+            return;
+
+        IsGameInstalled = isGameInstalled;
+        CardTapCommand.RaiseCanExecuteChanged();
     }
 
     /// <summary>

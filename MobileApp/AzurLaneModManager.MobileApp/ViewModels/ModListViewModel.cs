@@ -31,6 +31,7 @@ public sealed class ModListViewModel : ViewModelBase
 
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModInstaller _modInstaller;
+    private readonly IGameLauncher _gameLauncher;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly RelayCommand _selectChipCommand;
@@ -164,10 +165,11 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, IGameLauncher gameLauncher, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
+        _gameLauncher = gameLauncher;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
 
@@ -231,8 +233,9 @@ public sealed class ModListViewModel : ViewModelBase
             throw;
         }
 
+        bool isGameInstalled = _gameLauncher.IsInstalled;
         Dictionary<Guid, ModListItem> itemsById = _allItems.ToDictionary(item => item.Id);
-        _allItems = mods.Select(mod => ShowMod(mod, itemsById)).ToList();
+        _allItems = mods.Select(mod => ShowMod(mod, itemsById, isGameInstalled)).ToList();
         UpdateValueFilters();
         ApplyFilters();
 
@@ -298,7 +301,7 @@ public sealed class ModListViewModel : ViewModelBase
             else
                 await InstallAsync(item);
         }
-        catch (ModInstallException exception)
+        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException)
         {
             await ShowDetailsAsync(item, exception.Message, []);
         }
@@ -335,7 +338,7 @@ public sealed class ModListViewModel : ViewModelBase
     }
 
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
-    private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById)
+    private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById, bool isGameInstalled)
     {
         LocalModStorage.StampPreview(mod);
         string? previewPath = LocalModStorage.FindPreview(mod);
@@ -343,20 +346,24 @@ public sealed class ModListViewModel : ViewModelBase
         bool isFullySynced = LocalModStorage.IsFullyPresent(mod);
 
         if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
-            return CreateModListItem(mod, previewPath, isFullySynced);
+            return CreateModListItem(mod, previewPath, isFullySynced, isGameInstalled);
 
         item.Update(mod, previewPath, isFullySynced);
+        item.SetGameInstalled(isGameInstalled);
 
         return item;
     }
 
     // Each card gets its own tap command, so installing or removing one mod cannot be started again for that same
     // card (still an AsyncRelayCommand, so it disables itself while running) without blocking every other card too.
-    private ModListItem CreateModListItem(Mod mod, string? previewPath, bool isFullySynced)
+    // The command also will not run while the card shows the game as not installed (the UI's own defence; ModInstaller
+    // checks this again itself regardless, since this command is not the only way to reach it - see ModDetailsViewModel).
+    private ModListItem CreateModListItem(Mod mod, string? previewPath, bool isFullySynced, bool isGameInstalled)
     {
         ModListItem item = null!;
-        AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item));
+        AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item), () => item.IsGameInstalled);
         item = new ModListItem(mod, previewPath, isFullySynced, cardTapCommand, _openDetailsCommand);
+        item.SetGameInstalled(isGameInstalled);
 
         return item;
     }
