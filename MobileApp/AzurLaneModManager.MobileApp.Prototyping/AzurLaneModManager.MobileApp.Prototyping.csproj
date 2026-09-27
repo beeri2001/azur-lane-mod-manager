@@ -5,10 +5,14 @@
     <SupportedOSPlatformVersion>32.0</SupportedOSPlatformVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UseMaui>true</UseMaui>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.ShizukuAccess\AzurLaneModManager.MobileApp.ShizukuAccess.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Data\AzurLaneModManager.Data.csproj" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
   </ItemGroup>
 
 </Project>

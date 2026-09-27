@@ -2,12 +2,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Data\AzurLaneModManager.Data.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Makaretu.Dns.Multicast.New" Version="0.38.0" />
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
 </Project>

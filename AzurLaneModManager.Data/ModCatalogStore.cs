@@ -1,0 +1,220 @@
+using AzurLaneModManager.Core.Mods;
+using Microsoft.EntityFrameworkCore;
+
+namespace AzurLaneModManager.Data;
+
+/// <summary>
+/// Reads and writes the mod catalog. The database is created on first use (see <see cref="ModCatalogDatabase"/>). The drafts
+/// have their own store, <see cref="ModDraftStore"/>.
+/// </summary>
+public sealed class ModCatalogStore
+{
+    private readonly ModCatalogDatabase _database;
+
+    public ModCatalogStore(ModCatalogDatabase database)
+    {
+        _database = database;
+    }
+
+    /// <summary>
+    /// All mods with their files and install state, ordered by name.
+    /// </summary>
+    public async Task<IReadOnlyList<Mod>> GetModsAsync(CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<Mod> query =
+            from mod in database.Mods
+                .Include(entity => entity.Files)
+                .Include(entity => entity.InstallState)
+                .AsNoTracking()
+            orderby mod.Name
+            select mod;
+
+        return await query.ToListAsync(cancellationToken);
+    }
+
+    public async Task<int> CountModsAsync(CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        return await database.Mods.CountAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// One mod with its files and install state, or null when there is no mod with that id.
+    /// </summary>
+    public async Task<Mod?> GetModAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<Mod> query =
+            from mod in database.Mods
+                .Include(entity => entity.Files)
+                .Include(entity => entity.InstallState)
+                .AsNoTracking()
+            where mod.Id == modId
+            select mod;
+
+        return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// One file of a mod, or null when the mod has no file with that id.
+    /// </summary>
+    public async Task<ModFile?> FindFileAsync(Guid modId, Guid fileId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModFile> query =
+            from file in database.ModFiles.AsNoTracking()
+            where file.ModId == modId
+            where file.Id == fileId
+            select file;
+
+        return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// One mod with its files, or null when there is no mod with that name.
+    /// </summary>
+    public async Task<Mod?> FindModByNameAsync(string name, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<Mod> query =
+            from mod in database.Mods
+                .Include(entity => entity.Files)
+                .AsNoTracking()
+            where mod.Name == name
+            select mod;
+
+        return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> ModNameExistsAsync(string name, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<Mod> query =
+            from mod in database.Mods
+            where mod.Name == name
+            select mod;
+
+        return await query.AnyAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Add a mod. Its files and install state get the mod's <see cref="Mod.Id"/>, and a mod without an install
+    /// state starts as "not installed, not wanted".
+    /// </summary>
+    public async Task AddModAsync(Mod newMod, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        AddMod(database, newMod);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Bring a mod in line with a copy from the Api: add it when it is new, otherwise update its metadata and files and
+    /// leave this device's own install state alone.
+    /// </summary>
+    public async Task UpsertModAsync(Mod updatedMod, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<Mod> query =
+            from mod in database.Mods.Include(entity => entity.Files)
+            where mod.Id == updatedMod.Id
+            select mod;
+
+        Mod? existingMod = await query.FirstOrDefaultAsync(cancellationToken);
+
+        if (existingMod is null)
+            AddMod(database, updatedMod);
+        else
+            UpdateMod(database, existingMod, updatedMod);
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Remove the mod with this id, with its files and install state. Does nothing when there is no such mod.
+    /// </summary>
+    public async Task RemoveModAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<Mod> query =
+            from mod in database.Mods
+            where mod.Id == modId
+            select mod;
+
+        Mod? removedMod = await query.FirstOrDefaultAsync(cancellationToken);
+        if (removedMod is null)
+            return;
+
+        database.Mods.Remove(removedMod);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Record what is really installed for a mod. The phone alone decides this.
+    /// </summary>
+    /// <exception cref="DbUpdateException">There is no mod with that id.</exception>
+    public async Task SetInstallStateAsync(Guid modId, ModInstallStatus status, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModInstallState> query =
+            from state in database.ModInstallStates
+            where state.ModId == modId
+            select state;
+
+        ModInstallState? installState = await query.FirstOrDefaultAsync(cancellationToken);
+        if (installState is null)
+        {
+            installState = new ModInstallState { ModId = modId };
+            database.ModInstallStates.Add(installState);
+        }
+
+        installState.Status = status;
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    // Its files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
+    // Also used by the draft store, which adds the mod in the same step as it removes the draft.
+    internal static void AddMod(ModCatalogDbContext database, Mod newMod)
+    {
+        foreach (ModFile file in newMod.Files)
+            file.ModId = newMod.Id;
+
+        newMod.InstallState ??= new ModInstallState();
+        newMod.InstallState.ModId = newMod.Id;
+
+        database.Mods.Add(newMod);
+    }
+
+    // Copies the metadata and the files of the new version onto the stored mod; its install state is not touched.
+    private static void UpdateMod(ModCatalogDbContext database, Mod existingMod, Mod updatedMod)
+    {
+        database.Entry(existingMod).CurrentValues.SetValues(updatedMod);
+
+        foreach (ModFile removedFile in existingMod.Files.Where(file => updatedMod.Files.All(updatedFile => updatedFile.Id != file.Id)).ToList())
+            existingMod.Files.Remove(removedFile);
+
+        foreach (ModFile updatedFile in updatedMod.Files)
+        {
+            updatedFile.ModId = updatedMod.Id;
+
+            ModFile? existingFile = existingMod.Files.FirstOrDefault(file => file.Id == updatedFile.Id);
+            if (existingFile is null)
+                existingMod.Files.Add(updatedFile);
+            else
+                database.Entry(existingFile).CurrentValues.SetValues(updatedFile);
+        }
+    }
+
+}

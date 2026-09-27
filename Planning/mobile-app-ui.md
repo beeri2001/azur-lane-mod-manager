@@ -1,0 +1,167 @@
+# MobileApp UI
+
+Screen/flow planning for `MobileApp`'s real UI (replacing the current debug buttons - see
+[use-cases-and-epics.md](use-cases-and-epics.md)'s epics table). Grounded in
+[domain-model.md](domain-model.md) and [mobile-api-contract.md](mobile-api-contract.md) - read those first.
+`DesktopApp`'s UI gets its own doc.
+
+## Scope
+
+Primary purpose: browse the synced mod catalog and apply/remove mods against the real Azur Lane install.
+**Not** for importing new mods - that stays `DesktopApp`'s job (it's the one with the files on the PC to
+import from). **Decided 2026-09-25 (user), then hardened 2026-09-26: the phone toggles install/uninstall
+itself, and only the phone** - `DesktopApp` cannot set install state at all, since you're standing right
+next to the phone the mod actually lives on and having to go find a PC just to toggle a mod off would be a bad
+experience, and the desktop/Api having a say over what is installed was explicitly ruled out. Built 2026-09-27:
+see [domain-model.md](domain-model.md)'s "Install state" and
+[install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md).
+
+Offline use: the phone syncs **all** mods from the Api, file bytes included (decided 2026-09-25, user - see
+Decisions), so switching mods around works with the Api unreachable. Restoring a character's default look
+is just deleting the modded file: the game then re-downloads its own genuine copy (see the
+`game-auto-repair-behavior` memory), so no default file needs to be stored or synced.
+
+## Flows / screens
+
+1. **Shizuku form (the single place for everything Shizuku).** Decided 2026-09-25 (user): all Shizuku
+   management lives in one form, and that form is simply opened whenever Shizuku isn't available - at
+   startup, or when a Shizuku-related error happens mid-use. It is not a separate onboarding gate plus a
+   separate settings section; the settings screen (8) just links to this same form. It reuses the existing
+   `ShizukuState` machine (NotInstalled / NotRunning / PermissionRequired / PermissionDenied / Ready), whose
+   states are all verified - see `shizuku-file-access-plan` memory - so it shows the current state, what to
+   do about it, and the action button for it (get Shizuku / open Shizuku / grant permission). The
+   mid-use trigger already exists in the file layer: every Shizuku failure surfaces as the one
+   `AzurLaneFileAccessUnavailableException`, which by design means "send the user to Shizuku setup", so the
+   app catches that in one place and opens this form. Once the state becomes `Ready` the form can close.
+   It can be dismissed: Shizuku is only required when actually touching the game's files (see Decisions).
+   **Built 2026-09-25** (`ShizukuPage`, XAML, bound to `ShizukuViewModel`, opened through `IShizukuFormLauncher` /
+   `INavigationService`) and verified on the MuMu
+   emulator: opens at startup when Shizuku isn't running, follows the live state (stopping Shizuku while it
+   is open switches it to "not running"), closes by itself when Shizuku becomes ready, and opens on demand
+   from a "Shizuku settings" button. The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
+   and opening the form) is wired in the debug page but not exercised yet, since the debug test services
+   catch their own errors; the real screens will exercise it.
+2. **Api connection.** Discovery status (searching / found `<name/IP>` / not found), manual-IP entry as the
+   fallback (see [architecture-overview.md](architecture-overview.md)), and a persistent "working offline
+   from cache, last synced `<time>`" banner when the Api isn't currently reachable - the local SQLite cache
+   means the rest of the UI should stay usable in that state, just not able to apply new changes.
+3. **Mod list (primary screen).** Reads from the local cache. Per mod: name, character/skin (if linked via
+   `ModFile.SkinFileId`) or `Category` otherwise, and install status (Not installed / Installed / Pending /
+   Broken install / No longer applied - see the install states in [domain-model.md](domain-model.md)).
+   Manual refresh/sync action. Needs an explicit empty/first-run state
+   (no cache yet and Api unreachable) distinct from "cache exists but is empty".
+   **First version built 2026-09-25** (`ModListPage`, XAML, reached from the home page's "Mod library" button):
+   lists the mods from the local SQLite catalog as a grid of cards (user's request: more modern, quicker
+   overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip,
+   the name, and character/category plus file count. The column count follows the screen width (2 on a phone
+   in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
+   page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
+   page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs
+   again), and cards show the mod's real preview image once it is on the phone (the letter placeholder until then, and
+   for mods without a preview). Not built yet: tapping into a mod, a refresh on the library page itself.
+   **Filters (built 2026-09-25, user's request):** a search box (broad since 2026-09-26: every word typed must appear
+   somewhere in the mod's name, ship, category, subcategory, description, authors, tags or file names; case, accents and
+   word order do not matter, and there is no ranking, see `ModSearch` in Core) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
+   2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
+   button. The State options are generated from the `ModListStatus` enum, the Type and Subtype options from the
+   categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
+   with "All ..." first. On a narrow (portrait) screen the three buttons share one row, so while nothing is chosen a
+   button just says "State", "Type" or "Subtype" (the popup still lists "All ..."); a chosen value is shown in full.
+   A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
+   **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
+   shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
+   rounded card, closed by tapping outside or with the back button) listing the options, each with its colour.
+   State options use the status colours (the same as the cards' chips), the type options have no colour of their own
+   (user, 2026-09-25: colours for mod types are not needed; they use the neutral filter grey), the
+   subtypes have fixed colours (static grey, dynamic sky blue, live2d pink) that also tint the text area of the
+   card faintly (static cards stay plain, like cards without a subtype), the
+   search box is a rounded field, and the cards have coloured placeholders. All colours are defined once, in
+   `AzurLaneModManager.Core.Theme.AppPalette` as hex codes in groups (`AppPalette.Status`, `.Surface`, `.SubType`,
+   `.Text` and so on; so the desktop app can reuse them), wrapped as MAUI
+   colours by `AppColors` in the app; shared button/chip styles are in `Theme/Styles.xaml`. Do not hardcode colours
+   in pages. Status is always shown as a coloured rounded background with white text (never coloured text). The UI
+   avoids borders (user's preference): surfaces are told apart by their fill (grey cards, tonal secondary buttons,
+   tinted filter buttons, a plain search pill) and every `Border` sets `StrokeThickness="0"`.
+   The filters are not the MAUI `Picker`, and not a platform action-sheet either (which cannot be coloured): on Android a
+   `Picker` opens its dialog whenever it gains focus, and after navigating away and back it reopened by itself (we saw
+   it, once with two dialogs stacked). This matches known MAUI issues, closest
+   [dotnet/maui#14211](https://github.com/dotnet/maui/issues/14211) ("unintended focus control in
+   NavigationPage and Shell": the picker gets focus and opens its dialog under a `NavigationPage`, not under
+   `Shell`; closed, but I could not confirm it is fixed). Related:
+   [#24862](https://github.com/dotnet/maui/issues/24862) (fixed in .NET 9 SR9, modal navigation only),
+   [#8130](https://github.com/dotnet/maui/issues/8130), [#15394](https://github.com/dotnet/maui/issues/15394)
+   (older Android versions). Calling `Unfocus()` when the page disappears did not help. Not tried: switching
+   the app to `Shell`, or the commonly quoted custom-Picker workaround. Seen on the MuMu emulator (Android 12)
+   only, not on a phone. Use this popup approach for any future dropdown too.
+4. **Mod detail.** Full metadata (description, author, character/skin, target files); a minimal version of this is built
+   (`ModDetailsPage`, opened by a small button on every card, or automatically when installing hits a problem) - see
+   [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md). The install/uninstall toggle itself lives on the
+   card, not this page: tapping a card installs or removes it directly, no confirmation popup (decided 2026-09-26).
+5. **Apply/remove progress + result.** Triggered by tapping the card: writes the mod's already-synced local files via
+   the existing Shizuku writer, and records the result purely locally - there is no report to the Api, by decision (see
+   `mobile-api-contract.md`). Built: a multi-file mod that partially succeeds (or an install/removal cut short by the
+   app closing) ends in the **Broken install** state; retry is done by tapping the card again. Not built: naming which
+   specific file(s) failed, or a **Revert** action distinct from retrying.
+6. **Sync status.** Shows the full-library sync (see Decisions): progress, last synced time, and anything that
+   needs attention. Storage limits and optimizations for it are deferred, see below.
+7. **Conflict resolution.** When the same mod changed on both the phone and the Api, the user is informed and
+   must choose - never resolved silently (2026-09-25, user). Per conflicting mod, show both versions (what
+   changed, when) and offer: keep the phone's, keep the Api's, or keep both by duplicating one as a renamed
+   mod with a new `Id` so it can be consolidated later. A mod deleted on one side and changed on the other
+   gets the same three choices, worded for that case. It shows what changed on each side, not just
+   "conflict". Only metadata and file changes conflict; install toggles never do. See
+   [domain-model.md](domain-model.md)'s "Change tracking and conflicts".
+8. **Settings.** A link to the Shizuku form (1), Api reconnect / forget-and-rediscover, manual cache clear.
+   **Theme built 2026-09-25** (user's request): `SettingsPage`, opened from the "Settings" button on the home page, has
+   a Theme section with three choices: "Follow phone" (the default), "Light" and "Dark". The choice applies at once,
+   is remembered (Preferences, key `AppTheme`) and is applied again at startup (`ThemeService`, which sets
+   `Application.UserAppTheme`). While the choice is "Follow phone", the app changes with the phone's theme even
+   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet; the server
+   address and Shizuku buttons are still on the home page.
+
+## Decisions
+
+- **Install/uninstall toggling lives on the phone** (2026-09-25, user) - see Scope.
+- **Preview images are cached locally on the phone** (2026-09-25, user): downloaded once during sync via
+  `GET /mods/{modId}/preview` and stored on the phone, so the mod list looks right offline. Stored as files
+  on the phone's own storage (inside the mod's folder, see below), not as blobs in the SQLite cache (keeps the cache rows the
+  same shape as the Api's - see [domain-model.md](domain-model.md)). Re-fetched when the mod changes.
+- **The phone syncs every mod in full, file bytes included** (2026-09-25, user), so installing, switching and
+  uninstalling all work with the Api unreachable. Installing is then a local file copy from the phone's own
+  mod storage into the game via the Shizuku writer; only the sync itself needs the Api. "Default" needs no
+  stored file: uninstall = delete, and the game auto-repairs to vanilla (requires the game itself to be able
+  to download, i.e. internet, not the Api). Files are stored on the phone in the same per-mod folder layout as the
+  Api's library (one folder per mod, the files at their game paths relative to `AssetBundles`, the preview next to
+  them; see [api.md](api.md)), and checked against `ContentHash`, so a sync only downloads new or changed files.
+- **Changes are tracked with a last-changed date and last-known file hashes** (2026-09-25, user): a mod
+  changed on the phone is pushed to the Api, one changed on the Api is synced to the phone, and a bundle file
+  swapped by hand in the phone's mod storage is caught by comparing its hash with the last-known one. The
+  app can't edit mods itself yet. Conflicts go to the user (screen 7). See
+  [domain-model.md](domain-model.md).
+- **Storage limits and optimizations are deferred** (2026-09-25, user) - handle later.
+- **Shizuku is only required when necessary** (2026-09-25, user): applying/removing a mod and scanning the
+  game's files need it; browsing the catalog and syncing with the Api don't. The Shizuku form can therefore
+  be dismissed. After Shizuku is fixed, the user presses the action again; nothing is retried automatically,
+  so files are never written at a surprising moment.
+- **Stale local files** (2026-09-25, user): when a mod is deleted or changed on the Api, the catalog change
+  syncs, but the installed game files are left alone. The mod shows as "removed from library, still
+  installed" (or similar) and the user decides whether to uninstall.
+- **Broken install** is the state for a partially applied multi-file mod, with retry and revert (2026-09-25,
+  user). **No longer applied** covers a game update replacing a mod's bundle, found by the file-ownership
+  check at app start and after sync. Both are defined in [domain-model.md](domain-model.md).
+
+## Open questions
+
+- **Sync UX basics, when we get to them:** sync progress (per file and overall), resume after an interrupted
+  sync (phone leaves Wi-Fi mid-download), and whether the very first sync should be an explicit user action
+  rather than automatic. The size side (the test `AL Mods` folder is ~6.3 GB, free-space checks, where files
+  live) is the deferred storage work above.
+- The exact wording/labels of the conflict choices and of the "removed from library, still installed" state.
+- The file-ownership check needs the file layer to expose ownership, which it doesn't yet (see
+  `mod-detection-via-ownership` memory) - a prerequisite for the "No longer applied" state.
+- Filter/search/grouping by character in the mod list - nice-to-have, not required for a first version.
+- Any indicator that the catalog changed since last sync (a "what's new" badge) - not designed, low
+  priority.
+
+Related: [domain-model.md](domain-model.md), [mobile-api-contract.md](mobile-api-contract.md),
+[use-cases-and-epics.md](use-cases-and-epics.md).

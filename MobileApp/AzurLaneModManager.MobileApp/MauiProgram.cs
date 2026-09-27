@@ -1,10 +1,15 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.MobileApp.FileScanning;
+using AzurLaneModManager.Core.Events;
+using AzurLaneModManager.Data;
+using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.MobileApp.Prototyping;
+using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 using AzurLaneModManager.MobileApp.Services;
+using AzurLaneModManager.MobileApp.ViewModels;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
+using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.MobileApp;
@@ -32,14 +37,79 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShizukuKillMidReadDebugService>(CreateShizukuKillMidReadDebugService);
         builder.Services.AddSingleton<ConcurrencyDebugService>(CreateConcurrencyDebugService);
 
-        builder.Services.AddSingleton<MainPage>();
+        // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
+        // the schema is simply recreated.
+        builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
+        AndroidErrorReporter errorReporter = new();
+        builder.Services.AddSingleton<IErrorReporter>(errorReporter);
+        builder.Services.AddSingleton<IEventBus>(new EventBus(
+            MainThread.BeginInvokeOnMainThread,
+            exception => errorReporter.Report(exception, "An event handler")));
 
-        return builder.Build();
+        // View models ask for pages and dialogs through these, and never touch a page themselves.
+        PageRegistry pageRegistry = new();
+        builder.Services.AddSingleton(pageRegistry);
+        builder.Services.AddSingleton<INavigationService, NavigationService>();
+        builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
+        builder.Services.AddSingleton<ApiDiscoveryService>();
+        builder.Services.AddSingleton<ModSyncService>();
+        builder.Services.AddSingleton<ModInstaller>();
+        builder.Services.AddSingleton<SampleModSeeder>();
+        builder.Services.AddSingleton<ThemeService>();
 
-        static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) => new(
-            services.GetRequiredService<IAzurLaneFileReader>(),
-            services.GetRequiredService<IAzurLaneFileWriter>(),
-            FileScanningConstants.GameFilesPath);
+        AddPage<ModListPage, ModListViewModel>();
+        AddPage<ModDetailsPage, ModDetailsViewModel>();
+        AddPage<SettingsPage, SettingsViewModel>();
+        AddPage<ShizukuPage, ShizukuViewModel>();
+        builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
+        builder.Services.AddSingleton<DebugPage>();
+        AddPage<MainPage, MainViewModel>();
+
+        // The app avoids borders and lines, and Android draws an underline under every text field.
+        EntryHandler.Mapper.AppendToMapping(nameof(RemoveEntryUnderline), RemoveEntryUnderline);
+
+        MauiApp app = builder.Build();
+        WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
+
+        return app;
+
+        // A page with its view model: the page shows the view model, and view models ask for the page by view model.
+        void AddPage<TPage, TViewModel>() where TPage : Page where TViewModel : ViewModelBase
+        {
+            builder.Services.AddSingleton<TViewModel>();
+            builder.Services.AddSingleton<TPage>();
+            pageRegistry.Add<TViewModel, TPage>();
+        }
+
+        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the
+        // query), so it happens now, in the background, and not when the user opens the mod library. The library reads
+        // the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
+        void WarmUpModCatalog(ModCatalogStore modCatalogStore)
+        {
+            Task.Run(ReadCatalogAsync);
+
+            async Task ReadCatalogAsync()
+            {
+                try
+                {
+                    await modCatalogStore.GetModsAsync();
+                }
+                catch (Exception exception)
+                {
+                    errorReporter.Report(exception, "Warming up the mod catalog");
+                }
+            }
+        }
+
+        static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry) =>
+            handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+
+        static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) =>
+            new(
+                services.GetRequiredService<IAzurLaneFileReader>(),
+                services.GetRequiredService<IAzurLaneFileWriter>(),
+                FileScanningConstants.GameFilesPath);
 
         static ModInstallDebugService CreateModInstallDebugService(IServiceProvider services)
         {
@@ -69,10 +139,11 @@ public static class MauiProgram
 
         // Uses the SAME shared IAzurLaneFileWriter as the rest of the app, because the write-in-progress guard
         // this tests lives on that one instance; a fresh writer would have its own, empty guard.
-        static ConcurrencyDebugService CreateConcurrencyDebugService(IServiceProvider services) => new(
-            services.GetRequiredService<IAzurLaneFileReader>(),
-            services.GetRequiredService<IAzurLaneFileWriter>(),
-            $"{FileScanningConstants.AssetBundlesPath}/shipyardicon",
-            FileScanningConstants.GameFilesPath);
+        static ConcurrencyDebugService CreateConcurrencyDebugService(IServiceProvider services) =>
+            new(
+                services.GetRequiredService<IAzurLaneFileReader>(),
+                services.GetRequiredService<IAzurLaneFileWriter>(),
+                $"{FileScanningConstants.AssetBundlesPath}/shipyardicon",
+                FileScanningConstants.GameFilesPath);
     }
 }

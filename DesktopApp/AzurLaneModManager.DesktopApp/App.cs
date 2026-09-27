@@ -4,8 +4,6 @@ namespace AzurLaneModManager.DesktopApp;
 
 public class App : Application
 {
-    public App()
-    {
-        MainPage = new MainPage();
-    }
+    protected override Window CreateWindow(IActivationState? activationState) =>
+        new Window(new MainPage());
 }

@@ -33,8 +33,6 @@ public class MainActivity : MauiAppCompatActivity
 
     // The user may have just come back from Shizuku (started it, or changed this app's permission).
     // Devices differ in whether this activity is paused while Shizuku is in front, so both resume and focus call this.
-    private static void RefreshShizukuState()
-    {
+    private static void RefreshShizukuState() =>
         IPlatformApplication.Current?.Services.GetService<ShizukuService>()?.RefreshState();
-    }
 }

@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.MobileApp.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
+             x:DataType="viewModels:ModListViewModel"
+             Title="Mod library">
+    <ContentPage.Resources>
+        <Style x:Key="FilterButton"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="22" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--#region Mod card template -->
+        <DataTemplate x:Key="ModCardTemplate"
+                      x:DataType="viewModels:ModListItem">
+            <!-- A fixed card height: the preview takes most of it and the text area the rest. -->
+            <Border Padding="0"
+                    HeightRequest="200"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Grid RowDefinitions="128,*">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CardTapCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Grid Grid.Row="0"
+                          BackgroundColor="{Binding PlaceholderColor}">
+                        <!-- A card with a preview image sits on a quiet grey; the random colour is only for the letter placeholder. -->
+                        <Grid.Triggers>
+                            <DataTrigger x:DataType="viewModels:ModListItem"
+                                         TargetType="Grid"
+                                         Binding="{Binding HasPreview}"
+                                         Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
+                            </DataTrigger>
+                        </Grid.Triggers>
+                        <Image Source="{Binding PreviewPath}"
+                               IsVisible="{Binding HasPreview}"
+                               Aspect="AspectFill" />
+                        <Label Text="{Binding Initial}"
+                               IsVisible="{Binding HasPlaceholder}"
+                               FontSize="44"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               Opacity="0.85"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                        <Border BackgroundColor="{Binding StatusColor}"
+                                IsVisible="{Binding IsStatusVisible}"
+                                Padding="10,4"
+                                Margin="10"
+                                HorizontalOptions="Start"
+                                VerticalOptions="End"
+                                StrokeThickness="0">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding StatusText}"
+                                   Style="{DynamicResource StatusChipLabel}"
+                                   FontSize="11" />
+                        </Border>
+                        <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it. -->
+                        <Border BackgroundColor="{x:Static theme:AppColors.StatusNotInstalled}"
+                                WidthRequest="32"
+                                HeightRequest="32"
+                                Margin="8"
+                                HorizontalOptions="End"
+                                VerticalOptions="Start"
+                                StrokeThickness="0">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenDetailsCommand}"
+                                                      CommandParameter="{Binding}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="i"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   FontAttributes="Bold"
+                                   FontSize="15"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    <VerticalStackLayout Grid.Row="1"
+                                         Padding="14,8"
+                                         Spacing="2"
+                                         BackgroundColor="{Binding SubTypeTint}">
+                        <Label Text="{Binding Name}"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               MaxLines="2"
+                               LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding Subtitle}"
+                               FontSize="11"
+                               Opacity="0.7"
+                               MaxLines="1"
+                               LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <!--#endregion -->
+
+        <!--#region Filter chooser option template -->
+        <DataTemplate x:Key="FilterChooserOptionTemplate"
+                      x:DataType="viewModels:FilterChip">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="14"
+                  Padding="20,12"
+                  BackgroundColor="{Binding SelectionTint}">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectCommand}"
+                                          CommandParameter="{Binding}" />
+                </Grid.GestureRecognizers>
+                <BoxView Grid.Column="0"
+                         WidthRequest="14"
+                         HeightRequest="14"
+                         CornerRadius="7"
+                         Color="{Binding AccentColor}"
+                         VerticalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{Binding Label}"
+                       FontSize="16"
+                       VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger x:DataType="viewModels:FilterChip"
+                                     TargetType="Label"
+                                     Binding="{Binding IsSelected}"
+                                     Value="True">
+                            <Setter Property="FontAttributes" Value="Bold" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Grid>
+        </DataTemplate>
+        <!--#endregion -->
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,*">
+            <!--#region Search box and filter bar -->
+            <VerticalStackLayout Grid.Row="0"
+                                 Padding="16,12,16,0"
+                                 Spacing="10">
+                <Border Padding="18,0"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="24" />
+                    </Border.StrokeShape>
+                    <Entry Placeholder="Search mods"
+                           BackgroundColor="Transparent"
+                           ReturnType="Search"
+                           ClearButtonVisibility="WhileEditing"
+                           Text="{Binding SearchText}" />
+                </Border>
+
+                <Grid ColumnDefinitions="*,*,*"
+                      ColumnSpacing="8">
+                    <Border Grid.Column="0"
+                            Style="{StaticResource FilterButton}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenStateChooserCommand}" />
+                        </Border.GestureRecognizers>
+                        <!-- The tint is on the grid, not the border: a see-through fill on a rounded border is
+                             painted twice at its edge, which shows as a faint outline. -->
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="8"
+                              Padding="14,12"
+                              BackgroundColor="{Binding SelectedStateChip.SelectionTint}">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     CornerRadius="5"
+                                     Color="{Binding SelectedStateChip.AccentColor}"
+                                     VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding StateFilterText}"
+                                   FontSize="13"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2"
+                                   Text="v"
+                                   FontSize="12"
+                                   Opacity="0.6"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1"
+                            Style="{StaticResource FilterButton}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenTypeChooserCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="8"
+                              Padding="14,12"
+                              BackgroundColor="{Binding SelectedTypeChip.SelectionTint}">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     CornerRadius="5"
+                                     Color="{Binding SelectedTypeChip.AccentColor}"
+                                     VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding TypeFilterText}"
+                                   FontSize="13"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2"
+                                   Text="v"
+                                   FontSize="12"
+                                   Opacity="0.6"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2"
+                            Style="{StaticResource FilterButton}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenSubTypeChooserCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="8"
+                              Padding="14,12"
+                              BackgroundColor="{Binding SelectedSubTypeChip.SelectionTint}">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     CornerRadius="5"
+                                     Color="{Binding SelectedSubTypeChip.AccentColor}"
+                                     VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding SubTypeFilterText}"
+                                   FontSize="13"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2"
+                                   Text="v"
+                                   FontSize="12"
+                                   Opacity="0.6"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Label Text="{Binding ResultSummary}"
+                       FontSize="12" />
+            </VerticalStackLayout>
+            <!--#endregion -->
+
+            <!--#region Mod list -->
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Items}"
+                            ItemTemplate="{StaticResource ModCardTemplate}"
+                            Margin="12">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout x:Name="_itemsLayout"
+                                     Orientation="Vertical"
+                                     Span="2"
+                                     HorizontalItemSpacing="14"
+                                     VerticalItemSpacing="14" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="{Binding EmptyText}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+            <!--#endregion -->
+        </Grid>
+
+        <!--#region Filter chooser popup -->
+        <!-- A dimmed backdrop that closes it, and the options on a card. -->
+        <Grid IsVisible="{Binding IsChooserOpen}">
+            <BoxView Color="{x:Static theme:AppColors.PopupBackdrop}">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseChooserCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border MaximumWidthRequest="380"
+                    Margin="24"
+                    Padding="0,8"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20" />
+                </Border.StrokeShape>
+                <VerticalStackLayout>
+                    <Label Text="{Binding ChooserTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           Padding="20,12,20,8" />
+                    <ScrollView MaximumHeightRequest="360">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding ChooserChips}"
+                                             BindableLayout.ItemTemplate="{StaticResource FilterChooserOptionTemplate}" />
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+        <!--#endregion -->
+    </Grid>
+</ContentPage>

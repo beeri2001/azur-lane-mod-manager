@@ -1,0 +1,241 @@
+# Domain model
+
+Shared model classes that `Api`, `DesktopApp` and `MobileApp` all use. These belong in
+`AzurLaneModManager.Core` (all three already reference it, or will), so there's exactly one definition of
+"what a mod is" rather than three copies that can drift apart.
+
+## How each project uses them
+
+Not identically - `DesktopApp` has no local database (see [architecture-overview.md](architecture-overview.md)'s
+topology), so it only ever uses these classes as DTOs over HTTP. `Api` and `MobileApp` use them both as
+DTOs *and* as their SQLite row shape - the same `Mod`/`ModFile` classes double as EF Core entities in each
+project's own persistence layer. This works cleanly specifically because `ModFile` never embeds file bytes
+(see below): if it did, `MobileApp`'s cache would need a stripped-down variant without a blob column, which
+would force a second model. As-is, the same class is a valid row in both the Api's authoritative database
+and the MobileApp's local cache.
+
+Core itself stays a plain POCO library - no EF Core attributes, no `DbContext`, no ORM dependency. Each of
+`Api` and `MobileApp` owns its own thin persistence layer that maps these shared classes to tables via EF
+Core's Fluent API in that project, not in Core. Same separation already used for the Shizuku file-access
+interfaces: Core defines the shape, the app-specific project wires it to real storage.
+
+**Built 2026-09-25:** the models are in `AzurLaneModManager.Core` (`Mods/`: `Mod`, `ModFile`, `ModInstallState`,
+`ModInstallStatus`; `Characters/`: `Character`, `CharacterSkin`, `SkinFile`). The phone's persistence is its own
+project, `AzurLaneModManager.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
+Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-09-26) `ModDraftStore` those of the drafts;
+both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
+root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
+cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choices made while building it:
+- The install state is a separate class, referenced from `Mod.InstallState` (one per mod). It stores a `Status`
+  of `NotInstalled` / `Installed` / `Installing` / `Uninstalling` / `BrokenInstall` / `NoLongerApplied` - nothing
+  else (an earlier `DesiredInstalled` field and a derived "Pending" status were removed 2026-09-27: nothing ever
+  read them once the install state became phone-only and atomic, see decision 1 below).
+- Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
+  for the Api's conflict counter.
+- The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
+  an open item. Until then a schema version (`ModCatalogDatabase.SchemaVersion`, stored in SQLite's `user_version`)
+  guards against a database made by another version: the Api refuses to start and says to delete the database and
+  import again, the phone recreates its database (it is only a copy of the Api's catalog).
+- The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
+- **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length
+  stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from
+  the abstract `ModMetadata` (id, name, description, authors, source, category, sub-category, ship, tags, imported-at), so the
+  description exists once. The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
+  `Mod` itself would make every query for mods return drafts too, because EF queries cover the whole hierarchy whatever the
+  tables are. Committing turns a draft into a `Mod` with the same id in one transaction (`ModDraftStore.CommitDraftAsync`, the only place
+  where the two stores meet; see [api.md](api.md)). This was
+  schema version 3; the phone gets the (empty) drafts tables too, because it shares the context.
+
+## Mod
+
+A single importable mod, made of one or more target files.
+
+- `Id` (Guid)
+- `Name`
+- `Description`
+- `Authors` (list of strings) - a mod can credit more than one person (original creator, porter, etc.), so
+  this is a list rather than a single string.
+- `Source` (optional, free text) - where the mod came from, e.g. a Discord message link or forum post.
+  Attribution/reference only, nothing functional depends on it.
+- `HasPreviewImage` (bool) - whether a preview image exists for this mod. The image itself is fetched
+  separately (see below and [mobile-api-contract.md](mobile-api-contract.md)), same reasoning as `ModFile`
+  content: keeps the catalog listing cheap, and a mod without one yet is valid (older/incomplete imports).
+- `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
+  `"skin"`, `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a
+  file gets written.
+- `SubCategory` (optional, free-form string) - narrows the category; for skins it is how the skin is animated:
+  `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
+- `CharacterOrShip` (optional, free text - e.g. "Amagi")
+- `Tags` (list of strings)
+- `ImportedAt`
+- `LastChangedAt` (UTC timestamp) - when the mod's metadata or files last changed, on whichever side made the
+  change. Decided 2026-09-25 (user); see "Change tracking and conflicts" below.
+- `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: the existing
+  scan code already treats a "skin" as a combination of multiple bundles of different types (e.g. a
+  `live2d` bundle plus a `spinepainting` one together), see
+  `MobileApp.Prototyping/FileScanning/Models/BundleInfo.cs`. A future loading-screen mod might replace one or two
+  files somewhere else entirely in the game's files.
+
+## ModFile
+
+One target file within a mod.
+
+- `Id` (Guid) - lets a specific file be addressed/downloaded individually (see
+  [mobile-api-contract.md](mobile-api-contract.md)) without encoding a path in the URL.
+- `TargetPath` - path to the file, **relative to the game's files root** (`GameFilesPath`), e.g.
+  `AssetBundles/live2d/tiancheng_cv_2`. A plain relative path rather than the `BundleType` enum +
+  `BundleName` pair considered earlier: the user's noted there will be other mod categories later (loading
+  screens, etc.) that don't live under `AssetBundles/<one of the 4 known types>/`, and a closed enum would
+  need a Core code change for every new one. A path string doesn't - a new mod category is just data.
+  `AzurLaneFilePathGuard` already validates writes anywhere under the game's files root, not just the 4
+  bundle subdirectories, so nothing on the writer side blocks this.
+- `ContentHash` (SHA-256) and `ContentLength` - identify the exact bytes without moving them around just to
+  compare. The existing debug tooling already hashes this way; reusing it here is just applying it as an
+  identity, not new tech.
+
+Note: the existing `BundleType` enum (`MobileApp.Prototyping.FileScanning.Models.BundleType`) and `BundleInfo` stay
+MobileApp-only - they're about *scanning what already exists* under the 4 known `AssetBundles` types today,
+a narrower and separate concern from *what a mod's files target*. They don't move to Core and `ModFile`
+doesn't depend on them.
+
+`ModFile.Id` is also what the Api uses to store/serve the actual bytes - see
+[api.md](api.md)'s "Mod file storage" section. `TargetPath` (where it goes on the phone) and that storage
+are deliberately unrelated, which is what lets a 1-file mod (a loading-screen background) and a 3-file mod
+(a character skin spanning `live2d` + `shipyardicon` + `painting`) both just be "a `Mod` with a list of
+`ModFile`s" - no shape difference between mod categories, see `Category` on `Mod` above.
+
+Actual file bytes are **never** embedded in this metadata - they're fetched separately (see
+[mobile-api-contract.md](mobile-api-contract.md)), since a mod's files can be tens of megabytes and the
+catalog listing needs to stay cheap to fetch.
+
+## Preview image
+
+Not a `ModFile` - it's never written to the game, so it doesn't belong in `Mod.Files`. One image per `Mod`
+(not a list) is enough for now; `Mod.HasPreviewImage` above says whether it exists, and the bytes are
+fetched via a dedicated endpoint keyed by the mod's own `Id` (see
+[mobile-api-contract.md](mobile-api-contract.md)), stored the same way as mod files in the Api's data
+directory (see [api.md](api.md)'s "Mod file storage" section).
+
+## Character catalog (for skin mods)
+
+For skin mods - whether they rework a character's default appearance or an alternate skin - the app should
+*know* the character/skin -> bundle-file mapping itself, not just infer it after the fact from whatever
+`TargetPath` a particular imported mod happens to declare. Decided 2026-09-23 (user): this needs to be real
+reference data.
+
+### Character
+
+- `Id` (Guid)
+- `Name` - e.g. "Amagi"
+- `Skins` - list of `CharacterSkin`
+
+### CharacterSkin
+
+- `Id` (Guid)
+- `CharacterId`
+- `Name` - e.g. `"Default"`, `"Throne of Fallen Petals (CV)"`. The base/vanilla appearance is modeled as a
+  skin too, not a special case - a mod reworking a character's default look is still "a skin mod for this
+  `CharacterSkin`", same shape as an alternate-skin mod.
+- `Files` - list of `SkinFile`, the game's own canonical bundle files that make up this skin.
+
+### SkinFile
+
+- `Id` (Guid)
+- `TargetPath` - relative to the game's files root, same shape as `ModFile.TargetPath` (e.g.
+  `AssetBundles/live2d/tiancheng_cv_2`). This is the reference mapping itself: "this path is Amagi's CV
+  skin's live2d bundle", true independent of whether any mod currently touches it.
+
+### The link: `ModFile.SkinFileId`
+
+`ModFile` gains an optional `SkinFileId` (Guid?) - set when that file replaces a known character skin
+bundle, null for mods that aren't skins (loading screens, etc.). This is what makes the mapping something
+the app *knows*: a skin mod's files point at real `SkinFile` entries, rather than the relationship only
+existing implicitly because a mod's own declared `TargetPath` happens to match.
+
+**Open, not decided:** now that `Character` is a real entity, `Mod.CharacterOrShip` as free text sits
+oddly next to it (typos, `"Amagi"` vs `"amagi"` not matching, etc.). Natural follow-on is
+`Mod.CharacterId: Guid?` instead - resolvable even before every one of a mod's files has a precise
+`SkinFileId` link, since populating the skin catalog itself is a separate effort (see
+[use-cases-and-epics.md](use-cases-and-epics.md)). Not decided yet, just falls out of this change.
+
+## Change tracking and conflicts
+
+Both the Api and the phone hold a full copy of every mod (see [mobile-api-contract.md](mobile-api-contract.md)),
+so either side can end up with a changed version. Decided 2026-09-25 (user):
+
+- **`Mod.LastChangedAt`** says when a mod last changed. A change on the phone is sent to the Api, and a
+  change on the Api is synced to the phone.
+- **The app has no way to edit a mod from within yet**, but a user could still swap a bundle file inside the
+  phone's local mod storage. That is detected through the **last-known hash**: `ModFile.ContentHash` is the
+  hash recorded when the file was last synced, and the phone compares it with the hash of the file it
+  actually has. A mismatch means "changed locally": `LastChangedAt` is bumped on the phone and the mod is
+  pushed to the Api on the next sync.
+- **What counts as a change:** only changes to the mod's **metadata** or its **bundle files**. Toggling
+  install/uninstall does not count - it is a preference that resolves itself (most recent toggle wins), never
+  a conflict. Decided 2026-09-25 (user).
+- **`Mod.Id` never changes.** A mod keeps the same `Id` for its whole life on both sides. (This is what makes
+  "same mod changed on both sides" detectable, and why "keep both" below has to create a *new* mod.)
+- **Conflict** = the same mod changed on both sides since they last synced. It is never resolved silently:
+  the user is told and chooses. The choices (decided 2026-09-25, user): keep the phone's version, keep the
+  Api's version, or keep both - duplicate one as a new mod (new `Id`, renamed) so the user can consolidate
+  later. A mod deleted on one side and changed on the other gets the same three choices, worded for that case
+  (for example "keep both" there means restoring the deleted mod). The conflict screen shows what changed on
+  each side, not just "conflict" (see [mobile-app-ui.md](mobile-app-ui.md)).
+- **Detection uses an Api revision counter** (decided 2026-09-25, user, on my recommendation): timestamps
+  alone can't tell "changed on both sides" from "changed on one side", and the PC and phone clocks can
+  differ. So the Api has a `Revision` counter bumped on every change to a mod's metadata or files. The phone
+  remembers the `Revision` it last synced and whether it has local changes since. Conflict = the Api's
+  revision moved past the phone's synced one AND the phone has local changes. `LastChangedAt` stays for
+  display and ordering only, and is never compared across the two clocks.
+
+## Install state
+
+**Decided 2026-09-26 (user), superseding the "declarative/reconcile" design below: install state is entirely the
+phone's own.** The Api and `DesktopApp` have no say over which mods are installed - no endpoint sets a desire for the
+phone to pick up, and the phone reports nothing back. `ModInstallState` still lives in the shared `Mod` model (so the
+same `ModCatalogDbContext` mapping works on both the Api and the phone), but only `MobileApp` ever reads or writes it;
+the Api's own copy of the table is an unused mapping detail, not a second source of truth. A future move of
+`ModInstallState` to a phone-only type is a known possible cleanup, not done yet.
+
+**Scope decision: v1 assumes exactly one MobileApp device.** No per-device tracking - install state is a
+single flag per mod, not a table keyed by device. Multiple phones discovering the same Api is architecturally
+possible later, but designing for it now would be building for a case that doesn't exist yet; revisit if a
+second device actually shows up.
+
+- `Status: ModInstallStatus` - what the phone has confirmed is really on disk. The only field: an earlier
+  `DesiredInstalled` bool (what the phone wanted, tracked separately from `Status`) was removed 2026-09-27 - once
+  install state became phone-only and atomic (installing or uninstalling sets everything in one step), nothing ever
+  read a "wanted" value that could differ from `Status`.
+
+The states a mod's install can be in on the phone (decided 2026-09-25, user, on my recommendation; `Installing` and
+`Uninstalling` added 2026-09-27 while building the installer, so the UI has something to show while a change is in
+progress instead of a stale value):
+- **Not installed**, **Installed**.
+- **Installing**, **Uninstalling** - the phone is writing or deleting the mod's files right now.
+- **Broken install** - a multi-file mod where only some files were written (for example a full disk on the
+  third file), or an install/removal that was cut short (the app closed mid-way). The user can retry, or revert (delete
+  the files that did get written). A single boolean can't express this.
+- **No longer applied** - the game updated and replaced a bundle the mod had written. Detected by a cheap
+  check (see below), not a full hash scan.
+
+**Detecting a game update (built 2026-09-27, on the phone only):** the size and hash of the mod's file(s) on disk are
+compared against what the mod says it wrote; a mismatch (or a missing file) means "no longer applied". Run once for
+every installed mod whenever the library page opens. (The `mod-detection-via-ownership` memory's idea - telling a
+modded file from a genuine one by which uid wrote it - was considered but this is what got built; ownership is still a
+useful signal for other purposes, and Azur Lane's own `hashes*.csv` manifest files, found 2026-09-27, are a further
+possible source of genuine reference hashes - see the `game-hash-manifest-files` backlog note.)
+
+Installing and uninstalling is otherwise a plain, immediate, phone-local action: the user taps a mod's card, the
+installer writes or deletes its files via the Shizuku writer, and updates `Status` as it goes -
+see [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md) for the built installer (overlap handling,
+uninstall relying on the game's own auto-repair, the UI decisions). No queueing, no reconciling with anything remote.
+
+## Open questions
+
+- How the phone stores the "last synced revision" and "has local changes" markers per mod (part of the local
+  cache schema, see [mobile-api-contract.md](mobile-api-contract.md)).
+- Whether the ownership check for game updates is reliable enough on its own (caveats in the
+  `mod-detection-via-ownership` memory: the game's app user differs per device, and something resetting
+  ownership without changing content would fool it).
+
+Related: [architecture-overview.md](architecture-overview.md), [mobile-api-contract.md](mobile-api-contract.md).

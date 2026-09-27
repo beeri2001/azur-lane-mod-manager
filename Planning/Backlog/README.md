@@ -1,0 +1,63 @@
+# Backlog
+
+Smaller work items, ideas, open bugs and reminders, one file per item. The larger initiatives are the epics in
+[../use-cases-and-epics.md](../use-cases-and-epics.md); this folder is for the pieces that are not an epic of their own.
+
+Each file has the same layout: a title, a short header (status, origin, related items), then what it is about, what has
+been done, and the open points. When an item is finished, set its status to Done and keep the file, so the decisions stay
+findable. New items go here as a new file, plus a line in the tables below.
+
+## Open
+
+| Item | Status |
+|---|---|
+| [Central progress service](central-progress-service.md) | Design open, not built |
+| [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
+| [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
+| [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
+| [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
+| [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
+| [Tests for the Api's draft endpoints](api-draft-tests.md) | Notes only: what the scratch checks do, to become real tests |
+| [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | In progress (home-page chip done; install/uninstall buttons wait for those buttons) |
+| [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
+| [Setting for the mod card size](mod-card-size-setting.md) | Idea |
+| [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
+| [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
+| [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Built and tested 2026-09-26/27, including a real-bundle test on MuMu and concurrent-install verification; not yet committed |
+| [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | To do (a sweep of the existing comments); the rule applies to new code now |
+| [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
+| [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
+| [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | To do; apply going forward |
+| [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Idea |
+| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
+| [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
+| [Don't write or delete mod files while Azur Lane is running](dont-write-while-game-running.md) | Idea, safety concern |
+| [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
+| [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
+| [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
+| [Update check](update-check.md) | Idea, needed before other people use the apps |
+| [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
+| [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
+| [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |
+| [Phone storage limits and sync optimization](phone-storage-limits.md) | Deferred |
+| [Auth/pairing between devices](auth-and-pairing.md) | Deferred |
+| [Sync availability when the Api's host PC is off](sync-when-the-api-host-is-off.md) | Deferred |
+| [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
+| [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
+| [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
+
+## Done
+
+| Item | Status |
+|---|---|
+| [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Done (2026-09-26): files first, plus the `/stale-directories` endpoints |
+| [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
+| [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |
+| [Library search: what it should search](library-search-scope.md) | Done (2026-09-26): broad search over all the mod's texts |
+| [Move the importing into its own project](importing-into-own-project.md) | Done (2026-09-26): `AzurLaneModManager.Importing` holds the formats; the Api keeps `ModImporter` |
+| [Resolve all compiler warnings and IDE suggestions](compiler-warnings-and-ide-suggestions.md) | Done (2026-09-26): 227 IDE suggestions triaged, 0 left; rules recorded in `.editorconfig` |
+| [Start the discovery's fallback scan sooner](faster-discovery-fallback-scan.md) | Done (2026-09-26): the gateway is asked at once; mDNS on the phone answers within a fraction of a second; the 3 s delay could be shorter |
+| [The library sometimes shows two wide columns on the emulator](two-column-library-bug.md) | Fixed (2026-09-26): the span is set before the list is attached |
+| [Keep the scroll position when the library reloads](keep-scroll-position-on-reload.md) | Done (2026-09-26): the list updates in place |
+| [Reload the mod library when a sync finishes](reload-library-after-sync.md) | Done (2026-09-25) |
+| [Move UI actions from code-behind handlers to view-model commands (MVVM)](mvvm-ui-actions-to-commands.md) | Done for the mobile app (2026-09-25); the debug page is left out on purpose |

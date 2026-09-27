@@ -1,0 +1,56 @@
+# Problems found importing real downloaded mods
+
+- **Status:** Open notes; goal is importing real downloaded mods out of the box, no manual massaging first
+- **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
+  ("we would like to be able to import these out-of-the-box eventually")
+- **Related:** [pc-mod-library-and-api-import.md] (memory), `AzurLaneModManager.Importing/LoadingBackgroundFilesFormat.cs`,
+  `AzurLaneModManager.Importing/TypedBundleFoldersFormat.cs`, [install-mods-on-the-phone.md](install-mods-on-the-phone.md)
+
+## 1. (CORRECTED, see below) First guess about the downloaded file's name was wrong
+
+Original note (wrong, kept for the record): a freshly downloaded login-screen file was named `login_260924`, and this was
+assumed to be an uploader's own dated filename that needed renaming to the "real" target `login` before importing. That
+assumption was wrong and the rename was a mistake — see "What `login_260924` actually is" below. `LoadingBackgroundFilesFormat`
+using the file's own name as the target verbatim (`AssetBundles/loadingbg/<file name>`) is correct, and needs no change: the
+downloaded file's own name usually already IS the real bundle name.
+
+## What `login_260924` actually is (found 2026-09-27, testing a real install)
+
+`AssetBundles/loadingbg/` on the device holds a whole family of dated login variants: `login` (a fallback/default),
+`login_0401`, `login_0813`, `login_0820`, `login_20260401us`, `login_20260813us`, `login_doa`, and a genuine
+`login_260924`. The game rotates in a date- or event-specific login screen rather than always showing the same one (the same
+kind of randomness the user already knew about for loading screens, just not realised to also apply to login screens). The
+downloaded mod's file name, `login_260924`, was the real, intended target bundle all along - renaming it to plain `login`
+(what happened in this test) targets the wrong bundle, and installing it changed nothing visible in the game, because the
+game was showing `login_260924` (today, 2026-09-27, being in that window), not the generic `login`.
+
+**For later:** nothing to fix in the importer for this - it already uses the file's own name unchanged, which is correct.
+The lesson is for using it: don't rename a login/loading background file before importing unless there is a real reason to
+believe its name is wrong, and check what the game currently has under `AssetBundles/loadingbg/` before assuming which
+bundle is "the" login screen. A dated suffix in the file's name is very likely the real, specific bundle it replaces.
+
+**Decided (user, 2026-09-27): not changing the importer for this now**, except for the manual rename used to test this one
+file. Two things to account for later, when import and tracking of loading-backgrounds is revisited:
+- **Importing:** a folder of loose loading/login background files can hold several dated/event variants of what is really
+  the same slot (`login`, `login_0813`, `login_260924`, ...); right now each becomes its own unrelated mod, with no notion
+  that they compete for the same moment in the game's rotation.
+- **Tracking:** `ModInstaller`'s "no longer applied" check only compares a mod's own recorded target file against what is on
+  disk; it has no idea the game might be showing a *different* bundle from the same rotation right now, so "installed"
+  correctly means "our bytes are in that specific file", not "this is what the game is currently displaying". Whether that
+  distinction needs to be visible to the user is undecided.
+
+See also [assetbundles-directory-survey.md](assetbundles-directory-survey.md), which will give a fuller picture of which
+other folders behave like `loadingbg` (several files competing for one visible slot).
+
+## 2. `LoadingBackgroundFilesFormat` names a mod after its containing folder
+
+The format names a loose file `"<file name> (<containing folder name>)"`. For the real `Small Files\<date>\` layout this
+means every background/login mod imported from one date folder gets the same noisy `(2026-09-27)` suffix, which says
+nothing about the mod and is identical across every mod imported from that folder in one go. Confirmed while importing
+the renamed `login` file from a scratch folder named `login-src`: the mod became `"login (login-src)"`. Worth reconsidering
+the naming rule for this format specifically (maybe just the file name, with the date recorded elsewhere if it matters).
+
+## Not a problem, but worth noting
+
+`TypedBundleFoldersFormat` imported the one real skin mod folder (`Amagi(CV) - Throne of Fallen Petals Mod [live2d]`)
+correctly on the first try, pointed directly at that mod's own folder.

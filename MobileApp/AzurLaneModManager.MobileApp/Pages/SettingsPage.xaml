@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.MobileApp.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
+             x:DataType="viewModels:SettingsViewModel"
+             Title="Settings">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,24"
+                             Spacing="10"
+                             MaximumWidthRequest="480"
+                             HorizontalOptions="Center">
+            <Label Text="Theme"
+                   FontAttributes="Bold"
+                   FontSize="18" />
+            <Label Text="Follow the phone's setting, or always use the light or the dark theme."
+                   FontSize="12"
+                   Opacity="0.7" />
+
+            <Border Padding="0,8"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20" />
+                </Border.StrokeShape>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding ThemeChips}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:FilterChip">
+                            <Grid ColumnDefinitions="Auto,*"
+                                  ColumnSpacing="14"
+                                  Padding="20,12"
+                                  BackgroundColor="{Binding SelectionTint}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectCommand}"
+                                                          CommandParameter="{Binding}" />
+                                </Grid.GestureRecognizers>
+                                <BoxView Grid.Column="0"
+                                         WidthRequest="14"
+                                         HeightRequest="14"
+                                         CornerRadius="7"
+                                         Color="{Binding AccentColor}"
+                                         VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Label}"
+                                       FontSize="16"
+                                       VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger x:DataType="viewModels:FilterChip"
+                                                     TargetType="Label"
+                                                     Binding="{Binding IsSelected}"
+                                                     Value="True">
+                                            <Setter Property="FontAttributes" Value="Bold" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

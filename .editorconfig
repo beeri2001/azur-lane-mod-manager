@@ -1,0 +1,23 @@
+root = true
+
+[*.cs]
+# IDE hints that this project's own code style rules out or does not want (see Planning/Backlog/compiler-warnings-and-ide-suggestions.md).
+
+# Primary constructors are not used: constructors and their fields are written out.
+dotnet_diagnostic.IDE0290.severity = none
+
+# Queries are materialised with .ToList() on their own line, not with a collection expression and a spread.
+dotnet_diagnostic.IDE0305.severity = none
+
+# A returned object keeps its type in view (new DiscoveryResult(...), not new(...)).
+dotnet_diagnostic.IDE0090.severity = none
+
+# The `as` result is used outside the check, so a pattern variable cannot replace it.
+dotnet_diagnostic.IDE0019.severity = none
+
+# The MAUI template files under Platforms/ keep the template's namespaces.
+dotnet_diagnostic.IDE0130.severity = none
+
+# The Java bindings the Android tooling generates (under obj/) have Java names: not ours to change.
+[**/obj/**.cs]
+dotnet_diagnostic.IDE1006.severity = none

@@ -6,6 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UseMauiEssentials>true</UseMauiEssentials>
+    <!-- Both come from the generated Java bindings of the Shizuku libraries, which we cannot change:
+         CS0114: the generated AIDL stubs declare OnTransact without 'override' (four stubs).
+         BG8403: Rikka.Shizuku.Shizuku and Rikka.Sui.Sui have the same name as their namespace. -->
+    <NoWarn>$(NoWarn);CS0114;BG8403</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

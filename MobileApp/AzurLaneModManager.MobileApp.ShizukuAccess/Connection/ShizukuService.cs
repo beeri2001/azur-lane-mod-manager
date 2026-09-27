@@ -222,7 +222,8 @@ public sealed class ShizukuService
             _service = service;
         }
 
-        public void OnBinderReceived() => _service.RefreshState();
+        public void OnBinderReceived() =>
+            _service.RefreshState();
     }
 
     private sealed class BinderDeadListener : Java.Lang.Object, RikkaShizuku.IOnBinderDeadListener
@@ -234,7 +235,8 @@ public sealed class ShizukuService
             _service = service;
         }
 
-        public void OnBinderDead() => _service.RefreshState();
+        public void OnBinderDead() =>
+            _service.RefreshState();
     }
 
     private sealed class RequestPermissionResultListener : Java.Lang.Object, RikkaShizuku.IOnRequestPermissionResultListener
@@ -246,6 +248,7 @@ public sealed class ShizukuService
             _service = service;
         }
 
-        public void OnRequestPermissionResult(int requestCode, int grantResult) => _service.HandlePermissionResult(requestCode, grantResult);
+        public void OnRequestPermissionResult(int requestCode, int grantResult) =>
+            _service.HandlePermissionResult(requestCode, grantResult);
     }
 }

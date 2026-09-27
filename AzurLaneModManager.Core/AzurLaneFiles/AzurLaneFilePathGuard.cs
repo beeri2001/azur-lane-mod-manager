@@ -59,7 +59,7 @@ public sealed class AzurLaneFilePathGuard
         if (path.Contains('\0'))
             throw new AzurLaneFilePathNotAllowedException(path, "contains a null character");
 
-        List<string> segments = new();
+        List<string> segments = [];
         foreach (string segment in path.Split('/'))
         {
             if (segment.Length == 0)

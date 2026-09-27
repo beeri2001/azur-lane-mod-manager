@@ -427,3 +427,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Machine-specific Api settings (where the database and files go)
+**/appsettings.Local.json

@@ -20,7 +20,7 @@ public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
     private readonly IAzurLaneFileReader _fileReader;
     private readonly ShizukuCommandRunner _commandRunner = new();
     private readonly Lock _pathsBeingWrittenLock = new();
-    private readonly HashSet<string> _pathsBeingWritten = new();
+    private readonly HashSet<string> _pathsBeingWritten = [];
 
     public AzurLaneFileWriter_Shizuku(ShizukuService shizukuService, AzurLaneFilePathGuard pathGuard, IAzurLaneFileReader fileReader)
     {
@@ -104,7 +104,8 @@ public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
             // (the path is gone) is already true.
         }
 
-        Task<ShizukuCommandResult> DeleteCommandAsync() => _commandRunner.RunAsync(arguments, cancellationToken);
+        Task<ShizukuCommandResult> DeleteCommandAsync() =>
+            _commandRunner.RunAsync(arguments, cancellationToken);
     }
 
     public async Task CreateDirectoryAsync(string path, CancellationToken cancellationToken = default)
@@ -117,7 +118,8 @@ public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
         if (result.ExitCode != 0)
             throw ShizukuCommandFailure.ToException(allowedPath, "create directory", result);
 
-        Task<ShizukuCommandResult> CreateDirectoryCommandAsync() => _commandRunner.RunAsync(["mkdir", "-p", allowedPath], cancellationToken);
+        Task<ShizukuCommandResult> CreateDirectoryCommandAsync() =>
+            _commandRunner.RunAsync(["mkdir", "-p", allowedPath], cancellationToken);
     }
 
     private async Task RemoveTemporaryFileQuietlyAsync(string temporaryPath)
@@ -131,7 +133,8 @@ public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
             System.Diagnostics.Debug.WriteLine($"[{nameof(AzurLaneFileWriter_Shizuku)}] Removing {temporaryPath} failed: {exception.Message}");
         }
 
-        Task<ShizukuCommandResult> RemoveTemporaryFileAsync() => _commandRunner.RunAsync(["rm", "-f", temporaryPath], CancellationToken.None);
+        Task<ShizukuCommandResult> RemoveTemporaryFileAsync() =>
+            _commandRunner.RunAsync(["rm", "-f", temporaryPath], CancellationToken.None);
     }
 
     private void ClaimPathForWriting(string path)
