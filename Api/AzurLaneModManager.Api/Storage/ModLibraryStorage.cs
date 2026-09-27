@@ -85,8 +85,9 @@ public sealed class ModLibraryStorage
 
     /// <summary>
     /// The same, reading the image from a stream (an upload). Only PNG and JPEG images are accepted (the phone's cards and the
-    /// preview endpoint know no other type); anything else throws <see cref="InvalidDataException"/> and stores nothing.
+    /// preview endpoint know no other type).
     /// </summary>
+    /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public async Task SavePreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default)
     {
         string modFolder = GetModFolder(mod);

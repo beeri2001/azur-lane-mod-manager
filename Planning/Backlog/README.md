@@ -24,7 +24,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
 | [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Built and tested 2026-09-26/27, including a real-bundle test on MuMu and concurrent-install verification; not yet committed |
-| [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | To do (a sweep of the existing comments); the rule applies to new code now |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
 | [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | To do; apply going forward |
@@ -50,6 +49,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | Done (2026-09-27): three comments fixed, nothing else found in a repo-wide sweep |
 | [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Done (2026-09-26): files first, plus the `/stale-directories` endpoints |
 | [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |

@@ -19,9 +19,9 @@ public static class LocalModStorage
         Path.Combine(FileSystem.AppDataDirectory, ModLibraryFolderName, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
 
     /// <summary>
-    /// Where a mod's file is (or will be) stored. Throws <see cref="InvalidDataException"/> for a path that would leave the
-    /// mod's folder.
+    /// Where a mod's file is (or will be) stored.
     /// </summary>
+    /// <exception cref="InvalidDataException">The path would leave the mod's folder.</exception>
     public static string GetFilePath(Mod mod, ModFile file) =>
         Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(file.TargetPath));
 

@@ -48,8 +48,9 @@ public static class ModFolderLayout
 
     /// <summary>
     /// The path of a mod file inside its mod's folder, from the file's game path (<c>AssetBundles/live2d/x</c> gives
-    /// <c>live2d/x</c>). Throws <see cref="InvalidDataException"/> for a path that would leave the mod's folder.
+    /// <c>live2d/x</c>).
     /// </summary>
+    /// <exception cref="InvalidDataException">The path would leave the mod's folder.</exception>
     public static string GetRelativeFilePath(string targetPath)
     {
         string[] segments = targetPath.Replace('\\', '/').Split('/');
