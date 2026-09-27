@@ -301,7 +301,7 @@ public sealed class ModListViewModel : ViewModelBase
             else
                 await InstallAsync(item);
         }
-        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException)
+        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
         {
             await ShowDetailsAsync(item, exception.Message, []);
         }
@@ -320,7 +320,7 @@ public sealed class ModListViewModel : ViewModelBase
         if (conflicts.Count > 0)
         {
             string names = string.Join(", ", conflicts.Select(conflict => $"'{conflict.Name}'"));
-            await ShowDetailsAsync(item, $"'{item.Mod.Name}' replaces the same game files as {names}. Installing it will remove {(conflicts.Count == 1 ? "that mod" : "those mods")} from the game.", conflicts);
+            await ShowDetailsAsync(item, $"'{item.Mod.Name}' replaces the same game files as {names}. Installing it will uninstall {(conflicts.Count == 1 ? "that mod" : "those mods")}.", conflicts);
 
             return;
         }

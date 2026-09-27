@@ -138,7 +138,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             await _modInstaller.InstallAsync(_item.Mod, replaceConflicts: true);
         }
-        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException)
+        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
         {
             Problem = exception.Message;
 

@@ -9,6 +9,7 @@ using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ViewModels;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
+using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 
@@ -29,6 +30,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(new AzurLaneFilePathGuard(FileScanningConstants.GameFilesPath));
         builder.Services.AddSingleton<IAzurLaneFileReader, AzurLaneFileReader_Shizuku>();
         builder.Services.AddSingleton<IAzurLaneFileWriter, AzurLaneFileWriter_Shizuku>();
+        builder.Services.AddSingleton<IAzurLaneGameProcessChecker, AzurLaneGameProcessChecker_Shizuku>();
         builder.Services.AddSingleton<FileScanner>();
         builder.Services.AddSingleton<FileScanDebugService>();
         builder.Services.AddSingleton<FileWriteDebugService>(CreateFileWriteDebugService);

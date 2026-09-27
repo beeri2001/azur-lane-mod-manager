@@ -1,6 +1,6 @@
 # Don't write or delete mod files while Azur Lane is running
 
-- **Status:** Idea, safety concern raised while testing real installs
+- **Status:** Done
 - **Origin:** user, 2026-09-27 ("if Azur Lane is running, I don't know if it is safe to replace bundles. Maybe we should
   make sure we don't write/delete any files to Azur Lane while Azur Lane is running")
 - **Related:** [install-mods-on-the-phone.md](install-mods-on-the-phone.md), [rule-never-stop-azur-lane-from-the-app.md]
@@ -23,8 +23,27 @@ file). This is unverified either way; only tested so far with the game closed.
 Given the app may open the game (`IGameLauncher`) but must never stop it (existing rule), option 1 (refuse and ask the user
 to close it themselves) fits best - the app already never kills the game itself.
 
+## Done (2026-09-27)
+
+Option 1, built: `IAzurLaneGameProcessChecker` (Core), implemented by `AzurLaneGameProcessChecker_Shizuku`
+(`MobileApp.ShizukuAccess`), runs `pidof <package>` through Shizuku's privileges (exit 0 with a pid = running, exit 1 =
+not) - an ordinary app cannot see another app's running processes on modern Android, so this needed Shizuku the same way
+the file reader/writer do. `ModInstaller.InstallAsync`/`UninstallAsync` both call a new `EnsureGameIsNotRunningAsync`
+right after the existing "is it installed" check and before touching any game file; it throws the new
+`RequiresAzurLaneClosedException` ("Close Azur Lane before installing or uninstalling mods.") when the game is running,
+or wraps a failed check itself into a `ModInstallException`. `ModListViewModel`/`ModDetailsViewModel` show it the same
+way as the other install-guard exceptions. Verified on MuMu: install while the game is closed succeeds normally;
+launching the game (via adb, never through the app) then tapping to uninstall shows the message and leaves the mod
+untouched (still "Installed"); closing the game again lets the uninstall go through.
+
+While fixing the wording of this message the user caught the underlying design smell - the message itself
+(`RequiresAzurLaneClosedException`'s `.Message`) is UI copy authored inside `ModInstaller`, shown directly in the UI;
+recorded separately as [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md) (deferred, not part of
+this item).
+
 ## Still open
 
-- Confirm whether replacing/deleting a bundle while the game is running is actually a problem in practice (not verified
-  either way), and whether the game's own file access pattern (memory-mapped vs. read-once) matters here.
-- How to check "is the game running" through Shizuku/adb (a process check, not a file check).
+- Whether replacing/deleting a bundle while the game is running is actually unsafe in practice was never confirmed
+  either way (see "The concern") - refusing it entirely sidesteps needing to know, which was the point of option 1.
+- The game may be installed but not running, yet its data folder still not exist until it has been started once - not
+  this item's concern (see the same open point on [validate-azur-lane-is-installed.md](validate-azur-lane-is-installed.md)).

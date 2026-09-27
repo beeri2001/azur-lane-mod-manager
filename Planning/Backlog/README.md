@@ -28,7 +28,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Idea |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
-| [Don't write or delete mod files while Azur Lane is running](dont-write-while-game-running.md) | Idea, safety concern |
+| [Don't show exception messages directly in the UI](exception-messages-shown-in-ui.md) | To do, deferred |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
@@ -47,6 +47,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Don't write or delete mod files while Azur Lane is running](dont-write-while-game-running.md) | Done (2026-09-27): `ModInstaller` refuses to install/uninstall while the game is running, checked via Shizuku (`pidof`) |
 | [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | Done (2026-09-27): `RequiresAzurLaneInstalledException` guards `ModInstaller`/`GameLauncher`, mod cards fade and stop reacting to taps while the game is not installed |
 | [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | Done (2026-09-27): three comments fixed, nothing else found in a repo-wide sweep |
 | [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | Done (2026-09-27): every page swept, at both the page level and inside dense templates |
