@@ -19,7 +19,7 @@ modded" scan across the whole `AssetBundles` tree.
 ## Not built
 
 `AzurLaneFileEntry` has only `Name`, `FullPath`, `IsDirectory` and `Length`, no owner. It needs either a new field on the
-listing (the `find -printf` command needs `%u` added to its format, see `docs/shizuku-file-commands.md`) or a separate
+listing (the `find -printf` command needs `%u` added to its format, see `Docs/shizuku-file-commands.md`) or a separate
 `stat`-based lookup.
 
 ## Caveats

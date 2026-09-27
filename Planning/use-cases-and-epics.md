@@ -33,7 +33,7 @@ folder, in progress) / **Idea** (noted, not scoped) / **Deferred** (explicitly p
 
 | Epic | Status | Notes |
 |---|---|---|
-| Mobile file access foundation (Shizuku) | Done | Read/write/delete/mkdir on the Azur Lane install, verified on MuMu + a real phone, with concurrency safety. See `shizuku-file-access-plan` memory, `docs/shizuku-file-commands.md`. |
+| Mobile file access foundation (Shizuku) | Done | Read/write/delete/mkdir on the Azur Lane install, verified on MuMu + a real phone, with concurrency safety. See `shizuku-file-access-plan` memory, `Docs/shizuku-file-commands.md`. |
 | Core mod workflow (import -> catalog -> sync -> apply) | In progress | The use case above. Shared models are built in Core; the Api serves a real catalog, imports mod folders through pluggable formats, and takes staged uploads (drafts) for the desktop app to use later; the phone syncs the catalog and its files, and can now install/uninstall a mod through its own UI (built 2026-09-26/27, entirely phone-local - see [domain-model.md](domain-model.md)'s "Install state"); uploads from a real desktop UI are not built (the desktop app is still an empty template). See [domain-model.md](domain-model.md), [mobile-api-contract.md](mobile-api-contract.md), [api.md](api.md). |
 | Character/skin reference catalog | Designing | `Character`/`CharacterSkin`/`SkinFile` schema drafted so the app knows character-skin -> bundle-file mappings as real data, not just inferred from a mod's own declared path. See [domain-model.md](domain-model.md). Populating it (manual curation vs. scraping game data) is a separate, unscoped effort. |
 | MobileApp discovery of the Api | Planned | mDNS/DNS-SD, manual-IP fallback. See [architecture-overview.md](architecture-overview.md). |
