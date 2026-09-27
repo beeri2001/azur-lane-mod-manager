@@ -34,6 +34,7 @@
                     </Grid.GestureRecognizers>
                     <Grid Grid.Row="0"
                           BackgroundColor="{Binding PlaceholderColor}">
+                        <!--#region Preview or placeholder -->
                         <!-- A card with a preview image sits on a quiet grey; the random colour is only for the letter placeholder. -->
                         <Grid.Triggers>
                             <DataTrigger x:DataType="viewModels:ModListItem"
@@ -54,6 +55,9 @@
                                Opacity="0.85"
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
+                        <!--#endregion -->
+
+                        <!--#region Status chip -->
                         <Border BackgroundColor="{Binding StatusColor}"
                                 IsVisible="{Binding IsStatusVisible}"
                                 Padding="10,4"
@@ -68,6 +72,9 @@
                                    Style="{DynamicResource StatusChipLabel}"
                                    FontSize="11" />
                         </Border>
+                        <!--#endregion -->
+
+                        <!--#region Details button -->
                         <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it. -->
                         <Border BackgroundColor="{x:Static theme:AppColors.StatusNotInstalled}"
                                 WidthRequest="32"
@@ -90,7 +97,10 @@
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center" />
                         </Border>
+                        <!--#endregion -->
                     </Grid>
+
+                    <!--#region Name and subtitle -->
                     <VerticalStackLayout Grid.Row="1"
                                          Padding="14,8"
                                          Spacing="2"
@@ -106,6 +116,7 @@
                                MaxLines="1"
                                LineBreakMode="TailTruncation" />
                     </VerticalStackLayout>
+                    <!--#endregion -->
                 </Grid>
             </Border>
         </DataTemplate>

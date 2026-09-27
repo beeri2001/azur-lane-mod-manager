@@ -26,7 +26,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Built and tested 2026-09-26/27, including a real-bundle test on MuMu and concurrent-install verification; not yet committed |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
-| [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | To do; apply going forward |
 | [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Idea |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
@@ -50,6 +49,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | Done (2026-09-27): three comments fixed, nothing else found in a repo-wide sweep |
+| [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | Done (2026-09-27): every page swept, at both the page level and inside dense templates |
 | [Delete dangling files when a mod is removed](delete-dangling-files-on-remove.md) | Done (2026-09-26): files first, plus the `/stale-directories` endpoints |
 | [Button on the home screen to open Azur Lane](open-azur-lane-button.md) | Done (2026-09-26) |
 | [Expression-bodied members for single-line methods](expression-bodied-single-line-methods.md) | Done (2026-09-26) |
