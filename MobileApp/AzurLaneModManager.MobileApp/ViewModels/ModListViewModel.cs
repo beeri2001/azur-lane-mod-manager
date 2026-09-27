@@ -5,6 +5,7 @@ using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Events;
+using AzurLaneModManager.MobileApp.Exceptions;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
@@ -301,9 +302,11 @@ public sealed class ModListViewModel : ViewModelBase
             else
                 await InstallAsync(item);
         }
-        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
+        catch (Exception exception) when (exception is ModConflictException or ModBusyException or ModNotFullySyncedException
+            or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
         {
-            await ShowDetailsAsync(item, exception.Message, []);
+            IReadOnlyList<Mod> conflicts = exception is ModConflictException conflictException ? conflictException.Conflicts : [];
+            await ShowDetailsAsync(item, ModInstallExceptionMessages.Map.Describe(exception), conflicts);
         }
     }
 

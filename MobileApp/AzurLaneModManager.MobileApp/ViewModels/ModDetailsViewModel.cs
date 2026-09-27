@@ -1,4 +1,5 @@
 using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.MobileApp.Exceptions;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.Mvvm;
 
@@ -138,9 +139,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             await _modInstaller.InstallAsync(_item.Mod, replaceConflicts: true);
         }
-        catch (Exception exception) when (exception is ModInstallException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
+        catch (Exception exception) when (exception is ModBusyException or ModNotFullySyncedException
+            or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
         {
-            Problem = exception.Message;
+            Problem = ModInstallExceptionMessages.Map.Describe(exception);
 
             return;
         }

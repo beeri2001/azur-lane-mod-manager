@@ -6,6 +6,7 @@ using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Events;
+using AzurLaneModManager.MobileApp.Exceptions;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 namespace AzurLaneModManager.MobileApp.Services;
@@ -65,22 +66,30 @@ public sealed class ModInstaller
     /// </summary>
     /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
     /// <exception cref="RequiresAzurLaneClosedException">Azur Lane is running.</exception>
-    /// <exception cref="ModInstallException">
-    /// This mod (or one it would replace) is already being installed or uninstalled, a mod that overlaps was not allowed to
-    /// be replaced, a file of the mod is not completely on the phone, whether Azur Lane is running could not be checked, or
-    /// writing to the game failed.
-    /// </exception>
+    /// <exception cref="ModConflictException">A mod that overlaps was not allowed to be replaced.</exception>
+    /// <exception cref="ModNotFullySyncedException">A file of the mod is not completely on the phone.</exception>
+    /// <exception cref="ModBusyException">This mod (or one it would replace) is already being installed or uninstalled.</exception>
+    /// <exception cref="ModInstallFailedException">Whether Azur Lane is running could not be checked, or writing to the game failed.</exception>
+    /// <exception cref="ModUninstallFailedException">A conflicting mod could not be uninstalled to make room for this one.</exception>
     public async Task InstallAsync(Mod mod, bool replaceConflicts, CancellationToken cancellationToken = default)
     {
         EnsureGameIsInstalled();
-        await EnsureGameIsNotRunningAsync(cancellationToken);
+
+        try
+        {
+            await EnsureGameIsNotRunningAsync(cancellationToken);
+        }
+        catch (AzurLaneFileAccessException exception)
+        {
+            throw new ModInstallFailedException(mod, exception);
+        }
 
         IReadOnlyList<Mod> conflicts = await FindConflictsAsync(mod, cancellationToken);
         if (conflicts.Count > 0 && !replaceConflicts)
-            throw new ModInstallException($"'{mod.Name}' replaces the same game files as {DescribeNames(conflicts)}, which must be uninstalled first.");
+            throw new ModConflictException(mod, conflicts);
 
-        List<Guid> modIds = [mod.Id, .. conflicts.Select(conflict => conflict.Id)];
-        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync(modIds, cancellationToken);
+        List<Mod> modsToLock = [mod, .. conflicts];
+        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync(modsToLock, cancellationToken);
         try
         {
             await InstallFilesAsync(mod, conflicts, cancellationToken);
@@ -97,16 +106,22 @@ public sealed class ModInstaller
     /// </summary>
     /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
     /// <exception cref="RequiresAzurLaneClosedException">Azur Lane is running.</exception>
-    /// <exception cref="ModInstallException">
-    /// This mod is already being installed or uninstalled, whether Azur Lane is running could not be checked, or deleting a
-    /// file failed.
-    /// </exception>
+    /// <exception cref="ModBusyException">This mod is already being installed or uninstalled.</exception>
+    /// <exception cref="ModUninstallFailedException">Whether Azur Lane is running could not be checked, or deleting a file failed.</exception>
     public async Task UninstallAsync(Mod mod, CancellationToken cancellationToken = default)
     {
         EnsureGameIsInstalled();
-        await EnsureGameIsNotRunningAsync(cancellationToken);
 
-        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod.Id], cancellationToken);
+        try
+        {
+            await EnsureGameIsNotRunningAsync(cancellationToken);
+        }
+        catch (AzurLaneFileAccessException exception)
+        {
+            throw new ModUninstallFailedException(mod, exception);
+        }
+
+        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod], cancellationToken);
         try
         {
             await UninstallFilesAsync(mod, cancellationToken);
@@ -174,7 +189,7 @@ public sealed class ModInstaller
             foreach (Mod conflict in conflicts)
                 await UninstallFilesAsync(conflict, cancellationToken);
         }
-        catch (Exception exception) when (exception is ModInstallException or OperationCanceledException)
+        catch (Exception exception) when (exception is ModUninstallFailedException or OperationCanceledException)
         {
             await SetStateAsync(mod.Id, previousStatus);
 
@@ -199,9 +214,7 @@ public sealed class ModInstaller
         {
             await SetStateAsync(mod.Id, ModInstallStatus.BrokenInstall);
 
-            throw exception is OperationCanceledException
-                ? new ModInstallException($"Uninstalling '{mod.Name}' was cancelled; some of its files may still be in the game.", exception)
-                : new ModInstallException($"Could not uninstall '{mod.Name}': {exception.Message}", exception);
+            throw new ModUninstallFailedException(mod, exception);
         }
 
         await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
@@ -252,17 +265,17 @@ public sealed class ModInstaller
     // Enters every one of modIds' gates together, in a fixed order (sorted by id) so two calls that need overlapping sets of
     // mods can never deadlock against each other. Waits up to ExclusiveEnterTimeout before giving up, so two operations on
     // unrelated mods, or two that briefly overlap, do not have to fail outright.
-    private async Task<IReadOnlyList<SemaphoreSlim>> EnterExclusiveAsync(IReadOnlyList<Guid> modIds, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<SemaphoreSlim>> EnterExclusiveAsync(IReadOnlyList<Mod> mods, CancellationToken cancellationToken)
     {
         List<SemaphoreSlim> entered = [];
 
         try
         {
-            foreach (Guid modId in modIds.Distinct().OrderBy(id => id))
+            foreach (Mod mod in mods.DistinctBy(mod => mod.Id).OrderBy(mod => mod.Id))
             {
-                SemaphoreSlim gate = GetGate(modId);
+                SemaphoreSlim gate = GetGate(mod.Id);
                 if (!await gate.WaitAsync(ExclusiveEnterTimeout, cancellationToken))
-                    throw new ModInstallException("This mod is already being installed or uninstalled.");
+                    throw new ModBusyException(mod);
 
                 entered.Add(gate);
             }
@@ -292,14 +305,11 @@ public sealed class ModInstaller
             _modGates.TryRemove(removedMod.Id, out _);
     }
 
-    private static string DescribeNames(IReadOnlyList<Mod> mods) =>
-        string.Join(", ", mods.Select(mod => $"'{mod.Name}'"));
-
     // The list does not offer an install for a mod that is not fully synced; this is for a file that went missing since.
     private static void EnsureFilesAreOnThePhone(Mod mod)
     {
         if (!LocalModStorage.IsFullyPresent(mod))
-            throw new ModInstallException($"'{mod.Name}' is not completely on this phone. Sync the library and try again.");
+            throw new ModNotFullySyncedException(mod);
     }
 
     // Without this, Shizuku (running as root) would happily write or delete files under a game data folder that does not
@@ -313,19 +323,11 @@ public sealed class ModInstaller
     // The game may have a bundle file open while it runs; replacing or deleting it from underneath the running
     // process is unverified and not worth the risk, so the app asks the user to close it first instead (see
     // rule-never-stop-azur-lane-from-the-app: the app itself must never stop the game).
+    // Left to each caller (InstallAsync/UninstallAsync) to wrap a failed check into its own exception type; this
+    // method only knows there is a check to make, not which operation it is being made for.
     private async Task EnsureGameIsNotRunningAsync(CancellationToken cancellationToken)
     {
-        bool isRunning;
-        try
-        {
-            isRunning = await _gameProcessChecker.IsGameRunningAsync(cancellationToken);
-        }
-        catch (AzurLaneFileAccessException exception)
-        {
-            throw new ModInstallException($"Could not check whether Azur Lane is running: {exception.Message}", exception);
-        }
-
-        if (isRunning)
+        if (await _gameProcessChecker.IsGameRunningAsync(cancellationToken))
             throw new RequiresAzurLaneClosedException();
     }
 
@@ -347,17 +349,17 @@ public sealed class ModInstaller
                 writtenPaths.Add(file.TargetPath);
 
                 if (!string.Equals(await HashGameFileAsync(gamePath, cancellationToken), file.ContentHash, StringComparison.OrdinalIgnoreCase))
-                    throw new ModInstallException($"'{file.TargetPath}' does not match the mod after it was written.");
+                    throw new ModInstallFailedException(mod);
             }
         }
-        catch (Exception exception) when (exception is AzurLaneFileAccessException or IOException or ModInstallException or OperationCanceledException)
+        catch (Exception exception) when (exception is AzurLaneFileAccessException or IOException or ModInstallFailedException or OperationCanceledException)
         {
             await CleanUpAfterFailedInstallAsync(mod, writtenPaths);
 
-            if (exception is OperationCanceledException or ModInstallException)
+            if (exception is OperationCanceledException or ModInstallFailedException)
                 throw;
 
-            throw new ModInstallException($"Could not install '{mod.Name}': {exception.Message}", exception);
+            throw new ModInstallFailedException(mod, exception);
         }
     }
 
