@@ -157,11 +157,13 @@ public sealed class ModLibraryStorage
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         DateTime staleBefore = DateTime.UtcNow - StaleAfter;
 
-        return Directory.EnumerateDirectories(_libraryFolder)
-            .Where(directory => !modFolders.Contains(directory))
-            .Where(directory => GetLastWriteTimeUtc(directory) < staleBefore)
-            .Select(DescribeDirectory)
-            .ToList();
+        IEnumerable<StaleDirectory> query =
+            from directory in Directory.EnumerateDirectories(_libraryFolder)
+            where !modFolders.Contains(directory)
+            where GetLastWriteTimeUtc(directory) < staleBefore
+            select DescribeDirectory(directory);
+
+        return query.ToList();
     }
 
     /// <summary>

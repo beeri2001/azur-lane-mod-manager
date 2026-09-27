@@ -248,7 +248,12 @@ public sealed class ModDraftService
 
     private static void CheckEverythingArrived(ModDraft draft)
     {
-        List<string> missing = draft.Files.Where(file => !file.IsReceived).Select(file => file.TargetPath).ToList();
+        IEnumerable<string> query =
+            from file in draft.Files
+            where !file.IsReceived
+            select file.TargetPath;
+
+        List<string> missing = query.ToList();
 
         if (draft.ExpectsPreview && !draft.PreviewReceived)
             missing.Add("the preview image");

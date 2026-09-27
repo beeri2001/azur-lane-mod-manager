@@ -51,16 +51,18 @@ public sealed class ApiAdvertiser : IHostedService
     // no network has a gateway.
     private static IReadOnlyList<IPAddress>? GetLanAddresses()
     {
-        List<IPAddress> addresses = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(networkInterface => networkInterface.OperationalStatus == OperationalStatus.Up
-                && networkInterface.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-            .Select(networkInterface => networkInterface.GetIPProperties())
-            .Where(properties => properties.GatewayAddresses.Any(gateway => gateway.Address.AddressFamily == AddressFamily.InterNetwork
-                && !gateway.Address.Equals(IPAddress.Any)))
-            .SelectMany(properties => properties.UnicastAddresses)
-            .Select(unicastAddress => unicastAddress.Address)
-            .Where(address => address.AddressFamily == AddressFamily.InterNetwork)
-            .ToList();
+        IEnumerable<IPAddress> query =
+            from networkInterface in NetworkInterface.GetAllNetworkInterfaces()
+            where networkInterface.OperationalStatus == OperationalStatus.Up
+            where networkInterface.NetworkInterfaceType != NetworkInterfaceType.Loopback
+            let properties = networkInterface.GetIPProperties()
+            where properties.GatewayAddresses.Any(gateway => gateway.Address.AddressFamily == AddressFamily.InterNetwork
+                && !gateway.Address.Equals(IPAddress.Any))
+            from unicastAddress in properties.UnicastAddresses
+            where unicastAddress.Address.AddressFamily == AddressFamily.InterNetwork
+            select unicastAddress.Address;
+
+        List<IPAddress> addresses = query.ToList();
 
         return addresses.Count > 0 ? addresses : null;
     }

@@ -162,12 +162,16 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
 
     // Mod folders can hold several images (a preview, the full artwork, ...). Images named like a preview win; among
     // the rest the smallest is taken, since the preview is fetched for every mod when syncing to the phone.
-    private static string? FindPreviewImage(string modFolder) =>
-        Directory.GetFiles(modFolder)
-            .Where(HasPreviewImageExtension)
-            .OrderByDescending(IsNamedLikePreview)
-            .ThenBy(imagePath => new FileInfo(imagePath).Length)
-            .FirstOrDefault();
+    private static string? FindPreviewImage(string modFolder)
+    {
+        IOrderedEnumerable<string> query =
+            from imagePath in Directory.GetFiles(modFolder)
+            where HasPreviewImageExtension(imagePath)
+            orderby IsNamedLikePreview(imagePath) descending, new FileInfo(imagePath).Length
+            select imagePath;
+
+        return query.FirstOrDefault();
+    }
 
     // "p.png", "preview.png" and "chicheng_6_rw-pic.png" are previews.
     private static bool IsNamedLikePreview(string imagePath)

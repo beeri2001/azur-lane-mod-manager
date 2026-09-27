@@ -112,7 +112,13 @@ public sealed class FileScanDebugService
         StringBuilder summary = new();
         summary.AppendLine($"Scan finished at {scanTime}");
 
-        foreach (IGrouping<BundleType, BundleInfo> group in LastScanResult.Bundles.GroupBy(bundle => bundle.Type).OrderBy(group => group.Key))
+        IEnumerable<IGrouping<BundleType, BundleInfo>> groups =
+            from bundle in LastScanResult.Bundles
+            group bundle by bundle.Type into typeGroup
+            orderby typeGroup.Key
+            select typeGroup;
+
+        foreach (IGrouping<BundleType, BundleInfo> group in groups)
         {
             long groupSize = group.Sum(bundle => bundle.FileSize);
             summary.AppendLine($"{group.Key}: {group.Count()} bundles, {FormatSize(groupSize)}");
@@ -139,7 +145,7 @@ public sealed class FileScanDebugService
     private void StartScanIfReady()
     {
         if (_shizukuService.State == ShizukuState.Ready)
-            _ = Task.Run(ScanGameAsync);
+            Task.Run(ScanGameAsync);
     }
 
     // Reads the median-sized bundle of every type completely, to prove that file contents come through intact.
@@ -148,7 +154,13 @@ public sealed class FileScanDebugService
         StringBuilder report = new();
         report.Append("Read check (SHA-256 of one bundle per type):");
 
-        foreach (IGrouping<BundleType, BundleInfo> group in result.Bundles.GroupBy(bundle => bundle.Type).OrderBy(group => group.Key))
+        IEnumerable<IGrouping<BundleType, BundleInfo>> groups =
+            from bundle in result.Bundles
+            group bundle by bundle.Type into typeGroup
+            orderby typeGroup.Key
+            select typeGroup;
+
+        foreach (IGrouping<BundleType, BundleInfo> group in groups)
         {
             List<BundleInfo> bundlesBySize = group.OrderBy(bundle => bundle.FileSize).ToList();
             BundleInfo bundle = bundlesBySize[bundlesBySize.Count / 2];
