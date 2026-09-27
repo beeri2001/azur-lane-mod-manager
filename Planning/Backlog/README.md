@@ -22,7 +22,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
-| [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Built and tested 2026-09-26/27, including a real-bundle test on MuMu and concurrent-install verification; not yet committed |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
 | [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Idea |
@@ -47,6 +46,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Done (2026-09-26/27, `5340d68`): install/uninstall, conflict handling, per-mod locking, the WAL fix, a real-bundle test on MuMu |
 | [Don't write or delete mod files while Azur Lane is running](dont-write-while-game-running.md) | Done (2026-09-27): `ModInstaller` refuses to install/uninstall while the game is running, checked via Shizuku (`pidof`) |
 | [Validate that Azur Lane is installed](validate-azur-lane-is-installed.md) | Done (2026-09-27): `RequiresAzurLaneInstalledException` guards `ModInstaller`/`GameLauncher`, mod cards fade and stop reacting to taps while the game is not installed |
 | [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | Done (2026-09-27): three comments fixed, nothing else found in a repo-wide sweep |

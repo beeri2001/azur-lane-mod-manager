@@ -1,6 +1,7 @@
 # Install and uninstall mods on the phone
 
-- **Status:** Built and tested 2026-09-26/27, including a real-bundle test on MuMu; not yet committed
+- **Status:** Done. Built, tested (including a real-bundle test on MuMu) and committed 2026-09-26/27 (`5340d68`); the
+  game-installed and game-running guards were built afterwards as their own backlog items, see "Still open" below.
 - **Origin:** user, 2026-09-26 ("lets have the app actually manage installation of mods in Azur Lane", the main feature of the suite)
 - **Related:** [mod-groups.md](mod-groups.md), [mobile-mod-wrapper-class.md](mobile-mod-wrapper-class.md),
   [dont-write-while-game-running.md](dont-write-while-game-running.md), [importer-real-world-problems.md](importer-real-world-problems.md),
@@ -89,8 +90,6 @@ after uninstalling. Found along the way: `AssetBundles/loadingbg/` holds several
 
 ## Still open
 
-- Whether the game notices a replaced bundle while it is running is unconfirmed either way; see
-  [dont-write-while-game-running.md](dont-write-while-game-running.md) - not implemented, a safety concern only.
 - `Mod.InstallState` still lives in the shared model and the Api's own catalog carries an unused copy of the table
   (a mapping detail, not a second source of truth) - a phone-only type would be cleaner, not done.
 - Grouping and group installs: [mod-groups.md](mod-groups.md).
