@@ -36,6 +36,12 @@ way as the other install-guard exceptions. Verified on MuMu: install while the g
 launching the game (via adb, never through the app) then tapping to uninstall shows the message and leaves the mod
 untouched (still "Installed"); closing the game again lets the uninstall go through.
 
+Verified again on the real phone (2026-09-27), against the genuine Azur Lane client rather than MuMu's copy: `pidof`
+correctly detects the real game process through Shizuku running as `shell` (non-root, unlike MuMu's root Shizuku),
+confirming the check works under both privilege levels. With Azur Lane launched via adb, tapping an installed mod's
+card opened Mod details and showed "Close Azur Lane before installing or uninstalling mods." with the mod left
+"Installed"; closing Azur Lane (adb force-stop) then let the same uninstall go through normally.
+
 While fixing the wording of this message the user caught the underlying design smell - the message itself
 (`RequiresAzurLaneClosedException`'s `.Message`) is UI copy authored inside `ModInstaller`, shown directly in the UI;
 recorded separately as [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md) (deferred, not part of
