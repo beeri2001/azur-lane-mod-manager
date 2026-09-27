@@ -23,6 +23,18 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
+| [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Built and tested 2026-09-26/27, including a real-bundle test on MuMu and concurrent-install verification; not yet committed |
+| [Exceptions belong in the exception tag of a doc comment](exceptions-in-doc-comments.md) | To do (a sweep of the existing comments); the rule applies to new code now |
+| [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
+| [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
+| [XAML style: regions and top-level data templates](xaml-style-regions-and-templates.md) | To do; apply going forward |
+| [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Idea |
+| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
+| [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
+| [Don't write or delete mod files while Azur Lane is running](dont-write-while-game-running.md) | Idea, safety concern |
+| [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
+| [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
+| [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
 | [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |

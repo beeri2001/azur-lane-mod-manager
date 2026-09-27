@@ -80,7 +80,7 @@ public sealed class ModSyncService
             CatalogChanges changes = await UpdateLocalCatalogAsync(remoteMods);
             DownloadResult downloads = await DownloadMissingFilesAsync(api, remoteMods);
 
-            string message = $"Synced {remoteMods.Count} mods ({changes.AddedCount} new, {changes.UpdatedCount} changed, {changes.RemovedCount} removed, {downloads.DownloadedCount} files downloaded)";
+            string message = $"Synced {remoteMods.Count} mods ({changes.AddedMods.Count} new, {changes.ChangedMods.Count} changed, {changes.RemovedMods.Count} removed, {downloads.DownloadedCount} files downloaded)";
             if (downloads.FailedCount > 0)
                 SetState(ModSyncState.Failed, $"{message}, {downloads.FailedCount} files failed");
             else
@@ -123,17 +123,17 @@ public sealed class ModSyncService
     {
         Dictionary<Guid, Mod> localMods = (await _modCatalogStore.GetModsAsync()).ToDictionary(mod => mod.Id);
 
-        int addedCount = 0;
-        int updatedCount = 0;
+        List<Mod> addedMods = [];
+        List<Mod> changedMods = [];
         foreach (Mod remoteMod in remoteMods)
         {
             if (!localMods.TryGetValue(remoteMod.Id, out Mod? localMod))
             {
-                addedCount++;
+                addedMods.Add(remoteMod);
             }
             else if (localMod.Revision != remoteMod.Revision)
             {
-                updatedCount++;
+                changedMods.Add(remoteMod);
                 UpdateLocalFiles(localMod, remoteMod);
             }
             else
@@ -152,7 +152,10 @@ public sealed class ModSyncService
             LocalModStorage.DeleteModFolder(removedMod);
         }
 
-        return new CatalogChanges(addedCount, updatedCount, removedMods.Count);
+        CatalogChanges changes = new CatalogChanges(addedMods, changedMods, removedMods);
+        _eventBus.Publish(new ModCatalogChanged(changes.AddedMods, changes.ChangedMods, changes.RemovedMods));
+
+        return changes;
     }
 
     // The mod's folder follows its name, so a renamed mod's folder is renamed too. Its preview may have changed with it,
@@ -185,10 +188,12 @@ public sealed class ModSyncService
     // Previews and mod files are downloaded the same way: the small previews first so the library looks right early.
     private async Task<DownloadResult> DownloadMissingFilesAsync(DiscoveredApi api, List<Mod> remoteMods)
     {
-        List<FileDownload> missingDownloads = GetPreviewDownloads(remoteMods)
-            .Concat(GetModFileDownloads(remoteMods))
-            .Where(download => !download.IsOnPhone())
-            .ToList();
+        IEnumerable<FileDownload> query =
+            from download in GetPreviewDownloads(remoteMods).Concat(GetModFileDownloads(remoteMods))
+            where !download.IsOnPhone()
+            select download;
+
+        List<FileDownload> missingDownloads = query.ToList();
 
         int finishedCount = 0;
         int downloadedCount = 0;
@@ -223,12 +228,14 @@ public sealed class ModSyncService
     }
 
     private static IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
-        mods
-            .Where(mod => mod.HasPreviewImage)
-            .Select(FileDownload.ForPreview);
+        from mod in mods
+        where mod.HasPreviewImage
+        select FileDownload.ForPreview(mod);
 
     private static IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
-        mods.SelectMany(mod => mod.Files.Select(file => FileDownload.ForFile(mod, file)));
+        from mod in mods
+        from file in mod.Files
+        select FileDownload.ForFile(mod, file);
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
@@ -290,17 +297,17 @@ public sealed class ModSyncService
 
     private sealed class CatalogChanges
     {
-        public int AddedCount { get; }
+        public List<Mod> AddedMods { get; }
 
-        public int UpdatedCount { get; }
+        public List<Mod> ChangedMods { get; }
 
-        public int RemovedCount { get; }
+        public List<Mod> RemovedMods { get; }
 
-        public CatalogChanges(int addedCount, int updatedCount, int removedCount)
+        public CatalogChanges(List<Mod> addedMods, List<Mod> changedMods, List<Mod> removedMods)
         {
-            AddedCount = addedCount;
-            UpdatedCount = updatedCount;
-            RemovedCount = removedCount;
+            AddedMods = addedMods;
+            ChangedMods = changedMods;
+            RemovedMods = removedMods;
         }
     }
 

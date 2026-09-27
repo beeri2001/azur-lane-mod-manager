@@ -21,7 +21,11 @@ public static class ModCatalogServiceCollectionExtensions
 
         void ConfigureDatabase(DbContextOptionsBuilder options)
         {
-            options.UseSqlite($"Data Source={databasePath}");
+            // WAL mode (turned on once, see ModCatalogDatabase) lets a writer and a reader work without blocking each
+            // other; "Default Timeout" makes two writers that do still collide retry for a few seconds instead of
+            // SetInstallStateAsync/UpsertModAsync/RemoveModAsync throwing "database is locked" straight away - which
+            // matters now that ModInstaller lets an install/uninstall and VerifyInstalledAsync write at the same time.
+            options.UseSqlite($"Data Source={databasePath};Default Timeout=5");
         }
     }
 }

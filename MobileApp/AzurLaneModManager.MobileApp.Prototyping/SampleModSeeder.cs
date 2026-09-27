@@ -32,23 +32,19 @@ public sealed class SampleModSeeder
             CreateMod(
                 "Amagi(CV) - Throne of Fallen Petals", "skin", "live2d", "Amagi", ["Sample Author"],
                 ["AssetBundles/live2d/tiancheng_cv_2", "AssetBundles/painting/tiancheng_cv_2", "AssetBundles/shipyardicon/tiancheng_cv_2"],
-                desiredInstalled: true, ModInstallStatus.Installed),
+                ModInstallStatus.Installed),
             CreateMod(
                 "Unzen - Swimsuit", "skin", "live2d", "Unzen", ["Sample Author", "Sample Porter"],
                 ["AssetBundles/live2d/yunxian_2"],
-                desiredInstalled: false, ModInstallStatus.NotInstalled),
-            CreateMod(
-                "Sunset loading screen", "loading-screen", null, null, ["Sample Author"],
-                ["AssetBundles/sample_loading_background"],
-                desiredInstalled: true, ModInstallStatus.NotInstalled),
+                ModInstallStatus.NotInstalled),
             CreateMod(
                 "Enterprise - Summer", "skin", "dynamic", "Enterprise", ["Sample Author"],
                 ["AssetBundles/live2d/enterprise_2", "AssetBundles/painting/enterprise_2"],
-                desiredInstalled: true, ModInstallStatus.BrokenInstall),
+                ModInstallStatus.BrokenInstall),
             CreateMod(
                 "Belfast - Maid", "skin", "static", "Belfast", ["Sample Author"],
                 ["AssetBundles/live2d/belfast_2"],
-                desiredInstalled: true, ModInstallStatus.NoLongerApplied)
+                ModInstallStatus.NoLongerApplied)
         ];
 
         foreach (Mod mod in sampleMods)
@@ -58,7 +54,7 @@ public sealed class SampleModSeeder
     }
 
     private static Mod CreateMod(string name, string category, string? subCategory, string? characterOrShip, List<string> authors,
-        string[] targetPaths, bool desiredInstalled, ModInstallStatus status)
+        string[] targetPaths, ModInstallStatus status)
     {
         DateTime now = DateTime.UtcNow;
 
@@ -76,7 +72,7 @@ public sealed class SampleModSeeder
             LastChangedAt = now,
             Revision = 1,
             Files = targetPaths.Select(CreateFile).ToList(),
-            InstallState = new ModInstallState { DesiredInstalled = desiredInstalled, Status = status }
+            InstallState = new ModInstallState { Status = status }
         };
     }
 

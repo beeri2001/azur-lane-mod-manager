@@ -76,7 +76,9 @@ write through it rather than holding their own independent copies of the truth. 
   previews, the failure cases above, a 100 MB file, cancel and delete, the draft list and finding a draft again), by
   restarting the Api in the middle of a draft, and by syncing the uploaded catalog to the app on MuMu. The checks are listed
   in [Backlog/api-draft-tests.md](Backlog/api-draft-tests.md), for when they become real tests.
-- Not built: editing a mod (`PUT /mods/{id}`), desired-state and reconcile endpoints, auth (none by decision).
+- Not built: editing a mod (`PUT /mods/{id}`), auth (none by decision). Not planned: a desired-state or reconcile
+  endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
+  see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
 
 ### Networking and discovery (built 2026-09-25, on the `feature/api-discovery` branch)
 

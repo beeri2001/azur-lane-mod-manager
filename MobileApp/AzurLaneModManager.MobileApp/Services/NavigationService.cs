@@ -29,6 +29,14 @@ public sealed class NavigationService : INavigationService
             GetNavigation().PushAsync(_services.GetRequiredService<TPage>());
     }
 
+    public Task PopAsync()
+    {
+        return MainThread.InvokeOnMainThreadAsync(PopOnMainThreadAsync);
+
+        Task PopOnMainThreadAsync() =>
+            GetNavigation().PopAsync();
+    }
+
     public Task PushModalAsync<TViewModel>() where TViewModel : ViewModelBase
     {
         return MainThread.InvokeOnMainThreadAsync(PushModalOnMainThreadAsync);

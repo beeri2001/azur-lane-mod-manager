@@ -19,6 +19,11 @@ public interface INavigationService
     Task PushPageAsync<TPage>() where TPage : Page;
 
     /// <summary>
+    /// Go back from the page that was pushed last.
+    /// </summary>
+    Task PopAsync();
+
+    /// <summary>
     /// Show the page of <typeparamref name="TViewModel"/> as a form over everything. Does nothing when it is showing already.
     /// </summary>
     Task PushModalAsync<TViewModel>() where TViewModel : ViewModelBase;

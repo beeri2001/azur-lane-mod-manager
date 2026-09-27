@@ -7,27 +7,30 @@ discovery/trust decisions in [architecture-overview.md](architecture-overview.md
 
 `MobileApp` always initiates. `Api` never calls out to `MobileApp` - it doesn't need to discover it, run a
 server on it, or push anything. This keeps the mobile side a plain HTTP client and matches it being the
-intermittently-connected side (phone leaves the LAN, app isn't open, etc.). "What Api needs from MobileApp"
-in practice means "Api needs MobileApp to eventually call back and report state", not a reverse channel.
+intermittently-connected side (phone leaves the LAN, app isn't open, etc.). The traffic is one-directional:
+`MobileApp` reads the catalog and its files; it never reports anything back. **Install state is entirely the
+phone's own** (decided 2026-09-26, user): the Api and `DesktopApp` have no say over which mods are installed,
+so there is nothing for `MobileApp` to call back about.
 
 ## Local storage
 
 - **Api**: SQLite, single file. Easy to manage, fast enough for this scale (one catalog, one or a handful
   of clients). Decided 2026-09-23 (user).
-- **MobileApp**: also SQLite, but for a different purpose - a *local cache* of the catalog plus the
-  device's own last-known install state, not a second source of truth. Lets the app show the catalog and
-  what's installed even when the Api is unreachable (phone off the LAN), and gives it something concrete to
-  diff against when it reconnects, rather than re-deriving everything from a live rescan every time.
-  Decided 2026-09-23 (user).
+- **MobileApp**: also SQLite, but for a different purpose - a *local cache* of the catalog (a mirror of the Api's, not a
+  second source of truth for the catalog itself) plus the phone's own install state, which is not a cache of anything: the
+  phone is the only place install state exists at all. Lets the app show the catalog and what's installed even when the
+  Api is unreachable (phone off the LAN), and gives it something concrete to diff against when it reconnects, rather than
+  re-deriving everything from a live rescan every time. Decided 2026-09-23 (user).
 
 This also answers the "does MobileApp cache a local copy" open question from
 [architecture-overview.md](architecture-overview.md)'s sync model section: yes.
 
 ## What MobileApp needs from Api
 
-1. **Catalog** - `GET /mods`: full list of `Mod` metadata (no file bytes), including each mod's current
-   `DesiredInstalled`/`ActualInstalled` state. `MobileApp` diffs this against its local SQLite cache to find
-   what changed.
+1. **Catalog** - `GET /mods`: full list of `Mod` metadata (no file bytes). The Api's `Mod` carries an `InstallState` too
+   (a mapping detail shared with the phone's own database), but the Api never fills it in meaningfully and `MobileApp`
+   ignores it, using its own local install state instead. `MobileApp` diffs the catalog against its local SQLite cache to
+   find what changed.
 2. **File content** - `GET /mods/{modId}/files/{fileId}`: streams one `ModFile`'s bytes (addressed by its
    own `Id`, not its path - see [domain-model.md](domain-model.md)), so `MobileApp` can write it to
    `TargetPath` via the existing `AzurLaneFileWriter_Shizuku`. Downloaded per file during sync (the phone
@@ -39,11 +42,8 @@ This also answers the "does MobileApp cache a local copy" open question from
 
 ## What Api needs from MobileApp
 
-1. **Reconcile reports** - `POST /mods/{modId}/state` (or similar): after `MobileApp` applies or removes a
-   mod's files, it reports back what actually happened (`ActualInstalled`, the hashes it wrote, when). This
-   is what keeps `DesktopApp`'s view of "what's installed" honest instead of optimistic, and is also what
-   `MobileApp` writes into its own local SQLite cache.
-2. Nothing else - `MobileApp` doesn't need to expose anything to `Api`, since `Api` never initiates.
+Nothing. `MobileApp` never reports install state back - there is no endpoint for it, and none is planned. `DesktopApp`
+never shows "what's installed on the phone" for the same reason: it has no way to know, by design.
 
 ## What DesktopApp needs from Api
 
@@ -53,34 +53,28 @@ Included here since it shares the same catalog rather than a separate surface:
 - `POST /mods` (import: metadata + upload each file's bytes), `PUT /mods/{id}`, `DELETE /mods/{id}` -
   manage the catalog.
 - `PUT /mods/{id}/preview` - upload/replace the preview image.
-- `PUT /mods/{id}/desired-state` - toggle install/uninstall; this is the only piece `MobileApp` later has to
-  notice and act on.
+
+Nothing here touches install state; `DesktopApp` has no way to install, uninstall, or even see what is installed.
 
 ## Sync flow (typical)
 
-1. User marks a mod "installed" in `DesktopApp` -> `PUT /mods/{id}/desired-state` -> Api records
-   `DesiredInstalled = true` (in its SQLite database).
-2. `MobileApp` (next time it's on the LAN and open, or on a periodic check) calls `GET /mods` and syncs
+1. `MobileApp` (next time it's on the LAN and open, or on a periodic check) calls `GET /mods` and syncs
    **everything**: it diffs the result against its local SQLite cache and downloads every new or changed
    file (`GET /mods/{id}/files/...`, checked against `ContentHash`) and preview image into its own local mod
    storage, and removes local copies of mods deleted on the Api. Decided 2026-09-25 (user): the phone holds
    the full library so it can switch mods with the Api unreachable - see [mobile-app-ui.md](mobile-app-ui.md).
-3. For each mod where desired != actual, `MobileApp` applies it from its **local** copy via the Shizuku
-   writer - no Api needed for this step.
-4. `MobileApp` records the result in its local SQLite cache immediately, and reports it back
-   (`POST /mods/{id}/state`, what it actually wrote and the hashes it confirmed) as soon as the Api is
-   reachable - possibly later than the change itself.
-5. `Api` updates `ActualInstalled`; `DesktopApp`'s next `GET /mods` reflects it.
+2. The user taps a mod's card on the phone. `MobileApp` installs or uninstalls it immediately, from its
+   **local** copy, via the Shizuku writer - no Api involved at any point, and nothing is queued or reported
+   anywhere else. See [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md) for the built
+   installer (overlap handling, verifying what is really installed, uninstall letting the game re-download
+   its own genuine bundle).
 
-Steps 2 and 4's report need the Api; step 3 does not. A toggle made on the phone while offline sets
-`DesiredInstalled` locally and is applied immediately, then pushed to the Api on the next connection - which
-makes "who wins" if the desktop changed the same mod meanwhile a real conflict question (see below).
+Only step 1 needs the Api. Since `DesktopApp` cannot set a desire for the phone to pick up, there is no
+"who wins" conflict to resolve for install state - that whole class of conflict does not exist here. (A
+metadata conflict - the desktop and the phone both editing the same mod's data - is a separate, still-open
+question; see "Change tracking and conflicts" in [domain-model.md](domain-model.md).)
 
-Uninstall is the same shape with `DesiredInstalled = false` and `MobileApp` deleting the target files
-instead (already idempotent - see the Shizuku writer's delete behavior). A character's "default" state needs
-no stored file: deleting the modded file makes the game re-download its own genuine copy.
-
-## Built so far (2026-09-25)
+## Built so far (2026-09-25, install feature 2026-09-26/27)
 
 The Api-to-phone direction of the sync: `ModSyncService` on the phone finds the Api (see [api.md](api.md)), reads
 `GET /mods`, adds/updates mods whose `Revision` differs and removes mods the Api no longer has (the phone's own install
@@ -98,16 +92,20 @@ in the middle of a 400 MB download; the Api stopped altogether (the cached libra
 chip; and 12 mods with 14 MB previews (they render, scrolling is fine, about 85 MB Java heap). Not verified: the real
 phone, and a full-size catalog (about 2.75 GB). Known limits: a same-size corruption of a local file is not noticed,
 there is no resuming of a half-downloaded file, and full-size previews are downloaded and decoded as they are (a
-thumbnail from the Api would be lighter). Not built yet: pushing changes from the phone, the reconcile report,
-conflicts, progress in bytes, a manual "sync now" outside the home page chip.
+thumbnail from the Api would be lighter). Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
+outside the home page chip.
+
+The other direction - installing and uninstalling on the phone - is built (`ModInstaller`) and entirely local, per the
+decision above: nothing is pushed from the desktop, and nothing is reported back. Tested with two real mods (a live2d
+skin and a login screen) installed and uninstalled through the app's own UI on MuMu, each verified byte-for-byte against
+its source and confirmed rendering correctly in the game. See
+[install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md).
 
 ## Open questions
 
-- Push vs poll on the MobileApp side: does it check for pending desired-state changes only when the user
-  opens the app, or on some background schedule? Affects how "live" the desktop -> mobile direction feels.
-- How **Broken install** (some of a mod's files written, some failed) is represented in the reconcile report
-  (`POST /mods/{modId}/state`): the state itself is decided (see [domain-model.md](domain-model.md)), but the
-  report needs to carry which files succeeded/failed.
+- Push vs poll on the MobileApp side for the catalog sync itself: does it check for changes only when the user
+  opens the app, or on some background schedule? Affects how "live" the desktop -> mobile direction feels for
+  new/changed mods (install state has no such question any more, since it never crosses the Api at all).
 - Whether `GET /mods` needs to be paginated/filterable once a real catalog exists, or whether the whole
   thing is small enough to always fetch in full.
 - MobileApp's local SQLite cache: the catalog part is built (the shared `Mod`/`ModFile`/install-state models

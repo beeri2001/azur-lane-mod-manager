@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.MobileApp.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             x:Class="AzurLaneModManager.MobileApp.Pages.ModDetailsPage"
+             x:DataType="viewModels:ModDetailsViewModel"
+             Title="Mod details">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,24"
+                             Spacing="12"
+                             MaximumWidthRequest="560"
+                             HorizontalOptions="Center">
+            <!--#region Name and status -->
+            <Label Text="{Binding Item.Name}"
+                   FontAttributes="Bold"
+                   FontSize="22" />
+            <Border BackgroundColor="{Binding Item.StatusColor}"
+                    IsVisible="{Binding Item.IsStatusVisible}"
+                    Padding="12,5"
+                    HorizontalOptions="Start"
+                    StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                </Border.StrokeShape>
+                <Label Text="{Binding Item.StatusText}"
+                       Style="{DynamicResource StatusChipLabel}"
+                       FontSize="13" />
+            </Border>
+            <!--#endregion -->
+
+            <!--#region Problem and replace -->
+            <Border IsVisible="{Binding HasProblem}"
+                    Padding="16,12"
+                    StrokeThickness="0"
+                    BackgroundColor="{x:Static theme:AppColors.StatusProblem}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                </Border.StrokeShape>
+                <Label Text="{Binding Problem}"
+                       TextColor="{x:Static theme:AppColors.OnAccent}"
+                       FontSize="14" />
+            </Border>
+            <Button IsVisible="{Binding CanReplace}"
+                    Text="{Binding ReplaceText}"
+                    Command="{Binding ReplaceCommand}" />
+            <!--#endregion -->
+
+            <!--#region Metadata -->
+            <Label Text="{Binding Kind}"
+                   FontSize="15" />
+            <Label Text="{Binding Description}"
+                   FontSize="14"
+                   Opacity="0.85" />
+            <Label Text="Authors"
+                   FontAttributes="Bold"
+                   FontSize="13"
+                   Margin="0,8,0,0" />
+            <Label Text="{Binding Authors}"
+                   FontSize="14" />
+            <Label Text="Tags"
+                   FontAttributes="Bold"
+                   FontSize="13" />
+            <Label Text="{Binding Tags}"
+                   FontSize="14" />
+            <Label Text="Replaces these game files"
+                   FontAttributes="Bold"
+                   FontSize="13" />
+            <Label Text="{Binding Files}"
+                   FontSize="12"
+                   Opacity="0.8" />
+            <!--#endregion -->
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -159,6 +159,31 @@ public sealed class ModCatalogStore
         await database.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Record what is really installed for a mod. The phone alone decides this.
+    /// </summary>
+    /// <exception cref="DbUpdateException">There is no mod with that id.</exception>
+    public async Task SetInstallStateAsync(Guid modId, ModInstallStatus status, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModInstallState> query =
+            from state in database.ModInstallStates
+            where state.ModId == modId
+            select state;
+
+        ModInstallState? installState = await query.FirstOrDefaultAsync(cancellationToken);
+        if (installState is null)
+        {
+            installState = new ModInstallState { ModId = modId };
+            database.ModInstallStates.Add(installState);
+        }
+
+        installState.Status = status;
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
     // Its files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
     // Also used by the draft store, which adds the mod in the same step as it removes the draft.
     internal static void AddMod(ModCatalogDbContext database, Mod newMod)

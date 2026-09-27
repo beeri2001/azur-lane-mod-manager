@@ -12,9 +12,10 @@ public sealed class ModCatalogDatabase
     /// The version of the tables. Raise it whenever the model changes shape; a database with another version is
     /// recreated or refused (see <see cref="ModCatalogOptions"/>), because there are no migrations yet.
     /// 1: first version. 2: added <c>Mod.SubCategory</c>. 3: the drafts tables, and <c>ModMetadata</c> as the base of
-    /// <c>Mod</c> and <c>ModDraft</c> (the mod columns did not change, but the model did).
+    /// <c>Mod</c> and <c>ModDraft</c> (the mod columns did not change, but the model did). 4: removed
+    /// <c>ModInstallState.DesiredInstalled</c> (dead: nothing ever read it once install state became phone-only).
     /// </summary>
-    public const int SchemaVersion = 3;
+    public const int SchemaVersion = 4;
 
     private readonly IDbContextFactory<ModCatalogDbContext> _dbContextFactory;
     private readonly ModCatalogOptions _options;
@@ -60,7 +61,11 @@ public sealed class ModCatalogDatabase
         (bool hasTables, long version) = await ReadSchemaStateAsync(database, cancellationToken);
 
         if (hasTables && version == SchemaVersion)
+        {
+            await EnableWalModeAsync(database, cancellationToken);
+
             return;
+        }
 
         if (hasTables)
         {
@@ -72,7 +77,13 @@ public sealed class ModCatalogDatabase
 
         await database.Database.EnsureCreatedAsync(cancellationToken);
         await database.Database.ExecuteSqlRawAsync($"PRAGMA user_version = {SchemaVersion}", cancellationToken);
+        await EnableWalModeAsync(database, cancellationToken);
     }
+
+    // WAL is stored in the database file itself, so this only has any effect the first time - but PRAGMA journal_mode
+    // is only honored on a real connection to the file, so it still has to run through every fresh install/import.
+    private static Task EnableWalModeAsync(ModCatalogDbContext database, CancellationToken cancellationToken) =>
+        database.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = 'wal'", cancellationToken);
 
     private static async Task<(bool HasTables, long Version)> ReadSchemaStateAsync(ModCatalogDbContext database, CancellationToken cancellationToken)
     {

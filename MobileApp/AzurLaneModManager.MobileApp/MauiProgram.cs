@@ -54,10 +54,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<ModSyncService>();
+        builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<SampleModSeeder>();
         builder.Services.AddSingleton<ThemeService>();
 
         AddPage<ModListPage, ModListViewModel>();
+        AddPage<ModDetailsPage, ModDetailsViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<ShizukuPage, ShizukuViewModel>();
         builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();

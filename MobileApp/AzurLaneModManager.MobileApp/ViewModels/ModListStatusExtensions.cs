@@ -30,7 +30,7 @@ public static class ModListStatusExtensions
         status switch
         {
             ModListStatus.Installed => AppColors.StatusInstalled,
-            ModListStatus.Pending => AppColors.StatusPending,
+            ModListStatus.NotFullySynced or ModListStatus.Installing or ModListStatus.Uninstalling => AppColors.StatusPending,
             ModListStatus.NoLongerApplied => AppColors.StatusWarning,
             ModListStatus.BrokenInstall => AppColors.StatusProblem,
             _ => AppColors.StatusNotInstalled

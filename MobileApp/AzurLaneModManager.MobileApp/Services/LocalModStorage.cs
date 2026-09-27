@@ -26,6 +26,22 @@ public static class LocalModStorage
         Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(file.TargetPath));
 
     /// <summary>
+    /// Whether every file of the mod is on the phone in full (the size the catalog says). A mod with a file whose path is invalid
+    /// is not fully present.
+    /// </summary>
+    public static bool IsFullyPresent(Mod mod)
+    {
+        try
+        {
+            return mod.Files.All(file => IsPresent(mod, file));
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// The mod's preview image, or null when it is not on the phone (yet).
     /// </summary>
     public static string? FindPreview(Mod mod) =>
@@ -44,6 +60,13 @@ public static class LocalModStorage
             return;
 
         File.Move(preview, Path.Combine(GetModFolder(mod), $"{ModFolderLayout.PreviewFileName}.{DateTime.UtcNow.Ticks}{Path.GetExtension(preview)}"));
+    }
+
+    private static bool IsPresent(Mod mod, ModFile file)
+    {
+        FileInfo localFile = new(GetFilePath(mod, file));
+
+        return localFile.Exists && localFile.Length == file.ContentLength;
     }
 
     public static void DeleteModFolder(Mod mod)

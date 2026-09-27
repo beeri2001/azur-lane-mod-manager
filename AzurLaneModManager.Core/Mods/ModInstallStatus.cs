@@ -15,5 +15,11 @@ public enum ModInstallStatus
     BrokenInstall,
 
     /// <summary>The mod was installed, but the game has since replaced one of its files (a game update).</summary>
-    NoLongerApplied
+    NoLongerApplied,
+
+    /// <summary>The phone is writing the mod's files right now.</summary>
+    Installing,
+
+    /// <summary>The phone is deleting the mod's files right now.</summary>
+    Uninstalling
 }

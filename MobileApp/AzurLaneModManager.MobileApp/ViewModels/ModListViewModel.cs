@@ -30,7 +30,12 @@ public sealed class ModListViewModel : ViewModelBase
     private const string LoadFailedText = "The mod library could not be read.";
 
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly ModInstaller _modInstaller;
+    private readonly INavigationService _navigationService;
+    private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly RelayCommand _selectChipCommand;
+    private readonly AsyncRelayCommand _openDetailsCommand;
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
     private List<ModListItem> _allItems = [];
     private string _searchText = string.Empty;
     private FilterChip _selectedStateChip;
@@ -154,12 +159,24 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand LoadCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
+    /// <summary>
+    /// Compare the game's files with the installed mods and mark the ones the game has changed (<see cref="ModInstaller.VerifyInstalledAsync"/>).
+    /// </summary>
+    public ICommand VerifyInstalledCommand { get; }
+
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
     {
         _modCatalogStore = modCatalogStore;
+        _modInstaller = modInstaller;
+        _navigationService = navigationService;
+        _modDetailsViewModel = modDetailsViewModel;
 
         // A sync that ended may have added, changed or removed mods, so the list shows them without being reopened.
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
+
+        // An install that changed what a mod is shows at once, and while something is being done to a mod its card says what.
+        eventBus.Subscribe<ModInstallStateChanged>(OnModInstallStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModInstallProgressChanged>(OnModInstallProgressChanged, EventDelivery.OnMainThread);
 
         _selectChipCommand = CreateCommand<FilterChip>("Choosing a filter option", SelectChooserChip);
         OpenStateChooserCommand = CreateCommand("Opening the state filter", OpenStateChooser);
@@ -167,6 +184,8 @@ public sealed class ModListViewModel : ViewModelBase
         OpenSubTypeChooserCommand = CreateCommand("Opening the subtype filter", OpenSubTypeChooser);
         CloseChooserCommand = CreateCommand("Closing the filter popup", CloseChooser);
         LoadCommand = CreateAsyncCommand("Loading the mod list", LoadAsync);
+        VerifyInstalledCommand = CreateAsyncCommand("Checking the installed mods", VerifyInstalledAsync);
+        _openDetailsCommand = CreateAsyncCommand<ModListItem>("Opening the mod details", OpenDetailsAsync);
 
         FilterChip allStatesChip = new(AllStatesLabel, null, AppColors.FilterAll, _selectChipCommand) { IsSelected = true };
         List<FilterChip> stateChips = [allStatesChip];
@@ -186,6 +205,20 @@ public sealed class ModListViewModel : ViewModelBase
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
+        // An install reports every change of state, so loads follow each other closely; one after the other, the last read wins.
+        await _loadLock.WaitAsync();
+        try
+        {
+            await ReadAndShowModsAsync();
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
+
+    private async Task ReadAndShowModsAsync()
+    {
         IReadOnlyList<Mod> mods;
         try
         {
@@ -240,16 +273,90 @@ public sealed class ModListViewModel : ViewModelBase
         await LoadAsync();
     }
 
+    private Task VerifyInstalledAsync() =>
+        _modInstaller.VerifyInstalledAsync();
+
+    private async Task OnModInstallStateChanged(ModInstallStateChanged change) =>
+        await LoadAsync();
+
+    private void OnModInstallProgressChanged(ModInstallProgressChanged progress) =>
+        _allItems.FirstOrDefault(item => item.Id == progress.ModId)?.SetActivity(progress.Activity);
+
+    // Tapping a card swaps the mod between installed and not installed, with no question asked. What stops that (the mod is not
+    // fully on the phone, it overlaps an installed mod, writing failed) is shown in the mod's details, which open on the problem.
+    private async Task SelectModAsync(ModListItem item)
+    {
+        ModInstallStatus status = item.Mod.InstallState?.Status ?? ModInstallStatus.NotInstalled;
+
+        if (status is ModInstallStatus.Installing or ModInstallStatus.Uninstalling)
+            return;
+
+        try
+        {
+            if (status == ModInstallStatus.Installed)
+                await _modInstaller.UninstallAsync(item.Mod);
+            else
+                await InstallAsync(item);
+        }
+        catch (ModInstallException exception)
+        {
+            await ShowDetailsAsync(item, exception.Message, []);
+        }
+    }
+
+    private async Task InstallAsync(ModListItem item)
+    {
+        if (!item.IsFullySynced)
+        {
+            await ShowDetailsAsync(item, "This mod is not completely on this phone yet. Sync the library, then try again.", []);
+
+            return;
+        }
+
+        IReadOnlyList<Mod> conflicts = await _modInstaller.FindConflictsAsync(item.Mod);
+        if (conflicts.Count > 0)
+        {
+            string names = string.Join(", ", conflicts.Select(conflict => $"'{conflict.Name}'"));
+            await ShowDetailsAsync(item, $"'{item.Mod.Name}' replaces the same game files as {names}. Installing it will remove {(conflicts.Count == 1 ? "that mod" : "those mods")} from the game.", conflicts);
+
+            return;
+        }
+
+        await _modInstaller.InstallAsync(item.Mod, replaceConflicts: false);
+    }
+
+    private Task OpenDetailsAsync(ModListItem item) =>
+        ShowDetailsAsync(item, null, []);
+
+    private async Task ShowDetailsAsync(ModListItem item, string? problem, IReadOnlyList<Mod> conflicts)
+    {
+        _modDetailsViewModel.Show(item, problem, conflicts);
+        await _navigationService.PushAsync<ModDetailsViewModel>();
+    }
+
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
-    private static ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById)
+    private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById)
     {
         LocalModStorage.StampPreview(mod);
         string? previewPath = LocalModStorage.FindPreview(mod);
 
-        if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
-            return new ModListItem(mod, previewPath);
+        bool isFullySynced = LocalModStorage.IsFullyPresent(mod);
 
-        item.Update(mod, previewPath);
+        if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
+            return CreateModListItem(mod, previewPath, isFullySynced);
+
+        item.Update(mod, previewPath, isFullySynced);
+
+        return item;
+    }
+
+    // Each card gets its own tap command, so installing or removing one mod cannot be started again for that same
+    // card (still an AsyncRelayCommand, so it disables itself while running) without blocking every other card too.
+    private ModListItem CreateModListItem(Mod mod, string? previewPath, bool isFullySynced)
+    {
+        ModListItem item = null!;
+        AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item));
+        item = new ModListItem(mod, previewPath, isFullySynced, cardTapCommand, _openDetailsCommand);
 
         return item;
     }
@@ -258,9 +365,12 @@ public sealed class ModListViewModel : ViewModelBase
     // selected when it still exists.
     private static (List<FilterChip> Chips, FilterChip SelectedChip) BuildValueChips(string allLabel, IEnumerable<string?> values, string? selectedValue, Func<string, Color> colorFor, ICommand selectCommand)
     {
-        List<string> distinctValues = values
-            .Where(value => !string.IsNullOrEmpty(value))
-            .Select(value => value!)
+        IEnumerable<string> query =
+            from value in values
+            where !string.IsNullOrEmpty(value)
+            select value!;
+
+        List<string> distinctValues = query
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -334,12 +444,15 @@ public sealed class ModListViewModel : ViewModelBase
         string? selectedType = _selectedTypeChip.Value as string;
         string? selectedSubType = _selectedSubTypeChip.Value as string;
 
-        List<ModListItem> matches = _allItems
-            .Where(item => ModSearch.Matches(item.SearchText, searchText))
-            .Where(item => selectedStatus is null || item.Status == selectedStatus)
-            .Where(item => selectedType is null || string.Equals(item.Category, selectedType, StringComparison.OrdinalIgnoreCase))
-            .Where(item => selectedSubType is null || string.Equals(item.SubCategory, selectedSubType, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        IEnumerable<ModListItem> query =
+            from item in _allItems
+            where ModSearch.Matches(item.SearchText, searchText)
+            where selectedStatus is null || item.Status == selectedStatus
+            where selectedType is null || string.Equals(item.Category, selectedType, StringComparison.OrdinalIgnoreCase)
+            where selectedSubType is null || string.Equals(item.SubCategory, selectedSubType, StringComparison.OrdinalIgnoreCase)
+            select item;
+
+        List<ModListItem> matches = query.ToList();
 
         ShowMatches(matches);
 

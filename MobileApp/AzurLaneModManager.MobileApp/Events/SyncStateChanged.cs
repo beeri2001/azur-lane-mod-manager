@@ -5,7 +5,7 @@ namespace AzurLaneModManager.MobileApp.Events;
 
 /// <summary>
 /// The sync with the Api changed state or reports new progress. A sync that ended (<see cref="ModSyncState.Synced"/> or
-/// <see cref="ModSyncState.Failed"/>) may have changed the local catalog.
+/// <see cref="ModSyncState.Failed"/>) may have changed the local catalog; see <see cref="ModCatalogChanged"/> for that.
 /// </summary>
 public sealed class SyncStateChanged : AppEvent
 {

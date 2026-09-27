@@ -48,6 +48,7 @@ public partial class ModListPage : ContentPage
         base.OnAppearing();
 
         _viewModel.LoadCommand.Execute(null);
+        _viewModel.VerifyInstalledCommand.Execute(null);
     }
 
     // While a filter's popup is open, the back button closes it instead of leaving the page.

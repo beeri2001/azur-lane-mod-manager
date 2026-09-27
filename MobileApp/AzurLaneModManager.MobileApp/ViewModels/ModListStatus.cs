@@ -7,10 +7,15 @@ public enum ModListStatus
 {
     NotInstalled,
     Installed,
-
-    /// <summary>The phone still has to install or remove the mod.</summary>
-    Pending,
-
     BrokenInstall,
-    NoLongerApplied
+    NoLongerApplied,
+
+    /// <summary>The mod is not installed and some of its files are not on the phone (yet), so it cannot be installed.</summary>
+    NotFullySynced,
+
+    /// <summary>The phone is writing the mod's files.</summary>
+    Installing,
+
+    /// <summary>The phone is deleting the mod's files.</summary>
+    Uninstalling
 }

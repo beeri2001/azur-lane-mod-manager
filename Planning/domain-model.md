@@ -26,9 +26,10 @@ Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-
 both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
 root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
 cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choices made while building it:
-- The install state is a separate class, referenced from `Mod.InstallState` (one per mod). It stores
-  `DesiredInstalled` and a `Status` of `NotInstalled` / `Installed` / `BrokenInstall` / `NoLongerApplied`;
-  "Pending" is not stored but derived (`IsPending`: desired differs from actually installed).
+- The install state is a separate class, referenced from `Mod.InstallState` (one per mod). It stores a `Status`
+  of `NotInstalled` / `Installed` / `Installing` / `Uninstalling` / `BrokenInstall` / `NoLongerApplied` - nothing
+  else (an earlier `DesiredInstalled` field and a derived "Pending" status were removed 2026-09-27: nothing ever
+  read them once the install state became phone-only and atomic, see decision 1 below).
 - Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
   for the Api's conflict counter.
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
@@ -189,37 +190,45 @@ so either side can end up with a changed version. Decided 2026-09-25 (user):
 
 ## Install state
 
+**Decided 2026-09-26 (user), superseding the "declarative/reconcile" design below: install state is entirely the
+phone's own.** The Api and `DesktopApp` have no say over which mods are installed - no endpoint sets a desire for the
+phone to pick up, and the phone reports nothing back. `ModInstallState` still lives in the shared `Mod` model (so the
+same `ModCatalogDbContext` mapping works on both the Api and the phone), but only `MobileApp` ever reads or writes it;
+the Api's own copy of the table is an unused mapping detail, not a second source of truth. A future move of
+`ModInstallState` to a phone-only type is a known possible cleanup, not done yet.
+
 **Scope decision: v1 assumes exactly one MobileApp device.** No per-device tracking - install state is a
 single flag per mod, not a table keyed by device. Multiple phones discovering the same Api is architecturally
 possible later, but designing for it now would be building for a case that doesn't exist yet; revisit if a
 second device actually shows up.
 
-- `DesiredInstalled: bool` - what *should* be applied on the device. Set by `DesktopApp` (or `MobileApp`
-  itself - "manage mods" isn't an exclusively-desktop action).
-- `ActualInstalled: bool`, plus the file hashes actually written - what `MobileApp` has confirmed is really
-  on disk, reported back after it reconciles. This is what lets the catalog show "installed" vs. "install
-  pending, phone hasn't synced yet" vs. "mismatch", instead of the UI just assuming a desired-state change
-  succeeded.
+- `Status: ModInstallStatus` - what the phone has confirmed is really on disk. The only field: an earlier
+  `DesiredInstalled` bool (what the phone wanted, tracked separately from `Status`) was removed 2026-09-27 - once
+  install state became phone-only and atomic (installing or uninstalling sets everything in one step), nothing ever
+  read a "wanted" value that could differ from `Status`.
 
-The states a mod's install can be in on the phone (decided 2026-09-25, user, on my recommendation):
-- **Not installed**, **Installed**, and **Pending** (desired differs from actual, not applied yet).
+The states a mod's install can be in on the phone (decided 2026-09-25, user, on my recommendation; `Installing` and
+`Uninstalling` added 2026-09-27 while building the installer, so the UI has something to show while a change is in
+progress instead of a stale value):
+- **Not installed**, **Installed**.
+- **Installing**, **Uninstalling** - the phone is writing or deleting the mod's files right now.
 - **Broken install** - a multi-file mod where only some files were written (for example a full disk on the
-  third file). The state records which file(s) failed. The user can retry, or revert (delete the files that
-  did get written). A single boolean can't express this.
+  third file), or an install/removal that was cut short (the app closed mid-way). The user can retry, or revert (delete
+  the files that did get written). A single boolean can't express this.
 - **No longer applied** - the game updated and replaced a bundle the mod had written. Detected by a cheap
   check (see below), not a full hash scan.
 
-**Detecting a game update** (decided 2026-09-25, user): file ownership. A bundle we wrote is owned by
-Shizuku's user (`shell` or `root`), while a bundle the game wrote itself is owned by the game's app user - so
-a bundle we believe is installed that is now owned by the game means the game replaced it. Checked at app
-start and after a sync. This needs the ownership field the file layer doesn't have yet - see the
-`mod-detection-via-ownership` memory (`AzurLaneFileEntry` has no owner today; the listing command would need
-`%u` added, or a `stat` lookup).
+**Detecting a game update (built 2026-09-27, on the phone only):** the size and hash of the mod's file(s) on disk are
+compared against what the mod says it wrote; a mismatch (or a missing file) means "no longer applied". Run once for
+every installed mod whenever the library page opens. (The `mod-detection-via-ownership` memory's idea - telling a
+modded file from a genuine one by which uid wrote it - was considered but this is what got built; ownership is still a
+useful signal for other purposes, and Azur Lane's own `hashes*.csv` manifest files, found 2026-09-27, are a further
+possible source of genuine reference hashes - see the `game-hash-manifest-files` backlog note.)
 
-This is a small declarative/reconcile pattern: something sets a desire, `MobileApp` is the only thing that
-acts on it (it's the only one that touches real game files), and reports back what actually happened. It's
-what lets an install/uninstall be queued from `DesktopApp` while the phone is off the network and get
-applied whenever it reconnects - see the sync flow in [mobile-api-contract.md](mobile-api-contract.md).
+Installing and uninstalling is otherwise a plain, immediate, phone-local action: the user taps a mod's card, the
+installer writes or deletes its files via the Shizuku writer, and updates `Status` as it goes -
+see [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md) for the built installer (overlap handling,
+uninstall relying on the game's own auto-repair, the UI decisions). No queueing, no reconciling with anything remote.
 
 ## Open questions
 

@@ -9,10 +9,12 @@ Screen/flow planning for `MobileApp`'s real UI (replacing the current debug butt
 
 Primary purpose: browse the synced mod catalog and apply/remove mods against the real Azur Lane install.
 **Not** for importing new mods - that stays `DesktopApp`'s job (it's the one with the files on the PC to
-import from). The domain model already allows `MobileApp` to set `DesiredInstalled` itself, not just
-`DesktopApp`. **Decided 2026-09-25 (user): the phone can toggle install/uninstall itself**, since you're
-standing right next to the phone the mod actually lives on and having to go find a PC just to toggle a mod
-off would be a bad experience.
+import from). **Decided 2026-09-25 (user), then hardened 2026-09-26: the phone toggles install/uninstall
+itself, and only the phone** - `DesktopApp` cannot set install state at all, since you're standing right
+next to the phone the mod actually lives on and having to go find a PC just to toggle a mod off would be a bad
+experience, and the desktop/Api having a say over what is installed was explicitly ruled out. Built 2026-09-27:
+see [domain-model.md](domain-model.md)'s "Install state" and
+[install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md).
 
 Offline use: the phone syncs **all** mods from the Api, file bytes included (decided 2026-09-25, user - see
 Decisions), so switching mods around works with the Api unreachable. Restoring a character's default look
@@ -91,14 +93,15 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    (older Android versions). Calling `Unfocus()` when the page disappears did not help. Not tried: switching
    the app to `Shell`, or the commonly quoted custom-Picker workaround. Seen on the MuMu emulator (Android 12)
    only, not on a phone. Use this popup approach for any future dropdown too.
-4. **Mod detail.** Full metadata (description, author, character/skin, target files) and the
-   install/uninstall toggle.
-5. **Apply/remove progress + result.** Triggered by the toggle in (4): writes the mod's already-synced local
-   files via the existing Shizuku writer, then records the result locally and sends the
-   `POST /mods/{modId}/state` reconcile report when the Api is reachable. Needs a real result state, not just
-   success/fail: a multi-file mod like the Amagi example can partially succeed, which ends in the **Broken
-   install** state, naming the file(s) that failed, with **Retry** and **Revert** (delete what did get
-   written) actions.
+4. **Mod detail.** Full metadata (description, author, character/skin, target files); a minimal version of this is built
+   (`ModDetailsPage`, opened by a small button on every card, or automatically when installing hits a problem) - see
+   [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md). The install/uninstall toggle itself lives on the
+   card, not this page: tapping a card installs or removes it directly, no confirmation popup (decided 2026-09-26).
+5. **Apply/remove progress + result.** Triggered by tapping the card: writes the mod's already-synced local files via
+   the existing Shizuku writer, and records the result purely locally - there is no report to the Api, by decision (see
+   `mobile-api-contract.md`). Built: a multi-file mod that partially succeeds (or an install/removal cut short by the
+   app closing) ends in the **Broken install** state; retry is done by tapping the card again. Not built: naming which
+   specific file(s) failed, or a **Revert** action distinct from retrying.
 6. **Sync status.** Shows the full-library sync (see Decisions): progress, last synced time, and anything that
    needs attention. Storage limits and optimizations for it are deferred, see below.
 7. **Conflict resolution.** When the same mod changed on both the phone and the Api, the user is informed and
