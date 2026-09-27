@@ -1,7 +1,6 @@
 using System.Windows.Input;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.MobileApp.Events;
-using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
@@ -115,8 +114,6 @@ public sealed class MainViewModel : ViewModelBase
 
     public ICommand OpenSettingsCommand { get; }
 
-    public ICommand OpenDebugToolsCommand { get; }
-
     public MainViewModel(
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
@@ -145,7 +142,6 @@ public sealed class MainViewModel : ViewModelBase
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync);
         OpenSettingsCommand = CreateAsyncCommand("Opening the settings", _navigationService.PushAsync<SettingsViewModel>);
-        OpenDebugToolsCommand = CreateAsyncCommand("Opening the debug tools", _navigationService.PushPageAsync<DebugPage>);
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);

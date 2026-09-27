@@ -69,9 +69,6 @@
             <Button Text="Settings"
                     Style="{DynamicResource SecondaryButton}"
                     Command="{Binding OpenSettingsCommand}" />
-            <Button Text="Debug tools"
-                    Style="{DynamicResource SecondaryButton}"
-                    Command="{Binding OpenDebugToolsCommand}" />
             <!--#endregion -->
         </VerticalStackLayout>
     </ScrollView>

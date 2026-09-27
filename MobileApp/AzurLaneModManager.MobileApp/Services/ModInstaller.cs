@@ -7,7 +7,6 @@ using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.Events;
 using AzurLaneModManager.MobileApp.Exceptions;
-using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 namespace AzurLaneModManager.MobileApp.Services;
 
@@ -440,7 +439,7 @@ public sealed class ModInstaller
         GetGamePath(file.TargetPath);
 
     private static string GetGamePath(string targetPath) =>
-        $"{FileScanningConstants.GameFilesPath}/{targetPath}";
+        $"{AzurLaneGamePaths.GameFilesPath}/{targetPath}";
 
     private static string GetParentDirectory(string path) =>
         path[..path.LastIndexOf('/')];

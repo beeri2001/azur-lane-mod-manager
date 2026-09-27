@@ -27,7 +27,7 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
 
         builder.Services.AddSingleton<ShizukuService>();
-        builder.Services.AddSingleton(new AzurLaneFilePathGuard(FileScanningConstants.GameFilesPath));
+        builder.Services.AddSingleton(new AzurLaneFilePathGuard(AzurLaneGamePaths.GameFilesPath));
         builder.Services.AddSingleton<IAzurLaneFileReader, AzurLaneFileReader_Shizuku>();
         builder.Services.AddSingleton<IAzurLaneFileWriter, AzurLaneFileWriter_Shizuku>();
         builder.Services.AddSingleton<IAzurLaneGameProcessChecker, AzurLaneGameProcessChecker_Shizuku>();
@@ -111,12 +111,12 @@ public static class MauiProgram
             new(
                 services.GetRequiredService<IAzurLaneFileReader>(),
                 services.GetRequiredService<IAzurLaneFileWriter>(),
-                FileScanningConstants.GameFilesPath);
+                AzurLaneGamePaths.GameFilesPath);
 
         static ModInstallDebugService CreateModInstallDebugService(IServiceProvider services)
         {
             const string sourcePath = $"{ModLibraryPath}/Discord/live2d_and_dynamic/Separated/Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2";
-            const string targetPath = $"{FileScanningConstants.AssetBundlesPath}/live2d/tiancheng_cv_2";
+            const string targetPath = $"{AzurLaneGamePaths.AssetBundlesPath}/live2d/tiancheng_cv_2";
 
             return new ModInstallDebugService(
                 new AzurLaneFileReader_Shizuku(services.GetRequiredService<ShizukuService>(), new AzurLaneFilePathGuard(ModLibraryPath)),
@@ -145,7 +145,7 @@ public static class MauiProgram
             new(
                 services.GetRequiredService<IAzurLaneFileReader>(),
                 services.GetRequiredService<IAzurLaneFileWriter>(),
-                $"{FileScanningConstants.AssetBundlesPath}/shipyardicon",
-                FileScanningConstants.GameFilesPath);
+                $"{AzurLaneGamePaths.AssetBundlesPath}/shipyardicon",
+                AzurLaneGamePaths.GameFilesPath);
     }
 }

@@ -1,5 +1,3 @@
-using AzurLaneModManager.MobileApp.Prototyping;
-
 namespace AzurLaneModManager.MobileApp.Services;
 
 /// <summary>

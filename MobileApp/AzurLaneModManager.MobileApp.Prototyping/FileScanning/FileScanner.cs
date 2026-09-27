@@ -34,11 +34,11 @@ public class FileScanner
     {
         try
         {
-            bool assetBundlesExist = await _fileReader.DirectoryExistsAsync(FileScanningConstants.AssetBundlesPath, cancellationToken);
+            bool assetBundlesExist = await _fileReader.DirectoryExistsAsync(AzurLaneGamePaths.AssetBundlesPath, cancellationToken);
             if (!assetBundlesExist)
             {
-                var errorMessage = $"Game data directory not found for {FileScanningConstants.GamePackageName}.\n\n" +
-                    $"Checked path:\n{FileScanningConstants.AssetBundlesPath}\n\n" +
+                var errorMessage = $"Game data directory not found for {AzurLaneGame.PackageName}.\n\n" +
+                    $"Checked path:\n{AzurLaneGamePaths.AssetBundlesPath}\n\n" +
                     $"Please ensure:\n" +
                     $"• The game is installed and has been launched at least once\n" +
                     $"• Shizuku is running and this app is allowed to use it\n" +
@@ -51,7 +51,7 @@ public class FileScanner
 
             foreach ((BundleType bundleType, string directoryName) in DirectoryNamesByBundleType)
             {
-                string directoryPath = $"{FileScanningConstants.AssetBundlesPath}/{directoryName}";
+                string directoryPath = $"{AzurLaneGamePaths.AssetBundlesPath}/{directoryName}";
                 allBundles.AddRange(await BundleFileScanner.ScanDirectoryAsync(_fileReader, directoryPath, bundleType, cancellationToken));
             }
 
@@ -60,7 +60,7 @@ public class FileScanner
                 return new ScanResult
                 {
                     Success = false,
-                    ErrorMessage = $"No bundle files found in {FileScanningConstants.AssetBundlesPath}"
+                    ErrorMessage = $"No bundle files found in {AzurLaneGamePaths.AssetBundlesPath}"
                 };
             }
 

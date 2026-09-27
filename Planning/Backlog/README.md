@@ -24,7 +24,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
-| [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Idea |
+| [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | In progress: direction decided (project split), a prerequisite fixed (`Prototyping` was not actually deletable), the split itself not done |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |

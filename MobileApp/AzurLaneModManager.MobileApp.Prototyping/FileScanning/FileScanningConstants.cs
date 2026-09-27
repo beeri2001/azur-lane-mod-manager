@@ -1,52 +1,11 @@
-using AzurLaneModManager.Core.AzurLaneFiles;
-
 namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 /// <summary>
-/// Constants used throughout the file scanning module.
+/// Constants used throughout the file scanning module. The game's own paths live in
+/// <see cref="Core.AzurLaneFiles.AzurLaneGamePaths"/> instead, since real (non-debug) code needs those too.
 /// </summary>
 public static class FileScanningConstants
 {
-    /// <summary>
-    /// Package name of the Azur Lane EN/Global client (the only client supported).
-    /// </summary>
-    public const string GamePackageName = AzurLaneGame.PackageName;
-
-    /// <summary>
-    /// Primary external storage root. /sdcard, /mnt/sdcard and /storage/self/primary are aliases of this path.
-    /// </summary>
-    public const string StorageRoot = "/storage/emulated/0";
-
-    /// <summary>
-    /// Base path pattern for app data on Android.
-    /// </summary>
-    public const string AndroidDataPath = "Android/data";
-
-    /// <summary>
-    /// Subdirectory name for app files.
-    /// </summary>
-    public const string FilesSubdirectory = "files";
-
-    /// <summary>
-    /// Asset bundles directory name.
-    /// </summary>
-    public const string AssetBundlesDirectory = "AssetBundles";
-
-    /// <summary>
-    /// Package directory of the game: /storage/emulated/0/Android/data/com.YoStarEN.AzurLane
-    /// </summary>
-    public const string GamePackagePath = $"{StorageRoot}/{AndroidDataPath}/{GamePackageName}";
-
-    /// <summary>
-    /// The game's files directory: .../com.YoStarEN.AzurLane/files
-    /// </summary>
-    public const string GameFilesPath = $"{GamePackagePath}/{FilesSubdirectory}";
-
-    /// <summary>
-    /// The game's AssetBundles directory: .../com.YoStarEN.AzurLane/files/AssetBundles
-    /// </summary>
-    public const string AssetBundlesPath = $"{GameFilesPath}/{AssetBundlesDirectory}";
-
     /// <summary>
     /// Bundle type directory paths within AssetBundles.
     /// </summary>
