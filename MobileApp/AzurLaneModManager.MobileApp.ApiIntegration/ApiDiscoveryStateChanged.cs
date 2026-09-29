@@ -1,7 +1,6 @@
 using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.MobileApp.Services;
 
-namespace AzurLaneModManager.MobileApp.Events;
+namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
 /// <summary>
 /// The search for the Api changed state: it started, found the Api, or gave up.

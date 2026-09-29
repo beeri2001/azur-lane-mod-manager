@@ -6,9 +6,10 @@ using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
-using AzurLaneModManager.MobileApp.Events;
+using AzurLaneModManager.MobileApp.ApiIntegration;
+using AzurLaneModManager.MobileApp.ModInstall;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ModSync;
 
 public enum ModSyncState
 {

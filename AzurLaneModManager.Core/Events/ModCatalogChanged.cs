@@ -1,7 +1,6 @@
-using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 
-namespace AzurLaneModManager.MobileApp.Events;
+namespace AzurLaneModManager.Core.Events;
 
 /// <summary>
 /// A sync just changed the local mod catalog. Published once the catalog has been updated, before the sync's files are

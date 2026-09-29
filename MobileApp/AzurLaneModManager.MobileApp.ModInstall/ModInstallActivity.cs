@@ -1,7 +1,7 @@
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
-/// What <see cref="ModInstaller"/> is doing to a mod right now, reported through <see cref="Events.ModInstallProgressChanged"/>.
+/// What <see cref="ModInstaller"/> is doing to a mod right now, reported through <see cref="ModInstallProgressChanged"/>.
 /// Carries no wording or display decision of its own; those belong to whoever is watching (see <c>ModListItem</c>).
 /// </summary>
 public enum ModInstallActivity

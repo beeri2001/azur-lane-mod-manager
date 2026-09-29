@@ -1,7 +1,6 @@
 using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.MobileApp.Services;
 
-namespace AzurLaneModManager.MobileApp.Events;
+namespace AzurLaneModManager.MobileApp.ModSync;
 
 /// <summary>
 /// The sync with the Api changed state or reports new progress. A sync that ended (<see cref="ModSyncState.Synced"/> or

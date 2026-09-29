@@ -1,6 +1,7 @@
 using AzurLaneModManager.Core.Mods;
+using Microsoft.Maui.Storage;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
 /// Where the synced mods are kept on the phone, in the app's own storage: the same layout as the Api's library (see

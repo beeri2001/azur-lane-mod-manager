@@ -1,7 +1,6 @@
 using AzurLaneModManager.Core.Mods;
-using AzurLaneModManager.MobileApp.Services;
 
-namespace AzurLaneModManager.MobileApp.Exceptions;
+namespace AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
 /// <summary>
 /// Thrown by <see cref="ModInstaller.InstallAsync"/> when a file of the mod is not completely on the phone yet.

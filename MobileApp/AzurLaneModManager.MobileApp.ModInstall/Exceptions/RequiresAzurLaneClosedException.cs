@@ -1,7 +1,6 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.MobileApp.Services;
 
-namespace AzurLaneModManager.MobileApp.Exceptions;
+namespace AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
 /// <summary>
 /// Thrown wherever Azur Lane is expected to be closed (<see cref="IAzurLaneGameProcessChecker.IsGameRunningAsync"/>

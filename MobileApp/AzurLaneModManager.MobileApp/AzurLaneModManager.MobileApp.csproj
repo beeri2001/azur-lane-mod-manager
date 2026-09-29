@@ -5,6 +5,9 @@
     <ProjectReference Include="..\..\AzurLaneModManager.Data\AzurLaneModManager.Data.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.Prototyping\AzurLaneModManager.MobileApp.Prototyping.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.ApiIntegration\AzurLaneModManager.MobileApp.ApiIntegration.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModSync\AzurLaneModManager.MobileApp.ModSync.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModInstall\AzurLaneModManager.MobileApp.ModInstall.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0-android</TargetFramework>

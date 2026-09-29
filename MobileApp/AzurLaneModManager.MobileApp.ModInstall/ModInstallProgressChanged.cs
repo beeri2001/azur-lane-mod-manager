@@ -1,7 +1,6 @@
 using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.MobileApp.Services;
 
-namespace AzurLaneModManager.MobileApp.Events;
+namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
 /// What <see cref="ModInstaller"/> is doing to a mod changed. Carries only the fact, not a message or a display decision -

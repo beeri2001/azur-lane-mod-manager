@@ -1,6 +1,6 @@
 # Group the MobileApp's Services into subfolders, or split into projects
 
-- **Status:** In progress - direction decided (project split, not subfolders), a prerequisite fixed, the split itself not done
+- **Status:** Done - split into three new projects (`ApiIntegration`, `ModSync`, `ModInstall`)
 - **Origin:** user, 2026-09-27 ("group the MobileApp's services into a couple of sub-directories for cleaner structure, or maybe even add some more projects to split features")
 - **Related:** [shizuku-file-access-plan.md](../../MobileApp) (the `ShizukuAccess` and `Prototyping` projects already split out), [main-form-ui-redesign.md](main-form-ui-redesign.md)
 
@@ -54,7 +54,30 @@ that the solution keeps working if `Prototyping` is deleted, since it's meant to
 `MauiProgram.cs` still references `Prototyping` (registering `FileScanner` and the debug services), which is fine -
 that is the intended, deliberate wiring point, not an accidental leak.
 
-## Still open
+## Done: the project split (2026-09-29)
 
-The actual project split(s) - which pieces of `Services` earn their own project - is not decided yet; the
-investigation above was a prerequisite, not the split itself.
+Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
+
+- **`AzurLaneModManager.MobileApp.ApiIntegration`** (net10.0-android, `UseMauiEssentials=true` + an explicit
+  `Microsoft.Maui.Essentials` package reference - `UseMauiEssentials` alone no longer pulls in the package since
+  .NET 8): `ApiDiscoveryService` and `ApiDiscoveryStateChanged`. Kept separate from `ModSync` since discovery is
+  more general and other Api-using features may want it later, per the user's request.
+- **`AzurLaneModManager.MobileApp.ModSync`** (net10.0-android, references `ApiIntegration` and `ModInstall`):
+  `ModSyncService` and `SyncStateChanged`. Needs `ModInstall` for `LocalModStorage` (sync writes downloaded files
+  there and deletes a removed mod's folder).
+- **`AzurLaneModManager.MobileApp.ModInstall`** (net10.0-android, `UseMauiEssentials=true`; not plain net10.0 as
+  first planned - `LocalModStorage` needs `Microsoft.Maui.Storage.FileSystem.AppDataDirectory`, which is not
+  available outside an Android/MAUI target): `ModInstaller`, `LocalModStorage`, `ModInstallActivity`,
+  `ModInstallExceptionMessages`, `IGameLauncher`, `ModInstallStateChanged`, `ModInstallProgressChanged`, and all
+  7 exception types (now under an `Exceptions/` subfolder of this project, not the main app).
+- **`ModCatalogChanged`** moved from `MobileApp/Events` into `AzurLaneModManager.Core/Events` - it is the one
+  event genuinely shared between `ModSync` (publishes it) and `ModInstall` (subscribes, to forget removed mods'
+  gates), and putting it in Core avoids a circular reference between those two projects.
+- Stayed in the main app's `Services` folder (cross-cutting app plumbing, not an isolated feature):
+  `INavigationService`/`NavigationService`/`PageRegistry`, `IDialogService`/`DialogService`, `ThemeService`,
+  `AndroidErrorReporter`, `ShizukuFormLauncher`, and `GameLauncher` (the Android implementation of the now-moved
+  `IGameLauncher`, same split as Shizuku's file reader/writer against their portable interfaces).
+
+Verified with a full solution build (`dotnet build AzurLaneModManager.sln`, all 12 projects) and a plain rebuild
+after temporarily reviewing the dependency graph - no circular project references, no leftover reference to the
+old `MobileApp.Services`/`Events`/`Exceptions` locations for anything that moved.

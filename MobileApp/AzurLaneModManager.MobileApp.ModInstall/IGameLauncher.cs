@@ -1,6 +1,6 @@
-using AzurLaneModManager.MobileApp.Exceptions;
+using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
 /// Starts Azur Lane, so a mod can be applied and the game opened from one place.

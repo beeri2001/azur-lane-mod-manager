@@ -1,6 +1,5 @@
-using AzurLaneModManager.MobileApp.Services;
 
-namespace AzurLaneModManager.MobileApp.Exceptions;
+namespace AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
 /// <summary>
 /// Thrown wherever Azur Lane is expected to be installed (<see cref="IGameLauncher.IsInstalled"/>) but is not.

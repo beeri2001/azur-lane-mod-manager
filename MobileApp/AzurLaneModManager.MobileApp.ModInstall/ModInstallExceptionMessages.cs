@@ -1,8 +1,8 @@
 using AzurLaneModManager.Core.Mods;
-using AzurLaneModManager.MobileApp.Exceptions;
+using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mvvm;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
 /// The display text for every exception <see cref="ModInstaller"/> can throw, kept in one place instead of inside the

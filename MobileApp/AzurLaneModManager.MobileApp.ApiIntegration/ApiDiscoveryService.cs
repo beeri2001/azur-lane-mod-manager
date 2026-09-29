@@ -7,9 +7,9 @@ using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Requests;
-using AzurLaneModManager.MobileApp.Events;
+using Microsoft.Maui.Storage;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
 public enum ApiDiscoveryState
 {

@@ -1,6 +1,7 @@
 using Android.Content;
 using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.MobileApp.Exceptions;
+using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
 namespace AzurLaneModManager.MobileApp.Services;
 

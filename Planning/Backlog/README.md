@@ -24,7 +24,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the desktop client, editing and retiring the commands are open |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
-| [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | In progress: direction decided (project split), a prerequisite fixed (`Prototyping` was not actually deletable), the split itself not done |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
@@ -45,6 +44,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Done (2026-09-29): split into `ApiIntegration`, `ModSync`, `ModInstall` projects |
 | [Don't show exception messages directly in the UI](exception-messages-shown-in-ui.md) | Done (2026-09-27): `ModInstallException` split into typed exceptions carrying facts, display text mapped in a new shared `ExceptionMessages` |
 | [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Done (2026-09-26/27, `5340d68`): install/uninstall, conflict handling, per-mod locking, the WAL fix, a real-bundle test on MuMu |
 | [Don't write or delete mod files while Azur Lane is running](dont-write-while-game-running.md) | Done (2026-09-27): `ModInstaller` refuses to install/uninstall while the game is running, checked via Shizuku (`pidof`) |

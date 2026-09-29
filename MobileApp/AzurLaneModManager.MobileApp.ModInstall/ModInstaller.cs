@@ -5,10 +5,9 @@ using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
-using AzurLaneModManager.MobileApp.Events;
-using AzurLaneModManager.MobileApp.Exceptions;
+using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
 /// Puts a synced mod into the game and takes it out again. A mod is installed by writing each of its files from the phone's
