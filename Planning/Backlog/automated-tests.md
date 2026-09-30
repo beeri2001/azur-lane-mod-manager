@@ -1,8 +1,9 @@
 # Automated tests in the repository
 
-- **Status:** To do
+- **Status:** Planned: the shared libraries' tests are a cloud task; the Api and `ModInstaller` follow as their own tasks
 - **Origin:** user, 2026-09-25 ("remind me about the tests, just put it in the backlog")
-- **Reminder:** bring this up again at a sensible moment, for example after the next round of quick items
+- **Task plans:** [Tests for Core, Mvvm and Data](../Tasks/tests-core-mvvm-data.md),
+  [Integration tests for the Api](../Tasks/tests-api.md)
 
 ## What
 
@@ -28,3 +29,50 @@ The device runs (MuMu, the phone: sync, discovery, the UI click-through) need An
 scripts for now; decide later whether to keep them in the repo (for example a `Testing/` folder with a README). Parts of
 the sync suite could become xUnit tests if the sync core moved out of the Android project into a platform-neutral
 library, so it can run against the Api in-process. That would be a refactor and a separate decision.
+
+## `ModInstaller` (install/uninstall) manual coverage, 2026-09-26/27 - candidates for this plan
+
+Built and exercised while building the install feature ([install-mods-on-the-phone.md](install-mods-on-the-phone.md)),
+none of it committed as tests. Scripts live only in the session scratchpad. Grouped by what would actually convert:
+
+**Would convert to xUnit against a real `ModCatalogStore` + a faked `IAzurLaneFileReader`/`IAzurLaneFileWriter`**
+(`ModInstaller` only depends on those two interfaces, the store, and the event bus - no Android/Shizuku type in its own
+logic, so it does not need a device):
+- Install writes every file and verifies its hash back; a failed write cleans up what it wrote and the mod returns to
+  its previous status (or Broken install if even that fails).
+- Uninstall deletes every file (idempotent); a failure mid-way leaves Broken install and can be repeated.
+- A mod that is not fully synced refuses to install (`EnsureFilesAreOnThePhone`).
+- Installing a mod that overlaps an already-installed one: refused unless `replaceConflicts`; with it, the conflicting
+  mod is uninstalled first and its state rolled back if the new install then fails.
+- `VerifyInstalledAsync`: an installed mod whose file changed size/hash becomes `NoLongerApplied`; a mod actually
+  `Installing`/`Uninstalling` is left alone; one stuck in that status with nothing running (simulated: its gate never
+  taken) becomes `BrokenInstall`.
+- Per-mod locking: two different mods' `InstallAsync`/`UninstallAsync` run concurrently without blocking each other;
+  the same mod's two concurrent calls serialize, and the second either waits or times out
+  (`ModInstallException`) - a `SemaphoreSlim`-based fake or a real short timeout constant makes this fast to test.
+  A replace-install's multi-id lock (target + every conflict, sorted) never deadlocks against another install that
+  needs an overlapping set - this is the one most worth a dedicated concurrency test, since it is exactly what the
+  2026-09-27 redesign was for.
+- `ForgetRemovedMods`: a `ModCatalogChanged` event with a mod in `RemovedMods` drops that mod's entry from the gate
+  dictionary (a held gate is unaffected, only forgotten mods with no gate are pruned).
+
+**Needs a real device (MuMu first) - stays a script for now:**
+- Full click-through suite (`install-device-test.sh`, 46 checks after the WAL fix): one-tap install/uninstall with no
+  popup; installing while another independent mod is mid-install (watch `Installing`/`Uninstalling` show on the card);
+  the overlap flow through the mod-details page ("replaces the same game files as..." -> "Replace 'X' and install");
+  a game-changed file turning an installed mod into `No longer applied` and letting one tap reinstall it; a
+  not-fully-synced mod refusing installation with the right message and no replace offered; the small "i" button
+  opening details from any state; the `Installing`/`Uninstalling` card states actually appearing mid-write for a
+  150-file mod.
+- Real concurrency proof: two different 100-file mods tapped back to back both show `Installing` at the same time (per-
+  card `AsyncRelayCommand`s, not the shared one); triple-tapping the same card produces exactly one install, no crash,
+  no stray `ModInstallException` from a blocked second attempt.
+- The SQLite `WAL`/busy-timeout fix itself: only reproduced live on MuMu (an install and `VerifyInstalledAsync` writing
+  at the same time hit `SQLite Error 5: database is locked` before the fix); an off-device console repro
+  (`catalog-stress-test`, hammering `ModCatalogStore` concurrently) never reproduced it even with the timeout forced to
+  0 - the collision window is too small on a fast local SSD. A future test for this needs either the real device or a
+  way to force the collision (an artificial delay inside a transaction) rather than relying on timing luck.
+- Real-bundle end-to-end (not just scratch files): two real imported mods (a live2d skin, a login-screen background)
+  installed and uninstalled through the app's own UI on MuMu, verified byte-for-byte on-device (`adb sha256sum`,
+  `root`-owned confirming Shizuku wrote them) and confirmed visually correct in-game by the user; the game's own
+  auto-repair restoring the genuine file afterward.

@@ -16,8 +16,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
-| [Automated tests in the repository](automated-tests.md) | To do, with a reminder |
-| [Tests for the Api's draft endpoints](api-draft-tests.md) | Notes only: what the scratch checks do, to become real tests |
+| [Automated tests in the repository](automated-tests.md) | Planned as cloud tasks: the shared libraries first ([task plan](../Tasks/tests-core-mvvm-data.md)) |
+| [Tests for the Api's draft endpoints](api-draft-tests.md) | Planned as a cloud task ([task plan](../Tasks/tests-api.md)) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -26,6 +26,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
+| [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | To do, before the import review screen |
+| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Designed ([design](../importer.md)), planned as cloud tasks: tests, then implementation |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |

@@ -1,6 +1,7 @@
 # Problems found importing real downloaded mods
 
-- **Status:** Open notes; goal is importing real downloaded mods out of the box, no manual massaging first
+- **Status:** Open notes; goal is importing real downloaded mods out of the box, no manual massaging first. The importer
+  is expected to change a lot for this: see [importer-format-detection.md](importer-format-detection.md)
 - **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
   ("we would like to be able to import these out-of-the-box eventually")
 - **Related:** [pc-mod-library-and-api-import.md] (memory), `AzurLaneModManager.Importing/LoadingBackgroundFilesFormat.cs`,
@@ -49,6 +50,10 @@ means every background/login mod imported from one date folder gets the same noi
 nothing about the mod and is identical across every mod imported from that folder in one go. Confirmed while importing
 the renamed `login` file from a scratch folder named `login-src`: the mod became `"login (login-src)"`. Worth reconsidering
 the naming rule for this format specifically (maybe just the file name, with the date recorded elsewhere if it matters).
+
+**Decided for the new importer (2026-09-29, [../importer.md](../importer.md), decision 3):** a loose bundle is named after
+the file alone; only when two proposals in one import would get the same name (two different `login` files in
+`Small Files`) do both get their folder's name added.
 
 ## Not a problem, but worth noting
 

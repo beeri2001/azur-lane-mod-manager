@@ -1,0 +1,29 @@
+# Tasks
+
+Technical plans for work that is handed to Claude Code cloud sessions (see [CLAUDE.md](../../CLAUDE.md), "Working in a
+cloud session"). Each plan is worked out with the user first and committed on `cloud/develop`. A cloud session then
+implements it on its own branch, `cloud/feature/<name>`, created from `cloud/develop`. The result is reviewed, built and
+tested locally before it is merged back into `cloud/develop`.
+
+A task comes from a backlog item in [../Backlog/](../Backlog/README.md); the backlog item links to its task plan.
+
+## Tasks
+
+| Task | Backlog item | Branch | Status |
+|---|---|---|---|
+| [Tests for Core, Mvvm and Data](tests-core-mvvm-data.md) | [Automated tests in the repository](../Backlog/automated-tests.md) | `cloud/feature/tests-core-mvvm-data` | Planned |
+| [Integration tests for the Api](tests-api.md) | [Tests for the Api's draft endpoints](../Backlog/api-draft-tests.md) | `cloud/feature/tests-api` | Planned, after the first task |
+| [Tests for the new importer](importer-tests.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `cloud/feature/importer-tests` | Planned, after the first task |
+| [Implement the new importer](importer-implementation.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `cloud/feature/importer` (on top of `importer-tests`) | Planned, after the importer tests; both merged together |
+
+## Layout of a task file
+
+- **Header:** backlog item, branch, status.
+- **Goal:** what the task delivers, in a few sentences.
+- **Decisions:** what is settled. The implementing session does not change these; when one turns out not to work, it
+  stops and asks.
+- **Files:** what to add or change, and the existing code to use.
+- **Steps**, then the **cases** or behaviour to build.
+- **Out of scope:** what the task must not touch.
+- **Done when:** the checks that must pass, with the exact commands.
+- **Docs:** which planning and backlog files to update.

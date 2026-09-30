@@ -1,7 +1,8 @@
 # Tests for the Api's draft endpoints (to become real tests)
 
-- **Status:** Notes only; the checks exist as a throwaway console client and a manual restart run, not in the repo
+- **Status:** Planned as a cloud task; until then the checks exist only as a throwaway console client and a manual restart run
 - **Origin:** user, 2026-09-26 ("note down the tests you have created for this now, just what they do")
+- **Task plan:** [Integration tests for the Api](../Tasks/tests-api.md)
 - **Related:** [automated-tests.md](automated-tests.md), [import-and-remove-through-the-api.md](import-and-remove-through-the-api.md), [api.md](../api.md) ("Drafts: uploading and deleting mods")
 
 ## What this is

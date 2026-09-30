@@ -1,0 +1,86 @@
+# AzurLaneModManager: rules for Claude Code
+
+This file is for Claude Code sessions working in this repository, both local and in the cloud. It holds the rules the
+code must follow, and how a cloud session works on a task. Also follow [.github/copilot-instructions.md](.github/copilot-instructions.md).
+
+## The solution
+
+- `AzurLaneModManager.Core`, `.Data`, `.Mvvm`, `.Importing`, `Api/AzurLaneModManager.Api`: plain `net10.0`.
+- `MobileApp/*`: `net10.0-android` (MAUI). Needs the Android SDK and a JDK.
+- `DesktopApp/*`: the desktop client.
+- `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
+  `Planning/Tasks/` holds the technical plans for tasks handed to cloud sessions.
+- `Directory.Build.props` sets `TreatWarningsAsErrors=true`: a single warning fails the build. Suppress a specific
+  warning only where it is raised, with a comment saying why.
+
+## Working in a cloud session
+
+- Your task is a file in `Planning/Tasks/`. Read it fully before starting. Its "Decisions" section is settled: do not
+  change those decisions. If something in the task is unclear, contradicts the code, or needs a design decision the file
+  does not make, stop and ask instead of guessing.
+- The cloud machine has no Android SDK, so do not build the whole solution and do not build `MobileApp/*` projects.
+  Build and test only the projects named in the task, for example `dotnet build AzurLaneModManager.Core` and
+  `dotnet test Tests/AzurLaneModManager.Tests`. Do not change `MobileApp/*` code unless the task says so.
+- Work on the branch the task names (`cloud/feature/<name>`), created from `cloud/develop`, the base branch for all
+  cloud work. Push that branch; do not merge it into `cloud/develop`, `develop` or `main`, and do not open a pull request
+  unless asked.
+- Every commit must build on its own (not only the last one), and no commit contains temporary logging, experiments or
+  commented-out code.
+- Finish with the task's "Done when" checks passing and zero warnings, then report what you did, anything you could not
+  do, and any open question.
+
+## Tests and data
+
+- Tests never touch real data: every test uses its own temporary directory (and deletes it afterwards), never the
+  user's data directory, `%LocalAppData%`, or a path from `appsettings.*.json`. When a test starts the Api, it must set
+  the data directory itself and the test must fail rather than fall back to a default location.
+- Tests must not depend on timing luck: no `Task.Delay` to "wait long enough"; use signals (`TaskCompletionSource`,
+  `SemaphoreSlim`) to order concurrent steps.
+
+## C# style
+
+- No primary constructors and no positional records. Declare the fields or properties and write a normal constructor.
+- No property patterns (`x is { Task.IsCompleted: false }`); write the explicit checks (`x is not null && !x.Task.IsCompleted`).
+- No abbreviations in names (`directoryPath`, not `dirPath`). Fields are `_camelCase`; async methods end in `Async`.
+- Explicit types instead of `var`. `new TypeName(...)` rather than target-typed `new(...)` for a returned object.
+- Member order in a type: fields and properties, then methods, then nested types. Public above private within each group.
+- A method or local function whose body is one expression or one statement is expression-bodied, with `=>` at the end
+  of the signature line and the body on the next line, indented:
+  ```csharp
+  public Task CloseAsync() =>
+      _navigationService.CloseModalAsync<ShizukuViewModel>();
+  ```
+  Bodies with two or more statements stay blocks. Constructors stay blocks.
+- LINQ, over the database and in memory: query syntax, a singular range variable (`from mod in database.Mods`),
+  separate `where` clauses instead of `&&`, and materialize (`ToListAsync()`, `ToList()`) on its own line after building
+  the query. A single call without a chain (`mods.Any(...)`) stays method syntax.
+- Prefer named local functions over multi-line lambdas; short one-expression lambdas are fine.
+- Use `nameof()` when a string names a code element.
+- Do not index the same array position repeatedly (`parts[0]` ... `parts[0]`): read it once into a named local.
+- Fixed lookups (codes to values, known names) are `readonly` dictionary or set fields, not switch helper methods; a
+  short text code that is compared in several places is parsed once into a private enum.
+- Never `async void`, and never discard a task with `_ = SomethingAsync();`. Background work that is not awaited is
+  `Task.Run(...)` with the try/catch inside the delegate.
+- Do not write which thread a method must be called from in comments or names. A method that really needs the main
+  thread checks it and throws `InvalidOperationException`.
+- Doc comments: what makes a method throw goes in `<exception cref="...">` tags, not in the `<summary>`.
+- Services report facts (enums, typed values, typed exceptions), never UI text or display decisions; the view model
+  decides what is shown. Never show an exception's `.Message` in the UI.
+- "Only one at a time" logic: one non-throwing `TryEnter`-style primitive, named wrappers per failure policy, and core
+  operations that know nothing about the gate. No "already holds the lock" bool parameters.
+- Colours live only in `AzurLaneModManager.Core.Theme.AppPalette`.
+
+## Docs
+
+- When a task finishes a backlog item or changes its state, update its file in `Planning/Backlog/` (status and what was
+  done) and its row in `Planning/Backlog/README.md`. Keep `Planning/*.md` in line with what the code now does.
+
+## Commit messages
+
+- The first line is one complete sentence in the past tense, ending with a period, saying **what** changed (the result),
+  not how the work was done: "Added xUnit tests for the event bus and the commands." not "Add tests" and not
+  "Wrote tests by converting the scratch checks".
+- A commit with more than one distinct piece gets a blank line and then a bullet list, one short bullet per piece.
+  Identifiers (types, methods, routes, file names) go in single backticks. The last bullet is a `Docs:` or `Backlog:`
+  line when planning docs changed. A small single-purpose commit is just the one line.
+- No trailers of any kind: no `Co-Authored-By`, no `Claude-Session`, no other attribution.

@@ -42,8 +42,10 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 
 ## Still open
 
-- **The desktop client:** the DesktopApp is still an empty template. It has to pick a folder, read it with the formats from
-  `AzurLaneModManager.Importing`, and upload the mods with the request classes; then the test commands can go.
+- **The desktop client:** the DesktopApp is still an empty template. It has to pick a folder or a file, read it with the
+  new importer ([../importer.md](../importer.md), `ImportPlanner`), show the plan for review, and upload the accepted mods
+  with the request classes; then the test commands and the old formats can go. The review screen must validate thoroughly
+  before the user can accept (user, 2026-09-29; the rules are in the design, "Where it runs").
 - **Editing a mod** (`PUT /mods/{id}`): renaming and changing its metadata, bumping the revision (the sync already handles a
   renamed mod's folder). Not built.
 - **Safety:** these endpoints change data and the Api has no login; the network is the trust ([auth-and-pairing.md](auth-and-pairing.md)).
