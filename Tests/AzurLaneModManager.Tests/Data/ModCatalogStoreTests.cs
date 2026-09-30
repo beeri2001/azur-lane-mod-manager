@@ -64,8 +64,7 @@ public sealed class ModCatalogStoreTests
         Assert.Equal("New mod", storedMod.Name);
     }
 
-    [Fact(Skip = "Bug (Planning/Backlog/upsert-mod-new-file-bug.md): UpsertModAsync throws " +
-        "DbUpdateConcurrencyException when the update adds a new file to an existing mod.")]
+    [Fact]
     public async Task UpsertUpdatesAnExistingModsMetadataAndFilesButLeavesInstallStateAlone()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();

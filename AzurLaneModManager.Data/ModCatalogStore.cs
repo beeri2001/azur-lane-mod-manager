@@ -211,9 +211,14 @@ public sealed class ModCatalogStore
 
             ModFile? existingFile = existingMod.Files.FirstOrDefault(file => file.Id == updatedFile.Id);
             if (existingFile is null)
+            {
+                database.ModFiles.Add(updatedFile);
                 existingMod.Files.Add(updatedFile);
+            }
             else
+            {
                 database.Entry(existingFile).CurrentValues.SetValues(updatedFile);
+            }
         }
     }
 

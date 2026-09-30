@@ -14,7 +14,7 @@
   delivery, concurrency, async handlers), `ModFolderLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
 - `AzurLaneModManager.Mvvm`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`, `ExceptionMessages`.
 - `AzurLaneModManager.Data`: the catalog database's first-use initialization lock, `ModCatalogStore`,
-  `ModDraftStore`. One case (`UpsertModAsync` adding a new file to an existing mod) is skipped and reported as a bug:
+  `ModDraftStore`. They found a bug in `UpsertModAsync` (adding a new file to an existing mod), since fixed:
   [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
 
 `Tests/AzurLaneModManager.Api.Tests` runs the real Api in-process (`WebApplicationFactory`) over a temporary data

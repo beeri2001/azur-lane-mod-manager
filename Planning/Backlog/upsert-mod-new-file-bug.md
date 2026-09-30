@@ -1,6 +1,6 @@
 # Updating a mod that gained a file fails
 
-- **Status:** Open bug, found 2026-09-30, not fixed
+- **Status:** Fixed (2026-09-30), found the same day
 - **Origin:** found by the tests for the shared libraries (`ModCatalogStoreTests`)
 - **Related:** [automated-tests.md](automated-tests.md), [import-and-remove-through-the-api.md](import-and-remove-through-the-api.md)
 
@@ -22,7 +22,7 @@ happened in practice.
 
 ## Fix
 
-Add the new file through the context (`database.ModFiles.Add(updatedFile)`, or mark its entry `Added`) instead of only
-through the navigation. The skipped test
-`ModCatalogStoreTests.UpsertUpdatesAnExistingModsMetadataAndFilesButLeavesInstallStateAlone` covers it: remove its `Skip`
-with the fix.
+`UpdateMod` now adds a file that is new to the mod through the context (`database.ModFiles.Add(updatedFile)`), so EF
+Core inserts it. The test `ModCatalogStoreTests.UpsertUpdatesAnExistingModsMetadataAndFilesButLeavesInstallStateAlone`
+covers it (a kept file with new contents, a removed file, an added file, the install state left alone) and is no longer
+skipped. It could not be reproduced through the app yet, since mods cannot be edited on the Api.
