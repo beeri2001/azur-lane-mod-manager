@@ -3,7 +3,8 @@
 - **Backlog items:** [Tests for the Api's draft endpoints](../Backlog/api-draft-tests.md),
   [Automated tests in the repository](../Backlog/automated-tests.md)
 - **Branch:** `cloud/feature/tests-api`, created from `cloud/develop`
-- **Status:** Planned (2026-09-29)
+- **Status:** Done (2026-09-30), implemented locally. The upload endpoint did need the body size change (decision 2):
+  the in-process test server has no request body limit.
 - **Needs first:** [tests-core-mvvm-data.md](tests-core-mvvm-data.md) merged into `cloud/develop` (same test style and
   helpers; this project may copy the small `TemporaryDirectory` helper rather than reference that project)
 

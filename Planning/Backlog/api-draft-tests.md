@@ -1,6 +1,7 @@
 # Tests for the Api's draft endpoints (to become real tests)
 
-- **Status:** Planned as a cloud task; until then the checks exist only as a throwaway console client and a manual restart run
+- **Status:** Done (2026-09-30): the checks are tests in `Tests/AzurLaneModManager.Api.Tests` (37 tests), except the
+  MuMu sync run and a commit whose database write fails
 - **Origin:** user, 2026-09-26 ("note down the tests you have created for this now, just what they do")
 - **Task plan:** [Integration tests for the Api](../Tasks/tests-api.md)
 - **Related:** [automated-tests.md](automated-tests.md), [import-and-remove-through-the-api.md](import-and-remove-through-the-api.md), [api.md](../api.md) ("Drafts: uploading and deleting mods")
@@ -80,11 +81,23 @@ directions are checked with ids of the other kind)
 
 ## Not checked yet (worth adding)
 
+Now covered by the tests:
+
 - Two files of one draft arriving at the same time both end up marked as received.
-- A commit that fails halfway (the database write fails) leaves the draft as it was, and the mod does not exist.
-- The database holds no mod row and no draft row for the same id at any time.
-- The commit while a file of the same draft is still being received answers 409.
-- Cancelling while a file is being received answers 409.
+- After a commit the database holds the mod and no draft with that id (checked right after the commit, not "at any time").
+- The commit while a file of the same draft is still being received answers 409 (checked on `ModDraftService`, where
+  the busy state lives).
+- Cancelling while a file is being received answers 409 (the same way).
+
+Also added: a `Range` download answers 206 with that part, a JPEG preview is stored as `preview.jpg`, and on Windows a
+mod or stale folder with a file held open is refused (409, or listed under `Failures`) while the catalog stays as it
+was. The large file is 40 MB instead of 100 MB, and runs on the in-process test server, which has no request body limit:
+it proves the hashing and storing of a big body, not that Kestrel's limit is lifted.
+
+Still not covered:
+
+- A commit that fails halfway (the database write fails) leaves the draft as it was, and the mod does not exist. There
+  is no clean way to make the database write fail without changing the production code.
 
 ## Not a repo test
 

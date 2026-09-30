@@ -12,7 +12,7 @@ A task comes from a backlog item in [../Backlog/](../Backlog/README.md); the bac
 | Task | Backlog item | Branch | Status |
 |---|---|---|---|
 | [Tests for Core, Mvvm and Data](tests-core-mvvm-data.md) | [Automated tests in the repository](../Backlog/automated-tests.md) | `cloud/feature/tests-core-mvvm-data` | Done (2026-09-30), reviewed and fixed locally |
-| [Integration tests for the Api](tests-api.md) | [Tests for the Api's draft endpoints](../Backlog/api-draft-tests.md) | `cloud/feature/tests-api` | Planned, after the first task |
+| [Integration tests for the Api](tests-api.md) | [Tests for the Api's draft endpoints](../Backlog/api-draft-tests.md) | `cloud/feature/tests-api` | Done (2026-09-30), implemented locally |
 | [Tests for the new importer](importer-tests.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `cloud/feature/importer-tests` | Planned, after the first task |
 | [Implement the new importer](importer-implementation.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `cloud/feature/importer` (on top of `importer-tests`) | Planned, after the importer tests; both merged together |
 

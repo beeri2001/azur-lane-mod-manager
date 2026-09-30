@@ -15,8 +15,11 @@ public sealed class UploadModDraftFileEndpoint : ApiEndpoint
 
     private static async Task<IResult> HandleAsync(Guid modId, string targetPath, HttpContext httpContext, ModDraftService drafts, CancellationToken cancellationToken)
     {
-        // A mod's bundle files can be far larger than the server's default limit for a request body.
-        httpContext.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = null;
+        // A mod's bundle files can be far larger than the server's default limit for a request body. Not every server has
+        // such a limit (the in-process test server has none).
+        IHttpMaxRequestBodySizeFeature? bodySizeLimit = httpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (bodySizeLimit is not null)
+            bodySizeLimit.MaxRequestBodySize = null;
 
         try
         {

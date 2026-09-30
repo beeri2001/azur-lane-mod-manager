@@ -179,3 +179,6 @@ async Task RunImportAsync()
         Environment.ExitCode = 1;
     }
 }
+
+// Public so the integration tests can start the Api in-process through it (the class of top-level statements is internal).
+public partial class Program;

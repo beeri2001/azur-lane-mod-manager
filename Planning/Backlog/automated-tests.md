@@ -1,7 +1,7 @@
 # Automated tests in the repository
 
-- **Status:** In progress: the shared libraries have tests (`Tests/AzurLaneModManager.Tests`), the Api and
-  `ModInstaller` follow
+- **Status:** In progress: the shared libraries and the Api have tests; the new importer's tests and `ModInstaller`
+  follow
 - **Origin:** user, 2026-09-25 ("remind me about the tests, just put it in the backlog")
 - **Task plans:** [Tests for Core, Mvvm and Data](../Tasks/tests-core-mvvm-data.md),
   [Integration tests for the Api](../Tasks/tests-api.md)
@@ -17,11 +17,17 @@
   `ModDraftStore`. One case (`UpsertModAsync` adding a new file to an existing mod) is skipped and reported as a bug:
   [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
 
-Run them with `dotnet test --project Tests/AzurLaneModManager.Tests`. `global.json` makes `dotnet test` use
+`Tests/AzurLaneModManager.Api.Tests` runs the real Api in-process (`WebApplicationFactory`) over a temporary data
+directory and checks its endpoints over HTTP: the draft flow, reading and deleting mods, a restart and the stale
+directories (see [api-draft-tests.md](api-draft-tests.md)). The storage paths are set through environment variables,
+which win over `appsettings.Local.json`, and every test host refuses to run when its storage is not inside the test's
+own directory.
+
+Run them with `dotnet test --project Tests/<project>`. `global.json` makes `dotnet test` use
 Microsoft.Testing.Platform, so a solution is passed as `--solution` (as `Scripts/validate-commit.ps1` does).
 
-The importer, the Api and `ModInstaller` are not covered yet; they were throwaway console projects in a session
-scratchpad and shell scripts (not committed): 28 unit-style checks and about 40 device checks.
+The importer and `ModInstaller` are not covered yet; they were throwaway console projects in a session scratchpad and
+shell scripts (not committed): 28 unit-style checks and about 40 device checks.
 
 ## Plan
 

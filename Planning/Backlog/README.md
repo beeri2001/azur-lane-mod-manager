@@ -16,9 +16,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
-| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries have tests ([task plan](../Tasks/tests-core-mvvm-data.md)), the Api and `ModInstaller` follow |
+| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries and the Api have tests; the new importer's tests and `ModInstaller` follow |
 | [Updating a mod that gained a file fails](upsert-mod-new-file-bug.md) | Open bug, found by the tests; not hit yet, since mods cannot be edited on the Api |
-| [Tests for the Api's draft endpoints](api-draft-tests.md) | Planned as a cloud task ([task plan](../Tasks/tests-api.md)) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -47,6 +46,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Tests for the Api's draft endpoints](api-draft-tests.md) | Done (2026-09-30): 37 tests in `Tests/AzurLaneModManager.Api.Tests` ([task plan](../Tasks/tests-api.md)) |
 | [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Done (2026-09-29): split into `ApiIntegration`, `ModSync`, `ModInstall` projects |
 | [Don't show exception messages directly in the UI](exception-messages-shown-in-ui.md) | Done (2026-09-27): `ModInstallException` split into typed exceptions carrying facts, display text mapped in a new shared `ExceptionMessages` |
 | [Install and uninstall mods on the phone](install-mods-on-the-phone.md) | Done (2026-09-26/27, `5340d68`): install/uninstall, conflict handling, per-mod locking, the WAL fix, a real-bundle test on MuMu |
