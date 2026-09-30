@@ -7,7 +7,8 @@ internal sealed class TemporaryDirectory : IDisposable
 {
     public TemporaryDirectory()
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AzurLaneModManager.Tests", Guid.NewGuid().ToString("N"));
+        string testsDirectory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AzurLaneModManager.Tests");
+        Path = System.IO.Path.Combine(testsDirectory, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
     }
 

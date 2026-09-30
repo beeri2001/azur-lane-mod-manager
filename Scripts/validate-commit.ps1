@@ -117,9 +117,9 @@ try {
 
     if ($buildSucceeded -and $RunTests) {
         Write-Host "Running tests..."
-        dotnet test $solution -c Debug --nologo -v minimal `
-            "-p:JavaSdkDirectory=$JavaSdkDirectory" `
-            "-p:AndroidSdkDirectory=$AndroidSdkDirectory"
+        # global.json runs dotnet test on Microsoft.Testing.Platform, which takes the solution as --solution. The
+        # build above already built everything, so the tests run without building again.
+        dotnet test --solution $solution -c Debug --no-build
         $testsSucceeded = ($LASTEXITCODE -eq 0)
     }
 }

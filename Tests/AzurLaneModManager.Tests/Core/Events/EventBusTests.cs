@@ -5,6 +5,8 @@ namespace AzurLaneModManager.Tests.Core.Events;
 
 public sealed class EventBusTests
 {
+    private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
+
     [Fact]
     public void DeliversAnEventToItsSubscriber()
     {
@@ -74,16 +76,18 @@ public sealed class EventBusTests
         EventBus eventBus = new EventBus(null, _ => { });
         int newHandlerRunCount = 0;
         IDisposable? selfSubscription = null;
-        selfSubscription = eventBus.Subscribe<Ping>(_ =>
-        {
-            selfSubscription!.Dispose();
-            eventBus.Subscribe<Ping>(_ => newHandlerRunCount++);
-        });
+        selfSubscription = eventBus.Subscribe<Ping>(ReplaceItself);
 
         eventBus.Publish(new Ping(1));
         eventBus.Publish(new Ping(2));
 
         Assert.Equal(1, newHandlerRunCount);
+
+        void ReplaceItself(Ping ping)
+        {
+            selfSubscription!.Dispose();
+            eventBus.Subscribe<Ping>(_ => newHandlerRunCount++);
+        }
     }
 
     [Fact]
@@ -91,13 +95,18 @@ public sealed class EventBusTests
     {
         using FakeMainThread mainThread = new FakeMainThread();
         EventBus eventBus = new EventBus(mainThread.Post, _ => { });
-        TaskCompletionSource<int> handlerRanOnThreadId = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using IDisposable subscription = eventBus.Subscribe<Ping>(_ => handlerRanOnThreadId.SetResult(Environment.CurrentManagedThreadId), EventDelivery.OnMainThread);
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        TaskCompletionSource<int> handlerThreadId =
+            new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using IDisposable subscription = eventBus.Subscribe<Ping>(RecordThread, EventDelivery.OnMainThread);
 
-        await Task.Run(() => eventBus.Publish(new Ping(1)), TestContext.Current.CancellationToken);
+        await Task.Run(() => eventBus.Publish(new Ping(1)), cancellationToken);
 
-        int handlerThreadId = await handlerRanOnThreadId.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
-        Assert.Equal(mainThread.ManagedThreadId, handlerThreadId);
+        int threadId = await handlerThreadId.Task.WaitAsync(WaitTimeout, cancellationToken);
+        Assert.Equal(mainThread.ManagedThreadId, threadId);
+
+        void RecordThread(Ping ping) =>
+            handlerThreadId.SetResult(Environment.CurrentManagedThreadId);
     }
 
     [Fact]
@@ -122,9 +131,10 @@ public sealed class EventBusTests
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         IEnumerable<Task> callerTasks =
             from callerIndex in Enumerable.Range(0, 200)
-            select RunOneCallerAsync();
+            select Task.Run(SubscribeAndPublish, cancellationToken);
+        Task allCallers = Task.WhenAll(callerTasks);
 
-        Exception? caught = await Record.ExceptionAsync(() => Task.WhenAll(callerTasks).WaitAsync(TimeSpan.FromSeconds(30), cancellationToken));
+        Exception? caught = await Record.ExceptionAsync(() => allCallers.WaitAsync(WaitTimeout, cancellationToken));
 
         Assert.Null(caught);
 
@@ -133,14 +143,13 @@ public sealed class EventBusTests
 
         Assert.Equal(countBeforeFinalPublish, totalReceived);
 
-        Task RunOneCallerAsync() =>
-            Task.Run(() =>
-            {
-                using IDisposable subscription = eventBus.Subscribe<Ping>(_ => Interlocked.Increment(ref totalReceived));
+        void SubscribeAndPublish()
+        {
+            using IDisposable subscription = eventBus.Subscribe<Ping>(_ => Interlocked.Increment(ref totalReceived));
 
-                for (int publishIndex = 0; publishIndex < 50; publishIndex++)
-                    eventBus.Publish(new Ping(publishIndex));
-            }, cancellationToken);
+            for (int publishIndex = 0; publishIndex < 50; publishIndex++)
+                eventBus.Publish(new Ping(publishIndex));
+        }
     }
 
     [Fact]
@@ -148,40 +157,46 @@ public sealed class EventBusTests
     {
         EventBus eventBus = new EventBus(null, _ => { });
         TaskCompletionSource handlerGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        TaskCompletionSource handlerFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using IDisposable subscription = eventBus.Subscribe<Ping>(async _ =>
-        {
-            await handlerGate.Task;
-            handlerFinished.SetResult();
-        });
+        TaskCompletionSource handlerFinished =
+            new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using IDisposable subscription = eventBus.Subscribe<Ping>(WaitForTheGateAsync);
 
         eventBus.Publish(new Ping(1));
 
         Assert.False(handlerFinished.Task.IsCompleted);
 
         handlerGate.SetResult();
-        await handlerFinished.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await handlerFinished.Task.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
 
         Assert.True(handlerFinished.Task.IsCompletedSuccessfully);
+
+        async Task WaitForTheGateAsync(Ping ping)
+        {
+            await handlerGate.Task;
+            handlerFinished.SetResult();
+        }
     }
 
     [Fact]
     public async Task ReportsTheOriginalExceptionOfAFailingAsyncHandler()
     {
-        TaskCompletionSource<Exception> failureReported = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<Exception> failureReported =
+            new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
         EventBus eventBus = new EventBus(null, exception => failureReported.SetResult(exception));
         InvalidOperationException thrown = new InvalidOperationException("async boom");
-        using IDisposable subscription = eventBus.Subscribe<Ping>(async _ =>
-        {
-            await Task.Yield();
-            throw thrown;
-        });
+        using IDisposable subscription = eventBus.Subscribe<Ping>(ThrowLaterAsync);
 
         eventBus.Publish(new Ping(1));
 
-        Exception reported = await failureReported.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        Exception reported = await failureReported.Task.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
         Assert.IsType<InvalidOperationException>(reported);
         Assert.Equal(thrown.Message, reported.Message);
+
+        async Task ThrowLaterAsync(Ping ping)
+        {
+            await Task.Yield();
+            throw thrown;
+        }
     }
 
     [Fact]
@@ -189,17 +204,20 @@ public sealed class EventBusTests
     {
         using FakeMainThread mainThread = new FakeMainThread();
         EventBus eventBus = new EventBus(mainThread.Post, _ => { });
-        TaskCompletionSource<int> startedOnThreadId = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using IDisposable subscription = eventBus.Subscribe<Ping>(_ =>
-        {
-            startedOnThreadId.SetResult(Environment.CurrentManagedThreadId);
-            return Task.CompletedTask;
-        }, EventDelivery.OnMainThread);
+        TaskCompletionSource<int> startedOnThreadId =
+            new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using IDisposable subscription = eventBus.Subscribe<Ping>(RecordThreadAsync, EventDelivery.OnMainThread);
 
         eventBus.Publish(new Ping(1));
 
-        int threadId = await startedOnThreadId.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        int threadId = await startedOnThreadId.Task.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
         Assert.Equal(mainThread.ManagedThreadId, threadId);
+
+        Task RecordThreadAsync(Ping ping)
+        {
+            startedOnThreadId.SetResult(Environment.CurrentManagedThreadId);
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class Ping : AppEvent

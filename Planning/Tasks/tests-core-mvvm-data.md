@@ -2,7 +2,7 @@
 
 - **Backlog item:** [Automated tests in the repository](../Backlog/automated-tests.md)
 - **Branch:** `cloud/feature/tests-core-mvvm-data`, created from `cloud/develop`
-- **Status:** Done, waiting for review (2026-09-30)
+- **Status:** Done (2026-09-30), reviewed and fixed locally
 
 ## Goal
 

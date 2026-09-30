@@ -1,4 +1,5 @@
 using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Data;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,35 +11,37 @@ public sealed class ModCatalogStoreTests
     public async Task AddsAModWithItsFilesAndADefaultInstallState()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Mod newMod = new Mod
         {
             Id = modId,
             Name = "Test mod",
-            Files = [new ModFile { Id = Guid.NewGuid(), TargetPath = "AssetBundles/live2d/x", ContentHash = "abc", ContentLength = 10 }]
+            Files = [BuildFile(Guid.NewGuid(), "AssetBundles/live2d/x")]
         };
 
-        await fixture.ModCatalogStore.AddModAsync(newMod, cancellationToken);
-        Mod? storedMod = await fixture.ModCatalogStore.GetModAsync(modId, cancellationToken);
+        await store.AddModAsync(newMod, cancellationToken);
+        Mod? storedMod = await store.GetModAsync(modId, cancellationToken);
 
         Assert.NotNull(storedMod);
         ModFile storedFile = Assert.Single(storedMod.Files);
         Assert.Equal(modId, storedFile.ModId);
         Assert.NotNull(storedMod.InstallState);
-        Assert.Equal(ModInstallStatus.NotInstalled, storedMod.InstallState!.Status);
+        Assert.Equal(ModInstallStatus.NotInstalled, storedMod.InstallState.Status);
     }
 
     [Fact]
     public async Task GetsAllModsOrderedByNameWithTheirFilesAndInstallState()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        await fixture.ModCatalogStore.AddModAsync(BuildMod("Zebra mod"), cancellationToken);
-        await fixture.ModCatalogStore.AddModAsync(BuildMod("Amagi mod"), cancellationToken);
+        await store.AddModAsync(BuildMod("Zebra mod"), cancellationToken);
+        await store.AddModAsync(BuildMod("Amagi mod"), cancellationToken);
 
-        IReadOnlyList<Mod> mods = await fixture.ModCatalogStore.GetModsAsync(cancellationToken);
-        int modCount = await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
+        IReadOnlyList<Mod> mods = await store.GetModsAsync(cancellationToken);
+        int modCount = await store.CountModsAsync(cancellationToken);
 
         Assert.Equal(2, modCount);
         Assert.Equal(new[] { "Amagi mod", "Zebra mod" }, mods.Select(mod => mod.Name));
@@ -50,14 +53,15 @@ public sealed class ModCatalogStoreTests
     public async Task UpsertAddsAModWithANewId()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod newMod = BuildMod("New mod");
 
-        await fixture.ModCatalogStore.UpsertModAsync(newMod, cancellationToken);
+        await store.UpsertModAsync(newMod, cancellationToken);
 
-        Mod? storedMod = await fixture.ModCatalogStore.GetModAsync(newMod.Id, cancellationToken);
+        Mod? storedMod = await store.GetModAsync(newMod.Id, cancellationToken);
         Assert.NotNull(storedMod);
-        Assert.Equal("New mod", storedMod!.Name);
+        Assert.Equal("New mod", storedMod.Name);
     }
 
     [Fact(Skip = "Bug: UpsertModAsync throws DbUpdateConcurrencyException when the update adds a new file to an " +
@@ -68,6 +72,7 @@ public sealed class ModCatalogStoreTests
     public async Task UpsertUpdatesAnExistingModsMetadataAndFilesButLeavesInstallStateAlone()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Guid keptFileId = Guid.NewGuid();
@@ -81,12 +86,12 @@ public sealed class ModCatalogStoreTests
             Tags = ["old"],
             Files =
             [
-                new ModFile { Id = keptFileId, TargetPath = "AssetBundles/live2d/kept", ContentHash = "old-hash", ContentLength = 1 },
-                new ModFile { Id = removedFileId, TargetPath = "AssetBundles/live2d/removed", ContentHash = "hash", ContentLength = 1 }
+                BuildFile(keptFileId, "AssetBundles/live2d/kept", "old-hash", 1),
+                BuildFile(removedFileId, "AssetBundles/live2d/removed")
             ]
         };
-        await fixture.ModCatalogStore.AddModAsync(originalMod, cancellationToken);
-        await fixture.ModCatalogStore.SetInstallStateAsync(modId, ModInstallStatus.Installed, cancellationToken);
+        await store.AddModAsync(originalMod, cancellationToken);
+        await store.SetInstallStateAsync(modId, ModInstallStatus.Installed, cancellationToken);
         Mod updatedMod = new Mod
         {
             Id = modId,
@@ -95,16 +100,16 @@ public sealed class ModCatalogStoreTests
             Tags = ["new"],
             Files =
             [
-                new ModFile { Id = keptFileId, TargetPath = "AssetBundles/live2d/kept", ContentHash = "new-hash", ContentLength = 2 },
-                new ModFile { Id = addedFileId, TargetPath = "AssetBundles/live2d/added", ContentHash = "hash2", ContentLength = 3 }
+                BuildFile(keptFileId, "AssetBundles/live2d/kept", "new-hash", 2),
+                BuildFile(addedFileId, "AssetBundles/live2d/added")
             ]
         };
 
-        await fixture.ModCatalogStore.UpsertModAsync(updatedMod, cancellationToken);
-        Mod? storedMod = await fixture.ModCatalogStore.GetModAsync(modId, cancellationToken);
+        await store.UpsertModAsync(updatedMod, cancellationToken);
+        Mod? storedMod = await store.GetModAsync(modId, cancellationToken);
 
         Assert.NotNull(storedMod);
-        Assert.Equal("Updated name", storedMod!.Name);
+        Assert.Equal("Updated name", storedMod.Name);
         Assert.Equal("Updated description", storedMod.Description);
         Assert.Equal(new[] { "new" }, storedMod.Tags);
         Assert.Equal(2, storedMod.Files.Count);
@@ -120,6 +125,7 @@ public sealed class ModCatalogStoreTests
     public async Task RemovesAModWithItsFilesAndInstallState()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Guid fileId = Guid.NewGuid();
@@ -127,14 +133,14 @@ public sealed class ModCatalogStoreTests
         {
             Id = modId,
             Name = "Removable mod",
-            Files = [new ModFile { Id = fileId, TargetPath = "AssetBundles/live2d/x", ContentHash = "abc", ContentLength = 1 }]
+            Files = [BuildFile(fileId, "AssetBundles/live2d/x")]
         };
-        await fixture.ModCatalogStore.AddModAsync(mod, cancellationToken);
+        await store.AddModAsync(mod, cancellationToken);
 
-        await fixture.ModCatalogStore.RemoveModAsync(modId, cancellationToken);
+        await store.RemoveModAsync(modId, cancellationToken);
 
-        Assert.Null(await fixture.ModCatalogStore.GetModAsync(modId, cancellationToken));
-        Assert.Null(await fixture.ModCatalogStore.FindFileAsync(modId, fileId, cancellationToken));
+        Assert.Null(await store.GetModAsync(modId, cancellationToken));
+        Assert.Null(await store.FindFileAsync(modId, fileId, cancellationToken));
     }
 
     [Fact]
@@ -143,23 +149,28 @@ public sealed class ModCatalogStoreTests
         await using ModCatalogFixture fixture = new ModCatalogFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-        Exception? caught = await Record.ExceptionAsync(() => fixture.ModCatalogStore.RemoveModAsync(Guid.NewGuid(), cancellationToken));
+        Exception? caught = await Record.ExceptionAsync(RemoveUnknownModAsync);
 
         Assert.Null(caught);
+
+        Task RemoveUnknownModAsync() =>
+            fixture.ModCatalogStore.RemoveModAsync(Guid.NewGuid(), cancellationToken);
     }
 
     [Fact]
     public async Task SetsTheInstallStateOfAnExistingMod()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod mod = BuildMod("Mod with state");
-        await fixture.ModCatalogStore.AddModAsync(mod, cancellationToken);
+        await store.AddModAsync(mod, cancellationToken);
 
-        await fixture.ModCatalogStore.SetInstallStateAsync(mod.Id, ModInstallStatus.Installed, cancellationToken);
-        Mod? storedMod = await fixture.ModCatalogStore.GetModAsync(mod.Id, cancellationToken);
+        await store.SetInstallStateAsync(mod.Id, ModInstallStatus.Installed, cancellationToken);
+        Mod? storedMod = await store.GetModAsync(mod.Id, cancellationToken);
 
-        Assert.Equal(ModInstallStatus.Installed, storedMod!.InstallState!.Status);
+        Assert.NotNull(storedMod);
+        Assert.Equal(ModInstallStatus.Installed, storedMod.InstallState!.Status);
     }
 
     [Fact]
@@ -168,13 +179,17 @@ public sealed class ModCatalogStoreTests
         await using ModCatalogFixture fixture = new ModCatalogFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => fixture.ModCatalogStore.SetInstallStateAsync(Guid.NewGuid(), ModInstallStatus.Installed, cancellationToken));
+        await Assert.ThrowsAsync<DbUpdateException>(SetStateOfUnknownModAsync);
+
+        Task SetStateOfUnknownModAsync() =>
+            fixture.ModCatalogStore.SetInstallStateAsync(Guid.NewGuid(), ModInstallStatus.Installed, cancellationToken);
     }
 
     [Fact]
     public async Task FindsAFileByModIdAndFileId()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Guid fileId = Guid.NewGuid();
@@ -182,17 +197,17 @@ public sealed class ModCatalogStoreTests
         {
             Id = modId,
             Name = "Mod with a file",
-            Files = [new ModFile { Id = fileId, TargetPath = "AssetBundles/live2d/x", ContentHash = "abc", ContentLength = 1 }]
+            Files = [BuildFile(fileId, "AssetBundles/live2d/x")]
         };
-        await fixture.ModCatalogStore.AddModAsync(mod, cancellationToken);
+        await store.AddModAsync(mod, cancellationToken);
         Mod otherMod = BuildMod("Other mod");
-        await fixture.ModCatalogStore.AddModAsync(otherMod, cancellationToken);
+        await store.AddModAsync(otherMod, cancellationToken);
 
-        ModFile? foundFile = await fixture.ModCatalogStore.FindFileAsync(modId, fileId, cancellationToken);
-        ModFile? notFoundFile = await fixture.ModCatalogStore.FindFileAsync(otherMod.Id, fileId, cancellationToken);
+        ModFile? foundFile = await store.FindFileAsync(modId, fileId, cancellationToken);
+        ModFile? notFoundFile = await store.FindFileAsync(otherMod.Id, fileId, cancellationToken);
 
         Assert.NotNull(foundFile);
-        Assert.Equal(fileId, foundFile!.Id);
+        Assert.Equal(fileId, foundFile.Id);
         Assert.Null(notFoundFile);
     }
 
@@ -200,15 +215,16 @@ public sealed class ModCatalogStoreTests
     public async Task FindsAModByItsExactName()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod mod = BuildMod("Exact Name");
-        await fixture.ModCatalogStore.AddModAsync(mod, cancellationToken);
+        await store.AddModAsync(mod, cancellationToken);
 
-        Mod? foundMod = await fixture.ModCatalogStore.FindModByNameAsync("Exact Name", cancellationToken);
-        bool exists = await fixture.ModCatalogStore.ModNameExistsAsync("Exact Name", cancellationToken);
+        Mod? foundMod = await store.FindModByNameAsync("Exact Name", cancellationToken);
+        bool exists = await store.ModNameExistsAsync("Exact Name", cancellationToken);
 
         Assert.NotNull(foundMod);
-        Assert.Equal(mod.Id, foundMod!.Id);
+        Assert.Equal(mod.Id, foundMod.Id);
         Assert.True(exists);
     }
 
@@ -216,12 +232,12 @@ public sealed class ModCatalogStoreTests
     public async Task DoesNotMatchAnotherLetterCaseOfTheName()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        Mod mod = BuildMod("Exact Name");
-        await fixture.ModCatalogStore.AddModAsync(mod, cancellationToken);
+        await store.AddModAsync(BuildMod("Exact Name"), cancellationToken);
 
-        Mod? foundMod = await fixture.ModCatalogStore.FindModByNameAsync("EXACT NAME", cancellationToken);
-        bool exists = await fixture.ModCatalogStore.ModNameExistsAsync("EXACT NAME", cancellationToken);
+        Mod? foundMod = await store.FindModByNameAsync("EXACT NAME", cancellationToken);
+        bool exists = await store.ModNameExistsAsync("EXACT NAME", cancellationToken);
 
         Assert.Null(foundMod);
         Assert.False(exists);
@@ -232,6 +248,9 @@ public sealed class ModCatalogStoreTests
         {
             Id = Guid.NewGuid(),
             Name = name,
-            Files = [new ModFile { Id = Guid.NewGuid(), TargetPath = "AssetBundles/live2d/x", ContentHash = "abc", ContentLength = 10 }]
+            Files = [BuildFile(Guid.NewGuid(), "AssetBundles/live2d/x")]
         };
+
+    private static ModFile BuildFile(Guid id, string targetPath, string contentHash = "abc", long contentLength = 10) =>
+        new ModFile { Id = id, TargetPath = targetPath, ContentHash = contentHash, ContentLength = contentLength };
 }

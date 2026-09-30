@@ -9,6 +9,8 @@ namespace AzurLaneModManager.Tests.Data;
 
 public sealed class ModCatalogDatabaseTests
 {
+    private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
+
     [Fact]
     public async Task InitializesAFreshDatabaseSafelyUnderConcurrentFirstUse()
     {
@@ -24,11 +26,11 @@ public sealed class ModCatalogDatabaseTests
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             IEnumerable<Task> callerTasks =
                 from callerIndex in Enumerable.Range(0, callerCount)
-                select RunOneCallerAsync(callerIndex);
+                select Task.Run(() => CallAfterTheGateAsync(callerIndex), cancellationToken);
             Task[] tasks = callerTasks.ToArray();
 
             releaseGate.Set();
-            await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+            await Task.WhenAll(tasks).WaitAsync(WaitTimeout, cancellationToken);
 
             int modCount = await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
             Assert.Equal(upsertCount, modCount);
@@ -36,19 +38,19 @@ public sealed class ModCatalogDatabaseTests
             long version = await ReadUserVersionAsync(fixture.DatabasePath, cancellationToken);
             Assert.Equal(ModCatalogDatabase.SchemaVersion, version);
 
-            Task RunOneCallerAsync(int callerIndex) =>
-                Task.Run(async () =>
-                {
-                    releaseGate.Wait(cancellationToken);
+            // A third of the callers read the list, a third count, and a third add a mod.
+            async Task CallAfterTheGateAsync(int callerIndex)
+            {
+                releaseGate.Wait(cancellationToken);
 
-                    int role = callerIndex % 3;
-                    if (role == 0)
-                        await fixture.ModCatalogStore.GetModsAsync(cancellationToken);
-                    else if (role == 1)
-                        await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
-                    else
-                        await fixture.ModCatalogStore.UpsertModAsync(new Mod { Id = Guid.NewGuid(), Name = $"Mod {callerIndex}" }, cancellationToken);
-                }, cancellationToken);
+                int role = callerIndex % 3;
+                if (role == 0)
+                    await fixture.ModCatalogStore.GetModsAsync(cancellationToken);
+                else if (role == 1)
+                    await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
+                else
+                    await fixture.ModCatalogStore.UpsertModAsync(BuildMod($"Mod {callerIndex}"), cancellationToken);
+            }
         }
     }
 
@@ -62,26 +64,28 @@ public sealed class ModCatalogDatabaseTests
         ManualResetEventSlim releaseGate = new ManualResetEventSlim();
         IEnumerable<Task<Exception?>> callerTasks =
             from callerIndex in Enumerable.Range(0, callerCount)
-            select RunOneCallerAsync();
+            select Task.Run(CountAfterTheGateAsync, cancellationToken);
         Task<Exception?>[] tasks = callerTasks.ToArray();
 
         releaseGate.Set();
-        Exception?[] results = await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+        Exception?[] results = await Task.WhenAll(tasks).WaitAsync(WaitTimeout, cancellationToken);
 
         Assert.All(results, exception => Assert.IsType<InvalidOperationException>(exception));
 
-        Exception? laterException = await Record.ExceptionAsync(() => fixture.ModCatalogStore.CountModsAsync(cancellationToken))
+        Exception? laterException = await Record.ExceptionAsync(CountAsync)
             .AsTask()
-            .WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+            .WaitAsync(WaitTimeout, cancellationToken);
         Assert.IsType<InvalidOperationException>(laterException);
 
-        Task<Exception?> RunOneCallerAsync() =>
-            Task.Run(async () =>
-            {
-                releaseGate.Wait(cancellationToken);
+        async Task<Exception?> CountAfterTheGateAsync()
+        {
+            releaseGate.Wait(cancellationToken);
 
-                return await Record.ExceptionAsync(() => fixture.ModCatalogStore.CountModsAsync(cancellationToken));
-            }, cancellationToken);
+            return await Record.ExceptionAsync(CountAsync);
+        }
+
+        Task<int> CountAsync() =>
+            fixture.ModCatalogStore.CountModsAsync(cancellationToken);
     }
 
     [Fact]
@@ -109,15 +113,20 @@ public sealed class ModCatalogDatabaseTests
         await using (ServiceProvider firstProvider = BuildProvider(databasePath))
         {
             ModCatalogStore store = firstProvider.GetRequiredService<ModCatalogStore>();
-            await store.AddModAsync(new Mod { Id = Guid.NewGuid(), Name = "Existing mod" }, cancellationToken);
+            await store.AddModAsync(BuildMod("Existing mod"), cancellationToken);
         }
 
         SqliteConnection.ClearAllPools();
 
-        await using ServiceProvider secondProvider = BuildProvider(databasePath);
-        ModCatalogStore reopenedStore = secondProvider.GetRequiredService<ModCatalogStore>();
+        int modCount;
+        await using (ServiceProvider secondProvider = BuildProvider(databasePath))
+        {
+            ModCatalogStore reopenedStore = secondProvider.GetRequiredService<ModCatalogStore>();
+            modCount = await reopenedStore.CountModsAsync(cancellationToken);
+        }
 
-        int modCount = await reopenedStore.CountModsAsync(cancellationToken);
+        // Pooled connections keep the file open, and Windows cannot delete an open file.
+        SqliteConnection.ClearAllPools();
 
         Assert.Equal(1, modCount);
 
@@ -129,6 +138,9 @@ public sealed class ModCatalogDatabaseTests
             return services.BuildServiceProvider();
         }
     }
+
+    private static Mod BuildMod(string name) =>
+        new Mod { Id = Guid.NewGuid(), Name = name };
 
     private static async Task CreateOldSchemaDatabaseAsync(string databasePath, CancellationToken cancellationToken)
     {

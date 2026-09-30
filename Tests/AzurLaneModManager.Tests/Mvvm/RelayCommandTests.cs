@@ -11,7 +11,7 @@ public sealed class RelayCommandTests
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();
         TestViewModel viewModel = new TestViewModel(errorReporter);
         bool ran = false;
-        RelayCommand command = viewModel.MakeCommand("Test command", () => ran = true);
+        RelayCommand command = viewModel.CreateCommand("Test command", () => ran = true);
 
         command.Execute(null);
 
@@ -25,7 +25,7 @@ public sealed class RelayCommandTests
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();
         TestViewModel viewModel = new TestViewModel(errorReporter);
         InvalidOperationException thrown = new InvalidOperationException("boom");
-        RelayCommand command = viewModel.MakeCommand("Test command", () => throw thrown);
+        RelayCommand command = viewModel.CreateCommand("Test command", () => throw thrown);
 
         Exception? caught = Record.Exception(() => command.Execute(null));
 
@@ -42,7 +42,7 @@ public sealed class RelayCommandTests
         TestViewModel viewModel = new TestViewModel(errorReporter);
         bool canExecute = false;
         bool ran = false;
-        RelayCommand command = viewModel.MakeCommand("Test command", () => ran = true, () => canExecute);
+        RelayCommand command = viewModel.CreateCommand("Test command", () => ran = true, () => canExecute);
 
         command.Execute(null);
 
@@ -63,7 +63,7 @@ public sealed class RelayCommandTests
     {
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();
         TestViewModel viewModel = new TestViewModel(errorReporter);
-        RelayCommand command = viewModel.MakeCommand("Test command", () => { });
+        RelayCommand command = viewModel.CreateCommand("Test command", () => { });
         int raisedCount = 0;
         command.CanExecuteChanged += (_, _) => raisedCount++;
 
@@ -78,7 +78,7 @@ public sealed class RelayCommandTests
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();
         TestViewModel viewModel = new TestViewModel(errorReporter);
         string? received = null;
-        RelayCommand command = viewModel.MakeCommand<string>("Test command", parameter => received = parameter);
+        RelayCommand command = viewModel.CreateCommand<string>("Test command", parameter => received = parameter);
 
         command.Execute("hello");
 

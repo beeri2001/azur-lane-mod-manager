@@ -12,11 +12,7 @@ public sealed class AsyncRelayCommandTests
         TestViewModel viewModel = new TestViewModel(errorReporter);
         TaskCompletionSource actionGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int runCount = 0;
-        AsyncRelayCommand command = viewModel.MakeAsyncCommand("Test command", async () =>
-        {
-            runCount++;
-            await actionGate.Task;
-        });
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", RunUntilReleasedAsync);
 
         command.Execute(null);
         Task firstRun = command.LastExecution;
@@ -34,6 +30,12 @@ public sealed class AsyncRelayCommandTests
         Assert.False(command.IsRunning);
         Assert.True(command.CanExecute(null));
         Assert.True(command.LastExecution.IsCompletedSuccessfully);
+
+        async Task RunUntilReleasedAsync()
+        {
+            runCount++;
+            await actionGate.Task;
+        }
     }
 
     [Fact]
@@ -43,12 +45,7 @@ public sealed class AsyncRelayCommandTests
         TestViewModel viewModel = new TestViewModel(errorReporter);
         InvalidOperationException thrown = new InvalidOperationException("async boom");
         bool shouldThrow = true;
-        AsyncRelayCommand command = viewModel.MakeAsyncCommand("Test command", async () =>
-        {
-            await Task.Yield();
-            if (shouldThrow)
-                throw thrown;
-        });
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", ThrowWhenAskedAsync);
 
         command.Execute(null);
         await command.LastExecution.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
@@ -63,6 +60,13 @@ public sealed class AsyncRelayCommandTests
         await command.ExecuteAsync(null);
 
         Assert.Single(errorReporter.Reports);
+
+        async Task ThrowWhenAskedAsync()
+        {
+            await Task.Yield();
+            if (shouldThrow)
+                throw thrown;
+        }
     }
 
     [Fact]
@@ -70,7 +74,7 @@ public sealed class AsyncRelayCommandTests
     {
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();
         TestViewModel viewModel = new TestViewModel(errorReporter);
-        AsyncRelayCommand command = viewModel.MakeAsyncCommand("Test command", () => Task.CompletedTask);
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", () => Task.CompletedTask);
         int raisedCount = 0;
         command.CanExecuteChanged += (_, _) => raisedCount++;
 
@@ -85,14 +89,16 @@ public sealed class AsyncRelayCommandTests
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();
         TestViewModel viewModel = new TestViewModel(errorReporter);
         int? received = null;
-        AsyncRelayCommand command = viewModel.MakeAsyncCommand<int>("Test command", value =>
-        {
-            received = value;
-            return Task.CompletedTask;
-        });
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand<int>("Test command", ReceiveAsync);
 
         await command.ExecuteAsync(42);
 
         Assert.Equal(42, received);
+
+        Task ReceiveAsync(int value)
+        {
+            received = value;
+            return Task.CompletedTask;
+        }
     }
 }

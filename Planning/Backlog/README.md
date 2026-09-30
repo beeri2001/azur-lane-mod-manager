@@ -17,6 +17,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries have tests ([task plan](../Tasks/tests-core-mvvm-data.md)), the Api and `ModInstaller` follow |
+| [Updating a mod that gained a file fails](upsert-mod-new-file-bug.md) | Open bug, found by the tests; not hit yet, since mods cannot be edited on the Api |
 | [Tests for the Api's draft endpoints](api-draft-tests.md) | Planned as a cloud task ([task plan](../Tasks/tests-api.md)) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |

@@ -15,7 +15,10 @@
 - `AzurLaneModManager.Mvvm`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`, `ExceptionMessages`.
 - `AzurLaneModManager.Data`: the catalog database's first-use initialization lock, `ModCatalogStore`,
   `ModDraftStore`. One case (`UpsertModAsync` adding a new file to an existing mod) is skipped and reported as a bug:
-  see `Tests/AzurLaneModManager.Tests/Data/ModCatalogStoreTests.cs`.
+  [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
+
+Run them with `dotnet test --project Tests/AzurLaneModManager.Tests`. `global.json` makes `dotnet test` use
+Microsoft.Testing.Platform, so a solution is passed as `--solution` (as `Scripts/validate-commit.ps1` does).
 
 The importer, the Api and `ModInstaller` are not covered yet; they were throwaway console projects in a session
 scratchpad and shell scripts (not committed): 28 unit-style checks and about 40 device checks.

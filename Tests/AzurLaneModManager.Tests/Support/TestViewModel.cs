@@ -20,15 +20,17 @@ internal sealed class TestViewModel : ViewModelBase
         set => SetProperty(ref _text, value);
     }
 
-    public RelayCommand MakeCommand(string name, Action execute, Func<bool>? canExecute = null) =>
-        CreateCommand(name, execute, canExecute);
+    // The base class's command factories, made public so a test can create commands the way a view model does.
 
-    public RelayCommand MakeCommand<TParameter>(string name, Action<TParameter> execute) =>
-        CreateCommand(name, execute);
+    public new RelayCommand CreateCommand(string name, Action execute, Func<bool>? canExecute = null) =>
+        base.CreateCommand(name, execute, canExecute);
 
-    public AsyncRelayCommand MakeAsyncCommand(string name, Func<Task> execute, Func<bool>? canExecute = null) =>
-        CreateAsyncCommand(name, execute, canExecute);
+    public new RelayCommand CreateCommand<TParameter>(string name, Action<TParameter> execute) =>
+        base.CreateCommand(name, execute);
 
-    public AsyncRelayCommand MakeAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute) =>
-        CreateAsyncCommand(name, execute);
+    public new AsyncRelayCommand CreateAsyncCommand(string name, Func<Task> execute, Func<bool>? canExecute = null) =>
+        base.CreateAsyncCommand(name, execute, canExecute);
+
+    public new AsyncRelayCommand CreateAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute) =>
+        base.CreateAsyncCommand(name, execute);
 }
