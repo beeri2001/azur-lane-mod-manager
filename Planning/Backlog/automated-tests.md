@@ -1,14 +1,24 @@
 # Automated tests in the repository
 
-- **Status:** Planned: the shared libraries' tests are a cloud task; the Api and `ModInstaller` follow as their own tasks
+- **Status:** In progress: the shared libraries have tests (`Tests/AzurLaneModManager.Tests`), the Api and
+  `ModInstaller` follow
 - **Origin:** user, 2026-09-25 ("remind me about the tests, just put it in the backlog")
 - **Task plans:** [Tests for Core, Mvvm and Data](../Tasks/tests-core-mvvm-data.md),
   [Integration tests for the Api](../Tasks/tests-api.md)
 
 ## What
 
-There are no tests in the repo. The checks so far were throwaway console projects in a session scratchpad and shell
-scripts (not committed): 28 unit-style checks and about 40 device checks.
+`Tests/AzurLaneModManager.Tests` (xUnit v3) now covers the shared libraries:
+
+- `AzurLaneModManager.Core`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler, main-thread
+  delivery, concurrency, async handlers), `ModFolderLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
+- `AzurLaneModManager.Mvvm`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`, `ExceptionMessages`.
+- `AzurLaneModManager.Data`: the catalog database's first-use initialization lock, `ModCatalogStore`,
+  `ModDraftStore`. One case (`UpsertModAsync` adding a new file to an existing mod) is skipped and reported as a bug:
+  see `Tests/AzurLaneModManager.Tests/Data/ModCatalogStoreTests.cs`.
+
+The importer, the Api and `ModInstaller` are not covered yet; they were throwaway console projects in a session
+scratchpad and shell scripts (not committed): 28 unit-style checks and about 40 device checks.
 
 ## Plan
 
