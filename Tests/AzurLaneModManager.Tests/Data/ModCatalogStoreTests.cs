@@ -64,11 +64,8 @@ public sealed class ModCatalogStoreTests
         Assert.Equal("New mod", storedMod.Name);
     }
 
-    [Fact(Skip = "Bug: UpsertModAsync throws DbUpdateConcurrencyException when the update adds a new file to an " +
-        "existing mod. ModCatalogStore.UpdateMod adds the new ModFile via `existingMod.Files.Add(updatedFile)`, " +
-        "relying on EF Core's change tracker to infer it is new; but since the ModFile already has a client-set, " +
-        "non-default Guid id, EF Core tracks it as Modified instead of Added, so SaveChangesAsync issues an UPDATE " +
-        "for a row that does not exist yet (0 rows affected) instead of an INSERT.")]
+    [Fact(Skip = "Bug (Planning/Backlog/upsert-mod-new-file-bug.md): UpsertModAsync throws " +
+        "DbUpdateConcurrencyException when the update adds a new file to an existing mod.")]
     public async Task UpsertUpdatesAnExistingModsMetadataAndFilesButLeavesInstallStateAlone()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();

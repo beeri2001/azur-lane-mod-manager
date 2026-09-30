@@ -24,7 +24,9 @@ which win over `appsettings.Local.json`, and every test host refuses to run when
 own directory.
 
 Run them with `dotnet test --project Tests/<project>`. `global.json` makes `dotnet test` use
-Microsoft.Testing.Platform, so a solution is passed as `--solution` (as `Scripts/validate-commit.ps1` does).
+Microsoft.Testing.Platform, so a solution is passed as `--solution`. `Scripts/validate-commit.ps1` runs all of them for
+every commit it validates, and fails when a test is skipped for anything but a known bug with a backlog item (see
+`CLAUDE.md`, "Tests and data").
 
 The importer and `ModInstaller` are not covered yet; they were throwaway console projects in a session scratchpad and
 shell scripts (not committed): 28 unit-style checks and about 40 device checks.

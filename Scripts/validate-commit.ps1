@@ -1,14 +1,19 @@
 <#
 .SYNOPSIS
-    Builds the whole solution from a commit in an isolated git worktree, to validate it stands alone
-    (independent of whatever is currently checked out or staged in the main working copy).
+    Builds the whole solution from a commit in an isolated git worktree and runs all its tests, to validate it stands
+    alone (independent of whatever is currently checked out or staged in the main working copy).
 
 .DESCRIPTION
-    Adds a detached worktree at the given commit, runs `dotnet build` against the full solution, then removes
-    the worktree again - success or failure. This is the same sequence used by hand after every commit in this
-    repo (see the feedback-split-commits-must-build memory): `git worktree add --detach`, build, `git worktree
-    remove --force`. Works equally well right after committing or long after the fact, against a branch tip, a
-    tag, or any specific commit.
+    Adds a detached worktree at the given commit, runs `dotnet build` against the full solution, checks the skipped
+    tests, runs `dotnet test`, then removes the worktree again - success or failure. This is the same sequence used by
+    hand after every commit in this repo (see the feedback-split-commits-must-build memory): `git worktree add
+    --detach`, build, test, `git worktree remove --force`. Works equally well right after committing or long after the
+    fact, against a branch tip, a tag, or any specific commit.
+
+    Every commit must pass all tests. The only test that may be skipped with an attribute is one for a known bug that
+    has a backlog item: `Skip = "Bug (Planning/Backlog/<item>.md): <what is wrong>"`, and that file must exist in the
+    commit. Any other skip attribute fails the validation. (Tests that skip themselves at run time, such as the
+    Windows-only ones with `Assert.SkipUnless`, are not attributes and are not affected.)
 
     The MobileApp/DesktopApp projects need Visual Studio's own JDK and Android SDK paths (a plain `dotnet build`
     only sees a Java 8 JRE on PATH here). Those paths are specific to this machine - pass them explicitly or set
@@ -23,9 +28,6 @@
 
 .PARAMETER AndroidSdkDirectory
     Path to the Android SDK (falls back to $env:AZLM_ANDROID_SDK_DIR).
-
-.PARAMETER RunTests
-    Also run `dotnet test` after a successful build.
 
 .PARAMETER KeepWorktree
     Do not remove the worktree afterwards (useful to inspect a failed build).
@@ -48,7 +50,6 @@ param(
     [string]$JavaSdkDirectory = $env:AZLM_JAVA_SDK_DIR,
     [string]$AndroidSdkDirectory = $env:AZLM_ANDROID_SDK_DIR,
 
-    [switch]$RunTests,
     [switch]$KeepWorktree
 )
 
@@ -94,6 +95,39 @@ function Remove-WorktreeDirectory([string]$Path) {
     Remove-Item -Recurse -Force $Path -ErrorAction SilentlyContinue
 }
 
+# The skip attributes in the test code that are not a known bug with a backlog item, one line per problem.
+function Find-UnexplainedSkips([string]$Root) {
+    $testsDirectory = Join-Path $Root "Tests"
+    if (-not (Test-Path $testsDirectory)) {
+        return @()
+    }
+
+    $problems = @()
+    $testFiles = Get-ChildItem $testsDirectory -Recurse -Filter *.cs -File |
+        Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }
+    if (-not $testFiles) {
+        return @()
+    }
+
+    foreach ($match in (Select-String -Path $testFiles.FullName -Pattern 'Skip\s*=\s*"([^"]*)' -AllMatches)) {
+        $location = "$($match.Path.Substring($Root.Length + 1)):$($match.LineNumber)"
+
+        foreach ($skip in $match.Matches) {
+            $reason = $skip.Groups[1].Value
+            $backlogMatch = [regex]::Match($reason, '^Bug \((Planning/Backlog/[^)]+\.md)\)')
+
+            if (-not $backlogMatch.Success) {
+                $problems += "${location}: a skipped test must be a known bug: Skip = `"Bug (Planning/Backlog/<item>.md): ...`""
+            }
+            elseif (-not (Test-Path (Join-Path $Root $backlogMatch.Groups[1].Value))) {
+                $problems += "${location}: the backlog item $($backlogMatch.Groups[1].Value) does not exist"
+            }
+        }
+    }
+
+    return $problems
+}
+
 Remove-WorktreeDirectory $worktreePath
 git -C $repoRoot worktree prune
 
@@ -104,7 +138,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $buildSucceeded = $false
-$testsSucceeded = $true
+$skipProblems = @()
+$testsSucceeded = $false
 
 try {
     $solution = Join-Path $worktreePath "AzurLaneModManager.sln"
@@ -115,7 +150,10 @@ try {
         "-p:AndroidSdkDirectory=$AndroidSdkDirectory"
     $buildSucceeded = ($LASTEXITCODE -eq 0)
 
-    if ($buildSucceeded -and $RunTests) {
+    if ($buildSucceeded) {
+        Write-Host "Checking the skipped tests..."
+        $skipProblems = @(Find-UnexplainedSkips $worktreePath)
+
         Write-Host "Running tests..."
         # global.json runs dotnet test on Microsoft.Testing.Platform, which takes the solution as --solution. The
         # build above already built everything, so the tests run without building again.
@@ -138,9 +176,14 @@ if (-not $buildSucceeded) {
     Write-Error "Build failed for '$Commit'."
     exit 1
 }
+if ($skipProblems.Count -gt 0) {
+    $skipProblems | ForEach-Object { Write-Host $_ -ForegroundColor Red }
+    Write-Error "'$Commit' skips tests that are not a known bug with a backlog item."
+    exit 1
+}
 if (-not $testsSucceeded) {
     Write-Error "Tests failed for '$Commit'."
     exit 1
 }
 
-Write-Host "'$Commit' builds cleanly$(if ($RunTests) { ' and its tests pass' })." -ForegroundColor Green
+Write-Host "'$Commit' builds cleanly and its tests pass." -ForegroundColor Green

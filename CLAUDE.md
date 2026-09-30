@@ -36,6 +36,10 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   the data directory itself and the test must fail rather than fall back to a default location.
 - Tests must not depend on timing luck: no `Task.Delay` to "wait long enough"; use signals (`TaskCompletionSource`,
   `SemaphoreSlim`) to order concurrent steps.
+- Every commit passes all tests: `Scripts/validate-commit.ps1` builds the commit and runs them. A test may only be
+  skipped for a known bug that has a backlog item, written as
+  `Skip = "Bug (Planning/Backlog/<item>.md): <what is wrong>"`; the script fails on any other skip attribute, and on a
+  backlog item that does not exist. Tests that only work on one platform skip themselves with `Assert.SkipUnless`.
 
 ## C# style
 
