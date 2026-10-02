@@ -67,7 +67,10 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   `Task.Run(...)` with the try/catch inside the delegate.
 - Do not write which thread a method must be called from in comments or names. A method that really needs the main
   thread checks it and throws `InvalidOperationException`.
-- Doc comments: what makes a method throw goes in `<exception cref="...">` tags, not in the `<summary>`.
+- Doc comments: what makes a method throw goes in `<exception cref="...">` tags, not in the `<summary>`. Refer to code
+  with `<see cref="..."/>` and to parameters with `<paramref name="..."/>`; no `<c>` and no `&lt;`/`&gt;` placeholders.
+- Every enum member has an explicit value. Members are grouped by kind, each group in a `#region`, with a gap in the
+  numbers between groups (10, 11, ... then 20, ...), so new members never renumber stored or sent values.
 - Services report facts (enums, typed values, typed exceptions), never UI text or display decisions; the view model
   decides what is shown. Never show an exception's `.Message` in the UI.
 - "Only one at a time" logic: one non-throwing `TryEnter`-style primitive, named wrappers per failure policy, and core

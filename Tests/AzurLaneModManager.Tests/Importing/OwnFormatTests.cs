@@ -1,0 +1,10 @@
+namespace AzurLaneModManager.Tests.Importing;
+
+/// <summary>
+/// Mods exported in the suite's own format, a folder with a metadata file (for example mod-metadata.azmm.json), which
+/// the importer recognizes before any other layout. Empty until the format is designed: see
+/// Planning/Backlog/export-and-import-own-format.md.
+/// </summary>
+public sealed class OwnFormatTests
+{
+}

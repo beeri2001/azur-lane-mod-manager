@@ -1,7 +1,7 @@
 # The importer: recognizing mods in any folder
 
-Design for the new importer ([backlog item](Backlog/importer-format-detection.md)). Status: **designed, planned as
-cloud tasks** (2026-09-29): [the tests first](Tasks/importer-tests.md), then [the implementation](Tasks/importer-implementation.md). It replaces choosing one format per folder (`IModFolderFormat`, `import <format> <folder>`) with an
+Design for the new importer ([backlog item](Backlog/importer-format-detection.md)). Status: **tests written, implementation
+next** (2026-10-02): [the tests](Tasks/importer-tests.md), then [the implementation](Tasks/importer-implementation.md). It replaces choosing one format per folder (`IModFolderFormat`, `import <format> <folder>`) with an
 importer that works out by itself what a folder holds.
 
 **Where it runs:** on the user's PC, in the DesktopApp, not in the Api. It lives in the `AzurLaneModManager.Importing`
@@ -66,7 +66,10 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
      `v2 pubes`, `CNJP`, `a`, `b`, ...) rather than mod names. Game folders directly in the mod folder are the base
      variant, named after the mod alone.
    - *Loose game folder* (C): a folder whose name starts with a game folder name (`spinepainting -New5`) and holds only
-     bundles.
+     bundles. Loose game folders side by side in one folder are taken together and split by base name across all of
+     them (user, 2026-10-02), so a mod-pack sorted per game folder (`live2d/amagi_cv`, `shipyardicon/amagi_cv`,
+     `paintingface/amagi_cv`) gives one mod per skin, even when other mods sit next to those folders. Such a mod's
+     source path is the folder that holds the game folders.
    - *Merged dump* (D): a mod folder whose bundles have more than one base name.
    - *Loose bundle* (E): a bundle file that is not inside a game folder.
 3. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
@@ -165,10 +168,50 @@ only need the right extension and a size), and the plan it must give. They are m
 22. Every file of every scenario appears exactly once: in a mod or in a finding.
 23. Planning changes nothing on disk (the files, sizes and write times are the same before and after).
 
+**Mod-packs sorted per game folder** (user, 2026-10-02)
+24. A folder holding only game folders, `live2d/`, `shipyardicon/` and `paintingface/`: with the bundles of one skin it
+    is a mod folder (one mod, named after the folder); with two skins it is a merged dump (one mod per skin, each with
+    its bundles from all three game folders).
+25. The same three game folders with two skins, next to a regular mod folder: the regular mod, plus one mod per skin
+    with its bundles from all three game folders (loose game folders, taken together).
+
+### Settled while writing the tests (user, 2026-10-02)
+
+- **Issue kinds:** `Ignored` for a note, a non-primary preview, an image in a game folder, extracted sprites and an
+  empty folder; `NotRecognized` for an archive, a file of an unknown kind and a folder without bundles; `Invalid` for
+  an unknown game folder and a folder inside a game folder.
+- **An invalid mod** gets one issue on its mod folder, covering all its files. `Detail` is the unknown game folder's
+  name (`shipyardicom`), or the path of the folder inside the game folder, relative to the mod folder
+  (`painting/extra`).
+- **A folder whose only files are not bundles** (only a `.ys` file, only images) gets one `NoBundles` issue on the
+  folder, and no issue of its own for each file in it.
+- **A shared preview:** a variant without an image of its own uses the mod folder's (scenario 10), so one image can be
+  the preview of several mods. It counts as accounted for once.
+- **Split mods** (dumps and loose game folders) get no tags from the folder they were split from, so the tags of
+  `everything [live2d] [dynamic]` do not make `aerbien_4` a live2d skin. Every split mod is marked as split from a dump,
+  also a login screen from `loadingbg (don't know)`.
+- **The base variant** (game folders directly in a mod folder that also has variants) has the layout `Variant`.
+- **A loose bundle with an unknown game folder** has an empty category and no subcategory; the review screen requires
+  the user to pick the game folder and the category (scenario 4).
+- **The source path** of a proposed mod is always a folder: for a loose bundle the folder holding it, also when the
+  planner is pointed at the file.
+- **An empty folder** given to the planner gives no mods and no issues.
+- **A path that does not exist:** `DirectoryNotFoundException` when the folder that should hold it does not exist,
+  `FileNotFoundException` when that folder exists but holds nothing with that name.
+
 ## Open points
 
-- The exact public shape of the plan (`ImportPlanner`, `ImportPlan`, `ProposedMod`, the finding reasons) is set in
-  the [test task](Tasks/importer-tests.md), since the tests are written against it first.
+- **To look at later (user, 2026-10-02): scenario 9's root image.** When every variant has a preview of its own, the
+  image in the mod folder itself is not used. The tests for now expect an `ImportIssue` with
+  `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
+  as an alternative preview) is still open.
+- **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
+  by the suite will carry a metadata file (for example `mod-metadata.azmm.json`). The importer must recognize such a
+  folder before any other layout and take the metadata from the file instead of guessing it from names. Not in the
+  first tests, since the format is not designed yet.
+- The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
+  `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`, in
+  `AzurLaneModManager.Importing/Planning/`. The design's "findings" are `ImportIssue`s in the code.
 - What happens to `IModFolderFormat` and the two formats: they are replaced by the planner, but the Api's `import`
   command (`ModImporter`) still uses them until that command is retired. Proposed: the implementation task only adds
   the planner and does not touch the Api. The old formats are removed together with the `import` command, when the
@@ -182,3 +225,7 @@ only need the right extension and a size), and the plan it must give. They are m
   could make dump splitting exact. Not now. First check that the game's bundles can be read at all (Azur Lane may
   compress or protect them), then decide whether the importer reads contents. That would change decision 5, "names and
   sizes only".
+  - A case for it (user, 2026-10-02): a loose bundle whose name matches no known pattern (scenario 4's
+    `beianpudunii_2`). The planner cannot know its game folder, and so not its category either: it proposes the mod
+    with an empty category and `ManualReviewReason.GameFolderUnknown`, and the user picks the folder. Reading the bundle
+    would give both.

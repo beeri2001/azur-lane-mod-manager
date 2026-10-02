@@ -1,7 +1,7 @@
 # Importer: recognize formats by itself, and import mixed folders
 
-- **Status:** Designed ([../importer.md](../importer.md)); planned as cloud tasks:
-  [tests](../Tasks/importer-tests.md), then [implementation](../Tasks/importer-implementation.md)
+- **Status:** Tests written (2026-10-02), implementation next ([design](../importer.md),
+  [tests](../Tasks/importer-tests.md), [implementation](../Tasks/importer-implementation.md))
 - **Origin:** user, 2026-09-29 (while planning the importer tests): the importer should recognize several formats, and
   even import one directory that holds mods in several formats
 - **Related:** [importer-real-world-problems.md](importer-real-world-problems.md),

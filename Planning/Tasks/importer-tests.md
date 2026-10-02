@@ -1,9 +1,12 @@
 # Tests for the new importer (written before the importer)
 
 - **Design:** [../importer.md](../importer.md); backlog item [importer-format-detection.md](../Backlog/importer-format-detection.md)
-- **Branch:** `cloud/feature/importer-tests`, created from `cloud/develop`. It is not merged on its own (its tests are
-  red on purpose): the implementation task continues on top of it, and both are merged together once everything passes.
-- **Status:** Planned (2026-09-29)
+- **Branch:** `feature/importer`, created from `feature/tests-and-planning` (the cloud work ended, so this task was done
+  locally). It is not merged on its own (its tests are red on purpose): the implementation continues on the same branch,
+  and both are merged together once everything passes.
+- **Status:** Done (2026-10-02). The tests are one commit, made without `Scripts/validate-commit.ps1` because they fail
+  on purpose (user, 2026-10-02); it was checked locally that the project builds, every importer test fails with
+  `NotImplementedException` and every other test passes. The type names changed during the review, see "Decisions".
 - **Needs first:** [tests-core-mvvm-data.md](tests-core-mvvm-data.md) merged into `cloud/develop` (the test project exists)
 - **Followed by:** [importer-implementation.md](importer-implementation.md), which makes these tests pass
 
@@ -25,39 +28,43 @@ design, not from what an implementation would find easy.
     a folder or a single file; the token lets the DesktopApp stop planning a large mod-pack. Its doc comment lists the
     exceptions in `<exception cref>` tags: `DirectoryNotFoundException`, `FileNotFoundException`,
     `OperationCanceledException`. The body is `throw new NotImplementedException();` in this task.
-  - `ImportPlan`: `IReadOnlyList<ProposedMod> Mods`, `IReadOnlyList<ImportFinding> Findings`. Both are in a fixed order
-    so a plan is the same on every system: mods by `SourcePath`, then by `Draft.Name`; findings by `Path`; files within a
-    mod by `TargetPath`, then `SourcePath`. All ordinal comparisons. (File systems list folders in different orders; the
-    cloud runs Linux, the DesktopApp Windows.)
-  - `ProposedMod`: `ModDraftStart Draft` (Core's existing request class for `POST /mods/drafts`: what gets uploaded,
+  - `ImportPlan`: `IReadOnlyList<ProposedMod> Mods`, `IReadOnlyList<ImportIssue> Issues`. Both are in a fixed order
+    so a plan is the same on every system: mods by `SourcePath`, then by `ModDraft.Name`; issues by `Path`; files within
+    a mod by `TargetPath`, then `SourcePath`. All ordinal comparisons. (File systems list folders in different orders;
+    Linux is case-sensitive, the DesktopApp runs on Windows.)
+  - `ProposedMod`: `ModDraftStart ModDraft` (Core's existing request class for `POST /mods/drafts`: what gets uploaded,
     so the plan does not repeat the mod's metadata), `IReadOnlyList<ProposedFile> Files` (where each file comes from),
-    `string? PreviewImagePath` (the image on disk; the draft only says `HasPreviewImage`), `string SourcePath` (the
-    folder, or the file for a loose bundle), `ModLayout Layout`, `IReadOnlyList<ReviewReason> ReviewReasons` (empty
-    when nothing needs a look).
-  - What the planner fills in `Draft`: `Name`, `Category`, `SubCategory`, `Tags`, `CharacterOrShip`,
+    `string? PreviewImagePath` (the image on disk; the draft only says `HasPreviewImage`), `string SourcePath` (always
+    a folder: for a loose bundle the folder holding it), `ModLayout Layout`,
+    `IReadOnlyList<ManualReviewReason> ManualReviewReasons` (empty when nothing needs a look).
+  - What the planner fills in `ModDraft`: `Name`, `Category`, `SubCategory`, `Tags`, `CharacterOrShip`,
     `HasPreviewImage`, and `FilePaths`. `FilePaths` holds exactly the target paths of the files whose game folder is
     known. A file with an unknown game folder is only in `Files` (with `GameFolder` null, and the mod has
-    `ReviewReason.GameFolderUnknown`); the DesktopApp adds its path once the user has chosen the folder. `Description`,
-    `Source` and `Authors` stay empty: a folder does not tell them.
+    `ManualReviewReason.GameFolderUnknown`); the DesktopApp adds its path once the user has chosen the folder.
+    `Description`, `Source` and `Authors` stay empty: a folder does not tell them.
   - `ProposedFile`: `string SourcePath`, `string FileName`, `string? GameFolder` (null when unknown, lower case when
     known), and `string? TargetPath` computed as `AssetBundles/<GameFolder>/<FileName>`, or null when the game folder is
     unknown.
-  - `ImportFinding`: `string Path` (a file or a folder; a folder finding covers every file under it),
-    `ImportFindingKind Kind`, `ImportFindingReason Reason`, `string? Detail` (a fact such as the unknown folder's name,
-    never display text).
-  - Enums: `ModLayout` { `ModFolder`, `Variant`, `LooseGameFolder`, `MergedDump`, `LooseBundle` };
-    `ReviewReason` { `SplitFromDump`, `GameFolderUnknown`, `NameNotUnique` };
-    `ImportFindingKind` { `Ignored`, `NotRecognized`, `Invalid` };
-    `ImportFindingReason` { `Note`, `NotThePreview`, `ImageInGameFolder`, `ExtractedSprites`, `Archive`,
-    `UnknownFileKind`, `EmptyFolder`, `NoBundles`, `UnknownGameFolder`, `FolderInGameFolder` }.
+  - `ImportIssue` (the design's "finding"): `string Path` (a file or a folder; an issue on a folder covers every file
+    under it), `ImportIssueKind Kind`, `ImportIssueReason Reason`, `string? Detail` (a fact such as the unknown folder's
+    name, never display text).
+  - Enums, each value explicit and grouped in a `#region` per kind with gaps between the groups (see `CLAUDE.md`):
+    `ModLayout` { `ModFolder`, `Variant` | `LooseGameFolder`, `MergedDump` | `LooseBundle` };
+    `ManualReviewReason` { `SplitFromDump`, `NameNotUnique` | `GameFolderUnknown` };
+    `ImportIssueKind` { `Ignored`, `NotRecognized` | `Invalid` };
+    `ImportIssueReason` { `Note`, `Archive`, `UnknownFileKind` | `NonPrimaryPreview`, `ImageInGameFolder`,
+    `ExtractedSprites` | `EmptyFolder`, `NoBundles` | `UnknownGameFolder`, `FolderInGameFolder` }.
 - Categories and subcategories use today's values: `skin`, `loading-screen`, `login-screen`; `live2d`, `dynamic`,
   `static` (`SkinSubType.ToValue()` in Core).
 - **Scenario 20 as a review reason:** a proposed mod whose name is not unique in the plan gets
-  `ReviewReason.NameNotUnique` (not a finding).
+  `ManualReviewReason.NameNotUnique` (not an issue).
 - **Tests go into** `Tests/AzurLaneModManager.Tests/Importing/`: one class per group of scenarios in the design
   (`SingleModTests`, `ModPackTests`, `MixedModPackTests`, `VariantTests`, `DumpTests`, `NotPartOfAModTests`,
-  `InvalidModTests`, `PlanTests`) plus `BundleNameTests` for scenario 13, testing the base-name rule through the planner
-  (a dump that must split a certain way), since the rule itself is internal.
+  `InvalidModTests`, `PlanTests`, and `PerGameFolderModPackTests` for scenarios 24 and 25, added 2026-10-02) plus
+  `BundleNameTests` for scenario 13, testing the base-name rule through the planner (a dump that must split a certain
+  way), since the rule itself is internal. `OwnFormatTests` is empty until the suite's own export format is designed
+  ([export-and-import-own-format.md](../Backlog/export-and-import-own-format.md)).
+- **Settled while writing the tests:** see "Settled while writing the tests" in [../importer.md](../importer.md).
 - **A small tree builder** in `Tests/AzurLaneModManager.Tests/Support/` (`FolderTreeBuilder`) makes a scenario's folders
   in a temporary directory: `Bundle("Mod/painting/x")` (a few bytes), `Image("Mod/p.png", size)`,
   `Text("Read me.txt")`, `File("a.rar")`, `Folder("Empty")`. Keep it small; the scenarios are what matters.
@@ -66,7 +73,8 @@ design, not from what an implementation would find easy.
   source and target path of every file) and the findings (path relative to
   the test's root, kind, reason, detail). Compare paths relative to the temporary root, with `/`.
 - **Scenario 22** ("every file exactly once") is a helper that every scenario test calls on its plan: each file in the
-  tree is either in exactly one proposed mod or under exactly one finding's path.
+  tree is either in exactly one proposed mod or under exactly one issue's path. A preview image shared by variants
+  counts once.
 - **Linux and Windows:** the tests run on both (the cloud is Linux, case-sensitive; the user's PC is Windows). Never
   create two names in one folder that only differ in letter case, and compare paths with `/`.
 - **Scenario 23** (nothing changes on disk) is its own test on the mixed mod-pack of scenario 8.

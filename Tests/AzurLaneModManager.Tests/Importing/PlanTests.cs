@@ -1,0 +1,118 @@
+using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Tests.Support;
+
+namespace AzurLaneModManager.Tests.Importing;
+
+/// <summary>
+/// Scenarios 20, 21 and 23 of the importer design: rules about the plan as a whole. Scenario 22 (every file exactly
+/// once) is checked by <see cref="ImportPlanAssert.Matches"/> in every scenario test.
+/// </summary>
+public sealed class PlanTests
+{
+    [Fact]
+    public void TwoModsWithTheSameNameAreBothProposedAndBothNeedAManualReview()
+    {
+        using FolderTreeBuilder tree = new FolderTreeBuilder()
+            .Bundle("Pack A/Amagi Mod/live2d/tiancheng_cv_2")
+            .Bundle("Pack B/Amagi Mod/live2d/tiancheng_cv_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod[] expectedMods =
+        [
+            BuildAmagiMod("Pack A/Amagi Mod"),
+            BuildAmagiMod("Pack B/Amagi Mod")
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
+    }
+
+    [Fact]
+    public void AnEmptyFolderGivesAnEmptyPlan()
+    {
+        using FolderTreeBuilder tree = new FolderTreeBuilder();
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        Assert.Empty(plan.Mods);
+        Assert.Empty(plan.Issues);
+    }
+
+    [Fact]
+    public void APathInAFolderThatDoesNotExistThrowsDirectoryNotFound()
+    {
+        using FolderTreeBuilder tree = new FolderTreeBuilder();
+        ImportPlanner planner = new ImportPlanner();
+
+        Assert.Throws<DirectoryNotFoundException>(PlanMissingPath);
+
+        void PlanMissingPath() =>
+            planner.Plan(tree.GetFullPath("Missing/Deeper"), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public void APathThatDoesNotExistInAnExistingFolderThrowsFileNotFound()
+    {
+        using FolderTreeBuilder tree = new FolderTreeBuilder();
+        ImportPlanner planner = new ImportPlanner();
+
+        Assert.Throws<FileNotFoundException>(PlanMissingPath);
+
+        void PlanMissingPath() =>
+            planner.Plan(tree.GetFullPath("missing"), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public void ACancelledPlanThrows()
+    {
+        using FolderTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
+        using CancellationTokenSource cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        ImportPlanner planner = new ImportPlanner();
+
+        Assert.ThrowsAny<OperationCanceledException>(PlanCancelled);
+
+        void PlanCancelled() =>
+            planner.Plan(tree.RootPath, cancellation.Token);
+    }
+
+    [Fact]
+    public void PlanningChangesNothingOnDisk()
+    {
+        using FolderTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
+        List<string> before = TakeSnapshot(tree);
+
+        new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        List<string> after = TakeSnapshot(tree);
+        Assert.Equal(before, after);
+    }
+
+    private static ExpectedMod BuildAmagiMod(string source) =>
+        new ExpectedMod
+        {
+            Name = "Amagi Mod",
+            Category = "skin",
+            SubCategory = "live2d",
+            Layout = ModLayout.ModFolder,
+            Source = source,
+            ManualReviewReasons = [ManualReviewReason.NameNotUnique],
+            Files = [($"{source}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
+        };
+
+    // Every folder and file under the root with its write time, and every file's size.
+    private static List<string> TakeSnapshot(FolderTreeBuilder tree)
+    {
+        IEnumerable<string> folderQuery =
+            from folderPath in Directory.EnumerateDirectories(tree.RootPath, "*", SearchOption.AllDirectories)
+            select $"{tree.GetRelativePath(folderPath)}/ {Directory.GetLastWriteTimeUtc(folderPath):O}";
+
+        IEnumerable<string> fileQuery =
+            from filePath in Directory.EnumerateFiles(tree.RootPath, "*", SearchOption.AllDirectories)
+            let file = new FileInfo(filePath)
+            select $"{tree.GetRelativePath(filePath)} {file.Length} {file.LastWriteTimeUtc:O}";
+
+        List<string> snapshot = [.. folderQuery, .. fileQuery];
+        snapshot.Sort(StringComparer.Ordinal);
+        return snapshot;
+    }
+}

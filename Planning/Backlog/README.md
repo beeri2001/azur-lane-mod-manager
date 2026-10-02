@@ -16,7 +16,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
-| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries and the Api have tests; the new importer's tests and `ModInstaller` follow |
+| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries and the Api have tests, the new importer's tests are written; `ModInstaller` follows |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -26,7 +26,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | To do, before the import review screen |
-| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Designed ([design](../importer.md)), planned as cloud tasks: tests, then implementation |
+| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Tests written (2026-10-02), implementation next ([design](../importer.md)) |
+| [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
@@ -40,6 +41,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
+| [Explicit, grouped values for every enum](explicit-enum-values.md) | To do for the existing enums; new enums follow it |
+| [Doc comments: references instead of code markup](doc-comment-style.md) | To do for the existing comments; new code follows it |
 
 ## Done
 

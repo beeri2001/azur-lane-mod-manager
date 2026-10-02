@@ -1,0 +1,87 @@
+using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Tests.Support;
+
+namespace AzurLaneModManager.Tests.Importing;
+
+/// <summary>
+/// Scenario 13 of the importer design: the base-name rule ("Bundle names"), checked through the planner by how a dump
+/// is split, since the rule itself is internal.
+/// </summary>
+public sealed class BundleNameTests
+{
+    private const string DumpFolder = "Dump";
+
+    // A second skin in every dump, so the folder holds more than one base name; it sorts after every expected base name.
+    private const string OtherBundle = "zzz_other";
+
+    [Theory]
+    [InlineData("zengkehaijunshangjiang_2_n_rw_hx_tex", "zengkehaijunshangjiang_2")]
+    [InlineData("zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2")]
+    [InlineData("zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2")]
+    [InlineData("aersasi_bj1_tex", "aersasi")]
+    [InlineData("aersasi_bj", "aersasi")]
+    [InlineData("hemuhao_2_res", "hemuhao_2")]
+    [InlineData("hemuhao_2_shophx", "hemuhao_2")]
+    [InlineData("hemuhao_2-mesh", "hemuhao_2")]
+    [InlineData("tiancheng_cv_2_rw", "tiancheng_cv_2")]
+    [InlineData("mingshi_h_tex", "mingshi_h")]
+    [InlineData("mingshi_g", "mingshi_g")]
+    [InlineData("mingshi_alter_n", "mingshi_alter")]
+    [InlineData("mingshi_idol", "mingshi_idol")]
+    [InlineData("mingshi_doa_tex", "mingshi_doa")]
+    [InlineData("mingshi_tolove", "mingshi_tolove")]
+    public void ABundleIsSplitOffUnderItsBaseName(string bundleName, string expectedBaseName)
+    {
+        using FolderTreeBuilder tree = new FolderTreeBuilder()
+            .Bundle($"{DumpFolder}/painting/{bundleName}")
+            .Bundle($"{DumpFolder}/painting/{OtherBundle}");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod[] expectedMods =
+        [
+            BuildSplitMod(expectedBaseName, [bundleName]),
+            BuildSplitMod(OtherBundle, [OtherBundle])
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
+    }
+
+    [Fact]
+    public void BundlesWithTheSameBaseNameEndUpInOneMod()
+    {
+        using FolderTreeBuilder tree = new FolderTreeBuilder()
+            .Bundle($"{DumpFolder}/painting/zengkehaijunshangjiang_2")
+            .Bundle($"{DumpFolder}/painting/zengkehaijunshangjiang_2_hx")
+            .Bundle($"{DumpFolder}/painting/zengkehaijunshangjiang_2_n_rw_hx_tex")
+            .Bundle($"{DumpFolder}/painting/{OtherBundle}");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod[] expectedMods =
+        [
+            BuildSplitMod("zengkehaijunshangjiang_2", ["zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2_n_rw_hx_tex"]),
+            BuildSplitMod(OtherBundle, [OtherBundle])
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
+    }
+
+    private static ExpectedMod BuildSplitMod(string name, IReadOnlyList<string> bundleNames)
+    {
+        IEnumerable<(string Source, string? Target)> fileQuery =
+            from bundleName in bundleNames
+            select ($"{DumpFolder}/painting/{bundleName}", $"AssetBundles/painting/{bundleName}");
+
+        List<(string Source, string? Target)> files = fileQuery.ToList();
+
+        return new ExpectedMod
+        {
+            Name = name,
+            Category = "skin",
+            SubCategory = "static",
+            Layout = ModLayout.MergedDump,
+            Source = DumpFolder,
+            ManualReviewReasons = [ManualReviewReason.SplitFromDump],
+            Files = files
+        };
+    }
+}
