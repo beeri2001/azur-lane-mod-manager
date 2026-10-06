@@ -12,7 +12,7 @@ public sealed class DeleteTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        Mod mod = await TestMod.Create("Deleted mod").UploadAndCommitAsync(host);
+        Mod mod = await TestMod.Factory.Create("Deleted mod").UploadAndCommitAsync(host);
         string modFolder = host.GetModFolder(mod.Id, mod.Name);
         bool folderExistedBefore = Directory.Exists(modFolder);
 
@@ -34,7 +34,7 @@ public sealed class DeleteTests
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Needs Windows: only there does an open file block deleting it.");
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Mod in use", fileCount: 1);
+        TestMod testMod = TestMod.Factory.Create("Mod in use", fileCount: 1);
         Mod mod = await testMod.UploadAndCommitAsync(host);
         ModFile file = Assert.Single(mod.Files);
         string filePath = Path.Combine(host.GetModFolder(mod.Id, mod.Name), ModFolderLayout.GetRelativeFilePath(file.TargetPath));

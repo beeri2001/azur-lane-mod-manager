@@ -140,8 +140,8 @@ public sealed class StaleDirectoriesTests
 
         public static async Task<Library> CreateAsync(ApiTestHost host)
         {
-            Mod mod = await TestMod.Create("Committed mod").UploadAndCommitAsync(host);
-            TestMod draftMod = TestMod.Create("Open draft");
+            Mod mod = await TestMod.Factory.Create("Committed mod").UploadAndCommitAsync(host);
+            TestMod draftMod = TestMod.Factory.Create("Open draft");
             Guid draftId = await draftMod.StartDraftAsync(host);
             using HttpResponseMessage upload = await draftMod.UploadFileAsync(host, draftId, draftMod.Files.Keys.First());
             Library library = new Library(

@@ -31,16 +31,22 @@ public sealed class GameDirectoryChoice
     }
 
     /// <summary>
-    /// The choice of this <paramref name="gameDirectory"/> and <paramref name="category"/>; null when either is not a known
-    /// one.
+    /// Creates a choice from what the user typed, checking both values.
     /// </summary>
-    public static GameDirectoryChoice? Create(string gameDirectory, string category)
+    public static class Factory
     {
-        string? knownGameDirectory = KnownGameDirectories.FindExactMatch(gameDirectory);
+        /// <summary>
+        /// The choice of this <paramref name="gameDirectory"/> and <paramref name="category"/>; null when either is not a
+        /// known one.
+        /// </summary>
+        public static GameDirectoryChoice? Create(string gameDirectory, string category)
+        {
+            string? knownGameDirectory = KnownGameDirectories.FindExactMatch(gameDirectory);
 
-        if (knownGameDirectory is null || !KnownCategories.Contains(category))
-            return null;
+            if (knownGameDirectory is null || !KnownCategories.Contains(category))
+                return null;
 
-        return new GameDirectoryChoice(knownGameDirectory, category);
+            return new GameDirectoryChoice(knownGameDirectory, category);
+        }
     }
 }

@@ -13,7 +13,7 @@ public sealed class UploadTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Announcing mod");
+        TestMod testMod = TestMod.Factory.Create("Announcing mod");
         Guid modId = await testMod.StartDraftAsync(host);
         string announcedPath = testMod.Files.Keys.First();
 
@@ -30,7 +30,7 @@ public sealed class UploadTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Resent mod", fileCount: 1);
+        TestMod testMod = TestMod.Factory.Create("Resent mod", fileCount: 1);
         Guid modId = await testMod.StartDraftAsync(host);
         string announcedPath = testMod.Files.Keys.Single();
         byte[] newContent = [9, 8, 7, 6];
@@ -52,7 +52,7 @@ public sealed class UploadTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        Guid modId = await TestMod.Create("Mod without preview").StartDraftAsync(host);
+        Guid modId = await TestMod.Factory.Create("Mod without preview").StartDraftAsync(host);
 
         using HttpResponseMessage response =
             await host.SendAsync(new UploadModDraftPreviewRequest(modId, new MemoryStream(TestMod.PngImage)));
@@ -65,7 +65,7 @@ public sealed class UploadTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Mod with a bad preview", preview: TestMod.JpegImage);
+        TestMod testMod = TestMod.Factory.Create("Mod with a bad preview", preview: TestMod.JpegImage);
         Guid modId = await testMod.StartDraftAsync(host);
         byte[] notAnImage = "GIF89a, not accepted"u8.ToArray();
 
@@ -83,7 +83,7 @@ public sealed class UploadTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Mod with a JPEG preview", preview: TestMod.JpegImage);
+        TestMod testMod = TestMod.Factory.Create("Mod with a JPEG preview", preview: TestMod.JpegImage);
 
         Mod mod = await testMod.UploadAndCommitAsync(host);
 
@@ -99,7 +99,7 @@ public sealed class UploadTests
         const long largeLength = 40L * 1024 * 1024;
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Large mod", fileCount: 1);
+        TestMod testMod = TestMod.Factory.Create("Large mod", fileCount: 1);
         Guid modId = await testMod.StartDraftAsync(host);
         string targetPath = testMod.Files.Keys.Single();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -122,7 +122,7 @@ public sealed class UploadTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Parallel mod");
+        TestMod testMod = TestMod.Factory.Create("Parallel mod");
         Guid modId = await testMod.StartDraftAsync(host);
 
         IEnumerable<Task<HttpResponseMessage>> uploads =

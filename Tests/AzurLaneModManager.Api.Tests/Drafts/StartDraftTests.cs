@@ -12,11 +12,11 @@ public sealed class StartDraftTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        await TestMod.Create("Committed mod").UploadAndCommitAsync(host);
-        await TestMod.Create("Open draft").StartDraftAsync(host);
+        await TestMod.Factory.Create("Committed mod").UploadAndCommitAsync(host);
+        await TestMod.Factory.Create("Open draft").StartDraftAsync(host);
 
-        using HttpResponseMessage modNameResponse = await StartAsync(TestMod.Create("Committed mod").Start);
-        using HttpResponseMessage draftNameResponse = await StartAsync(TestMod.Create("Open draft").Start);
+        using HttpResponseMessage modNameResponse = await StartAsync(TestMod.Factory.Create("Committed mod").Start);
+        using HttpResponseMessage draftNameResponse = await StartAsync(TestMod.Factory.Create("Open draft").Start);
 
         Assert.Equal(HttpStatusCode.Conflict, modNameResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, draftNameResponse.StatusCode);
@@ -37,7 +37,7 @@ public sealed class StartDraftTests
 
         async Task AssertRefusedAsync(Action<ModDraftStart> spoil)
         {
-            ModDraftStart start = TestMod.Create("Incomplete mod").Start;
+            ModDraftStart start = TestMod.Factory.Create("Incomplete mod").Start;
             spoil(start);
 
             using HttpResponseMessage response = await host.SendAsync(new StartModDraftRequest(start));
@@ -54,7 +54,7 @@ public sealed class StartDraftTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftStart start = TestMod.Create("Mod with bad paths").Start;
+        ModDraftStart start = TestMod.Factory.Create("Mod with bad paths").Start;
         start.FilePaths = [firstPath, secondPath];
 
         using HttpResponseMessage response = await host.SendAsync(new StartModDraftRequest(start));

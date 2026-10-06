@@ -28,17 +28,6 @@ public sealed class StorageLocations
         ModLibraryDirectory = modLibraryDirectory;
     }
 
-    public static StorageLocations FromConfiguration(IConfiguration configuration)
-    {
-        IConfigurationSection section = configuration.GetSection(SectionName);
-        string defaultDataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AzurLaneModManager", "Api");
-        string dataDirectory = ValueOrDefault(section["DataDirectory"], defaultDataDirectory);
-
-        return new StorageLocations(
-            ValueOrDefault(section["DatabasePath"], Path.Combine(dataDirectory, DatabaseFileName)),
-            ValueOrDefault(section["ModLibraryDirectory"], Path.Combine(dataDirectory, ModLibraryFolderName)));
-    }
-
     /// <summary>
     /// Create the folders the locations point into, so the database and the files can be written.
     /// </summary>
@@ -50,4 +39,21 @@ public sealed class StorageLocations
 
     private static string ValueOrDefault(string? value, string defaultValue) =>
         string.IsNullOrWhiteSpace(value) ? defaultValue : Environment.ExpandEnvironmentVariables(value.Trim());
+
+    /// <summary>
+    /// Reads the locations from the configuration.
+    /// </summary>
+    public static class Factory
+    {
+        public static StorageLocations FromConfiguration(IConfiguration configuration)
+        {
+            IConfigurationSection section = configuration.GetSection(SectionName);
+            string defaultDataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AzurLaneModManager", "Api");
+            string dataDirectory = ValueOrDefault(section["DataDirectory"], defaultDataDirectory);
+
+            return new StorageLocations(
+                ValueOrDefault(section["DatabasePath"], Path.Combine(dataDirectory, DatabaseFileName)),
+                ValueOrDefault(section["ModLibraryDirectory"], Path.Combine(dataDirectory, ModLibraryFolderName)));
+        }
+    }
 }

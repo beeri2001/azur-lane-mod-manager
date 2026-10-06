@@ -30,7 +30,7 @@ IConfiguration configuration = new ConfigurationBuilder()
     .AddCommandLine(settingArguments)
     .Build();
 
-StorageLocations storageLocations = StorageLocations.FromConfiguration(configuration);
+StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(configuration);
 
 ServiceCollection services = new ServiceCollection();
 services.AddModCatalog(storageLocations.DatabasePath);
@@ -78,7 +78,7 @@ bool TryReadGameDirectoryChoice(out GameDirectoryChoice? choice)
         return true;
 
     if (gameDirectory is not null && category is not null)
-        choice = GameDirectoryChoice.Create(gameDirectory, category);
+        choice = GameDirectoryChoice.Factory.Create(gameDirectory, category);
 
     if (choice is not null)
         return true;

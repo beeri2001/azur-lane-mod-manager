@@ -15,9 +15,9 @@ public sealed class FullFlowTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         TestMod[] testMods =
         [
-            TestMod.Create("First mod", fileCount: 3, preview: TestMod.PngImage),
-            TestMod.Create("Second mod"),
-            TestMod.Create("Third mod", fileCount: 1)
+            TestMod.Factory.Create("First mod", fileCount: 3, preview: TestMod.PngImage),
+            TestMod.Factory.Create("Second mod"),
+            TestMod.Factory.Create("Third mod", fileCount: 1)
         ];
 
         foreach (TestMod testMod in testMods)
@@ -87,7 +87,7 @@ public sealed class FullFlowTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Resumed mod", fileCount: 1);
+        TestMod testMod = TestMod.Factory.Create("Resumed mod", fileCount: 1);
         Mod mod = await testMod.UploadAndCommitAsync(host);
         ModFile file = Assert.Single(mod.Files);
         byte[] content = testMod.Files[file.TargetPath];

@@ -65,47 +65,12 @@ internal sealed class ModDirectoryShape
     }
 
     /// <summary>
-    /// The directory read as a mod directory, or null when it is not one.
-    /// </summary>
-    internal static ModDirectoryShape? TryRead(ScannedDirectory directory) =>
-        TryRead(directory, canHaveVariants: true);
-
-    /// <summary>
     /// What makes the mod directory invalid, in the directory itself or in one of its variants: a directory with bundles
     /// that is not a game directory, or a directory with bundles inside a game directory. Empty when the mod directory is
     /// valid.
     /// </summary>
     internal List<ModDirectoryProblem> FindProblems() =>
         FindProblems(string.Empty);
-
-    private static ModDirectoryShape? TryRead(ScannedDirectory directory, bool canHaveVariants)
-    {
-        List<ScannedDirectory> gameDirectories = [];
-        List<ModDirectoryShape> variants = [];
-        List<ScannedDirectory> otherDirectories = [];
-
-        foreach (ScannedDirectory subdirectory in directory.Directories)
-        {
-            if (KnownGameDirectories.FindExactMatch(subdirectory.Name) is not null)
-            {
-                gameDirectories.Add(subdirectory);
-                continue;
-            }
-
-            ModDirectoryShape? variant = canHaveVariants && ModNameUtility.IsVariantName(subdirectory.Name) ? TryRead(subdirectory, canHaveVariants: false) : null;
-            if (variant is not null)
-                variants.Add(variant);
-            else if (subdirectory.Directories.Count == 0)
-                otherDirectories.Add(subdirectory);
-            else
-                return null;
-        }
-
-        if (gameDirectories.Count == 0 && variants.Count == 0)
-            return null;
-
-        return new ModDirectoryShape(directory, gameDirectories, variants, otherDirectories);
-    }
 
     // The prefix is the path of a variant within the mod directory, so the detail says where the problem is.
     private List<ModDirectoryProblem> FindProblems(string prefix)
@@ -127,5 +92,46 @@ internal sealed class ModDirectoryShape
             select problem;
 
         return [.. unknownGameDirectoryQuery, .. directoryInGameDirectoryQuery, .. variantProblemQuery];
+    }
+
+    /// <summary>
+    /// Reads a directory as a mod directory.
+    /// </summary>
+    internal static class Factory
+    {
+        /// <summary>
+        /// The directory read as a mod directory, or null when it is not one.
+        /// </summary>
+        internal static ModDirectoryShape? TryRead(ScannedDirectory directory) =>
+            TryRead(directory, canHaveVariants: true);
+
+        private static ModDirectoryShape? TryRead(ScannedDirectory directory, bool canHaveVariants)
+        {
+            List<ScannedDirectory> gameDirectories = [];
+            List<ModDirectoryShape> variants = [];
+            List<ScannedDirectory> otherDirectories = [];
+
+            foreach (ScannedDirectory subdirectory in directory.Directories)
+            {
+                if (KnownGameDirectories.FindExactMatch(subdirectory.Name) is not null)
+                {
+                    gameDirectories.Add(subdirectory);
+                    continue;
+                }
+
+                ModDirectoryShape? variant = canHaveVariants && ModNameUtility.IsVariantName(subdirectory.Name) ? TryRead(subdirectory, canHaveVariants: false) : null;
+                if (variant is not null)
+                    variants.Add(variant);
+                else if (subdirectory.Directories.Count == 0)
+                    otherDirectories.Add(subdirectory);
+                else
+                    return null;
+            }
+
+            if (gameDirectories.Count == 0 && variants.Count == 0)
+                return null;
+
+            return new ModDirectoryShape(directory, gameDirectories, variants, otherDirectories);
+        }
     }
 }

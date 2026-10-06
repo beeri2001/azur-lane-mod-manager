@@ -233,12 +233,12 @@ public sealed class ModSyncService
     private IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
         from mod in mods
         where mod.HasPreviewImage
-        select FileDownload.ForPreview(mod, _localModStorageService);
+        select FileDownload.Factory.ForPreview(mod, _localModStorageService);
 
     private IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
         from mod in mods
         from file in mod.Files
-        select FileDownload.ForFile(mod, file, _localModStorageService);
+        select FileDownload.Factory.ForFile(mod, file, _localModStorageService);
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
@@ -327,10 +327,10 @@ public sealed class ModSyncService
         }
     }
 
-    // One file to fetch from the Api: a preview image or a mod's bundle file, both going into the mod's folder.
+    // One file to fetch from the Api: a preview image or a mod's bundle file, both going into the mod's directory.
     private sealed class FileDownload
     {
-        private readonly string _modFolder;
+        private readonly string _modDirectory;
         private readonly string? _filePath;
 
         public ApiRequest Request { get; }
@@ -345,21 +345,14 @@ public sealed class ModSyncService
         /// </summary>
         public long? ExpectedLength { get; }
 
-        private FileDownload(ApiRequest request, string modFolder, string? filePath, string? expectedHash, long? expectedLength)
+        private FileDownload(ApiRequest request, string modDirectory, string? filePath, string? expectedHash, long? expectedLength)
         {
             Request = request;
-            _modFolder = modFolder;
+            _modDirectory = modDirectory;
             _filePath = filePath;
             ExpectedHash = expectedHash;
             ExpectedLength = expectedLength;
         }
-
-        public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorageService localModStorageService) =>
-            new FileDownload(new GetModFileRequest(mod.Id, file.Id), localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
-
-        // A preview has no path of its own: its extension depends on what the Api sends.
-        public static FileDownload ForPreview(Mod mod, LocalModStorageService localModStorageService) =>
-            new FileDownload(new GetModPreviewRequest(mod.Id), localModStorageService.GetModDirectory(mod), null, null, null);
 
         /// <summary>
         /// Whether the file is already on the phone (with the right size, when the size is known).
@@ -367,7 +360,7 @@ public sealed class ModSyncService
         public bool IsOnPhone()
         {
             if (_filePath is null)
-                return ModFolderLayout.FindPreview(_modFolder) is not null;
+                return ModFolderLayout.FindPreview(_modDirectory) is not null;
 
             FileInfo file = new(_filePath);
 
@@ -378,6 +371,19 @@ public sealed class ModSyncService
         /// Where the file goes; for a preview the extension follows the content type the Api answered with.
         /// </summary>
         public string GetTargetPath(string? contentType) =>
-            _filePath ?? Path.Combine(_modFolder, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
+            _filePath ?? Path.Combine(_modDirectory, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
+
+        /// <summary>
+        /// Creates the downloads of a mod's bundle file and of its preview.
+        /// </summary>
+        public static class Factory
+        {
+            public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorageService localModStorageService) =>
+                new FileDownload(new GetModFileRequest(mod.Id, file.Id), localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+
+            // A preview has no path of its own: its extension depends on what the Api sends.
+            public static FileDownload ForPreview(Mod mod, LocalModStorageService localModStorageService) =>
+                new FileDownload(new GetModPreviewRequest(mod.Id), localModStorageService.GetModDirectory(mod), null, null, null);
+        }
     }
 }

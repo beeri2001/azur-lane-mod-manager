@@ -36,32 +36,6 @@ internal sealed class TestMod
     public byte[]? Preview { get; }
 
     /// <summary>
-    /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes.
-    /// </summary>
-    public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null)
-    {
-        string folderName = name.Replace(' ', '_').ToLowerInvariant();
-        Dictionary<string, byte[]> files = [];
-
-        for (int fileIndex = 0; fileIndex < fileCount; fileIndex++)
-        {
-            byte[] content = new byte[1000 + (fileIndex * 500)];
-            Random.Shared.NextBytes(content);
-            files[$"AssetBundles/painting/{folderName}_{fileIndex}"] = content;
-        }
-
-        ModDraftStart start = new ModDraftStart
-        {
-            Name = name,
-            Category = "skin",
-            FilePaths = files.Keys.ToList(),
-            HasPreviewImage = preview is not null
-        };
-
-        return new TestMod(start, files, preview);
-    }
-
-    /// <summary>
     /// The SHA-256 of some bytes, as lower-case hex: how the Api reports a file's hash.
     /// </summary>
     public static string HashOf(byte[] content) =>
@@ -108,5 +82,37 @@ internal sealed class TestMod
         Assert.Equal(HttpStatusCode.Created, commitResponse.StatusCode);
 
         return await ApiTestHost.ReadJsonAsync<Mod>(commitResponse);
+    }
+
+    /// <summary>
+    /// Generates test mods.
+    /// </summary>
+    public static class Factory
+    {
+        /// <summary>
+        /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes.
+        /// </summary>
+        public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null)
+        {
+            string directoryName = name.Replace(' ', '_').ToLowerInvariant();
+            Dictionary<string, byte[]> files = [];
+
+            for (int fileIndex = 0; fileIndex < fileCount; fileIndex++)
+            {
+                byte[] content = new byte[1000 + (fileIndex * 500)];
+                Random.Shared.NextBytes(content);
+                files[$"AssetBundles/painting/{directoryName}_{fileIndex}"] = content;
+            }
+
+            ModDraftStart start = new ModDraftStart
+            {
+                Name = name,
+                Category = "skin",
+                FilePaths = files.Keys.ToList(),
+                HasPreviewImage = preview is not null
+            };
+
+            return new TestMod(start, files, preview);
+        }
     }
 }

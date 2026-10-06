@@ -24,7 +24,7 @@ public sealed class DraftListTests
         DateTime testStart = DateTime.UtcNow;
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Listed mod", preview: TestMod.PngImage);
+        TestMod testMod = TestMod.Factory.Create("Listed mod", preview: TestMod.PngImage);
         Guid modId = await testMod.StartDraftAsync(host);
         string[] targetPaths = testMod.Files.Keys.ToArray();
         string sentPath = targetPaths[0];
@@ -55,8 +55,8 @@ public sealed class DraftListTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        await TestMod.Create("Committed mod").UploadAndCommitAsync(host);
-        Guid cancelledId = await TestMod.Create("Cancelled mod").StartDraftAsync(host);
+        await TestMod.Factory.Create("Committed mod").UploadAndCommitAsync(host);
+        Guid cancelledId = await TestMod.Factory.Create("Cancelled mod").StartDraftAsync(host);
         using HttpResponseMessage cancelResponse = await host.SendAsync(new CancelModDraftRequest(cancelledId));
 
         List<ModDraft> drafts = await host.GetDraftsAsync();
@@ -69,7 +69,7 @@ public sealed class DraftListTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Interrupted mod");
+        TestMod testMod = TestMod.Factory.Create("Interrupted mod");
         Guid modId = await testMod.StartDraftAsync(host);
         string[] targetPaths = testMod.Files.Keys.ToArray();
         using HttpResponseMessage firstUpload = await testMod.UploadFileAsync(host, modId, targetPaths[0]);

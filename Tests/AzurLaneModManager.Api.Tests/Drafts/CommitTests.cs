@@ -18,7 +18,7 @@ public sealed class CommitTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Mod missing a file");
+        TestMod testMod = TestMod.Factory.Create("Mod missing a file");
         Guid modId = await testMod.StartDraftAsync(host);
         string[] targetPaths = testMod.Files.Keys.ToArray();
         using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, targetPaths[0]);
@@ -35,7 +35,7 @@ public sealed class CommitTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Mod missing its preview", fileCount: 1, preview: TestMod.PngImage);
+        TestMod testMod = TestMod.Factory.Create("Mod missing its preview", fileCount: 1, preview: TestMod.PngImage);
         Guid modId = await testMod.StartDraftAsync(host);
         using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, testMod.Files.Keys.Single());
 
@@ -51,7 +51,7 @@ public sealed class CommitTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Complete mod");
+        TestMod testMod = TestMod.Factory.Create("Complete mod");
 
         Mod mod = await testMod.UploadAndCommitAsync(host);
         using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, mod.Id, testMod.Files.Keys.First());
@@ -79,7 +79,7 @@ public sealed class CommitTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-        Mod mod = await TestMod.Create("Moved mod").UploadAndCommitAsync(host);
+        Mod mod = await TestMod.Factory.Create("Moved mod").UploadAndCommitAsync(host);
 
         ModDraft? draft = await host.Services.GetRequiredService<ModDraftStore>().GetDraftAsync(mod.Id, cancellationToken);
         Mod? storedMod = await host.Services.GetRequiredService<ModCatalogStore>().GetModAsync(mod.Id, cancellationToken);
@@ -95,7 +95,7 @@ public sealed class CommitTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         ModDraftService drafts = host.Services.GetRequiredService<ModDraftService>();
-        TestMod testMod = TestMod.Create("Mod being received");
+        TestMod testMod = TestMod.Factory.Create("Mod being received");
         Guid modId = await testMod.StartDraftAsync(host);
         string[] targetPaths = testMod.Files.Keys.ToArray();
         string secondPath = targetPaths[1];

@@ -19,13 +19,20 @@ public sealed class ApiNetworkSettings
         Port = port;
     }
 
-    public static ApiNetworkSettings FromConfiguration(IConfiguration configuration)
+    /// <summary>
+    /// Reads the settings from the configuration.
+    /// </summary>
+    public static class Factory
     {
-        int port = configuration.GetSection(SectionName).GetValue(PortKey, ApiDiscovery.DefaultPort);
+        /// <exception cref="InvalidOperationException">The configured port is not a valid port number.</exception>
+        public static ApiNetworkSettings FromConfiguration(IConfiguration configuration)
+        {
+            int port = configuration.GetSection(SectionName).GetValue(PortKey, ApiDiscovery.DefaultPort);
 
-        if (port is < 1 or > 65535)
-            throw new InvalidOperationException($"The configured port {port} (setting '{SectionName}:{PortKey}') is not a valid port number.");
+            if (port is < 1 or > 65535)
+                throw new InvalidOperationException($"The configured port {port} (setting '{SectionName}:{PortKey}') is not a valid port number.");
 
-        return new ApiNetworkSettings(port);
+            return new ApiNetworkSettings(port);
+        }
     }
 }

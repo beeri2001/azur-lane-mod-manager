@@ -12,7 +12,7 @@ public sealed class DraftsAndModsTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Draft only", preview: TestMod.PngImage);
+        TestMod testMod = TestMod.Factory.Create("Draft only", preview: TestMod.PngImage);
         Guid draftId = await testMod.StartDraftAsync(host);
         using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, draftId, testMod.Files.Keys.First());
         ModDraft draft = Assert.Single(await host.GetDraftsAsync());
@@ -38,7 +38,7 @@ public sealed class DraftsAndModsTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Committed mod", preview: TestMod.PngImage);
+        TestMod testMod = TestMod.Factory.Create("Committed mod", preview: TestMod.PngImage);
         Mod mod = await testMod.UploadAndCommitAsync(host);
 
         await AssertNotFoundAsync(new UploadModDraftFileRequest(mod.Id, testMod.Files.Keys.First(), new MemoryStream([1])));

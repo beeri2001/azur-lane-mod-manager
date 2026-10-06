@@ -54,7 +54,7 @@ internal sealed class DirectoryClaim
     {
         Directory = directory;
 
-        ModDirectoryShape = ModDirectoryShape.TryRead(directory);
+        ModDirectoryShape = ModDirectoryShape.Factory.TryRead(directory);
     }
 
     internal void Claim(ScannedDirectory subdirectory) =>
