@@ -264,12 +264,13 @@ only need the right extension and a size), and the plan it must give. They are m
   directory before any other layout and take the metadata from the file instead of guessing it from names. Not in the
   first tests, since the format is not designed yet.
 - The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
-  `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`, in
-  `AzurLaneModManager.Importing/Planning/`. The design's "findings" are `ImportIssue`s in the code.
+  `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
+  `ImportPlanner` is in `AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").
+  The design's "findings" are `ImportIssue`s in the code.
 - What happens to `IModFolderFormat` and the two formats: they are replaced by the planner, but the Api's `import`
-  command (`ModImporter`) still uses them until that command is retired. Proposed: the implementation task only adds
-  the planner and does not touch the Api. The old formats are removed together with the `import` command, when the
-  DesktopApp can import through the draft endpoints.
+  command (`ModImporter`) still uses them until that command is retired. The implementation (2026-10-04) only added the
+  planner; in the Api only the namespaces of the old formats changed (`Importing.Formats`). The old formats are removed
+  together with the `import` command, when the DesktopApp can import through the draft endpoints.
 - The game's own hash manifest ([game-hash-manifest-files.md](Backlog/game-hash-manifest-files.md)) could later confirm
   that a target path exists in the game, and give a loose bundle its game directory. Not now.
 - **Reading the bundles themselves** (user, 2026-09-29, later): the files are Unity AssetBundles, which .NET can read,
