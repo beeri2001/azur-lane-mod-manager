@@ -42,13 +42,13 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
 | [Explicit, grouped values for every enum](explicit-enum-values.md) | To do for the existing enums; new enums follow it |
 | [Doc comments: references instead of code markup](doc-comment-style.md) | To do for the existing comments; new code follows it |
-| [The catalog's `Default Timeout=5` shortens SQLite's retries](sqlite-default-timeout-shortens-retries.md) | Found 2026-10-06; timeout and comment to decide |
 | [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Cause found 2026-10-06: upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008), fixed in 10.0.13; decided: no workaround, update when it is out |
 
 ## Done
 
 | Item | Status |
 |---|---|
+| [The catalog's `Default Timeout=5` shortens SQLite's retries](sqlite-default-timeout-shortens-retries.md) | Done (2026-10-06): the keyword is removed, back to the library's 30-second retries; comment corrected |
 | [ModInstaller: conflicts taken before the gates](modinstaller-conflict-race.md) | Fixed (2026-10-06): conflicts looked up again under the gates; found by the tests |
 | [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | Done (2026-10-06): MAUI on Windows only, sharing the theme and services through `AzurLaneModManager.Ui` |
 | [Updating a mod that gained a file fails](upsert-mod-new-file-bug.md) | Fixed (2026-09-30): the new file is added through the context; found by the tests |

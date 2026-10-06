@@ -75,7 +75,9 @@ the library.
   same time, `SQLite Error 5: database is locked` showed up on a real device (not reproducible on desktop - the collision
   window is too small on a fast local SSD). Fixed in `ModCatalogDatabase`/`ModCatalogServiceCollectionExtensions`: WAL journal
   mode (turned on once, persists in the database file) plus a 5-second `Default Timeout` (SQLite busy-timeout) on the
-  connection string. No extra in-process write lock was needed on top of that.
+  connection string. No extra in-process write lock was needed on top of that. (2026-10-06: the timeout turned out to
+  shorten the library's own 30-second retries rather than add them, and was removed again; WAL mode was the real fix, see
+  [sqlite-default-timeout-shortens-retries.md](sqlite-default-timeout-shortens-retries.md).)
 
 ## Real-bundle test (2026-09-27)
 
