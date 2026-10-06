@@ -70,6 +70,8 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
   available outside an Android/MAUI target): `ModInstaller`, `LocalModStorage`, `ModInstallActivity`,
   `ModInstallExceptionMessages`, `IGameLauncher`, `ModInstallStateChanged`, `ModInstallProgressChanged`, and all
   7 exception types (now under an `Exceptions/` subfolder of this project, not the main app).
+  Later (2026-10-06) it became plain `net10.0` after all, for the tests: `LocalModStorage` became
+  `LocalModStorageService`, which the app gives its directory (`FileSystem.AppDataDirectory/ModLibrary`).
 - **`ModCatalogChanged`** moved from `MobileApp/Events` into `AzurLaneModManager.Core/Events` - it is the one
   event genuinely shared between `ModSync` (publishes it) and `ModInstall` (subscribes, to forget removed mods'
   gates), and putting it in Core avoids a circular reference between those two projects.

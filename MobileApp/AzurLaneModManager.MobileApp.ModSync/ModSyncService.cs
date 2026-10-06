@@ -34,6 +34,7 @@ public sealed class ModSyncService
 
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly LocalModStorageService _localModStorageService;
     private readonly IEventBus _eventBus;
     private readonly HttpClient _httpClient = new() { Timeout = RequestTimeout };
     private readonly SemaphoreSlim _syncLock = new(1, 1);
@@ -42,10 +43,11 @@ public sealed class ModSyncService
     private volatile ModSyncState _state = ModSyncState.NotStarted;
     private volatile string _message = string.Empty;
 
-    public ModSyncService(ApiDiscoveryService apiDiscoveryService, ModCatalogStore modCatalogStore, IEventBus eventBus)
+    public ModSyncService(ApiDiscoveryService apiDiscoveryService, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus)
     {
         _apiDiscoveryService = apiDiscoveryService;
         _modCatalogStore = modCatalogStore;
+        _localModStorageService = localModStorageService;
         _eventBus = eventBus;
 
         // The library is synced as soon as the Api is found, whichever page is showing at that moment.
@@ -150,7 +152,7 @@ public sealed class ModSyncService
         foreach (Mod removedMod in removedMods)
         {
             await _modCatalogStore.RemoveModAsync(removedMod.Id);
-            LocalModStorage.DeleteModFolder(removedMod);
+            _localModStorageService.DeleteModDirectory(removedMod);
         }
 
         CatalogChanges changes = new CatalogChanges(addedMods, changedMods, removedMods);
@@ -161,22 +163,22 @@ public sealed class ModSyncService
 
     // The mod's folder follows its name, so a renamed mod's folder is renamed too. Its preview may have changed with it,
     // and a file that changed (different hash or path) or is gone is downloaded again.
-    private static void UpdateLocalFiles(Mod localMod, Mod remoteMod)
+    private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
-        string localFolder = LocalModStorage.GetModFolder(localMod);
-        string remoteFolder = LocalModStorage.GetModFolder(remoteMod);
+        string localDirectory = _localModStorageService.GetModDirectory(localMod);
+        string remoteDirectory = _localModStorageService.GetModDirectory(remoteMod);
 
-        if (localFolder != remoteFolder && Directory.Exists(localFolder) && !Directory.Exists(remoteFolder))
-            Directory.Move(localFolder, remoteFolder);
+        if (localDirectory != remoteDirectory && Directory.Exists(localDirectory) && !Directory.Exists(remoteDirectory))
+            Directory.Move(localDirectory, remoteDirectory);
 
-        if (LocalModStorage.FindPreview(remoteMod) is string preview)
+        if (_localModStorageService.FindPreview(remoteMod) is string preview)
             File.Delete(preview);
 
         foreach (ModFile localFile in localMod.Files)
         {
             ModFile? remoteFile = remoteMod.Files.FirstOrDefault(file => file.Id == localFile.Id);
             if (remoteFile is null || remoteFile.ContentHash != localFile.ContentHash || remoteFile.TargetPath != localFile.TargetPath)
-                DeleteLocalFile(LocalModStorage.GetFilePath(remoteMod, localFile));
+                DeleteLocalFile(_localModStorageService.GetFilePath(remoteMod, localFile));
         }
     }
 
@@ -228,15 +230,15 @@ public sealed class ModSyncService
         }
     }
 
-    private static IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
+    private IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
         from mod in mods
         where mod.HasPreviewImage
-        select FileDownload.ForPreview(mod);
+        select FileDownload.ForPreview(mod, _localModStorageService);
 
-    private static IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
+    private IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
         from mod in mods
         from file in mod.Files
-        select FileDownload.ForFile(mod, file);
+        select FileDownload.ForFile(mod, file, _localModStorageService);
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
@@ -352,12 +354,12 @@ public sealed class ModSyncService
             ExpectedLength = expectedLength;
         }
 
-        public static FileDownload ForFile(Mod mod, ModFile file) =>
-            new FileDownload(new GetModFileRequest(mod.Id, file.Id), LocalModStorage.GetModFolder(mod), LocalModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+        public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorageService localModStorageService) =>
+            new FileDownload(new GetModFileRequest(mod.Id, file.Id), localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
 
         // A preview has no path of its own: its extension depends on what the Api sends.
-        public static FileDownload ForPreview(Mod mod) =>
-            new FileDownload(new GetModPreviewRequest(mod.Id), LocalModStorage.GetModFolder(mod), null, null, null);
+        public static FileDownload ForPreview(Mod mod, LocalModStorageService localModStorageService) =>
+            new FileDownload(new GetModPreviewRequest(mod.Id), localModStorageService.GetModDirectory(mod), null, null, null);
 
         /// <summary>
         /// Whether the file is already on the phone (with the right size, when the size is known).

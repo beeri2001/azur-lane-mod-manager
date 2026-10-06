@@ -60,6 +60,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton<ApiDiscoveryService>();
+        builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<SampleModSeeder>();

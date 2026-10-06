@@ -23,16 +23,18 @@ public sealed class ModInstaller
     private readonly IAzurLaneFileReader _fileReader;
     private readonly IAzurLaneFileWriter _fileWriter;
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly LocalModStorageService _localModStorageService;
     private readonly IGameLauncher _gameLauncher;
     private readonly IAzurLaneGameProcessChecker _gameProcessChecker;
     private readonly IEventBus _eventBus;
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _modGates = [];
 
-    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus)
+    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus)
     {
         _fileReader = fileReader;
         _fileWriter = fileWriter;
         _modCatalogStore = modCatalogStore;
+        _localModStorageService = localModStorageService;
         _gameLauncher = gameLauncher;
         _gameProcessChecker = gameProcessChecker;
         _eventBus = eventBus;
@@ -304,9 +306,9 @@ public sealed class ModInstaller
     }
 
     // The list does not offer an install for a mod that is not fully synced; this is for a file that went missing since.
-    private static void EnsureFilesAreOnThePhone(Mod mod)
+    private void EnsureFilesAreOnThePhone(Mod mod)
     {
-        if (!LocalModStorage.IsFullyPresent(mod))
+        if (!_localModStorageService.IsFullyPresent(mod))
             throw new ModNotFullySyncedException(mod);
     }
 
@@ -341,7 +343,7 @@ public sealed class ModInstaller
             foreach (ModFile file in mod.Files)
             {
                 string gamePath = GetGamePath(file);
-                await using (FileStream source = File.OpenRead(LocalModStorage.GetFilePath(mod, file)))
+                await using (FileStream source = File.OpenRead(_localModStorageService.GetFilePath(mod, file)))
                     await _fileWriter.WriteAsync(gamePath, source, cancellationToken);
 
                 writtenPaths.Add(file.TargetPath);

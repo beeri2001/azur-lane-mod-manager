@@ -1,7 +1,7 @@
 # Automated tests in the repository
 
-- **Status:** In progress: the shared libraries and the Api have tests, the new importer has tests (and passes
-  them); `ModInstaller` follows
+- **Status:** In progress: the shared libraries, the Api, the new importer and `ModInstaller` have tests; the sync
+  (`ModSyncService`) follows
 - **Origin:** user, 2026-09-25 ("remind me about the tests, just put it in the backlog")
 - **Task plans:** [Tests for Core, Mvvm and Data](../Tasks/tests-core-mvvm-data.md),
   [Integration tests for the Api](../Tasks/tests-api.md), [Tests for the new importer](../Tasks/importer-tests.md)
@@ -30,9 +30,28 @@ every commit it validates, and fails when a test is skipped for anything but a k
 
 The new importer's tests are written (2026-10-02, `Tests/AzurLaneModManager.Tests/Importing/`, one class per group of
 scenarios in [../importer.md](../importer.md)); they pass since the importer was built (2026-10-04,
-[importer-format-detection.md](importer-format-detection.md)). `ModInstaller` is not covered yet; its checks and those of the
-old importer were throwaway console projects in a session scratchpad and
-shell scripts (not committed): 28 unit-style checks and about 40 device checks.
+[importer-format-detection.md](importer-format-detection.md)).
+
+`ModInstaller` is covered since 2026-10-06 (`Tests/AzurLaneModManager.Tests/ModInstall/`, 49 tests). To make that
+possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorageService` (was
+the static `LocalModStorage`), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
+temporary directory in the tests. The tests run the real installer over a real catalog database, with the game's files
+(`FakeGameFileSystem`, in memory, with failures, changes behind the installer's back and held writes), the process check
+and the launcher faked:
+- install: every file written and checked, `Installing` while it writes, the three refusals (game not installed, game
+  running, not fully on the phone), a hash mismatch, a failed write and a cancelled install cleaned up, a failed clean-up
+  as `BrokenInstall`, and installing again after that
+- uninstall: idempotent, a failed delete as `BrokenInstall` that can be repeated, the refusals
+- conflicts: which installed mods conflict, refused without permission, replaced with it, a replace whose uninstall fails
+- concurrency (ordered with held writes, no delays): two mods at once, the same mod's operations taking turns or refused
+  as busy, a removed mod's gate forgotten
+- `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
+  installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
+- `LocalModStorageService` and the display texts of every install exception (`ModInstallExceptionMessages`)
+
+Writing them found a race between two replace-installs, see
+[modinstaller-conflict-race.md](modinstaller-conflict-race.md). Checked on MuMu afterwards: a real background mod
+installed (byte for byte, written by Shizuku as root) and uninstalled from its card.
 
 ## Plan
 

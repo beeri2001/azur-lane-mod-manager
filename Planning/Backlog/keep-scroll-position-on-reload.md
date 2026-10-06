@@ -34,7 +34,7 @@ the file first does not clear it; a fresh `ImageSource` for the same path does n
 cannot load local files on Android (Glide fails to load them).
 
 The fix is the usual one, a different path for a different picture, and it is kept out of the download code:
-`LocalModStorage.StampPreview` renames a just-downloaded `preview.png` to `preview.<UTC ticks>.png`, and `ModListViewModel`
+`LocalModStorage.StampPreview` (`LocalModStorageService` since 2026-10-06) renames a just-downloaded `preview.png` to `preview.<UTC ticks>.png`, and `ModListViewModel`
 calls it before it looks the preview up. The existing `preview.*` lookup still finds it and the sync's cleanup of an outdated
 preview still deletes it, so at most one preview file exists per mod (checked on the device). Because the path changes, the
 card's `PreviewPath` changes too, and the card updates in place without a blink.

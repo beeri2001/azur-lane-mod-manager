@@ -1,0 +1,200 @@
+using System.Security.Cryptography;
+using System.Text;
+using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.Core.Events;
+using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Data;
+using AzurLaneModManager.MobileApp.ModInstall;
+
+namespace AzurLaneModManager.Tests.Support;
+
+/// <summary>
+/// A <see cref="ModInstaller"/> wired up the way the app does it, over a catalog database and the phone's copy of the mods
+/// in a temporary directory, with the game's files, the process check and the launcher faked. Records the progress events.
+/// Dispose to delete everything.
+/// </summary>
+internal sealed class ModInstallerFixture : IAsyncDisposable
+{
+    private readonly ModCatalogFixture _catalog;
+    private readonly TemporaryDirectory _phoneDirectory;
+    private readonly Lock _eventLock = new();
+    private readonly List<ModInstallProgressChanged> _progressEvents = [];
+    private readonly List<Exception> _handlerFailures = [];
+
+    public ModInstallerFixture()
+    {
+        _catalog = new ModCatalogFixture();
+        _phoneDirectory = new TemporaryDirectory();
+
+        LocalModStorageService = new LocalModStorageService(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        EventBus = new EventBus(null, RecordHandlerFailure);
+        EventBus.Subscribe<ModInstallProgressChanged>(RecordProgress);
+        ModInstaller = new ModInstaller(GameFiles, GameFiles, ModCatalogStore, LocalModStorageService, GameLauncher, ProcessChecker, EventBus);
+    }
+
+    public ModInstaller ModInstaller { get; }
+
+    public ModCatalogStore ModCatalogStore => _catalog.ModCatalogStore;
+
+    public LocalModStorageService LocalModStorageService { get; }
+
+    public EventBus EventBus { get; }
+
+    public FakeGameFileSystem GameFiles { get; } = new FakeGameFileSystem();
+
+    public FakeGameProcessChecker ProcessChecker { get; } = new FakeGameProcessChecker();
+
+    public FakeGameLauncher GameLauncher { get; } = new FakeGameLauncher();
+
+    /// <summary>
+    /// The progress events published so far, in order.
+    /// </summary>
+    public IReadOnlyList<ModInstallProgressChanged> ProgressEvents
+    {
+        get
+        {
+            lock (_eventLock)
+                return _progressEvents.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The exceptions thrown by event handlers; a test expects none.
+    /// </summary>
+    public IReadOnlyList<Exception> HandlerFailures
+    {
+        get
+        {
+            lock (_eventLock)
+                return _handlerFailures.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The full path in the game's files for a mod file's target path.
+    /// </summary>
+    public static string GamePath(string targetPath) =>
+        $"{AzurLaneGamePaths.GameFilesPath}/{targetPath}";
+
+    /// <summary>
+    /// The content a mod made by <see cref="AddModAsync"/> has for this target path: different for every mod and path.
+    /// </summary>
+    public static byte[] ContentOf(string modName, string targetPath) =>
+        Encoding.UTF8.GetBytes($"{modName} for {targetPath}");
+
+    /// <summary>
+    /// Adds a mod with a file per target path to the catalog and, unless <paramref name="isSynced"/> is false, puts its
+    /// files on the phone. Returns the mod as the catalog has it (with its install state).
+    /// </summary>
+    public async Task<Mod> AddModAsync(string name, IReadOnlyList<string> targetPaths, bool isSynced = true)
+    {
+        Guid modId = Guid.NewGuid();
+        Mod mod = new Mod
+        {
+            Id = modId,
+            Name = name,
+            Category = ModConstants.Categories.Skin,
+            Revision = 1,
+            Files = targetPaths.Select(BuildFile).ToList()
+        };
+
+        await ModCatalogStore.AddModAsync(mod, TestContext.Current.CancellationToken);
+
+        if (isSynced)
+        {
+            foreach (ModFile file in mod.Files)
+                PutOnPhone(mod, file);
+        }
+
+        return await GetModAsync(modId);
+
+        ModFile BuildFile(string targetPath)
+        {
+            byte[] content = ContentOf(name, targetPath);
+
+            return new ModFile
+            {
+                Id = Guid.NewGuid(),
+                ModId = modId,
+                TargetPath = targetPath,
+                ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)),
+                ContentLength = content.Length
+            };
+        }
+    }
+
+    /// <summary>
+    /// The mod as the catalog has it now.
+    /// </summary>
+    public async Task<Mod> GetModAsync(Guid modId)
+    {
+        Mod? mod = await ModCatalogStore.GetModAsync(modId, TestContext.Current.CancellationToken);
+
+        return mod ?? throw new InvalidOperationException($"The catalog has no mod {modId}.");
+    }
+
+    public async Task<ModInstallStatus> GetStatusAsync(Mod mod)
+    {
+        Mod current = await GetModAsync(mod.Id);
+
+        return current.InstallState?.Status ?? ModInstallStatus.NotInstalled;
+    }
+
+    public Task SetStatusAsync(Mod mod, ModInstallStatus status) =>
+        ModCatalogStore.SetInstallStateAsync(mod.Id, status, TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// Installs the mod as the catalog has it now (the app always passes a fresh copy).
+    /// </summary>
+    public async Task InstallAsync(Mod mod, bool replaceConflicts = false)
+    {
+        Mod current = await GetModAsync(mod.Id);
+        await ModInstaller.InstallAsync(current, replaceConflicts, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Uninstalls the mod as the catalog has it now.
+    /// </summary>
+    public async Task UninstallAsync(Mod mod)
+    {
+        Mod current = await GetModAsync(mod.Id);
+        await ModInstaller.UninstallAsync(current, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Whether every file of the mod is in the game with the mod's own content.
+    /// </summary>
+    public bool IsInGame(Mod mod) =>
+        mod.Files.All(file => GameFiles.GetFile(GamePath(file.TargetPath)) is byte[] content && content.SequenceEqual(ContentOf(mod.Name, file.TargetPath)));
+
+    /// <summary>
+    /// Whether none of the mod's files is in the game (whatever its content).
+    /// </summary>
+    public bool IsNotInGame(Mod mod) =>
+        mod.Files.All(file => GameFiles.GetFile(GamePath(file.TargetPath)) is null);
+
+    public async ValueTask DisposeAsync()
+    {
+        await _catalog.DisposeAsync();
+        _phoneDirectory.Dispose();
+    }
+
+    private void PutOnPhone(Mod mod, ModFile file)
+    {
+        string path = LocalModStorageService.GetFilePath(mod, file);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, ContentOf(mod.Name, file.TargetPath));
+    }
+
+    private void RecordProgress(ModInstallProgressChanged progress)
+    {
+        lock (_eventLock)
+            _progressEvents.Add(progress);
+    }
+
+    private void RecordHandlerFailure(Exception exception)
+    {
+        lock (_eventLock)
+            _handlerFailures.Add(exception);
+    }
+}
