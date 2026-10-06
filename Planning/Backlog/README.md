@@ -17,7 +17,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Automated tests in the repository](automated-tests.md) | In progress: shared libraries, Api, importer and `ModInstaller` covered; the sync follows |
-| [ModInstaller: conflicts taken before the gates](modinstaller-conflict-race.md) | Found 2026-10-06 by the tests; fix to decide |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -48,6 +47,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [ModInstaller: conflicts taken before the gates](modinstaller-conflict-race.md) | Fixed (2026-10-06): conflicts looked up again under the gates; found by the tests |
 | [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | Done (2026-10-06): MAUI on Windows only, sharing the theme and services through `AzurLaneModManager.Ui` |
 | [Updating a mod that gained a file fails](upsert-mod-new-file-bug.md) | Fixed (2026-09-30): the new file is added through the context; found by the tests |
 | [Tests for the Api's draft endpoints](api-draft-tests.md) | Done (2026-09-30): 37 tests in `Tests/AzurLaneModManager.Api.Tests` ([task plan](../Tasks/tests-api.md)) |

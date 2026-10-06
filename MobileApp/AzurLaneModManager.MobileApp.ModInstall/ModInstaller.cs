@@ -43,7 +43,8 @@ public sealed class ModInstaller
     }
 
     /// <summary>
-    /// The installed mods that replace a game file this mod replaces too. Installing the mod takes these out.
+    /// The mods whose files may be in the game (installed, broken, or being installed or uninstalled right now) that
+    /// replace a game file this mod replaces too. Installing the mod takes these out.
     /// </summary>
     public async Task<IReadOnlyList<Mod>> FindConflictsAsync(Mod mod, CancellationToken cancellationToken = default)
     {
@@ -53,7 +54,7 @@ public sealed class ModInstaller
         IEnumerable<Mod> query =
             from other in mods
             where other.Id != mod.Id
-            where HasInstalledGameFiles(other)
+            where MayHaveGameFiles(other)
             where other.Files.Any(file => paths.Contains(file.TargetPath))
             select other;
 
@@ -68,7 +69,10 @@ public sealed class ModInstaller
     /// <exception cref="RequiresAzurLaneClosedException">Azur Lane is running.</exception>
     /// <exception cref="ModConflictException">A mod that overlaps was not allowed to be replaced.</exception>
     /// <exception cref="ModNotFullySyncedException">A file of the mod is not completely on the phone.</exception>
-    /// <exception cref="ModBusyException">This mod (or one it would replace) is already being installed or uninstalled.</exception>
+    /// <exception cref="ModBusyException">
+    /// This mod (or one it would replace) is already being installed or uninstalled, or another mod got in the way while
+    /// this install waited for its turn.
+    /// </exception>
     /// <exception cref="ModInstallFailedException">Whether Azur Lane is running could not be checked, or writing to the game failed.</exception>
     /// <exception cref="ModUninstallFailedException">A conflicting mod could not be uninstalled to make room for this one.</exception>
     public async Task InstallAsync(Mod mod, bool replaceConflicts, CancellationToken cancellationToken = default)
@@ -84,14 +88,21 @@ public sealed class ModInstaller
             throw new ModInstallFailedException(mod, exception);
         }
 
-        IReadOnlyList<Mod> conflicts = await FindConflictsAsync(mod, cancellationToken);
-        if (conflicts.Count > 0 && !replaceConflicts)
-            throw new ModConflictException(mod, conflicts);
-
-        List<Mod> modsToLock = [mod, .. conflicts];
+        // Another install or uninstall can change what is in the way while this one waits for the gates, so the conflicts
+        // are looked up again once the gates are held, and only that answer counts.
+        IReadOnlyList<Mod> possibleConflicts = await FindConflictsAsync(mod, cancellationToken);
+        List<Mod> modsToLock = [mod, .. possibleConflicts];
         IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync(modsToLock, cancellationToken);
         try
         {
+            IReadOnlyList<Mod> conflicts = await FindConflictsAsync(mod, cancellationToken);
+            if (conflicts.Count > 0 && !replaceConflicts)
+                throw new ModConflictException(mod, conflicts);
+
+            // A conflict that turned up while waiting is not locked, so it may be busy itself.
+            if (conflicts.Any(conflict => !modsToLock.Any(locked => locked.Id == conflict.Id)))
+                throw new ModBusyException(mod);
+
             await InstallFilesAsync(mod, conflicts, cancellationToken);
         }
         finally
@@ -256,8 +267,8 @@ public sealed class ModInstaller
         }
     }
 
-    private static bool HasInstalledGameFiles(Mod mod) =>
-        mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.BrokenInstall;
+    private static bool MayHaveGameFiles(Mod mod) =>
+        mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.BrokenInstall or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
 
     private SemaphoreSlim GetGate(Guid modId) =>
         _modGates.GetOrAdd(modId, static _ => new SemaphoreSlim(1, 1));

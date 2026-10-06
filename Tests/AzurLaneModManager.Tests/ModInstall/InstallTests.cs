@@ -29,7 +29,7 @@ public sealed class InstallTests
     {
         await using ModInstallerFixture fixture = new ModInstallerFixture();
         Mod mod = await fixture.AddModAsync("Mod", [FirstPath]);
-        FakeGameFileSystem.WriteHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(FirstPath));
+        FakeGameFileSystem.OperationHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(FirstPath));
 
         Task install = fixture.InstallAsync(mod);
         await hold.Reached;
@@ -187,7 +187,7 @@ public sealed class InstallTests
     {
         await using ModInstallerFixture fixture = new ModInstallerFixture();
         Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
-        FakeGameFileSystem.WriteHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(SecondPath));
+        FakeGameFileSystem.OperationHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(SecondPath));
         using CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 
         Task install = fixture.ModInstaller.InstallAsync(await fixture.GetModAsync(mod.Id), false, cancellation.Token);

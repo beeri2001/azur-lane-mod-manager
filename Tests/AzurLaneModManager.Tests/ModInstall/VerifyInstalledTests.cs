@@ -87,7 +87,7 @@ public sealed class VerifyInstalledTests
     {
         await using ModInstallerFixture fixture = new ModInstallerFixture();
         Mod mod = await fixture.AddModAsync("Mod", [FirstPath]);
-        FakeGameFileSystem.WriteHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(FirstPath));
+        FakeGameFileSystem.OperationHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(FirstPath));
 
         Task install = fixture.InstallAsync(mod);
         await hold.Reached;

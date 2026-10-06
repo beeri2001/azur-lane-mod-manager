@@ -32,7 +32,7 @@ The new importer's tests are written (2026-10-02, `Tests/AzurLaneModManager.Test
 scenarios in [../importer.md](../importer.md)); they pass since the importer was built (2026-10-04,
 [importer-format-detection.md](importer-format-detection.md)).
 
-`ModInstaller` is covered since 2026-10-06 (`Tests/AzurLaneModManager.Tests/ModInstall/`, 49 tests). To make that
+`ModInstaller` is covered since 2026-10-06 (`Tests/AzurLaneModManager.Tests/ModInstall/`, 51 tests). To make that
 possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorageService` (was
 the static `LocalModStorage`), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
 temporary directory in the tests. The tests run the real installer over a real catalog database, with the game's files
@@ -44,12 +44,12 @@ and the launcher faked:
 - uninstall: idempotent, a failed delete as `BrokenInstall` that can be repeated, the refusals
 - conflicts: which installed mods conflict, refused without permission, replaced with it, a replace whose uninstall fails
 - concurrency (ordered with held writes, no delays): two mods at once, the same mod's operations taking turns or refused
-  as busy, a removed mod's gate forgotten
+  as busy, a removed mod's gate forgotten, two replace-installs of the same mods, a mod being uninstalled as a conflict
 - `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
   installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
 - `LocalModStorageService` and the display texts of every install exception (`ModInstallExceptionMessages`)
 
-Writing them found a race between two replace-installs, see
+Writing them found a race between two replace-installs, since fixed, see
 [modinstaller-conflict-race.md](modinstaller-conflict-race.md). Checked on MuMu afterwards: a real background mod
 installed (byte for byte, written by Shizuku as root) and uninstalled from its card.
 
