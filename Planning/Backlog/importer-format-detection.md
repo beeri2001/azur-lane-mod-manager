@@ -1,7 +1,7 @@
 # Importer: recognize formats by itself, and import mixed directories
 
-- **Status:** Planner built (2026-10-04): `ImportPlanner`; the DesktopApp's import screen and retiring the old formats
-  are next ([design](../importer.md),
+- **Status:** Planner built (2026-10-04): `ImportPlanner`; the old formats are removed and the test import command uses
+  the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md),
   [tests](../Tasks/importer-tests.md), [implementation](../Tasks/importer-implementation.md))
 - **Origin:** user, 2026-09-29 (while planning the importer tests): the importer should recognize several formats, and
   even import one directory that holds mods in several formats
@@ -12,7 +12,7 @@
 
 ## What
 
-Today the caller picks one format for a whole directory (`import <format> <directory>`, `IModFolderFormat.Discover(root)`).
+Before the planner, the caller picked one format for a whole directory (`import <format> <directory>`, `IModFolderFormat.Discover(root)`).
 The wish is a flexible importer that works out the format by itself: point it at a single mod or at a whole mod-pack,
 and it goes through the directories and files, decides which format each part is in, and imports everything it recognizes,
 even when one mod-pack mixes several formats (for example skin directories next to loose loading screens).

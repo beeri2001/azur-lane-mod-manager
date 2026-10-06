@@ -9,7 +9,7 @@ dotnet_diagnostic.IDE0290.severity = none
 # Queries are materialised with .ToList() on their own line, not with a collection expression and a spread.
 dotnet_diagnostic.IDE0305.severity = none
 
-# A returned object keeps its type in view (new DiscoveryResult(...), not new(...)).
+# A returned object keeps its type in view (new ImportReport(...), not new(...)).
 dotnet_diagnostic.IDE0090.severity = none
 
 # The `as` result is used outside the check, so a pattern variable cannot replace it.

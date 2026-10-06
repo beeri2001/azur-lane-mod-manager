@@ -4,8 +4,9 @@
   is expected to change a lot for this: see [importer-format-detection.md](importer-format-detection.md)
 - **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
   ("we would like to be able to import these out-of-the-box eventually")
-- **Related:** [pc-mod-library-and-api-import.md] (memory), `AzurLaneModManager.Importing/Formats/LoadingBackgroundFilesFormat.cs`,
-  `AzurLaneModManager.Importing/Formats/TypedBundleFoldersFormat.cs`, [install-mods-on-the-phone.md](install-mods-on-the-phone.md)
+- **Related:** [pc-mod-library-and-api-import.md] (memory), the importer ([../importer.md](../importer.md); the old
+  `LoadingBackgroundFilesFormat` and `TypedBundleFoldersFormat` these notes mention were removed on 2026-10-06),
+  [install-mods-on-the-phone.md](install-mods-on-the-phone.md)
 
 ## 1. (CORRECTED, see below) First guess about the downloaded file's name was wrong
 

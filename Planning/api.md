@@ -107,63 +107,48 @@ write through it rather than holding their own independent copies of the truth. 
   connections was changed to Allow, so the phone got through without any prompt or rule; the prompt and the `firewall`
   command still need testing on a PC with default settings.
 - **Running the Api on another machine** (a Raspberry Pi or a home server, so it is always available) is expected to
-  be a real setup, for the user as well as other users, so keep it working: the data (database, mod files, previews) lives where the Api runs, and the `import`
-  command reads folders on that machine, so mods would have to be copied there or uploaded from the desktop app
-  (upload endpoints are not built yet). A phone on the same Wi-Fi finds it with mDNS; the fallback scan covers only the
+  be a real setup, for the user as well as other users, so keep it working: the data (database, mod files, previews) lives where the Api runs, and the test import
+  command (`AzurLaneModManager.Api.PrototypingApp`) reads directories on that machine, so mods would have to be copied
+  there or uploaded from the desktop app (the upload endpoints are built, the desktop's import screen is not). A phone on the same Wi-Fi finds it with mDNS; the fallback scan covers only the
   phone's own /24; the emulator cannot find a machine other than its host without a typed address.
 
-### Importing mods (command line, a test tool)
+### Importing mods for testing (command line, `AzurLaneModManager.Api.PrototypingApp`)
 
-The code that reads mods from folders lives in its own project, `AzurLaneModManager.Importing` (split out 2026-09-26):
-the formats and the types that describe what they find, with no storage or database. Since 2026-10-04 it also holds
-the new importer, `ImportPlanner` ([importer.md](importer.md)); the commands below still use the old formats
-(`Importing.Formats`). The Api keeps `ModImporter`, which
-stores a mod's files in the library and adds it to the catalog. Decided 2026-09-26: the Api will not read folders over HTTP
-at all; the desktop UI reads the folder (with the formats) and sends the mods to the Api, see
-[the import backlog item](Backlog/import-and-remove-through-the-api.md). Until the desktop app can do that, the commands stay
-as test tools:
+The Api itself never reads a directory of mods (decided 2026-09-26): the DesktopApp reads it with the importer
+(`ImportPlanner` in `AzurLaneModManager.Importing`, see [importer.md](importer.md)), the user reviews the plan, and the
+desktop uploads the mods through the draft endpoints. Until that review screen exists, test catalogs are built with a
+separate console app, `Api/AzurLaneModManager.Api.PrototypingApp` (since 2026-10-06; before that the commands were in
+the Api's `Program.cs` and used one hand-picked format per directory). It changes the Api's catalog and mod library
+directly, so the Api should not be running on the same catalog at the time:
 
-`dotnet run --project Api/AzurLaneModManager.Api -- import <format> <folder>` reads a folder of mods, copies the
-files into the library while hashing them, and adds the mods to the catalog; running it again skips mods whose
-name is already in the catalog. `-- formats` lists the formats, and `-- remove "<mod name>"` takes a mod out of
-the catalog and deletes its stored files.
+- `dotnet run --project Api/AzurLaneModManager.Api.PrototypingApp -- import <directory or file>` plans the import with
+  `ImportPlanner` (the layout is recognized, no format argument), copies the files of every proposed mod into the
+  library while hashing them (`ModImporter`, in the PrototypingApp), and adds the mods to the catalog; running it again
+  skips mods whose name is already in the catalog. Mods the planner marks for a manual review are listed as
+  `NEEDS REVIEW (not imported)`, and the planner's issues as `INVALID (not imported)` or `not recognized`; the rest of
+  the directory still imports, and anything invalid, needing review or failed ends with exit code 1.
+- `--game-directory=<directory> --category=<category>` (always together) stand in for the review for files whose game
+  directory the planner cannot know: loose loading backgrounds (`bg_10` exists in `loadingbg` and in `gallerypic`).
+  Those files go to that directory and their mods get that category, but only mods whose sole review reason is the
+  unknown game directory. Loading and login screens therefore need separate runs, for example
+  `import "<...>/bg_10" --game-directory=loadingbg --category=loading-screen` and
+  `import "<...>/login" --game-directory=loadingbg --category=login-screen`.
+- `remove "<mod name>"` deletes a mod's stored files, then takes it out of the catalog.
+- It reads the Api's settings files (the project reference copies them into its output), so by default it uses the
+  same catalog as the Api; `--Storage:DataDirectory=<directory>` (or the other `Storage` settings) points it at a test
+  catalog. Every run prints the database and mod library it uses first.
 
-**Lenient, but not too lenient** (user, 2026-09-25): formats ignore harmless things (loose notes and images, files
-with an extension, empty folders, odd casing, version and region subfolders) but a folder that is *wrong* is not
-imported and comes back as a validation error: the import prints `INVALID (not imported): <folder>: <reason>`, still
-imports the rest of the pack, and ends with exit code 1 so it cannot be missed. For `typed-bundles` a mod is invalid
-when a folder with files in it is not a game folder (the allow-list is in the format, taken from the game's own
-`AssetBundles`: `live2d`, `painting`, `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`,
-`herohrzicon`, `squareicon`, `storyicon`), so typos such as `shipyardicom`, `pantingface` and `ive2d backup`
-are rejected, and when a type folder has subfolders of its own (such as the nested `paintingface/texture2d` in
-`Scylla Bathed in the Limelight`). A folder with nothing to import is only noted, not an error. There is no standard mod layout (and the user
-arranged the PC library themselves), so each layout is a small `IModFolderFormat` class and the format is chosen
-by name; add a class and register it in `Program.cs` when a new layout turns up. Formats so far:
-- `typed-bundles`: `<mod folder>/<bundle type>/<bundle files>`, for example
-  `Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2`. A mod folder is a folder whose
-  subfolders all hold only files (or that has a game folder in it). Target path = `AssetBundles/<bundle type>/<file>`,
-  trailing `[tags]` become the mod's tags (a `live2d` or `dynamic` tag sets the subcategory of a `skin`; without
-  a tag it is inferred: `live2d` for a `live2d` folder, `dynamic` for spinepainting, else `static`; a mod that only
-  has `loadingbg` files is a `loading-screen`, or a `login-screen` when its name or file starts with "login"), the text before " - " becomes
-  the ship name, folders named like a version or region (`v1`, `JPCN`, `Global`) are named after their parent
-  (`Baltimore Evening Breeze Minuet v1`), and files with an extension or of size 0 are ignored.
-  **One mod folder is one `Mod`, with one `ModFile` per bundle file across all its type folders**: verified
-  on a real multi-type mod (minori's `Amagi (CV) Throne of Fallen Petals`: one mod with 7 files, in `painting`,
-  `paintingface` and `shipyardicon`). Every mod imported from `Download 2026-09-16` has a single file, because
-  those folders hold a single bundle. The preview is an image in the mod folder: images named like a preview
-  (`p`, `preview`, `*-pic`) win, otherwise the smallest image, because a folder can also hold the full artwork
-  (18 MB there) and the preview is synced to the phone for every mod.
-  **Decided 2026-09-25 (user):** the same skin can be spread over sources (the Download folder has that Amagi
-  skin's `live2d` only, the minori one has its `painting`/`shipyardicon`), and they stay **two separate mods**:
-  mods from different packs are never merged at import. Later the application should be able to *recognize* that
-  two mods belong to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/skin; both are
-  left for later (see the epics table). Candidate hook for the recognition, not decided: their `ModFile` target
-  paths name the same skin's bundles (`tiancheng_cv_2` in both), which ties in with `SkinFileId` and the
-  character/skin catalog.
-- `loading-backgrounds`: loose files such as `bg_10` and `login`, each its own mod, targeting
-  `AssetBundles/loadingbg/<file>` (category `login-screen` for names starting with "login", else
-  `loading-screen`). The location comes from the game's own files: `loadingbg/bg_10` and `loadingbg/login` exist
-  there. Not yet confirmed in the game itself (note `bg_10` also exists as an unrelated `gallerypic/bg_10`).
+**Lenient, but not too lenient** (user, 2026-09-25): harmless things (notes, extra images, empty directories, odd
+casing, version and region subdirectories) are ignored, but something that is *wrong* (a misspelled game directory such
+as `shipyardicom`, nested directories inside a game directory) is not imported and reported. The rules now live in the
+planner, see [importer.md](importer.md).
+
+**Decided 2026-09-25 (user):** the same skin can be spread over sources (the Download directory has the Amagi skin's
+`live2d` only, the minori one has its `painting`/`shipyardicon`), and they stay **two separate mods**: mods from
+different packs are never merged at import. Later the application should be able to *recognize* that two mods belong
+to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/skin; both are left for later (see the
+epics table). Candidate hook for the recognition, not decided: their `ModFile` target paths name the same skin's
+bundles (`tiancheng_cv_2` in both), which ties in with `SkinFileId` and the character/skin catalog.
 
 Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a folder
 path would let anyone on the network make the Api read arbitrary folders and serve them back. Uploading mod

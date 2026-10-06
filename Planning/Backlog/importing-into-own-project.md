@@ -23,3 +23,7 @@ Split by responsibility, so no storage interface was needed:
 
 No behaviour change: `formats`, `import` (typed-bundles and loading-backgrounds, the test library gave 5 mods) and a second
 `import` that skips everything all give the same results as before (checked on a scratch data folder).
+
+Later (2026-10-06): the formats and the discovery types were removed, replaced by `ImportPlanner`
+([../importer.md](../importer.md)), and `ModImporter` with the `import` and `remove` commands moved out of the Api into
+the console app `AzurLaneModManager.Api.PrototypingApp`.

@@ -1,15 +1,17 @@
 # The importer: recognizing mods in any directory
 
 Design for the new importer ([backlog item](Backlog/importer-format-detection.md)). Status: **built: `ImportPlanner`
-(2026-10-04); the DesktopApp's import screen and retiring the old formats are next** ([the tests](Tasks/importer-tests.md),
-[the implementation](Tasks/importer-implementation.md)). It replaces choosing one format per directory (`IModFolderFormat`, `import <format> <directory>`) with an
-importer that works out by itself what a directory holds.
+(2026-10-04); the old formats are gone and the test import command uses the planner (2026-10-06); the DesktopApp's
+import screen is next** ([the tests](Tasks/importer-tests.md), [the implementation](Tasks/importer-implementation.md)).
+It replaced choosing one format per directory (`IModFolderFormat`, `import <format> <directory>`) with an importer that
+works out by itself what a directory holds.
 
 **Where it runs:** on the user's PC, in the DesktopApp, not in the Api. It lives in the `AzurLaneModManager.Importing`
 library (plain .NET, no UI, no Api code). The DesktopApp reads a directory with it, shows the plan for review, and uploads
 the accepted mods through the Api's draft endpoints ([import-and-remove-through-the-api.md](Backlog/import-and-remove-through-the-api.md)).
-The Api never reads a directory of mods; its only link today is the `import` command (`ModImporter`), a test tool that is
-being retired.
+The Api never reads a directory of mods. Until the review screen exists, test catalogs are built with the `import`
+command of `AzurLaneModManager.Api.PrototypingApp`, which imports what the planner proposes, except the mods that need a
+review (see [api.md](api.md), "Importing mods for testing").
 
 Each proposed mod carries the `ModDraftStart` (Core) that will be sent to `POST /mods/drafts`, so the plan, the review
 screen and the upload all work on the same object.
@@ -120,14 +122,12 @@ in with the functionality make it hard to read what each part does):
 - `Rules/`: the name rules, as static utilities: `BundleNameUtility` (base names), `ModNameUtility` (name, ship, variant
   names), `ModCategoryUtility` (category, subcategory and tags from the bundles).
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts).
-- `Formats/`: the old `IModFolderFormat` formats, used only by the Api's `import` command until it is retired.
 - `Models/Planning/`: the public shape: `ImportPlan`, `ProposedMod`, `ProposedFile`, `ImportIssue` and the enums.
   `ProposedMod.Factory` (internal) creates the proposed mods and their drafts, also the ones split off a dump or loose
   game directories.
 - `Models/Scanning/`: `ScannedDirectory`, `ScannedFile` and `FileKind`.
 - `Models/Recognizers/`: `DirectoryClaim` (what of one directory is claimed), `ModDirectoryShape` (a directory read as
   a mod directory) and `ModDirectoryProblem`.
-- `Models/Formats/`: the old formats' `DiscoveredMod`, `DiscoveredFile` and `DiscoveryResult`.
 - `ImportingConstants`: the importer's own names (file extensions, preview names, the login screen prefix). The game's names
   and the category values are shared through Core: `AzurLaneFileConstants`, `KnownGameDirectories` and `ModConstants`.
 
@@ -267,10 +267,10 @@ only need the right extension and a size), and the plan it must give. They are m
   `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
   `ImportPlanner` is in `AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").
   The design's "findings" are `ImportIssue`s in the code.
-- What happens to `IModFolderFormat` and the two formats: they are replaced by the planner, but the Api's `import`
-  command (`ModImporter`) still uses them until that command is retired. The implementation (2026-10-04) only added the
-  planner; in the Api only the namespaces of the old formats changed (`Importing.Formats`). The old formats are removed
-  together with the `import` command, when the DesktopApp can import through the draft endpoints.
+- ~~What happens to `IModFolderFormat` and the two formats~~: removed 2026-10-06. The test `import` command moved out of
+  the Api into `AzurLaneModManager.Api.PrototypingApp` and uses the planner; its `--game-directory` and `--category`
+  options stand in for the review of loose backgrounds, which the old `loading-backgrounds` format simply assumed were
+  in `loadingbg`.
 - The game's own hash manifest ([game-hash-manifest-files.md](Backlog/game-hash-manifest-files.md)) could later confirm
   that a target path exists in the game, and give a loose bundle its game directory. Not now.
 - **Reading the bundles themselves** (user, 2026-09-29, later): the files are Unity AssetBundles, which .NET can read,

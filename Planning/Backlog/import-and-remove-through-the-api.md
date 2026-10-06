@@ -1,6 +1,7 @@
 # Import and remove through the Api (retire the command-line commands)
 
-- **Status:** Api side done (2026-09-26); the desktop client that uses it, and retiring the test commands, are still to do
+- **Status:** Api side done (2026-09-26); the test commands moved out of the Api into
+  `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client that uses the endpoints is still to do
 - **Origin:** user, 2026-09-26 ("the import functionality is part of the intended behaviour of the suite, so it should also happen through an API")
 - **Related:** [importing-into-own-project.md](importing-into-own-project.md), [delete-dangling-files-on-remove.md](delete-dangling-files-on-remove.md), [api.md](../api.md), [mobile-api-contract.md](../mobile-api-contract.md), the core use case in [../use-cases-and-epics.md](../use-cases-and-epics.md)
 
@@ -18,6 +19,9 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
    results to the Api. So no endpoint lists the import formats either.
 3. **Everyone can write, no checks for now** (see [auth-and-pairing.md](auth-and-pairing.md)).
 4. **The `import`, `formats` and `remove` commands stay as test tools** until the desktop app can do the same.
+   Changed 2026-10-06 (user): they stay as test tools for building test catalogs even then, but in a console app of their
+   own, `AzurLaneModManager.Api.PrototypingApp`, not in the Api; `import` uses the new importer (`ImportPlanner`) and
+   `formats` is gone with the old formats (see [api.md](../api.md), "Importing mods for testing").
 5. **Previews** go through their own route that mirrors the read side (`PUT .../preview` beside `GET .../preview`), not through
    the files route: a preview is not a game file (no game path, no hash) and its type is detected from its bytes.
 
@@ -44,7 +48,7 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 
 - **The desktop client:** the DesktopApp now runs on Windows (2026-10-06) but has no screens yet. It has to pick a folder or a file, read it with the
   new importer ([../importer.md](../importer.md), `ImportPlanner`), show the plan for review, and upload the accepted mods
-  with the request classes; then the test commands and the old formats can go. The review screen must validate thoroughly
+  with the request classes. The review screen must validate thoroughly
   before the user can accept (user, 2026-09-29; the rules are in the design, "Where it runs").
 - **Editing a mod** (`PUT /mods/{id}`): renaming and changing its metadata, bumping the revision (the sync already handles a
   renamed mod's folder). Not built.
@@ -52,5 +56,5 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 - **Resuming inside one file:** an interrupted big file is sent again from the start (per-file resume is not built).
 - **Abandoned drafts:** they never expire, so a client (or the user) has to cancel a draft it no longer wants; a cleanup of
   old drafts could come later if they pile up.
-- **`ModImporter` and `ModDraftService` overlap** (both build a mod from its files and add it to the catalog): the importer
-  could use the draft service once the test commands are retired.
+- **`ModImporter` (in the PrototypingApp) and `ModDraftService` overlap** (both build a mod from its files and add it to
+  the catalog). Accepted for a test tool; it could use the draft service if the two drift apart.
