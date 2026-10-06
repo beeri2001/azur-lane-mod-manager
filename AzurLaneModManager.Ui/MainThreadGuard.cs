@@ -1,7 +1,8 @@
-namespace AzurLaneModManager.MobileApp;
+namespace AzurLaneModManager.Ui;
 
-internal static class MainThreadGuard
+public static class MainThreadGuard
 {
+    /// <exception cref="InvalidOperationException">The current thread is not the main thread.</exception>
     public static void ThrowIfNotOnMainThread()
     {
         if (!MainThread.IsMainThread)

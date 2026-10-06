@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.Ui.Services;
 
 public sealed class DialogService : IDialogService
 {

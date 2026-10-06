@@ -7,6 +7,8 @@ using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ui.Services;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 

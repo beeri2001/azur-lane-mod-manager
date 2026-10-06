@@ -4,6 +4,7 @@
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ShizukuAccess\AzurLaneModManager.MobileApp.ShizukuAccess.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Data\AzurLaneModManager.Data.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.Prototyping\AzurLaneModManager.MobileApp.Prototyping.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ApiIntegration\AzurLaneModManager.MobileApp.ApiIntegration.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModSync\AzurLaneModManager.MobileApp.ModSync.csproj" />

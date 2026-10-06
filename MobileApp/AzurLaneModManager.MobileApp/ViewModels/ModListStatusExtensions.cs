@@ -1,5 +1,5 @@
 using System.Text;
-using AzurLaneModManager.MobileApp.Theme;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 

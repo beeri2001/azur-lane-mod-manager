@@ -1,4 +1,5 @@
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.Theme;
 

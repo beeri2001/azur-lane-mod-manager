@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mvvm;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.Ui.Services;
 
 /// <summary>
 /// Shows and closes pages for the view models, by view model, so a view model never touches a page. Every method can

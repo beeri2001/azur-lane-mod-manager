@@ -13,6 +13,8 @@ using AzurLaneModManager.MobileApp.ViewModels;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
+using AzurLaneModManager.Ui.Services;
+using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 

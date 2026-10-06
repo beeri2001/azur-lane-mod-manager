@@ -1,7 +1,6 @@
 using Microsoft.Maui.Controls;
 using AzurLaneModManager.MobileApp.Pages;
-using AzurLaneModManager.MobileApp.Services;
-using AzurLaneModManager.MobileApp.Theme;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp;
 

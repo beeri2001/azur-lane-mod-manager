@@ -1,17 +1,7 @@
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// What the user chose for the app's theme: follow the phone's setting, or always light or dark.
-/// </summary>
-public enum ThemeChoice
-{
-    System,
-    Light,
-    Dark
-}
-
-/// <summary>
-/// Remembers the theme the user chose and applies it to the app. Until the user chooses, the app follows the phone.
+/// Remembers the theme the user chose and applies it to the app. Until the user chooses, the app follows the device.
 /// </summary>
 public sealed class ThemeService
 {
@@ -29,6 +19,7 @@ public sealed class ThemeService
     /// <summary>
     /// Apply the remembered choice to the app; the app's colours change at once.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The current thread is not the main thread.</exception>
     public void Apply()
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
@@ -47,6 +38,7 @@ public sealed class ThemeService
     /// <summary>
     /// Remember a new choice and apply it.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The current thread is not the main thread.</exception>
     public void Choose(ThemeChoice choice)
     {
         _choice = choice;

@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mvvm;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.Ui.Services;
 
 /// <summary>
 /// Which page shows which view model, so a view model can ask for a page without knowing about pages.

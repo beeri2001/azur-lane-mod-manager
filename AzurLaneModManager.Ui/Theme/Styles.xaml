@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                    xmlns:theme="clr-namespace:AzurLaneModManager.MobileApp.Theme"
-                    x:Class="AzurLaneModManager.MobileApp.Theme.Styles">
+                    xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+                    x:Class="AzurLaneModManager.Ui.Theme.Styles">
 
     <!-- Without a key these apply to every page, label and text field: the colours are set here instead of being left to
-         Android's defaults, which do not follow a theme change while the app is open. -->
+         the platform's defaults, which on Android do not follow a theme change while the app is open. -->
     <Style TargetType="ContentPage"
            ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}" />

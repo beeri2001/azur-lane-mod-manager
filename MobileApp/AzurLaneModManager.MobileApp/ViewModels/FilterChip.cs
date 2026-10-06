@@ -1,6 +1,6 @@
 using System.Windows.Input;
-using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 

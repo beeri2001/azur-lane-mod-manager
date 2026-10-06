@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.Ui.Services;
 
 /// <summary>
 /// Asks the user something in a small dialog, for the view models. Every method can be called from any thread.

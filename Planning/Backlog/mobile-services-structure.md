@@ -77,6 +77,8 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
   `INavigationService`/`NavigationService`/`PageRegistry`, `IDialogService`/`DialogService`, `ThemeService`,
   `AndroidErrorReporter`, `ShizukuFormLauncher`, and `GameLauncher` (the Android implementation of the now-moved
   `IGameLauncher`, same split as Shizuku's file reader/writer against their portable interfaces).
+  Later (2026-10-06) the navigation, dialog and theme services moved again, into the shared `AzurLaneModManager.Ui`
+  library, so the desktop app can use them too.
 
 Verified with a full solution build (`dotnet build AzurLaneModManager.sln`, all 12 projects) and a plain rebuild
 after temporarily reviewing the dependency graph - no circular project references, no leftover reference to the

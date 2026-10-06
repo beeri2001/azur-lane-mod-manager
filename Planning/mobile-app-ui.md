@@ -78,7 +78,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    search box is a rounded field, and the cards have coloured placeholders. All colours are defined once, in
    `AzurLaneModManager.Core.Theme.AppPalette` as hex codes in groups (`AppPalette.Status`, `.Surface`, `.SubType`,
    `.Text` and so on; so the desktop app can reuse them), wrapped as MAUI
-   colours by `AppColors` in the app; shared button/chip styles are in `Theme/Styles.xaml`. Do not hardcode colours
+   colours by `AppColors` in `AzurLaneModManager.Ui` (shared with the desktop app); shared button/chip styles are in
+   its `Theme/Styles.xaml`. Do not hardcode colours
    in pages. Status is always shown as a coloured rounded background with white text (never coloured text). The UI
    avoids borders (user's preference): surfaces are told apart by their fill (grey cards, tonal secondary buttons,
    tinted filter buttons, a plain search pill) and every `Border` sets `StrokeThickness="0"`.

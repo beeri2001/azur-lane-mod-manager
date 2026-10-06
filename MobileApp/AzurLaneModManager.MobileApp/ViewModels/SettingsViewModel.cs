@@ -1,6 +1,5 @@
-using AzurLaneModManager.MobileApp.Services;
-using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 

@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mvvm;
 
-namespace AzurLaneModManager.MobileApp.Services;
+namespace AzurLaneModManager.Ui.Services;
 
 public sealed class NavigationService : INavigationService
 {
