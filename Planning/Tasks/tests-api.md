@@ -50,8 +50,10 @@ repeated below with the details a test needs.
     `ModLibraryDirectory` is not inside the test's temporary directory. A test must fail rather than touch another
     catalog.
   - `ConfigureTestServices` removes the `ApiAdvertiser` hosted service (no mDNS in tests).
-  - Disposing the host disposes the factory and calls `SqliteConnection.ClearAllPools()`. The temporary directory is
-    deleted by its own `TemporaryDirectory`, after the host is disposed.
+  - Disposing the host clears its own database's connection pool and disposes the factory (changed 2026-10-06: it called
+    `SqliteConnection.ClearAllPools()`, which also closed other tests' connections, see
+    `Backlog/flaky-catalog-concurrency-test.md`). The temporary directory is deleted by its own `TemporaryDirectory`,
+    after the host is disposed.
 - **Restart:** a test that needs an Api restart disposes its host and starts a new `ApiTestHost` over the same
   directory.
 - **Requests:** use the Core request classes (`StartModDraftRequest`, `UploadModDraftFileRequest`, ...) with

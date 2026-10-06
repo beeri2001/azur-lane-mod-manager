@@ -110,23 +110,21 @@ public sealed class ModCatalogDatabaseTests
         string databasePath = Path.Combine(directory.Path, "catalog.db");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
+        // A restart closes every connection, so each provider's pool is cleared before it goes.
         await using (ServiceProvider firstProvider = BuildProvider(databasePath))
         {
             ModCatalogStore store = firstProvider.GetRequiredService<ModCatalogStore>();
             await store.AddModAsync(BuildMod("Existing mod"), cancellationToken);
+            CatalogConnectionPool.Clear(firstProvider);
         }
-
-        SqliteConnection.ClearAllPools();
 
         int modCount;
         await using (ServiceProvider secondProvider = BuildProvider(databasePath))
         {
             ModCatalogStore reopenedStore = secondProvider.GetRequiredService<ModCatalogStore>();
             modCount = await reopenedStore.CountModsAsync(cancellationToken);
+            CatalogConnectionPool.Clear(secondProvider);
         }
-
-        // Pooled connections keep the file open, and Windows cannot delete an open file.
-        SqliteConnection.ClearAllPools();
 
         Assert.Equal(1, modCount);
 
@@ -142,9 +140,10 @@ public sealed class ModCatalogDatabaseTests
     private static Mod BuildMod(string name) =>
         new Mod { Id = Guid.NewGuid(), Name = name };
 
+    // These connections are not pooled, so nothing of them keeps the file open once they are disposed.
     private static async Task CreateOldSchemaDatabaseAsync(string databasePath, CancellationToken cancellationToken)
     {
-        await using SqliteConnection connection = new SqliteConnection($"Data Source={databasePath}");
+        await using SqliteConnection connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
         await connection.OpenAsync(cancellationToken);
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "CREATE TABLE Mods (Id TEXT); PRAGMA user_version = 1;";
@@ -153,7 +152,7 @@ public sealed class ModCatalogDatabaseTests
 
     private static async Task<long> ReadUserVersionAsync(string databasePath, CancellationToken cancellationToken)
     {
-        await using SqliteConnection connection = new SqliteConnection($"Data Source={databasePath}");
+        await using SqliteConnection connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
         await connection.OpenAsync(cancellationToken);
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "PRAGMA user_version";

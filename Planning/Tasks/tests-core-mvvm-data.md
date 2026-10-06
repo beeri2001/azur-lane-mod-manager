@@ -27,7 +27,9 @@ never checked. The tests describe the behaviour the code has today; no productio
   bug in this task.
 - **Temporary files only.** Every test that touches the disk gets its own folder under `Path.GetTempPath()` (a small
   `TemporaryDirectory : IDisposable` helper in `Support/`) and deletes it at the end. Before deleting a folder that
-  held a SQLite database, call `SqliteConnection.ClearAllPools()`, otherwise pooled connections keep the file locked.
+  held a SQLite database, clear that database's own connection pool (`CatalogConnectionPool.Clear`), otherwise pooled
+  connections keep the file locked. Changed 2026-10-06: never `SqliteConnection.ClearAllPools()`, which also closes the
+  connections of tests running at the same time (see `Backlog/flaky-catalog-concurrency-test.md`).
 - **No timing waits** (see `CLAUDE.md`): order concurrent steps with `TaskCompletionSource`, `SemaphoreSlim` or
   `ManualResetEventSlim`. A guard against a hang is allowed and required where something could block forever:
   `await task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken)`, which fails the test with

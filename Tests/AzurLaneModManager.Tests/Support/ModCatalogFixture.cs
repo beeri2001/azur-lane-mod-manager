@@ -1,12 +1,11 @@
 using AzurLaneModManager.Data;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// A catalog database in its own temporary directory, wired up the way the apps do it. Dispose to release the
-/// provider, clear the SQLite pools and delete the temporary directory.
+/// A catalog database in its own temporary directory, wired up the way the apps do it. Dispose to clear its connection
+/// pool, release the provider and delete the temporary directory.
 /// </summary>
 internal sealed class ModCatalogFixture : IAsyncDisposable
 {
@@ -31,8 +30,8 @@ internal sealed class ModCatalogFixture : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        CatalogConnectionPool.Clear(_serviceProvider);
         await _serviceProvider.DisposeAsync();
-        SqliteConnection.ClearAllPools();
         _directory.Dispose();
     }
 }
