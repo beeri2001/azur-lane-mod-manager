@@ -1,18 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
   </ItemGroup>
   <PropertyGroup>
-    <TargetFramework>net10.0-android</TargetFramework>
-    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
     <RootNamespace>AzurLaneModManager.DesktopApp</RootNamespace>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
+    <!-- Unpackaged: the app runs straight from its build output, without an MSIX package or installing it first. -->
+    <WindowsPackageType>None</WindowsPackageType>
     <ApplicationTitle>Azur Lane Mod Manager Desktop</ApplicationTitle>
     <ApplicationId>com.beeri2001.azurlanemodmanager.desktopapp</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
-    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 </Project>

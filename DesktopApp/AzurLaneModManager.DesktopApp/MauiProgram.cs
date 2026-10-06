@@ -1,3 +1,5 @@
+using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.DesktopApp;
@@ -6,8 +8,11 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        var builder = MauiApp.CreateBuilder();
+        MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
+
+        builder.Services.AddSingleton<ThemeService>();
+        builder.Services.AddSingleton<MainPage>();
 
         return builder.Build();
     }

@@ -7,15 +7,19 @@ normally be running on the same machine. See [architecture-overview.md](architec
 
 ## Current state
 
-`AzurLaneModManager.DesktopApp` is a MAUI project, but its `.csproj` currently only declares
-`<TargetFramework>net10.0-android</TargetFramework>` - it builds as an Android app today, not a Windows
-desktop app. This is scaffold left over from `dotnet new maui` and does not match its intended role.
+**Decided 2026-10-06 (user): MAUI, Windows only.** `AzurLaneModManager.DesktopApp` targets
+`net10.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
+lowest Windows it runs on, Windows 10 2004) and is unpackaged (`WindowsPackageType` `None`), so it runs straight from
+its build output. It shares the theme, navigation and dialogs with the MobileApp through `AzurLaneModManager.Ui`, and
+the MVVM building blocks through `AzurLaneModManager.Mvvm`. It has a placeholder main page only; the first real screen
+is the import review (see [importer.md](importer.md)).
+
+Not shared (yet): the mod cards. The phone's card shows the install state, which the desktop does not have, so the two
+cards will differ (user, 2026-10-06). Once the desktop has a library view, see whether a common part (the preview and
+the name) is worth sharing; the status part stays per app.
 
 ## Open questions
 
-- Actual target platform(s): MAUI multi-targeted to add `net10.0-windows10.0.x` (keeping it a MAUI app,
-  potentially still Android-buildable too), vs. a dedicated Windows UI stack (WinUI/WPF) instead of MAUI
-  for the desktop frontend. Needs a decision before any real desktop UI work starts.
 - How it talks to the Api: direct HTTP client assumed (see [architecture-overview.md](architecture-overview.md)'s
   sync model open questions) - not yet designed.
 - Whether it needs to handle the Api being on a different device at all (the "usually same device" framing

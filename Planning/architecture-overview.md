@@ -131,8 +131,8 @@ Noted 2026-09-23 (user), explicitly **not being solved now**. Candidate future m
 ## Open items to resolve before implementation starts
 
 1. Api process model when co-located with DesktopApp (see "Topology").
-2. `DesktopApp`'s actual target platform - see [desktop-app.md](desktop-app.md), it currently only builds
-   for Android despite being the "frontend" role described here.
+2. ~~`DesktopApp`'s actual target platform~~ - decided 2026-10-06: MAUI on Windows only, see
+   [desktop-app.md](desktop-app.md).
 3. Remaining open questions in [domain-model.md](domain-model.md) and
    [mobile-api-contract.md](mobile-api-contract.md) (partial-failure handling, conflict rules, mod file
    storage layout on disk, local cache schema).

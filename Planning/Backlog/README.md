@@ -25,7 +25,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
-| [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | To do, before the import review screen |
 | [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; the DesktopApp's import screen and retiring the old formats are next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
@@ -48,6 +47,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | Done (2026-10-06): MAUI on Windows only, sharing the theme and services through `AzurLaneModManager.Ui` |
 | [Updating a mod that gained a file fails](upsert-mod-new-file-bug.md) | Fixed (2026-09-30): the new file is added through the context; found by the tests |
 | [Tests for the Api's draft endpoints](api-draft-tests.md) | Done (2026-09-30): 37 tests in `Tests/AzurLaneModManager.Api.Tests` ([task plan](../Tasks/tests-api.md)) |
 | [Group the MobileApp's Services, or split into projects](mobile-services-structure.md) | Done (2026-09-29): split into `ApiIntegration`, `ModSync`, `ModInstall` projects |

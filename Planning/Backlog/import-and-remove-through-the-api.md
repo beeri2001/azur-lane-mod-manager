@@ -42,7 +42,7 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 
 ## Still open
 
-- **The desktop client:** the DesktopApp is still an empty template. It has to pick a folder or a file, read it with the
+- **The desktop client:** the DesktopApp now runs on Windows (2026-10-06) but has no screens yet. It has to pick a folder or a file, read it with the
   new importer ([../importer.md](../importer.md), `ImportPlanner`), show the plan for review, and upload the accepted mods
   with the request classes; then the test commands and the old formats can go. The review screen must validate thoroughly
   before the user can accept (user, 2026-09-29; the rules are in the design, "Where it runs").
