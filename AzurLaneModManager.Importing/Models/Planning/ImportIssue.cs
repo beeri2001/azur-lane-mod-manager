@@ -1,7 +1,7 @@
-namespace AzurLaneModManager.Importing.Planning;
+namespace AzurLaneModManager.Importing.Models.Planning;
 
 /// <summary>
-/// A file or folder that is not part of a proposed mod, and why. An issue on a folder covers every file under it.
+/// A file or directory that is not part of a proposed mod, and why. An issue on a directory covers every file under it.
 /// </summary>
 public sealed class ImportIssue
 {
@@ -12,7 +12,7 @@ public sealed class ImportIssue
     public ImportIssueReason Reason { get; }
 
     /// <summary>
-    /// A fact that goes with the <see cref="Reason"/>, such as the name of an unknown game folder; never display text.
+    /// A fact that goes with the <see cref="Reason"/>, such as the name of an unknown game directory; never display text.
     /// </summary>
     public string? Detail { get; }
 

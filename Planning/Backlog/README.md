@@ -16,7 +16,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
-| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries and the Api have tests, the new importer's tests are written; `ModInstaller` follows |
+| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries and the Api have tests, the new importer has tests; `ModInstaller` follows |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -26,7 +26,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | To do, before the import review screen |
-| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Tests written (2026-10-02), implementation next ([design](../importer.md)) |
+| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; the DesktopApp's import screen and retiring the old formats are next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
 | [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |

@@ -1,3 +1,4 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 
@@ -11,7 +12,7 @@ public sealed class MixedModPackTests
     [Fact]
     public void EveryPartOfAMixedModPackGivesWhatItsOwnScenarioGives()
     {
-        using FolderTreeBuilder tree = BuildMixedModPack();
+        using DirectoryTreeBuilder tree = BuildMixedModPack();
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -23,7 +24,7 @@ public sealed class MixedModPackTests
                 Category = "",
                 Layout = ModLayout.LooseBundle,
                 Source = ".",
-                ManualReviewReasons = [ManualReviewReason.GameFolderUnknown],
+                ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
                 Files = [("beianpudunii_2", null)]
             },
             new ExpectedMod
@@ -31,7 +32,8 @@ public sealed class MixedModPackTests
                 Name = "shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Layout = ModLayout.LooseGameFolder,
+                Tags = ["live2d"],
+                Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
                 Files = [("live2d/shi_2", "AssetBundles/live2d/shi_2")]
@@ -41,7 +43,8 @@ public sealed class MixedModPackTests
                 Name = "tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Layout = ModLayout.LooseGameFolder,
+                Tags = ["live2d"],
+                Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
                 Files = [("live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
@@ -51,7 +54,7 @@ public sealed class MixedModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "Belfast Maid",
                 Preview = "Belfast Maid/p.png",
                 Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -79,7 +82,7 @@ public sealed class MixedModPackTests
                 Name = "Cheshire Party",
                 Category = "skin",
                 SubCategory = "static",
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "More/Cheshire Party",
                 Files = [("More/Cheshire Party/painting/chaijun_3", "AssetBundles/painting/chaijun_3")]
             }
@@ -89,11 +92,11 @@ public sealed class MixedModPackTests
     }
 
     /// <summary>
-    /// A mod folder, a mod with variants, a loose game folder with two skins, a loose bundle, a nested mod-pack and a
+    /// A mod directory, a mod with variants, a loose game directory with two skins, a loose bundle, a nested mod-pack and a
     /// readme, all in the tree's root.
     /// </summary>
-    internal static FolderTreeBuilder BuildMixedModPack() =>
-        new FolderTreeBuilder()
+    internal static DirectoryTreeBuilder BuildMixedModPack() =>
+        new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Image("Belfast Maid/p.png")
             .Bundle("Massachusetts Party Dress/v1/painting/masazhusai_3")

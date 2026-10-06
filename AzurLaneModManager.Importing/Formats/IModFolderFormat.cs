@@ -1,4 +1,6 @@
-namespace AzurLaneModManager.Importing;
+using AzurLaneModManager.Importing.Models.Formats;
+
+namespace AzurLaneModManager.Importing.Formats;
 
 /// <summary>
 /// One way mods are laid out in folders. There is no standard layout, so each layout that turns up gets its own

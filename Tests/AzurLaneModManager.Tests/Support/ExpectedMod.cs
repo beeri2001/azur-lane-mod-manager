@@ -1,4 +1,4 @@
-using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Models.Planning;
 
 namespace AzurLaneModManager.Tests.Support;
 
@@ -26,7 +26,7 @@ internal sealed class ExpectedMod
     public IReadOnlyList<ManualReviewReason> ManualReviewReasons { get; init; } = [];
 
     /// <summary>
-    /// Each file's source path and target path (null when its game folder is unknown), in the plan's order.
+    /// Each file's source path and target path (null when its game directory is unknown), in the plan's order.
     /// </summary>
     public required IReadOnlyList<(string Source, string? Target)> Files { get; init; }
 }

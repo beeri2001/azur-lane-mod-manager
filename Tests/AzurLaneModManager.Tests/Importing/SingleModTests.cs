@@ -1,3 +1,4 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 
@@ -8,7 +9,7 @@ namespace AzurLaneModManager.Tests.Importing;
 /// </summary>
 public sealed class SingleModTests
 {
-    private const string AmagiFolder = "Amagi(CV) - Throne of Fallen Petals Mod [live2d]";
+    private const string AmagiDirectory = "Amagi(CV) - Throne of Fallen Petals Mod [live2d]";
 
     private static readonly ExpectedMod AmagiMod = new ExpectedMod
     {
@@ -17,16 +18,16 @@ public sealed class SingleModTests
         SubCategory = "live2d",
         Tags = ["live2d"],
         Ship = "Amagi(CV)",
-        Layout = ModLayout.ModFolder,
-        Source = AmagiFolder,
-        Files = [($"{AmagiFolder}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
+        Layout = ModLayout.ModDirectory,
+        Source = AmagiDirectory,
+        Files = [($"{AmagiDirectory}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
     };
 
     [Fact]
-    public void AModFolderWithOneGameFolderGivesOneMod()
+    public void AModDirectoryWithOneGameDirectoryGivesOneMod()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle($"{AmagiFolder}/live2d/tiancheng_cv_2");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -34,20 +35,20 @@ public sealed class SingleModTests
     }
 
     [Fact]
-    public void PointedAtTheModFolderItselfGivesTheSameMod()
+    public void PointedAtTheModDirectoryItselfGivesTheSameMod()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle($"{AmagiFolder}/live2d/tiancheng_cv_2");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(AmagiFolder), TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(AmagiDirectory), TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan, [AmagiMod], []);
     }
 
     [Fact]
-    public void AModWithSeveralGameFoldersGivesOneModWithThePreviewNamedLikeOne()
+    public void AModWithSeveralGameDirectoriesGivesOneModWithThePreviewNamedLikeOne()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Littorio Office Lady/painting/lituoliao_5")
             .Bundle("Littorio Office Lady/painting/lituoliao_5_n")
             .Bundle("Littorio Office Lady/painting/lituoliao_5_rw")
@@ -64,7 +65,7 @@ public sealed class SingleModTests
             Name = "Littorio Office Lady",
             Category = "skin",
             SubCategory = "static",
-            Layout = ModLayout.ModFolder,
+            Layout = ModLayout.ModDirectory,
             Source = "Littorio Office Lady",
             Preview = "Littorio Office Lady/lituoliao_5_rw-pic.png",
             Files =
@@ -84,7 +85,7 @@ public sealed class SingleModTests
     [Fact]
     public void WithoutAnImageNamedLikeAPreviewTheSmallestImageIsThePreview()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Image("Belfast Maid/artwork.png", 900)
             .Image("Belfast Maid/small.jpg", 200);
@@ -96,7 +97,7 @@ public sealed class SingleModTests
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
-            Layout = ModLayout.ModFolder,
+            Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             Preview = "Belfast Maid/small.jpg",
             Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -106,9 +107,9 @@ public sealed class SingleModTests
     }
 
     [Fact]
-    public void AModWithASpinepaintingFolderAndNoTagIsADynamicSkin()
+    public void AModWithASpinepaintingDirectoryAndNoTagIsADynamicSkin()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Taihou Wedding/painting/dafeng_4")
             .Bundle("Taihou Wedding/spinepainting/dafeng_4");
 
@@ -119,7 +120,8 @@ public sealed class SingleModTests
             Name = "Taihou Wedding",
             Category = "skin",
             SubCategory = "dynamic",
-            Layout = ModLayout.ModFolder,
+            Tags = ["dynamic"],
+            Layout = ModLayout.ModDirectory,
             Source = "Taihou Wedding",
             Files =
             [
@@ -131,59 +133,72 @@ public sealed class SingleModTests
     }
 
     [Fact]
-    public void ALooseBackgroundBundleIsALoadingScreen()
+    public void AModWithLive2DAndSpinepaintingBundlesGetsBothTags()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle("bg_10");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Taihou Wedding/live2d/dafeng_4")
+            .Bundle("Taihou Wedding/spinepainting/dafeng_4");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("bg_10"), TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
-            Name = "bg_10",
-            Category = "loading-screen",
-            Layout = ModLayout.LooseBundle,
-            Source = ".",
-            Files = [("bg_10", "AssetBundles/loadingbg/bg_10")]
+            Name = "Taihou Wedding",
+            Category = "skin",
+            SubCategory = "live2d",
+            Tags = ["live2d", "dynamic"],
+            Layout = ModLayout.ModDirectory,
+            Source = "Taihou Wedding",
+            Files =
+            [
+                ("Taihou Wedding/live2d/dafeng_4", "AssetBundles/live2d/dafeng_4"),
+                ("Taihou Wedding/spinepainting/dafeng_4", "AssetBundles/spinepainting/dafeng_4")
+            ]
         };
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }
 
     [Fact]
-    public void ALooseLoginBundleIsALoginScreen()
+    public void TagsInTheDirectoryNameAreLeftOutOfTheNameAndNotUsed()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle("login");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Belfast Maid [live2d] [dynamic]/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("login"), TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
-            Name = "login",
-            Category = "login-screen",
-            Layout = ModLayout.LooseBundle,
-            Source = ".",
-            Files = [("login", "AssetBundles/loadingbg/login")]
+            Name = "Belfast Maid",
+            Category = "skin",
+            SubCategory = "static",
+            Layout = ModLayout.ModDirectory,
+            Source = "Belfast Maid [live2d] [dynamic]",
+            Files = [("Belfast Maid [live2d] [dynamic]/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
         };
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }
 
-    [Fact]
-    public void ALooseBundleWithAnUnknownNameHasNoGameFolderOrCategoryAndNeedsAManualReview()
+    // A loose bundle's name does not decide its game directory, not even a name like a background's (user, 2026-10-04):
+    // the user picks it when reviewing the plan.
+    [Theory]
+    [InlineData("bg_10")]
+    [InlineData("login")]
+    [InlineData("beianpudunii_2")]
+    public void ALooseBundleHasNoGameDirectoryOrCategoryAndNeedsAManualReview(string bundleName)
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle("beianpudunii_2");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle(bundleName);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("beianpudunii_2"), TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(bundleName), TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
-            Name = "beianpudunii_2",
+            Name = bundleName,
             Category = "",
             Layout = ModLayout.LooseBundle,
             Source = ".",
-            ManualReviewReasons = [ManualReviewReason.GameFolderUnknown],
-            Files = [("beianpudunii_2", null)]
+            ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
+            Files = [(bundleName, null)]
         };
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }

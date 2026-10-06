@@ -1,3 +1,4 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 
@@ -11,7 +12,7 @@ public sealed class VariantTests
     [Fact]
     public void EachVariantBecomesAModWithItsOwnPreview()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Massachusetts Party Dress/v1/painting/masazhusai_3")
             .Image("Massachusetts Party Dress/v1/masazhusai_3_rw-pic.png")
             .Bundle("Massachusetts Party Dress/v2/painting/masazhusai_3")
@@ -50,9 +51,9 @@ public sealed class VariantTests
     }
 
     [Fact]
-    public void GameFoldersNextToAVariantAreTheBaseVariantAndAVariantWithoutAnImageUsesTheModFoldersPreview()
+    public void GameDirectoriesNextToAVariantAreTheBaseVariantAndAVariantWithoutAnImageUsesTheModDirectorysPreview()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Ibuki Default/painting/yichui")
             .Bundle("Ibuki Default/shipyardicon/yichui")
             .Bundle("Ibuki Default/CNJP/painting/yichui")

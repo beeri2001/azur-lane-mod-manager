@@ -13,10 +13,10 @@ public class FileScanner
     // Each of these directories holds its bundles directly (no subdirectories).
     private static readonly IReadOnlyDictionary<BundleType, string> DirectoryNamesByBundleType = new Dictionary<BundleType, string>
     {
-        { BundleType.Live2d, FileScanningConstants.BundleDirectories.Live2d },
-        { BundleType.Painting, FileScanningConstants.BundleDirectories.Painting },
-        { BundleType.SpinePainting, FileScanningConstants.BundleDirectories.SpinePainting },
-        { BundleType.ShipyardIcon, FileScanningConstants.BundleDirectories.ShipyardIcon }
+        { BundleType.Live2d, AzurLaneFileConstants.BundleDirectories.Live2D },
+        { BundleType.Painting, AzurLaneFileConstants.BundleDirectories.Painting },
+        { BundleType.SpinePainting, AzurLaneFileConstants.BundleDirectories.SpinePainting },
+        { BundleType.ShipyardIcon, AzurLaneFileConstants.BundleDirectories.ShipyardIcon }
     };
 
     private readonly IAzurLaneFileReader _fileReader;

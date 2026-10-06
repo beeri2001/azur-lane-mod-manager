@@ -1,3 +1,5 @@
+using AzurLaneModManager.Core.AzurLaneFiles;
+
 namespace AzurLaneModManager.Core.Mods;
 
 /// <summary>
@@ -13,11 +15,6 @@ namespace AzurLaneModManager.Core.Mods;
 /// </summary>
 public static class ModFolderLayout
 {
-    /// <summary>
-    /// The game folder every mod file is in; it is left out of the paths inside a mod's folder.
-    /// </summary>
-    public const string AssetBundlesFolder = "AssetBundles";
-
     /// <summary>
     /// The name of the preview image inside a mod's folder, without an extension.
     /// </summary>
@@ -55,7 +52,8 @@ public static class ModFolderLayout
     {
         string[] segments = targetPath.Replace('\\', '/').Split('/');
 
-        if (segments.Length > 1 && string.Equals(segments[0], AssetBundlesFolder, StringComparison.OrdinalIgnoreCase))
+        // Every mod file is in the AssetBundles directory, so it is left out of the paths inside a mod's directory.
+        if (segments.Length > 1 && string.Equals(segments[0], AzurLaneFileConstants.AssetBundlesDirectory, StringComparison.OrdinalIgnoreCase))
             segments = segments[1..];
 
         if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':')))

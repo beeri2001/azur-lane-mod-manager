@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Importing;
+namespace AzurLaneModManager.Importing.Models.Formats;
 
 /// <summary>
 /// A mod a format found in a folder, before it is imported.

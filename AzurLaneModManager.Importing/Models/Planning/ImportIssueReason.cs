@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Importing.Planning;
+namespace AzurLaneModManager.Importing.Models.Planning;
 
 /// <summary>
 /// The reason behind an <see cref="ImportIssue"/>.
@@ -27,31 +27,27 @@ public enum ImportIssueReason
     #region Images
 
     /// <summary>
-    /// An image in a mod folder that another image beat as the preview.
+    /// An image in a mod directory that another image beat as the preview.
     /// </summary>
     NonPrimaryPreview = 20,
 
     /// <summary>
-    /// An image inside a game folder, for example a screenshot.
+    /// An image inside a game directory, for example a screenshot.
     /// </summary>
-    ImageInGameFolder = 21,
-
-    /// <summary>
-    /// A Texture2D folder of sprites extracted from a bundle.
-    /// </summary>
-    ExtractedSprites = 22,
+    ImageInGameDirectory = 21,
 
     #endregion
 
-    #region Folders that hold no mod
+    #region Directories that hold no mod
 
     /// <summary>
-    /// A folder without any files.
+    /// A directory without any files.
     /// </summary>
-    EmptyFolder = 30,
+    EmptyDirectory = 30,
 
     /// <summary>
-    /// A folder with files, but no bundle among them.
+    /// A directory with files, but no bundle among them; also one inside a game directory, such as a directory of
+    /// sprites extracted from a bundle.
     /// </summary>
     NoBundles = 31,
 
@@ -60,14 +56,16 @@ public enum ImportIssueReason
     #region Mods that break a rule
 
     /// <summary>
-    /// A mod folder with a folder that is not a known game folder; <see cref="ImportIssue.Detail"/> is its name.
+    /// A mod directory with a directory that holds bundles but is not a known game directory;
+    /// <see cref="ImportIssue.Detail"/> is its name.
     /// </summary>
-    UnknownGameFolder = 40,
+    UnknownGameDirectory = 40,
 
     /// <summary>
-    /// A game folder holding a folder other than Texture2D.
+    /// A game directory holding a directory with bundles; <see cref="ImportIssue.Detail"/> is that directory's path
+    /// within the mod directory.
     /// </summary>
-    FolderInGameFolder = 41
+    DirectoryInGameDirectory = 41
 
     #endregion
 }

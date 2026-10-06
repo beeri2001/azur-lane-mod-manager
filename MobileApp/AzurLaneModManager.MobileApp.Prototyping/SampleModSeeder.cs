@@ -30,19 +30,19 @@ public sealed class SampleModSeeder
         Mod[] sampleMods =
         [
             CreateMod(
-                "Amagi(CV) - Throne of Fallen Petals", "skin", "live2d", "Amagi", ["Sample Author"],
+                "Amagi(CV) - Throne of Fallen Petals", ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D, "Amagi", ["Sample Author"],
                 ["AssetBundles/live2d/tiancheng_cv_2", "AssetBundles/painting/tiancheng_cv_2", "AssetBundles/shipyardicon/tiancheng_cv_2"],
                 ModInstallStatus.Installed),
             CreateMod(
-                "Unzen - Swimsuit", "skin", "live2d", "Unzen", ["Sample Author", "Sample Porter"],
+                "Unzen - Swimsuit", ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D, "Unzen", ["Sample Author", "Sample Porter"],
                 ["AssetBundles/live2d/yunxian_2"],
                 ModInstallStatus.NotInstalled),
             CreateMod(
-                "Enterprise - Summer", "skin", "dynamic", "Enterprise", ["Sample Author"],
+                "Enterprise - Summer", ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Dynamic, "Enterprise", ["Sample Author"],
                 ["AssetBundles/live2d/enterprise_2", "AssetBundles/painting/enterprise_2"],
                 ModInstallStatus.BrokenInstall),
             CreateMod(
-                "Belfast - Maid", "skin", "static", "Belfast", ["Sample Author"],
+                "Belfast - Maid", ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Static, "Belfast", ["Sample Author"],
                 ["AssetBundles/live2d/belfast_2"],
                 ModInstallStatus.NoLongerApplied)
         ];

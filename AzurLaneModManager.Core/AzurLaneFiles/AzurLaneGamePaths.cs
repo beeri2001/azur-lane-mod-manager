@@ -8,7 +8,6 @@ public static class AzurLaneGamePaths
     private const string StorageRoot = "/storage/emulated/0";
     private const string AndroidDataPath = "Android/data";
     private const string FilesSubdirectory = "files";
-    private const string AssetBundlesDirectory = "AssetBundles";
     private const string GamePackagePath = $"{StorageRoot}/{AndroidDataPath}/{AzurLaneGame.PackageName}";
 
     /// <summary>
@@ -19,5 +18,5 @@ public static class AzurLaneGamePaths
     /// <summary>
     /// The game's AssetBundles directory: .../com.YoStarEN.AzurLane/files/AssetBundles
     /// </summary>
-    public const string AssetBundlesPath = $"{GameFilesPath}/{AssetBundlesDirectory}";
+    public const string AssetBundlesPath = $"{GameFilesPath}/{AzurLaneFileConstants.AssetBundlesDirectory}";
 }

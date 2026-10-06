@@ -1,7 +1,7 @@
 # Automated tests in the repository
 
-- **Status:** In progress: the shared libraries and the Api have tests, the new importer's tests are written (they
-  pass once it is built); `ModInstaller` follows
+- **Status:** In progress: the shared libraries and the Api have tests, the new importer has tests (and passes
+  them); `ModInstaller` follows
 - **Origin:** user, 2026-09-25 ("remind me about the tests, just put it in the backlog")
 - **Task plans:** [Tests for Core, Mvvm and Data](../Tasks/tests-core-mvvm-data.md),
   [Integration tests for the Api](../Tasks/tests-api.md), [Tests for the new importer](../Tasks/importer-tests.md)
@@ -29,8 +29,8 @@ every commit it validates, and fails when a test is skipped for anything but a k
 `CLAUDE.md`, "Tests and data").
 
 The new importer's tests are written (2026-10-02, `Tests/AzurLaneModManager.Tests/Importing/`, one class per group of
-scenarios in [../importer.md](../importer.md)); they fail until the importer is built
-([importer-format-detection.md](importer-format-detection.md)). `ModInstaller` is not covered yet; its checks and those of the
+scenarios in [../importer.md](../importer.md)); they pass since the importer was built (2026-10-04,
+[importer-format-detection.md](importer-format-detection.md)). `ModInstaller` is not covered yet; its checks and those of the
 old importer were throwaway console projects in a session scratchpad and
 shell scripts (not committed): 28 unit-style checks and about 40 device checks.
 

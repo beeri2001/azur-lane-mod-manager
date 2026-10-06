@@ -13,17 +13,19 @@ public enum SkinSubType
 
 public static class SkinSubTypes
 {
+    private static readonly Dictionary<SkinSubType, string> ValuesBySubType = new Dictionary<SkinSubType, string>
+    {
+        [SkinSubType.Static] = ModConstants.SkinSubCategories.Static,
+        [SkinSubType.Dynamic] = ModConstants.SkinSubCategories.Dynamic,
+        [SkinSubType.Live2D] = ModConstants.SkinSubCategories.Live2D
+    };
+
     /// <summary>
     /// The text that is stored in <see cref="Mod.SubCategory"/> for this subtype.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="subType"/> is not a known subtype.</exception>
     public static string ToValue(this SkinSubType subType) =>
-        subType switch
-        {
-            SkinSubType.Static => "static",
-            SkinSubType.Dynamic => "dynamic",
-            SkinSubType.Live2D => "live2d",
-            _ => throw new ArgumentOutOfRangeException(nameof(subType), subType, null)
-        };
+        ValuesBySubType.TryGetValue(subType, out string? value) ? value : throw new ArgumentOutOfRangeException(nameof(subType), subType, null);
 
     /// <summary>
     /// Reads a stored subtype (any capitalisation). False for a subtype that is not one of the known ones, or none at all.

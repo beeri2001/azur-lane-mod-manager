@@ -45,8 +45,10 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
 
 - No primary constructors and no positional records. Declare the fields or properties and write a normal constructor.
 - No property patterns (`x is { Task.IsCompleted: false }`); write the explicit checks (`x is not null && !x.Task.IsCompleted`).
+- A directory is called a directory, never a folder, in names, comments and docs (like .NET's `Directory`).
 - No abbreviations in names (`directoryPath`, not `dirPath`). Fields are `_camelCase`; async methods end in `Async`.
 - Explicit types instead of `var`. `new TypeName(...)` rather than target-typed `new(...)` for a returned object.
+- In a constructor, first the assignments that copy a parameter, then one blank line, then the values it calculates.
 - Member order in a type: fields and properties, then methods, then nested types. Public above private within each group.
 - A method or local function whose body is one expression or one statement is expression-bodied, with `=>` at the end
   of the signature line and the body on the next line, indented:

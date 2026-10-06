@@ -1,3 +1,4 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 
@@ -9,13 +10,13 @@ namespace AzurLaneModManager.Tests.Importing;
 public sealed class ModPackTests
 {
     [Fact]
-    public void AModPackOfModFoldersGivesAModPerFolderAndAnIssueForAnEmptyFolder()
+    public void AModPackOfModDirectoriesGivesAModPerDirectoryAndAnIssueForAnEmptyDirectory()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Amagi Mod [live2d]/live2d/tiancheng_cv_2")
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Bundle("Cheshire Party/painting/chaijun_3")
-            .Folder("Empty");
+            .EmptyDirectory("Empty");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -27,7 +28,7 @@ public sealed class ModPackTests
                 Category = "skin",
                 SubCategory = "live2d",
                 Tags = ["live2d"],
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "Amagi Mod [live2d]",
                 Files = [("Amagi Mod [live2d]/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
             },
@@ -36,7 +37,7 @@ public sealed class ModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "Belfast Maid",
                 Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
             },
@@ -45,19 +46,19 @@ public sealed class ModPackTests
                 Name = "Cheshire Party",
                 Category = "skin",
                 SubCategory = "static",
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "Cheshire Party",
                 Files = [("Cheshire Party/painting/chaijun_3", "AssetBundles/painting/chaijun_3")]
             }
         ];
-        ExpectedIssue expectedIssue = new ExpectedIssue("Empty", ImportIssueKind.Ignored, ImportIssueReason.EmptyFolder);
+        ExpectedIssue expectedIssue = new ExpectedIssue("Empty", ImportIssueKind.Ignored, ImportIssueReason.EmptyDirectory);
         ImportPlanAssert.Matches(tree, plan, expectedMods, [expectedIssue]);
     }
 
     [Fact]
     public void AModPackInsideAModPackGivesItsModsAndIgnoresTheReadme()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Jan 2026/Shipgirls/Belfast Maid/painting/beierfasite_2")
             .Bundle("Jan 2026/Shipgirls/Cheshire Party/painting/chaijun_3")
             .Text("Jan 2026/Read me.txt");
@@ -71,7 +72,7 @@ public sealed class ModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "Jan 2026/Shipgirls/Belfast Maid",
                 Files = [("Jan 2026/Shipgirls/Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
             },
@@ -80,7 +81,7 @@ public sealed class ModPackTests
                 Name = "Cheshire Party",
                 Category = "skin",
                 SubCategory = "static",
-                Layout = ModLayout.ModFolder,
+                Layout = ModLayout.ModDirectory,
                 Source = "Jan 2026/Shipgirls/Cheshire Party",
                 Files = [("Jan 2026/Shipgirls/Cheshire Party/painting/chaijun_3", "AssetBundles/painting/chaijun_3")]
             }
@@ -90,9 +91,9 @@ public sealed class ModPackTests
     }
 
     [Fact]
-    public void LooseBackgroundsByDateGiveAModPerBundleAndOnlyClashingNamesGetTheirFolderName()
+    public void LooseBundlesByDateGiveAModPerBundleAndOnlyClashingNamesGetTheirDirectoryName()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Small Files/2026-09-19/bg_10")
             .Bundle("Small Files/2026-09-19/login")
             .Bundle("Small Files/2026-09-24/login")
@@ -102,39 +103,23 @@ public sealed class ModPackTests
 
         ExpectedMod[] expectedMods =
         [
-            new ExpectedMod
-            {
-                Name = "bg_10",
-                Category = "loading-screen",
-                Layout = ModLayout.LooseBundle,
-                Source = "Small Files/2026-09-19",
-                Files = [("Small Files/2026-09-19/bg_10", "AssetBundles/loadingbg/bg_10")]
-            },
-            new ExpectedMod
-            {
-                Name = "login (2026-09-19)",
-                Category = "login-screen",
-                Layout = ModLayout.LooseBundle,
-                Source = "Small Files/2026-09-19",
-                Files = [("Small Files/2026-09-19/login", "AssetBundles/loadingbg/login")]
-            },
-            new ExpectedMod
-            {
-                Name = "login (2026-09-24)",
-                Category = "login-screen",
-                Layout = ModLayout.LooseBundle,
-                Source = "Small Files/2026-09-24",
-                Files = [("Small Files/2026-09-24/login", "AssetBundles/loadingbg/login")]
-            },
-            new ExpectedMod
-            {
-                Name = "login_260924",
-                Category = "login-screen",
-                Layout = ModLayout.LooseBundle,
-                Source = "Small Files/2026-09-27",
-                Files = [("Small Files/2026-09-27/login_260924", "AssetBundles/loadingbg/login_260924")]
-            }
+            BuildLooseBundle("bg_10", "Small Files/2026-09-19", "bg_10"),
+            BuildLooseBundle("login (2026-09-19)", "Small Files/2026-09-19", "login"),
+            BuildLooseBundle("login (2026-09-24)", "Small Files/2026-09-24", "login"),
+            BuildLooseBundle("login_260924", "Small Files/2026-09-27", "login_260924")
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
+
+    // A loose bundle's game directory and category are left to the user's review.
+    private static ExpectedMod BuildLooseBundle(string name, string source, string bundleName) =>
+        new ExpectedMod
+        {
+            Name = name,
+            Category = "",
+            Layout = ModLayout.LooseBundle,
+            Source = source,
+            ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
+            Files = [($"{source}/{bundleName}", null)]
+        };
 }

@@ -1,4 +1,8 @@
-namespace AzurLaneModManager.Importing;
+using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Importing.Models.Formats;
+
+namespace AzurLaneModManager.Importing.Formats;
 
 /// <summary>
 /// Loose loading and login screen backgrounds: single bundle files, such as <c>bg_10</c> or <c>login</c>, each its own
@@ -7,10 +11,10 @@ namespace AzurLaneModManager.Importing;
 /// </summary>
 public sealed class LoadingBackgroundFilesFormat : IModFolderFormat
 {
-    private const string TargetFolder = "AssetBundles/loadingbg";
-    private const string LoginPrefix = "login";
-    private const string LoginCategory = "login-screen";
-    private const string LoadingCategory = "loading-screen";
+    private const string TargetFolder = $"{AzurLaneFileConstants.AssetBundlesDirectory}/{AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds}";
+    private const string LoginPrefix = ImportingConstants.LoadingBackgroundPrefixes.Login;
+    private const string LoginCategory = ModConstants.Categories.LoginScreen;
+    private const string LoadingCategory = ModConstants.Categories.LoadingScreen;
 
     public string Name => "loading-backgrounds";
 

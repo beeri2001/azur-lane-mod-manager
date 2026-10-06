@@ -1,3 +1,4 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 
@@ -9,9 +10,9 @@ namespace AzurLaneModManager.Tests.Importing;
 /// </summary>
 public sealed class BundleNameTests
 {
-    private const string DumpFolder = "Dump";
+    private const string DumpDirectory = "Dump";
 
-    // A second skin in every dump, so the folder holds more than one base name; it sorts after every expected base name.
+    // A second skin in every dump, so the directory holds more than one base name; it sorts after every expected base name.
     private const string OtherBundle = "zzz_other";
 
     [Theory]
@@ -32,9 +33,9 @@ public sealed class BundleNameTests
     [InlineData("mingshi_tolove", "mingshi_tolove")]
     public void ABundleIsSplitOffUnderItsBaseName(string bundleName, string expectedBaseName)
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle($"{DumpFolder}/painting/{bundleName}")
-            .Bundle($"{DumpFolder}/painting/{OtherBundle}");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{DumpDirectory}/painting/{bundleName}")
+            .Bundle($"{DumpDirectory}/painting/{OtherBundle}");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -49,11 +50,11 @@ public sealed class BundleNameTests
     [Fact]
     public void BundlesWithTheSameBaseNameEndUpInOneMod()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
-            .Bundle($"{DumpFolder}/painting/zengkehaijunshangjiang_2")
-            .Bundle($"{DumpFolder}/painting/zengkehaijunshangjiang_2_hx")
-            .Bundle($"{DumpFolder}/painting/zengkehaijunshangjiang_2_n_rw_hx_tex")
-            .Bundle($"{DumpFolder}/painting/{OtherBundle}");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{DumpDirectory}/painting/zengkehaijunshangjiang_2")
+            .Bundle($"{DumpDirectory}/painting/zengkehaijunshangjiang_2_hx")
+            .Bundle($"{DumpDirectory}/painting/zengkehaijunshangjiang_2_n_rw_hx_tex")
+            .Bundle($"{DumpDirectory}/painting/{OtherBundle}");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -69,7 +70,7 @@ public sealed class BundleNameTests
     {
         IEnumerable<(string Source, string? Target)> fileQuery =
             from bundleName in bundleNames
-            select ($"{DumpFolder}/painting/{bundleName}", $"AssetBundles/painting/{bundleName}");
+            select ($"{DumpDirectory}/painting/{bundleName}", $"AssetBundles/painting/{bundleName}");
 
         List<(string Source, string? Target)> files = fileQuery.ToList();
 
@@ -79,7 +80,7 @@ public sealed class BundleNameTests
             Category = "skin",
             SubCategory = "static",
             Layout = ModLayout.MergedDump,
-            Source = DumpFolder,
+            Source = DumpDirectory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],
             Files = files
         };

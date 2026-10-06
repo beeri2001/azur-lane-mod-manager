@@ -157,6 +157,9 @@ oddly next to it (typos, `"Amagi"` vs `"amagi"` not matching, etc.). Natural fol
 `Mod.CharacterId: Guid?` instead - resolvable even before every one of a mod's files has a precise
 `SkinFileId` link, since populating the skin catalog itself is a separate effort (see
 [use-cases-and-epics.md](use-cases-and-epics.md)). Not decided yet, just falls out of this change.
+(User, 2026-10-04: `CharacterOrShip` may well be unnecessary: characters and ships can be added to the database later
+and a mod would reference them by id. Not needed now. Today the importer fills `CharacterOrShip` only from the part of
+a mod directory's name before " - ", see [importer.md](importer.md).)
 
 ## Change tracking and conflicts
 

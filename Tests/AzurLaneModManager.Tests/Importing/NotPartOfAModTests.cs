@@ -1,10 +1,11 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Tests.Importing;
 
 /// <summary>
-/// Scenarios 14 to 17 of the importer design: files and folders that are not part of a mod.
+/// Scenarios 14 to 17 of the importer design: files and directories that are not part of a mod.
 /// </summary>
 public sealed class NotPartOfAModTests
 {
@@ -13,15 +14,15 @@ public sealed class NotPartOfAModTests
         Name = "Belfast Maid",
         Category = "skin",
         SubCategory = "static",
-        Layout = ModLayout.ModFolder,
+        Layout = ModLayout.ModDirectory,
         Source = "Belfast Maid",
         Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
     };
 
     [Fact]
-    public void SpritesExtractedIntoATexture2DFolderAreIgnoredAndTheModStillImports()
+    public void ADirectoryWithoutBundlesInAGameDirectoryIsReportedAndTheModStillImports()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Chapayev Default/painting/qiabayefu")
             .Bundle("Chapayev Default/paintingface/qiabayefu")
             .Image("Chapayev Default/paintingface/Texture2D/1.png")
@@ -38,7 +39,7 @@ public sealed class NotPartOfAModTests
             Name = "Chapayev Default",
             Category = "skin",
             SubCategory = "static",
-            Layout = ModLayout.ModFolder,
+            Layout = ModLayout.ModDirectory,
             Source = "Chapayev Default",
             Files =
             [
@@ -46,14 +47,14 @@ public sealed class NotPartOfAModTests
                 ("Chapayev Default/paintingface/qiabayefu", "AssetBundles/paintingface/qiabayefu")
             ]
         };
-        ExpectedIssue expectedIssue = new ExpectedIssue("Chapayev Default/paintingface/Texture2D", ImportIssueKind.Ignored, ImportIssueReason.ExtractedSprites);
+        ExpectedIssue expectedIssue = new ExpectedIssue("Chapayev Default/paintingface/Texture2D", ImportIssueKind.NotRecognized, ImportIssueReason.NoBundles);
         ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
     }
 
     [Fact]
-    public void ANoteInsideAGameFolderIsIgnored()
+    public void ANoteInsideAGameDirectoryIsIgnored()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Text("Belfast Maid/painting/readme.txt");
 
@@ -64,22 +65,22 @@ public sealed class NotPartOfAModTests
     }
 
     [Fact]
-    public void AScreenshotInsideAGameFolderIsIgnored()
+    public void AScreenshotInsideAGameDirectoryIsIgnored()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Image("Belfast Maid/shipyardicon/x-CAB-1a2b3c4d5e6f.png");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
-        ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/shipyardicon/x-CAB-1a2b3c4d5e6f.png", ImportIssueKind.Ignored, ImportIssueReason.ImageInGameFolder);
+        ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/shipyardicon/x-CAB-1a2b3c4d5e6f.png", ImportIssueKind.Ignored, ImportIssueReason.ImageInGameDirectory);
         ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
     }
 
     [Fact]
     public void AnArchiveIsReportedAsNotReadAndTheModStillImports()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .File("Belfast Maid/extras.rar");
 
@@ -92,7 +93,7 @@ public sealed class NotPartOfAModTests
     [Fact]
     public void AFileOfAnUnknownKindIsNotRecognizedAndTheModStillImports()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .File("Belfast Maid/shipyardicon/beierfasite_2.ys");
 
@@ -103,9 +104,9 @@ public sealed class NotPartOfAModTests
     }
 
     [Fact]
-    public void AModFolderLeftWithoutBundlesGetsOneIssueInsteadOfBecomingAMod()
+    public void AModDirectoryLeftWithoutBundlesGetsOneIssueInsteadOfBecomingAMod()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .File("Only Ys/shipyardicon/x.ys");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
@@ -115,9 +116,9 @@ public sealed class NotPartOfAModTests
     }
 
     [Fact]
-    public void AFolderWithOnlyImagesGivesNoModAndOneIssue()
+    public void ADirectoryWithOnlyImagesGivesNoModAndOneIssue()
     {
-        using FolderTreeBuilder tree = new FolderTreeBuilder()
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Image("Navi Sprites/1.png")
             .Image("Navi Sprites/2.png");
 

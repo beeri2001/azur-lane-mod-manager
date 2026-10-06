@@ -7,7 +7,7 @@ using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
-using AzurLaneModManager.Importing;
+using AzurLaneModManager.Importing.Formats;
 using Microsoft.AspNetCore.Http.Json;
 
 const string ImportCommand = "import";

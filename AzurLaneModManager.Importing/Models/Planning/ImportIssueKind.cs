@@ -1,7 +1,7 @@
-namespace AzurLaneModManager.Importing.Planning;
+namespace AzurLaneModManager.Importing.Models.Planning;
 
 /// <summary>
-/// What became of a file or folder that is not part of a proposed mod.
+/// What became of a file or directory that is not part of a proposed mod.
 /// </summary>
 public enum ImportIssueKind
 {

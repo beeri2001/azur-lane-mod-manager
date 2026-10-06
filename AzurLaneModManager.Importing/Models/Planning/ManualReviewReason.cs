@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Importing.Planning;
+namespace AzurLaneModManager.Importing.Models.Planning;
 
 /// <summary>
 /// Why a proposed mod needs a manual review before it is uploaded.
@@ -8,7 +8,7 @@ public enum ManualReviewReason
     #region The name
 
     /// <summary>
-    /// The mod was split off a folder holding several skins, and is named after a game code.
+    /// The mod was split off a directory holding several skins, and is named after a game code.
     /// </summary>
     SplitFromDump = 10,
 
@@ -22,9 +22,9 @@ public enum ManualReviewReason
     #region The files
 
     /// <summary>
-    /// At least one file has no known game folder, so its target path is still open.
+    /// At least one file has no known game directory, so its target path is still open.
     /// </summary>
-    GameFolderUnknown = 20
+    GameDirectoryUnknown = 20
 
     #endregion
 }

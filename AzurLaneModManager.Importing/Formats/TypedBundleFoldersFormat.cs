@@ -1,7 +1,9 @@
 using System.Text.RegularExpressions;
+using AzurLaneModManager.Core.AzurLaneFiles;
 using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Importing.Models.Formats;
 
-namespace AzurLaneModManager.Importing;
+namespace AzurLaneModManager.Importing.Formats;
 
 /// <summary>
 /// A folder per mod, holding a folder per kind of game file (<c>live2d</c>, <c>painting</c>, <c>paintingface</c>,
@@ -9,29 +11,27 @@ namespace AzurLaneModManager.Importing;
 /// <code>Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2</code>
 /// A mod folder is any folder whose subfolders all hold only files. Trailing <c>[tags]</c> in the folder name become
 /// the mod's tags (the first is the category), and an image in the mod folder becomes the preview.
-/// A mod is only imported when every folder with files in it is a real game folder (see <see cref="KnownGameFolders"/>);
+/// A mod is only imported when every folder with files in it is a real game folder (see <see cref="KnownGameDirectories"/>);
 /// otherwise it is reported as invalid and not imported, so a misspelled folder cannot end up as a target path that
 /// does not exist in the game.
 /// </summary>
 public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
 {
-    private const string GameBundlesFolder = "AssetBundles";
-    private const string SkinCategory = "skin";
-    private const string LoadingCategory = "loading-screen";
-    private const string LoginCategory = "login-screen";
-    private static readonly string Live2dSubCategory = SkinSubType.Live2D.ToValue();
-    private static readonly string DynamicSubCategory = SkinSubType.Dynamic.ToValue();
-    private static readonly string StaticSubCategory = SkinSubType.Static.ToValue();
+    private const string GameBundlesFolder = AzurLaneFileConstants.AssetBundlesDirectory;
+    private const string SkinCategory = ModConstants.Categories.Skin;
+    private const string LoadingCategory = ModConstants.Categories.LoadingScreen;
+    private const string LoginCategory = ModConstants.Categories.LoginScreen;
+    private const string Live2dSubCategory = ModConstants.SkinSubCategories.Live2D;
+    private const string DynamicSubCategory = ModConstants.SkinSubCategories.Dynamic;
+    private const string StaticSubCategory = ModConstants.SkinSubCategories.Static;
 
-    // Folders of the game's AssetBundles that mods put files in. Taken from the game's own AssetBundles folder
-    // (2026-09-25); a mod using any other folder name (a typo, "texture2d", "live2d backup", ...) is invalid and not
-    // imported. Add a name here once it is confirmed to exist in the game.
-    private static readonly HashSet<string> KnownGameFolders = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "live2d", "painting", "paintingface", "paintings", "shipyardicon", "spinepainting", "loadingbg", "herohrzicon", "squareicon", "storyicon"
-    };
-
-    private static readonly string[] PreviewImageExtensions = [".png", ".jpg", ".jpeg", ".webp"];
+    private static readonly string[] PreviewImageExtensions =
+    [
+        ImportingConstants.FileExtensions.Png,
+        ImportingConstants.FileExtensions.Jpg,
+        ImportingConstants.FileExtensions.Jpeg,
+        ImportingConstants.FileExtensions.Webp
+    ];
 
     public string Name => "typed-bundles";
 
@@ -67,7 +67,7 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
         Directory.GetDirectories(folder).Length == 0;
 
     private static bool IsGameFolder(string folder) =>
-        KnownGameFolders.Contains(Path.GetFileName(folder));
+        KnownGameDirectories.FindExactMatch(Path.GetFileName(folder)) is not null;
 
     private static DiscoveryResult ReadMod(string modFolder)
     {
@@ -85,7 +85,7 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
             if (bundleFiles.Length == 0)
                 continue;
 
-            if (!KnownGameFolders.Contains(typeName))
+            if (KnownGameDirectories.FindExactMatch(typeName) is null)
                 return DiscoveryResult.Invalid(modFolder, $"the folder '{typeName}' is not a game folder");
 
             foreach (string filePath in bundleFiles)
@@ -107,9 +107,10 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
     // [dynamic] tag in the folder name says which kind of skin; without one, the folders in the mod say it.
     private static (string Category, string? SubCategory) Classify(string name, List<string> tags, List<DiscoveredFile> files)
     {
-        if (files.All(file => IsIn(file, "loadingbg")))
+        if (files.All(file => IsIn(file, AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds)))
         {
-            bool isLogin = name.Contains("login", StringComparison.OrdinalIgnoreCase) || files.Any(file => Path.GetFileName(file.TargetPath).StartsWith("login", StringComparison.OrdinalIgnoreCase));
+            const string loginPrefix = ImportingConstants.LoadingBackgroundPrefixes.Login;
+            bool isLogin = name.Contains(loginPrefix, StringComparison.OrdinalIgnoreCase) || files.Any(file => Path.GetFileName(file.TargetPath).StartsWith(loginPrefix, StringComparison.OrdinalIgnoreCase));
 
             return (isLogin ? LoginCategory : LoadingCategory, null);
         }
@@ -118,10 +119,10 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
         if (taggedSubCategory is not null)
             return (SkinCategory, taggedSubCategory);
 
-        if (files.Any(file => IsIn(file, "live2d")))
+        if (files.Any(file => IsIn(file, AzurLaneFileConstants.BundleDirectories.Live2D)))
             return (SkinCategory, Live2dSubCategory);
 
-        return (SkinCategory, files.Any(file => IsIn(file, "spinepainting")) ? DynamicSubCategory : StaticSubCategory);
+        return (SkinCategory, files.Any(file => IsIn(file, AzurLaneFileConstants.BundleDirectories.SpinePainting)) ? DynamicSubCategory : StaticSubCategory);
 
         static bool IsIn(DiscoveredFile file, string gameFolder) =>
             file.TargetPath.StartsWith($"{GameBundlesFolder}/{gameFolder}/", StringComparison.Ordinal);
@@ -178,9 +179,9 @@ public sealed partial class TypedBundleFoldersFormat : IModFolderFormat
     {
         string name = Path.GetFileNameWithoutExtension(imagePath);
 
-        return name.Equals("p", StringComparison.OrdinalIgnoreCase)
-            || name.Equals("preview", StringComparison.OrdinalIgnoreCase)
-            || name.EndsWith("-pic", StringComparison.OrdinalIgnoreCase);
+        return name.Equals(ImportingConstants.PreviewNames.P, StringComparison.OrdinalIgnoreCase)
+            || name.Equals(ImportingConstants.PreviewNames.Preview, StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(ImportingConstants.PreviewNames.PicSuffix, StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool HasPreviewImageExtension(string filePath) =>

@@ -1,6 +1,7 @@
-# Importer: recognize formats by itself, and import mixed folders
+# Importer: recognize formats by itself, and import mixed directories
 
-- **Status:** Tests written (2026-10-02), implementation next ([design](../importer.md),
+- **Status:** Planner built (2026-10-04): `ImportPlanner`; the DesktopApp's import screen and retiring the old formats
+  are next ([design](../importer.md),
   [tests](../Tasks/importer-tests.md), [implementation](../Tasks/importer-implementation.md))
 - **Origin:** user, 2026-09-29 (while planning the importer tests): the importer should recognize several formats, and
   even import one directory that holds mods in several formats
@@ -11,14 +12,14 @@
 
 ## What
 
-Today the caller picks one format for a whole folder (`import <format> <folder>`, `IModFolderFormat.Discover(root)`).
+Today the caller picks one format for a whole directory (`import <format> <directory>`, `IModFolderFormat.Discover(root)`).
 The wish is a flexible importer that works out the format by itself: point it at a single mod or at a whole mod-pack,
-and it goes through the folders and files, decides which format each part is in, and imports everything it recognizes,
-even when one mod-pack mixes several formats (for example skin folders next to loose loading screens).
+and it goes through the directories and files, decides which format each part is in, and imports everything it recognizes,
+even when one mod-pack mixes several formats (for example skin directories next to loose loading screens).
 
 ## Likely consequences
 
-- Formats have to recognize their own layout ("this folder or file is mine"), instead of being told to read a folder.
+- Formats have to recognize their own layout ("this directory or file is mine"), instead of being told to read a directory.
 - Something has to walk a mod-pack and hand each part to the format that recognizes it, possibly down to single files.
 - Open questions: two formats claiming the same files, files no format recognizes (report them rather than drop them
   silently), and whether a single mod and a whole mod-pack go through the same path.

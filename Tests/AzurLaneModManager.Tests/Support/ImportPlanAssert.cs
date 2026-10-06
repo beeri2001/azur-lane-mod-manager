@@ -1,5 +1,5 @@
 using AzurLaneModManager.Core.Mods;
-using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Models.Planning;
 
 namespace AzurLaneModManager.Tests.Support;
 
@@ -13,7 +13,7 @@ internal static class ImportPlanAssert
     /// The plan holds exactly these mods and issues, in this order; every draft agrees with its mod's files; and every
     /// file in the tree is accounted for exactly once (scenario 22).
     /// </summary>
-    public static void Matches(FolderTreeBuilder tree, ImportPlan plan, IReadOnlyList<ExpectedMod> expectedMods, IReadOnlyList<ExpectedIssue> expectedIssues)
+    public static void Matches(DirectoryTreeBuilder tree, ImportPlan plan, IReadOnlyList<ExpectedMod> expectedMods, IReadOnlyList<ExpectedIssue> expectedIssues)
     {
         Assert.Equal(DescribeExpected(expectedMods, expectedIssues), DescribeActual(tree, plan));
         Assert.All(plan.Mods, AssertDraftAgreesWithFiles);
@@ -24,7 +24,7 @@ internal static class ImportPlanAssert
     /// Every file in the tree is in exactly one proposed mod (as a bundle, or as a preview, which several variants may
     /// share) or under exactly one issue's path.
     /// </summary>
-    public static void AssertEveryFileAccountedForOnce(FolderTreeBuilder tree, ImportPlan plan)
+    public static void AssertEveryFileAccountedForOnce(DirectoryTreeBuilder tree, ImportPlan plan)
     {
         IEnumerable<string> bundleQuery =
             from mod in plan.Mods
@@ -33,12 +33,12 @@ internal static class ImportPlanAssert
 
         List<string> bundles = bundleQuery.ToList();
 
-        HashSet<string> previews = [];
-        foreach (ProposedMod mod in plan.Mods)
-        {
-            if (mod.PreviewImagePath is not null)
-                previews.Add(tree.GetRelativePath(mod.PreviewImagePath));
-        }
+        IEnumerable<string> previewQuery =
+            from mod in plan.Mods
+            where mod.PreviewImagePath is not null
+            select tree.GetRelativePath(mod.PreviewImagePath!);
+
+        HashSet<string> previews = previewQuery.ToHashSet();
 
         List<string> problems = [];
         foreach (string filePath in tree.GetAllFiles())
@@ -62,12 +62,12 @@ internal static class ImportPlanAssert
     {
         ModDraftStart draft = mod.ModDraft;
 
-        List<string> knownTargets = [];
-        foreach (ProposedFile file in mod.Files)
-        {
-            if (file.TargetPath is not null)
-                knownTargets.Add(file.TargetPath);
-        }
+        IEnumerable<string> knownTargetQuery =
+            from file in mod.Files
+            where file.TargetPath is not null
+            select file.TargetPath!;
+
+        List<string> knownTargets = knownTargetQuery.ToList();
 
         Assert.Equal(knownTargets, draft.FilePaths);
         Assert.Equal(mod.PreviewImagePath is not null, draft.HasPreviewImage);
@@ -89,7 +89,7 @@ internal static class ImportPlanAssert
         return string.Join("\n", lines);
     }
 
-    private static string DescribeActual(FolderTreeBuilder tree, ImportPlan plan)
+    private static string DescribeActual(DirectoryTreeBuilder tree, ImportPlan plan)
     {
         List<string> lines = [];
 

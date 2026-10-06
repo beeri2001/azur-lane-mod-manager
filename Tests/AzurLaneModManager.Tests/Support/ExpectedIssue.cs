@@ -1,4 +1,4 @@
-using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Models.Planning;
 
 namespace AzurLaneModManager.Tests.Support;
 

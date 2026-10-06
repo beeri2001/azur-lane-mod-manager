@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Importing;
+namespace AzurLaneModManager.Importing.Models.Formats;
 
 public enum DiscoveryResultKind
 {
