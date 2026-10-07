@@ -9,6 +9,7 @@ using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
 
@@ -50,6 +51,7 @@ public sealed class ModSyncService
     private readonly ModCatalogStore _modCatalogStore;
     private readonly LocalModStorageService _localModStorageService;
     private readonly IEventBus _eventBus;
+    private readonly IProgressService _progressService;
     private readonly HttpClient _httpClient;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private volatile ModSyncStatus _status = ModSyncStatus.Factory.NotStarted();
@@ -58,13 +60,15 @@ public sealed class ModSyncService
     /// <param name="modCatalogStore">The phone's catalog.</param>
     /// <param name="localModStorageService">The phone's copy of the mods' files.</param>
     /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
+    /// <param name="progressService">Where the sync reports its progress, as the operation <see cref="ModSyncProgressKind.Sync"/>.</param>
     /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
-    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus, HttpClient httpClient)
+    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus, IProgressService progressService, HttpClient httpClient)
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
         _localModStorageService = localModStorageService;
         _eventBus = eventBus;
+        _progressService = progressService;
         _httpClient = httpClient;
 
         // The library is synced as soon as the Api is found, whichever page is showing at that moment.
@@ -89,11 +93,44 @@ public sealed class ModSyncService
                 return;
             }
 
+            // Ends on every path, after the status the sync ended with.
+            using ProgressOperation operation = _progressService.StartOperation(ModSyncProgressKind.Sync);
             SetStatus(ModSyncStatus.Factory.Started());
+            await SyncWithApiAsync(api, operation);
+        }
+        finally
+        {
+            _syncLock.Release();
+        }
+    }
 
+    // The discovery reports from Android's own threads, and SyncAsync reports its own failures.
+    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
+    {
+        if (discoveryChange.State != ApiDiscoveryState.Found)
+            return;
+
+        await SyncAsync();
+    }
+
+    // The whole plan is known at once, except the downloads, which are added once the mod list is fetched.
+    private async Task SyncWithApiAsync(DiscoveredApi api, ProgressOperation operation)
+    {
+        try
+        {
+            ProgressStep modListStep = operation.AddGroup(ModSyncProgressKind.ModList).AddStep();
+            ProgressStep catalogStep = operation.AddGroup(ModSyncProgressKind.Catalog).AddStep();
+            ProgressGroup downloadsGroup = operation.AddGroup(ModSyncProgressKind.Downloads);
+
+            modListStep.Start();
             List<Mod> remoteMods = await FetchModsAsync(api);
+            modListStep.Finish();
+
+            catalogStep.Start();
             CatalogChanges changes = await UpdateLocalCatalogAsync(remoteMods);
-            DownloadResult downloads = await DownloadMissingFilesAsync(api, remoteMods);
+            catalogStep.Finish();
+
+            DownloadResult downloads = await DownloadMissingFilesAsync(api, remoteMods, downloadsGroup);
 
             ModSyncResult result = new ModSyncResult(remoteMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount);
             if (downloads.FailedCount > 0)
@@ -126,19 +163,6 @@ public sealed class ModSyncService
             // instead of leaving the chip on "Syncing...".
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.Unexpected));
         }
-        finally
-        {
-            _syncLock.Release();
-        }
-    }
-
-    // The discovery reports from Android's own threads, and SyncAsync reports its own failures.
-    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
-    {
-        if (discoveryChange.State != ApiDiscoveryState.Found)
-            return;
-
-        await SyncAsync();
     }
 
     private async Task<List<Mod>> FetchModsAsync(DiscoveredApi api)
@@ -219,7 +243,8 @@ public sealed class ModSyncService
     }
 
     // Previews and mod files are downloaded the same way: the small previews first so the library looks right early.
-    private async Task<DownloadResult> DownloadMissingFilesAsync(DiscoveredApi api, List<Mod> remoteMods)
+    // Every download is planned as a step in downloadsGroup before the first one starts, so the total is right from then on.
+    private async Task<DownloadResult> DownloadMissingFilesAsync(DiscoveredApi api, List<Mod> remoteMods, ProgressGroup downloadsGroup)
     {
         IEnumerable<FileDownload> query =
             from download in GetPreviewDownloads(remoteMods).Concat(GetModFileDownloads(remoteMods))
@@ -228,20 +253,26 @@ public sealed class ModSyncService
 
         List<FileDownload> missingDownloads = query.ToList();
 
-        int finishedCount = 0;
+        IEnumerable<ProgressStep> stepQuery =
+            from download in missingDownloads
+            select downloadsGroup.AddStep(download.ModId);
+
+        List<ProgressStep> steps = stepQuery.ToList();
+
         int downloadedCount = 0;
         int failedCount = 0;
 
         using SemaphoreSlim limit = new(DownloadParallelism);
-        await Task.WhenAll(missingDownloads.Select(DownloadOneAsync));
+        await Task.WhenAll(missingDownloads.Zip(steps, DownloadOneAsync));
 
         return new DownloadResult(downloadedCount, failedCount);
 
-        async Task DownloadOneAsync(FileDownload download)
+        async Task DownloadOneAsync(FileDownload download, ProgressStep step)
         {
             await limit.WaitAsync();
             try
             {
+                step.Start();
                 await DownloadAsync(api, download);
                 Interlocked.Increment(ref downloadedCount);
             }
@@ -252,8 +283,8 @@ public sealed class ModSyncService
             }
             finally
             {
-                int finished = Interlocked.Increment(ref finishedCount);
-                SetStatus(ModSyncStatus.Factory.Downloading(finished, missingDownloads.Count));
+                // A failed file counts as done for the progress; the result counts it as failed.
+                step.Finish();
                 limit.Release();
             }
         }
@@ -360,6 +391,11 @@ public sealed class ModSyncService
         public ApiRequest Request { get; }
 
         /// <summary>
+        /// The mod the file belongs to.
+        /// </summary>
+        public Guid ModId { get; }
+
+        /// <summary>
         /// SHA-256 the file must have, or null when the Api does not publish one (previews).
         /// </summary>
         public string? ExpectedHash { get; }
@@ -369,9 +405,10 @@ public sealed class ModSyncService
         /// </summary>
         public long? ExpectedLength { get; }
 
-        private FileDownload(ApiRequest request, string modDirectory, string? filePath, string? expectedHash, long? expectedLength)
+        private FileDownload(ApiRequest request, Guid modId, string modDirectory, string? filePath, string? expectedHash, long? expectedLength)
         {
             Request = request;
+            ModId = modId;
             _modDirectory = modDirectory;
             _filePath = filePath;
             ExpectedHash = expectedHash;
@@ -403,11 +440,11 @@ public sealed class ModSyncService
         public static class Factory
         {
             public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorageService localModStorageService) =>
-                new FileDownload(new GetModFileRequest(mod.Id, file.Id), localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+                new FileDownload(new GetModFileRequest(mod.Id, file.Id), mod.Id, localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
 
             // A preview has no path of its own: its extension depends on what the Api sends.
             public static FileDownload ForPreview(Mod mod, LocalModStorageService localModStorageService) =>
-                new FileDownload(new GetModPreviewRequest(mod.Id), localModStorageService.GetModDirectory(mod), null, null, null);
+                new FileDownload(new GetModPreviewRequest(mod.Id), mod.Id, localModStorageService.GetModDirectory(mod), null, null, null);
         }
     }
 }

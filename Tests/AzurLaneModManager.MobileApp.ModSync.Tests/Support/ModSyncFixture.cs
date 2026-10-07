@@ -6,6 +6,7 @@ using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,8 +15,9 @@ namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 /// <summary>
 /// A <see cref="ModSyncService"/> wired up the way the app does it, syncing with the real Api running in-process: the
 /// Api's data in one temporary directory, the phone's catalog and its copy of the mods in others. Requests pass through a
-/// <see cref="FaultInjectingHandler"/>, discovery is faked, and the event bus is the real one. Records the statuses and
-/// the catalog changes the sync publishes. Dispose to stop the Api and delete everything.
+/// <see cref="FaultInjectingHandler"/>, discovery is faked, and the event bus and the progress service are the real ones.
+/// Records the statuses, the catalog changes and the progress the sync publishes. Dispose to stop the Api and delete
+/// everything.
 /// </summary>
 internal sealed class ModSyncFixture : IAsyncDisposable
 {
@@ -26,6 +28,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     private readonly Lock _eventLock = new();
     private readonly List<ModSyncStatus> _statuses = [];
     private readonly List<ModCatalogChanged> _catalogChanges = [];
+    private readonly List<ProgressChanged> _progressChanges = [];
+    private readonly List<ProgressSnapshot> _progressSnapshots = [];
     private readonly List<Exception> _handlerFailures = [];
     private TaskCompletionSource<ModSyncStatus>? _syncEnd;
 
@@ -42,7 +46,10 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<SyncStateChanged>(RecordStatus);
         EventBus.Subscribe<ModCatalogChanged>(RecordCatalogChange);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorageService, EventBus, _httpClient);
+        ProgressService = new ProgressService(EventBus);
+        // On the publishing thread, so each snapshot is taken right after the change it records.
+        EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
+        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorageService, EventBus, ProgressService, _httpClient);
     }
 
     public ApiTestHost Api { get; }
@@ -52,6 +59,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     public FakeApiDiscovery Discovery { get; }
 
     public EventBus EventBus { get; }
+
+    public ProgressService ProgressService { get; }
 
     public ModSyncService ModSyncService { get; }
 
@@ -86,6 +95,31 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         {
             lock (_eventLock)
                 return _catalogChanges.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The progress changes the progress service published so far, in order.
+    /// </summary>
+    public IReadOnlyList<ProgressChanged> ProgressChanges
+    {
+        get
+        {
+            lock (_eventLock)
+                return _progressChanges.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The sync's operation as it was right after each of its progress changes, in the order of the changes; none for the
+    /// change that ended it.
+    /// </summary>
+    public IReadOnlyList<ProgressSnapshot> ProgressSnapshots
+    {
+        get
+        {
+            lock (_eventLock)
+                return _progressSnapshots.ToList();
         }
     }
 
@@ -322,6 +356,21 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     {
         lock (_eventLock)
             _catalogChanges.Add(catalogChange);
+    }
+
+    // The snapshot is taken under the lock, so the list's order is the order of the states it shows, also when the parallel
+    // downloads publish at the same time.
+    private void RecordProgress(ProgressChanged progressChange)
+    {
+        lock (_eventLock)
+        {
+            _progressChanges.Add(progressChange);
+            if (progressChange.Kind is not ModSyncProgressKind.Sync)
+                return;
+
+            if (ProgressService.GetOperation(progressChange.OperationId) is ProgressSnapshot snapshot)
+                _progressSnapshots.Add(snapshot);
+        }
     }
 
     private void RecordHandlerFailure(Exception exception)

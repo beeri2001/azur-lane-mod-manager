@@ -29,28 +29,32 @@ progress too.
 - **An event per change.** The service publishes an event on every change and does not throttle; each UI throttles for
   itself (below).
 - **First users:** the sync, install and uninstall, and the check of installed mods.
-- **Each feature brings its own area enum; the service takes any `Enum`.** One area enum in the service would make it
-  list every feature of every app. The user is not fully convinced by this either, but has no better alternative; look
-  at it again when the desktop app reports progress.
+- **Each feature brings its own kind enum; the service takes any `Enum`.** One enum of kinds in the service would make
+  it list every feature of every app. The user is not fully convinced by this either, but has no better alternative;
+  look at it again when the desktop app reports progress.
+- **The value is called the kind** (`Kind`, enums `...ProgressKind`), "for now" (user). It was first called the area.
+  Rejected: `Task` (clashes with `System.Threading.Tasks.Task` all through the async code), `Operation` (already the
+  root, `ProgressOperation`), `Stage`/`Phase` (implies an order), `Category`/`Type`/`Activity` (taken). `Job` was the
+  other candidate.
 
 ## Design
 
 In `AzurLaneModManager.Progress` (the user preferred its own project over a directory in Core):
 
 - `IProgressService` / `ProgressService` (one per app, thread-safe, one lock):
-  - `StartOperation(Enum area, Guid? modId)` returns a `ProgressOperation`, the root group of one running
+  - `StartOperation(Enum kind, Guid? modId)` returns a `ProgressOperation`, the root group of one running
     operation. Disposing the operation ends it and removes it from the service, so `using` ends it on every path,
     including a failure.
   - `GetOperations()` and `GetOperation(Guid operationId)` return immutable `ProgressSnapshot`s.
-- `ProgressGroup`: `AddGroup(Enum area, Guid? modId)` and `AddStep(Guid? modId)`. Steps and groups can be added
+- `ProgressGroup`: `AddGroup(Enum kind, Guid? modId)` and `AddStep(Guid? modId)`. Steps and groups can be added
   while the operation runs (the downloads are only known after the mod list is fetched), so a total can grow.
 - `ProgressStep`: `Start()` and `Finish()`. Finishing a step that was never started is allowed (a quick step).
-- The area: a value of the reporting feature's own enum (explicit, grouped values) that names what a group is, for
-  example `ModSyncProgressArea.Downloads` in ModSync or `ModInstallProgressArea.Install` in ModInstall. The service knows none
-  of them. Services report facts: groups carry no display text, and the view model turns an area into text.
-- `ProgressSnapshot`: the operation's id, area and mod id, its counts (planned, in progress, done, total) and its
+- The kind: a value of the reporting feature's own enum (explicit, grouped values) that names what a group is, for
+  example `ModSyncProgressKind.Downloads` in ModSync or `ModInstallProgressKind.Install` in ModInstall. The service
+  knows none of them. Services report facts: groups carry no display text, and the view model turns a kind into text.
+- `ProgressSnapshot`: the operation's id, kind and mod id, its counts (planned, in progress, done, total) and its
   groups as snapshots in the same shape. A percentage is done / total, worked out by the UI.
-- `ProgressChanged` (an `AppEvent` on `IEventBus`): the operation's id and area, and whether it ended. It carries no
+- `ProgressChanged` (an `AppEvent` on `IEventBus`): the operation's id and kind, and whether it ended. It carries no
   snapshot: a UI reads the snapshot when it refreshes, so building one per change is avoided.
 
 In `AzurLaneModManager.Mvvm` (plain `net10.0`, used by both apps' view models): a throttle that subscribes to
@@ -58,17 +62,17 @@ In `AzurLaneModManager.Mvvm` (plain `net10.0`, used by both apps' view models): 
 run an action on the main thread, the same way `EventBus` is. The refresh reads the latest snapshot. However many events
 arrive while it waits, the UI updates once per main-thread turn. No timers, so it is tested without delays.
 
-The texts live in each app, next to its view models: a `readonly` dictionary from area to text ("Downloading files"
-for `ModSyncProgressArea.Downloads`). Mvvm cannot hold them, since it does not reference the features. A group with a
+The texts live in each app, next to its view models: a `readonly` dictionary from kind to text ("Downloading files"
+for `ModSyncProgressKind.Downloads`). Mvvm cannot hold them, since it does not reference the features. A group with a
 mod's id is shown with the mod's name, which the view model looks up in its catalog; the service never knows names.
 
 ## Where it is used
 
-- **Sync** (`ModSyncProgressArea` in ModSync): an operation `Sync` with the groups `ModList` (one step), `Catalog` (one
-  step) and `Downloads` (a step per preview and file, added once the mod list is known). The download counts leave `ModSyncStatus`, which
-  keeps the state, the result and the failure.
-- **Install and uninstall** (`ModInstallProgressArea` in ModInstall): an operation per mod (`Install` or `Uninstall`, with the mod's id) and a step per file. The
-  card's activity (`ModInstallActivity`: Installing, Uninstalling, Checking, CleaningUp) stays as it is; progress adds
+- **Sync** (`ModSyncProgressKind` in ModSync): an operation `Sync` with the groups `ModList` (one step), `Catalog` (one
+  step) and `Downloads` (a step per preview and file, all added before the first download starts). The download counts
+  left `ModSyncStatus`, which keeps the state, the result and the failure. Built 2026-10-07.
+- **Install and uninstall** (`ModInstallProgressKind` in ModInstall): an operation per mod (`Install` or `Uninstall`,
+  with the mod's id) and a step per file. The card's activity (`ModInstallActivity`: Installing, Uninstalling, Checking, CleaningUp) stays as it is; progress adds
   the counts.
 - **Check of installed mods:** an operation `VerifyInstalled` with a step per installed mod.
 - **Later:** the desktop app's import and upload.

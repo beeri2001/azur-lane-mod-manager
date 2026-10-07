@@ -95,9 +95,11 @@ there is no resuming of a half-downloaded file, and full-size previews are downl
 thumbnail from the Api would be lighter). Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
 outside the home page chip.
 
-Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the download progress, the
-counts of a finished sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
-status, an unreadable answer, a local storage failure, some files failed, or unexpected). The home page makes the texts.
+Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the counts of a finished
+sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
+status, an unreadable answer, a local storage failure, some files failed, or unexpected). Its progress goes to the
+progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
+step per download, all planned before the first download starts. The home page makes the texts.
 The `ModSync` project is plain `net10.0`, and xUnit tests run it against the real Api in-process
 (`Tests/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
 the `HttpClient` reports an Api it cannot reach as a `WebException` (Android's own handler), not an
