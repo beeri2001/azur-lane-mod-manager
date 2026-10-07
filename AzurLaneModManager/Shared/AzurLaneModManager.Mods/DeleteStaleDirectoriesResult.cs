@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// What deleting the stale directories did: which were deleted, and which could not be (a file in use, for example).

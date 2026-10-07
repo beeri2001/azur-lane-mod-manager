@@ -1,5 +1,5 @@
-using AzurLaneModManager.Core.Characters;
-using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Characters;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Data;

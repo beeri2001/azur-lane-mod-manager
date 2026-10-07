@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Importing;
 
 /// <summary>
-/// The names the importer recognizes in downloaded mods. The game's own names are in AzurLaneFiles and Core
-/// (<see cref="AzurLaneFiles.AzurLaneFileConstants"/>, <see cref="Core.Mods.ModConstants"/>).
+/// The names the importer recognizes in downloaded mods. The game's own names are in AzurLaneFiles and Mods
+/// (<see cref="AzurLaneFiles.AzurLaneFileConstants"/>, <see cref="Mods.ModConstants"/>).
 /// </summary>
 internal static class ImportingConstants
 {

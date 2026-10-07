@@ -1,4 +1,4 @@
-using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;

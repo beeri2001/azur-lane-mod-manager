@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// One game file a mod replaces. The file's bytes are never part of this model, they are fetched separately.

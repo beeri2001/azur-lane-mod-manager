@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// One of the files a draft announced. Until the file has arrived it has no hash and no length; then the client can compare

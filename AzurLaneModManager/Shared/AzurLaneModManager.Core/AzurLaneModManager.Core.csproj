@@ -11,8 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
   </ItemGroup>
 
 </Project>

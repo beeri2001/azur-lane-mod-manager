@@ -1,6 +1,6 @@
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;

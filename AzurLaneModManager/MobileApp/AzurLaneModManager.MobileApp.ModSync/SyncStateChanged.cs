@@ -1,5 +1,5 @@
-using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
 

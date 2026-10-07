@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// Searching mods: broad (every text a mod has), and forgiving (case, accents and word order do not matter), but with no

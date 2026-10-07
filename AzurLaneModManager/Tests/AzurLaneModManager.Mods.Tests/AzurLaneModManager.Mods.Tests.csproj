@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
   </ItemGroup>
 

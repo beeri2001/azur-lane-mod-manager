@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// What a client tells the Api to start a draft of a mod: the mod's metadata, and which files (and whether a preview) will

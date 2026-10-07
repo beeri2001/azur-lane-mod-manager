@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// The known text values of a mod's metadata (see <see cref="ModMetadata"/>): stored in the catalog, sent by the Api and

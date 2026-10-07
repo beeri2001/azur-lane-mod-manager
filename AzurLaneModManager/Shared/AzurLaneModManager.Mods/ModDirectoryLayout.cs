@@ -1,6 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
 
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,

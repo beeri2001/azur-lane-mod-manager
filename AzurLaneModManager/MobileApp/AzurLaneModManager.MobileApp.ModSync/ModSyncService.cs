@@ -4,12 +4,11 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModSync;

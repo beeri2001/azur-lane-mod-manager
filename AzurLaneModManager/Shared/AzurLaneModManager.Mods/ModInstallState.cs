@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// What state a mod's installation is really in. This is entirely the phone's own: the Api and the desktop app have no

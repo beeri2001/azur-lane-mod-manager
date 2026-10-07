@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Characters;
+namespace AzurLaneModManager.Mods.Characters;
 
 /// <summary>
 /// One look of a ship. The default look is a skin too, named "Default".

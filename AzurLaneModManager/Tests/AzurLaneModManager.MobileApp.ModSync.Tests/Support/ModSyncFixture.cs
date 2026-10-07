@@ -1,12 +1,11 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

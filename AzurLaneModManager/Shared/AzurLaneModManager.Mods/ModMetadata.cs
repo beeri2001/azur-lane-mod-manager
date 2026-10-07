@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// What describes a mod, shared by <see cref="Mod"/> (a mod in the catalog) and <see cref="ModDraft"/> (a mod that is still

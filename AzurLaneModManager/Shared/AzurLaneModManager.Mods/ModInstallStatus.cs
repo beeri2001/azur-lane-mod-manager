@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// What the phone has actually done with a mod's files (as opposed to what should be done). Stored as a number in the

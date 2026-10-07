@@ -1,9 +1,9 @@
 using System.Net;
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;

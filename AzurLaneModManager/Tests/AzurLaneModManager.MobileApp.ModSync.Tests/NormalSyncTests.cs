@@ -1,10 +1,9 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;

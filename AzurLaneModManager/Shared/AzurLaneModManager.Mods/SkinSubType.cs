@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// The known subtypes of a skin: how it is animated. <see cref="ModMetadata.SubCategory"/> stays free text (so a new subtype

@@ -1,6 +1,6 @@
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Rules;
+using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.Importing.Models.Planning;
 

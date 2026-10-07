@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.Api.Storage;
 

@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Characters;
+namespace AzurLaneModManager.Mods.Characters;
 
 /// <summary>
 /// One of the game's own files that make up a skin.

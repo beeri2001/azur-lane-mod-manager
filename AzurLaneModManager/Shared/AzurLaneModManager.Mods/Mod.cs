@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// A single importable mod: its metadata (see <see cref="ModMetadata"/>) and the game files it replaces.

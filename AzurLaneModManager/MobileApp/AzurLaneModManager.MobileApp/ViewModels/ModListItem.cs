@@ -1,6 +1,6 @@
 using System.Windows.Input;
-using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 

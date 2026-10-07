@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Mods;
+namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// A mod that a client has started to upload and not committed yet: the metadata it announced, the files to expect, and

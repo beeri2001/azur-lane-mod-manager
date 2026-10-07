@@ -1,5 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.Api.PrototypingApp.Importing;
 

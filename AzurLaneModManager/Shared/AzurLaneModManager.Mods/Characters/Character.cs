@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Characters;
+namespace AzurLaneModManager.Mods.Characters;
 
 /// <summary>
 /// A ship, as reference data: which skins it has and which game files make them up.
