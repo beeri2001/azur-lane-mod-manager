@@ -21,11 +21,11 @@ write through it rather than holding their own independent copies of the truth. 
   directory is the repo's own `Data/` directory (2026-09-25), set in `appsettings.Local.json`, so it is easy to reach from
   the editor; `Data/.gitignore` ignores everything in it except itself, so the directory exists in git but its contents never
   get committed.
-- The routes are defined once, as request objects in `AzurLaneModManager.Core/Requests` (`GetModsRequest`,
+- The routes are defined once, as request objects in `AzurLaneModManager/Shared/AzurLaneModManager.Core/Requests` (`GetModsRequest`,
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`, and the draft, upload and delete requests
   below): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
-- Each endpoint is in its own file in `Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
+- Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
@@ -42,7 +42,7 @@ write through it rather than holding their own independent copies of the truth. 
   a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
   delete anything, and like all of them they have no login (see
   [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
-- **Drafts: uploading and deleting mods** (built 2026-09-26, for the desktop app; `Api/AzurLaneModManager.Api/Drafts` and
+- **Drafts: uploading and deleting mods** (built 2026-09-26, for the desktop app; `AzurLaneModManager/Api/AzurLaneModManager.Api/Drafts` and
   the `...ModDraft...`/`UploadMod...`/`DeleteMod` endpoints). The Api never reads directories over HTTP: the desktop UI reads a
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
@@ -100,7 +100,7 @@ write through it rather than holding their own independent copies of the truth. 
   address (2026-09-25). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
 - **Known limit:** the fallback scan only tries the default port, so a changed `Api:Port` is found through mDNS or
   the manual address only.
-- **Firewall:** the Api never changes it. `dotnet run --project Api/AzurLaneModManager.Api -- firewall` prints the
+- **Firewall:** the Api never changes it. `dotnet run --project AzurLaneModManager/Api/AzurLaneModManager.Api -- firewall` prints the
   rules for the current OS (Windows `netsh`, Linux `ufw`/`firewalld`). On Windows the first run also shows the
   system's "allow this app" prompt, and a network marked "Public" blocks incoming connections unless allowed.
   **Not verified on a default Windows install:** on the development PC the Public profile's default for incoming
@@ -117,11 +117,11 @@ write through it rather than holding their own independent copies of the truth. 
 The Api itself never reads a directory of mods (decided 2026-09-26): the DesktopApp reads it with the importer
 (`ImportPlanner` in `AzurLaneModManager.Importing`, see [importer.md](importer.md)), the user reviews the plan, and the
 desktop uploads the mods through the draft endpoints. Until that review screen exists, test catalogs are built with a
-separate console app, `Api/AzurLaneModManager.Api.PrototypingApp` (since 2026-10-06; before that the commands were in
+separate console app, `AzurLaneModManager/Api/AzurLaneModManager.Api.PrototypingApp` (since 2026-10-06; before that the commands were in
 the Api's `Program.cs` and used one hand-picked format per directory). It changes the Api's catalog and mod library
 directly, so the Api should not be running on the same catalog at the time:
 
-- `dotnet run --project Api/AzurLaneModManager.Api.PrototypingApp -- import <directory or file>` plans the import with
+- `dotnet run --project AzurLaneModManager/Api/AzurLaneModManager.Api.PrototypingApp -- import <directory or file>` plans the import with
   `ImportPlanner` (the layout is recognized, no format argument), copies the files of every proposed mod into the
   library while hashing them (`ModImporter`, in the PrototypingApp), and adds the mods to the catalog; running it again
   skips mods whose name is already in the catalog. Mods the planner marks for a manual review are listed as

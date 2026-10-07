@@ -1,12 +1,13 @@
 # Clean up the repository root
 
-- **Status:** Decided (2026-10-07), to do after the progress service is merged
+- **Status:** Moved (2026-10-07): all code is in `AzurLaneModManager/`, the shared projects in its `Shared/`; splitting
+  Core and the open points below are still to do
 - **Origin:** user, 2026-10-07 ("there is a bit too much going on in the root right now")
 - **Related:** [mobile-services-structure.md](mobile-services-structure.md)
 
 ## What
 
-The root holds 21 tracked entries, a mix of apps, shared libraries, docs, data and tooling:
+Before the move, the root held 21 tracked entries, a mix of apps, shared libraries, docs, data and tooling:
 
 - Apps, each a directory of projects: `Api/`, `DesktopApp/`, `MobileApp/`.
 - Six shared libraries, each directly in the root: `AzurLaneModManager.Core`, `.Data`, `.Importing`, `.Mvvm`,
@@ -66,14 +67,14 @@ That changes namespaces and so every `using`, which is more than a move, so it i
   the git-ignored `appsettings.Local.json`).
 - `TestResults/`: keep test runs from leaving it in the root, or leave it (it is ignored)?
 
-## To check when doing it
+## Done (2026-10-07)
 
-Moving the projects changes:
-- every project reference and the `.sln`
-- `Scripts/` (for example `validate-commit.ps1`, which builds the solution)
-- the build and test commands in `CLAUDE.md` and in `Planning/`, and every path in `Planning/` that names a project
-- the git-ignored `appsettings.Local.json` and the `.gitignore` patterns that name paths
-- the commands in my notes (deploy, test, Api start)
+Moved with `git mv`, so the history follows; the ignored files (build output, `appsettings.Local.json`) moved along with
+their directories. What changed besides the moves:
+- the project references to the shared projects and the solution's paths to them (`Shared\`)
+- `Scripts/validate-commit.ps1`: the paths of the solution and of `Tests/`
+- the paths in `CLAUDE.md`, the root `README.md` and the current docs in `Planning/`; the finished task plans and the
+  finished backlog items keep the paths they had when they were written
 
-Use `git mv` so the history follows. Each commit builds and passes all tests (`validate-commit.ps1`, which itself
-moves with the change).
+Nothing else needed changing: no code looks up a path in the repository, the `.gitignore` patterns name no paths, and
+`appsettings.Local.json` points at the root's `Data/` by its full path. The build is clean and all 323 tests pass.

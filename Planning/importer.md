@@ -265,7 +265,7 @@ only need the right extension and a size), and the plan it must give. They are m
   first tests, since the format is not designed yet.
 - The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
   `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
-  `ImportPlanner` is in `AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").
+  `ImportPlanner` is in `AzurLaneModManager/Shared/AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").
   The design's "findings" are `ImportIssue`s in the code.
 - ~~What happens to `IModFolderFormat` and the two formats~~: removed 2026-10-06. The test `import` command moved out of
   the Api into `AzurLaneModManager.Api.PrototypingApp` and uses the planner; its `--game-directory` and `--category`
