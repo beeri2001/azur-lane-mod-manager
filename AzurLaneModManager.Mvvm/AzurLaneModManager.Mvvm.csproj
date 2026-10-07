@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
+  </ItemGroup>
+
 </Project>

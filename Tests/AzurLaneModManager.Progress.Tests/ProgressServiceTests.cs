@@ -289,15 +289,15 @@ public sealed class ProgressServiceTests
     [Fact]
     public async Task ConcurrentStepsFromManyThreadsGiveExactCounts()
     {
-        const int ThreadCount = 8;
-        const int StepsPerThread = 500;
+        const int threadCount = 8;
+        const int stepsPerThread = 500;
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
         using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
         ProgressGroup group = operation.AddGroup(TestProgressArea.SyncDownloads);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         TaskCompletionSource startGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         IEnumerable<Task> workerQuery =
-            from threadIndex in Enumerable.Range(0, ThreadCount)
+            from threadIndex in Enumerable.Range(0, threadCount)
             select Task.Run(WorkAsync, cancellationToken);
         List<Task> workers = workerQuery.ToList();
 
@@ -305,17 +305,17 @@ public sealed class ProgressServiceTests
         await Task.WhenAll(workers).WaitAsync(WaitTimeout, cancellationToken);
 
         ProgressSnapshot snapshot = recorder.ProgressService.GetOperation(operation.Id)!;
-        Assert.Equal(ThreadCount * StepsPerThread, snapshot.TotalCount);
-        Assert.Equal(ThreadCount * StepsPerThread, snapshot.DoneCount);
+        Assert.Equal(threadCount * stepsPerThread, snapshot.TotalCount);
+        Assert.Equal(threadCount * stepsPerThread, snapshot.DoneCount);
         Assert.Equal(0, snapshot.InProgressCount);
         Assert.Equal(0, snapshot.PlannedCount);
         // The start, the group, and per step its adding, starting and finishing.
-        Assert.Equal(2 + 3 * ThreadCount * StepsPerThread, recorder.Events.Count);
+        Assert.Equal(2 + 3 * threadCount * stepsPerThread, recorder.Events.Count);
 
         async Task WorkAsync()
         {
             await startGate.Task;
-            for (int stepIndex = 0; stepIndex < StepsPerThread; stepIndex++)
+            for (int stepIndex = 0; stepIndex < stepsPerThread; stepIndex++)
             {
                 ProgressStep step = group.AddStep();
                 step.Start();
