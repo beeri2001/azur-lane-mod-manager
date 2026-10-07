@@ -2,11 +2,11 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AzurLaneModManager.Core;
+using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
-using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
@@ -46,7 +46,7 @@ public sealed class ModSyncService
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
-    private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly IApiDiscovery _apiDiscovery;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly LocalModStorageService _localModStorageService;
     private readonly IEventBus _eventBus;
@@ -57,9 +57,9 @@ public sealed class ModSyncService
     private volatile ModSyncState _state = ModSyncState.NotStarted;
     private volatile string _message = string.Empty;
 
-    public ModSyncService(ApiDiscoveryService apiDiscoveryService, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus)
+    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus)
     {
-        _apiDiscoveryService = apiDiscoveryService;
+        _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
         _localModStorageService = localModStorageService;
         _eventBus = eventBus;
@@ -85,7 +85,7 @@ public sealed class ModSyncService
 
         try
         {
-            if (_apiDiscoveryService.Api is not DiscoveredApi api)
+            if (_apiDiscovery.Api is not DiscoveredApi api)
             {
                 SetState(ModSyncState.Failed, "No mod server found yet");
                 return;

@@ -61,7 +61,10 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
 - **`AzurLaneModManager.MobileApp.ApiIntegration`** (net10.0-android, `UseMauiEssentials=true` + an explicit
   `Microsoft.Maui.Essentials` package reference - `UseMauiEssentials` alone no longer pulls in the package since
   .NET 8): `ApiDiscoveryService` and `ApiDiscoveryStateChanged`. Kept separate from `ModSync` since discovery is
-  more general and other Api-using features may want it later, per the user's request.
+  more general and other Api-using features may want it later, per the user's request. (2026-10-07: the discovery
+  types `DiscoveredApi`, `ApiDiscoveryState` and `ApiDiscoveryStateChanged` moved to `AzurLaneModManager.Core.Discovery`,
+  with an `IApiDiscovery` interface that `ApiDiscoveryService` implements, so `ModSync` no longer references this
+  project; see [../Tasks/tests-mod-sync.md](../Tasks/tests-mod-sync.md).)
 - **`AzurLaneModManager.MobileApp.ModSync`** (net10.0-android, references `ApiIntegration` and `ModInstall`):
   `ModSyncService` and `SyncStateChanged`. Needs `ModInstall` for `LocalModStorage` (sync writes downloaded files
   there and deletes a removed mod's directory).
