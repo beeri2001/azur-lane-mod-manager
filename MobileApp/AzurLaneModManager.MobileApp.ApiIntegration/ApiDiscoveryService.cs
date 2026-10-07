@@ -13,10 +13,24 @@ namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
 public enum ApiDiscoveryState
 {
-    NotStarted,
-    Searching,
-    Found,
-    NotFound
+    #region Not started
+
+    NotStarted = 10,
+
+    #endregion
+
+    #region Running
+
+    Searching = 20,
+
+    #endregion
+
+    #region Finished
+
+    Found = 30,
+    NotFound = 31
+
+    #endregion
 }
 
 /// <summary>

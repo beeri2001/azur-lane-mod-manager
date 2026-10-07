@@ -13,10 +13,24 @@ namespace AzurLaneModManager.MobileApp.ModSync;
 
 public enum ModSyncState
 {
-    NotStarted,
-    Syncing,
-    Synced,
-    Failed
+    #region Not started
+
+    NotStarted = 10,
+
+    #endregion
+
+    #region Running
+
+    Syncing = 20,
+
+    #endregion
+
+    #region Finished
+
+    Synced = 30,
+    Failed = 31
+
+    #endregion
 }
 
 /// <summary>

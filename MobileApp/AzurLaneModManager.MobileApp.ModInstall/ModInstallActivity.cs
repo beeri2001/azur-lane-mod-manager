@@ -6,12 +6,20 @@ namespace AzurLaneModManager.MobileApp.ModInstall;
 /// </summary>
 public enum ModInstallActivity
 {
+    #region Idle
+
     /// <summary>Nothing is happening to the mod right now.</summary>
-    None,
+    None = 10,
+
+    #endregion
+
+    #region Busy
 
     /// <summary>The library's own check of an installed mod, run whenever it opens.</summary>
-    Checking,
+    Checking = 20,
 
     /// <summary>A failed install is deleting what it wrote.</summary>
-    CleaningUp
+    CleaningUp = 21
+
+    #endregion
 }

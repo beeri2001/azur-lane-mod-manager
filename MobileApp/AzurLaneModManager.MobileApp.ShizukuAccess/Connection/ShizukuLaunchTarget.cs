@@ -5,15 +5,27 @@ namespace AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 /// </summary>
 public enum ShizukuLaunchTarget
 {
+    #region Nothing
+
     /// <summary>Nothing could be opened.</summary>
-    None,
+    None = 10,
+
+    #endregion
+
+    #region Shizuku itself
 
     /// <summary>The Shizuku app itself.</summary>
-    ShizukuApp,
+    ShizukuApp = 20,
+
+    #endregion
+
+    #region Where to get Shizuku
 
     /// <summary>Shizuku's Play Store listing (Shizuku is not installed).</summary>
-    PlayStore,
+    PlayStore = 30,
 
     /// <summary>Shizuku's GitHub releases page (Shizuku is not installed and there is no Play Store).</summary>
-    GitHubReleases
+    GitHubReleases = 31
+
+    #endregion
 }

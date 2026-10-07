@@ -6,9 +6,18 @@ namespace AzurLaneModManager.Core.Mods;
 /// </summary>
 public enum SkinSubType
 {
-    Static,
-    Dynamic,
-    Live2D
+    #region Still
+
+    Static = 10,
+
+    #endregion
+
+    #region Animated
+
+    Dynamic = 20,
+    Live2D = 21
+
+    #endregion
 }
 
 public static class SkinSubTypes
