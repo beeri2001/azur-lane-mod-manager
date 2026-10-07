@@ -1,5 +1,5 @@
 using AzurLaneModManager.Api.Drafts;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
 using Microsoft.AspNetCore.Http.Features;
 

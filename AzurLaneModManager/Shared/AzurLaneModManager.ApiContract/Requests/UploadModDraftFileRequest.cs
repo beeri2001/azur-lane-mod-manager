@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The bytes of one of the files a draft announced, streamed as the request's body. The Api hashes what it receives and

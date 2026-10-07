@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The whole catalog: every mod's metadata, without file bytes.

@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// Finish a draft: the Api checks that every announced file (and the preview, when announced) has arrived, and adds the

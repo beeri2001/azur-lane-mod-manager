@@ -1,8 +1,8 @@
 using System.Net.Http.Json;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
-using AzurLaneModManager.Core;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Hosting;

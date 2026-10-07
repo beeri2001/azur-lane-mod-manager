@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// Delete a mod: its stored files first, then its catalog entry. The Api answers 404 when there is no such mod, and 409 (the

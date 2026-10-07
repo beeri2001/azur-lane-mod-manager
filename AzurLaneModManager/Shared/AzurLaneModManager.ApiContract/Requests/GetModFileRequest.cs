@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The bytes of one of a mod's files.

@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Discovery;
+namespace AzurLaneModManager.ApiContract.Discovery;
 
 /// <summary>
 /// Where an app's search for the Api stands.

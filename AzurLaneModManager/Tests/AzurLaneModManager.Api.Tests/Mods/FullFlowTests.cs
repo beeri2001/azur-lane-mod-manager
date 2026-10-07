@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 

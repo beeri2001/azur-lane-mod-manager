@@ -1,5 +1,5 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods;
 

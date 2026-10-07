@@ -2,8 +2,8 @@ using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
-using AzurLaneModManager.Core;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods.Data;
 using Microsoft.AspNetCore.Http.Json;
 

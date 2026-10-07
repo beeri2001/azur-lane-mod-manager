@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// One request to the Api. Every request says which route it is for, so the Api's endpoints and its clients cannot

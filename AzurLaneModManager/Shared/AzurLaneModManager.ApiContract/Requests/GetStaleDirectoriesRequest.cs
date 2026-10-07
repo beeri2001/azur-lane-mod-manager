@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The stale directories in the Api's mod library: exactly the ones <see cref="DeleteStaleDirectoriesRequest"/> would delete.

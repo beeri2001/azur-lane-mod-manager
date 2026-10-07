@@ -1,4 +1,4 @@
-﻿namespace AzurLaneModManager.Core;
+﻿namespace AzurLaneModManager.ApiContract;
 
 public static class AppIdentity
 {

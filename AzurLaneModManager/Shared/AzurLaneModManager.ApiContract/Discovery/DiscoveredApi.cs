@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Discovery;
+namespace AzurLaneModManager.ApiContract.Discovery;
 
 /// <summary>
 /// An Api found on the local network.

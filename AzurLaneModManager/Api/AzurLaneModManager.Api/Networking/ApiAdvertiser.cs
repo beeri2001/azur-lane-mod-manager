@@ -1,5 +1,5 @@
-using AzurLaneModManager.Core;
-using AzurLaneModManager.Core.Discovery;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Discovery;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;

@@ -3,9 +3,9 @@ using System.Net.Sockets;
 using System.Runtime.Versioning;
 using Android.Content;
 using Android.Net.Nsd;
-using AzurLaneModManager.Core;
-using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Events;
 using Microsoft.Maui.Storage;
 

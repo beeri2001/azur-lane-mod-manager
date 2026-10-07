@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileAp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.DesktopApp", "DesktopApp\AzurLaneModManager.DesktopApp\AzurLaneModManager.DesktopApp.csproj", "{EAAFD0AE-339D-43D6-8FF1-FA7420C2C0A7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Core", "Shared\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj", "{2AD436AA-C804-4AA3-A35B-E8943C35044A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.ApiContract", "Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj", "{2AD436AA-C804-4AA3-A35B-E8943C35044A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileApp.ShizukuAccess", "MobileApp\AzurLaneModManager.MobileApp.ShizukuAccess\AzurLaneModManager.MobileApp.ShizukuAccess.csproj", "{5B17BBAB-9653-4ED9-8C8E-F8E8BFB54D2C}"
 EndProject

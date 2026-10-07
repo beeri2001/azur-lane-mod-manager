@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Discovery;
+namespace AzurLaneModManager.ApiContract.Discovery;
 
 /// <summary>
 /// What the Api and the apps agree on so an app can find the Api on the local network without any setup: the Api

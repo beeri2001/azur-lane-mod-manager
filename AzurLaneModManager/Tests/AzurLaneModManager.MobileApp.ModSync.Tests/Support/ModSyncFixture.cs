@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;

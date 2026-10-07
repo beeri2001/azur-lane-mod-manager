@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The drafts that were started and not committed yet, as a list of <see cref="Mods.ModDraft"/>, the one that was active

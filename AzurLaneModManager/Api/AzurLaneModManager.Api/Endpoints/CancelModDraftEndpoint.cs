@@ -1,5 +1,5 @@
 using AzurLaneModManager.Api.Drafts;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract.Requests;
 
 namespace AzurLaneModManager.Api.Endpoints;
 

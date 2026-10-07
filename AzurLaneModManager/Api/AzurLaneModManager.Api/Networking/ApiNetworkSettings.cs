@@ -1,4 +1,4 @@
-using AzurLaneModManager.Core.Discovery;
+using AzurLaneModManager.ApiContract.Discovery;
 
 namespace AzurLaneModManager.Api.Networking;
 

@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using AzurLaneModManager.Core;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;

@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// Asks the Api who it is. It answers with <see cref="AppIdentity.Name"/>, so an app can check that an address really

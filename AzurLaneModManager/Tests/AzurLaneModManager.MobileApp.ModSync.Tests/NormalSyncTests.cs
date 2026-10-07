@@ -1,6 +1,6 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods;

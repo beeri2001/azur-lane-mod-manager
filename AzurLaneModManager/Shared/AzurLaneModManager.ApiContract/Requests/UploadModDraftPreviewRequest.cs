@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.Core.Requests;
+namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The mod's preview image (PNG or JPEG), streamed as the request's body. Only a draft that announced a preview accepts it.

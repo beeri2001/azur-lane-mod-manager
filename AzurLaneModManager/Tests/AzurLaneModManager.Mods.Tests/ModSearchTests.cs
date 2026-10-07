@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.Core.Tests.Mods;
+namespace AzurLaneModManager.ApiContract.Tests.Mods;
 
 public sealed class ModSearchTests
 {

@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using AzurLaneModManager.Core.Discovery;
+using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;

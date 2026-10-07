@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace AzurLaneModManager.Core;
+namespace AzurLaneModManager.ApiContract;
 
 /// <summary>
 /// The JSON conventions the Api and its clients share: the web defaults (camelCase names) with enums as text.
