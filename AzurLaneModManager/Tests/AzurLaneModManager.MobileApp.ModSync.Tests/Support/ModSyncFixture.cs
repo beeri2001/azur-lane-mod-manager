@@ -5,6 +5,7 @@ using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;

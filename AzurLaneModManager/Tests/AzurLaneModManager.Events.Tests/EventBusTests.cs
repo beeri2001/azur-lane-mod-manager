@@ -1,7 +1,6 @@
-using AzurLaneModManager.Core.Events;
-using AzurLaneModManager.Core.Tests.Support;
+using AzurLaneModManager.Events.Tests.Support;
 
-namespace AzurLaneModManager.Core.Tests.Events;
+namespace AzurLaneModManager.Events.Tests;
 
 public sealed class EventBusTests
 {

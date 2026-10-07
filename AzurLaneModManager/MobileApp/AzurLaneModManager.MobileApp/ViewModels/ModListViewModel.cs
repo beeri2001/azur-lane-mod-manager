@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
-using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.MobileApp.ModSync;

@@ -1,4 +1,5 @@
 using AzurLaneModManager.Core.Events;
+using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
 

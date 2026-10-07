@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 

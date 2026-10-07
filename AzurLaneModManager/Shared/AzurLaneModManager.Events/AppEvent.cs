@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Events;
+namespace AzurLaneModManager.Events;
 
 /// <summary>
 /// The base class of everything that is published on the <see cref="IEventBus"/>. An event describes something that has

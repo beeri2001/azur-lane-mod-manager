@@ -1,4 +1,5 @@
 using AzurLaneModManager.Core.Mods;
+using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.Core.Events;
 

@@ -1,7 +1,7 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;

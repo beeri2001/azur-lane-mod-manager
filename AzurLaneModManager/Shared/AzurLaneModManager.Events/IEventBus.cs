@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Events;
+namespace AzurLaneModManager.Events;
 
 /// <summary>
 /// Lets parts of an app tell each other that something happened without knowing about each other: the publisher

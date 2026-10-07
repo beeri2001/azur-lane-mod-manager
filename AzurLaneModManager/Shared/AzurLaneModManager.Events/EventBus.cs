@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Events;
+namespace AzurLaneModManager.Events;
 
 /// <summary>
 /// The <see cref="IEventBus"/>: keeps the subscriptions per event type and is safe to use from any thread. A handler may

@@ -3,6 +3,7 @@ using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Progress;
 

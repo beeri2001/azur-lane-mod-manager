@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 
-namespace AzurLaneModManager.Core.Tests.Support;
+namespace AzurLaneModManager.Events.Tests.Support;
 
 /// <summary>
-/// A fake app main thread for <see cref="AzurLaneModManager.Core.Events.EventBus"/> tests: one dedicated thread that
+/// A fake app main thread for <see cref="AzurLaneModManager.Events.EventBus"/> tests: one dedicated thread that
 /// runs whatever is posted to it, in order.
 /// </summary>
 internal sealed class FakeMainThread : IDisposable

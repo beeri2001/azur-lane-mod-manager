@@ -1,4 +1,4 @@
-using AzurLaneModManager.Core.Events;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.Mvvm;

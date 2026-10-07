@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.Events;
+namespace AzurLaneModManager.Events;
 
 /// <summary>
 /// On which thread a subscriber's handler runs.

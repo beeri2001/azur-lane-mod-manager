@@ -5,8 +5,8 @@ using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.Events;
 using Microsoft.Maui.Storage;
 
 namespace AzurLaneModManager.MobileApp.ApiIntegration;
