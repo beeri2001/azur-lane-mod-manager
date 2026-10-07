@@ -1,51 +1,96 @@
 # Central progress service (sync progress, later shared with the desktop app)
 
-- **Status:** Design open, not built
-- **Origin:** user, 2026-09-25; to be done on its own branch later
+- **Status:** Built (2026-10-07): the service, the UI throttle, and the sync, installs and the check reporting to it;
+  no page shows the progress yet, that comes with the UI redesign
+- **Origin:** user, 2026-09-25
 - **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [empty-library-during-first-sync.md](empty-library-during-first-sync.md), [mobile-api-contract.md](../mobile-api-contract.md)
 
 ## What
 
-One central service that operations report their progress to, and any UI reads: the phone's sync now, later the desktop
-app's imports and installs. It lives in `AzurLaneModManager.Core` (no UI or platform dependencies), so the Api, the phone
-and the desktop app share it; only the UI differs (or even that can be shared).
+One central service that operations report their progress to, and any UI reads: the phone's sync, installs and the
+check of installed mods now, later the desktop app's imports. It is a project of its own, `AzurLaneModManager.Progress`
+(plain `net10.0`, referencing Core for the event bus), so the MobileApp, the DesktopApp and the Api can all use it; only
+the UI differs.
 
-**Progress is counted in files/steps, not bytes** (user). The sync's initial part, which only says "Syncing..." today,
-must report progress too.
+**Progress is counted in steps, not bytes** (user). The sync's first part, which only says "Syncing..." today, reports
+progress too.
 
-## Option A: phases
+## Decisions (user, 2026-10-07)
 
-The service holds operations, each with a state and a current phase (a name, with an optional "done of total"). Simple, but
-the total is only known inside a phase.
+- **Planned steps in groups** (was "option B"). Every unit of work is registered as a step inside a group, groups nest
+  (Sync, then Mod list / Catalog / Downloads), and the service counts done of total per group and in total from the
+  steps. The user sees the whole plan as soon as it is known and watches it fill up. The rejected alternative was one
+  current phase per operation with its own done of total, which gives no total across phases.
+- **A step is planned, in progress or done.** No "skipped" and no "failed": progress says how far along things are, not
+  how they ended. A step that fails counts as done, so the progress still reaches the end; the result and the error stay
+  with the operation that owns them (for example `ModSyncStatus`).
+- **Every step counts the same**, a 400 MB file as much as a preview. A weight per step can be added later.
+- **No fractions for now:** a step does not report "50%" while in progress. It can be added later without changing the
+  rest.
+- **An event per change.** The service publishes an event on every change and does not throttle; each UI throttles for
+  itself (below).
+- **First users:** the sync, install and uninstall, and the check of installed mods.
+- **Each feature brings its own kind enum; the service takes any `Enum`.** One enum of kinds in the service would make
+  it list every feature of every app. The user is not fully convinced by this either, but has no better alternative;
+  look at it again when the desktop app reports progress.
+- **The value is called the kind** (`Kind`, enums `...ProgressKind`), "for now" (user). It was first called the area.
+  Rejected: `Task` (clashes with `System.Threading.Tasks.Task` all through the async code), `Operation` (already the
+  root, `ProgressOperation`), `Stage`/`Phase` (implies an order), `Category`/`Type`/`Activity` (taken). `Job` was the
+  other candidate.
 
-## Option B: planned steps in groups (the user's idea, preferred by me)
+## Design
 
-Every unit of work is registered with the service up front as a *planned* operation (each file download, each Api call,
-each catalog step), inside a *group* (groups can nest: Sync, then Catalog / Library / Downloads).
+In `AzurLaneModManager.Progress` (the user preferred its own project over a directory in Core):
 
-- An operation goes planned, then in progress, then done. Only these three states: the user decided that a "skipped" state
-  is not needed and that progress does not report the end result, only how far along things are.
-- The result and any error stay with the operation that owns them, for example the sync's own message. A step that fails
-  counts as finished for the progress, so the bar can still reach 100%, unless the user decides otherwise.
-- The service calculates the percentage per group and in total from the leaves.
-- The user sees the whole plan at the start and watches it fill up.
+- `IProgressService` / `ProgressService` (one per app, thread-safe, one lock):
+  - `StartOperation(Enum kind, Guid? modId)` returns a `ProgressOperation`, the root group of one running
+    operation. Disposing the operation ends it and removes it from the service, so `using` ends it on every path,
+    including a failure.
+  - `GetOperations()` and `GetOperation(Guid operationId)` return immutable `ProgressSnapshot`s.
+- `ProgressGroup`: `AddGroup(Enum kind, Guid? modId)` and `AddStep(Guid? modId)`. Steps and groups can be added
+  while the operation runs (the downloads are only known after the mod list is fetched), so a total can grow.
+- `ProgressStep`: `Start()` and `Finish()`. Finishing a step that was never started is allowed (a quick step).
+- The kind: a value of the reporting feature's own enum (explicit, grouped values) that names what a group is, for
+  example `ModSyncProgressKind.Downloads` in ModSync or `ModInstallProgressKind.Install` in ModInstall. The service
+  knows none of them. Services report facts: groups carry no display text, and the view model turns a kind into text.
+- `ProgressSnapshot`: the operation's id, kind and mod id, its counts (planned, in progress, done, total) and its
+  groups as snapshots in the same shape. A percentage is done / total, worked out by the UI.
+- `ProgressChanged` (an `AppEvent` on `IEventBus`): the operation's id and kind, and whether it ended. It carries no
+  snapshot: a UI reads the snapshot when it refreshes, so building one per change is avoided.
 
-Option A is a special case of B (a group of identical steps).
+In `AzurLaneModManager.Mvvm` (plain `net10.0`, used by both apps' view models): a throttle that subscribes to
+`ProgressChanged` on the publishing thread and keeps at most one main-thread refresh waiting. It is given the way to
+run an action on the main thread, the same way `EventBus` is. The refresh reads the latest snapshot. However many events
+arrive while it waits, the UI updates once per main-thread turn. No timers, so it is tested without delays.
+
+The texts live in each app, next to its view models: a `readonly` dictionary from kind to text ("Downloading files"
+for `ModSyncProgressKind.Downloads`). Mvvm cannot hold them, since it does not reference the features. A group with a
+mod's id is shown with the mod's name, which the view model looks up in its catalog; the service never knows names.
+
+## Where it is used
+
+- **Sync** (`ModSyncProgressKind` in ModSync): an operation `Sync` with the groups `ModList` (one step), `Catalog` (one
+  step) and `Downloads` (a step per preview and file, all added before the first download starts). The download counts
+  left `ModSyncStatus`, which keeps the state, the result and the failure. Built 2026-10-07.
+- **Install and uninstall** (`ModInstallProgressKind` in ModInstall): an operation per mod (`Install` or `Uninstall`,
+  with the mod's id) and a step per file. Each method that does the work reports it (user): the install's operation
+  starts in the install itself, once the mod is known to be fully synced, and the shared uninstall and the writing and
+  deleting plan their own file steps into the group they are given. So an install that replaces conflicting mods has
+  an `Uninstall` group per conflict (with its id and a step per file), and its total grows as each part starts. The
+  card's activity (`ModInstallActivity`:
+  Checking, CleaningUp) and its install status stay as they are; progress adds the counts. Built 2026-10-07.
+- **Check of installed mods:** an operation `VerifyInstalled` with a step per mod it checks (installed, or marked as
+  being installed or uninstalled), each with the mod's id. None while the game is not installed. Built 2026-10-07.
+- **Later:** the desktop app's import and upload.
+
+## Tests
+
+`ProgressService` in `Tests/AzurLaneModManager.Progress.Tests` (counts, nesting, growing totals, ending, concurrent steps, the
+events, two enum types with the same number told apart); the throttle with a fake main thread in
+`AzurLaneModManager.Mvvm.Tests`; the sync's progress test reads the service instead of `ModSyncStatus`; install,
+uninstall and the check get a test each in the ModInstall tests.
 
 ## Open points
 
-- Work that is only known later (the download list exists only after the catalog is fetched) is added to its group when it
-  becomes known, so the total can grow.
-- Every step counts the same by default (a 400 MB file weighs like a preview), with an optional weight per step as a later
-  extension (not bytes for now).
-- Whether a step may also report a fraction ("50%") while in progress, in addition to planned / in progress / done (the user
-  is unsure; it can be added later without changing the rest).
-- The service must be thread-safe and coalesce events (hundreds of steps per second must not flood the UI). Hundreds of
-  step objects per sync is fine at this size.
-- The user was "not really sure" that B is better, so confirm the choice before building.
-
-## Where it would be used
-
-The home page chip would read the service instead of a text string. Today `ModSyncService` only counts finished files
-(correct, verified on the real catalog) and exposes a text message. The event bus (`IEventBus`) is the way progress changes
-would reach the UI.
+- How the home page shows an operation (one bar, a bar per group, the plan as a list) belongs to the UI redesign
+  ([main-form-ui-redesign.md](main-form-ui-redesign.md)).

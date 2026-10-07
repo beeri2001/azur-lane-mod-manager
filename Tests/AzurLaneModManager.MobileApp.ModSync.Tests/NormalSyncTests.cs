@@ -4,6 +4,7 @@ using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
+using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;
 
@@ -59,24 +60,106 @@ public sealed class NormalSyncTests
     }
 
     [Fact]
-    public async Task TheProgressGoesUpToTheNumberOfFilesAndNeverPastIt()
+    public async Task EveryDownloadIsPlannedBeforeTheFirstOneStarts()
     {
         await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
         await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod", fileCount: 3, preview: TestMod.PngImage));
 
-        await fixture.SyncAsync();
+        SyncAssert.Synced(await fixture.SyncAsync());
 
-        // The downloads run in parallel, so the statuses may arrive in any order.
-        IEnumerable<ModSyncStatus> query =
-            from status in fixture.Statuses
-            where status.FinishedFileCount > 0
-            orderby status.FinishedFileCount
-            select status;
+        IReadOnlyList<ProgressSnapshot> snapshots = fixture.ProgressSnapshots;
+        // The first snapshots are taken before the groups are added.
+        IEnumerable<ProgressSnapshot> query =
+            from snapshot in snapshots
+            from downloads in snapshot.Groups
+            where downloads.Kind is ModSyncProgressKind.Downloads
+            where downloads.InProgressCount + downloads.DoneCount > 0
+            select downloads;
 
-        List<ModSyncStatus> progress = query.ToList();
-        Assert.All(progress, status => Assert.Equal(ModSyncState.Syncing, status.State));
-        Assert.All(progress, status => Assert.Equal(4, status.FileCount));
-        Assert.Equal([1, 2, 3, 4], progress.Select(status => status.FinishedFileCount));
+        List<ProgressSnapshot> startedDownloads = query.ToList();
+        Assert.NotEmpty(startedDownloads);
+        // Three files and a preview, planned before any of them started.
+        Assert.All(startedDownloads, downloads => Assert.Equal(4, downloads.TotalCount));
+        Assert.All(startedDownloads, downloads => Assert.InRange(downloads.DoneCount, 0, downloads.TotalCount));
+        // The snapshots are in the order of the changes, so the count only goes up (the parallel downloads may skip a value).
+        IEnumerable<int> doneCountQuery =
+            from downloads in startedDownloads
+            select downloads.DoneCount;
+
+        List<int> doneCounts = doneCountQuery.ToList();
+        Assert.Equal(doneCounts.Order(), doneCounts);
+        ProgressSnapshot last = snapshots[^1];
+        Assert.Equal<Enum>([ModSyncProgressKind.ModList, ModSyncProgressKind.Catalog, ModSyncProgressKind.Downloads], last.Groups.Select(group => group.Kind));
+        Assert.All(last.Groups, group => Assert.Equal(group.TotalCount, group.DoneCount));
+        Assert.Empty(fixture.HandlerFailures);
+    }
+
+    [Fact]
+    public async Task WhileTheModListIsFetchedTheWholePlanIsShownExceptTheDownloads()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
+        FaultInjectingHandler.RequestHold hold = fixture.Handler.HoldNext(new GetModsRequest());
+
+        Task<ModSyncStatus> sync = fixture.SyncAsync();
+        await hold.Reached;
+        IReadOnlyList<ProgressSnapshot> operationsWhileHeld = fixture.ProgressService.GetOperations();
+        hold.Release();
+        ModSyncStatus status = await sync;
+
+        ProgressSnapshot syncOperation = Assert.Single(operationsWhileHeld);
+        Assert.Equal(ModSyncProgressKind.Sync, syncOperation.Kind);
+        ProgressSnapshot modList = GetGroup(syncOperation, ModSyncProgressKind.ModList);
+        Assert.Equal(1, modList.TotalCount);
+        Assert.Equal(1, modList.InProgressCount);
+        Assert.Equal(0, modList.DoneCount);
+        ProgressSnapshot catalog = GetGroup(syncOperation, ModSyncProgressKind.Catalog);
+        Assert.Equal(1, catalog.TotalCount);
+        Assert.Equal(0, catalog.DoneCount);
+        Assert.Equal(0, GetGroup(syncOperation, ModSyncProgressKind.Downloads).TotalCount);
+        SyncAssert.Synced(status);
+    }
+
+    [Fact]
+    public async Task TheSyncsProgressEndsWithTheSync()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
+
+        SyncAssert.Synced(await fixture.SyncAsync());
+
+        IReadOnlyList<ProgressChanged> progressChanges = fixture.ProgressChanges;
+        Assert.Empty(fixture.ProgressService.GetOperations());
+        Assert.Single(progressChanges, progressChange => progressChange.HasEnded);
+        Assert.True(progressChanges[^1].HasEnded);
+    }
+
+    [Fact]
+    public async Task AFailedSyncsProgressEndsWithItToo()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
+        fixture.Handler.MakeUnreachable(new GetModsRequest(), ConnectionFailurePlatform.Windows);
+
+        SyncAssert.Failed(ModSyncFailure.ApiUnreachable, await fixture.SyncAsync());
+
+        IReadOnlyList<ProgressChanged> progressChanges = fixture.ProgressChanges;
+        Assert.Empty(fixture.ProgressService.GetOperations());
+        Assert.Single(progressChanges, progressChange => progressChange.HasEnded);
+        Assert.True(progressChanges[^1].HasEnded);
+    }
+
+    [Fact]
+    public async Task WithoutAFoundApiNoProgressIsStarted()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        fixture.Discovery.State = ApiDiscoveryState.NotFound;
+        fixture.Discovery.Api = null;
+
+        SyncAssert.Failed(ModSyncFailure.NoApiFound, await fixture.SyncAsync());
+
+        Assert.Empty(fixture.ProgressChanges);
+        Assert.Empty(fixture.ProgressService.GetOperations());
     }
 
     [Fact]
@@ -107,4 +190,7 @@ public sealed class NormalSyncTests
         Assert.Equal(ModSyncState.NotStarted, fixture.ModSyncService.Status.State);
         Assert.Empty(fixture.Statuses);
     }
+
+    private static ProgressSnapshot GetGroup(ProgressSnapshot operation, ModSyncProgressKind kind) =>
+        Assert.Single(operation.Groups, group => group.Kind.Equals(kind));
 }

@@ -11,10 +11,12 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Central progress service](central-progress-service.md) | Design open, not built |
+| [Central progress service](central-progress-service.md) | Built (2026-10-07): planned steps in groups, its own project `AzurLaneModManager.Progress`; the sync, installs and the check report to it; shown by the UI redesign |
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
+| [Clean up the repository root](clean-up-the-repository-root.md) | Decided: all code in `AzurLaneModManager/`, shared projects in `Shared/`, only file moves; after the progress service; splitting Core later |
+| [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |

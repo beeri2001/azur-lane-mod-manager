@@ -6,6 +6,7 @@ using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
+using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModInstall;
 
@@ -27,9 +28,10 @@ public sealed class ModInstaller
     private readonly IGameLauncher _gameLauncher;
     private readonly IAzurLaneGameProcessChecker _gameProcessChecker;
     private readonly IEventBus _eventBus;
+    private readonly IProgressService _progressService;
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _modGates = [];
 
-    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus)
+    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus, IProgressService progressService)
     {
         _fileReader = fileReader;
         _fileWriter = fileWriter;
@@ -38,6 +40,7 @@ public sealed class ModInstaller
         _gameLauncher = gameLauncher;
         _gameProcessChecker = gameProcessChecker;
         _eventBus = eventBus;
+        _progressService = progressService;
 
         eventBus.Subscribe<ModCatalogChanged>(ForgetRemovedMods);
     }
@@ -135,7 +138,9 @@ public sealed class ModInstaller
         IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod], cancellationToken);
         try
         {
-            await UninstallFilesAsync(mod, cancellationToken);
+            // Ends on every path, before the gate is released.
+            using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.Uninstall, mod.Id);
+            await UninstallFilesAsync(mod, operation, cancellationToken);
         }
         finally
         {
@@ -162,10 +167,23 @@ public sealed class ModInstaller
         foreach (Mod mod in mods)
             Report(mod.Id, ModInstallActivity.Checking);
 
+        // Every mod the check looks at is planned before the first check. When it stops early, the steps it did not reach
+        // stay unfinished; the operation ends all the same.
+        using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.VerifyInstalled);
+        IEnumerable<Mod> checkedModQuery =
+            from mod in mods
+            where IsLookedAtByCheck(mod)
+            select mod;
+
+        Dictionary<Guid, ProgressStep> steps = checkedModQuery.ToDictionary(mod => mod.Id, mod => operation.AddStep(mod.Id));
+
         try
         {
             foreach (Mod mod in mods)
             {
+                ProgressStep? step = steps.GetValueOrDefault(mod.Id);
+                step?.Start();
+
                 try
                 {
                     await CheckOneAsync(mod, cancellationToken);
@@ -175,6 +193,7 @@ public sealed class ModInstaller
                     break;
                 }
 
+                step?.Finish();
                 Report(mod.Id);
             }
         }
@@ -187,10 +206,13 @@ public sealed class ModInstaller
     }
 
     // The actual install: no awareness of any gate at all, so it is safe to call directly (never through InstallAsync)
-    // while mod's and every one of conflicts' gates are already held.
+    // while mod's and every one of conflicts' gates are already held. Its progress operation ends on every path; each
+    // conflict's uninstall is a nested group in it.
     private async Task InstallFilesAsync(Mod mod, IReadOnlyList<Mod> conflicts, CancellationToken cancellationToken)
     {
         EnsureFilesAreOnThePhone(mod);
+
+        using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.Install, mod.Id);
 
         ModInstallStatus previousStatus = mod.InstallState?.Status ?? ModInstallStatus.NotInstalled;
         await SetStateAsync(mod.Id, ModInstallStatus.Installing);
@@ -198,7 +220,7 @@ public sealed class ModInstaller
         try
         {
             foreach (Mod conflict in conflicts)
-                await UninstallFilesAsync(conflict, cancellationToken);
+                await UninstallFilesAsync(conflict, operation.AddGroup(ModInstallProgressKind.Uninstall, conflict.Id), cancellationToken);
         }
         catch (Exception exception) when (exception is ModUninstallFailedException or OperationCanceledException)
         {
@@ -207,19 +229,21 @@ public sealed class ModInstaller
             throw;
         }
 
-        await WriteFilesAsync(mod, cancellationToken);
+        await WriteFilesAsync(mod, operation, cancellationToken);
         await SetStateAsync(mod.Id, ModInstallStatus.Installed);
     }
 
     // The actual uninstall: no awareness of any gate at all, so it is safe to call directly (never through UninstallAsync)
-    // while mod's gate is already held - which is exactly what InstallFilesAsync does, replacing a conflict.
-    private async Task UninstallFilesAsync(Mod mod, CancellationToken cancellationToken)
+    // while mod's gate is already held - which is exactly what InstallFilesAsync does, replacing a conflict. It starts no
+    // progress operation of its own: progressGroup is the Uninstall operation of a plain uninstall, or the Uninstall group
+    // a replacing install adds for this conflict.
+    private async Task UninstallFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
         await SetStateAsync(mod.Id, ModInstallStatus.Uninstalling);
 
         try
         {
-            await DeleteFilesAsync(mod, cancellationToken);
+            await DeleteFilesAsync(mod, progressGroup, cancellationToken);
         }
         catch (Exception exception) when (exception is AzurLaneFileAccessException or OperationCanceledException)
         {
@@ -269,6 +293,20 @@ public sealed class ModInstaller
 
     private static bool MayHaveGameFiles(Mod mod) =>
         mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.BrokenInstall or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
+
+    // The mods CheckOneAsync does something with; the others have nothing to check.
+    private static bool IsLookedAtByCheck(Mod mod) =>
+        mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
+
+    // A step per file of mod in progressGroup, in the order of its files, each with mod's id.
+    private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Mod mod)
+    {
+        IEnumerable<ProgressStep> query =
+            from file in mod.Files
+            select progressGroup.AddStep(mod.Id);
+
+        return query.ToList();
+    }
 
     private SemaphoreSlim GetGate(Guid modId) =>
         _modGates.GetOrAdd(modId, static _ => new SemaphoreSlim(1, 1));
@@ -342,8 +380,11 @@ public sealed class ModInstaller
             throw new RequiresAzurLaneClosedException();
     }
 
-    private async Task WriteFilesAsync(Mod mod, CancellationToken cancellationToken)
+    // Every file is planned as a step in progressGroup before the first one is written; a file's step finishes once its hash
+    // was checked. The clean-up after a failure reports no progress of its own.
+    private async Task WriteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
+        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod);
         List<string> writtenPaths = [];
 
         try
@@ -351,8 +392,9 @@ public sealed class ModInstaller
             foreach (string directory in mod.Files.Select(file => GetParentDirectory(GetGamePath(file))).Distinct())
                 await _fileWriter.CreateDirectoryAsync(directory, cancellationToken);
 
-            foreach (ModFile file in mod.Files)
+            foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))
             {
+                step.Start();
                 string gamePath = GetGamePath(file);
                 await using (FileStream source = File.OpenRead(_localModStorageService.GetFilePath(mod, file)))
                     await _fileWriter.WriteAsync(gamePath, source, cancellationToken);
@@ -361,6 +403,8 @@ public sealed class ModInstaller
 
                 if (!string.Equals(await HashGameFileAsync(gamePath, cancellationToken), file.ContentHash, StringComparison.OrdinalIgnoreCase))
                     throw new ModInstallFailedException(mod);
+
+                step.Finish();
             }
         }
         catch (Exception exception) when (exception is AzurLaneFileAccessException or IOException or ModInstallFailedException or OperationCanceledException)
@@ -393,10 +437,17 @@ public sealed class ModInstaller
         }
     }
 
-    private async Task DeleteFilesAsync(Mod mod, CancellationToken cancellationToken)
+    // Every file is planned as a step in progressGroup before the first one is deleted.
+    private async Task DeleteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
-        foreach (ModFile file in mod.Files)
+        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod);
+
+        foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))
+        {
+            step.Start();
             await _fileWriter.DeleteAsync(GetGamePath(file), cancellationToken: cancellationToken);
+            step.Finish();
+        }
     }
 
     // A file counts as intact when it has the mod's size and hash. The size comes from the directory listing, so most changed

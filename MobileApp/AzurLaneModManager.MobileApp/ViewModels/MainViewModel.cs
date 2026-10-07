@@ -8,6 +8,7 @@ using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Progress;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 
@@ -34,6 +35,8 @@ public sealed class MainViewModel : ViewModelBase
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ModSyncService _modSyncService;
+    private readonly IProgressService _progressService;
+    private readonly ProgressRefreshThrottle _progressRefreshThrottle;
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
     private readonly IGameLauncher _gameLauncher;
@@ -135,6 +138,7 @@ public sealed class MainViewModel : ViewModelBase
         IShizukuFormLauncher shizukuFormLauncher,
         ApiDiscoveryService apiDiscoveryService,
         ModSyncService modSyncService,
+        IProgressService progressService,
         INavigationService navigationService,
         IDialogService dialogService,
         IGameLauncher gameLauncher,
@@ -145,6 +149,7 @@ public sealed class MainViewModel : ViewModelBase
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscoveryService = apiDiscoveryService;
         _modSyncService = modSyncService;
+        _progressService = progressService;
         _navigationService = navigationService;
         _dialogService = dialogService;
         _gameLauncher = gameLauncher;
@@ -166,6 +171,8 @@ public sealed class MainViewModel : ViewModelBase
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
+        // The view model lives as long as the app, like its subscriptions, so the throttle is never disposed.
+        _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, RefreshSyncProgress, errorReporter);
     }
 
     private async Task AppearAsync()
@@ -211,6 +218,14 @@ public sealed class MainViewModel : ViewModelBase
     private void OnSyncStateChanged(SyncStateChanged syncChange) =>
         ShowSyncStatus(syncChange.Status);
 
+    // A refresh can run after the sync ended; then the text of the status it ended with stays.
+    private void RefreshSyncProgress()
+    {
+        ModSyncStatus status = _modSyncService.Status;
+        if (status.State == ModSyncState.Syncing)
+            ShowSyncStatus(status);
+    }
+
     private void ShowShizukuState(ShizukuState state)
     {
         ShizukuStatusText = $"Shizuku: {state}";
@@ -241,9 +256,7 @@ public sealed class MainViewModel : ViewModelBase
         switch (status.State)
         {
             case ModSyncState.Syncing:
-                SyncStatusText = status.FinishedFileCount > 0
-                    ? $"Library: Syncing... {status.FinishedFileCount} of {status.FileCount} files"
-                    : "Library: Syncing...";
+                SyncStatusText = DescribeSyncProgress();
                 SyncStatusColor = AppColors.StatusPending;
                 break;
             case ModSyncState.Synced when status.Result is not null:
@@ -259,6 +272,23 @@ public sealed class MainViewModel : ViewModelBase
                 SyncStatusColor = AppColors.StatusNotInstalled;
                 break;
         }
+    }
+
+    // The count of files shows once the first download is done.
+    private string DescribeSyncProgress()
+    {
+        IEnumerable<ProgressSnapshot> query =
+            from operation in _progressService.GetOperations()
+            where operation.Kind is ModSyncProgressKind.Sync
+            from nestedGroup in operation.Groups
+            where nestedGroup.Kind is ModSyncProgressKind.Downloads
+            select nestedGroup;
+
+        ProgressSnapshot? downloads = query.FirstOrDefault();
+        if (downloads is not null && downloads.DoneCount > 0)
+            return $"Library: Syncing... {downloads.DoneCount} of {downloads.TotalCount} files";
+
+        return "Library: Syncing...";
     }
 
     private static string DescribeResult(ModSyncResult result) =>

@@ -14,6 +14,7 @@ using AzurLaneModManager.MobileApp.ViewModels;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
+using AzurLaneModManager.Progress;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Handlers;
@@ -53,6 +54,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IEventBus>(new EventBus(
             MainThread.BeginInvokeOnMainThread,
             exception => errorReporter.Report(exception, "An event handler")));
+        builder.Services.AddSingleton<IProgressService, ProgressService>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new();
