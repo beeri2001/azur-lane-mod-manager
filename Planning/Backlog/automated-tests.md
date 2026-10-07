@@ -1,10 +1,11 @@
 # Automated tests in the repository
 
-- **Status:** In progress: the shared libraries, the Api, the new importer and `ModInstaller` have tests; the sync
-  (`ModSyncService`) follows
+- **Status:** Done (2026-10-07): the shared libraries, the Api, the new importer, `ModInstaller` and the sync
+  (`ModSyncService`) have tests; the device runs (the UI, discovery) stay scripts outside the repository
 - **Origin:** user, 2026-09-25 ("remind me about the tests, just put it in the backlog")
 - **Task plans:** [Tests for Core, Mvvm and Data](../Tasks/tests-core-mvvm-data.md),
-  [Integration tests for the Api](../Tasks/tests-api.md), [Tests for the new importer](../Tasks/importer-tests.md)
+  [Integration tests for the Api](../Tasks/tests-api.md), [Tests for the new importer](../Tasks/importer-tests.md),
+  [Tests for the phone's sync](../Tasks/tests-mod-sync.md)
 
 ## What
 
@@ -18,7 +19,8 @@ one shared `Tests/AzurLaneModManager.Tests` on 2026-10-07):
 - `AzurLaneModManager.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
   `ModDraftStore`. They found a bug in `UpsertModAsync` (adding a new file to an existing mod), since fixed:
   [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
-- `AzurLaneModManager.Importing.Tests` and `AzurLaneModManager.MobileApp.ModInstall.Tests`, below.
+- `AzurLaneModManager.Importing.Tests`, `AzurLaneModManager.MobileApp.ModInstall.Tests` and
+  `AzurLaneModManager.MobileApp.ModSync.Tests`, below.
 
 The helpers more than one test project needs live in the class library `Tests/AzurLaneModManager.Tests.Support`
 (namespace `AzurLaneModManager.Tests.Support`): `TemporaryDirectory` (one directory per test, grouped in the system temp
@@ -63,6 +65,27 @@ Writing them found a race between two replace-installs, since fixed, see
 [modinstaller-conflict-race.md](modinstaller-conflict-race.md). Checked on MuMu afterwards: a real background mod
 installed (byte for byte, written by Shizuku as root) and uninstalled from its card.
 
+The sync is covered since 2026-10-07 (`Tests/AzurLaneModManager.MobileApp.ModSync.Tests`, 25 tests,
+[task plan](../Tasks/tests-mod-sync.md)). The ModSync project became plain `net10.0` for it: discovery is reached through
+`IApiDiscovery` (in `AzurLaneModManager.Core.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
+facts (`ModSyncStatus`) instead of text. The tests run the real `ModSyncService` against the real Api in-process
+(`ApiTestHost`), with the phone's catalog and its copy of the mods in temporary directories, discovery faked, and a
+`FaultInjectingHandler` between the two that breaks the requests a test names (an error status, an unreachable Api as
+Windows or Android reports it, changed bytes, a cut-off download, a held request, a changed mod list):
+- a normal sync: the first sync (catalog, files and previews, every mod reported as added), a sync without changes, the
+  progress, a sync started by discovery
+- changes on the Api: a mod added, removed, changed (only its changed file downloaded) or renamed (its directory moves,
+  nothing downloaded), a preview changed or removed
+- files changed on the phone: deleted by hand, or with the wrong size
+- failures: a 404, a wrong hash and a cut-off download each cost only that file and the next sync completes it; an
+  unreachable Api, an error status and no Api found leave the phone as it was; a path that leaves the mod's directory is
+  an invalid answer and nothing is written outside (see [sync-checks-the-answer-first.md](sync-checks-the-answer-first.md))
+- only one sync at a time
+
+Checked on MuMu afterwards with the 6-mod test catalog: a first sync and one without changes, the library, and a sync
+with the Api stopped. That check found that Android reports an unreachable Api as a `WebException`, which the sync
+then reported as unexpected; fixed, with tests for both platforms.
+
 ## Plan
 
 Add test projects (xUnit, in the solution) and move the throwaway checks into them:
@@ -77,10 +100,9 @@ Add test projects (xUnit, in the solution) and move the throwaway checks into th
 
 ## What does not convert
 
-The device runs (MuMu, the phone: sync, discovery, the UI click-through) need Android, so they stay outside the repo as
-scripts for now; decide later whether to keep them in the repo (for example a `Testing/` directory with a README). Parts of
-the sync suite could become xUnit tests if the sync core moved out of the Android project into a platform-neutral
-library, so it can run against the Api in-process. That would be a refactor and a separate decision.
+The device runs (MuMu, the phone: discovery, the UI click-through) need Android, so they stay outside the repo as
+scripts for now; decide later whether to keep them in the repo (for example a `Testing/` directory with a README). The
+sync suite's cases became xUnit tests on 2026-10-07, once the ModSync project was made platform-neutral (above).
 
 ## `ModInstaller` (install/uninstall) manual coverage, 2026-09-26/27 - candidates for this plan
 

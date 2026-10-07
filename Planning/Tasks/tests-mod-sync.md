@@ -2,7 +2,10 @@
 
 - **Backlog item:** [Automated tests in the repository](../Backlog/automated-tests.md) ("the sync follows")
 - **Branch:** `feature/mobile-service-tests`
-- **Status:** Planned (2026-10-07), implemented locally (no cloud session)
+- **Status:** Done (2026-10-07), implemented locally (no cloud session). The MuMu check found that Android reports an
+  unreachable Api as a `WebException`; the sync treats it like `HttpRequestException` now, and the tests make both kinds
+  of failure (`ConnectionFailurePlatform`). Not seen on MuMu: the "Syncing... x of y files" text, since 16 small files
+  sync before the screen can be read; the progress itself is covered by a test.
 
 ## Goal
 

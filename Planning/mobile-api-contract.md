@@ -95,6 +95,14 @@ there is no resuming of a half-downloaded file, and full-size previews are downl
 thumbnail from the Api would be lighter). Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
 outside the home page chip.
 
+Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the download progress, the
+counts of a finished sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
+status, an unreadable answer, a local storage failure, some files failed, or unexpected). The home page makes the texts.
+The `ModSync` project is plain `net10.0`, and xUnit tests run it against the real Api in-process
+(`Tests/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
+the `HttpClient` reports an Api it cannot reach as a `WebException` (Android's own handler), not an
+`HttpRequestException`, so the sync treats both as an unreachable Api.
+
 The other direction - installing and uninstalling on the phone - is built (`ModInstaller`) and entirely local, per the
 decision above: nothing is pushed from the desktop, and nothing is reported back. Tested with two real mods (a live2d
 skin and a login screen) installed and uninstalled through the app's own UI on MuMu, each verified byte-for-byte against

@@ -47,6 +47,11 @@ an emulator that is the host computer), and when mDNS has found nothing within a
 multicast) it also asks the other addresses of its own subnet; a typed address remains as a last resort. Details in
 [api.md](api.md).
 
+What discovery reports is platform-neutral, in `AzurLaneModManager.Core.Discovery` (since 2026-10-07): `IApiDiscovery`
+(its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the `ApiDiscoveryStateChanged` event. The
+Android search (`ApiDiscoveryService` in `MobileApp.ApiIntegration`) implements `IApiDiscovery`, and the sync only knows
+the interface, so the DesktopApp can find the Api the same way later.
+
 Caveat: mDNS relies on multicast (UDP 224.0.0.251:5353), which a minority of routers or "AP isolation"
 guest networks block. A manual-IP fallback should exist for that case, but it's a fallback, not the primary
 flow.

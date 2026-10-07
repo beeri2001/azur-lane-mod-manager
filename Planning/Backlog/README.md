@@ -16,7 +16,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
-| [Automated tests in the repository](automated-tests.md) | In progress: shared libraries, Api, importer and `ModInstaller` covered; the sync follows |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -46,6 +45,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Automated tests in the repository](automated-tests.md) | Done (2026-10-07): shared libraries, Api, importer, `ModInstaller` and the sync covered; the device runs stay scripts |
 | [The sync stores a mod with an invalid file path before it notices](sync-checks-the-answer-first.md) | Decided (2026-10-07): stays as it is, nothing is written outside the mod library; look again at the first release |
 | [Explicit, grouped values for every enum](explicit-enum-values.md) | Done (2026-10-07): renumbered from 10 in groups; the stored `ModInstallStatus` kept 0 to 5, made explicit |
 | [Doc comments: references instead of code markup](doc-comment-style.md) | Done (2026-10-07): every `<c>` replaced by a `cref`, a quoted literal or plain words; seven broken crefs fixed |

@@ -15,7 +15,7 @@ A task comes from a backlog item in [../Backlog/](../Backlog/README.md); the bac
 | [Integration tests for the Api](tests-api.md) | [Tests for the Api's draft endpoints](../Backlog/api-draft-tests.md) | `cloud/feature/tests-api` | Done (2026-09-30), implemented locally |
 | [Tests for the new importer](importer-tests.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `feature/importer` | Done (2026-10-02), implemented locally; they pass since the importer was built |
 | [Implement the new importer](importer-implementation.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `feature/importer` (on top of the tests) | Done (2026-10-04), implemented and reviewed locally; merged together with the tests |
-| [Tests for the phone's sync](tests-mod-sync.md) | [Automated tests in the repository](../Backlog/automated-tests.md) | `feature/mobile-service-tests` | Planned (2026-10-07), to be implemented locally |
+| [Tests for the phone's sync](tests-mod-sync.md) | [Automated tests in the repository](../Backlog/automated-tests.md) | `feature/mobile-service-tests` | Done (2026-10-07), implemented locally; the MuMu check found the Android `WebException` |
 
 ## Layout of a task file
 
