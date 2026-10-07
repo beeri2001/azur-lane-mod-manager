@@ -4,12 +4,10 @@ using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
-using AzurLaneModManager.Data;
+using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Api.Tests.Support;
@@ -138,18 +136,8 @@ internal sealed class ApiTestHost : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();
-        ClearOwnConnectionPool();
+        CatalogConnectionPool.Clear(Services);
         await _factory.DisposeAsync();
-    }
-
-    // Pooled connections keep the database file open, and Windows cannot delete an open file. Only this Api's own pool is
-    // cleared: SqliteConnection.ClearAllPools would also close the connections of the tests running at the same time.
-    private void ClearOwnConnectionPool()
-    {
-        IDbContextFactory<ModCatalogDbContext> dbContextFactory = Services.GetRequiredService<IDbContextFactory<ModCatalogDbContext>>();
-        using ModCatalogDbContext database = dbContextFactory.CreateDbContext();
-
-        SqliteConnection.ClearPool((SqliteConnection)database.Database.GetDbConnection());
     }
 
     private static void ConfigureHost(IWebHostBuilder builder) =>

@@ -3,6 +3,7 @@ using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Api.Tests.StaleDirectories;

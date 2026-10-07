@@ -20,7 +20,7 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   does not make, stop and ask instead of guessing.
 - The cloud machine has no Android SDK, so do not build the whole solution and do not build `MobileApp/*` projects.
   Build and test only the projects named in the task, for example `dotnet build AzurLaneModManager.Core` and
-  `dotnet test Tests/AzurLaneModManager.Tests`. Do not change `MobileApp/*` code unless the task says so.
+  `dotnet test --project Tests/AzurLaneModManager.Core.Tests`. Do not change `MobileApp/*` code unless the task says so.
 - Work on the branch the task names (`cloud/feature/<name>`), created from `cloud/develop`, the base branch for all
   cloud work. Push that branch; do not merge it into `cloud/develop`, `develop` or `main`, and do not open a pull request
   unless asked.

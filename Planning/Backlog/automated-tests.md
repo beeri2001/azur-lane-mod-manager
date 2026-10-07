@@ -8,14 +8,23 @@
 
 ## What
 
-`Tests/AzurLaneModManager.Tests` (xUnit v3) now covers the shared libraries:
+Each project under test has its own xUnit v3 test project in `Tests/`, named after it with `.Tests` added (split out of
+one shared `Tests/AzurLaneModManager.Tests` on 2026-10-07):
 
-- `AzurLaneModManager.Core`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler, main-thread
+- `AzurLaneModManager.Core.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler, main-thread
   delivery, concurrency, async handlers), `ModFolderLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
-- `AzurLaneModManager.Mvvm`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`, `ExceptionMessages`.
-- `AzurLaneModManager.Data`: the catalog database's first-use initialization lock, `ModCatalogStore`,
+- `AzurLaneModManager.Mvvm.Tests`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`,
+  `ExceptionMessages`.
+- `AzurLaneModManager.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
   `ModDraftStore`. They found a bug in `UpsertModAsync` (adding a new file to an existing mod), since fixed:
   [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
+- `AzurLaneModManager.Importing.Tests` and `AzurLaneModManager.MobileApp.ModInstall.Tests`, below.
+
+The helpers more than one test project needs live in the class library `Tests/AzurLaneModManager.Tests.Support`
+(namespace `AzurLaneModManager.Tests.Support`): `TemporaryDirectory` (one directory per test, grouped in the system temp
+directory under the test assembly's name), `ModCatalogFixture` (a catalog database in its own temporary directory) and
+`CatalogConnectionPool` (clears only that database's pool). Helpers only one project uses stay in that project's
+`Support/` directory.
 
 `Tests/AzurLaneModManager.Api.Tests` runs the real Api in-process (`WebApplicationFactory`) over a temporary data
 directory and checks its endpoints over HTTP: the draft flow, reading and deleting mods, a restart and the stale
@@ -28,11 +37,11 @@ Microsoft.Testing.Platform, so a solution is passed as `--solution`. `Scripts/va
 every commit it validates, and fails when a test is skipped for anything but a known bug with a backlog item (see
 `CLAUDE.md`, "Tests and data").
 
-The new importer's tests are written (2026-10-02, `Tests/AzurLaneModManager.Tests/Importing/`, one class per group of
+The new importer's tests are written (2026-10-02, now `Tests/AzurLaneModManager.Importing.Tests`, one class per group of
 scenarios in [../importer.md](../importer.md)); they pass since the importer was built (2026-10-04,
 [importer-format-detection.md](importer-format-detection.md)).
 
-`ModInstaller` is covered since 2026-10-06 (`Tests/AzurLaneModManager.Tests/ModInstall/`, 51 tests). To make that
+`ModInstaller` is covered since 2026-10-06 (now `Tests/AzurLaneModManager.MobileApp.ModInstall.Tests`, 51 tests). To make that
 possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorageService` (was
 the static `LocalModStorage`), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
 temporary directory in the tests. The tests run the real installer over a real catalog database, with the game's files
@@ -55,8 +64,7 @@ installed (byte for byte, written by Shizuku as root) and uninstalled from its c
 
 ## Plan
 
-Add a test project (xUnit, for example `Tests/AzurLaneModManager.Tests`, in the solution) and move the throwaway checks
-into it:
+Add test projects (xUnit, in the solution) and move the throwaway checks into them:
 
 - the event bus: delivery, unsubscribing, exact types, a throwing handler, main-thread delivery, async handlers,
   concurrency
