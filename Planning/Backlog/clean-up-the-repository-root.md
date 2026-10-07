@@ -84,6 +84,12 @@ are unchanged, and the solution and the project references point at the new plac
 - `Docs/` stays: it will hold actual documentation (setup, the solution explained, files to link to on GitHub).
 - `Data/` stays as it is for now.
 - `TestResults/` is not tracked, so it is left alone.
+- **`.gitignore` split (2026-10-08):** the Visual Studio template moved next to the solution
+  (`AzurLaneModManager/.gitignore`, which also ignores `appsettings.Local.json`); the root keeps a short one for what
+  tools leave there (`.vs/`, `TestResults/`, `.vscode/`). Git ignores exactly the same files as before.
+- **`global.json` stays in the root:** `dotnet` looks for it from the directory a command runs in, upwards, so in
+  `AzurLaneModManager/` it would be missed by everything run from the root (`validate-commit.ps1`, the commands in the
+  docs), and `dotnet test` would fall back to VSTest.
 
 ## Done (2026-10-07)
 
