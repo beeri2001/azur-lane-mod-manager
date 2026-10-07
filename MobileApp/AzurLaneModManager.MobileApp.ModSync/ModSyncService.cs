@@ -43,23 +43,28 @@ public sealed class ModSyncService
     private const int DownloadParallelism = 4;
     private const int CopyBufferSize = 81920;
 
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
     private readonly IApiDiscovery _apiDiscovery;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly LocalModStorageService _localModStorageService;
     private readonly IEventBus _eventBus;
-    private readonly HttpClient _httpClient = new() { Timeout = RequestTimeout };
+    private readonly HttpClient _httpClient;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private volatile ModSyncStatus _status = ModSyncStatus.Factory.NotStarted();
 
-    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus)
+    /// <param name="apiDiscovery">Finds the Api to sync with.</param>
+    /// <param name="modCatalogStore">The phone's catalog.</param>
+    /// <param name="localModStorageService">The phone's copy of the mods' files.</param>
+    /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
+    /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
+    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus, HttpClient httpClient)
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
         _localModStorageService = localModStorageService;
         _eventBus = eventBus;
+        _httpClient = httpClient;
 
         // The library is synced as soon as the Api is found, whichever page is showing at that moment.
         _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
@@ -242,7 +247,6 @@ public sealed class ModSyncService
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException)
             {
                 // One file failing does not stop the others; it is tried again by the next sync.
-                Android.Util.Log.Warn(nameof(ModSyncService), $"Downloading {download.Request.Path} failed: {exception.Message}");
                 Interlocked.Increment(ref failedCount);
             }
             finally

@@ -63,6 +63,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<ApiDiscoveryService>());
         builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<SampleModSeeder>();

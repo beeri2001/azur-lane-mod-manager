@@ -67,7 +67,8 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
   project; see [../Tasks/tests-mod-sync.md](../Tasks/tests-mod-sync.md).)
 - **`AzurLaneModManager.MobileApp.ModSync`** (net10.0-android, references `ApiIntegration` and `ModInstall`):
   `ModSyncService` and `SyncStateChanged`. Needs `ModInstall` for `LocalModStorage` (sync writes downloaded files
-  there and deletes a removed mod's directory).
+  there and deletes a removed mod's directory). Later (2026-10-07) it became plain `net10.0` too, for the tests: it
+  no longer logs, and the app gives it its `HttpClient`.
 - **`AzurLaneModManager.MobileApp.ModInstall`** (net10.0-android, `UseMauiEssentials=true`; not plain net10.0 as
   first planned - `LocalModStorage` needs `Microsoft.Maui.Storage.FileSystem.AppDataDirectory`, which is not
   available outside an Android/MAUI target): `ModInstaller`, `LocalModStorage`, `ModInstallActivity`,
