@@ -2,10 +2,10 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
-using AzurLaneModManager.Data;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModInstall;

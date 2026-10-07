@@ -1,7 +1,7 @@
 using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 
-namespace AzurLaneModManager.Data;
+namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
 /// The catalog database itself: hands out contexts and makes sure the database exists and has the right shape before the first

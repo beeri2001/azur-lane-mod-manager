@@ -1,7 +1,7 @@
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 
-namespace AzurLaneModManager.Data.Tests;
+namespace AzurLaneModManager.Mods.Data.Tests;
 
 public sealed class ModDraftStoreTests
 {

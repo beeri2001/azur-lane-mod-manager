@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Characters;
 using Microsoft.EntityFrameworkCore;
 
-namespace AzurLaneModManager.Data;
+namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
 /// The mod catalog database, used by both the Api (the source of truth) and the phone (its local copy). Maps the

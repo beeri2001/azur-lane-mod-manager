@@ -4,7 +4,7 @@ using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Core;
 using AzurLaneModManager.Core.Requests;
-using AzurLaneModManager.Data;
+using AzurLaneModManager.Mods.Data;
 using Microsoft.AspNetCore.Http.Json;
 
 const string FirewallCommand = "firewall";

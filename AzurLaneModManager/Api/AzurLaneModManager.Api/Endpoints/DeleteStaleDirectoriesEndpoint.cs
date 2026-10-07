@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Core.Requests;
-using AzurLaneModManager.Data;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
 
 namespace AzurLaneModManager.Api.Endpoints;
 

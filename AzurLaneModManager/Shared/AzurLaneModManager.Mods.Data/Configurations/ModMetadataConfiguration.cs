@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.Data.Configurations;
+namespace AzurLaneModManager.Mods.Data.Configurations;
 
 /// <summary>
 /// <see cref="ModMetadata"/> is only the shared description of <see cref="Mod"/> and <see cref="ModDraft"/>. Each of them gets

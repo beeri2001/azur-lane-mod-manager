@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AzurLaneModManager.Data;
+namespace AzurLaneModManager.Mods.Data;
 
 public static class ModCatalogServiceCollectionExtensions
 {

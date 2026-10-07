@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AzurLaneModManager.Data.Tests;
+namespace AzurLaneModManager.Mods.Data.Tests;
 
 public sealed class ModCatalogDatabaseTests
 {

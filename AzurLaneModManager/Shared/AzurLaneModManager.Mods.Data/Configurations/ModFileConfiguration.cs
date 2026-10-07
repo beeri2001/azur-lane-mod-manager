@@ -3,7 +3,7 @@ using AzurLaneModManager.Mods.Characters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.Data.Configurations;
+namespace AzurLaneModManager.Mods.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="ModFile"/> is stored.

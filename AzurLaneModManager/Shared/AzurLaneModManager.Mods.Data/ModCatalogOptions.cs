@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Data;
+namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
 /// How the catalog database behaves.

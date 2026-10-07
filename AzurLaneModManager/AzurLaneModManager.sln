@@ -21,7 +21,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MobileApp", "MobileApp", "{
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileApp.Prototyping", "MobileApp\AzurLaneModManager.MobileApp.Prototyping\AzurLaneModManager.MobileApp.Prototyping.csproj", "{FEFF6259-1E87-428D-8529-185B82999125}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Data", "Shared\AzurLaneModManager.Data\AzurLaneModManager.Data.csproj", "{CCB07BC6-EDAF-4F03-94A8-2CED2A2355EC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Mods.Data", "Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj", "{CCB07BC6-EDAF-4F03-94A8-2CED2A2355EC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Mvvm", "Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj", "{244F17DB-BB8C-43EC-94EC-370CE5FB468F}"
 EndProject
@@ -43,7 +43,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Api.Prot
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Tests.Support", "Tests\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj", "{7456CF0E-A6D9-42BE-83E5-88748362525B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Data.Tests", "Tests\AzurLaneModManager.Data.Tests\AzurLaneModManager.Data.Tests.csproj", "{925F56C5-0F65-4D95-8105-6354A74F6EB0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Mods.Data.Tests", "Tests\AzurLaneModManager.Mods.Data.Tests\AzurLaneModManager.Mods.Data.Tests.csproj", "{925F56C5-0F65-4D95-8105-6354A74F6EB0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Importing.Tests", "Tests\AzurLaneModManager.Importing.Tests\AzurLaneModManager.Importing.Tests.csproj", "{4A6B4C01-2D32-4CAE-B140-1DA0D66F2790}"
 EndProject

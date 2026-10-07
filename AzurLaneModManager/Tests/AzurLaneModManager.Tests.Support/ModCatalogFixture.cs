@@ -1,4 +1,4 @@
-using AzurLaneModManager.Data;
+using AzurLaneModManager.Mods.Data;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Tests.Support;

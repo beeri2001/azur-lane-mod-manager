@@ -1,4 +1,4 @@
-using AzurLaneModManager.Data;
+using AzurLaneModManager.Mods.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,7 +1,7 @@
 using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 
-namespace AzurLaneModManager.Data;
+namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
 /// Reads and writes the mod catalog. The database is created on first use (see <see cref="ModCatalogDatabase"/>). The drafts

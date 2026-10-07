@@ -1,5 +1,5 @@
-using AzurLaneModManager.Data;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
 
 namespace AzurLaneModManager.MobileApp.Prototyping;
 

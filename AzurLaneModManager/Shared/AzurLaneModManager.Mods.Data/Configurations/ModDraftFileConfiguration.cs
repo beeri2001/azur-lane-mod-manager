@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.Data.Configurations;
+namespace AzurLaneModManager.Mods.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="ModDraftFile"/> is stored: whether it has arrived is told by its hash, so that is not a column.

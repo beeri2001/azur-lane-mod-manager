@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.Data.Configurations;
+namespace AzurLaneModManager.Mods.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="ModInstallState"/> is stored: one per mod, keyed by the mod's id.

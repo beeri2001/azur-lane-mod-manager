@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.Data.Configurations;
+namespace AzurLaneModManager.Mods.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="ModDraft"/> is stored: it owns its files, and they go with it.

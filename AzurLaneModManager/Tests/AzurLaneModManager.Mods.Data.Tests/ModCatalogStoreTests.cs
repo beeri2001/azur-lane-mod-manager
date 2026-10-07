@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
-namespace AzurLaneModManager.Data.Tests;
+namespace AzurLaneModManager.Mods.Data.Tests;
 
 public sealed class ModCatalogStoreTests
 {

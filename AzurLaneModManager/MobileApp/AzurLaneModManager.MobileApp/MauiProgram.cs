@@ -1,6 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Core.Discovery;
-using AzurLaneModManager.Data;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.MobileApp.ApiIntegration;
@@ -14,6 +13,7 @@ using AzurLaneModManager.MobileApp.ViewModels;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
+using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;

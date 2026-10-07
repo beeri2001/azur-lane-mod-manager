@@ -1,7 +1,7 @@
 using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
 
-namespace AzurLaneModManager.Data;
+namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
 /// Reads and writes the drafts: mods that are still being uploaded. They are in their own tables, so no query for mods can

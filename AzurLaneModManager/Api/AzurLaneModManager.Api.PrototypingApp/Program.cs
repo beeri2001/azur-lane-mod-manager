@@ -1,9 +1,9 @@
 using AzurLaneModManager.Api.PrototypingApp.Importing;
 using AzurLaneModManager.Api.Storage;
-using AzurLaneModManager.Data;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

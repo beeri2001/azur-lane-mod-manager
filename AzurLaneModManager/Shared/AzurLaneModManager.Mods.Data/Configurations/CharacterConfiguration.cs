@@ -2,7 +2,7 @@ using AzurLaneModManager.Mods.Characters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.Data.Configurations;
+namespace AzurLaneModManager.Mods.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="Character"/> is stored: its skins go with it.

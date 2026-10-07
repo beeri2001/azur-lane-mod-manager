@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using AzurLaneModManager.Api.Storage;
-using AzurLaneModManager.Data;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
 
 namespace AzurLaneModManager.Api.Drafts;
 
