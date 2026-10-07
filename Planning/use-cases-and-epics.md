@@ -6,7 +6,7 @@ Planning docs; this one tracks *what* we're building and *why*, so it doesn't ge
 
 ## Core use case: import a mod and apply it in-game
 
-This is the scenario every other design decision in this folder is validated against (see
+This is the scenario every other design decision in this directory is validated against (see
 [domain-model.md](domain-model.md)'s worked examples).
 
 1. User has a mod file (or set of files) on their PC - e.g. downloaded from Discord - such as
@@ -29,12 +29,12 @@ Full technical shape of this flow: [mobile-api-contract.md](mobile-api-contract.
 ## Epics
 
 Status: **Done** (built and verified) / **Planned** (designed, not built) / **Designing** (this Planning
-folder, in progress) / **Idea** (noted, not scoped) / **Deferred** (explicitly parked).
+directory, in progress) / **Idea** (noted, not scoped) / **Deferred** (explicitly parked).
 
 | Epic | Status | Notes |
 |---|---|---|
 | Mobile file access foundation (Shizuku) | Done | Read/write/delete/mkdir on the Azur Lane install, verified on MuMu + a real phone, with concurrency safety. See `shizuku-file-access-plan` memory, `Docs/shizuku-file-commands.md`. |
-| Core mod workflow (import -> catalog -> sync -> apply) | In progress | The use case above. Shared models are built in Core; the Api serves a real catalog, imports mod folders through pluggable formats, and takes staged uploads (drafts) for the desktop app to use later; the phone syncs the catalog and its files, and can now install/uninstall a mod through its own UI (built 2026-09-26/27, entirely phone-local - see [domain-model.md](domain-model.md)'s "Install state"); uploads from a real desktop UI are not built (the desktop app runs on Windows since 2026-10-06 but has no screens yet). See [domain-model.md](domain-model.md), [mobile-api-contract.md](mobile-api-contract.md), [api.md](api.md). |
+| Core mod workflow (import -> catalog -> sync -> apply) | In progress | The use case above. Shared models are built in Core; the Api serves a real catalog, imports mod directories through pluggable formats, and takes staged uploads (drafts) for the desktop app to use later; the phone syncs the catalog and its files, and can now install/uninstall a mod through its own UI (built 2026-09-26/27, entirely phone-local - see [domain-model.md](domain-model.md)'s "Install state"); uploads from a real desktop UI are not built (the desktop app runs on Windows since 2026-10-06 but has no screens yet). See [domain-model.md](domain-model.md), [mobile-api-contract.md](mobile-api-contract.md), [api.md](api.md). |
 | Character/skin reference catalog | Designing | `Character`/`CharacterSkin`/`SkinFile` schema drafted so the app knows character-skin -> bundle-file mappings as real data, not just inferred from a mod's own declared path. See [domain-model.md](domain-model.md). Populating it (manual curation vs. scraping game data) is a separate, unscoped effort. |
 | MobileApp discovery of the Api | Planned | mDNS/DNS-SD, manual-IP fallback. See [architecture-overview.md](architecture-overview.md). |
 | DesktopApp target platform + real UI | In progress | Platform decided and built (2026-10-06): MAUI on Windows only, sharing the theme and services with the MobileApp through `AzurLaneModManager.Ui`. The real UI (first the import review screen) is not built. See [desktop-app.md](desktop-app.md). |

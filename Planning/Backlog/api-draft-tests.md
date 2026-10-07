@@ -26,14 +26,14 @@ Api creates a second factory over the same directory.
 
 **Starting a draft**
 - A name that already exists answers 409; so does a name that another draft is using.
-- No name (only spaces), no files, a game path that leaves the mod's folder (`AssetBundles/../../outside`), and the same path
+- No name (only spaces), no files, a game path that leaves the mod's directory (`AssetBundles/../../outside`), and the same path
   twice (also with different letter case) each answer 400.
 
 **Sending files**
 - A file that was not announced answers 400; an announced one answers 200.
 - Sending a file again replaces it, and the path matches ignoring letter case.
 - A preview for a draft that did not announce one answers 400. A preview that is not PNG or JPEG answers 400 and leaves nothing
-  in the mod's folder.
+  in the mod's directory.
 - A 100 MB file uploads with the right hash and length (more than the server's default request limit), and the mod commits.
 
 **Committing**
@@ -61,8 +61,8 @@ directions are checked with ids of the other kind)
   twice gives 404").
 
 **Cancelling and deleting**
-- Cancel answers 204 and deletes the mod's folder with what was received; cancelling again answers 404.
-- Deleting a mod answers 204, deletes its folder, and it is gone from `GET /mods/{id}` (404); deleting it again answers 404.
+- Cancel answers 204 and deletes the mod's directory with what was received; cancelling again answers 404.
+- Deleting a mod answers 204, deletes its directory, and it is gone from `GET /mods/{id}` (404); deleting it again answers 404.
 
 **Persistence (a manual run with curl, not in the client; drafts are in the catalog database)**
 - A draft with one of two files sent survives an Api restart: same id, the same received file with the same hash and
@@ -71,7 +71,7 @@ directions are checked with ids of the other kind)
   has both files.
 
 **Stale directories (manual run with curl, not in the client)**
-- A draft's folder and a mod's folder, both with old files, are not listed by `GET /stale-directories`; a folder that no
+- A draft's directory and a mod's directory, both with old files, are not listed by `GET /stale-directories`; a directory that no
   mod and no draft points to is listed. (`DELETE /stale-directories` uses the same rule; a test should check it deletes
   only the orphan.)
 
@@ -90,7 +90,7 @@ Now covered by the tests:
 - Cancelling while a file is being received answers 409 (the same way).
 
 Also added: a `Range` download answers 206 with that part, a JPEG preview is stored as `preview.jpg`, and on Windows a
-mod or stale folder with a file held open is refused (409, or listed under `Failures`) while the catalog stays as it
+mod or stale directory with a file held open is refused (409, or listed under `Failures`) while the catalog stays as it
 was. The large file is 40 MB instead of 100 MB, and runs on the in-process test server, which has no request body limit:
 it proves the hashing and storing of a big body, not that Kestrel's limit is lifted.
 

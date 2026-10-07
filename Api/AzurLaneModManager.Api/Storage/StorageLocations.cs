@@ -11,7 +11,7 @@ public sealed class StorageLocations
 {
     private const string SectionName = "Storage";
     private const string DatabaseFileName = "catalog.db";
-    private const string ModLibraryFolderName = "ModLibrary";
+    private const string ModLibraryDirectoryName = "ModLibrary";
 
     /// <summary>
     /// The SQLite file holding the catalog.
@@ -19,7 +19,7 @@ public sealed class StorageLocations
     public string DatabasePath { get; }
 
     /// <summary>
-    /// The folder with one folder per mod.
+    /// The directory with one directory per mod.
     /// </summary>
     public string ModLibraryDirectory { get; }
 
@@ -30,7 +30,7 @@ public sealed class StorageLocations
     }
 
     /// <summary>
-    /// Create the folders the locations point into, so the database and the files can be written.
+    /// Create the directories the locations point into, so the database and the files can be written.
     /// </summary>
     public void CreateDirectories()
     {
@@ -54,7 +54,7 @@ public sealed class StorageLocations
 
             return new StorageLocations(
                 ValueOrDefault(section["DatabasePath"], Path.Combine(dataDirectory, DatabaseFileName)),
-                ValueOrDefault(section["ModLibraryDirectory"], Path.Combine(dataDirectory, ModLibraryFolderName)));
+                ValueOrDefault(section["ModLibraryDirectory"], Path.Combine(dataDirectory, ModLibraryDirectoryName)));
         }
     }
 }

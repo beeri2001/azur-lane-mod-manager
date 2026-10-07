@@ -16,8 +16,8 @@ never checked. The tests describe the behaviour the code has today; no productio
 - **xUnit v3** (`xunit.v3`), with `xunit.runner.visualstudio` and `Microsoft.NET.Test.Sdk`: the latest stable versions,
   written as fixed versions in the project file.
 - **One project** for the shared libraries: `Tests/AzurLaneModManager.Tests/AzurLaneModManager.Tests.csproj`,
-  `net10.0`, in a new solution folder `Tests` in `AzurLaneModManager.sln`. Folders mirror the code:
-  `Core/Events/`, `Core/Mods/`, `Core/AzurLaneFiles/`, `Mvvm/`, `Data/`; namespaces follow the folders
+  `net10.0`, in a new solution folder `Tests` in `AzurLaneModManager.sln`. Directories mirror the code:
+  `Core/Events/`, `Core/Mods/`, `Core/AzurLaneFiles/`, `Mvvm/`, `Data/`; namespaces follow the directories
   (`AzurLaneModManager.Tests.Core.Events`, ...). The importer's tests are added to this project later, in `Importing/`.
   The Api gets its own test project in a later task.
 - **One test class per type under test** (`EventBusTests`, `ModCatalogStoreTests`, ...). Test method names are plain
@@ -25,8 +25,8 @@ never checked. The tests describe the behaviour the code has today; no productio
 - **No production code changes.** Only public members are tested (no `InternalsVisibleTo`). When a test shows a real
   bug, keep the test, mark it `[Fact(Skip = "Bug: <what is wrong>")]`, and list it in your final report; do not fix the
   bug in this task.
-- **Temporary files only.** Every test that touches the disk gets its own folder under `Path.GetTempPath()` (a small
-  `TemporaryDirectory : IDisposable` helper in `Support/`) and deletes it at the end. Before deleting a folder that
+- **Temporary files only.** Every test that touches the disk gets its own directory under `Path.GetTempPath()` (a small
+  `TemporaryDirectory : IDisposable` helper in `Support/`) and deletes it at the end. Before deleting a directory that
   held a SQLite database, clear that database's own connection pool (`CatalogConnectionPool.Clear`), otherwise pooled
   connections keep the file locked. Changed 2026-10-06: never `SqliteConnection.ClearAllPools()`, which also closes the
   connections of tests running at the same time (see `Backlog/flaky-catalog-concurrency-test.md`).
@@ -94,9 +94,9 @@ with `CreateCommand` / `CreateAsyncCommand` (and their `<T>` versions).
     an unregistered type gets the fallback; a subclass of a registered type gets the fallback (exact type only);
     `Add` returns the same instance so calls chain.
 
-### `ModFolderLayout` (`AzurLaneModManager.Core/Mods/ModFolderLayout.cs`)
+### `ModDirectoryLayout` (`AzurLaneModManager.Core/Mods/ModDirectoryLayout.cs`)
 
-1. `GetFolderName`: `"{name} [{first 8 hex digits of the id}]"`.
+1. `GetDirectoryName`: `"{name} [{first 8 hex digits of the id}]"`.
 2. Each of `< > : " / \ | ? *` and a control character in the name becomes `_`.
 3. A name longer than 80 characters is cut to 80; trailing dots and spaces and leading spaces are removed.
 4. A name that ends up empty (`""`, `"   "`, `"..."`) becomes `mod`.
@@ -106,8 +106,8 @@ with `CreateCommand` / `CreateAsyncCommand` (and their `<T>` versions).
    segment (leading, trailing or double slash) and a segment with `:` (`C:/x`).
 7. `GetPreviewExtension`: `image/png` gives `.png`, `IMAGE/JPEG` gives `.jpg`, anything else and null give `.img`.
 8. `GetPreviewContentType`: `.png`, `.jpg`, `.jpeg` (any case) and anything else (`application/octet-stream`).
-9. `FindPreview`: finds `preview.png` in a folder; ignores `preview.png.download`; returns null for a folder without a
-   preview and for a folder that does not exist.
+9. `FindPreview`: finds `preview.png` in a directory; ignores `preview.png.download`; returns null for a directory without a
+   preview and for a directory that does not exist.
 
 ### `ModSearch` (`AzurLaneModManager.Core/Mods/ModSearch.cs`)
 
@@ -206,4 +206,4 @@ Wire the catalog as the apps do: `new ServiceCollection().AddModCatalog(database
 - [../Backlog/automated-tests.md](../Backlog/automated-tests.md): status "In progress: the shared libraries have tests
   (`Tests/AzurLaneModManager.Tests`), the Api and `ModInstaller` follow"; under "What", list what is now covered.
 - [../Backlog/README.md](../Backlog/README.md): the item's status in the Open table, same wording, shorter.
-- [README.md](README.md) in this folder: this task's status becomes "Done, waiting for review".
+- [README.md](README.md) in this directory: this task's status becomes "Done, waiting for review".

@@ -175,7 +175,7 @@ public sealed class ModSyncService
         return changes;
     }
 
-    // The mod's folder follows its name, so a renamed mod's folder is renamed too. Its preview may have changed with it,
+    // The mod's directory follows its name, so a renamed mod's directory is renamed too. Its preview may have changed with it,
     // and a file that changed (different hash or path) or is gone is downloaded again.
     private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
@@ -374,7 +374,7 @@ public sealed class ModSyncService
         public bool IsOnPhone()
         {
             if (_filePath is null)
-                return ModFolderLayout.FindPreview(_modDirectory) is not null;
+                return ModDirectoryLayout.FindPreview(_modDirectory) is not null;
 
             FileInfo file = new(_filePath);
 
@@ -385,7 +385,7 @@ public sealed class ModSyncService
         /// Where the file goes; for a preview the extension follows the content type the Api answered with.
         /// </summary>
         public string GetTargetPath(string? contentType) =>
-            _filePath ?? Path.Combine(_modDirectory, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
+            _filePath ?? Path.Combine(_modDirectory, ModDirectoryLayout.PreviewFileName + ModDirectoryLayout.GetPreviewExtension(contentType));
 
         /// <summary>
         /// Creates the downloads of a mod's bundle file and of its preview.

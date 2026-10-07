@@ -98,10 +98,10 @@ Treat any non-zero exit as failure and ignore stdout when it is non-zero.
 
 ## Write / delete / mkdir commands (implemented in M5)
 
-The pre-check by hand was done **only** in a scratch folder inside this manager app's own external directory
+The pre-check by hand was done **only** in a scratch directory inside this manager app's own external directory
 (`Android/data/com.beeri2001.azurlanemodmanager.mobileapp/files/alm_probe`), never in the game's directory.
 Everything created was removed, including the parent directories the test had to create.
-(The M5 check through Shizuku, below, ran in a scratch folder inside the game's files directory.)
+(The M5 check through Shizuku, below, ran in a scratch directory inside the game's files directory.)
 Both devices behaved the same except where noted. On the phone the manager app is not installed, and the shell user
 could still create directories under `Android/data/<package>` on Android 16.
 
@@ -140,7 +140,7 @@ Shizuku's server runs as root; on the phone it runs as `shell`.
 
 ## Verified through Shizuku (M5, 2026-09-20)
 
-The app's "Debug: run write check" button (`FileWriteDebugService`) ran the writer against a scratch folder
+The app's "Debug: run write check" button (`FileWriteDebugService`) ran the writer against a scratch directory
 `<game files>/alm_probe` on both devices (emulator: Shizuku as root, phone: Shizuku as `shell`). All 11 steps passed on both,
 and afterwards no `alm_probe` was left in the game's files directory.
 
@@ -159,20 +159,20 @@ and afterwards no `alm_probe` was left in the game's files directory.
 ## Verified through Shizuku (M5 extra checks, both devices, 2026-09-20 and 2026-09-22)
 
 The app's "Debug: run extra checks" button (`FileWriteDebugService.RunExtraChecksAsync`) ran on the MuMu emulator (Shizuku as root,
-2026-09-20) and on the phone (Shizuku as `shell`, 2026-09-22), both times in the same `alm_probe` scratch folder. All steps passed
-on both devices, and the scratch folder was removed at the end every time.
+2026-09-20) and on the phone (Shizuku as `shell`, 2026-09-22), both times in the same `alm_probe` scratch directory. All steps passed
+on both devices, and the scratch directory was removed at the end every time.
 
 - **Source fails halfway.** Overwriting a 1 MB file with a source that throws after 512 KB is refused (`AzurLaneFileOperationFailedException`),
   the original file is byte-identical afterwards, and no `.alm-part` file is left. (The command sees end-of-file when the input stream closes and
   exits 0, so this relies on the runner rethrowing the source's error before `mv` runs.)
 - **Cancelled write.** Cancelling after 300 ms while data is still arriving throws `OperationCanceledException`; the original file is unchanged and
   no temporary file is left.
-- **Recursive delete.** `rm -r` on a tree (`tree/a/b/file.bin`) works, and the check's final cleanup (`rm -r` of the whole scratch folder, with files
+- **Recursive delete.** `rm -r` on a tree (`tree/a/b/file.bin`) works, and the check's final cleanup (`rm -r` of the whole scratch directory, with files
   and subdirectories in it) works.
 - **Shizuku stopped during use.** `kill` of the Shizuku server while the check was running: the app did not crash, the remaining steps failed with
   `AzurLaneFileAccessUnavailableException` ("Shizuku is not ready (state: NotRunning)"), the screen changed to "Shizuku is not running" with an
-  "Open Shizuku" button, and the scratch folder stayed behind (its cleanup failed with the same exception, as expected). After starting Shizuku again
-  from its own screen the same app process went back to Ready, rescanned by itself, and the next run removed the leftover folder with `rm -r`.
+  "Open Shizuku" button, and the scratch directory stayed behind (its cleanup failed with the same exception, as expected). After starting Shizuku again
+  from its own screen the same app process went back to Ready, rescanned by itself, and the next run removed the leftover directory with `rm -r`.
 - **Ownership of files Shizuku creates.** Owner `root` on the emulator (rooted Shizuku) or `shell` on the phone (adb-started Shizuku), group
   `ext_data_rw`, files mode `660`, directories `2770` (setgid), SELinux type `media_rw_data_file`. The game's own files are owned by the
   game's own app uid with the same modes, so only the owner differs — see "Verified against real game data" below for how this tells
@@ -202,7 +202,7 @@ tests the harder case: Shizuku dying while a command is actually talking to it.
 
 ## Verified against real game data (M5, 2026-09-22)
 
-Everything above used a scratch folder (`alm_probe`) the app created itself. This section is the first test against the
+Everything above used a scratch directory (`alm_probe`) the app created itself. This section is the first test against the
 game's own real `AssetBundles` files, using a real mod from the user's mod library, on both the emulator and the phone.
 
 - **The game reads files our writer wrote.** A real mod bundle (`live2d/tiancheng_cv_2`, Amagi(CV)'s Live2D skin) was

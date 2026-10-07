@@ -14,10 +14,10 @@ namespace AzurLaneModManager.Core.Mods;
 ///     preview.png
 /// </code>
 /// </summary>
-public static class ModFolderLayout
+public static class ModDirectoryLayout
 {
     /// <summary>
-    /// The name of the preview image inside a mod's folder, without an extension.
+    /// The name of the preview image inside a mod's directory, without an extension.
     /// </summary>
     public const string PreviewFileName = "preview";
 
@@ -34,14 +34,14 @@ public static class ModFolderLayout
     private const string FallbackName = "mod";
     private const char ReplacementCharacter = '_';
 
-    // Not allowed in a file name on Windows; used on every system so a mod folder can be moved between them.
+    // Not allowed in a file name on Windows; used on every system so a mod directory can be moved between them.
     private static readonly char[] ForbiddenCharacters = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
     /// <summary>
-    /// The name of the mod's folder: the mod's name (readable when browsing) and the start of its id (which keeps two
+    /// The name of the mod's directory: the mod's name (readable when browsing) and the start of its id (which keeps two
     /// mods with the same name apart and never changes).
     /// </summary>
-    public static string GetFolderName(Guid modId, string modName) =>
+    public static string GetDirectoryName(Guid modId, string modName) =>
         $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
@@ -86,13 +86,13 @@ public static class ModFolderLayout
         };
 
     /// <summary>
-    /// The preview image inside a mod's folder, or null when there is none.
+    /// The preview image inside a mod's directory, or null when there is none.
     /// </summary>
-    public static string? FindPreview(string modFolder)
+    public static string? FindPreview(string modDirectory)
     {
         // A download that was not finished ("preview.png.download") is not a preview.
-        return Directory.Exists(modFolder)
-            ? Directory.EnumerateFiles(modFolder, $"{PreviewFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
+        return Directory.Exists(modDirectory)
+            ? Directory.EnumerateFiles(modDirectory, $"{PreviewFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
             : null;
     }
 

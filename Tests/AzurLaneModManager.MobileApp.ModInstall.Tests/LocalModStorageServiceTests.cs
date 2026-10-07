@@ -15,7 +15,7 @@ public sealed class LocalModStorageServiceTests
         string modDirectory = storage.GetModDirectory(mod);
         string filePath = storage.GetFilePath(mod, mod.Files[0]);
 
-        Assert.Equal(Path.Combine(directory.Path, ModFolderLayout.GetFolderName(mod.Id, mod.Name)), modDirectory);
+        Assert.Equal(Path.Combine(directory.Path, ModDirectoryLayout.GetDirectoryName(mod.Id, mod.Name)), modDirectory);
         Assert.Equal(Path.GetFullPath(Path.Combine(modDirectory, "painting", "test_1")), Path.GetFullPath(filePath));
     }
 

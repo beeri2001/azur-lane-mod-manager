@@ -15,13 +15,13 @@ the pattern in words instead.
 ## Done (2026-10-07)
 
 - The 28 uses of `<c>` (there were no `&lt;`/`&gt;`) in 16 files are gone. A code element the project can reference
-  became a `<see cref="..."/>` (for example `ModMetadata`, `ModFolderLayout.PreviewFileName`,
+  became a `<see cref="..."/>` (for example `ModMetadata`, `ModDirectoryLayout.PreviewFileName`,
   `AzurLaneFileConstants.AssetBundlesDirectory`, `ModListStatus.BrokenInstall`). A literal value (a route, a
   configuration key, an example path, a content type) is now written in double quotes. A name the project cannot
   reference (MAUI's `MainThread` from Core, the MobileApp's `ModListItem` from ModInstall, a removed property) is plain text.
 - Doc comments were searched for type names written as plain text; one became a `cref` (`BundleInfo` in
   `BundleFileScanner`), the others are directory names or names that cannot be referenced.
-- The one `<code>` block (the example directory tree in `ModFolderLayout`) stays: it is a multi-line example, which is
+- The one `<code>` block (the example directory tree in `ModDirectoryLayout`) stays: it is a multi-line example, which is
   what `<code>` is for.
 
 - Seven older crefs that resolved to nothing were fixed. A member inherited by `Mod` has to be referenced on the type

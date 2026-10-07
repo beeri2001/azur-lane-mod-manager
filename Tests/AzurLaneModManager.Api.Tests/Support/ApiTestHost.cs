@@ -118,10 +118,10 @@ internal sealed class ApiTestHost : IAsyncDisposable
     }
 
     /// <summary>
-    /// The folder where the Api keeps the files of the mod or draft with this id and name.
+    /// The directory where the Api keeps the files of the mod or draft with this id and name.
     /// </summary>
-    public string GetModFolder(Guid modId, string name) =>
-        Services.GetRequiredService<ModLibraryStorage>().GetModFolder(new ModDraft { Id = modId, Name = name });
+    public string GetModDirectory(Guid modId, string name) =>
+        Services.GetRequiredService<ModLibraryStorage>().GetModDirectory(new ModDraft { Id = modId, Name = name });
 
     /// <summary>
     /// Read a response's JSON body the way the apps do.

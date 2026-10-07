@@ -72,7 +72,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $sanitizedCommit = ($Commit -replace '[\\/:*?"<>| ]', '-')
 # Kept short and close to the drive root: Android's build output nests deep enough (obj/bin under several
-# platform/ABI folders) that a worktree under %TEMP% alone can exceed Windows' path-length limit on removal.
+# platform/ABI directories) that a worktree under %TEMP% alone can exceed Windows' path-length limit on removal.
 $worktreeRoot = (Get-Item $repoRoot).PSDrive.Root
 $worktreePath = Join-Path $worktreeRoot "azlmv-$sanitizedCommit"
 

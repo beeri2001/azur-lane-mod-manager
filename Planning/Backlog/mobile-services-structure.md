@@ -1,4 +1,4 @@
-# Group the MobileApp's Services into subfolders, or split into projects
+# Group the MobileApp's Services into subdirectories, or split into projects
 
 - **Status:** Done - split into three new projects (`ApiIntegration`, `ModSync`, `ModInstall`)
 - **Origin:** user, 2026-09-27 ("group the MobileApp's services into a couple of sub-directories for cleaner structure, or maybe even add some more projects to split features")
@@ -6,7 +6,7 @@
 
 ## What
 
-`MobileApp/AzurLaneModManager.MobileApp/Services` is one flat folder with 15 files covering unrelated things: navigation and
+`MobileApp/AzurLaneModManager.MobileApp/Services` is one flat directory with 15 files covering unrelated things: navigation and
 dialogs (`INavigationService`, `NavigationService`, `PageRegistry`, `IDialogService`, `DialogService`), discovery and sync
 (`ApiDiscoveryService`, `ModSyncService`), the local mod library on disk (`LocalModStorage`), installing mods
 (`ModInstaller`, `ModInstallException`), the game and Shizuku's setup form (`GameLauncher`, `IGameLauncher`,
@@ -15,19 +15,19 @@ groups, the details form, more of the install feature).
 
 ## Options
 
-- **Subfolders inside `Services`**, grouped by what they are about (for example `Navigation/`, `Sync/`, `Install/`,
+- **Subdirectories inside `Services`**, grouped by what they are about (for example `Navigation/`, `Sync/`, `Install/`,
   `Theme/`). Cheap, no project reference changes, easy to do incrementally.
 - **More projects**, the way `AzurLaneModManager.MobileApp.ShizukuAccess` already split the Shizuku binding and file access
   out. A candidate: an install/library project (`ModInstaller`, `LocalModStorage`, the mod-library layout) that does not need
   MAUI, similar to how `ShizukuAccess` is net10.0-android but conceptually separate. Bigger change, real project references,
   worth doing only where a piece is genuinely reusable or independently testable.
 
-Not decided which; both are reasonable, and they are not mutually exclusive (subfolders now, a project split later if a
+Not decided which; both are reasonable, and they are not mutually exclusive (subdirectories now, a project split later if a
 piece grows enough to earn one).
 
 ## Direction (2026-09-27)
 
-The user prefers moving isolated features into their own projects over subfolders, following the existing
+The user prefers moving isolated features into their own projects over subdirectories, following the existing
 `AzurLaneModManager.MobileApp.<Feature>` naming (`ShizukuAccess`, `Prototyping`). A new project does not need to be
 consumable by other projects up front - if that need shows up later, move it then rather than designing for it now.
 
@@ -64,18 +64,18 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
   more general and other Api-using features may want it later, per the user's request.
 - **`AzurLaneModManager.MobileApp.ModSync`** (net10.0-android, references `ApiIntegration` and `ModInstall`):
   `ModSyncService` and `SyncStateChanged`. Needs `ModInstall` for `LocalModStorage` (sync writes downloaded files
-  there and deletes a removed mod's folder).
+  there and deletes a removed mod's directory).
 - **`AzurLaneModManager.MobileApp.ModInstall`** (net10.0-android, `UseMauiEssentials=true`; not plain net10.0 as
   first planned - `LocalModStorage` needs `Microsoft.Maui.Storage.FileSystem.AppDataDirectory`, which is not
   available outside an Android/MAUI target): `ModInstaller`, `LocalModStorage`, `ModInstallActivity`,
   `ModInstallExceptionMessages`, `IGameLauncher`, `ModInstallStateChanged`, `ModInstallProgressChanged`, and all
-  7 exception types (now under an `Exceptions/` subfolder of this project, not the main app).
+  7 exception types (now under an `Exceptions/` subdirectory of this project, not the main app).
   Later (2026-10-06) it became plain `net10.0` after all, for the tests: `LocalModStorage` became
   `LocalModStorageService`, which the app gives its directory (`FileSystem.AppDataDirectory/ModLibrary`).
 - **`ModCatalogChanged`** moved from `MobileApp/Events` into `AzurLaneModManager.Core/Events` - it is the one
   event genuinely shared between `ModSync` (publishes it) and `ModInstall` (subscribes, to forget removed mods'
   gates), and putting it in Core avoids a circular reference between those two projects.
-- Stayed in the main app's `Services` folder (cross-cutting app plumbing, not an isolated feature):
+- Stayed in the main app's `Services` directory (cross-cutting app plumbing, not an isolated feature):
   `INavigationService`/`NavigationService`/`PageRegistry`, `IDialogService`/`DialogService`, `ThemeService`,
   `AndroidErrorReporter`, `ShizukuFormLauncher`, and `GameLauncher` (the Android implementation of the now-moved
   `IGameLauncher`, same split as Shizuku's file reader/writer against their portable interfaces).

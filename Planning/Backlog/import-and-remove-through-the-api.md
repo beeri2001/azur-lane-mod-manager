@@ -8,14 +8,14 @@
 ## What
 
 In the intended design the DesktopApp imports a mod and uploads its metadata and file bytes to the Api. Until now mods got
-into the Api only through command-line arguments in `Program.cs` (`import <format> <folder>`, which reads a folder on the
+into the Api only through command-line arguments in `Program.cs` (`import <format> <directory>`, which reads a directory on the
 Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real catalog.
 
 ## Decisions (user, 2026-09-26)
 
 1. **Staged upload:** start (metadata and the files to expect), one request per file, commit; atomic, and a failed file can
    be sent again.
-2. **The Api does not read folders at all.** The folder reading and the folder import live in the desktop UI, which sends the
+2. **The Api does not read directories at all.** The directory reading and the directory import live in the desktop UI, which sends the
    results to the Api. So no endpoint lists the import formats either.
 3. **Everyone can write, no checks for now** (see [auth-and-pairing.md](auth-and-pairing.md)).
 4. **The `import`, `formats` and `remove` commands stay as test tools** until the desktop app can do the same.
@@ -32,10 +32,10 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
   `DELETE /mods/{id}/draft` (cancel), `GET /mods/drafts` (so a client that lost the id of its draft finds it again by name)
   and `DELETE /mods/{id}`; described in [api.md](../api.md) ("Drafts: uploading and deleting mods"). The request classes are in Core, so the Api and the desktop app share
   the routes; the rules live in `ModDraftService`; each endpoint is a thin class of its own.
-- `ModLibraryStorage` got a stream-based `SaveFileAsync` and a `SavePreviewAsync` (PNG or JPEG only); the folder import uses
+- `ModLibraryStorage` got a stream-based `SaveFileAsync` and a `SavePreviewAsync` (PNG or JPEG only); the directory import uses
   the same code through the old path-based method.
 - **Drafts are persistent, in the database** (user, 2026-09-26): a draft is a `ModDraft` row (with its files) in its own
-  tables, written after every step; drafts do not expire, and the stale-directory cleanup counts their folders as pointed
+  tables, written after every step; drafts do not expire, and the stale-directory cleanup counts their directories as pointed
   to. A draft goes away by commit (one transaction with adding the mod) or cancel. `Mod` and `ModDraft` share an abstract
   `ModMetadata`. This needed catalog schema version 3: the Api's database has to be deleted and imported again (there are
   no migrations; real migrations are an action point for later).
@@ -46,12 +46,12 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 
 ## Still open
 
-- **The desktop client:** the DesktopApp now runs on Windows (2026-10-06) but has no screens yet. It has to pick a folder or a file, read it with the
+- **The desktop client:** the DesktopApp now runs on Windows (2026-10-06) but has no screens yet. It has to pick a directory or a file, read it with the
   new importer ([../importer.md](../importer.md), `ImportPlanner`), show the plan for review, and upload the accepted mods
   with the request classes. The review screen must validate thoroughly
   before the user can accept (user, 2026-09-29; the rules are in the design, "Where it runs").
 - **Editing a mod** (`PUT /mods/{id}`): renaming and changing its metadata, bumping the revision (the sync already handles a
-  renamed mod's folder). Not built.
+  renamed mod's directory). Not built.
 - **Safety:** these endpoints change data and the Api has no login; the network is the trust ([auth-and-pairing.md](auth-and-pairing.md)).
 - **Resuming inside one file:** an interrupted big file is sent again from the start (per-file resume is not built).
 - **Abandoned drafts:** they never expire, so a client (or the user) has to cancel a draft it no longer wants; a cleanup of

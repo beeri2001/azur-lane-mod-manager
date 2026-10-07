@@ -23,7 +23,7 @@ public sealed class ConcurrencyDebugService
     /// <param name="fileReader">The same reader the rest of the app uses.</param>
     /// <param name="fileWriter">The same writer the rest of the app uses; its in-progress-path guard is per instance, so this must be the shared one.</param>
     /// <param name="sampleReadDirectoryPath">A small, real, read-only directory to pick sample files from for the read test.</param>
-    /// <param name="gameFilesPath">The game's files directory; the scratch folder for the write test is created inside it.</param>
+    /// <param name="gameFilesPath">The game's files directory; the scratch directory for the write test is created inside it.</param>
     public ConcurrencyDebugService(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, string sampleReadDirectoryPath, string gameFilesPath)
     {
         _fileReader = fileReader;
@@ -100,7 +100,7 @@ public sealed class ConcurrencyDebugService
     public async Task<string> RunConcurrentWritesAsync()
     {
         StringBuilder report = new();
-        report.Append("Concurrent writes (scratch folder alm_probe in the game's files):");
+        report.Append("Concurrent writes (scratch directory alm_probe in the game's files):");
 
         string sharedPath = $"{_probeDirectoryPath}/concurrent_shared.bin";
         string pathC = $"{_probeDirectoryPath}/concurrent_c.bin";
@@ -179,7 +179,7 @@ public sealed class ConcurrencyDebugService
         const int iterations = 5;
 
         StringBuilder report = new();
-        report.Append($"Concurrent write + delete, same path, {iterations} attempts (scratch folder alm_probe):");
+        report.Append($"Concurrent write + delete, same path, {iterations} attempts (scratch directory alm_probe):");
 
         try
         {
@@ -281,7 +281,7 @@ public sealed class ConcurrencyDebugService
             {
                 await _fileWriter.DeleteAsync(_probeDirectoryPath, recursive: true);
                 report.AppendLine();
-                report.Append("cleanup: removed the scratch folder");
+                report.Append("cleanup: removed the scratch directory");
             }
         }
         catch (Exception exception)

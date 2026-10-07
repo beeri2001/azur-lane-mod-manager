@@ -1,7 +1,7 @@
 # Backlog
 
 Smaller work items, ideas, open bugs and reminders, one file per item. The larger initiatives are the epics in
-[../use-cases-and-epics.md](../use-cases-and-epics.md); this folder is for the pieces that are not an epic of their own.
+[../use-cases-and-epics.md](../use-cases-and-epics.md); this directory is for the pieces that are not an epic of their own.
 
 Each file has the same layout: a title, a short header (status, origin, related items), then what it is about, what has
 been done, and the open points. When an item is finished, set its status to Done and keep the file, so the decisions stay
@@ -25,9 +25,9 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
-| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
+| [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
-| [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
+| [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | To do |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |

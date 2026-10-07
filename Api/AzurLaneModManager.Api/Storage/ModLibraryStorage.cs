@@ -4,7 +4,7 @@ using AzurLaneModManager.Core.Mods;
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModFolderLayout"/>): the files at
+/// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModDirectoryLayout"/>): the files at
 /// their game paths relative to the game's AssetBundles directory, and the preview image next to them. Nothing here
 /// depends on where a file goes in the game, and a mod's directory can be moved as a whole.
 /// </summary>
@@ -18,23 +18,23 @@ public sealed class ModLibraryStorage
     private const int CopyBufferSize = 81920;
     private const string UploadedPreviewTemporaryName = "uploaded-image.tmp";
 
-    private readonly string _libraryFolder;
+    private readonly string _libraryDirectory;
 
     public ModLibraryStorage(StorageLocations storageLocations)
     {
-        _libraryFolder = Path.GetFullPath(storageLocations.ModLibraryDirectory);
+        _libraryDirectory = Path.GetFullPath(storageLocations.ModLibraryDirectory);
 
-        Directory.CreateDirectory(_libraryFolder);
+        Directory.CreateDirectory(_libraryDirectory);
     }
 
     /// <summary>
-    /// The folder of a mod (which may not exist yet).
+    /// The directory of a mod (which may not exist yet).
     /// </summary>
-    public string GetModFolder(ModMetadata mod) =>
-        Path.Combine(_libraryFolder, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
+    public string GetModDirectory(ModMetadata mod) =>
+        Path.Combine(_libraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, mod.Name));
 
     /// <summary>
-    /// Copy a file into the mod's folder while hashing it, and return its SHA-256 (lowercase hex) and length.
+    /// Copy a file into the mod's directory while hashing it, and return its SHA-256 (lowercase hex) and length.
     /// </summary>
     public async Task<(string Hash, long Length)> SaveFileAsync(ModMetadata mod, string targetPath, string sourcePath, CancellationToken cancellationToken = default)
     {
@@ -71,16 +71,16 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Copy the mod's preview image into its directory, named <see cref="ModFolderLayout.PreviewFileName"/> with an
+    /// Copy the mod's preview image into its directory, named <see cref="ModDirectoryLayout.PreviewFileName"/> with an
     /// extension that matches what the image really is (the picture's own file name can say anything).
     /// </summary>
     public void SavePreview(ModMetadata mod, string sourcePath)
     {
-        string modFolder = GetModFolder(mod);
-        Directory.CreateDirectory(modFolder);
+        string modDirectory = GetModDirectory(mod);
+        Directory.CreateDirectory(modDirectory);
 
         DeletePreview(mod);
-        File.Copy(sourcePath, Path.Combine(modFolder, ModFolderLayout.PreviewFileName + DetectExtension(sourcePath)), overwrite: true);
+        File.Copy(sourcePath, Path.Combine(modDirectory, ModDirectoryLayout.PreviewFileName + DetectExtension(sourcePath)), overwrite: true);
     }
 
     /// <summary>
@@ -90,11 +90,11 @@ public sealed class ModLibraryStorage
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public async Task SavePreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default)
     {
-        string modFolder = GetModFolder(mod);
-        Directory.CreateDirectory(modFolder);
+        string modDirectory = GetModDirectory(mod);
+        Directory.CreateDirectory(modDirectory);
 
         // Not named "preview.*", so that it is never taken for a stored preview while it is being written.
-        string temporaryPath = Path.Combine(modFolder, UploadedPreviewTemporaryName);
+        string temporaryPath = Path.Combine(modDirectory, UploadedPreviewTemporaryName);
 
         try
         {
@@ -113,7 +113,7 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// The stored file's path, or null when it is not in the library (a path that would leave the mod's folder is never
+    /// The stored file's path, or null when it is not in the library (a path that would leave the mod's directory is never
     /// in the library).
     /// </summary>
     public string? FindFile(ModMetadata mod, ModFile file)
@@ -131,17 +131,17 @@ public sealed class ModLibraryStorage
     }
 
     public string? FindPreview(ModMetadata mod) =>
-        ModFolderLayout.FindPreview(GetModFolder(mod));
+        ModDirectoryLayout.FindPreview(GetModDirectory(mod));
 
     /// <summary>
-    /// Delete the mod's whole folder: its files and its preview.
+    /// Delete the mod's whole directory: its files and its preview.
     /// </summary>
     public void DeleteMod(ModMetadata mod)
     {
-        string modFolder = GetModFolder(mod);
+        string modDirectory = GetModDirectory(mod);
 
-        if (Directory.Exists(modFolder))
-            Directory.Delete(modFolder, recursive: true);
+        if (Directory.Exists(modDirectory))
+            Directory.Delete(modDirectory, recursive: true);
     }
 
     /// <summary>
@@ -153,14 +153,14 @@ public sealed class ModLibraryStorage
     /// </summary>
     public IReadOnlyList<StaleDirectory> FindStaleDirectories(IEnumerable<ModMetadata> mods)
     {
-        HashSet<string> modFolders = mods
-            .Select(GetModFolder)
+        HashSet<string> modDirectories = mods
+            .Select(GetModDirectory)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         DateTime staleBefore = DateTime.UtcNow - StaleAfter;
 
         IEnumerable<StaleDirectory> query =
-            from directory in Directory.EnumerateDirectories(_libraryFolder)
-            where !modFolders.Contains(directory)
+            from directory in Directory.EnumerateDirectories(_libraryDirectory)
+            where !modDirectories.Contains(directory)
             where GetLastWriteTimeUtc(directory) < staleBefore
             select DescribeDirectory(directory);
 
@@ -173,7 +173,7 @@ public sealed class ModLibraryStorage
     public void DeleteStaleDirectory(StaleDirectory staleDirectory)
     {
         string? parentDirectory = Path.GetDirectoryName(staleDirectory.FullPath);
-        if (!string.Equals(parentDirectory, Path.TrimEndingDirectorySeparator(_libraryFolder), StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(parentDirectory, Path.TrimEndingDirectorySeparator(_libraryDirectory), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"'{staleDirectory.FullPath}' is not a directory directly inside the mod library.");
 
         Directory.Delete(staleDirectory.FullPath, recursive: true);
@@ -202,9 +202,9 @@ public sealed class ModLibraryStorage
             File.Delete(existingPreview);
     }
 
-    // A path that would leave the mod's folder is refused (ModFolderLayout throws InvalidDataException).
+    // A path that would leave the mod's directory is refused (ModDirectoryLayout throws InvalidDataException).
     private string GetFilePath(ModMetadata mod, string targetPath) =>
-        Path.Combine(GetModFolder(mod), ModFolderLayout.GetRelativeFilePath(targetPath));
+        Path.Combine(GetModDirectory(mod), ModDirectoryLayout.GetRelativeFilePath(targetPath));
 
     // PNG and JPEG are recognised by their first bytes; anything else keeps the extension it had.
     private static string DetectExtension(string imagePath)
@@ -215,7 +215,7 @@ public sealed class ModLibraryStorage
 
         string ownExtension = Path.GetExtension(imagePath);
 
-        return ownExtension.Length > 0 ? ownExtension.ToLowerInvariant() : ModFolderLayout.GetPreviewExtension(null);
+        return ownExtension.Length > 0 ? ownExtension.ToLowerInvariant() : ModDirectoryLayout.GetPreviewExtension(null);
     }
 
     // The extension of a PNG or JPEG image, told from its first bytes, or null for anything else.
@@ -226,10 +226,10 @@ public sealed class ModLibraryStorage
         int readCount = stream.Read(header, 0, header.Length);
 
         if (readCount == header.Length && header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47)
-            return ModFolderLayout.GetPreviewExtension("image/png");
+            return ModDirectoryLayout.GetPreviewExtension("image/png");
 
         if (readCount >= 2 && header[0] == 0xFF && header[1] == 0xD8)
-            return ModFolderLayout.GetPreviewExtension("image/jpeg");
+            return ModDirectoryLayout.GetPreviewExtension("image/jpeg");
 
         return null;
     }

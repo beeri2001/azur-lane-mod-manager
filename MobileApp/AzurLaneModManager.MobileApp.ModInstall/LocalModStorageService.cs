@@ -4,7 +4,7 @@ namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
 /// Where the synced mods are kept on the phone, in the app's own storage: the same layout as the Api's library (see
-/// <see cref="ModFolderLayout"/>), one directory per mod with its files at their game paths relative to AssetBundles and
+/// <see cref="ModDirectoryLayout"/>), one directory per mod with its files at their game paths relative to AssetBundles and
 /// its preview image next to them. The one difference is the preview's name: once shown, it carries the time it was
 /// noticed (preview.638...png, see <see cref="StampPreview"/>), so a replaced preview is a different file to the image
 /// cache.
@@ -23,14 +23,14 @@ public sealed class LocalModStorageService
     /// The directory of a mod (which may not exist yet).
     /// </summary>
     public string GetModDirectory(Mod mod) =>
-        Path.Combine(_modLibraryDirectory, ModFolderLayout.GetFolderName(mod.Id, mod.Name));
+        Path.Combine(_modLibraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, mod.Name));
 
     /// <summary>
     /// Where a mod's file is (or will be) stored.
     /// </summary>
     /// <exception cref="InvalidDataException">The path would leave the mod's directory.</exception>
     public string GetFilePath(Mod mod, ModFile file) =>
-        Path.Combine(GetModDirectory(mod), ModFolderLayout.GetRelativeFilePath(file.TargetPath));
+        Path.Combine(GetModDirectory(mod), ModDirectoryLayout.GetRelativeFilePath(file.TargetPath));
 
     /// <summary>
     /// Whether every file of the mod is on the phone in full (the size the catalog says). A mod with a file whose path is
@@ -52,7 +52,7 @@ public sealed class LocalModStorageService
     /// The mod's preview image, or null when it is not on the phone (yet).
     /// </summary>
     public string? FindPreview(Mod mod) =>
-        ModFolderLayout.FindPreview(GetModDirectory(mod));
+        ModDirectoryLayout.FindPreview(GetModDirectory(mod));
 
     /// <summary>
     /// Give a preview that was just downloaded (preview.png) a name with the time it was noticed, preview.(UTC ticks).png.
@@ -63,10 +63,10 @@ public sealed class LocalModStorageService
     {
         string? preview = FindPreview(mod);
 
-        if (preview is null || Path.GetFileNameWithoutExtension(preview) != ModFolderLayout.PreviewFileName)
+        if (preview is null || Path.GetFileNameWithoutExtension(preview) != ModDirectoryLayout.PreviewFileName)
             return;
 
-        File.Move(preview, Path.Combine(GetModDirectory(mod), $"{ModFolderLayout.PreviewFileName}.{DateTime.UtcNow.Ticks}{Path.GetExtension(preview)}"));
+        File.Move(preview, Path.Combine(GetModDirectory(mod), $"{ModDirectoryLayout.PreviewFileName}.{DateTime.UtcNow.Ticks}{Path.GetExtension(preview)}"));
     }
 
     public void DeleteModDirectory(Mod mod)

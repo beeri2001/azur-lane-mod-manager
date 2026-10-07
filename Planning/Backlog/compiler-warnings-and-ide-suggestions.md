@@ -19,7 +19,7 @@ template.
 ## IDE suggestions (2026-09-26)
 
 The `IDE...` hints the IDE shows are not printed by a normal build. They can be listed from the command line with
-`dotnet format style <project> --severity info --verify-no-changes --report <folder>` (for the mobile projects with
+`dotnet format style <project> --severity info --verify-no-changes --report <directory>` (for the mobile projects with
 `JavaSdkDirectory` and `AndroidSdkDirectory` set as environment variables). There were **227**:
 
 | Rule | Hits | What was done |

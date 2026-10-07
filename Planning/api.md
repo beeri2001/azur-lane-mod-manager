@@ -11,15 +11,15 @@ write through it rather than holding their own independent copies of the truth. 
 `AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net10.0`, so it builds for Windows and Linux; plain
 `MapGet` endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
 - SQLite catalog through the shared `AzurLaneModManager.Data` project (the same mapping the phone uses) and the
-  mod files' bytes in one folder per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
+  mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
   `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
   Environment variables inside a path, such as `%LocalAppData%`, are expanded. On the development PC the data
-  directory is the repo's own `Data/` folder (2026-09-25), set in `appsettings.Local.json`, so it is easy to reach from
-  the editor; `Data/.gitignore` ignores everything in it except itself, so the folder exists in git but its contents never
+  directory is the repo's own `Data/` directory (2026-09-25), set in `appsettings.Local.json`, so it is easy to reach from
+  the editor; `Data/.gitignore` ignores everything in it except itself, so the directory exists in git but its contents never
   get committed.
 - The routes are defined once, as request objects in `AzurLaneModManager.Core/Requests` (`GetModsRequest`,
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`, and the draft, upload and delete requests
@@ -43,16 +43,16 @@ write through it rather than holding their own independent copies of the truth. 
   delete anything, and like all of them they have no login (see
   [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
 - **Drafts: uploading and deleting mods** (built 2026-09-26, for the desktop app; `Api/AzurLaneModManager.Api/Drafts` and
-  the `...ModDraft...`/`UploadMod...`/`DeleteMod` endpoints). The Api never reads folders over HTTP: the desktop UI reads a
-  folder (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
+  the `...ModDraft...`/`UploadMod...`/`DeleteMod` endpoints). The Api never reads directories over HTTP: the desktop UI reads a
+  directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
   1. `POST /mods/drafts` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors, source, the
      game paths of the files to expect, and whether a preview follows) answers `201` with the id the mod will get,
      a plain GUID as JSON. `409` when a mod with that name exists or is being drafted; `400` for no name, no
-     category, no files, a game path that leaves the mod's folder, or the same path twice.
+     category, no files, a game path that leaves the mod's directory, or the same path twice.
   2. `PUT /mods/{modId}/draft/files/{game path}` streams one announced file as the body (no size limit; the Api hashes
-     while it writes, into the mod's folder in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
+     while it writes, into the mod's directory in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
      length), so the client can compare the hash with its own. The path is matched ignoring letter case; sending a file
      again replaces it; `400` for a file that was not announced. `PUT /mods/{modId}/draft/preview` does the same for the
      preview (PNG or JPEG only, kept as `preview.<extension>`, no hash, `204`), and only when the draft announced one. (The
@@ -65,7 +65,7 @@ write through it rather than holding their own independent copies of the truth. 
   database**, in their own tables (`ModDrafts`, `ModDraftFiles`, apart from `Mods` and `ModFiles`), so a draft survives an Api
   restart and waits until it is committed or cancelled; drafts never expire. `Mod` and `ModDraft` share their description
   through an abstract `ModMetadata` (mapped as table per concrete type), so no query for mods can return a draft, and the
-  stale-directory cleanup counts a draft's folder as pointed to, like a mod's. The commit is one database transaction: the mod
+  stale-directory cleanup counts a draft's directory as pointed to, like a mod's. The commit is one database transaction: the mod
   is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
   `start` (or restarted) finds its draft again by name, sends the files that are still missing and commits. The requests are
@@ -150,8 +150,8 @@ to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/s
 epics table). Candidate hook for the recognition, not decided: their `ModFile` target paths name the same skin's
 bundles (`tiancheng_cv_2` in both), which ties in with `SkinFileId` and the character/skin catalog.
 
-Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a folder
-path would let anyone on the network make the Api read arbitrary folders and serve them back. Uploading mod
+Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a directory
+path would let anyone on the network make the Api read arbitrary directories and serve them back. Uploading mod
 bytes from the desktop app does not have that problem, and is built (see "Drafts: uploading and deleting mods" above).
 
 The in-game mod types the user means (2026-09-25): live2d skin, dynamic skin, static skin, loading background and
@@ -168,10 +168,10 @@ Real data imported so far (2026-09-25), kept small for testing (the user does no
 115 mods (2.75 GB) of `Third Party Mods/Discord/Download 2026-09-16` (70 `live2d`, 45 `dynamic`), the three
 login/background files of `Discord/Small Files`, and one example of each structure found in `AL Modpack v0.92`
 and `minori_uwu - f95zone` (20 mods, about 250 MB: static skins with `painting`/`paintingface`/`shipyardicon`
-in their combinations, live2d and dynamic combinations, the extra `herohrzicon`/`squareicon` folders, version and
-region subfolders, a spinepainting-only mod, and two loading-screen mods). The catalog is now 138 mods and 204
+in their combinations, live2d and dynamic combinations, the extra `herohrzicon`/`squareicon` directories, version and
+region subdirectories, a spinepainting-only mod, and two loading-screen mods). The catalog is now 138 mods and 204
 files, 14 with previews, 17 with several files. The rest of the modpack and the 62 GB minori collection are not
-imported; the modpack also has structures the format rejects on purpose (typo'd folders, nested `texture2d`,
+imported; the modpack also has structures the format rejects on purpose (typo'd directories, nested `texture2d`,
 `.rar` archives), which would each need a fix in the pack or a new format.
 
 ## Responsibilities (target)
@@ -190,8 +190,8 @@ a handful of clients at most). Holds `Mod`/`ModFile` metadata only - never the f
 
 ## Mod file storage
 
-The Api keeps every mod's files in **one folder of its own** in the mod library (decided 2026-09-25, user), so a
-mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Core.Mods.ModFolderLayout`, and the phone
+The Api keeps every mod's files in **one directory of its own** in the mod library (decided 2026-09-25, user), so a
+mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Core.Mods.ModDirectoryLayout`, and the phone
 uses exactly the same one:
 
 ```
@@ -203,19 +203,19 @@ uses exactly the same one:
         preview.png                                  <- the preview image, named for what it really is
 ```
 
-- Inside a mod's folder the files sit at their `TargetPath` **without the `AssetBundles` level** (nothing outside
-  `AssetBundles` is of interest); the subfolders are the game's own.
-- The folder name is the mod's name (readable when browsing; characters that are not allowed in file names on
+- Inside a mod's directory the files sit at their `TargetPath` **without the `AssetBundles` level** (nothing outside
+  `AssetBundles` is of interest); the subdirectories are the game's own.
+- The directory name is the mod's name (readable when browsing; characters that are not allowed in file names on
   Windows are replaced, and the name is cut at 80 characters) plus the start of its id, which keeps two mods with the
-  same name apart. The folder follows the name, so it has to be renamed when a mod is renamed (the phone does that
+  same name apart. The directory follows the name, so it has to be renamed when a mod is renamed (the phone does that
   when it syncs a renamed mod; the Api has no rename yet).
-- A path that would leave the mod's folder (`..`) is refused. The catalog still identifies files by `ModFile.Id`, and
+- A path that would leave the mod's directory (`..`) is refused. The catalog still identifies files by `ModFile.Id`, and
   clients never see the physical path: they use `GET /mods/{modId}/files/{fileId}` (see
-  [mobile-api-contract.md](mobile-api-contract.md)) and the Api finds the file from the mod's folder and the file's
-  `TargetPath`. Removing a mod deletes its whole folder; a failed import deletes what it copied so far.
-- Configuration: `Storage:ModLibraryDirectory` (default `<data dir>/ModLibrary`). There is no separate previews folder
+  [mobile-api-contract.md](mobile-api-contract.md)) and the Api finds the file from the mod's directory and the file's
+  `TargetPath`. Removing a mod deletes its whole directory; a failed import deletes what it copied so far.
+- Configuration: `Storage:ModLibraryDirectory` (default `<data dir>/ModLibrary`). There is no separate previews directory
   any more.
-- **No migration:** a library made before this layout (files kept flat, named by their id, and a separate previews folder)
+- **No migration:** a library made before this layout (files kept flat, named by their id, and a separate previews directory)
   is not converted (user's decision, 2026-09-25): delete the Api's data directory and import again.
 
 Implemented 2026-09-25.

@@ -81,7 +81,7 @@ the library.
 
 ## Real-bundle test (2026-09-27)
 
-Before committing, per the user's requirement, tested with two real mods (not the `alm_probe` scratch folder): the
+Before committing, per the user's requirement, tested with two real mods (not the `alm_probe` scratch directory): the
 Amagi(CV) "Throne of Fallen Petals" live2d skin and a freshly downloaded login screen (`login_260924`), imported through
 the actual importer, installed and uninstalled through the app's own UI on MuMu. Both verified byte-for-byte on-device
 (`adb sha256sum`, `root`-owned confirming Shizuku wrote them) and **confirmed visually correct in-game** by the user

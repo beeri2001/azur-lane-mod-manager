@@ -8,7 +8,7 @@ namespace AzurLaneModManager.Api.Drafts;
 /// <summary>
 /// Receives a mod from a client in steps: start a draft (the metadata and the files to expect), one request per file (and one
 /// for the preview), then commit. The draft is kept in the catalog database, in its own tables, so it survives a restart of
-/// the Api and waits until its client commits or cancels it: drafts never expire. The files go straight into the mod's folder
+/// the Api and waits until its client commits or cancels it: drafts never expire. The files go straight into the mod's directory
 /// in the library, and the mod only exists in the catalog once the draft is committed.
 /// </summary>
 public sealed class ModDraftService
@@ -221,7 +221,7 @@ public sealed class ModDraftService
         };
     }
 
-    // A path that would leave the mod's folder, or that is announced twice, is refused before anything is stored.
+    // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
     private static List<string> CheckFilePaths(IEnumerable<string> announcedPaths)
     {
         List<string> filePaths = [];
@@ -230,7 +230,7 @@ public sealed class ModDraftService
         {
             try
             {
-                ModFolderLayout.GetRelativeFilePath(path);
+                ModDirectoryLayout.GetRelativeFilePath(path);
             }
             catch (InvalidDataException exception)
             {

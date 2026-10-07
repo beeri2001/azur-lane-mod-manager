@@ -82,7 +82,7 @@ state is kept when a mod is updated), then downloads every preview image and eve
 Previews and mod files go through one download path: the request object (from `AzurLaneModManager.Core/Requests`, the
 same route definitions the Api maps its endpoints from), streamed to a temporary file, checked against `ContentHash`
 when there is one (previews have none), and moved into place. Files live in the app's own storage
-(`ModLibrary/<mod name> [<short id>]/...`, the same per-mod folder layout as the Api's library, see [api.md](api.md)). A failed download does not stop the others and is tried again by the next
+(`ModLibrary/<mod name> [<short id>]/...`, the same per-mod directory layout as the Api's library, see [api.md](api.md)). A failed download does not stop the others and is tried again by the next
 sync. A file already on the phone only counts as present when its size matches `ContentLength`, and a failed or
 interrupted download deletes its temporary file. Verified on the MuMu emulator with a small test catalog (37 checks,
 all passing): fresh sync with matching hashes; a second sync that changes nothing; a mod removed and one added on the

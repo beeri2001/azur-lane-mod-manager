@@ -21,15 +21,15 @@ public sealed class CancelTests
         TestMod testMod = TestMod.Factory.Create("Cancelled mod");
         Guid modId = await testMod.StartDraftAsync(host);
         using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, testMod.Files.Keys.First());
-        string modFolder = host.GetModFolder(modId, testMod.Start.Name);
-        bool folderExistedBefore = Directory.Exists(modFolder);
+        string modDirectory = host.GetModDirectory(modId, testMod.Start.Name);
+        bool directoryExistedBefore = Directory.Exists(modDirectory);
 
         using HttpResponseMessage cancelResponse = await host.SendAsync(new CancelModDraftRequest(modId));
         using HttpResponseMessage secondCancelResponse = await host.SendAsync(new CancelModDraftRequest(modId));
 
-        Assert.True(folderExistedBefore);
+        Assert.True(directoryExistedBefore);
         Assert.Equal(HttpStatusCode.NoContent, cancelResponse.StatusCode);
-        Assert.False(Directory.Exists(modFolder));
+        Assert.False(Directory.Exists(modDirectory));
         Assert.Empty(await host.GetDraftsAsync());
         Assert.Equal(HttpStatusCode.NotFound, secondCancelResponse.StatusCode);
     }

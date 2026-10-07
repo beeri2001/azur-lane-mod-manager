@@ -12,7 +12,7 @@ Each project under test has its own xUnit v3 test project in `Tests/`, named aft
 one shared `Tests/AzurLaneModManager.Tests` on 2026-10-07):
 
 - `AzurLaneModManager.Core.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler, main-thread
-  delivery, concurrency, async handlers), `ModFolderLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
+  delivery, concurrency, async handlers), `ModDirectoryLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
 - `AzurLaneModManager.Mvvm.Tests`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`,
   `ExceptionMessages`.
 - `AzurLaneModManager.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
@@ -70,14 +70,14 @@ Add test projects (xUnit, in the solution) and move the throwaway checks into th
   concurrency
 - the commands and `ViewModelBase` in `AzurLaneModManager.Mvvm`
 - the catalog store's first-use lock: many callers on a new database, and a failing setup
-- `ModFolderLayout`: path rules such as `..` and the removed `AssetBundles` level
+- `ModDirectoryLayout`: path rules such as `..` and the removed `AssetBundles` level
 - the Api's `remove` order
 - the Api's draft endpoints: 62 checks and a restart run, described in [api-draft-tests.md](api-draft-tests.md)
 
 ## What does not convert
 
 The device runs (MuMu, the phone: sync, discovery, the UI click-through) need Android, so they stay outside the repo as
-scripts for now; decide later whether to keep them in the repo (for example a `Testing/` folder with a README). Parts of
+scripts for now; decide later whether to keep them in the repo (for example a `Testing/` directory with a README). Parts of
 the sync suite could become xUnit tests if the sync core moved out of the Android project into a platform-neutral
 library, so it can run against the Api in-process. That would be a refactor and a separate decision.
 

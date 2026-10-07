@@ -1,4 +1,4 @@
-# Survey Azur Lane's AssetBundles folders
+# Survey Azur Lane's AssetBundles directories
 
 - **Status:** To do
 - **Origin:** user, 2026-09-27, after finding `loadingbg` holds several dated login/loading variants that rotate rather
@@ -10,19 +10,19 @@
 
 ## What
 
-`AssetBundles/` on the device has roughly 200 top-level folders (listed once already, 2026-09-27, on MuMu); only a handful
+`AssetBundles/` on the device has roughly 200 top-level directories (listed once already, 2026-09-27, on MuMu); only a handful
 are understood at all (`live2d`, `painting`, `paintingface`, `shipyardicon`, `spinepainting`, `loadingbg`). Go through the
-rest folder by folder: what kind of files are in it (single bundles like `loadingbg`, or something else), whether several
+rest directory by directory: what kind of files are in it (single bundles like `loadingbg`, or something else), whether several
 files compete for one visible "slot" the way the dated login screens do, whether file names follow a pattern that says what
-a file is (a ship id, a date, an event tag), and roughly how big/how many files each folder holds.
+a file is (a ship id, a date, an event tag), and roughly how big/how many files each directory holds.
 
 ## Why
 
 - `TypedBundleFoldersFormat`'s `KnownGameFolders` is a short, hand-picked allow-list; a real survey would show what other
-  folders a mod could legitimately target (loading/login already turned out to have a whole rotation, not one file).
+  directories a mod could legitimately target (loading/login already turned out to have a whole rotation, not one file).
 - Mod categories beyond skins and loading/login screens (mentioned as "later" in the domain model and use cases) need to
-  know which folders they touch before they can be modeled.
-- Understanding the rotation pattern (if `loadingbg` is not the only folder that has one) matters for both importing and
+  know which directories they touch before they can be modeled.
+- Understanding the rotation pattern (if `loadingbg` is not the only directory that has one) matters for both importing and
   for what "installed" should mean to the user (see the tracking note in [importer-real-world-problems.md]).
 
 ## Not decided

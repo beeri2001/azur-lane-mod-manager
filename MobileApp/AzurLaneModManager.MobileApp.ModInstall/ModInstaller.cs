@@ -323,7 +323,7 @@ public sealed class ModInstaller
             throw new ModNotFullySyncedException(mod);
     }
 
-    // Without this, Shizuku (running as root) would happily write or delete files under a game data folder that does not
+    // Without this, Shizuku (running as root) would happily write or delete files under a game data directory that does not
     // exist, leaving the mod marked installed with nothing real behind it.
     private void EnsureGameIsInstalled()
     {

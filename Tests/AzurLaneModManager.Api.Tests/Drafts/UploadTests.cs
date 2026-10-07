@@ -74,8 +74,8 @@ public sealed class UploadTests
             await host.SendAsync(new UploadModDraftPreviewRequest(modId, new MemoryStream(notAnImage)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        string modFolder = host.GetModFolder(modId, testMod.Start.Name);
-        string[] leftOver = Directory.Exists(modFolder) ? Directory.GetFileSystemEntries(modFolder) : [];
+        string modDirectory = host.GetModDirectory(modId, testMod.Start.Name);
+        string[] leftOver = Directory.Exists(modDirectory) ? Directory.GetFileSystemEntries(modDirectory) : [];
         Assert.Empty(leftOver);
     }
 
@@ -89,7 +89,7 @@ public sealed class UploadTests
         Mod mod = await testMod.UploadAndCommitAsync(host);
 
         Assert.True(mod.HasPreviewImage);
-        Assert.True(File.Exists(Path.Combine(host.GetModFolder(mod.Id, mod.Name), "preview.jpg")));
+        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), "preview.jpg")));
     }
 
     [Fact]

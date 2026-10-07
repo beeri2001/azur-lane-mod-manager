@@ -51,7 +51,7 @@ public sealed class StartDraftTests
     [InlineData("AssetBundles/../../outside", "AssetBundles/painting/x")]
     [InlineData("AssetBundles/painting/x", "AssetBundles/painting/x")]
     [InlineData("AssetBundles/painting/x", "assetbundles/PAINTING/X")]
-    public async Task RefusesAPathThatLeavesTheModsFolderOrIsAnnouncedTwice(string firstPath, string secondPath)
+    public async Task RefusesAPathThatLeavesTheModsDirectoryOrIsAnnouncedTwice(string firstPath, string secondPath)
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);

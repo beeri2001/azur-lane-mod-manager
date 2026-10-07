@@ -7,9 +7,9 @@ using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
 namespace AzurLaneModManager.MobileApp.Prototyping;
 
 /// <summary>
-/// Exercises the file writer for debugging: creates a scratch folder inside the game's files directory, writes
+/// Exercises the file writer for debugging: creates a scratch directory inside the game's files directory, writes
 /// and replaces a file in it, checks the results by reading them back, tries a few things that must be refused,
-/// and removes the scratch folder again.
+/// and removes the scratch directory again.
 /// </summary>
 public sealed class FileWriteDebugService
 {
@@ -23,7 +23,7 @@ public sealed class FileWriteDebugService
     private readonly string _probeDirectoryPath;
     private readonly string _probeFilePath;
 
-    /// <param name="gameFilesPath">The game's files directory; the scratch folder is created inside it.</param>
+    /// <param name="gameFilesPath">The game's files directory; the scratch directory is created inside it.</param>
     public FileWriteDebugService(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, string gameFilesPath)
     {
         _fileReader = fileReader;
@@ -39,7 +39,7 @@ public sealed class FileWriteDebugService
     public async Task<string> RunAsync()
     {
         StringBuilder report = new();
-        report.Append("Write check (scratch folder alm_probe in the game's files):");
+        report.Append("Write check (scratch directory alm_probe in the game's files):");
 
         byte[] firstContent = CreateContent(1, FirstContentSize);
         byte[] secondContent = CreateContent(2, SecondContentSize);
@@ -114,7 +114,7 @@ public sealed class FileWriteDebugService
     public async Task<string> RunExtraChecksAsync()
     {
         StringBuilder report = new();
-        report.Append("Extra checks (scratch folder alm_probe in the game's files):");
+        report.Append("Extra checks (scratch directory alm_probe in the game's files):");
 
         byte[] originalContent = CreateContent(3, 1024 * 1024);
         byte[] keepContent = CreateContent(4, 64 * 1024);
@@ -125,7 +125,7 @@ public sealed class FileWriteDebugService
 
         try
         {
-            await RunStepAsync(report, "remove a leftover scratch folder (if any)", RemoveLeftoverScratchFolderStepAsync);
+            await RunStepAsync(report, "remove a leftover scratch directory (if any)", RemoveLeftoverScratchDirectoryStepAsync);
             await RunStepAsync(report, "write a 1 MB file", WriteOneMegabyteFileStepAsync);
 
             // The source stops with an error halfway. The partial data must not replace the file.
@@ -145,12 +145,12 @@ public sealed class FileWriteDebugService
 
         return report.ToString();
 
-        async Task RemoveLeftoverScratchFolderStepAsync()
+        async Task RemoveLeftoverScratchDirectoryStepAsync()
         {
             if (await _fileReader.ExistsAsync(_probeDirectoryPath))
                 await _fileWriter.DeleteAsync(_probeDirectoryPath, recursive: true);
 
-            Require(!await _fileReader.ExistsAsync(_probeDirectoryPath), "the scratch folder still exists");
+            Require(!await _fileReader.ExistsAsync(_probeDirectoryPath), "the scratch directory still exists");
         }
 
         async Task WriteOneMegabyteFileStepAsync()
@@ -227,7 +227,7 @@ public sealed class FileWriteDebugService
             {
                 await _fileWriter.DeleteAsync(_probeDirectoryPath, recursive: true);
                 report.AppendLine();
-                report.Append("cleanup: removed the leftover scratch folder");
+                report.Append("cleanup: removed the leftover scratch directory");
             }
         }
         catch (Exception exception)

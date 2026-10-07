@@ -9,21 +9,21 @@ namespace AzurLaneModManager.Api.Tests.Mods;
 public sealed class DeleteTests
 {
     [Fact]
-    public async Task DeletesTheModWithItsFolder()
+    public async Task DeletesTheModWithItsDirectory()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         Mod mod = await TestMod.Factory.Create("Deleted mod").UploadAndCommitAsync(host);
-        string modFolder = host.GetModFolder(mod.Id, mod.Name);
-        bool folderExistedBefore = Directory.Exists(modFolder);
+        string modDirectory = host.GetModDirectory(mod.Id, mod.Name);
+        bool directoryExistedBefore = Directory.Exists(modDirectory);
 
         using HttpResponseMessage deleteResponse = await host.SendAsync(new DeleteModRequest(mod.Id));
         using HttpResponseMessage getResponse = await host.SendAsync(new GetModRequest(mod.Id));
         using HttpResponseMessage secondDeleteResponse = await host.SendAsync(new DeleteModRequest(mod.Id));
 
-        Assert.True(folderExistedBefore);
+        Assert.True(directoryExistedBefore);
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
-        Assert.False(Directory.Exists(modFolder));
+        Assert.False(Directory.Exists(modDirectory));
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, secondDeleteResponse.StatusCode);
     }
@@ -38,7 +38,7 @@ public sealed class DeleteTests
         TestMod testMod = TestMod.Factory.Create("Mod in use", fileCount: 1);
         Mod mod = await testMod.UploadAndCommitAsync(host);
         ModFile file = Assert.Single(mod.Files);
-        string filePath = Path.Combine(host.GetModFolder(mod.Id, mod.Name), ModFolderLayout.GetRelativeFilePath(file.TargetPath));
+        string filePath = Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryLayout.GetRelativeFilePath(file.TargetPath));
 
         HttpStatusCode statusWhileOpen;
         await using (FileStream openFile = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.None))
@@ -50,7 +50,7 @@ public sealed class DeleteTests
         List<Mod> modsAfterFailedDelete = await host.GetModsAsync();
         using HttpResponseMessage retryResponse = await host.SendAsync(new DeleteModRequest(mod.Id));
 
-        // Files first: a delete that fails leaves the mod in the catalog, never a folder without a catalog entry.
+        // Files first: a delete that fails leaves the mod in the catalog, never a directory without a catalog entry.
         Assert.Equal(HttpStatusCode.Conflict, statusWhileOpen);
         Assert.Single(modsAfterFailedDelete);
         Assert.Equal(HttpStatusCode.NoContent, retryResponse.StatusCode);
