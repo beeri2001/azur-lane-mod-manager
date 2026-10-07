@@ -55,6 +55,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileAp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Api.Tests.Support", "Tests\AzurLaneModManager.Api.Tests.Support\AzurLaneModManager.Api.Tests.Support.csproj", "{A2A1FDA0-9B71-4B4D-B2F7-E66817ABBD93}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.MobileApp.ModSync.Tests", "Tests\AzurLaneModManager.MobileApp.ModSync.Tests\AzurLaneModManager.MobileApp.ModSync.Tests.csproj", "{3193EB11-665C-45A3-AD62-E961EFCB121F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -329,6 +331,18 @@ Global
 		{A2A1FDA0-9B71-4B4D-B2F7-E66817ABBD93}.Release|x64.Build.0 = Release|Any CPU
 		{A2A1FDA0-9B71-4B4D-B2F7-E66817ABBD93}.Release|x86.ActiveCfg = Release|Any CPU
 		{A2A1FDA0-9B71-4B4D-B2F7-E66817ABBD93}.Release|x86.Build.0 = Release|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Debug|x64.Build.0 = Debug|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Debug|x86.Build.0 = Debug|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Release|x64.ActiveCfg = Release|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Release|x64.Build.0 = Release|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Release|x86.ActiveCfg = Release|Any CPU
+		{3193EB11-665C-45A3-AD62-E961EFCB121F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -351,5 +365,6 @@ Global
 		{864DDA5A-AA45-48BA-B4C6-A9085755A6F9} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{9A279499-935C-4C88-9B07-ED4428F529F2} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{A2A1FDA0-9B71-4B4D-B2F7-E66817ABBD93} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{3193EB11-665C-45A3-AD62-E961EFCB121F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

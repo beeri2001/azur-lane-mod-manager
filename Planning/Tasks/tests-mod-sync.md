@@ -73,9 +73,10 @@ Settled with the user on 2026-10-07:
   - `MainViewModel`: makes the sync texts from the facts
   - `ModListViewModel`: reads the state from the new event
 - `Tests/AzurLaneModManager.Api.Tests.Support/` (new): `ApiTestHost`, `TestMod`, moved from `Api.Tests`.
-- `Tests/AzurLaneModManager.MobileApp.ModSync.Tests/` (new): the test classes, `Support/FaultInjectingHandler`,
-  `Support/FakeApiDiscovery`, and a `Support/ModSyncFixture` that wires the Api host, the phone catalog, the storage
-  directory and the service together.
+- `Tests/AzurLaneModManager.MobileApp.ModSync.Tests/` (new): the test classes, `Support/FaultInjectingHandler` (with
+  `Support/CutOffStream` for a download that breaks off), `Support/FakeApiDiscovery`, `Support/SyncAssert` (how a sync
+  ended), and a `Support/ModSyncFixture` that wires the Api host, the phone catalog, the storage directory and the
+  service together. `ApiTestHost` gets `CreateClient(handlers)` for a client whose requests pass through the handler.
 
 ## Steps
 

@@ -92,6 +92,13 @@ public sealed class ApiTestHost : IAsyncDisposable
     }
 
     /// <summary>
+    /// A new client for this Api whose requests pass through <paramref name="handlers"/> first, in order. Its base address
+    /// is the same as <see cref="Client"/>'s.
+    /// </summary>
+    public HttpClient CreateClient(params DelegatingHandler[] handlers) =>
+        _factory.CreateDefaultClient(handlers);
+
+    /// <summary>
     /// Send a request to the Api.
     /// </summary>
     public Task<HttpResponseMessage> SendAsync(ApiRequest request) =>

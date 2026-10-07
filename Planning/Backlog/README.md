@@ -46,6 +46,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The sync stores a mod with an invalid file path before it notices](sync-checks-the-answer-first.md) | Decided (2026-10-07): stays as it is, nothing is written outside the mod library; look again at the first release |
 | [Explicit, grouped values for every enum](explicit-enum-values.md) | Done (2026-10-07): renumbered from 10 in groups; the stored `ModInstallStatus` kept 0 to 5, made explicit |
 | [Doc comments: references instead of code markup](doc-comment-style.md) | Done (2026-10-07): every `<c>` replaced by a `cref`, a quoted literal or plain words; seven broken crefs fixed |
 | [The catalog's `Default Timeout=5` shortens SQLite's retries](sqlite-default-timeout-shortens-retries.md) | Done (2026-10-06): the keyword is removed, back to the library's 30-second retries; comment corrected |
