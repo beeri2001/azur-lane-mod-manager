@@ -9,7 +9,7 @@
 
 One central service that operations report their progress to, and any UI reads: the phone's sync, installs and the
 check of installed mods now, later the desktop app's imports. It is a project of its own, `AzurLaneModManager.Progress`
-(plain `net10.0`, referencing Core for the event bus), so the MobileApp, the DesktopApp and the Api can all use it; only
+(plain `net10.0`, referencing Events for the event bus), so the MobileApp, the DesktopApp and the Api can all use it; only
 the UI differs.
 
 **Progress is counted in steps, not bytes** (user). The sync's first part, which only says "Syncing..." today, reports

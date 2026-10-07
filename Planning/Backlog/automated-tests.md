@@ -12,11 +12,14 @@
 Each project under test has its own xUnit v3 test project in `AzurLaneModManager/Tests/`, named after it with `.Tests`
 added (split out of one shared `AzurLaneModManager.Tests` on 2026-10-07):
 
-- `AzurLaneModManager.Core.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler, main-thread
-  delivery, concurrency, async handlers), `ModDirectoryLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
+- `AzurLaneModManager.Events.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler,
+  main-thread delivery, concurrency, async handlers).
+- `AzurLaneModManager.Mods.Tests`: `ModDirectoryLayout`, `ModSearch`.
+- `AzurLaneModManager.AzurLaneFiles.Tests`: `AzurLaneFilePathGuard`.
+  (These three were `AzurLaneModManager.Core.Tests` until Core was split, 2026-10-07.)
 - `AzurLaneModManager.Mvvm.Tests`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`,
   `ExceptionMessages`.
-- `AzurLaneModManager.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
+- `AzurLaneModManager.Mods.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
   `ModDraftStore`. They found a bug in `UpsertModAsync` (adding a new file to an existing mod), since fixed:
   [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
 - `AzurLaneModManager.Importing.Tests`, `AzurLaneModManager.MobileApp.ModInstall.Tests` and
@@ -67,7 +70,7 @@ installed (byte for byte, written by Shizuku as root) and uninstalled from its c
 
 The sync is covered since 2026-10-07 (`AzurLaneModManager.MobileApp.ModSync.Tests`, 25 tests,
 [task plan](../Tasks/tests-mod-sync.md)). The ModSync project became plain `net10.0` for it: discovery is reached through
-`IApiDiscovery` (in `AzurLaneModManager.Core.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
+`IApiDiscovery` (in `AzurLaneModManager.ApiContract.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
 facts (`ModSyncStatus`) instead of text. The tests run the real `ModSyncService` against the real Api in-process
 (`ApiTestHost`), with the phone's catalog and its copy of the mods in temporary directories, discovery faked, and a
 `FaultInjectingHandler` between the two that breaks the requests a test names (an error status, an unreachable Api as

@@ -7,7 +7,7 @@ removed rather than left stale.
 - [use-cases-and-epics.md](use-cases-and-epics.md) - the general use-case the suite is built around, and a running list of features/epics to track.
 - [Backlog/](Backlog/README.md) - the smaller work items, ideas, open bugs and reminders, one file per item, with an index of what is open and what is done.
 - [architecture-overview.md](architecture-overview.md) - how `Api`, `DesktopApp` and `MobileApp` fit together: topology, discovery, sync, trust model.
-- [domain-model.md](domain-model.md) - the shared entities (`Mod`, `ModFile`, install state) that live in `AzurLaneModManager.Core`.
+- [domain-model.md](domain-model.md) - the shared entities (`Mod`, `ModFile`, install state) that live in `AzurLaneModManager.Mods`.
 - [mobile-api-contract.md](mobile-api-contract.md) - exactly what `MobileApp` needs from `Api` and vice versa: endpoints, local storage, the sync flow.
 - [api.md](api.md) - the `Api` project: what it owns, what it exposes.
 - [desktop-app.md](desktop-app.md) - the `DesktopApp` project: role, current state, open items.

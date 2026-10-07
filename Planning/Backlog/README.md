@@ -15,7 +15,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
-| [Clean up the repository root](clean-up-the-repository-root.md) | Moved (2026-10-07): all code in `AzurLaneModManager/`, shared projects in `Shared/`, only file moves; splitting Core and the open points later |
+| [Clean up the repository root](clean-up-the-repository-root.md) | Moved and Core split (2026-10-07): all code in `AzurLaneModManager/`, shared projects in `Shared/`, Core split into Mods, Mods.Data, AzurLaneFiles, Events and ApiContract; grouping the test projects next |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |

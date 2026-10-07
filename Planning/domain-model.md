@@ -1,7 +1,7 @@
 # Domain model
 
 Shared model classes that `Api`, `DesktopApp` and `MobileApp` all use. These belong in
-`AzurLaneModManager.Core` (all three already reference it, or will), so there's exactly one definition of
+`AzurLaneModManager.Mods` (all three already reference it, or will), so there's exactly one definition of
 "what a mod is" rather than three copies that can drift apart.
 
 ## How each project uses them
@@ -14,14 +14,14 @@ project's own persistence layer. This works cleanly specifically because `ModFil
 would force a second model. As-is, the same class is a valid row in both the Api's authoritative database
 and the MobileApp's local cache.
 
-Core itself stays a plain POCO library - no EF Core attributes, no `DbContext`, no ORM dependency. Each of
-`Api` and `MobileApp` owns its own thin persistence layer that maps these shared classes to tables via EF
-Core's Fluent API in that project, not in Core. Same separation already used for the Shizuku file-access
-interfaces: Core defines the shape, the app-specific project wires it to real storage.
+Mods itself stays a plain POCO library - no EF Core attributes, no `DbContext`, no ORM dependency. The
+persistence layer that maps these shared classes to tables via EF Core's Fluent API is a project of its own,
+not in Mods. Same separation already used for the Shizuku file-access interfaces: AzurLaneFiles defines the
+shape, the app-specific project wires it to real storage.
 
-**Built 2026-09-25:** the models are in `AzurLaneModManager.Core` (`Mods/`: `Mod`, `ModFile`, `ModInstallState`,
-`ModInstallStatus`; `Characters/`: `Character`, `CharacterSkin`, `SkinFile`). The phone's persistence is its own
-project, `AzurLaneModManager.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
+**Built 2026-09-25:** the models are in `AzurLaneModManager.Mods` (`Mod`, `ModFile`, `ModInstallState`,
+`ModInstallStatus`; `Characters/`: `Character`, `CharacterSkin`, `SkinFile`; in Core until 2026-10-07). The phone's persistence is its own
+project, `AzurLaneModManager.Mods.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
 Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-09-26) `ModDraftStore` those of the drafts;
 both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
 root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
@@ -86,7 +86,7 @@ One target file within a mod.
   `AssetBundles/live2d/tiancheng_cv_2`. A plain relative path rather than the `BundleType` enum +
   `BundleName` pair considered earlier: the user's noted there will be other mod categories later (loading
   screens, etc.) that don't live under `AssetBundles/<one of the 4 known types>/`, and a closed enum would
-  need a Core code change for every new one. A path string doesn't - a new mod category is just data.
+  need a Mods code change for every new one. A path string doesn't - a new mod category is just data.
   `AzurLaneFilePathGuard` already validates writes anywhere under the game's files root, not just the 4
   bundle subdirectories, so nothing on the writer side blocks this.
 - `ContentHash` (SHA-256) and `ContentLength` - identify the exact bytes without moving them around just to
@@ -95,7 +95,7 @@ One target file within a mod.
 
 Note: the existing `BundleType` enum (`MobileApp.Prototyping.FileScanning.Models.BundleType`) and `BundleInfo` stay
 MobileApp-only - they're about *scanning what already exists* under the 4 known `AssetBundles` types today,
-a narrower and separate concern from *what a mod's files target*. They don't move to Core and `ModFile`
+a narrower and separate concern from *what a mod's files target*. They don't move to Mods and `ModFile`
 doesn't depend on them.
 
 `ModFile.Id` is also what the Api uses to store/serve the actual bytes - see

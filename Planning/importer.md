@@ -13,7 +13,7 @@ The Api never reads a directory of mods. Until the review screen exists, test ca
 command of `AzurLaneModManager.Api.PrototypingApp`, which imports what the planner proposes, except the mods that need a
 review (see [api.md](api.md), "Importing mods for testing").
 
-Each proposed mod carries the `ModDraftStart` (Core) that will be sent to `POST /mods/drafts`, so the plan, the review
+Each proposed mod carries the `ModDraftStart` (Mods) that will be sent to `POST /mods/drafts`, so the plan, the review
 screen and the upload all work on the same object.
 
 **The review screen must validate thoroughly** (user, 2026-09-29): the DesktopApp only lets the user accept a mod when
@@ -104,7 +104,7 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
 - Ship: the part of the mod name before ` - `, when there is one.
 - Preview: in the mod (or variant) directory, an image named `p`, `preview` or `*-pic` wins, otherwise the smallest image;
   a variant without an image of its own uses the mod directory's. Other images are ignored (finding: not the preview).
-- Known game directories: the allow-list in Core's `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
+- Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `herohrzicon`, `squareicon`, `storyicon`),
   compared ignoring case.
 
@@ -129,7 +129,7 @@ in with the functionality make it hard to read what each part does):
 - `Models/Recognizers/`: `DirectoryClaim` (what of one directory is claimed), `ModDirectoryShape` (a directory read as
   a mod directory) and `ModDirectoryProblem`.
 - `ImportingConstants`: the importer's own names (file extensions, preview names, the login screen prefix). The game's names
-  and the category values are shared through Core: `AzurLaneFileConstants`, `KnownGameDirectories` and `ModConstants`.
+  and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants`, `KnownGameDirectories` and `ModConstants`.
 
 The services (the scanner, the recognizers, `ModDirectoryReader`) are instances; `ImportPlanner` creates them and
 passes each what it needs. A single chosen file goes through the same recognizers, as the only file of the
@@ -257,7 +257,7 @@ only need the right extension and a size), and the plan it must give. They are m
   mods and loose bundles never get one. The field may be replaced by a reference to a character or ship in the database
   (by id), see the open point in [domain-model.md](domain-model.md), "Character catalog" (user, 2026-10-04). Not now.
 - **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): the `live2d` and `dynamic` tags now say the same
-  as the subcategory, so they might replace it for skins. That touches Core (`SkinSubType`), the catalog, the Api and
+  as the subcategory, so they might replace it for skins. That touches Mods (`SkinSubType`), the catalog, the Api and
   the apps' filters, so it is a decision of its own, not part of the importer.
 - **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
   by the suite will carry a metadata file (for example `mod-metadata.azmm.json`). The importer must recognize such a

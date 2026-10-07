@@ -10,7 +10,7 @@ write through it rather than holding their own independent copies of the truth. 
 
 `AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net10.0`, so it builds for Windows and Linux; plain
 `MapGet` endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
-- SQLite catalog through the shared `AzurLaneModManager.Data` project (the same mapping the phone uses) and the
+- SQLite catalog through the shared `AzurLaneModManager.Mods.Data` project (the same mapping the phone uses) and the
   mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
@@ -21,13 +21,13 @@ write through it rather than holding their own independent copies of the truth. 
   directory is the repo's own `Data/` directory (2026-09-25), set in `appsettings.Local.json`, so it is easy to reach from
   the editor; `Data/.gitignore` ignores everything in it except itself, so the directory exists in git but its contents never
   get committed.
-- The routes are defined once, as request objects in `AzurLaneModManager/Shared/AzurLaneModManager.Core/Requests` (`GetModsRequest`,
+- The routes are defined once, as request objects in `AzurLaneModManager/Shared/AzurLaneModManager.ApiContract/Requests` (`GetModsRequest`,
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`, and the draft, upload and delete requests
   below): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
 - Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
-  `AzurLaneModManager.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
+  `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
   range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
@@ -70,7 +70,7 @@ write through it rather than holding their own independent copies of the truth. 
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
   `start` (or restarted) finds its draft again by name, sends the files that are still missing and commits. The requests are
   `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
-  `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in Core. Like all endpoints they have no login:
+  `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in ApiContract. Like all endpoints they have no login:
   everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
   Checked with a scratch client that read the test library with the importing formats and uploaded it (62 checks: hashes,
   previews, the failure cases above, a 100 MB file, cancel and delete, the draft list and finding a draft again), by
@@ -83,7 +83,7 @@ write through it rather than holding their own independent copies of the truth. 
 ### Networking and discovery (built 2026-09-25, on the `feature/api-discovery` branch)
 
 - The Api listens on **every network interface** (so the phone can reach it) on a **fixed port from the
-  configuration**: `Api:Port`, default 5050 (`ApiDiscovery.DefaultPort` in Core). Decided with the user.
+  configuration**: `Api:Port`, default 5050 (`ApiDiscovery.DefaultPort` in ApiContract). Decided with the user.
 - It advertises itself with mDNS/DNS-SD as `_azurlanemodmanager._tcp` (`ApiAdvertiser`, package
   `Makaretu.Dns.Multicast.New`, chosen over the unmaintained original `Makaretu.Dns.Multicast` 0.27 from 2019). The
   advertisement carries the real port. It advertises only the addresses of networks that have a gateway, because
@@ -191,7 +191,7 @@ a handful of clients at most). Holds `Mod`/`ModFile` metadata only - never the f
 ## Mod file storage
 
 The Api keeps every mod's files in **one directory of its own** in the mod library (decided 2026-09-25, user), so a
-mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Core.Mods.ModDirectoryLayout`, and the phone
+mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Mods.ModDirectoryLayout`, and the phone
 uses exactly the same one:
 
 ```

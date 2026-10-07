@@ -47,7 +47,7 @@ an emulator that is the host computer), and when mDNS has found nothing within a
 multicast) it also asks the other addresses of its own subnet; a typed address remains as a last resort. Details in
 [api.md](api.md).
 
-What discovery reports is platform-neutral, in `AzurLaneModManager.Core.Discovery` (since 2026-10-07): `IApiDiscovery`
+What discovery reports is platform-neutral, in `AzurLaneModManager.ApiContract.Discovery` (since 2026-10-07): `IApiDiscovery`
 (its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the `ApiDiscoveryStateChanged` event. The
 Android search (`ApiDiscoveryService` in `MobileApp.ApiIntegration`) implements `IApiDiscovery`, and the sync only knows
 the interface, so the DesktopApp can find the Api the same way later.
@@ -94,7 +94,7 @@ Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is me
   notification and the helpers that create commands), `RelayCommand` and `AsyncRelayCommand` (an async command cannot
   be started again while it runs; a failure is reported and never escapes) and `IErrorReporter` (where failures that
   nobody can catch end up; the mobile app logs them and stops an attached debugger).
-- **Events between parts of the app: `IEventBus`** (`AzurLaneModManager/Shared/AzurLaneModManager.Core/Events`). Typed events derive from
+- **Events between parts of the app: `IEventBus`** (`AzurLaneModManager/Shared/AzurLaneModManager.Events`). Typed events derive from
   `AppEvent` (`ApiDiscoveryStateChanged`, `SyncStateChanged`); `Publish` calls every subscriber of that event type,
   `Subscribe` returns an `IDisposable` to unsubscribe, a subscriber can ask for delivery on the main thread
   (`EventDelivery.OnMainThread`), and a handler may return a Task (the bus reports a failing task). A handler that
