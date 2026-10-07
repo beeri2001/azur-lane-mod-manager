@@ -45,7 +45,7 @@ Both open questions were decided by the user and built:
   which matters for logging and for any future caller outside a screen already scoped to one mod). `EnterExclusiveAsync`
   took the one change needed to make this always available: it locks a list of `Mod`s now instead of bare `Guid`s, so
   the busy one can be named too. All of MobileApp's exceptions (including the two `Requires*` ones) live in a new
-  top-level `Exceptions/` folder, sibling to `Services`/`ViewModels`/`Pages` - the user asked for this once they were
+  top-level `Exceptions/` directory, sibling to `Services`/`ViewModels`/`Pages` - the user asked for this once they were
   no longer directly under `Services/`.
 - The mapping lives in a new shared type, `ExceptionMessages` (`AzurLaneModManager.Mvvm`): a small registry from
   exception type to display text (or a `Func<TException, string>` for text built from the exception's own properties),

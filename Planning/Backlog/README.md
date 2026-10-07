@@ -1,7 +1,7 @@
 # Backlog
 
 Smaller work items, ideas, open bugs and reminders, one file per item. The larger initiatives are the epics in
-[../use-cases-and-epics.md](../use-cases-and-epics.md); this folder is for the pieces that are not an epic of their own.
+[../use-cases-and-epics.md](../use-cases-and-epics.md); this directory is for the pieces that are not an epic of their own.
 
 Each file has the same layout: a title, a short header (status, origin, related items), then what it is about, what has
 been done, and the open points. When an item is finished, set its status to Done and keep the file, so the decisions stay
@@ -16,7 +16,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
-| [Automated tests in the repository](automated-tests.md) | In progress: the shared libraries and the Api have tests, the new importer has tests; `ModInstaller` follows |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Idea |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -25,9 +24,9 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
-| [Importer: recognize formats by itself, and import mixed folders](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
+| [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
-| [Survey Azur Lane's AssetBundles folders](assetbundles-directory-survey.md) | To do |
+| [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | To do |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
@@ -40,13 +39,18 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
-| [Explicit, grouped values for every enum](explicit-enum-values.md) | To do for the existing enums; new enums follow it |
-| [Doc comments: references instead of code markup](doc-comment-style.md) | To do for the existing comments; new code follows it |
+| [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Cause found 2026-10-06: upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008), fixed in 10.0.13; decided: no workaround, update when it is out |
 
 ## Done
 
 | Item | Status |
 |---|---|
+| [Automated tests in the repository](automated-tests.md) | Done (2026-10-07): shared libraries, Api, importer, `ModInstaller` and the sync covered; the device runs stay scripts |
+| [The sync stores a mod with an invalid file path before it notices](sync-checks-the-answer-first.md) | Decided (2026-10-07): stays as it is, nothing is written outside the mod library; look again at the first release |
+| [Explicit, grouped values for every enum](explicit-enum-values.md) | Done (2026-10-07): renumbered from 10 in groups; the stored `ModInstallStatus` kept 0 to 5, made explicit |
+| [Doc comments: references instead of code markup](doc-comment-style.md) | Done (2026-10-07): every `<c>` replaced by a `cref`, a quoted literal or plain words; seven broken crefs fixed |
+| [The catalog's `Default Timeout=5` shortens SQLite's retries](sqlite-default-timeout-shortens-retries.md) | Done (2026-10-06): the keyword is removed, back to the library's 30-second retries; comment corrected |
+| [ModInstaller: conflicts taken before the gates](modinstaller-conflict-race.md) | Fixed (2026-10-06): conflicts looked up again under the gates; found by the tests |
 | [The DesktopApp targets Android instead of the desktop](desktop-app-target-platform.md) | Done (2026-10-06): MAUI on Windows only, sharing the theme and services through `AzurLaneModManager.Ui` |
 | [Updating a mod that gained a file fails](upsert-mod-new-file-bug.md) | Fixed (2026-09-30): the new file is added through the context; found by the tests |
 | [Tests for the Api's draft endpoints](api-draft-tests.md) | Done (2026-09-30): 37 tests in `Tests/AzurLaneModManager.Api.Tests` ([task plan](../Tasks/tests-api.md)) |

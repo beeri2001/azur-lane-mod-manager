@@ -6,5 +6,9 @@
     <!-- A new warning fails the build, so warnings cannot pile up again. Suppress a specific one where it is raised (or with
          NoWarn in the project), with a comment that says why. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The doc comments are checked by the compiler, so a cref or param tag that points at nothing fails the build. Not
+         every public member needs a doc comment, so the warning for a missing one (CS1591) is switched off. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 </Project>

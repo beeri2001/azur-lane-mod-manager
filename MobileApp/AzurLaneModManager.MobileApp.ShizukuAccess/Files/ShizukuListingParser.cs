@@ -44,7 +44,16 @@ internal static class ShizukuListingParser
 
     private enum ListedEntryType
     {
-        Directory,
-        File
+        #region Containers
+
+        Directory = 10,
+
+        #endregion
+
+        #region Contents
+
+        File = 20
+
+        #endregion
     }
 }

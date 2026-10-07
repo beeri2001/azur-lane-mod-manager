@@ -2,6 +2,7 @@ using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests;
 
@@ -11,7 +12,7 @@ public sealed class RestartTests
     public async Task AHalfSentDraftSurvivesARestartAndCanBeFinishedAfterIt()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        TestMod testMod = TestMod.Create("Mod across a restart");
+        TestMod testMod = TestMod.Factory.Create("Mod across a restart");
         string[] targetPaths = testMod.Files.Keys.ToArray();
         string sentPath = targetPaths[0];
         string laterPath = targetPaths[1];
@@ -45,7 +46,7 @@ public sealed class RestartTests
     public async Task ACommittedModSurvivesARestartAndItsFilesStillDownload()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        TestMod testMod = TestMod.Create("Lasting mod");
+        TestMod testMod = TestMod.Factory.Create("Lasting mod");
         await using (ApiTestHost firstHost = await ApiTestHost.StartAsync(directory.Path))
             await testMod.UploadAndCommitAsync(firstHost);
 

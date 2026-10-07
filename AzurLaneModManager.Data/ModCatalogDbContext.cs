@@ -7,7 +7,7 @@ namespace AzurLaneModManager.Data;
 /// <summary>
 /// The mod catalog database, used by both the Api (the source of truth) and the phone (its local copy). Maps the
 /// shared Core models to SQLite tables; the models themselves stay free of any database attributes, and each entity's
-/// mapping is in its own class in the <c>Configurations</c> folder.
+/// mapping is in its own class in the Configurations directory.
 /// </summary>
 public class ModCatalogDbContext : DbContext
 {

@@ -3,6 +3,7 @@ using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
+using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,18 +18,18 @@ public sealed class CancelTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        TestMod testMod = TestMod.Create("Cancelled mod");
+        TestMod testMod = TestMod.Factory.Create("Cancelled mod");
         Guid modId = await testMod.StartDraftAsync(host);
         using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, testMod.Files.Keys.First());
-        string modFolder = host.GetModFolder(modId, testMod.Start.Name);
-        bool folderExistedBefore = Directory.Exists(modFolder);
+        string modDirectory = host.GetModDirectory(modId, testMod.Start.Name);
+        bool directoryExistedBefore = Directory.Exists(modDirectory);
 
         using HttpResponseMessage cancelResponse = await host.SendAsync(new CancelModDraftRequest(modId));
         using HttpResponseMessage secondCancelResponse = await host.SendAsync(new CancelModDraftRequest(modId));
 
-        Assert.True(folderExistedBefore);
+        Assert.True(directoryExistedBefore);
         Assert.Equal(HttpStatusCode.NoContent, cancelResponse.StatusCode);
-        Assert.False(Directory.Exists(modFolder));
+        Assert.False(Directory.Exists(modDirectory));
         Assert.Empty(await host.GetDraftsAsync());
         Assert.Equal(HttpStatusCode.NotFound, secondCancelResponse.StatusCode);
     }
@@ -40,7 +41,7 @@ public sealed class CancelTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         ModDraftService drafts = host.Services.GetRequiredService<ModDraftService>();
-        TestMod testMod = TestMod.Create("Mod being received", fileCount: 1);
+        TestMod testMod = TestMod.Factory.Create("Mod being received", fileCount: 1);
         Guid modId = await testMod.StartDraftAsync(host);
         string targetPath = testMod.Files.Keys.Single();
         await using GatedStream file = new GatedStream(testMod.Files[targetPath]);

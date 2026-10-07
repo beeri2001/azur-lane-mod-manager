@@ -82,7 +82,7 @@ state is kept when a mod is updated), then downloads every preview image and eve
 Previews and mod files go through one download path: the request object (from `AzurLaneModManager.Core/Requests`, the
 same route definitions the Api maps its endpoints from), streamed to a temporary file, checked against `ContentHash`
 when there is one (previews have none), and moved into place. Files live in the app's own storage
-(`ModLibrary/<mod name> [<short id>]/...`, the same per-mod folder layout as the Api's library, see [api.md](api.md)). A failed download does not stop the others and is tried again by the next
+(`ModLibrary/<mod name> [<short id>]/...`, the same per-mod directory layout as the Api's library, see [api.md](api.md)). A failed download does not stop the others and is tried again by the next
 sync. A file already on the phone only counts as present when its size matches `ContentLength`, and a failed or
 interrupted download deletes its temporary file. Verified on the MuMu emulator with a small test catalog (37 checks,
 all passing): fresh sync with matching hashes; a second sync that changes nothing; a mod removed and one added on the
@@ -94,6 +94,14 @@ phone, and a full-size catalog (about 2.75 GB). Known limits: a same-size corrup
 there is no resuming of a half-downloaded file, and full-size previews are downloaded and decoded as they are (a
 thumbnail from the Api would be lighter). Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
 outside the home page chip.
+
+Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the download progress, the
+counts of a finished sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
+status, an unreadable answer, a local storage failure, some files failed, or unexpected). The home page makes the texts.
+The `ModSync` project is plain `net10.0`, and xUnit tests run it against the real Api in-process
+(`Tests/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
+the `HttpClient` reports an Api it cannot reach as a `WebException` (Android's own handler), not an
+`HttpRequestException`, so the sync treats both as an unreachable Api.
 
 The other direction - installing and uninstalling on the phone - is built (`ModInstaller`) and entirely local, per the
 decision above: nothing is pushed from the desktop, and nothing is reported back. Tested with two real mods (a live2d

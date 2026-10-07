@@ -51,5 +51,5 @@ this item).
 
 - Whether replacing/deleting a bundle while the game is running is actually unsafe in practice was never confirmed
   either way (see "The concern") - refusing it entirely sidesteps needing to know, which was the point of option 1.
-- The game may be installed but not running, yet its data folder still not exist until it has been started once - not
+- The game may be installed but not running, yet its data directory still not exist until it has been started once - not
   this item's concern (see the same open point on [validate-azur-lane-is-installed.md](validate-azur-lane-is-installed.md)).

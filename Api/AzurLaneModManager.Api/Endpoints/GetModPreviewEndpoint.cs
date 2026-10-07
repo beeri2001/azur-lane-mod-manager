@@ -18,6 +18,6 @@ public sealed class GetModPreviewEndpoint : ApiEndpoint
         Mod? mod = await modCatalogStore.GetModAsync(modId, cancellationToken);
         string? path = mod is null || !mod.HasPreviewImage ? null : modLibraryStorage.FindPreview(mod);
 
-        return path is null ? TypedResults.NotFound() : TypedResults.PhysicalFile(path, ModFolderLayout.GetPreviewContentType(path));
+        return path is null ? TypedResults.NotFound() : TypedResults.PhysicalFile(path, ModDirectoryLayout.GetPreviewContentType(path));
     }
 }

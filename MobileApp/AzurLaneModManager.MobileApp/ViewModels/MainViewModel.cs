@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
@@ -18,6 +19,17 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
+    // A sync that missed some files (ModSyncFailure.FilesFailed) is described by its result instead.
+    private static readonly Dictionary<ModSyncFailure, string> TextsBySyncFailure = new Dictionary<ModSyncFailure, string>
+    {
+        [ModSyncFailure.NoApiFound] = "No mod server found yet",
+        [ModSyncFailure.ApiUnreachable] = "Sync failed: the mod server did not answer",
+        [ModSyncFailure.ApiError] = "Sync failed: the mod server reported an error",
+        [ModSyncFailure.InvalidAnswer] = "Sync failed: the mod server's answer could not be read",
+        [ModSyncFailure.LocalStorageFailed] = "Sync failed: could not save on this phone",
+        [ModSyncFailure.Unexpected] = "Sync failed: something went wrong"
+    };
+
     private readonly ShizukuService _shizukuService;
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly ApiDiscoveryService _apiDiscoveryService;
@@ -149,7 +161,7 @@ public sealed class MainViewModel : ViewModelBase
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
-        ShowSyncState(_modSyncService.State, _modSyncService.Message);
+        ShowSyncStatus(_modSyncService.Status);
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
@@ -197,7 +209,7 @@ public sealed class MainViewModel : ViewModelBase
         ShowApiState(discoveryChange.State, discoveryChange.Api);
 
     private void OnSyncStateChanged(SyncStateChanged syncChange) =>
-        ShowSyncState(syncChange.State, syncChange.Message);
+        ShowSyncStatus(syncChange.Status);
 
     private void ShowShizukuState(ShizukuState state)
     {
@@ -224,20 +236,22 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    private void ShowSyncState(ModSyncState state, string message)
+    private void ShowSyncStatus(ModSyncStatus status)
     {
-        switch (state)
+        switch (status.State)
         {
             case ModSyncState.Syncing:
-                SyncStatusText = $"Library: {message}";
+                SyncStatusText = status.FinishedFileCount > 0
+                    ? $"Library: Syncing... {status.FinishedFileCount} of {status.FileCount} files"
+                    : "Library: Syncing...";
                 SyncStatusColor = AppColors.StatusPending;
                 break;
-            case ModSyncState.Synced:
-                SyncStatusText = $"Library: {message}";
+            case ModSyncState.Synced when status.Result is not null:
+                SyncStatusText = $"Library: {DescribeResult(status.Result)}";
                 SyncStatusColor = AppColors.StatusInstalled;
                 break;
             case ModSyncState.Failed:
-                SyncStatusText = $"Library: {message} (tap to retry)";
+                SyncStatusText = $"Library: {DescribeFailure(status)} (tap to retry)";
                 SyncStatusColor = AppColors.StatusWarning;
                 break;
             default:
@@ -245,5 +259,20 @@ public sealed class MainViewModel : ViewModelBase
                 SyncStatusColor = AppColors.StatusNotInstalled;
                 break;
         }
+    }
+
+    private static string DescribeResult(ModSyncResult result) =>
+        $"Synced {result.ModCount} mods ({result.AddedModCount} new, {result.ChangedModCount} changed, {result.RemovedModCount} removed, {result.DownloadedFileCount} files downloaded)";
+
+    // A sync that ran to its end but missed some files still says what it did.
+    private static string DescribeFailure(ModSyncStatus status)
+    {
+        if (status.Result is not null)
+            return $"{DescribeResult(status.Result)}, {status.Result.FailedFileCount} files failed";
+
+        if (status.Failure is ModSyncFailure failure && TextsBySyncFailure.TryGetValue(failure, out string? text))
+            return text;
+
+        return TextsBySyncFailure[ModSyncFailure.Unexpected];
     }
 }

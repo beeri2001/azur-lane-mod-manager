@@ -34,6 +34,7 @@ public sealed class ModListViewModel : ViewModelBase
 
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModInstaller _modInstaller;
+    private readonly LocalModStorageService _localModStorageService;
     private readonly IGameLauncher _gameLauncher;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
@@ -168,10 +169,11 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, IGameLauncher gameLauncher, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
+        _localModStorageService = localModStorageService;
         _gameLauncher = gameLauncher;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
@@ -273,7 +275,7 @@ public sealed class ModListViewModel : ViewModelBase
 
     private async Task OnSyncStateChanged(SyncStateChanged syncChange)
     {
-        if (syncChange.State is not (ModSyncState.Synced or ModSyncState.Failed))
+        if (syncChange.Status.State is not (ModSyncState.Synced or ModSyncState.Failed))
             return;
 
         await LoadAsync();
@@ -345,10 +347,10 @@ public sealed class ModListViewModel : ViewModelBase
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
     private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById, bool isGameInstalled)
     {
-        LocalModStorage.StampPreview(mod);
-        string? previewPath = LocalModStorage.FindPreview(mod);
+        _localModStorageService.StampPreview(mod);
+        string? previewPath = _localModStorageService.FindPreview(mod);
 
-        bool isFullySynced = LocalModStorage.IsFullyPresent(mod);
+        bool isFullySynced = _localModStorageService.IsFullyPresent(mod);
 
         if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
             return CreateModListItem(mod, previewPath, isFullySynced, isGameInstalled);

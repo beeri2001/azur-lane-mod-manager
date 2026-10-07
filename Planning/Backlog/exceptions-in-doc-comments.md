@@ -13,7 +13,7 @@ with the reason as the tag's text. `IAzurLaneFileReader` and `IAzurLaneFileWrite
 
 - `ModLibraryStorage.SavePreviewAsync`: "anything else throws `InvalidDataException` and stores nothing" moved to an
   `<exception>` tag.
-- `ModFolderLayout.GetRelativeFilePath`: "Throws `InvalidDataException` for a path that would leave the mod's folder" moved
+- `ModDirectoryLayout.GetRelativeFilePath`: "Throws `InvalidDataException` for a path that would leave the mod's directory" moved
   to an `<exception>` tag.
 - `LocalModStorage.GetFilePath`: the same sentence, same fix.
 

@@ -10,7 +10,7 @@ public abstract class ApiRequest
     public abstract HttpMethod Method { get; }
 
     /// <summary>
-    /// The path of this request, starting with a slash, for example <c>/mods</c>.
+    /// The path of this request, starting with a slash, for example "/mods".
     /// </summary>
     public abstract string Path { get; }
 

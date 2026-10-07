@@ -24,7 +24,7 @@ public sealed class ModListItem : ObservableObject
     private Color _statusColor = Colors.Transparent;
     private string _describedStatusText = string.Empty;
     private Color _describedStatusColor = Colors.Transparent;
-    private ModInstallActivity _activity;
+    private ModInstallActivity _activity = ModInstallActivity.None;
     private bool _isStatusVisible = true;
     private ModListStatus _status;
     private string? _previewPath;

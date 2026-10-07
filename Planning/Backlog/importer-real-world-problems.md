@@ -33,7 +33,7 @@ bundle is "the" login screen. A dated suffix in the file's name is very likely t
 
 **Decided (user, 2026-09-27): not changing the importer for this now**, except for the manual rename used to test this one
 file. Two things to account for later, when import and tracking of loading-backgrounds is revisited:
-- **Importing:** a folder of loose loading/login background files can hold several dated/event variants of what is really
+- **Importing:** a directory of loose loading/login background files can hold several dated/event variants of what is really
   the same slot (`login`, `login_0813`, `login_260924`, ...); right now each becomes its own unrelated mod, with no notion
   that they compete for the same moment in the game's rotation.
 - **Tracking:** `ModInstaller`'s "no longer applied" check only compares a mod's own recorded target file against what is on
@@ -42,21 +42,21 @@ file. Two things to account for later, when import and tracking of loading-backg
   distinction needs to be visible to the user is undecided.
 
 See also [assetbundles-directory-survey.md](assetbundles-directory-survey.md), which will give a fuller picture of which
-other folders behave like `loadingbg` (several files competing for one visible slot).
+other directories behave like `loadingbg` (several files competing for one visible slot).
 
-## 2. `LoadingBackgroundFilesFormat` names a mod after its containing folder
+## 2. `LoadingBackgroundFilesFormat` names a mod after its containing directory
 
-The format names a loose file `"<file name> (<containing folder name>)"`. For the real `Small Files\<date>\` layout this
-means every background/login mod imported from one date folder gets the same noisy `(2026-09-27)` suffix, which says
-nothing about the mod and is identical across every mod imported from that folder in one go. Confirmed while importing
-the renamed `login` file from a scratch folder named `login-src`: the mod became `"login (login-src)"`. Worth reconsidering
+The format names a loose file `"<file name> (<containing directory name>)"`. For the real `Small Files\<date>\` layout this
+means every background/login mod imported from one date directory gets the same noisy `(2026-09-27)` suffix, which says
+nothing about the mod and is identical across every mod imported from that directory in one go. Confirmed while importing
+the renamed `login` file from a scratch directory named `login-src`: the mod became `"login (login-src)"`. Worth reconsidering
 the naming rule for this format specifically (maybe just the file name, with the date recorded elsewhere if it matters).
 
 **Decided for the new importer (2026-09-29, [../importer.md](../importer.md), decision 3):** a loose bundle is named after
 the file alone; only when two proposals in one import would get the same name (two different `login` files in
-`Small Files`) do both get their folder's name added.
+`Small Files`) do both get their directory's name added.
 
 ## Not a problem, but worth noting
 
-`TypedBundleFoldersFormat` imported the one real skin mod folder (`Amagi(CV) - Throne of Fallen Petals Mod [live2d]`)
-correctly on the first try, pointed directly at that mod's own folder.
+`TypedBundleFoldersFormat` imported the one real skin mod directory (`Amagi(CV) - Throne of Fallen Petals Mod [live2d]`)
+correctly on the first try, pointed directly at that mod's own directory.

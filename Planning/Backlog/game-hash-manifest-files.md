@@ -8,7 +8,7 @@
 
 ## What was found
 
-Directly in Azur Lane's `files` folder (not under `AssetBundles`), there are `hashes.csv` (the main one, ~1.9 MB) and
+Directly in Azur Lane's `files` directory (not under `AssetBundles`), there are `hashes.csv` (the main one, ~1.9 MB) and
 several category-specific ones: `hashes-cv.csv`, `hashes-dorm.csv`, `hashes-live2d.csv`, `hashes-manga.csv`, `hashes-map.csv`,
 `hashes-painting.csv`, `hashes-pic.csv`. All were dated at the time of the last game launch. Each line is
 `<bundle path relative to AssetBundles>,<size in bytes>,<32-hex-character hash>` (looks like MD5), for example:

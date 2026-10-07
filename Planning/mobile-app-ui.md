@@ -125,14 +125,14 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
 - **Install/uninstall toggling lives on the phone** (2026-09-25, user) - see Scope.
 - **Preview images are cached locally on the phone** (2026-09-25, user): downloaded once during sync via
   `GET /mods/{modId}/preview` and stored on the phone, so the mod list looks right offline. Stored as files
-  on the phone's own storage (inside the mod's folder, see below), not as blobs in the SQLite cache (keeps the cache rows the
+  on the phone's own storage (inside the mod's directory, see below), not as blobs in the SQLite cache (keeps the cache rows the
   same shape as the Api's - see [domain-model.md](domain-model.md)). Re-fetched when the mod changes.
 - **The phone syncs every mod in full, file bytes included** (2026-09-25, user), so installing, switching and
   uninstalling all work with the Api unreachable. Installing is then a local file copy from the phone's own
   mod storage into the game via the Shizuku writer; only the sync itself needs the Api. "Default" needs no
   stored file: uninstall = delete, and the game auto-repairs to vanilla (requires the game itself to be able
-  to download, i.e. internet, not the Api). Files are stored on the phone in the same per-mod folder layout as the
-  Api's library (one folder per mod, the files at their game paths relative to `AssetBundles`, the preview next to
+  to download, i.e. internet, not the Api). Files are stored on the phone in the same per-mod directory layout as the
+  Api's library (one directory per mod, the files at their game paths relative to `AssetBundles`, the preview next to
   them; see [api.md](api.md)), and checked against `ContentHash`, so a sync only downloads new or changed files.
 - **Changes are tracked with a last-changed date and last-known file hashes** (2026-09-25, user): a mod
   changed on the phone is pushed to the Api, one changed on the Api is synced to the phone, and a bundle file
@@ -155,7 +155,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
 
 - **Sync UX basics, when we get to them:** sync progress (per file and overall), resume after an interrupted
   sync (phone leaves Wi-Fi mid-download), and whether the very first sync should be an explicit user action
-  rather than automatic. The size side (the test `AL Mods` folder is ~6.3 GB, free-space checks, where files
+  rather than automatic. The size side (the test `AL Mods` directory is ~6.3 GB, free-space checks, where files
   live) is the deferred storage work above.
 - The exact wording/labels of the conflict choices and of the "removed from library, still installed" state.
 - The file-ownership check needs the file layer to expose ownership, which it doesn't yet (see

@@ -24,11 +24,11 @@ builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, relo
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(settingArguments);
 
-StorageLocations storageLocations = StorageLocations.FromConfiguration(builder.Configuration);
+StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration);
 storageLocations.CreateDirectories();
 
 // The phone has to reach the Api, so it listens on every network interface, on the port from the configuration.
-ApiNetworkSettings networkSettings = ApiNetworkSettings.FromConfiguration(builder.Configuration);
+ApiNetworkSettings networkSettings = ApiNetworkSettings.Factory.FromConfiguration(builder.Configuration);
 builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(networkSettings.Port));
 builder.Services.AddSingleton(networkSettings);
 

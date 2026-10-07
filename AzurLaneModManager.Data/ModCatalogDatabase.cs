@@ -1,3 +1,4 @@
+using AzurLaneModManager.Core.Mods;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Data;
@@ -11,9 +12,10 @@ public sealed class ModCatalogDatabase
     /// <summary>
     /// The version of the tables. Raise it whenever the model changes shape; a database with another version is
     /// recreated or refused (see <see cref="ModCatalogOptions"/>), because there are no migrations yet.
-    /// 1: first version. 2: added <c>Mod.SubCategory</c>. 3: the drafts tables, and <c>ModMetadata</c> as the base of
-    /// <c>Mod</c> and <c>ModDraft</c> (the mod columns did not change, but the model did). 4: removed
-    /// <c>ModInstallState.DesiredInstalled</c> (dead: nothing ever read it once install state became phone-only).
+    /// 1: first version. 2: added the mod's <see cref="ModMetadata.SubCategory"/>. 3: the drafts tables, and
+    /// <see cref="ModMetadata"/> as the base of <see cref="Mod"/> and <see cref="ModDraft"/> (the mod columns did not
+    /// change, but the model did). 4: removed the install state's DesiredInstalled (dead: nothing ever read it once install
+    /// state became phone-only).
     /// </summary>
     public const int SchemaVersion = 4;
 

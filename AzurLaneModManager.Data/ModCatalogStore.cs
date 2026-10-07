@@ -105,7 +105,7 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Add a mod. Its files and install state get the mod's <see cref="Mod.Id"/>, and a mod without an install
+    /// Add a mod. Its files and install state get the mod's <see cref="ModMetadata.Id"/>, and a mod without an install
     /// state starts as "not installed, not wanted".
     /// </summary>
     public async Task AddModAsync(Mod newMod, CancellationToken cancellationToken = default)

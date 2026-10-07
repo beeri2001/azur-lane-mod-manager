@@ -11,7 +11,8 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
 - `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
   `Planning/Tasks/` holds the technical plans for tasks handed to cloud sessions.
 - `Directory.Build.props` sets `TreatWarningsAsErrors=true`: a single warning fails the build. Suppress a specific
-  warning only where it is raised, with a comment saying why.
+  warning only where it is raised, with a comment saying why. It also generates the documentation file, so a doc comment
+  whose cref or param tag points at nothing fails the build.
 
 ## Working in a cloud session
 
@@ -20,7 +21,7 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   does not make, stop and ask instead of guessing.
 - The cloud machine has no Android SDK, so do not build the whole solution and do not build `MobileApp/*` projects.
   Build and test only the projects named in the task, for example `dotnet build AzurLaneModManager.Core` and
-  `dotnet test Tests/AzurLaneModManager.Tests`. Do not change `MobileApp/*` code unless the task says so.
+  `dotnet test --project Tests/AzurLaneModManager.Core.Tests`. Do not change `MobileApp/*` code unless the task says so.
 - Work on the branch the task names (`cloud/feature/<name>`), created from `cloud/develop`, the base branch for all
   cloud work. Push that branch; do not merge it into `cloud/develop`, `develop` or `main`, and do not open a pull request
   unless asked.
@@ -36,6 +37,9 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   the data directory itself and the test must fail rather than fall back to a default location.
 - Tests must not depend on timing luck: no `Task.Delay` to "wait long enough"; use signals (`TaskCompletionSource`,
   `SemaphoreSlim`) to order concurrent steps.
+- A test that used a SQLite database clears only that database's connection pool before deleting it
+  (`CatalogConnectionPool.Clear`), never `SqliteConnection.ClearAllPools()`: test classes run in parallel, and clearing
+  every pool closes the connections other tests are still using.
 - Every commit passes all tests: `Scripts/validate-commit.ps1` builds the commit and runs them. A test may only be
   skipped for a known bug that has a backlog item, written as
   `Skip = "Bug (Planning/Backlog/<item>.md): <what is wrong>"`; the script fails on any other skip attribute, and on a

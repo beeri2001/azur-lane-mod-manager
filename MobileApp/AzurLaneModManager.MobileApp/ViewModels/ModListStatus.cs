@@ -5,17 +5,29 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public enum ModListStatus
 {
-    NotInstalled,
-    Installed,
-    BrokenInstall,
-    NoLongerApplied,
+    #region Settled
+
+    NotInstalled = 10,
+    Installed = 11,
+    BrokenInstall = 12,
+    NoLongerApplied = 13,
+
+    #endregion
+
+    #region Not installable yet
 
     /// <summary>The mod is not installed and some of its files are not on the phone (yet), so it cannot be installed.</summary>
-    NotFullySynced,
+    NotFullySynced = 20,
+
+    #endregion
+
+    #region In progress
 
     /// <summary>The phone is writing the mod's files.</summary>
-    Installing,
+    Installing = 30,
 
     /// <summary>The phone is deleting the mod's files.</summary>
-    Uninstalling
+    Uninstalling = 31
+
+    #endregion
 }

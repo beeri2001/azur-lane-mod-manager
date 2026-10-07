@@ -6,7 +6,7 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 public static class ModListStatusExtensions
 {
     /// <summary>
-    /// The status name as words: <c>BrokenInstall</c> becomes "Broken install".
+    /// The status name as words: <see cref="ModListStatus.BrokenInstall"/> becomes "Broken install".
     /// </summary>
     public static string ToLabel(this ModListStatus status)
     {

@@ -14,7 +14,7 @@ is `IGameLauncher.IsInstalled` (package manager, added with the "Open Azur Lane"
 
 Everything that does not touch the game's own files: finding the Api, syncing, browsing and searching the library, the
 Shizuku setup and status, the settings and the theme. Only installing, uninstalling and scanning the game's files need the
-game and its data folder.
+game and its data directory.
 
 ## Decisions (user, 2026-09-26)
 
@@ -53,5 +53,5 @@ game and its data folder.
 
 ## Still open
 
-- The game may be installed but never started, so its data folder does not exist yet: a different message ("start the game
+- The game may be installed but never started, so its data directory does not exist yet: a different message ("start the game
   once") from "not installed". Not built.

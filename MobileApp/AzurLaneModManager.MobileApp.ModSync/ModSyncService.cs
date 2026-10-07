@@ -1,22 +1,37 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AzurLaneModManager.Core;
+using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Core.Requests;
 using AzurLaneModManager.Data;
-using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
 
 public enum ModSyncState
 {
-    NotStarted,
-    Syncing,
-    Synced,
-    Failed
+    #region Not started
+
+    NotStarted = 10,
+
+    #endregion
+
+    #region Running
+
+    Syncing = 20,
+
+    #endregion
+
+    #region Finished
+
+    Synced = 30,
+    Failed = 31
+
+    #endregion
 }
 
 /// <summary>
@@ -29,35 +44,34 @@ public sealed class ModSyncService
     private const int DownloadParallelism = 4;
     private const int CopyBufferSize = 81920;
 
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
-    private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly IApiDiscovery _apiDiscovery;
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly LocalModStorageService _localModStorageService;
     private readonly IEventBus _eventBus;
-    private readonly HttpClient _httpClient = new() { Timeout = RequestTimeout };
+    private readonly HttpClient _httpClient;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
-    private readonly Lock _stateLock = new();
-    // Changed under the lock, read without it: each is a single value.
-    private volatile ModSyncState _state = ModSyncState.NotStarted;
-    private volatile string _message = string.Empty;
+    private volatile ModSyncStatus _status = ModSyncStatus.Factory.NotStarted();
 
-    public ModSyncService(ApiDiscoveryService apiDiscoveryService, ModCatalogStore modCatalogStore, IEventBus eventBus)
+    /// <param name="apiDiscovery">Finds the Api to sync with.</param>
+    /// <param name="modCatalogStore">The phone's catalog.</param>
+    /// <param name="localModStorageService">The phone's copy of the mods' files.</param>
+    /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
+    /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
+    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus, HttpClient httpClient)
     {
-        _apiDiscoveryService = apiDiscoveryService;
+        _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
+        _localModStorageService = localModStorageService;
         _eventBus = eventBus;
+        _httpClient = httpClient;
 
         // The library is synced as soon as the Api is found, whichever page is showing at that moment.
         _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
     }
 
-    public ModSyncState State => _state;
-
-    /// <summary>
-    /// A short description of the state, for example "Synced 138 mods".
-    /// </summary>
-    public string Message => _message;
+    public ModSyncStatus Status => _status;
 
     /// <summary>
     /// Sync with the Api that discovery found. Does nothing when a sync is already running.
@@ -69,30 +83,48 @@ public sealed class ModSyncService
 
         try
         {
-            if (_apiDiscoveryService.Api is not DiscoveredApi api)
+            if (_apiDiscovery.Api is not DiscoveredApi api)
             {
-                SetState(ModSyncState.Failed, "No mod server found yet");
+                SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.NoApiFound));
                 return;
             }
 
-            SetState(ModSyncState.Syncing, "Syncing...");
+            SetStatus(ModSyncStatus.Factory.Started());
 
             List<Mod> remoteMods = await FetchModsAsync(api);
             CatalogChanges changes = await UpdateLocalCatalogAsync(remoteMods);
             DownloadResult downloads = await DownloadMissingFilesAsync(api, remoteMods);
 
-            string message = $"Synced {remoteMods.Count} mods ({changes.AddedMods.Count} new, {changes.ChangedMods.Count} changed, {changes.RemovedMods.Count} removed, {downloads.DownloadedCount} files downloaded)";
+            ModSyncResult result = new ModSyncResult(remoteMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount);
             if (downloads.FailedCount > 0)
-                SetState(ModSyncState.Failed, $"{message}, {downloads.FailedCount} files failed");
+                SetStatus(ModSyncStatus.Factory.FilesFailed(result));
             else
-                SetState(ModSyncState.Synced, message);
+                SetStatus(ModSyncStatus.Factory.Synced(result));
         }
-        catch (Exception exception)
+        // An error status is checked first: it is an HttpRequestException too.
+        catch (HttpRequestException exception) when (exception.StatusCode is not null)
         {
-            // This is where a sync ends up in a state the user can see, so whatever went wrong (no connection, a broken answer, a
-            // path the layout refuses, a full disk) is reported here instead of leaving the chip on "Syncing...".
-            Android.Util.Log.Warn(nameof(ModSyncService), $"Syncing failed: {exception}");
-            SetState(ModSyncState.Failed, $"Sync failed: {exception.Message}");
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiError));
+        }
+        // HttpIOException (an answer cut off) is an IOException, but the Api's, not the phone's.
+        catch (Exception exception) when (exception is HttpRequestException or HttpIOException or TaskCanceledException or WebException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiUnreachable));
+        }
+        // InvalidDataException: the layout refused a path that leaves the mod's directory.
+        catch (Exception exception) when (exception is JsonException or InvalidDataException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.InvalidAnswer));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.LocalStorageFailed));
+        }
+        catch (Exception)
+        {
+            // This is where a sync ends up in a state the user can see, so whatever else went wrong is reported here
+            // instead of leaving the chip on "Syncing...".
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.Unexpected));
         }
         finally
         {
@@ -150,7 +182,7 @@ public sealed class ModSyncService
         foreach (Mod removedMod in removedMods)
         {
             await _modCatalogStore.RemoveModAsync(removedMod.Id);
-            LocalModStorage.DeleteModFolder(removedMod);
+            _localModStorageService.DeleteModDirectory(removedMod);
         }
 
         CatalogChanges changes = new CatalogChanges(addedMods, changedMods, removedMods);
@@ -159,24 +191,24 @@ public sealed class ModSyncService
         return changes;
     }
 
-    // The mod's folder follows its name, so a renamed mod's folder is renamed too. Its preview may have changed with it,
+    // The mod's directory follows its name, so a renamed mod's directory is renamed too. Its preview may have changed with it,
     // and a file that changed (different hash or path) or is gone is downloaded again.
-    private static void UpdateLocalFiles(Mod localMod, Mod remoteMod)
+    private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
-        string localFolder = LocalModStorage.GetModFolder(localMod);
-        string remoteFolder = LocalModStorage.GetModFolder(remoteMod);
+        string localDirectory = _localModStorageService.GetModDirectory(localMod);
+        string remoteDirectory = _localModStorageService.GetModDirectory(remoteMod);
 
-        if (localFolder != remoteFolder && Directory.Exists(localFolder) && !Directory.Exists(remoteFolder))
-            Directory.Move(localFolder, remoteFolder);
+        if (localDirectory != remoteDirectory && Directory.Exists(localDirectory) && !Directory.Exists(remoteDirectory))
+            Directory.Move(localDirectory, remoteDirectory);
 
-        if (LocalModStorage.FindPreview(remoteMod) is string preview)
+        if (_localModStorageService.FindPreview(remoteMod) is string preview)
             File.Delete(preview);
 
         foreach (ModFile localFile in localMod.Files)
         {
             ModFile? remoteFile = remoteMod.Files.FirstOrDefault(file => file.Id == localFile.Id);
             if (remoteFile is null || remoteFile.ContentHash != localFile.ContentHash || remoteFile.TargetPath != localFile.TargetPath)
-                DeleteLocalFile(LocalModStorage.GetFilePath(remoteMod, localFile));
+                DeleteLocalFile(_localModStorageService.GetFilePath(remoteMod, localFile));
         }
     }
 
@@ -213,30 +245,29 @@ public sealed class ModSyncService
                 await DownloadAsync(api, download);
                 Interlocked.Increment(ref downloadedCount);
             }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException or WebException)
             {
                 // One file failing does not stop the others; it is tried again by the next sync.
-                Android.Util.Log.Warn(nameof(ModSyncService), $"Downloading {download.Request.Path} failed: {exception.Message}");
                 Interlocked.Increment(ref failedCount);
             }
             finally
             {
                 int finished = Interlocked.Increment(ref finishedCount);
-                SetState(ModSyncState.Syncing, $"Syncing... {finished} of {missingDownloads.Count} files");
+                SetStatus(ModSyncStatus.Factory.Downloading(finished, missingDownloads.Count));
                 limit.Release();
             }
         }
     }
 
-    private static IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
+    private IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
         from mod in mods
         where mod.HasPreviewImage
-        select FileDownload.ForPreview(mod);
+        select FileDownload.Factory.ForPreview(mod, _localModStorageService);
 
-    private static IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
+    private IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
         from mod in mods
         from file in mod.Files
-        select FileDownload.ForFile(mod, file);
+        select FileDownload.Factory.ForFile(mod, file, _localModStorageService);
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
@@ -285,15 +316,10 @@ public sealed class ModSyncService
         return Convert.ToHexStringLower(hasher.GetHashAndReset());
     }
 
-    private void SetState(ModSyncState state, string message)
+    private void SetStatus(ModSyncStatus status)
     {
-        lock (_stateLock)
-        {
-            _state = state;
-            _message = message;
-        }
-
-        _eventBus.Publish(new SyncStateChanged(state, message));
+        _status = status;
+        _eventBus.Publish(new SyncStateChanged(status));
     }
 
     private sealed class CatalogChanges
@@ -325,10 +351,10 @@ public sealed class ModSyncService
         }
     }
 
-    // One file to fetch from the Api: a preview image or a mod's bundle file, both going into the mod's folder.
+    // One file to fetch from the Api: a preview image or a mod's bundle file, both going into the mod's directory.
     private sealed class FileDownload
     {
-        private readonly string _modFolder;
+        private readonly string _modDirectory;
         private readonly string? _filePath;
 
         public ApiRequest Request { get; }
@@ -343,21 +369,14 @@ public sealed class ModSyncService
         /// </summary>
         public long? ExpectedLength { get; }
 
-        private FileDownload(ApiRequest request, string modFolder, string? filePath, string? expectedHash, long? expectedLength)
+        private FileDownload(ApiRequest request, string modDirectory, string? filePath, string? expectedHash, long? expectedLength)
         {
             Request = request;
-            _modFolder = modFolder;
+            _modDirectory = modDirectory;
             _filePath = filePath;
             ExpectedHash = expectedHash;
             ExpectedLength = expectedLength;
         }
-
-        public static FileDownload ForFile(Mod mod, ModFile file) =>
-            new FileDownload(new GetModFileRequest(mod.Id, file.Id), LocalModStorage.GetModFolder(mod), LocalModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
-
-        // A preview has no path of its own: its extension depends on what the Api sends.
-        public static FileDownload ForPreview(Mod mod) =>
-            new FileDownload(new GetModPreviewRequest(mod.Id), LocalModStorage.GetModFolder(mod), null, null, null);
 
         /// <summary>
         /// Whether the file is already on the phone (with the right size, when the size is known).
@@ -365,7 +384,7 @@ public sealed class ModSyncService
         public bool IsOnPhone()
         {
             if (_filePath is null)
-                return ModFolderLayout.FindPreview(_modFolder) is not null;
+                return ModDirectoryLayout.FindPreview(_modDirectory) is not null;
 
             FileInfo file = new(_filePath);
 
@@ -376,6 +395,19 @@ public sealed class ModSyncService
         /// Where the file goes; for a preview the extension follows the content type the Api answered with.
         /// </summary>
         public string GetTargetPath(string? contentType) =>
-            _filePath ?? Path.Combine(_modFolder, ModFolderLayout.PreviewFileName + ModFolderLayout.GetPreviewExtension(contentType));
+            _filePath ?? Path.Combine(_modDirectory, ModDirectoryLayout.PreviewFileName + ModDirectoryLayout.GetPreviewExtension(contentType));
+
+        /// <summary>
+        /// Creates the downloads of a mod's bundle file and of its preview.
+        /// </summary>
+        public static class Factory
+        {
+            public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorageService localModStorageService) =>
+                new FileDownload(new GetModFileRequest(mod.Id, file.Id), localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+
+            // A preview has no path of its own: its extension depends on what the Api sends.
+            public static FileDownload ForPreview(Mod mod, LocalModStorageService localModStorageService) =>
+                new FileDownload(new GetModPreviewRequest(mod.Id), localModStorageService.GetModDirectory(mod), null, null, null);
+        }
     }
 }

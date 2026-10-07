@@ -10,6 +10,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Api\AzurLaneModManager.Api\AzurLaneModManager.Api.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Api.Tests.Support\AzurLaneModManager.Api.Tests.Support.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>

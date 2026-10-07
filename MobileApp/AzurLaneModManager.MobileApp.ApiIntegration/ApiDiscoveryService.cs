@@ -11,35 +11,11 @@ using Microsoft.Maui.Storage;
 
 namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
-public enum ApiDiscoveryState
-{
-    NotStarted,
-    Searching,
-    Found,
-    NotFound
-}
-
-/// <summary>
-/// An Api found on the local network.
-/// </summary>
-public sealed class DiscoveredApi
-{
-    public string Name { get; }
-
-    public Uri BaseUri { get; }
-
-    public DiscoveredApi(string name, Uri baseUri)
-    {
-        Name = name;
-        BaseUri = baseUri;
-    }
-}
-
 /// <summary>
 /// Finds the Api on the local network by itself: the Api advertises an mDNS/DNS-SD service and Android's
 /// <see cref="NsdManager"/> browses for it. A found service is only accepted after the address answered like the Api.
 /// </summary>
-public sealed class ApiDiscoveryService
+public sealed class ApiDiscoveryService : IApiDiscovery
 {
     private const string SavedAddressKey = "ApiAddress";
 

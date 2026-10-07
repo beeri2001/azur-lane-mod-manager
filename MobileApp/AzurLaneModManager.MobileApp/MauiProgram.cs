@@ -1,4 +1,5 @@
 using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.Core.Discovery;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Data;
 using AzurLaneModManager.Mvvm;
@@ -60,6 +61,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton<ApiDiscoveryService>();
+        builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<ApiDiscoveryService>());
+        builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<SampleModSeeder>();

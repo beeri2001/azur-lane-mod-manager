@@ -8,16 +8,10 @@ namespace AzurLaneModManager.MobileApp.ModSync;
 /// </summary>
 public sealed class SyncStateChanged : AppEvent
 {
-    public ModSyncState State { get; }
+    public ModSyncStatus Status { get; }
 
-    /// <summary>
-    /// A short description of the state, for example "Synced 138 mods".
-    /// </summary>
-    public string Message { get; }
-
-    public SyncStateChanged(ModSyncState state, string message)
+    public SyncStateChanged(ModSyncStatus status)
     {
-        State = state;
-        Message = message;
+        Status = status;
     }
 }

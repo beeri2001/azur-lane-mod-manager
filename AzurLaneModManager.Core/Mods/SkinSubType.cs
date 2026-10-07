@@ -1,14 +1,23 @@
 namespace AzurLaneModManager.Core.Mods;
 
 /// <summary>
-/// The known subtypes of a skin: how it is animated. <see cref="Mod.SubCategory"/> stays free text (so a new subtype needs no
-/// code change to be stored and shown); this enum gives the known values one shared definition and their text form.
+/// The known subtypes of a skin: how it is animated. <see cref="ModMetadata.SubCategory"/> stays free text (so a new subtype
+/// needs no code change to be stored and shown); this enum gives the known values one shared definition and their text form.
 /// </summary>
 public enum SkinSubType
 {
-    Static,
-    Dynamic,
-    Live2D
+    #region Still
+
+    Static = 10,
+
+    #endregion
+
+    #region Animated
+
+    Dynamic = 20,
+    Live2D = 21
+
+    #endregion
 }
 
 public static class SkinSubTypes
@@ -21,7 +30,7 @@ public static class SkinSubTypes
     };
 
     /// <summary>
-    /// The text that is stored in <see cref="Mod.SubCategory"/> for this subtype.
+    /// The text that is stored in <see cref="ModMetadata.SubCategory"/> for this subtype.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="subType"/> is not a known subtype.</exception>
     public static string ToValue(this SkinSubType subType) =>

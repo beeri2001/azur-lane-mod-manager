@@ -5,18 +5,26 @@ namespace AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 /// </summary>
 public enum ShizukuState
 {
+    #region Not usable yet
+
     /// <summary>The Shizuku app is not installed.</summary>
-    NotInstalled,
+    NotInstalled = 10,
 
     /// <summary>Shizuku is installed but its service is not running (the user has to tap Start in Shizuku).</summary>
-    NotRunning,
+    NotRunning = 11,
 
     /// <summary>Shizuku is running but this app has not been granted permission yet.</summary>
-    PermissionRequired,
+    PermissionRequired = 12,
 
     /// <summary>The user denied this app's permission request in Shizuku.</summary>
-    PermissionDenied,
+    PermissionDenied = 13,
+
+    #endregion
+
+    #region Usable
 
     /// <summary>Shizuku is running and this app has permission.</summary>
-    Ready
+    Ready = 20
+
+    #endregion
 }

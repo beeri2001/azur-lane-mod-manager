@@ -5,15 +5,23 @@ namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 /// </summary>
 public enum BundleType
 {
+    #region Character art
+
     /// <summary>Live2D animation models (moc3 format)</summary>
-    Live2d,
+    Live2d = 10,
 
     /// <summary>Static artwork/painting</summary>
-    Painting,
+    Painting = 11,
 
     /// <summary>Dynamic Spine animation</summary>
-    SpinePainting,
+    SpinePainting = 12,
+
+    #endregion
+
+    #region Icons
 
     /// <summary>Shipyard icon</summary>
-    ShipyardIcon
+    ShipyardIcon = 20
+
+    #endregion
 }

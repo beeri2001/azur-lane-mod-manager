@@ -1,3 +1,5 @@
+using AzurLaneModManager.Importing.Scanning;
+
 namespace AzurLaneModManager.Importing.Models.Scanning;
 
 /// <summary>

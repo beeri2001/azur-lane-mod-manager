@@ -6,9 +6,9 @@
 
 ## What
 
-`remove` (the Api's command) used to delete the catalog entry first and the mod's folder second. If the folder could not
+`remove` (the Api's command) used to delete the catalog entry first and the mod's directory second. If the directory could not
 be deleted (a file in use, for example while the phone is downloading it), the entry was gone and the files stayed behind
-silently as an orphan folder.
+silently as an orphan directory.
 
 ## Done
 
