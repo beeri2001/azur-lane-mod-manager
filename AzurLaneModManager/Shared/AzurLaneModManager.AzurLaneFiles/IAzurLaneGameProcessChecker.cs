@@ -1,6 +1,6 @@
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// Checks whether Azur Lane's own process is running. Implementations decide how that is reached (for example

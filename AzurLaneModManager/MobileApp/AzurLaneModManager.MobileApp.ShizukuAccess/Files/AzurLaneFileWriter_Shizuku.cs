@@ -1,5 +1,5 @@
-using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 

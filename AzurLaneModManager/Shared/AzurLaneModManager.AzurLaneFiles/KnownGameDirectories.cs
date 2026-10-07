@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// Recognizes the game's bundle directories (see <see cref="AzurLaneFileConstants.BundleDirectories"/>) in directory

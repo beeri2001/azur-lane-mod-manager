@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
 /// The operation was attempted and failed for a reason that is not covered by a more specific exception

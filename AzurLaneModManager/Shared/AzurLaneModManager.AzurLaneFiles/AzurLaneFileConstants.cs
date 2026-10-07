@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// The names in the game's own file layout that the apps and the importer share. Where those directories are on the

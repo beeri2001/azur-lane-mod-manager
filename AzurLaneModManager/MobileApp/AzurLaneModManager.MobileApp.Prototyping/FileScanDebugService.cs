@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
-using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning.Models;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;

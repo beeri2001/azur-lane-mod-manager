@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 
 /// <summary>
-/// Constants used throughout the file scanning module. The game's own paths and directory names live in Core instead
-/// (<see cref="Core.AzurLaneFiles.AzurLaneGamePaths"/>, <see cref="Core.AzurLaneFiles.AzurLaneFileConstants"/>), since
+/// Constants used throughout the file scanning module. The game's own paths and directory names live in AzurLaneFiles
+/// instead (<see cref="AzurLaneFiles.AzurLaneGamePaths"/>, <see cref="AzurLaneFiles.AzurLaneFileConstants"/>), since
 /// real (non-debug) code needs those too.
 /// </summary>
 public static class FileScanningConstants

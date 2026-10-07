@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// A file or directory found inside a directory of Azur Lane files.

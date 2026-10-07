@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
-using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;

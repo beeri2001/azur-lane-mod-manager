@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
   </ItemGroup>
 

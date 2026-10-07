@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
 /// A write to this exact path is already running. The path is claimed by the first write until it finishes

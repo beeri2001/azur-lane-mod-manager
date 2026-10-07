@@ -1,6 +1,6 @@
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// Only lets paths through that are inside one allowed directory. Paths are absolute, use '/', and may not

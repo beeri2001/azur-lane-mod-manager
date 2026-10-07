@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// Where the game's own files live on the phone.

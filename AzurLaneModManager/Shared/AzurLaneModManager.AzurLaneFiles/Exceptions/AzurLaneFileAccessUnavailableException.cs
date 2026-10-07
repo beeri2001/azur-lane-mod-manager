@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
 /// The way of reaching the files is not available right now (for example Shizuku is not running or has not

@@ -1,6 +1,6 @@
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 
-namespace AzurLaneModManager.Core.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// Reads Azur Lane files. Implementations decide how the files are reached (for example through Shizuku).

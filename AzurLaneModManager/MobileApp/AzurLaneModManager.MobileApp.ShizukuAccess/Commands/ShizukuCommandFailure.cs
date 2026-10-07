@@ -1,4 +1,4 @@
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 namespace AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 

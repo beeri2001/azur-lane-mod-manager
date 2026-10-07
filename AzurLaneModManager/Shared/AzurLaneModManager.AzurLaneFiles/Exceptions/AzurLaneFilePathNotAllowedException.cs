@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
 /// The path is not inside the area the file operations are allowed to touch. Nothing was attempted.

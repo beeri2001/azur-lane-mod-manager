@@ -1,4 +1,4 @@
-using AzurLaneModManager.Core.AzurLaneFiles;
+using AzurLaneModManager.AzurLaneFiles;
 
 namespace AzurLaneModManager.Importing.Models.Planning;
 

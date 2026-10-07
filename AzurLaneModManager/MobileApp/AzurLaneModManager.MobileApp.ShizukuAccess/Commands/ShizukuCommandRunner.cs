@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Android.OS;
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using Microsoft.Win32.SafeHandles;
 using Moe.Shizuku.Server;
 using RikkaShizuku = Rikka.Shizuku.Shizuku;

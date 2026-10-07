@@ -1,7 +1,6 @@
-using AzurLaneModManager.Core.AzurLaneFiles;
-using AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 
-namespace AzurLaneModManager.Core.Tests.AzurLaneFiles;
+namespace AzurLaneModManager.AzurLaneFiles.Tests;
 
 public sealed class AzurLaneFilePathGuardTests
 {

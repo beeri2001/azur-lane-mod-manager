@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Core.AzurLaneFiles.Exceptions;
+namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
 /// The file or directory exists but may not be read or changed.
