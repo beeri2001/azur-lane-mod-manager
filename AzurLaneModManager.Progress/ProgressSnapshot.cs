@@ -1,0 +1,66 @@
+namespace AzurLaneModManager.Progress;
+
+/// <summary>
+/// An operation, or one of its nested groups, as it was when the snapshot was taken. The counts are over the group's own
+/// steps and those of every nested group; a percentage is <see cref="DoneCount"/> of <see cref="TotalCount"/>.
+/// </summary>
+public sealed class ProgressSnapshot
+{
+    public ProgressSnapshot(
+        Guid operationId,
+        Enum area,
+        Guid? modId,
+        IReadOnlyList<ProgressSnapshot> groups,
+        IReadOnlyList<ProgressStepSnapshot> steps)
+    {
+        OperationId = operationId;
+        Area = area;
+        ModId = modId;
+        // Copied, so a list the caller changes later does not change the snapshot.
+        Groups = [.. groups];
+        Steps = [.. steps];
+
+        PlannedCount = CountSteps(ProgressStepState.Planned);
+        InProgressCount = CountSteps(ProgressStepState.InProgress);
+        DoneCount = CountSteps(ProgressStepState.Done);
+        TotalCount = PlannedCount + InProgressCount + DoneCount;
+    }
+
+    /// <summary>
+    /// The id of the operation this group belongs to (the same for the operation and all its nested groups).
+    /// </summary>
+    public Guid OperationId { get; }
+
+    /// <summary>
+    /// What this group is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.
+    /// </summary>
+    public Enum Area { get; }
+
+    public Guid? ModId { get; }
+
+    public int PlannedCount { get; }
+
+    public int InProgressCount { get; }
+
+    public int DoneCount { get; }
+
+    public int TotalCount { get; }
+
+    /// <summary>
+    /// The nested groups, in the order they were added.
+    /// </summary>
+    public IReadOnlyList<ProgressSnapshot> Groups { get; }
+
+    /// <summary>
+    /// This group's own steps, in the order they were added; the nested groups' steps are in <see cref="Groups"/>.
+    /// </summary>
+    public IReadOnlyList<ProgressStepSnapshot> Steps { get; }
+
+    private int CountSteps(ProgressStepState state)
+    {
+        int ownCount = Steps.Count(step => step.State == state);
+        int nestedCount = Groups.Sum(group => group.CountSteps(state));
+
+        return ownCount + nestedCount;
+    }
+}

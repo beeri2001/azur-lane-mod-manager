@@ -1,0 +1,72 @@
+namespace AzurLaneModManager.Progress;
+
+/// <summary>
+/// A group of steps and nested groups within an operation. Steps and groups may be added while the operation runs (a
+/// total can grow); once it ended, adding is ignored.
+/// </summary>
+public class ProgressGroup
+{
+    private readonly ProgressService _service;
+    private readonly Guid _operationId;
+    private readonly List<ProgressGroup> _groups = [];
+    private readonly List<ProgressStep> _steps = [];
+
+    internal ProgressGroup(ProgressService service, Guid operationId, Enum area, Guid? modId)
+    {
+        _service = service;
+        _operationId = operationId;
+        Area = area;
+        ModId = modId;
+    }
+
+    /// <summary>
+    /// What this group is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.
+    /// </summary>
+    public Enum Area { get; }
+
+    public Guid? ModId { get; }
+
+    public ProgressGroup AddGroup(Enum area, Guid? modId = null)
+    {
+        ProgressGroup group = new ProgressGroup(_service, _operationId, area, modId);
+        _service.ApplyChange(_operationId, AddToGroups);
+
+        return group;
+
+        bool AddToGroups()
+        {
+            _groups.Add(group);
+            return true;
+        }
+    }
+
+    public ProgressStep AddStep(Guid? modId = null)
+    {
+        ProgressStep step = new ProgressStep(_service, _operationId, modId);
+        _service.ApplyChange(_operationId, AddToSteps);
+
+        return step;
+
+        bool AddToSteps()
+        {
+            _steps.Add(step);
+            return true;
+        }
+    }
+
+    // Called under the service's lock.
+    internal ProgressSnapshot CreateSnapshot()
+    {
+        IEnumerable<ProgressSnapshot> groupQuery =
+            from nestedGroup in _groups
+            select nestedGroup.CreateSnapshot();
+        IEnumerable<ProgressStepSnapshot> stepQuery =
+            from step in _steps
+            select step.CreateSnapshot();
+
+        List<ProgressSnapshot> groupSnapshots = groupQuery.ToList();
+        List<ProgressStepSnapshot> stepSnapshots = stepQuery.ToList();
+
+        return new ProgressSnapshot(_operationId, Area, ModId, groupSnapshots, stepSnapshots);
+    }
+}
