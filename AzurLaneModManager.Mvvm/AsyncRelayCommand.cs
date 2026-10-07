@@ -17,6 +17,9 @@ public sealed class AsyncRelayCommand : ICommand
 
     public event EventHandler? CanExecuteChanged;
 
+    /// <param name="execute">The work the command runs, given the binding's command parameter.</param>
+    /// <param name="canExecute">Whether the command can run for a command parameter; null when it always can.</param>
+    /// <param name="errorReporter">Where a failure of <paramref name="execute"/> is reported.</param>
     /// <param name="name">What the command does, for the failure report (for example "Syncing the library").</param>
     public AsyncRelayCommand(Func<object?, Task> execute, Func<object?, bool>? canExecute, IErrorReporter errorReporter, string name)
     {

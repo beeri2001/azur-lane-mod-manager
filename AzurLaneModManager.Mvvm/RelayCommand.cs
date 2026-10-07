@@ -15,6 +15,9 @@ public sealed class RelayCommand : ICommand
 
     public event EventHandler? CanExecuteChanged;
 
+    /// <param name="execute">The action the command runs, given the binding's command parameter.</param>
+    /// <param name="canExecute">Whether the command can run for a command parameter; null when it always can.</param>
+    /// <param name="errorReporter">Where a failure of <paramref name="execute"/> is reported.</param>
     /// <param name="name">What the command does, for the failure report (for example "Opening the mod library").</param>
     public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute, IErrorReporter errorReporter, string name)
     {

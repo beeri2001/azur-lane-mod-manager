@@ -11,7 +11,8 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
 - `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
   `Planning/Tasks/` holds the technical plans for tasks handed to cloud sessions.
 - `Directory.Build.props` sets `TreatWarningsAsErrors=true`: a single warning fails the build. Suppress a specific
-  warning only where it is raised, with a comment saying why.
+  warning only where it is raised, with a comment saying why. It also generates the documentation file, so a doc comment
+  whose cref or param tag points at nothing fails the build.
 
 ## Working in a cloud session
 

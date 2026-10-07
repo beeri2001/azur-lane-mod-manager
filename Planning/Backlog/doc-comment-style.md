@@ -23,11 +23,11 @@ the pattern in words instead.
   `BundleFileScanner`), the others are directory names or names that cannot be referenced.
 - The one `<code>` block (the example directory tree in `ModDirectoryLayout`) stays: it is a multi-line example, which is
   what `<code>` is for.
-
 - Seven older crefs that resolved to nothing were fixed. A member inherited by `Mod` has to be referenced on the type
   that declares it (`ModMetadata.SubCategory`, `ModMetadata.Id`, not `Mod.SubCategory`), and a type in another
   namespace needs its `using` (`DirectoryScanner`, `LooseBundleRecognizer`).
 
-The normal build does not check crefs, because no documentation file is generated. To check them, build once with
-`-p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=false` and look for CS1574 (an unresolved cref). On
-2026-10-07 that build found none.
+Since 2026-10-07 every build checks the doc comments: `Directory.Build.props` turns on `GenerateDocumentationFile`, so a
+cref that resolves to nothing (CS1574) or a method that documents only some of its parameters (CS1573) fails the build.
+Only the warning for a member without a doc comment (CS1591) is switched off. Turning it on needed eight missing
+`param` tags (`RelayCommand`, `AsyncRelayCommand`, `ModImporter.ImportAsync`).

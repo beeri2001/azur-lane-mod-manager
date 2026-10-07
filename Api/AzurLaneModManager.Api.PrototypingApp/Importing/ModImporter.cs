@@ -27,11 +27,13 @@ public sealed class ModImporter
     /// <summary>
     /// Imports the mods of a <paramref name="plan"/> made by <see cref="ImportPlanner"/>.
     /// </summary>
+    /// <param name="plan">The plan whose mods are imported.</param>
     /// <param name="gameDirectoryChoice">
     /// Where the files with an unknown game directory go, and the category of their mods; only for mods that need no other
     /// review. Null leaves those mods out.
     /// </param>
     /// <param name="progress">Told the result of each mod as soon as it is known.</param>
+    /// <param name="cancellationToken">Passed to every catalog call and file copy of the import.</param>
     public async Task<ImportReport> ImportAsync(ImportPlan plan, GameDirectoryChoice? gameDirectoryChoice, IProgress<ModImportResult> progress, CancellationToken cancellationToken = default)
     {
         List<ModImportResult> results = [];
