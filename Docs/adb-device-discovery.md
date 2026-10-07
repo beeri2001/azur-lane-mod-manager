@@ -74,5 +74,5 @@ Tooling notes
 - adb.exe used: C:\Program Files\Netease\MuMuPlayer\nx_device\15.0\shell\adb.exe
   (adb 1.0.41, version 36.0.0). A stock platform-tools adb also supports
   `mdns`.
-- The MobileApp project already has connect-emulator.bat, which hardcodes
+- Scripts/connect-emulator.bat already exists, and hardcodes
   localhost:7555; the discovery above would replace that hardcoded port.
