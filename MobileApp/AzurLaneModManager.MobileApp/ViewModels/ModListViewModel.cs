@@ -275,7 +275,7 @@ public sealed class ModListViewModel : ViewModelBase
 
     private async Task OnSyncStateChanged(SyncStateChanged syncChange)
     {
-        if (syncChange.State is not (ModSyncState.Synced or ModSyncState.Failed))
+        if (syncChange.Status.State is not (ModSyncState.Synced or ModSyncState.Failed))
             return;
 
         await LoadAsync();

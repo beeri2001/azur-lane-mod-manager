@@ -52,10 +52,7 @@ public sealed class ModSyncService
     private readonly IEventBus _eventBus;
     private readonly HttpClient _httpClient = new() { Timeout = RequestTimeout };
     private readonly SemaphoreSlim _syncLock = new(1, 1);
-    private readonly Lock _stateLock = new();
-    // Changed under the lock, read without it: each is a single value.
-    private volatile ModSyncState _state = ModSyncState.NotStarted;
-    private volatile string _message = string.Empty;
+    private volatile ModSyncStatus _status = ModSyncStatus.Factory.NotStarted();
 
     public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus)
     {
@@ -68,12 +65,7 @@ public sealed class ModSyncService
         _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
     }
 
-    public ModSyncState State => _state;
-
-    /// <summary>
-    /// A short description of the state, for example "Synced 138 mods".
-    /// </summary>
-    public string Message => _message;
+    public ModSyncStatus Status => _status;
 
     /// <summary>
     /// Sync with the Api that discovery found. Does nothing when a sync is already running.
@@ -87,28 +79,46 @@ public sealed class ModSyncService
         {
             if (_apiDiscovery.Api is not DiscoveredApi api)
             {
-                SetState(ModSyncState.Failed, "No mod server found yet");
+                SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.NoApiFound));
                 return;
             }
 
-            SetState(ModSyncState.Syncing, "Syncing...");
+            SetStatus(ModSyncStatus.Factory.Started());
 
             List<Mod> remoteMods = await FetchModsAsync(api);
             CatalogChanges changes = await UpdateLocalCatalogAsync(remoteMods);
             DownloadResult downloads = await DownloadMissingFilesAsync(api, remoteMods);
 
-            string message = $"Synced {remoteMods.Count} mods ({changes.AddedMods.Count} new, {changes.ChangedMods.Count} changed, {changes.RemovedMods.Count} removed, {downloads.DownloadedCount} files downloaded)";
+            ModSyncResult result = new ModSyncResult(remoteMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount);
             if (downloads.FailedCount > 0)
-                SetState(ModSyncState.Failed, $"{message}, {downloads.FailedCount} files failed");
+                SetStatus(ModSyncStatus.Factory.FilesFailed(result));
             else
-                SetState(ModSyncState.Synced, message);
+                SetStatus(ModSyncStatus.Factory.Synced(result));
         }
-        catch (Exception exception)
+        // An error status is checked first: it is an HttpRequestException too.
+        catch (HttpRequestException exception) when (exception.StatusCode is not null)
         {
-            // This is where a sync ends up in a state the user can see, so whatever went wrong (no connection, a broken answer, a
-            // path the layout refuses, a full disk) is reported here instead of leaving the chip on "Syncing...".
-            Android.Util.Log.Warn(nameof(ModSyncService), $"Syncing failed: {exception}");
-            SetState(ModSyncState.Failed, $"Sync failed: {exception.Message}");
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiError));
+        }
+        // HttpIOException (an answer cut off) is an IOException, but the Api's, not the phone's.
+        catch (Exception exception) when (exception is HttpRequestException or HttpIOException or TaskCanceledException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiUnreachable));
+        }
+        // InvalidDataException: the layout refused a path that leaves the mod's directory.
+        catch (Exception exception) when (exception is JsonException or InvalidDataException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.InvalidAnswer));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.LocalStorageFailed));
+        }
+        catch (Exception)
+        {
+            // This is where a sync ends up in a state the user can see, so whatever else went wrong is reported here
+            // instead of leaving the chip on "Syncing...".
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.Unexpected));
         }
         finally
         {
@@ -238,7 +248,7 @@ public sealed class ModSyncService
             finally
             {
                 int finished = Interlocked.Increment(ref finishedCount);
-                SetState(ModSyncState.Syncing, $"Syncing... {finished} of {missingDownloads.Count} files");
+                SetStatus(ModSyncStatus.Factory.Downloading(finished, missingDownloads.Count));
                 limit.Release();
             }
         }
@@ -301,15 +311,10 @@ public sealed class ModSyncService
         return Convert.ToHexStringLower(hasher.GetHashAndReset());
     }
 
-    private void SetState(ModSyncState state, string message)
+    private void SetStatus(ModSyncStatus status)
     {
-        lock (_stateLock)
-        {
-            _state = state;
-            _message = message;
-        }
-
-        _eventBus.Publish(new SyncStateChanged(state, message));
+        _status = status;
+        _eventBus.Publish(new SyncStateChanged(status));
     }
 
     private sealed class CatalogChanges

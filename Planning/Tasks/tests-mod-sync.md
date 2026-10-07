@@ -66,7 +66,7 @@ Settled with the user on 2026-10-07:
 - `MobileApp/AzurLaneModManager.MobileApp.ModSync/`:
   - the csproj becomes `net10.0` and stops referencing ApiIntegration
   - `ModSyncService` changes as described above
-  - new `ModSyncStatus` and `ModSyncFailure`
+  - new `ModSyncStatus`, `ModSyncFailure`, and `ModSyncResult` (the counts of a sync that ran to its end)
   - `SyncStateChanged` carries a `ModSyncStatus`
 - `MobileApp/AzurLaneModManager.MobileApp/`:
   - `MauiProgram`: registers `IApiDiscovery`, and `ModSyncService` with its `HttpClient`
