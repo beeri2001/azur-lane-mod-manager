@@ -13,7 +13,7 @@ public interface IProgressService
     /// What the operation is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.
     /// </param>
     /// <param name="modId">The mod the operation is about, if it is about one.</param>
-    ProgressOperation StartOperation(Enum kind,Guid? modId = null);
+    ProgressOperation StartOperation(Enum kind, Guid? modId = null);
 
     /// <summary>
     /// The running operations, in the order they started.

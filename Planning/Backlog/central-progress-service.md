@@ -1,6 +1,7 @@
 # Central progress service (sync progress, later shared with the desktop app)
 
-- **Status:** Designed (2026-10-07), not built
+- **Status:** Built (2026-10-07): the service, the UI throttle, and the sync, installs and the check reporting to it;
+  no page shows the progress yet, that comes with the UI redesign
 - **Origin:** user, 2026-09-25
 - **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [empty-library-during-first-sync.md](empty-library-during-first-sync.md), [mobile-api-contract.md](../mobile-api-contract.md)
 
@@ -72,9 +73,14 @@ mod's id is shown with the mod's name, which the view model looks up in its cata
   step) and `Downloads` (a step per preview and file, all added before the first download starts). The download counts
   left `ModSyncStatus`, which keeps the state, the result and the failure. Built 2026-10-07.
 - **Install and uninstall** (`ModInstallProgressKind` in ModInstall): an operation per mod (`Install` or `Uninstall`,
-  with the mod's id) and a step per file. The card's activity (`ModInstallActivity`: Installing, Uninstalling, Checking, CleaningUp) stays as it is; progress adds
-  the counts.
-- **Check of installed mods:** an operation `VerifyInstalled` with a step per installed mod.
+  with the mod's id) and a step per file. Each method that does the work reports it (user): the install's operation
+  starts in the install itself, once the mod is known to be fully synced, and the shared uninstall and the writing and
+  deleting plan their own file steps into the group they are given. So an install that replaces conflicting mods has
+  an `Uninstall` group per conflict (with its id and a step per file), and its total grows as each part starts. The
+  card's activity (`ModInstallActivity`:
+  Checking, CleaningUp) and its install status stay as they are; progress adds the counts. Built 2026-10-07.
+- **Check of installed mods:** an operation `VerifyInstalled` with a step per mod it checks (installed, or marked as
+  being installed or uninstalled), each with the mod's id. None while the game is not installed. Built 2026-10-07.
 - **Later:** the desktop app's import and upload.
 
 ## Tests

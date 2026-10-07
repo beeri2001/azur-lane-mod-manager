@@ -11,7 +11,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Central progress service](central-progress-service.md) | Designed (2026-10-07): planned steps in groups, its own project `AzurLaneModManager.Progress`; being built |
+| [Central progress service](central-progress-service.md) | Built (2026-10-07): planned steps in groups, its own project `AzurLaneModManager.Progress`; the sync, installs and the check report to it; shown by the UI redesign |
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |

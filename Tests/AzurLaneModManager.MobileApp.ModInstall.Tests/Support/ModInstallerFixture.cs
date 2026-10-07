@@ -4,13 +4,15 @@ using AzurLaneModManager.Core.AzurLaneFiles;
 using AzurLaneModManager.Core.Events;
 using AzurLaneModManager.Core.Mods;
 using AzurLaneModManager.Data;
+using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 
 /// <summary>
 /// A <see cref="ModInstaller"/> wired up the way the app does it, over a catalog database and the phone's copy of the mods
-/// in a temporary directory, with the game's files, the process check and the launcher faked. Records the progress events.
+/// in a temporary directory, with the game's files, the process check and the launcher faked, and the real progress service.
+/// Records the progress events and the progress service's changes.
 /// Dispose to delete everything.
 /// </summary>
 internal sealed class ModInstallerFixture : IAsyncDisposable
@@ -19,6 +21,8 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     private readonly TemporaryDirectory _phoneDirectory;
     private readonly Lock _eventLock = new();
     private readonly List<ModInstallProgressChanged> _progressEvents = [];
+    private readonly List<ProgressChanged> _progressChanges = [];
+    private readonly List<ProgressSnapshot> _progressSnapshots = [];
     private readonly List<Exception> _handlerFailures = [];
 
     public ModInstallerFixture()
@@ -29,7 +33,10 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         LocalModStorageService = new LocalModStorageService(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<ModInstallProgressChanged>(RecordProgress);
-        ModInstaller = new ModInstaller(GameFiles, GameFiles, ModCatalogStore, LocalModStorageService, GameLauncher, ProcessChecker, EventBus);
+        ProgressService = new ProgressService(EventBus);
+        // On the publishing thread, so each snapshot is taken right after the change it records.
+        EventBus.Subscribe<ProgressChanged>(RecordProgressChange, EventDelivery.OnPublishingThread);
+        ModInstaller = new ModInstaller(GameFiles, GameFiles, ModCatalogStore, LocalModStorageService, GameLauncher, ProcessChecker, EventBus, ProgressService);
     }
 
     public ModInstaller ModInstaller { get; }
@@ -39,6 +46,8 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     public LocalModStorageService LocalModStorageService { get; }
 
     public EventBus EventBus { get; }
+
+    public ProgressService ProgressService { get; }
 
     public FakeGameFileSystem GameFiles { get; } = new FakeGameFileSystem();
 
@@ -55,6 +64,31 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         {
             lock (_eventLock)
                 return _progressEvents.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The progress changes the progress service published so far, in order.
+    /// </summary>
+    public IReadOnlyList<ProgressChanged> ProgressChanges
+    {
+        get
+        {
+            lock (_eventLock)
+                return _progressChanges.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The operation each progress change was about, as it was right after the change, in the order of the changes; none
+    /// for a change that ended an operation.
+    /// </summary>
+    public IReadOnlyList<ProgressSnapshot> ProgressSnapshots
+    {
+        get
+        {
+            lock (_eventLock)
+                return _progressSnapshots.ToList();
         }
     }
 
@@ -190,6 +224,18 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     {
         lock (_eventLock)
             _progressEvents.Add(progress);
+    }
+
+    // The snapshot is taken under the lock, so the list's order is the order of the states it shows, also when two
+    // operations publish at the same time.
+    private void RecordProgressChange(ProgressChanged progressChange)
+    {
+        lock (_eventLock)
+        {
+            _progressChanges.Add(progressChange);
+            if (ProgressService.GetOperation(progressChange.OperationId) is ProgressSnapshot snapshot)
+                _progressSnapshots.Add(snapshot);
+        }
     }
 
     private void RecordHandlerFailure(Exception exception)
