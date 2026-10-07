@@ -23,8 +23,9 @@ one shared `Tests/AzurLaneModManager.Tests` on 2026-10-07):
 The helpers more than one test project needs live in the class library `Tests/AzurLaneModManager.Tests.Support`
 (namespace `AzurLaneModManager.Tests.Support`): `TemporaryDirectory` (one directory per test, grouped in the system temp
 directory under the test assembly's name), `ModCatalogFixture` (a catalog database in its own temporary directory) and
-`CatalogConnectionPool` (clears only that database's pool). Helpers only one project uses stay in that project's
-`Support/` directory.
+`CatalogConnectionPool` (clears only that database's pool). The ones for running the Api in-process are in
+`Tests/AzurLaneModManager.Api.Tests.Support` (namespace `AzurLaneModManager.Api.Tests.Support`): `ApiTestHost` and
+`TestMod`. Helpers only one project uses stay in that project's `Support/` directory.
 
 `Tests/AzurLaneModManager.Api.Tests` runs the real Api in-process (`WebApplicationFactory`) over a temporary data
 directory and checks its endpoints over HTTP: the draft flow, reading and deleting mods, a restart and the stale

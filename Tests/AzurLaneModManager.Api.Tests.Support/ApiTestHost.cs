@@ -18,7 +18,7 @@ namespace AzurLaneModManager.Api.Tests.Support;
 /// that wins over that file: environment variables, set only while the Api starts. After starting, the host checks where
 /// the Api really stores its data, and refuses to go on when that is not inside the given directory.
 /// </summary>
-internal sealed class ApiTestHost : IAsyncDisposable
+public sealed class ApiTestHost : IAsyncDisposable
 {
     private const string DataDirectoryVariable = "Storage__DataDirectory";
     private const string DatabasePathVariable = "Storage__DatabasePath";

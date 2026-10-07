@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Tests.Support;
 /// A generated mod: its metadata and a few small files of random bytes, and a preview image when asked for. Never one
 /// of the user's real mods.
 /// </summary>
-internal sealed class TestMod
+public sealed class TestMod
 {
     // A 1x1 PNG and a 1x1 JPEG: the Api tells them apart by their first bytes.
     public static readonly byte[] PngImage = Convert.FromBase64String(
