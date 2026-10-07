@@ -8,8 +8,8 @@ public sealed class ProgressOperation : ProgressGroup, IDisposable
 {
     private readonly ProgressService _service;
 
-    internal ProgressOperation(ProgressService service, Guid id, Enum area, Guid? modId)
-        : base(service, id, area, modId)
+    internal ProgressOperation(ProgressService service, Guid id, Enum kind, Guid? modId)
+        : base(service, id, kind, modId)
     {
         _service = service;
         Id = id;

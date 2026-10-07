@@ -89,8 +89,8 @@ public sealed class ProgressRefreshThrottleTests
         List<int> operationCounts = [];
         using ProgressRefreshThrottle throttle = CreateThrottle(Refresh);
 
-        using ProgressOperation first = progressService.StartOperation(TestArea.First);
-        using ProgressOperation second = progressService.StartOperation(TestArea.Second);
+        using ProgressOperation first = progressService.StartOperation(TestKind.First);
+        using ProgressOperation second = progressService.StartOperation(TestKind.Second);
 
         Assert.Equal(1, _mainThread.PendingCount);
 
@@ -198,7 +198,7 @@ public sealed class ProgressRefreshThrottleTests
         new ProgressRefreshThrottle(_eventBus, _mainThread.Post, refresh, _errorReporter);
 
     private void PublishProgressChanged() =>
-        _eventBus.Publish(new ProgressChanged(Guid.NewGuid(), TestArea.First, false));
+        _eventBus.Publish(new ProgressChanged(Guid.NewGuid(), TestKind.First, false));
 
     private void HandlerFailed(Exception exception)
     {
@@ -208,9 +208,9 @@ public sealed class ProgressRefreshThrottleTests
         }
     }
 
-    private enum TestArea
+    private enum TestKind
     {
-        #region Test areas
+        #region Test kinds
 
         First = 10,
         Second = 11

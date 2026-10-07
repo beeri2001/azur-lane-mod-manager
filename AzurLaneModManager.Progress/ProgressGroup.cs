@@ -11,24 +11,24 @@ public class ProgressGroup
     private readonly List<ProgressGroup> _groups = [];
     private readonly List<ProgressStep> _steps = [];
 
-    internal ProgressGroup(ProgressService service, Guid operationId, Enum area, Guid? modId)
+    internal ProgressGroup(ProgressService service, Guid operationId, Enum kind, Guid? modId)
     {
         _service = service;
         _operationId = operationId;
-        Area = area;
+        Kind = kind;
         ModId = modId;
     }
 
     /// <summary>
     /// What this group is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.
     /// </summary>
-    public Enum Area { get; }
+    public Enum Kind { get; }
 
     public Guid? ModId { get; }
 
-    public ProgressGroup AddGroup(Enum area, Guid? modId = null)
+    public ProgressGroup AddGroup(Enum kind, Guid? modId = null)
     {
-        ProgressGroup group = new ProgressGroup(_service, _operationId, area, modId);
+        ProgressGroup group = new ProgressGroup(_service, _operationId, kind, modId);
         _service.ApplyChange(_operationId, AddToGroups);
 
         return group;
@@ -67,6 +67,6 @@ public class ProgressGroup
         List<ProgressSnapshot> groupSnapshots = groupQuery.ToList();
         List<ProgressStepSnapshot> stepSnapshots = stepQuery.ToList();
 
-        return new ProgressSnapshot(_operationId, Area, ModId, groupSnapshots, stepSnapshots);
+        return new ProgressSnapshot(_operationId, Kind, ModId, groupSnapshots, stepSnapshots);
     }
 }

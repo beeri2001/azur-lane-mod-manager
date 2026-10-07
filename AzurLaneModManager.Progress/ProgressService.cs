@@ -17,15 +17,15 @@ public sealed class ProgressService : IProgressService
         _eventBus = eventBus;
     }
 
-    public ProgressOperation StartOperation(Enum area, Guid? modId = null)
+    public ProgressOperation StartOperation(Enum kind, Guid? modId = null)
     {
-        ProgressOperation operation = new ProgressOperation(this, Guid.NewGuid(), area, modId);
+        ProgressOperation operation = new ProgressOperation(this, Guid.NewGuid(), kind, modId);
         lock (_lock)
         {
             _runningOperations.Add(operation.Id, operation);
         }
 
-        _eventBus.Publish(new ProgressChanged(operation.Id, area, false));
+        _eventBus.Publish(new ProgressChanged(operation.Id, kind, false));
 
         return operation;
     }
@@ -59,7 +59,7 @@ public sealed class ProgressService : IProgressService
     /// </summary>
     internal void ApplyChange(Guid operationId, Func<bool> change)
     {
-        Enum area;
+        Enum kind;
         lock (_lock)
         {
             if (!_runningOperations.TryGetValue(operationId, out ProgressOperation? operation))
@@ -68,10 +68,10 @@ public sealed class ProgressService : IProgressService
             if (!change())
                 return;
 
-            area = operation.Area;
+            kind = operation.Kind;
         }
 
-        _eventBus.Publish(new ProgressChanged(operationId, area, false));
+        _eventBus.Publish(new ProgressChanged(operationId, kind, false));
     }
 
     internal void EndOperation(ProgressOperation operation)
@@ -82,6 +82,6 @@ public sealed class ProgressService : IProgressService
                 return;
         }
 
-        _eventBus.Publish(new ProgressChanged(operation.Id, operation.Area, true));
+        _eventBus.Publish(new ProgressChanged(operation.Id, operation.Kind, true));
     }
 }

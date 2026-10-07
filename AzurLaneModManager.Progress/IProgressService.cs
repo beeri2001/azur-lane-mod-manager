@@ -9,11 +9,11 @@ public interface IProgressService
     /// <summary>
     /// Start an operation and return its root group. Dispose it to end the operation, also when the work failed.
     /// </summary>
-    /// <param name="area">
+    /// <param name="kind">
     /// What the operation is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.
     /// </param>
     /// <param name="modId">The mod the operation is about, if it is about one.</param>
-    ProgressOperation StartOperation(Enum area, Guid? modId = null);
+    ProgressOperation StartOperation(Enum kind,Guid? modId = null);
 
     /// <summary>
     /// The running operations, in the order they started.

@@ -8,13 +8,13 @@ public sealed class ProgressSnapshot
 {
     public ProgressSnapshot(
         Guid operationId,
-        Enum area,
+        Enum kind,
         Guid? modId,
         IReadOnlyList<ProgressSnapshot> groups,
         IReadOnlyList<ProgressStepSnapshot> steps)
     {
         OperationId = operationId;
-        Area = area;
+        Kind = kind;
         ModId = modId;
         // Copied, so a list the caller changes later does not change the snapshot.
         Groups = [.. groups];
@@ -34,7 +34,7 @@ public sealed class ProgressSnapshot
     /// <summary>
     /// What this group is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.
     /// </summary>
-    public Enum Area { get; }
+    public Enum Kind { get; }
 
     public Guid? ModId { get; }
 

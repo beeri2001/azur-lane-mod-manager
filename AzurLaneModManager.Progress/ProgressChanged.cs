@@ -8,20 +8,20 @@ namespace AzurLaneModManager.Progress;
 /// </summary>
 public sealed class ProgressChanged : AppEvent
 {
-    public ProgressChanged(Guid operationId, Enum area, bool hasEnded)
+    public ProgressChanged(Guid operationId, Enum kind, bool hasEnded)
     {
         OperationId = operationId;
-        Area = area;
+        Kind = kind;
         HasEnded = hasEnded;
     }
 
     public Guid OperationId { get; }
 
     /// <summary>
-    /// The operation's area (what it is, as a value of the reporting feature's own enum), also when the change was in one
+    /// The operation's kind (what it is, as a value of the reporting feature's own enum), also when the change was in one
     /// of its nested groups.
     /// </summary>
-    public Enum Area { get; }
+    public Enum Kind { get; }
 
     /// <summary>
     /// The operation ended and is no longer listed by the <see cref="IProgressService"/>.

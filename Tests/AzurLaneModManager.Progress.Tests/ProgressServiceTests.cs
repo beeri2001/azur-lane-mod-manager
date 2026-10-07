@@ -12,19 +12,19 @@ public sealed class ProgressServiceTests
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
         Guid modId = Guid.NewGuid();
 
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Install, modId);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Install, modId);
 
         ProgressSnapshot? snapshot = recorder.ProgressService.GetOperation(operation.Id);
         Assert.NotNull(snapshot);
         Assert.Equal(operation.Id, snapshot.OperationId);
-        Assert.Equal(TestProgressArea.Install, snapshot.Area);
+        Assert.Equal(TestProgressKind.Install, snapshot.Kind);
         Assert.Equal(modId, snapshot.ModId);
         Assert.Equal(0, snapshot.TotalCount);
         Assert.Empty(snapshot.Groups);
         Assert.Empty(snapshot.Steps);
         ProgressChanged progressChanged = Assert.Single(recorder.Events);
         Assert.Equal(operation.Id, progressChanged.OperationId);
-        Assert.Equal(TestProgressArea.Install, progressChanged.Area);
+        Assert.Equal(TestProgressKind.Install, progressChanged.Kind);
         Assert.False(progressChanged.HasEnded);
     }
 
@@ -32,7 +32,7 @@ public sealed class ProgressServiceTests
     public void CountsPlannedInProgressAndDoneSteps()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.VerifyInstalled);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.VerifyInstalled);
         Guid modId = Guid.NewGuid();
         ProgressStep firstStep = operation.AddStep(modId);
         ProgressStep secondStep = operation.AddStep();
@@ -58,11 +58,11 @@ public sealed class ProgressServiceTests
     public void NestedGroupsCountsAddUpToTheParent()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        ProgressGroup modListGroup = operation.AddGroup(TestProgressArea.SyncModList);
-        ProgressGroup downloadsGroup = operation.AddGroup(TestProgressArea.SyncDownloads);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressGroup modListGroup = operation.AddGroup(TestProgressKind.SyncModList);
+        ProgressGroup downloadsGroup = operation.AddGroup(TestProgressKind.SyncDownloads);
         Guid modId = Guid.NewGuid();
-        ProgressGroup modGroup = downloadsGroup.AddGroup(TestProgressArea.SyncDownloads, modId);
+        ProgressGroup modGroup = downloadsGroup.AddGroup(TestProgressKind.SyncDownloads, modId);
         modListGroup.AddStep().Finish();
         downloadsGroup.AddStep().Start();
         modGroup.AddStep().Finish();
@@ -78,12 +78,12 @@ public sealed class ProgressServiceTests
         Assert.Single(snapshot.Steps);
         Assert.Equal(2, snapshot.Groups.Count);
         ProgressSnapshot modListSnapshot = snapshot.Groups[0];
-        Assert.Equal(TestProgressArea.SyncModList, modListSnapshot.Area);
+        Assert.Equal(TestProgressKind.SyncModList, modListSnapshot.Kind);
         Assert.Equal(operation.Id, modListSnapshot.OperationId);
         Assert.Equal(1, modListSnapshot.DoneCount);
         Assert.Equal(1, modListSnapshot.TotalCount);
         ProgressSnapshot downloadsSnapshot = snapshot.Groups[1];
-        Assert.Equal(TestProgressArea.SyncDownloads, downloadsSnapshot.Area);
+        Assert.Equal(TestProgressKind.SyncDownloads, downloadsSnapshot.Kind);
         Assert.Equal(3, downloadsSnapshot.TotalCount);
         Assert.Equal(1, downloadsSnapshot.InProgressCount);
         Assert.Single(downloadsSnapshot.Steps);
@@ -99,11 +99,11 @@ public sealed class ProgressServiceTests
     public void TheTotalGrowsWhenStepsAreAddedWhileRunning()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
         operation.AddStep().Finish();
 
         ProgressSnapshot before = recorder.ProgressService.GetOperation(operation.Id)!;
-        ProgressGroup downloadsGroup = operation.AddGroup(TestProgressArea.SyncDownloads);
+        ProgressGroup downloadsGroup = operation.AddGroup(TestProgressKind.SyncDownloads);
         downloadsGroup.AddStep();
         downloadsGroup.AddStep();
         ProgressSnapshot after = recorder.ProgressService.GetOperation(operation.Id)!;
@@ -119,7 +119,7 @@ public sealed class ProgressServiceTests
     public void AStepCanBeFinishedStraightFromPlanned()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Install);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Install);
         ProgressStep step = operation.AddStep();
         int eventCountBefore = recorder.Events.Count;
 
@@ -135,7 +135,7 @@ public sealed class ProgressServiceTests
     public void ARepeatedOrBackwardCallChangesNothingAndPublishesNothing()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Install);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Install);
         ProgressStep startedStep = operation.AddStep();
         ProgressStep finishedStep = operation.AddStep();
         startedStep.Start();
@@ -156,8 +156,8 @@ public sealed class ProgressServiceTests
     public void PublishesAnEventForEveryChange()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        ProgressGroup group = operation.AddGroup(TestProgressArea.SyncCatalog);
+        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressGroup group = operation.AddGroup(TestProgressKind.SyncCatalog);
         ProgressStep step = group.AddStep();
         step.Start();
         step.Finish();
@@ -165,7 +165,7 @@ public sealed class ProgressServiceTests
 
         Assert.Equal(6, recorder.Events.Count);
         Assert.All(recorder.Events, progressChanged => Assert.Equal(operation.Id, progressChanged.OperationId));
-        Assert.All(recorder.Events, progressChanged => Assert.Equal(TestProgressArea.Sync, progressChanged.Area));
+        Assert.All(recorder.Events, progressChanged => Assert.Equal(TestProgressKind.Sync, progressChanged.Kind));
         Assert.Equal([false, false, false, false, false, true], recorder.Events.Select(progressChanged => progressChanged.HasEnded));
     }
 
@@ -173,7 +173,7 @@ public sealed class ProgressServiceTests
     public void EndingAnOperationRemovesItAndPublishesAnEndEventOnce()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Uninstall);
+        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Uninstall);
 
         operation.Dispose();
         operation.Dispose();
@@ -183,7 +183,7 @@ public sealed class ProgressServiceTests
         Assert.Equal(2, recorder.Events.Count);
         ProgressChanged endEvent = recorder.Events[1];
         Assert.Equal(operation.Id, endEvent.OperationId);
-        Assert.Equal(TestProgressArea.Uninstall, endEvent.Area);
+        Assert.Equal(TestProgressKind.Uninstall, endEvent.Kind);
         Assert.True(endEvent.HasEnded);
     }
 
@@ -191,8 +191,8 @@ public sealed class ProgressServiceTests
     public void CallsAfterTheOperationEndedAreIgnoredWithoutEvents()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        ProgressGroup group = operation.AddGroup(TestProgressArea.SyncDownloads);
+        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressGroup group = operation.AddGroup(TestProgressKind.SyncDownloads);
         ProgressStep plannedStep = group.AddStep();
         ProgressStep startedStep = group.AddStep();
         startedStep.Start();
@@ -201,7 +201,7 @@ public sealed class ProgressServiceTests
 
         plannedStep.Start();
         startedStep.Finish();
-        ProgressGroup lateGroup = group.AddGroup(TestProgressArea.SyncCatalog);
+        ProgressGroup lateGroup = group.AddGroup(TestProgressKind.SyncCatalog);
         lateGroup.AddStep().Finish();
         operation.AddStep().Finish();
 
@@ -214,11 +214,11 @@ public sealed class ProgressServiceTests
     public void ListsSeveralOperationsInTheOrderTheyStarted()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation firstOperation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        using ProgressOperation secondOperation = recorder.ProgressService.StartOperation(TestProgressArea.Install, Guid.NewGuid());
-        using ProgressOperation thirdOperation = recorder.ProgressService.StartOperation(TestProgressArea.VerifyInstalled);
+        using ProgressOperation firstOperation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        using ProgressOperation secondOperation = recorder.ProgressService.StartOperation(TestProgressKind.Install, Guid.NewGuid());
+        using ProgressOperation thirdOperation = recorder.ProgressService.StartOperation(TestProgressKind.VerifyInstalled);
         secondOperation.Dispose();
-        using ProgressOperation fourthOperation = recorder.ProgressService.StartOperation(TestProgressArea.Uninstall, Guid.NewGuid());
+        using ProgressOperation fourthOperation = recorder.ProgressService.StartOperation(TestProgressKind.Uninstall, Guid.NewGuid());
 
         IReadOnlyList<ProgressSnapshot> snapshots = recorder.ProgressService.GetOperations();
 
@@ -226,15 +226,15 @@ public sealed class ProgressServiceTests
             [firstOperation.Id, thirdOperation.Id, fourthOperation.Id],
             snapshots.Select(snapshot => snapshot.OperationId));
         Assert.Equal(
-            [TestProgressArea.Sync, TestProgressArea.VerifyInstalled, TestProgressArea.Uninstall],
-            snapshots.Select(snapshot => snapshot.Area));
+            [TestProgressKind.Sync, TestProgressKind.VerifyInstalled, TestProgressKind.Uninstall],
+            snapshots.Select(snapshot => snapshot.Kind));
     }
 
     [Fact]
     public void GetOperationOfAnUnknownIdIsNull()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
 
         Assert.Null(recorder.ProgressService.GetOperation(Guid.NewGuid()));
     }
@@ -243,14 +243,14 @@ public sealed class ProgressServiceTests
     public void ASnapshotDoesNotChangeAfterwards()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        ProgressGroup group = operation.AddGroup(TestProgressArea.SyncDownloads);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressGroup group = operation.AddGroup(TestProgressKind.SyncDownloads);
         ProgressStep step = group.AddStep();
 
         ProgressSnapshot snapshot = recorder.ProgressService.GetOperation(operation.Id)!;
         step.Finish();
         group.AddStep();
-        operation.AddGroup(TestProgressArea.SyncCatalog);
+        operation.AddGroup(TestProgressKind.SyncCatalog);
         operation.AddStep();
 
         Assert.Equal(1, snapshot.PlannedCount);
@@ -263,27 +263,27 @@ public sealed class ProgressServiceTests
     }
 
     [Fact]
-    public void AreasOfDifferentEnumTypesWithTheSameValueAreToldApart()
+    public void KindsOfDifferentEnumTypesWithTheSameValueAreToldApart()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation testOperation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        using ProgressOperation otherOperation = recorder.ProgressService.StartOperation(OtherProgressArea.Import);
-        ProgressGroup otherGroup = testOperation.AddGroup(OtherProgressArea.Import);
+        using ProgressOperation testOperation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        using ProgressOperation otherOperation = recorder.ProgressService.StartOperation(OtherProgressKind.Import);
+        ProgressGroup otherGroup = testOperation.AddGroup(OtherProgressKind.Import);
 
         ProgressSnapshot testSnapshot = recorder.ProgressService.GetOperation(testOperation.Id)!;
         ProgressSnapshot otherSnapshot = recorder.ProgressService.GetOperation(otherOperation.Id)!;
 
-        Assert.Equal((int)TestProgressArea.Sync, (int)OtherProgressArea.Import);
-        Assert.Equal(TestProgressArea.Sync, testSnapshot.Area);
-        Assert.Equal(OtherProgressArea.Import, otherSnapshot.Area);
-        Assert.NotEqual(testSnapshot.Area, otherSnapshot.Area);
+        Assert.Equal((int)TestProgressKind.Sync, (int)OtherProgressKind.Import);
+        Assert.Equal(TestProgressKind.Sync, testSnapshot.Kind);
+        Assert.Equal(OtherProgressKind.Import, otherSnapshot.Kind);
+        Assert.NotEqual(testSnapshot.Kind, otherSnapshot.Kind);
         ProgressSnapshot groupSnapshot = Assert.Single(testSnapshot.Groups);
-        Assert.Equal(OtherProgressArea.Import, groupSnapshot.Area);
-        Assert.Equal(otherGroup.Area, groupSnapshot.Area);
+        Assert.Equal(OtherProgressKind.Import, groupSnapshot.Kind);
+        Assert.Equal(otherGroup.Kind, groupSnapshot.Kind);
         IReadOnlyList<ProgressChanged> events = recorder.Events;
-        Assert.Equal(TestProgressArea.Sync, events[0].Area);
-        Assert.Equal(OtherProgressArea.Import, events[1].Area);
-        Assert.NotEqual(events[0].Area, events[1].Area);
+        Assert.Equal(TestProgressKind.Sync, events[0].Kind);
+        Assert.Equal(OtherProgressKind.Import, events[1].Kind);
+        Assert.NotEqual(events[0].Kind, events[1].Kind);
     }
 
     [Fact]
@@ -292,8 +292,8 @@ public sealed class ProgressServiceTests
         const int threadCount = 8;
         const int stepsPerThread = 500;
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
-        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressArea.Sync);
-        ProgressGroup group = operation.AddGroup(TestProgressArea.SyncDownloads);
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressGroup group = operation.AddGroup(TestProgressKind.SyncDownloads);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         TaskCompletionSource startGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         IEnumerable<Task> workerQuery =
@@ -366,8 +366,8 @@ public sealed class ProgressServiceTests
         }
     }
 
-    // The areas the tests report, as a feature's own enum would.
-    private enum TestProgressArea
+    // The kinds the tests report, as a feature's own enum would.
+    private enum TestProgressKind
     {
         #region Sync
 
@@ -392,8 +392,8 @@ public sealed class ProgressServiceTests
         #endregion
     }
 
-    // Another feature's areas, with a value equal to one of TestProgressArea's.
-    private enum OtherProgressArea
+    // Another feature's kinds, with a value equal to one of TestProgressKind's.
+    private enum OtherProgressKind
     {
         #region Importing
 
