@@ -1,9 +1,7 @@
-using AzurLaneModManager.Core.Theme;
-
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped, in the Core library) as MAUI
+/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI
 /// colours under flat names, for both apps. Code uses them directly and XAML through x:Static.
 /// </summary>
 public static class AppColors

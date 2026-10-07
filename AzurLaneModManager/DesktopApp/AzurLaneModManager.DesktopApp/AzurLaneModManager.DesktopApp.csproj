@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Core\AzurLaneModManager.Core.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />

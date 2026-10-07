@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.Core.Theme;
+namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
 /// The colours all the apps share, as hex codes ("#RRGGBB", or "#AARRGGBB" with transparency), so any app
