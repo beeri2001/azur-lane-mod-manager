@@ -1,7 +1,7 @@
 # Clean up the repository root
 
-- **Status:** Moved and Core split (2026-10-07): all code is in `AzurLaneModManager/`, the shared projects in its
-  `Shared/`, and Core is split into feature projects; grouping the test projects per app is next
+- **Status:** Done (2026-10-08): all code is in `AzurLaneModManager/`, the shared projects in its `Shared/`, Core is
+  split into feature projects, and the test projects are grouped like the code
 - **Origin:** user, 2026-10-07 ("there is a bit too much going on in the root right now")
 - **Related:** [mobile-services-structure.md](mobile-services-structure.md)
 
@@ -70,6 +70,14 @@ projects, so each became a Shared project named after what it is (decided with t
 Each step was one commit that builds and passes all tests, and changed nothing but the place, the namespaces and the
 references; each project now references only what it uses (Progress, for example, only Events). The tests split along:
 `Core.Tests` became `Events.Tests`, `Mods.Tests` and `AzurLaneFiles.Tests`, and `Data.Tests` became `Mods.Data.Tests`.
+
+## Test projects grouped like the code (done 2026-10-08)
+
+The user asked for the test projects to be grouped the way the code is: `Tests/Api/`, `Tests/MobileApp/` and
+`Tests/Shared/`, each project directory keeping its full name (`Tests/Api/AzurLaneModManager.Api.Tests`). The helpers for
+all tests (`AzurLaneModManager.Tests.Support`) stay directly in `Tests/`; `AzurLaneModManager.Api.Tests.Support` starts
+the Api in-process, so it is in `Tests/Api/`. Only the directories moved: the project files, assemblies and namespaces
+are unchanged, and the solution and the project references point at the new places.
 
 ## The other open points (decided by the user, 2026-10-07)
 

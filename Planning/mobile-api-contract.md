@@ -101,7 +101,7 @@ status, an unreadable answer, a local storage failure, some files failed, or une
 progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
 step per download, all planned before the first download starts. The home page makes the texts.
 The `ModSync` project is plain `net10.0`, and xUnit tests run it against the real Api in-process
-(`AzurLaneModManager/Tests/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
+(`AzurLaneModManager/Tests/MobileApp/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
 the `HttpClient` reports an Api it cannot reach as a `WebException` (Android's own handler), not an
 `HttpRequestException`, so the sync treats both as an unreachable Api.
 

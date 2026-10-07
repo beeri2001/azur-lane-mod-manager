@@ -10,7 +10,8 @@
 ## What
 
 Each project under test has its own xUnit v3 test project in `AzurLaneModManager/Tests/`, named after it with `.Tests`
-added (split out of one shared `AzurLaneModManager.Tests` on 2026-10-07):
+added (split out of one shared `AzurLaneModManager.Tests` on 2026-10-07), and grouped like the code: `Api/`,
+`MobileApp/` and `Shared/`, with the helpers for all tests (`AzurLaneModManager.Tests.Support`) directly in `Tests/`:
 
 - `AzurLaneModManager.Events.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler,
   main-thread delivery, concurrency, async handlers).
@@ -38,7 +39,7 @@ directories (see [api-draft-tests.md](api-draft-tests.md)). The storage paths ar
 which win over `appsettings.Local.json`, and every test host refuses to run when its storage is not inside the test's
 own directory.
 
-Run them with `dotnet test --project AzurLaneModManager/Tests/<project>`. `global.json` makes `dotnet test` use
+Run them with `dotnet test --project AzurLaneModManager/Tests/<Api, MobileApp or Shared>/<project>`. `global.json` makes `dotnet test` use
 Microsoft.Testing.Platform, so a solution is passed as `--solution`. `Scripts/validate-commit.ps1` runs all of them for
 every commit it validates, and fails when a test is skipped for anything but a known bug with a backlog item (see
 `CLAUDE.md`, "Tests and data").
