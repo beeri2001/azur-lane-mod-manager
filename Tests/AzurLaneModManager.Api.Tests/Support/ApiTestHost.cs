@@ -100,7 +100,7 @@ internal sealed class ApiTestHost : IAsyncDisposable
         Client.SendAsync(request.ToHttpRequest(Client.BaseAddress!), TestContext.Current.CancellationToken);
 
     /// <summary>
-    /// The mods, as <c>GET /mods</c> lists them.
+    /// The mods, as the Api lists them for a <see cref="GetModsRequest"/>.
     /// </summary>
     public async Task<List<Mod>> GetModsAsync()
     {
@@ -110,7 +110,7 @@ internal sealed class ApiTestHost : IAsyncDisposable
     }
 
     /// <summary>
-    /// The open drafts, as <c>GET /mods/drafts</c> lists them.
+    /// The open drafts, as the Api lists them for a <see cref="GetModDraftsRequest"/>.
     /// </summary>
     public async Task<List<ModDraft>> GetDraftsAsync()
     {

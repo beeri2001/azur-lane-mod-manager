@@ -1,10 +1,12 @@
 using System.Net.Http.Headers;
+using AzurLaneModManager.Core.Mods;
 
 namespace AzurLaneModManager.Core.Requests;
 
 /// <summary>
 /// The mod's preview image (PNG or JPEG), streamed as the request's body. Only a draft that announced a preview accepts it.
-/// It is not a game file: it has no game path and no hash, and the Api keeps it as <c>preview</c> with the right extension.
+/// It is not a game file: it has no game path and no hash, and the Api keeps it as
+/// <see cref="ModFolderLayout.PreviewFileName"/> with the right extension.
 /// </summary>
 public sealed class UploadModDraftPreviewRequest : ApiRequest
 {

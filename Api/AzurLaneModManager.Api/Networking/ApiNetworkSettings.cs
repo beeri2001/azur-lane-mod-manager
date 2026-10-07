@@ -3,7 +3,7 @@ using AzurLaneModManager.Core.Discovery;
 namespace AzurLaneModManager.Api.Networking;
 
 /// <summary>
-/// Where the Api listens. The <c>Api</c> section of the configuration can set <c>Port</c> (default
+/// Where the Api listens. The "Api" section of the configuration can set "Port" (default
 /// <see cref="ApiDiscovery.DefaultPort"/>). The Api always listens on every network interface, because the phone has to
 /// reach it, and advertises that port with mDNS.
 /// </summary>

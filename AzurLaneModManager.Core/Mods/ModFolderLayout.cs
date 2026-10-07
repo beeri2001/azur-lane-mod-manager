@@ -3,9 +3,10 @@ using AzurLaneModManager.Core.AzurLaneFiles;
 namespace AzurLaneModManager.Core.Mods;
 
 /// <summary>
-/// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one folder of their own,
-/// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to <c>AssetBundles</c> (nothing
-/// outside <c>AssetBundles</c> is of interest), and the preview image is next to them:
+/// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,
+/// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to the
+/// <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of interest), and the preview
+/// image is next to them:
 /// <code>
 /// Amagi - Throne of Fallen Petals [3f9a12bc]/
 ///     live2d/tiancheng_cv_2
@@ -44,10 +45,10 @@ public static class ModFolderLayout
         $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
-    /// The path of a mod file inside its mod's folder, from the file's game path (<c>AssetBundles/live2d/x</c> gives
-    /// <c>live2d/x</c>).
+    /// The path of a mod file inside its mod's directory, from the file's game path ("AssetBundles/live2d/x" gives
+    /// "live2d/x").
     /// </summary>
-    /// <exception cref="InvalidDataException">The path would leave the mod's folder.</exception>
+    /// <exception cref="InvalidDataException">The path would leave the mod's directory.</exception>
     public static string GetRelativeFilePath(string targetPath)
     {
         string[] segments = targetPath.Replace('\\', '/').Split('/');
@@ -63,7 +64,7 @@ public static class ModFolderLayout
     }
 
     /// <summary>
-    /// The extension for a preview image of this content type (<c>image/png</c> gives <c>.png</c>).
+    /// The extension for a preview image of this content type ("image/png" gives ".png").
     /// </summary>
     public static string GetPreviewExtension(string? contentType) =>
         contentType?.ToLowerInvariant() switch

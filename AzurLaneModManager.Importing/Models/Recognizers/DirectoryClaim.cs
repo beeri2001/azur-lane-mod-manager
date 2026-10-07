@@ -1,4 +1,5 @@
 using AzurLaneModManager.Importing.Models.Scanning;
+using AzurLaneModManager.Importing.Recognizers;
 
 namespace AzurLaneModManager.Importing.Models.Recognizers;
 

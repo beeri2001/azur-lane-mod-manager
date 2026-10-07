@@ -4,9 +4,9 @@ using AzurLaneModManager.Core.Mods;
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Keeps the mods' files in the library folder, one folder per mod (see <see cref="ModFolderLayout"/>): the files at their
-/// game paths relative to <c>AssetBundles</c>, and the preview image next to them. Nothing here depends on where a file
-/// goes in the game, and a mod's folder can be moved as a whole.
+/// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModFolderLayout"/>): the files at
+/// their game paths relative to the game's AssetBundles directory, and the preview image next to them. Nothing here
+/// depends on where a file goes in the game, and a mod's directory can be moved as a whole.
 /// </summary>
 public sealed class ModLibraryStorage
 {
@@ -71,8 +71,8 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Copy the mod's preview image into its folder, named <c>preview</c> with an extension that matches what the image
-    /// really is (the picture's own file name can say anything).
+    /// Copy the mod's preview image into its directory, named <see cref="ModFolderLayout.PreviewFileName"/> with an
+    /// extension that matches what the image really is (the picture's own file name can say anything).
     /// </summary>
     public void SavePreview(ModMetadata mod, string sourcePath)
     {

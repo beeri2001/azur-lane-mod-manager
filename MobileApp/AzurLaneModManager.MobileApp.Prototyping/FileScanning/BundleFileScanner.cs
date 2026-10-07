@@ -50,7 +50,7 @@ public class BundleFileScanner
     }
 
     /// <summary>
-    /// Create a BundleInfo object from a listed file.
+    /// Create a <see cref="BundleInfo"/> from a listed file.
     /// </summary>
     private static BundleInfo CreateBundleInfo(AzurLaneFileEntry entry, BundleType type)
     {

@@ -1,10 +1,11 @@
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Where the Api keeps its database and its mod library, read from the <c>Storage</c> configuration section. Every
-/// setting is optional: <c>DataDirectory</c> is the base (default: <c>%LocalAppData%\AzurLaneModManager\Api</c>), and the
-/// database file and the mod library each default to a place inside it but can be moved anywhere. The mod library holds
-/// one folder per mod, with the mod's files and its preview image in it.
+/// Where the Api keeps its database and its mod library, read from the "Storage" configuration section. Every setting
+/// is optional: "DataDirectory" is the base (default: the AzurLaneModManager\Api directory in the local application data),
+/// and the database file ("DatabasePath") and the mod library ("ModLibraryDirectory") each default to a place inside it
+/// but can be moved anywhere. The mod library holds one directory per mod, with the mod's files and its preview image in
+/// it.
 /// </summary>
 public sealed class StorageLocations
 {

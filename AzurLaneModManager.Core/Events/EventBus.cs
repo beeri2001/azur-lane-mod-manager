@@ -12,7 +12,7 @@ public sealed class EventBus : IEventBus
     private readonly Action<Exception> _handlerFailed;
 
     /// <param name="runOnMainThread">
-    /// Runs the given action on the app's main thread (for example MAUI's <c>MainThread.BeginInvokeOnMainThread</c>), or
+    /// Runs the given action on the app's main thread (for example MAUI's MainThread.BeginInvokeOnMainThread), or
     /// null when the app has no main thread to reach, in which case <see cref="EventDelivery.OnMainThread"/> is refused.
     /// </param>
     /// <param name="handlerFailed">Called with the exception of a handler that threw (for example to log it).</param>

@@ -3,7 +3,7 @@ using AzurLaneModManager.Core.Mods;
 namespace AzurLaneModManager.Core.Theme;
 
 /// <summary>
-/// The colours all the apps share, as hex codes (<c>#RRGGBB</c>, or <c>#AARRGGBB</c> with transparency), so any app
+/// The colours all the apps share, as hex codes ("#RRGGBB", or "#AARRGGBB" with transparency), so any app
 /// can turn them into its own colour type. Colours that belong together are in a group of their own. Colours that differ
 /// between the light and dark theme come as a Light and a Dark pair.
 /// </summary>
@@ -74,7 +74,7 @@ public static class AppPalette
             };
 
         /// <summary>
-        /// The colour of a stored subtype (<see cref="Mod.SubCategory"/>); one that is not a known skin subtype gets the
+        /// The colour of a stored subtype (<see cref="ModMetadata.SubCategory"/>); one that is not a known skin subtype gets the
         /// neutral filter colour.
         /// </summary>
         public static string For(string? subType) =>

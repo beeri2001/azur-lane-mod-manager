@@ -1,6 +1,7 @@
 # Doc comments: references instead of code markup
 
-- **Status:** To do; new code follows the rule already (the importer's plan types, 2026-10-02)
+- **Status:** Done (2026-10-07): every `<c>` replaced; new code follows the rule already (the importer's plan types,
+  2026-10-02)
 - **Origin:** user, 2026-10-02 ("Don't use `<c>` and `&gt;` / `&lt;` in comment summaries. Use `<see cref="" />` where
   possible. Use `<paramref ... />`. Create a backlog item to check for this retroactively.")
 - **Related:** [exceptions-in-doc-comments.md](exceptions-in-doc-comments.md), [explicit-enum-values.md](explicit-enum-values.md)
@@ -11,7 +12,22 @@ Doc comments refer to code elements with `<see cref="..."/>` and to parameters w
 not use `<c>...</c>`, and no escaped angle brackets (`&lt;`, `&gt;`) for placeholders such as a path pattern: describe
 the pattern in words instead.
 
-## To do
+## Done (2026-10-07)
 
-Check every existing doc comment for `<c>`, `&lt;`/`&gt;`, and code names written as plain text that could be a `cref`
-or a `paramref`, and change them.
+- The 28 uses of `<c>` (there were no `&lt;`/`&gt;`) in 16 files are gone. A code element the project can reference
+  became a `<see cref="..."/>` (for example `ModMetadata`, `ModFolderLayout.PreviewFileName`,
+  `AzurLaneFileConstants.AssetBundlesDirectory`, `ModListStatus.BrokenInstall`). A literal value (a route, a
+  configuration key, an example path, a content type) is now written in double quotes. A name the project cannot
+  reference (MAUI's `MainThread` from Core, the MobileApp's `ModListItem` from ModInstall, a removed property) is plain text.
+- Doc comments were searched for type names written as plain text; one became a `cref` (`BundleInfo` in
+  `BundleFileScanner`), the others are directory names or names that cannot be referenced.
+- The one `<code>` block (the example directory tree in `ModFolderLayout`) stays: it is a multi-line example, which is
+  what `<code>` is for.
+
+- Seven older crefs that resolved to nothing were fixed. A member inherited by `Mod` has to be referenced on the type
+  that declares it (`ModMetadata.SubCategory`, `ModMetadata.Id`, not `Mod.SubCategory`), and a type in another
+  namespace needs its `using` (`DirectoryScanner`, `LooseBundleRecognizer`).
+
+The normal build does not check crefs, because no documentation file is generated. To check them, build once with
+`-p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=false` and look for CS1574 (an unresolved cref). On
+2026-10-07 that build found none.

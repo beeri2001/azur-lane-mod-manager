@@ -20,7 +20,7 @@ public abstract class ViewModelBase : ObservableObject
         new RelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
 
     /// <summary>
-    /// A command that gets the binding's <c>CommandParameter</c>, as a <typeparamref name="TParameter"/>.
+    /// A command that gets the binding's command parameter, as a <typeparamref name="TParameter"/>.
     /// </summary>
     protected RelayCommand CreateCommand<TParameter>(string name, Action<TParameter> execute) =>
         new RelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
@@ -32,7 +32,7 @@ public abstract class ViewModelBase : ObservableObject
         new AsyncRelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
 
     /// <summary>
-    /// The same, getting the binding's <c>CommandParameter</c> as a <typeparamref name="TParameter"/>.
+    /// The same, getting the binding's command parameter as a <typeparamref name="TParameter"/>.
     /// </summary>
     protected AsyncRelayCommand CreateAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute) =>
         new AsyncRelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);

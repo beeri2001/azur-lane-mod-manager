@@ -11,7 +11,7 @@ public class ModFile
 
     /// <summary>
     /// Path of the file in the game, relative to the game's files root, for example
-    /// <c>AssetBundles/live2d/tiancheng_cv_2</c>.
+    /// "AssetBundles/live2d/tiancheng_cv_2".
     /// </summary>
     public string TargetPath { get; set; } = string.Empty;
 
