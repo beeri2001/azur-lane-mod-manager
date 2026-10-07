@@ -21,7 +21,7 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
     private readonly Lock _lock = new();
     private readonly List<string> _requestedPaths = [];
     private readonly Dictionary<string, HttpStatusCode> _statusesByPath = [];
-    private readonly HashSet<string> _unreachablePaths = [];
+    private readonly Dictionary<string, ConnectionFailurePlatform> _connectionFailuresByPath = [];
     private readonly HashSet<string> _corruptedPaths = [];
     private readonly HashSet<string> _cutOffPaths = [];
     private readonly Dictionary<string, RequestHold> _holdsByPath = [];
@@ -49,12 +49,12 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
     }
 
     /// <summary>
-    /// Fail the request the way an Api that cannot be reached does.
+    /// Fail the request the way an Api that cannot be reached does, as <paramref name="platform"/> reports it.
     /// </summary>
-    public void MakeUnreachable(ApiRequest request)
+    public void MakeUnreachable(ApiRequest request, ConnectionFailurePlatform platform)
     {
         lock (_lock)
-            _unreachablePaths.Add(request.Path);
+            _connectionFailuresByPath[request.Path] = platform;
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
         lock (_lock)
         {
             _statusesByPath.Clear();
-            _unreachablePaths.Clear();
+            _connectionFailuresByPath.Clear();
             _corruptedPaths.Clear();
             _cutOffPaths.Clear();
             _holdsByPath.Clear();
@@ -118,7 +118,7 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
         string path = request.RequestUri!.AbsolutePath;
         RequestHold? hold;
         HttpStatusCode? status;
-        bool isUnreachable;
+        ConnectionFailurePlatform? connectionFailure;
         bool isCorrupted;
         bool isCutOff;
         Action<List<Mod>>? modListChange;
@@ -130,7 +130,7 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
                 hold.MarkReached();
 
             status = _statusesByPath.TryGetValue(path, out HttpStatusCode faultStatus) ? faultStatus : null;
-            isUnreachable = _unreachablePaths.Contains(path);
+            connectionFailure = _connectionFailuresByPath.TryGetValue(path, out ConnectionFailurePlatform platform) ? platform : null;
             isCorrupted = _corruptedPaths.Contains(path);
             isCutOff = _cutOffPaths.Contains(path);
             modListChange = path == ModListPath ? _modListChange : null;
@@ -139,8 +139,8 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
         if (hold is not null)
             await hold.WaitForReleaseAsync(cancellationToken);
 
-        if (isUnreachable)
-            throw new HttpRequestException("The test made the Api unreachable.");
+        if (connectionFailure is ConnectionFailurePlatform failurePlatform)
+            throw CreateConnectionFailure(failurePlatform);
 
         if (status is HttpStatusCode answer)
             return new HttpResponseMessage(answer) { RequestMessage = request };
@@ -168,6 +168,12 @@ internal sealed class FaultInjectingHandler : DelegatingHandler
         static HttpContent CutOff(byte[] content) =>
             new StreamContent(new CutOffStream(content[..(content.Length / 2)]));
     }
+
+    // Android wraps Java's ConnectException; a plain IOException stands in for it here.
+    private static Exception CreateConnectionFailure(ConnectionFailurePlatform platform) =>
+        platform == ConnectionFailurePlatform.Android
+            ? new WebException("Failed to connect (made by the test).", new IOException("Connection refused (made by the test)."))
+            : new HttpRequestException("The test made the Api unreachable.");
 
     // The new content keeps the old one's content type: the sync names a preview by it.
     private static async Task ReplaceContentAsync(HttpResponseMessage response, Func<byte[], HttpContent> createContent)

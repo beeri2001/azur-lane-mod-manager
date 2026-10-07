@@ -67,14 +67,32 @@ public sealed class FailureTests
         Assert.True(fixture.HasAllFilesOnPhone(mod));
     }
 
-    [Fact]
-    public async Task AnUnreachableApiLeavesTheCatalogAndTheFilesAsTheyWere()
+    [Theory]
+    [InlineData(ConnectionFailurePlatform.Windows)]
+    [InlineData(ConnectionFailurePlatform.Android)]
+    public async Task AFileThatCannotBeReachedFailsAlone(ConnectionFailurePlatform platform)
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod mod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod", fileCount: 2));
+        ModFile unreachableFile = mod.Files[0];
+        fixture.Handler.MakeUnreachable(new GetModFileRequest(mod.Id, unreachableFile.Id), platform);
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        SyncAssert.Counts(SyncAssert.FilesFailed(status), modCount: 1, addedModCount: 1, changedModCount: 0, removedModCount: 0, downloadedFileCount: 1, failedFileCount: 1);
+        Assert.False(File.Exists(fixture.GetPhoneFilePath(mod, unreachableFile)));
+    }
+
+    [Theory]
+    [InlineData(ConnectionFailurePlatform.Windows)]
+    [InlineData(ConnectionFailurePlatform.Android)]
+    public async Task AnUnreachableApiLeavesTheCatalogAndTheFilesAsTheyWere(ConnectionFailurePlatform platform)
     {
         await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
         Mod synced = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Synced"));
         await fixture.SyncAsync();
         Mod notSynced = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Not synced"));
-        fixture.Handler.MakeUnreachable(new GetModsRequest());
+        fixture.Handler.MakeUnreachable(new GetModsRequest(), platform);
 
         ModSyncStatus status = await fixture.SyncAsync();
 

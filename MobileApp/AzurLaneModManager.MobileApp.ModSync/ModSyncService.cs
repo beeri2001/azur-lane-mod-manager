@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -106,7 +107,7 @@ public sealed class ModSyncService
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiError));
         }
         // HttpIOException (an answer cut off) is an IOException, but the Api's, not the phone's.
-        catch (Exception exception) when (exception is HttpRequestException or HttpIOException or TaskCanceledException)
+        catch (Exception exception) when (exception is HttpRequestException or HttpIOException or TaskCanceledException or WebException)
         {
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiUnreachable));
         }
@@ -244,7 +245,7 @@ public sealed class ModSyncService
                 await DownloadAsync(api, download);
                 Interlocked.Increment(ref downloadedCount);
             }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException or WebException)
             {
                 // One file failing does not stop the others; it is tried again by the next sync.
                 Interlocked.Increment(ref failedCount);
