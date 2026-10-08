@@ -1,4 +1,4 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.ApiContract;
 
 namespace AzurLaneModManager.Api.Storage;
 

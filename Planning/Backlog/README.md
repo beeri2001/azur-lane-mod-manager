@@ -15,7 +15,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
-| [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | In progress (2026-10-08): the UI texts moved into the MobileApp; the stale-directory answers, `MainThreadGuard`, solution folders and the Copilot file are next |
+| [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | In progress (2026-10-08): the UI texts moved into the MobileApp, the stale-directory answers into ApiContract; `MainThreadGuard`, solution folders and the Copilot file are next |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |

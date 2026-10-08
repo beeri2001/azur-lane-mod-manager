@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Mods;
+namespace AzurLaneModManager.ApiContract;
 
 /// <summary>
 /// A stale directory in the Api's mod library, as the Api reports it: no mod points to it and nothing has written to it for

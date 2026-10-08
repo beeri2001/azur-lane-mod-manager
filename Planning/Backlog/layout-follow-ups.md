@@ -1,6 +1,6 @@
 # Layout follow-ups after the repository clean-up
 
-- **Status:** In progress (2026-10-08): decided per point below; the UI texts moved
+- **Status:** In progress (2026-10-08): decided per point below; the UI texts and the stale-directory answers moved
 - **Origin:** a scan of the whole repository after the clean-up, 2026-10-08 (user: one backlog item for all of them)
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md),
   [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md)
@@ -19,6 +19,7 @@ blocks anything.
 - **`StaleDirectoryInfo` and `DeleteStaleDirectoriesResult` are in Mods**, but they are not part of the mod model: they
   are the answers of the Api's `/stale-directories` endpoints, used only by the Api and its tests. They belong in
   ApiContract, next to the requests. They ended up in Mods because they were in `Core/Mods/`.
+  **Done (2026-10-08):** moved to ApiContract's root (namespace `AzurLaneModManager.ApiContract`), next to `ApiJson`.
 - **`MainThreadGuard` exists three times:** a public one in Ui, and `internal` copies in ShizukuAccess and Prototyping,
   each slightly different. ShizukuAccess does not reference Ui. **Decided (user, 2026-10-08):** Prototyping (a full
   MAUI project) uses Ui's guard; ShizukuAccess keeps its own copy, since it only uses MAUI Essentials and referencing Ui
