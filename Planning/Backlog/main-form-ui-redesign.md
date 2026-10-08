@@ -18,10 +18,15 @@ Redesign the home page and the look of the app in general.
 Agreed on mockups; prototyped in XAML before it is settled, and checked in phone portrait (9:19.5), phone landscape
 (19.5:9) and MuMu landscape. The desktop app is landscape only.
 
-- **The home page stays** as the first screen. A title with a gear button for the settings in the top bar. Below it two
-  small clickable status cards side by side: Shizuku and the mod server (Api). Under those, one card across their width for
-  the library sync. Then the "Mod library" button as a large tile and an "Open Azur Lane" button. Tapping a status card
-  does what today's chip does (the Shizuku form, searching for the Api, a sync).
+- **The home page stays** as the first screen, under the default navigation bar like every page, with a gear button for
+  the settings. Below it two small clickable status cards side by side: Shizuku and the mod server (Api). Under those,
+  one card across their width for the library sync. Then the "Mod library" button as a large tile ("N mods · M
+  installed") and an "Open Azur Lane" button, shown disabled with "Azur Lane is not installed" when the game is missing.
+- **Status cards:** a title, the state and one hint line. Tapping a card does what today's chip does (the Shizuku form,
+  searching for the Api, a sync, also when the last sync succeeded), and the card itself shows that its operation is in
+  progress, so a sync that then fails was visibly attempted. Later idea: ask the Api whether there are new changes and
+  show that on the sync card.
+- **No borders** anywhere: surfaces are told apart by their fill.
 - **Portrait:** everything in one column, the library tile and the game button at the bottom.
 - **Landscape:** two columns. Left: the status cards, only as tall as they need to be, the sync card right below them and
   empty space under it. Right: the library tile and the game button.
@@ -29,8 +34,15 @@ Agreed on mockups; prototyped in XAML before it is settled, and checked in phone
   `AppPalette`.
 - **Progress** is not shown on any page: it goes to one generic floating progress window (below), in the mobile app and
   the desktop app alike.
-- **Settings:** the server address and the Shizuku settings move from the home page into the settings screen, next to
-  the theme and the card size ([mod-card-size-setting.md](mod-card-size-setting.md)).
+- **Settings:** two sections. Appearance: the theme and the card size ([mod-card-size-setting.md](mod-card-size-setting.md)),
+  whose preview shows placeholder-coloured cards, never real mods. Connections: the server address (today's prompt, with
+  the current address under it) and Shizuku (opens the Shizuku form, with its state under it).
+- **Icons:** the Lucide icon set (ISC licence) as an icon font in the Ui project, for both apps; credited, see
+  [credit-third-party-licences.md](credit-third-party-licences.md).
+- **Texts:** English constant strings in code, but gathered in a new shared project, `Shared/AzurLaneModManager.DisplayedTexts`,
+  for all displayed texts, which the desktop app can use too. All texts are reviewed once every screen is done ([review-all-texts.md](review-all-texts.md)).
+- **Order:** the progress window first, then the home page, the Shizuku form, the settings and the card size; the
+  preview position editor and the card crop come last.
 - **Mod cards:** keep what they show today; only their preview area gets a fixed aspect ratio (see
   [preview-image-display-settings.md](preview-image-display-settings.md)).
 
@@ -38,10 +50,20 @@ Agreed on mockups; prototyped in XAML before it is settled, and checked in phone
 
 - One shared component that shows whatever the central progress service reports; it knows nothing about syncing or
   installing, and no page handles progress itself.
-- A floating card: across the bottom in portrait, about 340 wide in the bottom-right corner in landscape. One entry per
-  job: its title, a bar, a count ("92 of 218 files") and the current step. It grows with the number of jobs up to about
-  half the screen height (portrait) or two thirds (landscape), then its list scrolls.
-- It appears by itself when a job starts and can be minimised to a small pill (the job count, or the progress of a single
-  job).
-- A job that finishes without a problem disappears after a few seconds; one that fails stays, with what went wrong and a
-  "Try again" and "Dismiss" button, until it is dismissed.
+- A floating card: across the bottom in portrait, about 340 wide in the bottom-right corner in landscape. A slim header
+  row with only a down-arrow to minimise (no title). One entry per job: its title, a bar, and a count when the app's
+  texts give one for that kind of job (the sync counts files; without a count only the bar shows). It grows with the
+  number of jobs up to about 35% of the screen height in portrait and 50% in landscape (to be checked once built), then
+  its list scrolls.
+- It appears by itself when a job starts. Minimised, it is a small pill in the bottom-right corner with one small bar per
+  job and no details; a new job does not open a minimised window.
+- A finished job shows green for a moment and then disappears. The window does not know whether a job succeeded: the
+  screen that started it reports the result (for now).
+- Pages are not changed to make room for the window; the user minimises it.
+- Animated, as tried in the proof of concept (see [ui-appear-animations.md](ui-appear-animations.md)): the window and
+  the pill slide up from below the edge of the page and back down, without fading (a see-through window lets its
+  shadow tint its fill); switching between them, the open one slides out first and only then the other slides in, bars glide to a new value, and a job's entry grows from no height to its full height when it is
+  added and shrinks back to nothing when it leaves. Slower than snappy, but not slow: about 450 ms for the window and
+  600 ms for entries and bars.
+- Proven to work in a proof of concept (`temp/progress-window-poc`, never merged): a page template in the shared styles
+  lays the window over every page, and all pages show one shared view model.

@@ -16,6 +16,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Main form / general UI redesign](main-form-ui-redesign.md) | Designed (2026-10-08): home page with status cards, a floating progress window, per-orientation layouts; being prototyped |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Decided (2026-10-08): not at startup, only for a Shizuku action, its status card or the settings |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
+| [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
