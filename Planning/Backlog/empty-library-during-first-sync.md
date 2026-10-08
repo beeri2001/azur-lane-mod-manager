@@ -24,3 +24,7 @@ Telling the user how far the sync is comes from the central progress service
 
 Pick this up again together with the central progress service and the main-form redesign, if the empty library turns out to
 bother users.
+
+Update 2026-10-08: the UI redesign shows the sync's progress in the floating progress window on every page, the library
+included ([main-form-ui-redesign.md](main-form-ui-redesign.md)), which covers telling the user how far the first sync is.
+The mod cards themselves show no download progress.

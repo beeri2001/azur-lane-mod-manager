@@ -1,6 +1,6 @@
 # Image display settings for the previews
 
-- **Status:** Idea, wanted, no priority
+- **Status:** Designed (2026-10-08); the fixed card ratio comes with the UI redesign, the editor with the desktop app
 - **Origin:** user, 2026-09-26 ("I would like the cards and the detail page to show the preview in a manner that looks good, instead of the full image like now")
 - **Related:** [mod-card-size-setting.md](mod-card-size-setting.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
 
@@ -23,3 +23,15 @@ setting, because they show the picture in different shapes.
 - **Editing.** Dragging and pinching a preview inside a frame with the shape of the card, with the details page's frame as a
   second one.
 - **Cost.** The phone downloads the full image; showing a part of it is a display matter and does not need a new download.
+
+## Decision (user, 2026-10-08)
+
+- The editor is **primarily in the desktop app**; the mobile app applies the saved values (a phone editor may come later).
+- The frames have one fixed aspect ratio in both apps, at every card size and orientation: **3:4 for the card** and
+  **16:9 for the details page**. That is what makes one saved value look the same everywhere.
+- Saved per mod, for the card and the details page separately: a centre point as a fraction of the image (0 to 1 across
+  and down) and a zoom (1 = the image just fills the frame). Part of the mod's catalog data, synced like the rest.
+- The frame is always filled: the image cannot be moved or zoomed out so far that empty space shows.
+- Until a value is set, the image fills the frame and is centred.
+- The editor (mocked up): drag to move, a zoom slider and the scroll wheel to zoom, a tab per frame, a thumbnail of the
+  whole image with the visible part marked, and small previews of the card and the details page as the phone shows them.
