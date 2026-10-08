@@ -13,7 +13,6 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
-    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
   </ItemGroup>
 

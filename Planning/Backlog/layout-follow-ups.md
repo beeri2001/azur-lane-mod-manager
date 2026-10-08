@@ -1,6 +1,6 @@
 # Layout follow-ups after the repository clean-up
 
-- **Status:** To do
+- **Status:** In progress (2026-10-08): decided per point below; the UI texts moved
 - **Origin:** a scan of the whole repository after the clean-up, 2026-10-08 (user: one backlog item for all of them)
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md),
   [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md)
@@ -13,16 +13,21 @@ blocks anything.
 - **`ModInstallExceptionMessages` is in ModInstall**, a service project, and holds display text ("Azur Lane is not
   installed."). It is the only reason ModInstall references Mvvm. That goes against "services report facts, the view
   model decides what is shown": it belongs in the MobileApp, next to the view models that show it.
+  **Done (2026-10-08):** moved to the MobileApp's `ViewModels/`; ModInstall no longer references Mvvm. Its 3 tests were
+  removed (user): a plain `net10.0` test project cannot reference the Android app. The generic `ExceptionMessages` stays
+  tested in Mvvm.
 - **`StaleDirectoryInfo` and `DeleteStaleDirectoriesResult` are in Mods**, but they are not part of the mod model: they
   are the answers of the Api's `/stale-directories` endpoints, used only by the Api and its tests. They belong in
   ApiContract, next to the requests. They ended up in Mods because they were in `Core/Mods/`.
 - **`MainThreadGuard` exists three times:** a public one in Ui, and `internal` copies in ShizukuAccess and Prototyping,
-  each slightly different. ShizukuAccess does not reference Ui. Not decided: one shared guard (and where), or the copies
-  stay.
+  each slightly different. ShizukuAccess does not reference Ui. **Decided (user, 2026-10-08):** Prototyping (a full
+  MAUI project) uses Ui's guard; ShizukuAccess keeps its own copy, since it only uses MAUI Essentials and referencing Ui
+  would bring MAUI Controls into it for a three-line method.
 - **The solution folders do not match the directories:** the shared projects are loose at the top of the solution (no
   "Shared" folder), and the test projects are flat in "Tests". A "Shared" folder and "Tests" > Api / MobileApp / Shared
   would make Visual Studio's tree match the disk; only the solution file changes.
 - **`.github/copilot-instructions.md`** holds one rule (no abbreviations in names) that `CLAUDE.md` also has, and
-  `CLAUDE.md` points to it. Remove it, or keep it if Copilot is used.
-- **The MobileApp references Prototyping**, so the debug code ships in the app. Known: it goes when Prototyping is
-  removed.
+  `CLAUDE.md` points to it. **Decided (user, 2026-10-08):** remove it.
+- **The MobileApp references Prototyping**, so the debug code ships in the app. **Decided (user, 2026-10-08):** not a
+  layout problem (it means taking the debug services out of `MauiProgram` and deciding what of Prototyping is worth
+  keeping), so it moves to a backlog item of its own.

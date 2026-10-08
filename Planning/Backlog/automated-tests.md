@@ -63,7 +63,8 @@ and the launcher faked:
   as busy, a removed mod's gate forgotten, two replace-installs of the same mods, a mod being uninstalled as a conflict
 - `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
   installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
-- `LocalModStorageService` and the display texts of every install exception (`ModInstallExceptionMessages`)
+- `LocalModStorageService`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
+  too, until the texts moved into the MobileApp on 2026-10-08, where a plain `net10.0` test project cannot reach them
 
 Writing them found a race between two replace-installs, since fixed, see
 [modinstaller-conflict-race.md](modinstaller-conflict-race.md). Checked on MuMu afterwards: a real background mod
