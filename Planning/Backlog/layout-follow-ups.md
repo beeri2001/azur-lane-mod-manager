@@ -1,6 +1,6 @@
 # Layout follow-ups after the repository clean-up
 
-- **Status:** In progress (2026-10-08): decided per point below; the UI texts and the stale-directory answers moved
+- **Status:** In progress (2026-10-08): decided per point below; the UI texts and the stale-directory answers moved, Prototyping uses Ui's `MainThreadGuard`
 - **Origin:** a scan of the whole repository after the clean-up, 2026-10-08 (user: one backlog item for all of them)
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md),
   [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md)
@@ -23,7 +23,8 @@ blocks anything.
 - **`MainThreadGuard` exists three times:** a public one in Ui, and `internal` copies in ShizukuAccess and Prototyping,
   each slightly different. ShizukuAccess does not reference Ui. **Decided (user, 2026-10-08):** Prototyping (a full
   MAUI project) uses Ui's guard; ShizukuAccess keeps its own copy, since it only uses MAUI Essentials and referencing Ui
-  would bring MAUI Controls into it for a three-line method.
+  would bring MAUI Controls into it for a three-line method. **Done (2026-10-08):** Prototyping references Ui and its
+  copy is gone; two guards remain.
 - **The solution folders do not match the directories:** the shared projects are loose at the top of the solution (no
   "Shared" folder), and the test projects are flat in "Tests". A "Shared" folder and "Tests" > Api / MobileApp / Shared
   would make Visual Studio's tree match the disk; only the solution file changes.
