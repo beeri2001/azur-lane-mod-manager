@@ -1,7 +1,7 @@
 # AzurLaneModManager: rules for Claude Code
 
 This file is for Claude Code sessions working in this repository, both local and in the cloud. It holds the rules the
-code must follow, and how a cloud session works on a task. Also follow [.github/copilot-instructions.md](.github/copilot-instructions.md).
+code must follow, and how a cloud session works on a task.
 
 ## The solution
 

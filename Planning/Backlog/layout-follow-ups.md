@@ -1,6 +1,6 @@
 # Layout follow-ups after the repository clean-up
 
-- **Status:** In progress (2026-10-08): decided per point below; the UI texts and the stale-directory answers moved, Prototyping uses Ui's `MainThreadGuard`, the solution folders match the directories
+- **Status:** Done (2026-10-08): every point below is done, or moved to its own item
 - **Origin:** a scan of the whole repository after the clean-up, 2026-10-08 (user: one backlog item for all of them)
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md),
   [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md)
@@ -31,7 +31,9 @@ blocks anything.
   has a "Shared" folder and "Tests" > Api / MobileApp / Shared, with `AzurLaneModManager.Tests.Support` directly in
   "Tests"; the projects keep their ids.
 - **`.github/copilot-instructions.md`** holds one rule (no abbreviations in names) that `CLAUDE.md` also has, and
-  `CLAUDE.md` points to it. **Decided (user, 2026-10-08):** remove it.
+  `CLAUDE.md` points to it. **Decided (user, 2026-10-08):** remove it. **Done (2026-10-08):** removed, with the
+  pointer in `CLAUDE.md`.
 - **The MobileApp references Prototyping**, so the debug code ships in the app. **Decided (user, 2026-10-08):** not a
   layout problem (it means taking the debug services out of `MauiProgram` and deciding what of Prototyping is worth
-  keeping), so it moves to a backlog item of its own.
+  keeping), so it moves to a backlog item of its own:
+  [prototyping-out-of-the-app.md](prototyping-out-of-the-app.md).
