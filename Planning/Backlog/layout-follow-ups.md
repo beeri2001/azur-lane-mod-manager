@@ -1,6 +1,6 @@
 # Layout follow-ups after the repository clean-up
 
-- **Status:** In progress (2026-10-08): decided per point below; the UI texts and the stale-directory answers moved, Prototyping uses Ui's `MainThreadGuard`
+- **Status:** In progress (2026-10-08): decided per point below; the UI texts and the stale-directory answers moved, Prototyping uses Ui's `MainThreadGuard`, the solution folders match the directories
 - **Origin:** a scan of the whole repository after the clean-up, 2026-10-08 (user: one backlog item for all of them)
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md),
   [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md)
@@ -27,7 +27,9 @@ blocks anything.
   copy is gone; two guards remain.
 - **The solution folders do not match the directories:** the shared projects are loose at the top of the solution (no
   "Shared" folder), and the test projects are flat in "Tests". A "Shared" folder and "Tests" > Api / MobileApp / Shared
-  would make Visual Studio's tree match the disk; only the solution file changes.
+  would make Visual Studio's tree match the disk; only the solution file changes. **Done (2026-10-08):** the solution
+  has a "Shared" folder and "Tests" > Api / MobileApp / Shared, with `AzurLaneModManager.Tests.Support` directly in
+  "Tests"; the projects keep their ids.
 - **`.github/copilot-instructions.md`** holds one rule (no abbreviations in names) that `CLAUDE.md` also has, and
   `CLAUDE.md` points to it. **Decided (user, 2026-10-08):** remove it.
 - **The MobileApp references Prototyping**, so the debug code ships in the app. **Decided (user, 2026-10-08):** not a
