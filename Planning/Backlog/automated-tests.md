@@ -9,42 +9,46 @@
 
 ## What
 
-Each project under test has its own xUnit v3 test project in `Tests/`, named after it with `.Tests` added (split out of
-one shared `Tests/AzurLaneModManager.Tests` on 2026-10-07):
+Each project under test has its own xUnit v3 test project in `AzurLaneModManager/Tests/`, named after it with `.Tests`
+added (split out of one shared `AzurLaneModManager.Tests` on 2026-10-07), and grouped like the code: `Api/`,
+`MobileApp/` and `Shared/`, with the helpers for all tests (`AzurLaneModManager.Tests.Support`) directly in `Tests/`:
 
-- `AzurLaneModManager.Core.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler, main-thread
-  delivery, concurrency, async handlers), `ModDirectoryLayout`, `ModSearch`, `AzurLaneFilePathGuard`.
+- `AzurLaneModManager.Events.Tests`: `EventBus` (delivery, exact-type dispatch, disposal, a throwing handler,
+  main-thread delivery, concurrency, async handlers).
+- `AzurLaneModManager.Mods.Tests`: `ModDirectoryLayout`, `ModSearch`.
+- `AzurLaneModManager.AzurLaneFiles.Tests`: `AzurLaneFilePathGuard`.
+  (These three were `AzurLaneModManager.Core.Tests` until Core was split, 2026-10-07.)
 - `AzurLaneModManager.Mvvm.Tests`: `RelayCommand`, `AsyncRelayCommand`, `ObservableObject.SetProperty`,
   `ExceptionMessages`.
-- `AzurLaneModManager.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
+- `AzurLaneModManager.Mods.Data.Tests`: the catalog database's first-use initialization lock, `ModCatalogStore`,
   `ModDraftStore`. They found a bug in `UpsertModAsync` (adding a new file to an existing mod), since fixed:
   [upsert-mod-new-file-bug.md](upsert-mod-new-file-bug.md).
 - `AzurLaneModManager.Importing.Tests`, `AzurLaneModManager.MobileApp.ModInstall.Tests` and
   `AzurLaneModManager.MobileApp.ModSync.Tests`, below.
 
-The helpers more than one test project needs live in the class library `Tests/AzurLaneModManager.Tests.Support`
+The helpers more than one test project needs live in the class library `AzurLaneModManager.Tests.Support`
 (namespace `AzurLaneModManager.Tests.Support`): `TemporaryDirectory` (one directory per test, grouped in the system temp
 directory under the test assembly's name), `ModCatalogFixture` (a catalog database in its own temporary directory) and
 `CatalogConnectionPool` (clears only that database's pool). The ones for running the Api in-process are in
-`Tests/AzurLaneModManager.Api.Tests.Support` (namespace `AzurLaneModManager.Api.Tests.Support`): `ApiTestHost` and
+`AzurLaneModManager.Api.Tests.Support` (namespace `AzurLaneModManager.Api.Tests.Support`): `ApiTestHost` and
 `TestMod`. Helpers only one project uses stay in that project's `Support/` directory.
 
-`Tests/AzurLaneModManager.Api.Tests` runs the real Api in-process (`WebApplicationFactory`) over a temporary data
+`AzurLaneModManager.Api.Tests` runs the real Api in-process (`WebApplicationFactory`) over a temporary data
 directory and checks its endpoints over HTTP: the draft flow, reading and deleting mods, a restart and the stale
 directories (see [api-draft-tests.md](api-draft-tests.md)). The storage paths are set through environment variables,
 which win over `appsettings.Local.json`, and every test host refuses to run when its storage is not inside the test's
 own directory.
 
-Run them with `dotnet test --project Tests/<project>`. `global.json` makes `dotnet test` use
+Run them with `dotnet test --project AzurLaneModManager/Tests/<Api, MobileApp or Shared>/<project>`. `global.json` makes `dotnet test` use
 Microsoft.Testing.Platform, so a solution is passed as `--solution`. `Scripts/validate-commit.ps1` runs all of them for
 every commit it validates, and fails when a test is skipped for anything but a known bug with a backlog item (see
 `CLAUDE.md`, "Tests and data").
 
-The new importer's tests are written (2026-10-02, now `Tests/AzurLaneModManager.Importing.Tests`, one class per group of
+The new importer's tests are written (2026-10-02, now `AzurLaneModManager.Importing.Tests`, one class per group of
 scenarios in [../importer.md](../importer.md)); they pass since the importer was built (2026-10-04,
 [importer-format-detection.md](importer-format-detection.md)).
 
-`ModInstaller` is covered since 2026-10-06 (now `Tests/AzurLaneModManager.MobileApp.ModInstall.Tests`, 51 tests). To make that
+`ModInstaller` is covered since 2026-10-06 (now `AzurLaneModManager.MobileApp.ModInstall.Tests`, 51 tests). To make that
 possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorageService` (was
 the static `LocalModStorage`), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
 temporary directory in the tests. The tests run the real installer over a real catalog database, with the game's files
@@ -59,15 +63,16 @@ and the launcher faked:
   as busy, a removed mod's gate forgotten, two replace-installs of the same mods, a mod being uninstalled as a conflict
 - `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
   installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
-- `LocalModStorageService` and the display texts of every install exception (`ModInstallExceptionMessages`)
+- `LocalModStorageService`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
+  too, until the texts moved into the MobileApp on 2026-10-08, where a plain `net10.0` test project cannot reach them
 
 Writing them found a race between two replace-installs, since fixed, see
 [modinstaller-conflict-race.md](modinstaller-conflict-race.md). Checked on MuMu afterwards: a real background mod
 installed (byte for byte, written by Shizuku as root) and uninstalled from its card.
 
-The sync is covered since 2026-10-07 (`Tests/AzurLaneModManager.MobileApp.ModSync.Tests`, 25 tests,
+The sync is covered since 2026-10-07 (`AzurLaneModManager.MobileApp.ModSync.Tests`, 25 tests,
 [task plan](../Tasks/tests-mod-sync.md)). The ModSync project became plain `net10.0` for it: discovery is reached through
-`IApiDiscovery` (in `AzurLaneModManager.Core.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
+`IApiDiscovery` (in `AzurLaneModManager.ApiContract.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
 facts (`ModSyncStatus`) instead of text. The tests run the real `ModSyncService` against the real Api in-process
 (`ApiTestHost`), with the phone's catalog and its copy of the mods in temporary directories, discovery faked, and a
 `FaultInjectingHandler` between the two that breaks the requests a test names (an error status, an unreachable Api as

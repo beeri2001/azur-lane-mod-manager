@@ -9,7 +9,7 @@
 
 One central service that operations report their progress to, and any UI reads: the phone's sync, installs and the
 check of installed mods now, later the desktop app's imports. It is a project of its own, `AzurLaneModManager.Progress`
-(plain `net10.0`, referencing Core for the event bus), so the MobileApp, the DesktopApp and the Api can all use it; only
+(plain `net10.0`, referencing Events for the event bus), so the MobileApp, the DesktopApp and the Api can all use it; only
 the UI differs.
 
 **Progress is counted in steps, not bytes** (user). The sync's first part, which only says "Syncing..." today, reports
@@ -85,7 +85,7 @@ mod's id is shown with the mod's name, which the view model looks up in its cata
 
 ## Tests
 
-`ProgressService` in `Tests/AzurLaneModManager.Progress.Tests` (counts, nesting, growing totals, ending, concurrent steps, the
+`ProgressService` in `AzurLaneModManager/Tests/Shared/AzurLaneModManager.Progress.Tests` (counts, nesting, growing totals, ending, concurrent steps, the
 events, two enum types with the same number told apart); the throttle with a fake main thread in
 `AzurLaneModManager.Mvvm.Tests`; the sync's progress test reads the service instead of `ModSyncStatus`; install,
 uninstall and the check get a test each in the ModInstall tests.

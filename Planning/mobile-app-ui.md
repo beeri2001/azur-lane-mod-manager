@@ -61,7 +61,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    for mods without a preview). Not built yet: tapping into a mod, a refresh on the library page itself.
    **Filters (built 2026-09-25, user's request):** a search box (broad since 2026-09-26: every word typed must appear
    somewhere in the mod's name, ship, category, subcategory, description, authors, tags or file names; case, accents and
-   word order do not matter, and there is no ranking, see `ModSearch` in Core) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
+   word order do not matter, and there is no ranking, see `ModSearch` in Mods) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
    2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
    button. The State options are generated from the `ModListStatus` enum, the Type and Subtype options from the
    categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
@@ -76,7 +76,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    subtypes have fixed colours (static grey, dynamic sky blue, live2d pink) that also tint the text area of the
    card faintly (static cards stay plain, like cards without a subtype), the
    search box is a rounded field, and the cards have coloured placeholders. All colours are defined once, in
-   `AzurLaneModManager.Core.Theme.AppPalette` as hex codes in groups (`AppPalette.Status`, `.Surface`, `.SubType`,
+   `AzurLaneModManager.Ui.Theme.AppPalette` as hex codes in groups (`AppPalette.Status`, `.Surface`, `.SubType`,
    `.Text` and so on; so the desktop app can reuse them), wrapped as MAUI
    colours by `AppColors` in `AzurLaneModManager.Ui` (shared with the desktop app); shared button/chip styles are in
    its `Theme/Styles.xaml`. Do not hardcode colours

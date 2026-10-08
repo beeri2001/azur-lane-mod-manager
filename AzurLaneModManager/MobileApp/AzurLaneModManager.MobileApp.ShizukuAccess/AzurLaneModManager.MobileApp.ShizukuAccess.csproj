@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>32.0</SupportedOSPlatformVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseMauiEssentials>true</UseMauiEssentials>
+    <!-- Both come from the generated Java bindings of the Shizuku libraries, which we cannot change:
+         CS0114: the generated AIDL stubs declare OnTransact without 'override' (four stubs).
+         BG8403: Rikka.Shizuku.Shizuku and Rikka.Sui.Sui have the same name as their namespace. -->
+    <NoWarn>$(NoWarn);CS0114;BG8403</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.20" />
+  </ItemGroup>
+
+  <!-- Shizuku 13.1.5 from Maven Central (dev.rikka.shizuku). See Libs/README.md for sources and checksums.
+       All four artifacts are bound into one assembly so the generator sees the API and AIDL types together. -->
+  <ItemGroup>
+    <AndroidLibrary Include="Libs\aidl-13.1.5.aar" />
+    <AndroidLibrary Include="Libs\shared-13.1.5.aar" />
+    <AndroidLibrary Include="Libs\api-13.1.5.aar" />
+    <AndroidLibrary Include="Libs\provider-13.1.5.aar" />
+  </ItemGroup>
+
+</Project>

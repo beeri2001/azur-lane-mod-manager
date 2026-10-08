@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.Api\AzurLaneModManager.Api.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

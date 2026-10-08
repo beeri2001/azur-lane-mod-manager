@@ -30,7 +30,7 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 - The endpoints (an upload is a **draft** of the mod, named so by the user): `POST /mods/drafts`,
   `PUT /mods/{id}/draft/files/{game path}`, `PUT /mods/{id}/draft/preview`, `POST /mods/{id}/draft/commit`,
   `DELETE /mods/{id}/draft` (cancel), `GET /mods/drafts` (so a client that lost the id of its draft finds it again by name)
-  and `DELETE /mods/{id}`; described in [api.md](../api.md) ("Drafts: uploading and deleting mods"). The request classes are in Core, so the Api and the desktop app share
+  and `DELETE /mods/{id}`; described in [api.md](../api.md) ("Drafts: uploading and deleting mods"). The request classes are in ApiContract, so the Api and the desktop app share
   the routes; the rules live in `ModDraftService`; each endpoint is a thin class of its own.
 - `ModLibraryStorage` got a stream-based `SaveFileAsync` and a `SavePreviewAsync` (PNG or JPEG only); the directory import uses
   the same code through the old path-based method.

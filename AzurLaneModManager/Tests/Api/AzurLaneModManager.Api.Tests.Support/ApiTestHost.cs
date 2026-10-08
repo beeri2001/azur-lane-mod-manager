@@ -1,0 +1,172 @@
+using System.Net.Http.Json;
+using AzurLaneModManager.Api.Networking;
+using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AzurLaneModManager.Api.Tests.Support;
+
+/// <summary>
+/// The real Api, running in-process over one data directory. The Api reads its storage settings before its host is
+/// built, and a local settings file (not in git) may point at a real catalog, so the directory is passed the one way
+/// that wins over that file: environment variables, set only while the Api starts. After starting, the host checks where
+/// the Api really stores its data, and refuses to go on when that is not inside the given directory.
+/// </summary>
+public sealed class ApiTestHost : IAsyncDisposable
+{
+    private const string DataDirectoryVariable = "Storage__DataDirectory";
+    private const string DatabasePathVariable = "Storage__DatabasePath";
+    private const string ModLibraryDirectoryVariable = "Storage__ModLibraryDirectory";
+
+    // Environment variables are shared by the whole process: two hosts starting at the same time would mix them up.
+    private static readonly SemaphoreSlim StartGate = new SemaphoreSlim(1, 1);
+
+    private readonly WebApplicationFactory<Program> _factory;
+
+    private ApiTestHost(WebApplicationFactory<Program> factory)
+    {
+        _factory = factory;
+        Client = factory.CreateClient();
+    }
+
+    public HttpClient Client { get; }
+
+    public IServiceProvider Services => _factory.Services;
+
+    /// <summary>
+    /// Start an Api that keeps its database and its mod library in <paramref name="dataDirectory"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The Api's storage is not inside <paramref name="dataDirectory"/>.
+    /// </exception>
+    public static async Task<ApiTestHost> StartAsync(string dataDirectory)
+    {
+        string fullDataDirectory = Path.GetFullPath(dataDirectory);
+        Dictionary<string, string> variables = new Dictionary<string, string>
+        {
+            [DataDirectoryVariable] = fullDataDirectory,
+            [DatabasePathVariable] = Path.Combine(fullDataDirectory, "catalog.db"),
+            [ModLibraryDirectoryVariable] = Path.Combine(fullDataDirectory, "ModLibrary")
+        };
+
+        await StartGate.WaitAsync(TestContext.Current.CancellationToken);
+        Dictionary<string, string?> previousValues = [];
+        try
+        {
+            foreach ((string name, string value) in variables)
+            {
+                previousValues[name] = Environment.GetEnvironmentVariable(name);
+                Environment.SetEnvironmentVariable(name, value);
+            }
+
+            WebApplicationFactory<Program> factory = new WebApplicationFactory<Program>().WithWebHostBuilder(ConfigureHost);
+            try
+            {
+                // Reading the services starts the Api, while the variables are still set.
+                StorageLocations storageLocations = factory.Services.GetRequiredService<StorageLocations>();
+                EnsureInside(fullDataDirectory, storageLocations.DatabasePath);
+                EnsureInside(fullDataDirectory, storageLocations.ModLibraryDirectory);
+            }
+            catch
+            {
+                await factory.DisposeAsync();
+
+                throw;
+            }
+
+            return new ApiTestHost(factory);
+        }
+        finally
+        {
+            foreach ((string name, string? value) in previousValues)
+                Environment.SetEnvironmentVariable(name, value);
+
+            StartGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// A new client for this Api whose requests pass through <paramref name="handlers"/> first, in order. Its base address
+    /// is the same as <see cref="Client"/>'s.
+    /// </summary>
+    public HttpClient CreateClient(params DelegatingHandler[] handlers) =>
+        _factory.CreateDefaultClient(handlers);
+
+    /// <summary>
+    /// Send a request to the Api.
+    /// </summary>
+    public Task<HttpResponseMessage> SendAsync(ApiRequest request) =>
+        Client.SendAsync(request.ToHttpRequest(Client.BaseAddress!), TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// The mods, as the Api lists them for a <see cref="GetModsRequest"/>.
+    /// </summary>
+    public async Task<List<Mod>> GetModsAsync()
+    {
+        using HttpResponseMessage response = await SendAsync(new GetModsRequest());
+
+        return await ReadJsonAsync<List<Mod>>(response);
+    }
+
+    /// <summary>
+    /// The open drafts, as the Api lists them for a <see cref="GetModDraftsRequest"/>.
+    /// </summary>
+    public async Task<List<ModDraft>> GetDraftsAsync()
+    {
+        using HttpResponseMessage response = await SendAsync(new GetModDraftsRequest());
+
+        return await ReadJsonAsync<List<ModDraft>>(response);
+    }
+
+    /// <summary>
+    /// The directory where the Api keeps the files of the mod or draft with this id and name.
+    /// </summary>
+    public string GetModDirectory(Guid modId, string name) =>
+        Services.GetRequiredService<ModLibraryStorage>().GetModDirectory(new ModDraft { Id = modId, Name = name });
+
+    /// <summary>
+    /// Read a response's JSON body the way the apps do.
+    /// </summary>
+    public static async Task<T> ReadJsonAsync<T>(HttpResponseMessage response)
+    {
+        T? value = await response.Content.ReadFromJsonAsync<T>(ApiJson.CreateOptions(), TestContext.Current.CancellationToken);
+
+        return value ?? throw new InvalidOperationException($"The response had no {typeof(T).Name}.");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Client.Dispose();
+        CatalogConnectionPool.Clear(Services);
+        await _factory.DisposeAsync();
+    }
+
+    private static void ConfigureHost(IWebHostBuilder builder) =>
+        builder.ConfigureTestServices(RemoveAdvertiser);
+
+    // No mDNS announcements from tests.
+    private static void RemoveAdvertiser(IServiceCollection services)
+    {
+        ServiceDescriptor? advertiser = services.FirstOrDefault(IsAdvertiser);
+        if (advertiser is not null)
+            services.Remove(advertiser);
+
+        static bool IsAdvertiser(ServiceDescriptor descriptor) =>
+            descriptor.ImplementationType == typeof(ApiAdvertiser);
+    }
+
+    private static void EnsureInside(string dataDirectory, string path)
+    {
+        string fullPath = Path.GetFullPath(path);
+        string directoryWithSeparator = Path.TrimEndingDirectorySeparator(dataDirectory) + Path.DirectorySeparatorChar;
+
+        if (!fullPath.StartsWith(directoryWithSeparator, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"The Api stores data at '{fullPath}', outside the test's '{dataDirectory}'.");
+    }
+}

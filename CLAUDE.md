@@ -1,11 +1,14 @@
 # AzurLaneModManager: rules for Claude Code
 
 This file is for Claude Code sessions working in this repository, both local and in the cloud. It holds the rules the
-code must follow, and how a cloud session works on a task. Also follow [.github/copilot-instructions.md](.github/copilot-instructions.md).
+code must follow, and how a cloud session works on a task.
 
 ## The solution
 
-- `AzurLaneModManager.Core`, `.Data`, `.Mvvm`, `.Importing`, `Api/AzurLaneModManager.Api`: plain `net10.0`.
+- All code is in `AzurLaneModManager/`, next to the solution `AzurLaneModManager.sln`; the project paths below are
+  inside it. `Planning/`, `Scripts/` and the docs stay in the repository root.
+- `Shared/*` (the projects both apps or the Api use) and `Api/AzurLaneModManager.Api`: plain `net10.0`, except
+  `Shared/AzurLaneModManager.Ui`, the MAUI code both apps share (Android and Windows).
 - `MobileApp/*`: `net10.0-android` (MAUI). Needs the Android SDK and a JDK.
 - `DesktopApp/*`: the desktop client.
 - `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
@@ -20,8 +23,10 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   change those decisions. If something in the task is unclear, contradicts the code, or needs a design decision the file
   does not make, stop and ask instead of guessing.
 - The cloud machine has no Android SDK, so do not build the whole solution and do not build `MobileApp/*` projects.
-  Build and test only the projects named in the task, for example `dotnet build AzurLaneModManager.Core` and
-  `dotnet test --project Tests/AzurLaneModManager.Core.Tests`. Do not change `MobileApp/*` code unless the task says so.
+  Build and test only the projects named in the task, for example
+  `dotnet build AzurLaneModManager/Shared/AzurLaneModManager.Mods` and
+  `dotnet test --project AzurLaneModManager/Tests/Shared/AzurLaneModManager.Mods.Tests`. Do not change `MobileApp/*`
+  code unless the task says so.
 - Work on the branch the task names (`cloud/feature/<name>`), created from `cloud/develop`, the base branch for all
   cloud work. Push that branch; do not merge it into `cloud/develop`, `develop` or `main`, and do not open a pull request
   unless asked.
@@ -81,7 +86,7 @@ code must follow, and how a cloud session works on a task. Also follow [.github/
   decides what is shown. Never show an exception's `.Message` in the UI.
 - "Only one at a time" logic: one non-throwing `TryEnter`-style primitive, named wrappers per failure policy, and core
   operations that know nothing about the gate. No "already holds the lock" bool parameters.
-- Colours live only in `AzurLaneModManager.Core.Theme.AppPalette`.
+- Colours live only in `AzurLaneModManager.Ui.Theme.AppPalette`.
 
 ## Docs
 

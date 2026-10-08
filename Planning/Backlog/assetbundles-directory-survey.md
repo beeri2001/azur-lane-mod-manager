@@ -5,7 +5,7 @@
   than a single fixed file per slot ("go through all of the directories in Azur Lane's AssetBundles, see what they all
   contain, and see how they are structured")
 - **Related:** [importer-real-world-problems.md](importer-real-world-problems.md) (the `loadingbg` finding that prompted
-  this), the known game directories in `AzurLaneModManager.Core/AzurLaneFiles/AzurLaneFileConstants.cs`
+  this), the known game directories in `AzurLaneModManager/Shared/AzurLaneModManager.AzurLaneFiles/AzurLaneFileConstants.cs`
   (`BundleDirectories`) and `KnownGameDirectories.cs`, which the importer uses as its allow-list
 
 ## What

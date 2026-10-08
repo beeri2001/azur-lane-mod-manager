@@ -4,13 +4,18 @@ Mod management application(s) for Azur Lane.
 
 ## Solution layout
 
-This repository contains a single `.NET 10` solution. Each application has its own directory (and a matching solution folder) holding its projects:
+This repository contains a single `.NET 10` solution, `AzurLaneModManager/AzurLaneModManager.sln`. All its code is in `AzurLaneModManager/`, where each application has its own directory (and a matching solution folder) holding its projects:
 
-- `AzurLaneModManager.Core` - shared code library (the mod models, the colour palette, the game file access interfaces, the typed event bus)
-- `AzurLaneModManager.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app
-- `AzurLaneModManager.Importing` - the importer: `ImportPlanner` works out which mods a directory holds, whatever its layout, and proposes them for review (no storage, no database); the desktop app will use it to read a directory on the user's PC and send the mods to the Api, and the test `import` command uses it too
-- `AzurLaneModManager.Mvvm` - the MVVM building blocks for the apps with a UI (commands, `ViewModelBase`, the error reporter); no UI framework dependency, and the Api does not use it
-- `AzurLaneModManager.Ui` - the MAUI code both apps share (the theme, the navigation and dialog services), built for Android and Windows
+- `Shared/`
+  - `AzurLaneModManager.ApiContract` - what the Api and the apps agree on: the requests (one route definition each), the JSON settings, the app identity and finding the Api on the network
+  - `AzurLaneModManager.AzurLaneFiles` - information about the game's files: its paths and known directories, the reader and writer interfaces, the path guard and their exceptions
+  - `AzurLaneModManager.Events` - the typed event bus
+  - `AzurLaneModManager.Mods` - the mod model (mods, files, drafts, install state, characters, search) and the event for a changed catalog
+  - `AzurLaneModManager.Mods.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app
+  - `AzurLaneModManager.Progress` - the central progress service: operations report their progress to it, and any UI reads it
+  - `AzurLaneModManager.Importing` - the importer: `ImportPlanner` works out which mods a directory holds, whatever its layout, and proposes them for review (no storage, no database); the desktop app will use it to read a directory on the user's PC and send the mods to the Api, and the test `import` command uses it too
+  - `AzurLaneModManager.Mvvm` - the MVVM building blocks for the apps with a UI (commands, `ViewModelBase`, the error reporter); no UI framework dependency, and the Api does not use it
+  - `AzurLaneModManager.Ui` - the MAUI code both apps share (the theme with the colour palette, the navigation and dialog services), built for Android and Windows
 - `MobileApp/`
   - `AzurLaneModManager.MobileApp` - MAUI Android app
   - `AzurLaneModManager.MobileApp.ShizukuAccess` - Shizuku access for the mobile app: the bound Shizuku libraries plus the service that tracks Shizuku's state
@@ -21,4 +26,4 @@ This repository contains a single `.NET 10` solution. Each application has its o
 - `DesktopApp/`
   - `AzurLaneModManager.DesktopApp` - MAUI Windows app (unpackaged)
 
-`Directory.Build.props` centralizes the shared C# settings so future shared projects can inherit the same defaults.
+`AzurLaneModManager/Directory.Build.props` centralizes the shared C# settings so future shared projects can inherit the same defaults.

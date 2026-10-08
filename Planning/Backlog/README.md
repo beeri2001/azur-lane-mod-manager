@@ -15,7 +15,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
-| [Clean up the repository root](clean-up-the-repository-root.md) | Decided: all code in `AzurLaneModManager/`, shared projects in `Shared/`, only file moves; after the progress service; splitting Core later |
+| [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
@@ -47,6 +47,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | Done (2026-10-08): UI texts into the MobileApp, stale-directory answers into ApiContract, one `MainThreadGuard` fewer, solution folders like the directories, Copilot file removed; Prototyping in the app is its own item |
+| [Clean up the repository root](clean-up-the-repository-root.md) | Done (2026-10-08): all code in `AzurLaneModManager/`, shared projects in `Shared/`, Core split into Mods, Mods.Data, AzurLaneFiles, Events and ApiContract, the tests grouped like the code |
 | [Automated tests in the repository](automated-tests.md) | Done (2026-10-07): shared libraries, Api, importer, `ModInstaller` and the sync covered; the device runs stay scripts |
 | [The sync stores a mod with an invalid file path before it notices](sync-checks-the-answer-first.md) | Decided (2026-10-07): stays as it is, nothing is written outside the mod library; look again at the first release |
 | [Explicit, grouped values for every enum](explicit-enum-values.md) | Done (2026-10-07): renumbered from 10 in groups; the stored `ModInstallStatus` kept 0 to 5, made explicit |

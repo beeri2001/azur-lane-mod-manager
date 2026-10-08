@@ -1,0 +1,270 @@
+using System.Collections.Concurrent;
+using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
+
+namespace AzurLaneModManager.Api.Drafts;
+
+/// <summary>
+/// Receives a mod from a client in steps: start a draft (the metadata and the files to expect), one request per file (and one
+/// for the preview), then commit. The draft is kept in the catalog database, in its own tables, so it survives a restart of
+/// the Api and waits until its client commits or cancels it: drafts never expire. The files go straight into the mod's directory
+/// in the library, and the mod only exists in the catalog once the draft is committed.
+/// </summary>
+public sealed class ModDraftService
+{
+    private readonly ModCatalogStore _modCatalogStore;
+    private readonly ModDraftStore _modDraftStore;
+    private readonly ModLibraryStorage _modLibraryStorage;
+    private readonly ConcurrentDictionary<Guid, ModDraftActivity> _activities = [];
+
+    public ModDraftService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage)
+    {
+        _modCatalogStore = modCatalogStore;
+        _modDraftStore = modDraftStore;
+        _modLibraryStorage = modLibraryStorage;
+    }
+
+    /// <summary>
+    /// Check the metadata and open a draft for it. Returns the id the mod will get.
+    /// </summary>
+    public async Task<Guid> StartAsync(ModDraftStart start, CancellationToken cancellationToken = default)
+    {
+        string name = start.Name.Trim();
+        if (name.Length == 0)
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "The mod needs a name.");
+
+        if (string.IsNullOrWhiteSpace(start.Category))
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "The mod needs a category.");
+
+        if (start.FilePaths.Count == 0)
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "A mod needs at least one file.");
+
+        List<string> filePaths = CheckFilePaths(start.FilePaths);
+
+        if (await _modCatalogStore.ModNameExistsAsync(name, cancellationToken) || await _modDraftStore.DraftNameExistsAsync(name, cancellationToken))
+            throw new ModDraftException(StatusCodes.Status409Conflict, $"A mod named '{name}' already exists, or is being drafted.");
+
+        DateTime now = DateTime.UtcNow;
+        ModDraft draft = new()
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+            Description = start.Description,
+            Authors = start.Authors.ToList(),
+            Source = start.Source,
+            Category = start.Category.Trim(),
+            SubCategory = start.SubCategory,
+            CharacterOrShip = start.CharacterOrShip,
+            Tags = start.Tags.ToList(),
+            ImportedAt = now,
+            ExpectsPreview = start.HasPreviewImage,
+            LastActivityUtc = now,
+            Files = filePaths.Select(path => new ModDraftFile { Id = Guid.NewGuid(), TargetPath = path }).ToList()
+        };
+
+        await _modDraftStore.AddDraftAsync(draft, cancellationToken);
+
+        return draft.Id;
+    }
+
+    /// <summary>
+    /// The drafts with what has arrived, the one that was active last first.
+    /// </summary>
+    public Task<IReadOnlyList<ModDraft>> GetDraftsAsync(CancellationToken cancellationToken = default) =>
+        _modDraftStore.GetDraftsAsync(cancellationToken);
+
+    /// <summary>
+    /// Store one of the announced files, hashing it while it is written. Sending a file again replaces it.
+    /// </summary>
+    public async Task<ModDraftFile> SaveFileAsync(Guid modId, string targetPath, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModDraft draft = await GetDraftAsync(modId, cancellationToken);
+        string announcedPath = draft.Files.Select(file => file.TargetPath).FirstOrDefault(path => string.Equals(path, targetPath, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{targetPath}' is not one of the files this draft announced.");
+
+        ModDraftActivity activity = GetActivity(modId);
+        activity.EnterRequest();
+        try
+        {
+            RefuseWhenCommitting(activity);
+
+            (string hash, long length) = await _modLibraryStorage.SaveFileAsync(draft, announcedPath, content, cancellationToken);
+
+            return await _modDraftStore.SaveDraftFileAsync(modId, announcedPath, hash, length, cancellationToken)
+                ?? throw new ModDraftException(StatusCodes.Status404NotFound, "The draft is gone (it was committed or cancelled while the file was received).");
+        }
+        finally
+        {
+            activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Store the preview image, when the draft announced one.
+    /// </summary>
+    public async Task SavePreviewAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModDraft draft = await GetDraftAsync(modId, cancellationToken);
+
+        if (!draft.ExpectsPreview)
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "This draft did not announce a preview image.");
+
+        ModDraftActivity activity = GetActivity(modId);
+        activity.EnterRequest();
+        try
+        {
+            RefuseWhenCommitting(activity);
+
+            await _modLibraryStorage.SavePreviewAsync(draft, content, cancellationToken);
+            await _modDraftStore.MarkDraftPreviewReceivedAsync(modId, cancellationToken);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new ModDraftException(StatusCodes.Status400BadRequest, exception.Message);
+        }
+        finally
+        {
+            activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Finish the draft: every announced file (and the preview) must have arrived, and the mod is added to the catalog.
+    /// </summary>
+    public async Task<Mod> CommitAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        ModDraft draft = await GetDraftAsync(modId, cancellationToken);
+        ModDraftActivity activity = GetActivity(modId);
+
+        if (activity.IsBusy)
+            throw new ModDraftException(StatusCodes.Status409Conflict, "A file of this draft is still being received.");
+
+        if (!activity.TryStartCommit())
+            throw new ModDraftException(StatusCodes.Status409Conflict, "This draft is already being committed.");
+
+        try
+        {
+            CheckEverythingArrived(draft);
+
+            if (await _modCatalogStore.ModNameExistsAsync(draft.Name, cancellationToken))
+                throw new ModDraftException(StatusCodes.Status409Conflict, $"A mod named '{draft.Name}' was added in the meantime.");
+
+            Mod mod = CreateMod(draft);
+            await _modDraftStore.CommitDraftAsync(mod, cancellationToken);
+            _activities.TryRemove(modId, out _);
+
+            return mod;
+        }
+        catch
+        {
+            activity.FailCommit();
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Give a draft up: it is forgotten and what it received is deleted.
+    /// </summary>
+    public async Task CancelAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        ModDraft draft = await GetDraftAsync(modId, cancellationToken);
+        ModDraftActivity activity = GetActivity(modId);
+
+        if (activity.IsBusy || activity.IsCommitting)
+            throw new ModDraftException(StatusCodes.Status409Conflict, "This draft is being received or committed right now.");
+
+        try
+        {
+            _modLibraryStorage.DeleteMod(draft);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new ModDraftException(StatusCodes.Status409Conflict, $"Could not delete what this draft received: {exception.Message}");
+        }
+
+        await _modDraftStore.RemoveDraftAsync(modId, cancellationToken);
+        _activities.TryRemove(modId, out _);
+    }
+
+    private async Task<ModDraft> GetDraftAsync(Guid modId, CancellationToken cancellationToken) =>
+        await _modDraftStore.GetDraftAsync(modId, cancellationToken)
+            ?? throw new ModDraftException(StatusCodes.Status404NotFound, "There is no such draft (it may have been committed or cancelled).");
+
+    private ModDraftActivity GetActivity(Guid modId) =>
+        _activities.GetOrAdd(modId, _ => new ModDraftActivity());
+
+    // The mod the draft becomes: the same metadata under the same id, with the files that arrived.
+    private static Mod CreateMod(ModDraft draft)
+    {
+        DateTime now = DateTime.UtcNow;
+
+        return new Mod
+        {
+            Id = draft.Id,
+            Name = draft.Name,
+            Description = draft.Description,
+            Authors = draft.Authors.ToList(),
+            Source = draft.Source,
+            Category = draft.Category,
+            SubCategory = draft.SubCategory,
+            CharacterOrShip = draft.CharacterOrShip,
+            Tags = draft.Tags.ToList(),
+            ImportedAt = draft.ImportedAt,
+            HasPreviewImage = draft.PreviewReceived,
+            LastChangedAt = now,
+            Revision = 1,
+            Files = draft.Files
+                .Select(file => new ModFile { Id = Guid.NewGuid(), ModId = draft.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value })
+                .ToList()
+        };
+    }
+
+    // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
+    private static List<string> CheckFilePaths(IEnumerable<string> announcedPaths)
+    {
+        List<string> filePaths = [];
+
+        foreach (string path in announcedPaths)
+        {
+            try
+            {
+                ModDirectoryLayout.GetRelativeFilePath(path);
+            }
+            catch (InvalidDataException exception)
+            {
+                throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{path}' is not a valid game path: {exception.Message}");
+            }
+
+            if (filePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
+                throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{path}' is announced twice.");
+
+            filePaths.Add(path);
+        }
+
+        return filePaths;
+    }
+
+    private static void CheckEverythingArrived(ModDraft draft)
+    {
+        IEnumerable<string> query =
+            from file in draft.Files
+            where !file.IsReceived
+            select file.TargetPath;
+
+        List<string> missing = query.ToList();
+
+        if (draft.ExpectsPreview && !draft.PreviewReceived)
+            missing.Add("the preview image");
+
+        if (missing.Count > 0)
+            throw new ModDraftException(StatusCodes.Status409Conflict, $"The draft is not complete, still missing: {string.Join(", ", missing)}.");
+    }
+
+    private static void RefuseWhenCommitting(ModDraftActivity activity)
+    {
+        if (activity.IsCommitting)
+            throw new ModDraftException(StatusCodes.Status409Conflict, "This draft is being committed.");
+    }
+}

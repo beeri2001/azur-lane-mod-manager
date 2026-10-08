@@ -97,7 +97,7 @@ function Remove-WorktreeDirectory([string]$Path) {
 
 # The skip attributes in the test code that are not a known bug with a backlog item, one line per problem.
 function Find-UnexplainedSkips([string]$Root) {
-    $testsDirectory = Join-Path $Root "Tests"
+    $testsDirectory = Join-Path $Root "AzurLaneModManager\Tests"
     if (-not (Test-Path $testsDirectory)) {
         return @()
     }
@@ -142,7 +142,7 @@ $skipProblems = @()
 $testsSucceeded = $false
 
 try {
-    $solution = Join-Path $worktreePath "AzurLaneModManager.sln"
+    $solution = Join-Path $worktreePath "AzurLaneModManager\AzurLaneModManager.sln"
 
     Write-Host "Building $solution ..."
     dotnet build $solution -c Debug --nologo -v minimal `
