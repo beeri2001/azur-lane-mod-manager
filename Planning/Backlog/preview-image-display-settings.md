@@ -35,3 +35,16 @@ setting, because they show the picture in different shapes.
 - Until a value is set, the image fills the frame and is centred.
 - The editor (mocked up): drag to move, a zoom slider and the scroll wheel to zoom, a tab per frame, a thumbnail of the
   whole image with the visible part marked, and small previews of the card and the details page as the phone shows them.
+
+## Change (user, 2026-10-09): the details page uses the preview as its background
+
+The mod details page now shows the preview as the background of the whole screen (see
+[main-form-ui-redesign.md](main-form-ui-redesign.md)), so it has no 16:9 frame any more. A screen has a different shape per
+device and orientation, so one exact crop cannot fit them all.
+
+- **The card is unchanged:** its 3:4 frame, with a saved centre point and zoom.
+- **The details page saves only a focus point:** the spot of the image (a fraction across and down) that must stay in
+  view. The image always fills the screen and is placed as close to centred on that point as it can be. Until it is
+  set, the centre of the image.
+- **The editor's "Details page" tab** becomes: tap or drag to set the focus point, with a portrait and a landscape preview
+  side by side. The editor mockup still shows the old 16:9 frame; it is redrawn when the editor's turn comes.

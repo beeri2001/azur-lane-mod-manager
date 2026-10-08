@@ -1,6 +1,6 @@
 # Main form / general UI redesign
 
-- **Status:** Designed (2026-10-08, mockups agreed with the user); being prototyped on `prototype/mobile-ui-redesign`
+- **Status:** Designed (2026-10-08, mockups agreed with the user; the mod details page 2026-10-09); being built on `feature/mobile-ui-redesign`
 - **Origin:** user, 2026-09-25
 - **Related:** [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md), [open-azur-lane-button.md](open-azur-lane-button.md), [central-progress-service.md](central-progress-service.md), [review-all-texts.md](review-all-texts.md), [empty-library-during-first-sync.md](empty-library-during-first-sync.md), [mod-card-size-setting.md](mod-card-size-setting.md), [mobile-app-ui.md](../mobile-app-ui.md)
 
@@ -42,10 +42,28 @@ Agreed on mockups; prototyped in XAML before it is settled, and checked in phone
 - **Texts:** English constant strings in code, but gathered in a new shared project, `Shared/AzurLaneModManager.DisplayedTexts`,
   for all displayed texts, which the desktop app can use too. All texts are reviewed once every screen is done ([review-all-texts.md](review-all-texts.md)).
   Done 2026-10-09: one partial class, `DisplayableText`, with a nested class per screen; every existing text moved into it.
-- **Order:** the progress window first, then the home page, the Shizuku form, the settings and the card size; the
-  preview position editor and the card crop come last.
+- **Order:** the progress window first, then the home page, the Shizuku form, the settings and the card size, then the mod
+  details page (below, designed 2026-10-09; until the editor exists its background is centred); the preview position
+  editor and the card crop come last.
 - **Mod cards:** keep what they show today; only their preview area gets a fixed aspect ratio (see
   [preview-image-display-settings.md](preview-image-display-settings.md)).
+
+### The mod details page (user, 2026-10-09)
+
+Opened from a mod's card; mocked up in phone portrait, with an install problem, and in MuMu landscape.
+
+- **The preview is the background of the whole page**, filling the screen. It darkens where the text sits, so the text
+  stays readable; the cards on top are slightly see-through. Portrait: the top part shows the image clearly, the name and
+  the cards start below it. Landscape: the image shows on the left, with the name, the state and the button in its
+  bottom-left corner, and the cards sit on the darkened right side.
+- Only a back button over the image, no page title.
+- The name, then one line with the ship or character, the type and subtype, and the number of files.
+- The state as a bar with a coloured dot (like the home page's cards), with an **Install** or **Uninstall** button next to
+  it: the page can install and uninstall a mod on purpose, next to tapping its card.
+- An install problem (for example a mod that replaces the same files as an installed one) shows as a tinted card with a
+  warning icon, the text, and its action inside it: **Replace and install**.
+- An "About" card with the description, then one card with the authors, the tags as chips, and the files: collapsed to
+  "N game files", tap to show the list of game files.
 
 ### The floating progress window
 
