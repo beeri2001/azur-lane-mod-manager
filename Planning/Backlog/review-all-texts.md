@@ -12,5 +12,12 @@ a message tells the user what to do next.
 
 ## Notes
 
-Best done together with [main-form-ui-redesign.md](main-form-ui-redesign.md). When the texts move out of the code, think
-about putting them in one place (a resource file) for later translation.
+Best done together with [main-form-ui-redesign.md](main-form-ui-redesign.md).
+
+Since 2026-10-09 every text the apps show is in one place: `DisplayableText` in `Shared/AzurLaneModManager.DisplayedTexts`,
+English constants (and methods for texts with values in them), one nested class per screen; a resource file for
+translation can still replace it later. Moved as they were, so the review still has to look at them. Found while moving:
+
+- The home page's Shizuku chip shows the state's code name ("Shizuku: NotRunning"), not words.
+- The library's filter buttons and the card's details button use the letters "v" and "i" as icons; the Lucide icons
+  (`AppIcons`) can replace them.

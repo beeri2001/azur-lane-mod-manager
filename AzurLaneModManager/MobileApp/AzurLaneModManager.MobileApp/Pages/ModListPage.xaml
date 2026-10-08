@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
              x:DataType="viewModels:ModListViewModel"
-             Title="Mod library">
+             Title="{x:Static texts:DisplayableText+ModList.Title}">
     <ContentPage.Resources>
         <Style x:Key="FilterButton"
                TargetType="Border">
@@ -178,7 +179,7 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="24" />
                     </Border.StrokeShape>
-                    <Entry Placeholder="Search mods"
+                    <Entry Placeholder="{x:Static texts:DisplayableText+ModList.SearchPlaceholder}"
                            BackgroundColor="Transparent"
                            ReturnType="Search"
                            ClearButtonVisibility="WhileEditing"

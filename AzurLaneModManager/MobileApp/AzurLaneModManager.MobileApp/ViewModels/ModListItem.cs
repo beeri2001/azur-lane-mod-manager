@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
@@ -218,7 +219,7 @@ public sealed class ModListItem : ObservableObject
         Name = mod.Name;
         Category = mod.Category;
         SubCategory = mod.SubCategory;
-        Initial = mod.Name.Length > 0 ? mod.Name[..1].ToUpperInvariant() : "?";
+        Initial = mod.Name.Length > 0 ? mod.Name[..1].ToUpperInvariant() : DisplayableText.Mod.UnknownInitial;
         // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name,
         // so a mod always gets the same one.
         PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
@@ -251,17 +252,16 @@ public sealed class ModListItem : ObservableObject
     private static string? DescribeActivity(ModInstallActivity activity) =>
         activity switch
         {
-            ModInstallActivity.CleaningUp => "Cleaning up",
+            ModInstallActivity.CleaningUp => DisplayableText.Mod.StatusCleaningUp,
             _ => null
         };
 
     private static string DescribeMod(Mod mod)
     {
         string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : mod.SubCategory;
-        string subject = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : $"{mod.CharacterOrShip} ({kind})";
-        string fileCount = mod.Files.Count == 1 ? "1 file" : $"{mod.Files.Count} files";
+        string subject = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : DisplayableText.Mod.Subject(mod.CharacterOrShip, kind);
 
-        return $"{subject} - {fileCount}";
+        return DisplayableText.Mod.CardSubtitle(subject, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
 
     private static (ModListStatus Status, string Text) DescribeStatus(ModInstallState? installState, bool isFullySynced)

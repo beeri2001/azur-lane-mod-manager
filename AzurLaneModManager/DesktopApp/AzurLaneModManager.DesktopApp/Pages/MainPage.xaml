@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              x:Class="AzurLaneModManager.DesktopApp.Pages.MainPage"
-             Title="Azur Lane Mod Manager">
+             Title="{x:Static texts:DisplayableText+Common.AppName}">
 
     <!-- A placeholder until the first real screen (reviewing an import) is built. -->
     <VerticalStackLayout Padding="24"
                          Spacing="12"
                          VerticalOptions="Center">
-        <Label Text="Azur Lane Mod Manager"
+        <Label Text="{x:Static texts:DisplayableText+Common.AppName}"
                FontSize="32"
                FontAttributes="Bold"
                HorizontalOptions="Center" />
-        <Label Text="The desktop app has no screens yet."
+        <Label Text="{x:Static texts:DisplayableText+Desktop.NoScreensYet}"
                HorizontalOptions="Center" />
     </VerticalStackLayout>
 

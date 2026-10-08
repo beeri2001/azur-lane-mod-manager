@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
@@ -23,12 +24,12 @@ public sealed class MainViewModel : ViewModelBase
     // A sync that missed some files (ModSyncFailure.FilesFailed) is described by its result instead.
     private static readonly Dictionary<ModSyncFailure, string> TextsBySyncFailure = new Dictionary<ModSyncFailure, string>
     {
-        [ModSyncFailure.NoApiFound] = "No mod server found yet",
-        [ModSyncFailure.ApiUnreachable] = "Sync failed: the mod server did not answer",
-        [ModSyncFailure.ApiError] = "Sync failed: the mod server reported an error",
-        [ModSyncFailure.InvalidAnswer] = "Sync failed: the mod server's answer could not be read",
-        [ModSyncFailure.LocalStorageFailed] = "Sync failed: could not save on this phone",
-        [ModSyncFailure.Unexpected] = "Sync failed: something went wrong"
+        [ModSyncFailure.NoApiFound] = DisplayableText.Home.SyncNoApiFound,
+        [ModSyncFailure.ApiUnreachable] = DisplayableText.Home.SyncApiUnreachable,
+        [ModSyncFailure.ApiError] = DisplayableText.Home.SyncApiError,
+        [ModSyncFailure.InvalidAnswer] = DisplayableText.Home.SyncInvalidAnswer,
+        [ModSyncFailure.LocalStorageFailed] = DisplayableText.Home.SyncLocalStorageFailed,
+        [ModSyncFailure.Unexpected] = DisplayableText.Home.SyncUnexpected
     };
 
     private readonly ShizukuService _shizukuService;
@@ -195,10 +196,10 @@ public sealed class MainViewModel : ViewModelBase
     private async Task EnterServerAddressAsync()
     {
         string? address = await _dialogService.PromptAsync(
-            "Mod server",
-            "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)",
-            "Connect",
-            "Cancel",
+            DisplayableText.Home.ServerAddressTitle,
+            DisplayableText.Home.ServerAddressMessage,
+            DisplayableText.Home.Connect,
+            DisplayableText.Common.Cancel,
             _apiDiscoveryService.SavedAddress ?? string.Empty,
             Keyboard.Url);
 
@@ -206,7 +207,7 @@ public sealed class MainViewModel : ViewModelBase
             return;
 
         if (!await _apiDiscoveryService.UseAddressAsync(address))
-            await _dialogService.AlertAsync("Could not connect", $"Nothing at '{address}' answered like the mod server. Check the address, that the Api is running, and that the firewall allows it.", "OK");
+            await _dialogService.AlertAsync(DisplayableText.Home.CouldNotConnectTitle, DisplayableText.Home.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
     }
 
     private void OnShizukuStateChanged(object? sender, EventArgs eventArgs) =>
@@ -228,7 +229,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void ShowShizukuState(ShizukuState state)
     {
-        ShizukuStatusText = $"Shizuku: {state}";
+        ShizukuStatusText = DisplayableText.Home.ShizukuStatus(state.ToString());
         ShizukuStatusColor = state.ToColor();
     }
 
@@ -237,15 +238,15 @@ public sealed class MainViewModel : ViewModelBase
         switch (state)
         {
             case ApiDiscoveryState.Found when api is not null:
-                ApiStatusText = $"Mod server: found at {api.BaseUri.Host}";
+                ApiStatusText = DisplayableText.Home.ApiFound(api.BaseUri.Host);
                 ApiStatusColor = AppColors.StatusInstalled;
                 break;
             case ApiDiscoveryState.NotFound:
-                ApiStatusText = "Mod server: not found (tap to search again)";
+                ApiStatusText = DisplayableText.Home.ApiNotFound;
                 ApiStatusColor = AppColors.StatusWarning;
                 break;
             default:
-                ApiStatusText = "Mod server: searching...";
+                ApiStatusText = DisplayableText.Home.ApiSearching;
                 ApiStatusColor = AppColors.StatusPending;
                 break;
         }
@@ -260,15 +261,15 @@ public sealed class MainViewModel : ViewModelBase
                 SyncStatusColor = AppColors.StatusPending;
                 break;
             case ModSyncState.Synced when status.Result is not null:
-                SyncStatusText = $"Library: {DescribeResult(status.Result)}";
+                SyncStatusText = DisplayableText.Home.LibrarySynced(DescribeResult(status.Result));
                 SyncStatusColor = AppColors.StatusInstalled;
                 break;
             case ModSyncState.Failed:
-                SyncStatusText = $"Library: {DescribeFailure(status)} (tap to retry)";
+                SyncStatusText = DisplayableText.Home.LibrarySyncFailed(DescribeFailure(status));
                 SyncStatusColor = AppColors.StatusWarning;
                 break;
             default:
-                SyncStatusText = "Library: not synced yet";
+                SyncStatusText = DisplayableText.Home.LibraryNotSynced;
                 SyncStatusColor = AppColors.StatusNotInstalled;
                 break;
         }
@@ -286,19 +287,19 @@ public sealed class MainViewModel : ViewModelBase
 
         ProgressSnapshot? downloads = query.FirstOrDefault();
         if (downloads is not null && downloads.DoneCount > 0)
-            return $"Library: Syncing... {downloads.DoneCount} of {downloads.TotalCount} files";
+            return DisplayableText.Home.LibrarySyncingFiles(downloads.DoneCount, downloads.TotalCount);
 
-        return "Library: Syncing...";
+        return DisplayableText.Home.LibrarySyncing;
     }
 
     private static string DescribeResult(ModSyncResult result) =>
-        $"Synced {result.ModCount} mods ({result.AddedModCount} new, {result.ChangedModCount} changed, {result.RemovedModCount} removed, {result.DownloadedFileCount} files downloaded)";
+        DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount, result.ChangedModCount, result.RemovedModCount, result.DownloadedFileCount);
 
     // A sync that ran to its end but missed some files still says what it did.
     private static string DescribeFailure(ModSyncStatus status)
     {
         if (status.Result is not null)
-            return $"{DescribeResult(status.Result)}, {status.Result.FailedFileCount} files failed";
+            return DisplayableText.Home.SyncResultWithFailedFiles(DescribeResult(status.Result), status.Result.FailedFileCount);
 
         if (status.Failure is ModSyncFailure failure && TextsBySyncFailure.TryGetValue(failure, out string? text))
             return text;

@@ -81,6 +81,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{9687DA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.Ui.Animations", "Shared\AzurLaneModManager.Ui.Animations\AzurLaneModManager.Ui.Animations.csproj", "{8FE9C5C6-0AB0-4712-8565-F27238D5DFF9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzurLaneModManager.DisplayedTexts", "Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj", "{EC328CBD-032D-42C8-A678-1EB03DD15C6D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -463,6 +465,18 @@ Global
 		{8FE9C5C6-0AB0-4712-8565-F27238D5DFF9}.Release|x64.Build.0 = Release|Any CPU
 		{8FE9C5C6-0AB0-4712-8565-F27238D5DFF9}.Release|x86.ActiveCfg = Release|Any CPU
 		{8FE9C5C6-0AB0-4712-8565-F27238D5DFF9}.Release|x86.Build.0 = Release|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Debug|x64.Build.0 = Debug|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Debug|x86.Build.0 = Debug|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Release|x64.ActiveCfg = Release|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Release|x64.Build.0 = Release|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Release|x86.ActiveCfg = Release|Any CPU
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -502,5 +516,6 @@ Global
 		{BAD89D90-772B-4B82-B09B-4F1860748AF8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{9687DA5B-A0A9-4001-9865-AFABF959135A} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{8FE9C5C6-0AB0-4712-8565-F27238D5DFF9} = {F5027567-6392-4CFE-93A8-8F998FBF5CBF}
+		{EC328CBD-032D-42C8-A678-1EB03DD15C6D} = {F5027567-6392-4CFE-93A8-8F998FBF5CBF}
 	EndGlobalSection
 EndGlobal

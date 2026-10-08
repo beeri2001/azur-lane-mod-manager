@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
@@ -21,17 +22,6 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public sealed class ModListViewModel : ViewModelBase
 {
-    private const string StateTitle = "State";
-    private const string TypeTitle = "Type";
-    private const string SubTypeTitle = "Subtype";
-    private const string AllStatesLabel = "All states";
-    private const string AllTypesLabel = "All types";
-    private const string AllSubTypesLabel = "All subtypes";
-    private const string NoModsText = "No mods in the library yet.";
-    private const string NoMatchesText = "No mods match the filters.";
-    private const string LoadingText = "Loading mods...";
-    private const string LoadFailedText = "The mod library could not be read.";
-
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModInstaller _modInstaller;
     private readonly LocalModStorageService _localModStorageService;
@@ -52,7 +42,7 @@ public sealed class ModListViewModel : ViewModelBase
     private string _chooserTitle = string.Empty;
     private IList<FilterChip> _chooserChips = [];
     private string _resultSummary = string.Empty;
-    private string _emptyText = LoadingText;
+    private string _emptyText = DisplayableText.ModList.Loading;
 
     public ObservableCollection<ModListItem> Items { get; } = [];
 
@@ -81,17 +71,17 @@ public sealed class ModListViewModel : ViewModelBase
     /// <summary>
     /// The state filter's button text: what is chosen, for example "Installed", or "State" while nothing is.
     /// </summary>
-    public string StateFilterText => _selectedStateChip.Value is null ? StateTitle : _selectedStateChip.Label;
+    public string StateFilterText => _selectedStateChip.Value is null ? DisplayableText.ModList.StateFilter : _selectedStateChip.Label;
 
     /// <summary>
     /// The type filter's button text, for example "skin", or "Type" while nothing is chosen.
     /// </summary>
-    public string TypeFilterText => _selectedTypeChip.Value is null ? TypeTitle : _selectedTypeChip.Label;
+    public string TypeFilterText => _selectedTypeChip.Value is null ? DisplayableText.ModList.TypeFilter : _selectedTypeChip.Label;
 
     /// <summary>
     /// The subtype filter's button text, for example "live2d", or "Subtype" while nothing is chosen.
     /// </summary>
-    public string SubTypeFilterText => _selectedSubTypeChip.Value is null ? SubTypeTitle : _selectedSubTypeChip.Label;
+    public string SubTypeFilterText => _selectedSubTypeChip.Value is null ? DisplayableText.ModList.SubTypeFilter : _selectedSubTypeChip.Label;
 
     public string SearchText
     {
@@ -194,7 +184,7 @@ public sealed class ModListViewModel : ViewModelBase
         VerifyInstalledCommand = CreateAsyncCommand("Checking the installed mods", VerifyInstalledAsync);
         _openDetailsCommand = CreateAsyncCommand<ModListItem>("Opening the mod details", OpenDetailsAsync);
 
-        FilterChip allStatesChip = new(AllStatesLabel, null, AppColors.FilterAll, _selectChipCommand) { IsSelected = true };
+        FilterChip allStatesChip = new(DisplayableText.ModList.AllStates, null, AppColors.FilterAll, _selectChipCommand) { IsSelected = true };
         List<FilterChip> stateChips = [allStatesChip];
         stateChips.AddRange(Enum.GetValues<ModListStatus>()
             .OrderBy(status => status.ToLabel(), StringComparer.OrdinalIgnoreCase)
@@ -234,7 +224,7 @@ public sealed class ModListViewModel : ViewModelBase
         catch (Exception)
         {
             // Not "no mods": the list is empty because reading failed, and the page must not claim otherwise.
-            EmptyText = LoadFailedText;
+            EmptyText = DisplayableText.ModList.LoadFailed;
             throw;
         }
 
@@ -249,13 +239,13 @@ public sealed class ModListViewModel : ViewModelBase
     }
 
     private void OpenStateChooser() =>
-        OpenChooser(StateTitle, StateChips);
+        OpenChooser(DisplayableText.ModList.StateFilter, StateChips);
 
     private void OpenTypeChooser() =>
-        OpenChooser(TypeTitle, _typeChips);
+        OpenChooser(DisplayableText.ModList.TypeFilter, _typeChips);
 
     private void OpenSubTypeChooser() =>
-        OpenChooser(SubTypeTitle, _subTypeChips);
+        OpenChooser(DisplayableText.ModList.SubTypeFilter, _subTypeChips);
 
     private void CloseChooser() =>
         IsChooserOpen = false;
@@ -318,7 +308,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         if (!item.IsFullySynced)
         {
-            await ShowDetailsAsync(item, "This mod is not completely on this phone yet. Sync the library, then try again.", []);
+            await ShowDetailsAsync(item, DisplayableText.ModList.NotFullySyncedProblem, []);
 
             return;
         }
@@ -326,8 +316,8 @@ public sealed class ModListViewModel : ViewModelBase
         IReadOnlyList<Mod> conflicts = await _modInstaller.FindConflictsAsync(item.Mod);
         if (conflicts.Count > 0)
         {
-            string names = string.Join(", ", conflicts.Select(conflict => $"'{conflict.Name}'"));
-            await ShowDetailsAsync(item, $"'{item.Mod.Name}' replaces the same game files as {names}. Installing it will uninstall {(conflicts.Count == 1 ? "that mod" : "those mods")}.", conflicts);
+            string names = DisplayableText.Common.QuotedNames(conflicts.Select(conflict => conflict.Name));
+            await ShowDetailsAsync(item, DisplayableText.ModList.ConflictProblem(item.Mod.Name, names, conflicts.Count), conflicts);
 
             return;
         }
@@ -442,8 +432,8 @@ public sealed class ModListViewModel : ViewModelBase
     private void UpdateValueFilters()
     {
         // On the first call nothing is chosen yet.
-        (_typeChips, _selectedTypeChip) = BuildValueChips(AllTypesLabel, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, _ => AppColors.FilterAll, _selectChipCommand);
-        (_subTypeChips, _selectedSubTypeChip) = BuildValueChips(AllSubTypesLabel, _allItems.Select(item => item.SubCategory), _selectedSubTypeChip?.Value as string, AppColors.ForSubType, _selectChipCommand);
+        (_typeChips, _selectedTypeChip) = BuildValueChips(DisplayableText.ModList.AllTypes, _allItems.Select(item => item.Category), _selectedTypeChip?.Value as string, _ => AppColors.FilterAll, _selectChipCommand);
+        (_subTypeChips, _selectedSubTypeChip) = BuildValueChips(DisplayableText.ModList.AllSubTypes, _allItems.Select(item => item.SubCategory), _selectedSubTypeChip?.Value as string, AppColors.ForSubType, _selectChipCommand);
 
         OnPropertyChanged(nameof(SelectedTypeChip));
         OnPropertyChanged(nameof(TypeFilterText));
@@ -470,8 +460,8 @@ public sealed class ModListViewModel : ViewModelBase
 
         ShowMatches(matches);
 
-        ResultSummary = matches.Count == _allItems.Count ? $"{_allItems.Count} mods" : $"{matches.Count} of {_allItems.Count} mods";
-        EmptyText = _allItems.Count == 0 ? NoModsText : NoMatchesText;
+        ResultSummary = matches.Count == _allItems.Count ? DisplayableText.ModList.ModCount(_allItems.Count) : DisplayableText.ModList.MatchCount(matches.Count, _allItems.Count);
+        EmptyText = _allItems.Count == 0 ? DisplayableText.ModList.NoMods : DisplayableText.ModList.NoMatches;
     }
 
     // Changes the list in place instead of clearing and refilling it, so the page keeps its scroll position: a card that is

@@ -41,6 +41,7 @@ Agreed on mockups; prototyped in XAML before it is settled, and checked in phone
   [credit-third-party-licences.md](credit-third-party-licences.md).
 - **Texts:** English constant strings in code, but gathered in a new shared project, `Shared/AzurLaneModManager.DisplayedTexts`,
   for all displayed texts, which the desktop app can use too. All texts are reviewed once every screen is done ([review-all-texts.md](review-all-texts.md)).
+  Done 2026-10-09: one partial class, `DisplayableText`, with a nested class per screen; every existing text moved into it.
 - **Order:** the progress window first, then the home page, the Shizuku form, the settings and the card size; the
   preview position editor and the card crop come last.
 - **Mod cards:** keep what they show today; only their preview area gets a fixed aspect ratio (see

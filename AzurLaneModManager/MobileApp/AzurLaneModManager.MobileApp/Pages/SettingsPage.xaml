@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsViewModel"
-             Title="Settings">
+             Title="{x:Static texts:DisplayableText+Settings.Title}">
     <ContentPage.Resources>
         <!--#region Theme chip template -->
         <DataTemplate x:Key="ThemeChipTemplate"
@@ -48,10 +49,10 @@
                              MaximumWidthRequest="480"
                              HorizontalOptions="Center">
             <!--#region Theme picker -->
-            <Label Text="Theme"
+            <Label Text="{x:Static texts:DisplayableText+Settings.Theme}"
                    FontAttributes="Bold"
                    FontSize="18" />
-            <Label Text="Follow the phone's setting, or always use the light or the dark theme."
+            <Label Text="{x:Static texts:DisplayableText+Settings.ThemeExplanation}"
                    FontSize="12"
                    Opacity="0.7" />
 

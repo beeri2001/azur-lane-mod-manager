@@ -1,3 +1,4 @@
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods;
@@ -121,13 +122,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         Problem = problem;
         _conflicts = conflicts;
         OnPropertyChanged(nameof(CanReplace));
-        ReplaceText = conflicts.Count == 0 ? string.Empty : $"Replace {string.Join(", ", conflicts.Select(conflict => $"'{conflict.Name}'"))} and install";
+        ReplaceText = conflicts.Count == 0 ? string.Empty : DisplayableText.ModDetails.ReplaceAndInstall(DisplayableText.Common.QuotedNames(conflicts.Select(conflict => conflict.Name)));
 
-        Description = string.IsNullOrWhiteSpace(mod.Description) ? "No description." : mod.Description;
-        Authors = mod.Authors.Count == 0 ? "Unknown" : string.Join(", ", mod.Authors);
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : $"{mod.Category}, {mod.SubCategory}";
-        Kind = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : $"{mod.CharacterOrShip} ({kind})";
-        Tags = mod.Tags.Count == 0 ? "None" : string.Join(", ", mod.Tags);
+        Description = string.IsNullOrWhiteSpace(mod.Description) ? DisplayableText.ModDetails.NoDescription : mod.Description;
+        Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        Kind = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : DisplayableText.Mod.Subject(mod.CharacterOrShip, kind);
+        Tags = mod.Tags.Count == 0 ? DisplayableText.ModDetails.NoTags : string.Join(", ", mod.Tags);
         Files = string.Join(Environment.NewLine, mod.Files.Select(file => file.TargetPath));
     }
 

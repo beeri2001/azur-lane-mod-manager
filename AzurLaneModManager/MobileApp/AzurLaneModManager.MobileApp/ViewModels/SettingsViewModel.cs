@@ -1,3 +1,4 @@
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 
@@ -22,9 +23,9 @@ public sealed class SettingsViewModel : ViewModelBase
         RelayCommand selectThemeCommand = CreateCommand<FilterChip>("Choosing the theme", SelectTheme);
         ThemeChips =
         [
-            new FilterChip("Follow phone", ThemeChoice.System, AppColors.FilterAll, selectThemeCommand),
-            new FilterChip("Light", ThemeChoice.Light, AppColors.ThemeLight, selectThemeCommand),
-            new FilterChip("Dark", ThemeChoice.Dark, AppColors.ThemeDark, selectThemeCommand)
+            new FilterChip(DisplayableText.Settings.ThemeFollowPhone, ThemeChoice.System, AppColors.FilterAll, selectThemeCommand),
+            new FilterChip(DisplayableText.Settings.ThemeLight, ThemeChoice.Light, AppColors.ThemeLight, selectThemeCommand),
+            new FilterChip(DisplayableText.Settings.ThemeDark, ThemeChoice.Dark, AppColors.ThemeDark, selectThemeCommand)
         ];
 
         ShowChoice(_themeService.Choice);
