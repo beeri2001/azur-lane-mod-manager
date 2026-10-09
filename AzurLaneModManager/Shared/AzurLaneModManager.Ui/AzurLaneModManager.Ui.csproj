@@ -6,7 +6,7 @@
   </ItemGroup>
   <!-- The Lucide icon font, embedded so both apps load it from this project (see AppIcons.Register). -->
   <ItemGroup>
-    <EmbeddedResource Include="Resources\Fonts\lucide.ttf" LogicalName="lucide.ttf" />
+    <EmbeddedResource Include="Resources\Fonts\lucide.ttf" />
   </ItemGroup>
   <!-- The MAUI code both apps share (theme, navigation, dialogs), so it builds for the phone and for Windows. -->
   <PropertyGroup>
