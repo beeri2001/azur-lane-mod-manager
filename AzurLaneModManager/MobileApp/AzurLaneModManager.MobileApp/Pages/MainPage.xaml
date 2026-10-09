@@ -71,6 +71,12 @@
                     Style="{DynamicResource SecondaryButton}"
                     Command="{Binding OpenSettingsCommand}" />
             <!--#endregion -->
+
+            <!--#region Temporary: removed before the redesign is merged -->
+            <Button Text="Test: start a progress job"
+                    Style="{DynamicResource SecondaryButton}"
+                    Command="{Binding StartTestJobCommand}" />
+            <!--#endregion -->
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

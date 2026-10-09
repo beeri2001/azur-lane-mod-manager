@@ -1,0 +1,20 @@
+namespace AzurLaneModManager.Ui.Theme;
+
+/// <summary>
+/// How long the animations of both apps take and how they ease, in one place like the colours in <see cref="AppPalette"/>,
+/// so the feel of the apps is tuned here.
+/// </summary>
+public static class AppAnimations
+{
+    /// <summary>A window or pill sliding in or out, such as the progress window.</summary>
+    public static readonly TimeSpan Window = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>An entry in a list growing in or shrinking out.</summary>
+    public static readonly TimeSpan Entry = TimeSpan.FromMilliseconds(600);
+
+    /// <summary>A progress bar gliding to a new value.</summary>
+    public static readonly TimeSpan Bar = TimeSpan.FromMilliseconds(600);
+
+    /// <summary>How every animation speeds up and slows down.</summary>
+    public static readonly Easing Easing = Easing.Linear;
+}

@@ -113,6 +113,14 @@ public static class AppPalette
 
         /// <summary>The dimmed area behind a popup.</summary>
         public const string PopupBackdrop = "#80000000";
+
+        /// <summary>
+        /// A window that floats above the page, such as the progress window: lighter than the page in the dark theme, and
+        /// lifted from it by a shadow in the light theme.
+        /// </summary>
+        public const string FloatingLight = "#FFFFFF";
+        public const string FloatingDark = "#1E2530";
+        public const string FloatingShadow = "#000000";
     }
 
     public static class SecondaryButton

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:progress="clr-namespace:AzurLaneModManager.Progress.Ui"
+                    x:Class="AzurLaneModManager.Progress.Ui.ProgressWindowResources">
+
+    <!-- Every page: its own content, with the floating progress window laid over it, so no page handles progress. The
+         shared page style in the Ui project uses it by this key. -->
+    <ControlTemplate x:Key="PageWithProgressWindow">
+        <Grid>
+            <ContentPresenter />
+            <progress:ProgressWindow />
+        </Grid>
+    </ControlTemplate>
+
+</ResourceDictionary>

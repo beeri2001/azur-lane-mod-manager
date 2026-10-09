@@ -1,20 +1,22 @@
 using Microsoft.Maui.Controls;
 using AzurLaneModManager.MobileApp.Pages;
+using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp;
 
 public class App : Application
 {
-    private readonly MainPage _mainPage;
+    private readonly IServiceProvider _services;
     private readonly ThemeService _themeService;
 
-    public App(MainPage mainPage, ThemeService themeService)
+    public App(IServiceProvider services, ThemeService themeService)
     {
-        _mainPage = mainPage;
+        _services = services;
         _themeService = themeService;
 
         Resources.MergedDictionaries.Add(new Styles());
+        Resources.MergedDictionaries.Add(new ProgressWindowResources());
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
@@ -22,6 +24,10 @@ public class App : Application
         // The theme the user chose last time, before anything is shown.
         _themeService.Apply();
 
-        return new Window(new NavigationPage(_mainPage) { BarTextColor = AppColors.NavigationBarText });
+        // Made only now, after the styles were added: a page made before them gets its page template afterwards, around
+        // content that then no longer receives the page's view model.
+        MainPage mainPage = _services.GetRequiredService<MainPage>();
+
+        return new Window(new NavigationPage(mainPage) { BarTextColor = AppColors.NavigationBarText });
     }
 }

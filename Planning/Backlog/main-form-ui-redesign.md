@@ -70,19 +70,25 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 - One shared component that shows whatever the central progress service reports; it knows nothing about syncing or
   installing, and no page handles progress itself.
 - A floating card: across the bottom in portrait, about 340 wide in the bottom-right corner in landscape. A slim header
-  row with only a down-arrow to minimise (no title). One entry per job: its title, a bar, and a count when the app's
+  row with the title "Progress" and a down-arrow to minimise (the title was dropped at first and brought back,
+  2026-10-09). One entry per job: its title, a bar, and a count when the app's
   texts give one for that kind of job (the sync counts files; without a count only the bar shows). It grows with the
   number of jobs up to about 35% of the screen height in portrait and 50% in landscape (to be checked once built), then
   its list scrolls.
-- It appears by itself when a job starts. Minimised, it is a small pill in the bottom-right corner with one small bar per
-  job and no details; a new job does not open a minimised window.
+- It appears by itself when a job starts. Minimised, it is a small pill in the bottom-right corner with the title "Progress"
+  and one small bar per job, no other details, at a fixed width so it does not narrow when its last bar leaves; its bars
+  grow in and shrink out like the window's entries. A new job does not open a minimised window.
 - A finished job shows green for a moment and then disappears. The window does not know whether a job succeeded: the
   screen that started it reports the result (for now).
 - Pages are not changed to make room for the window; the user minimises it.
 - Animated, as tried in the proof of concept (see [ui-appear-animations.md](ui-appear-animations.md)): the window and
   the pill slide up from below the edge of the page and back down, without fading (a see-through window lets its
   shadow tint its fill); switching between them, the open one slides out first and only then the other slides in, bars glide to a new value, and a job's entry grows from no height to its full height when it is
-  added and shrinks back to nothing when it leaves. Slower than snappy, but not slow: about 450 ms for the window and
-  600 ms for entries and bars.
+  added and shrinks back to nothing when it leaves. Slower than snappy, but not slow: about 600 ms for entries and bars; the
+  window and the pill slide in about 300 ms (450 ms felt slow on the device, 2026-10-09). Linear easing for now.
 - Proven to work in a proof of concept (`temp/progress-window-poc`, never merged): a page template in the shared styles
   lays the window over every page, and all pages show one shared view model.
+- Built 2026-10-09 in its own project, `Shared/AzurLaneModManager.Progress.Ui`: the page template is in its
+  `ProgressWindowResources`, which the shared page style uses by key, so only an app that merges those resources (the
+  mobile app) shows the window. The app gives the texts per kind of job (`IProgressTexts`). Checked on MuMu in landscape;
+  a temporary "Test: start a progress job" button on the home page starts made-up jobs and is removed before the merge.

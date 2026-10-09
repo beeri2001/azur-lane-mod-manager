@@ -15,6 +15,7 @@ using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Handlers;
@@ -56,6 +57,10 @@ public static class MauiProgram
             MainThread.BeginInvokeOnMainThread,
             exception => errorReporter.Report(exception, "An event handler")));
         builder.Services.AddSingleton<IProgressService, ProgressService>();
+        builder.Services.AddSingleton<IProgressTexts, ProgressTexts>();
+        builder.Services.AddSingleton<ProgressWindowViewModel>();
+        // Temporary, removed with the test-job button before the redesign is merged.
+        builder.Services.AddSingleton<FakeProgressJobService>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new();

@@ -5,6 +5,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
+using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
@@ -134,6 +135,11 @@ public sealed class MainViewModel : ViewModelBase
 
     public ICommand OpenSettingsCommand { get; }
 
+    /// <summary>
+    /// Temporary, removed before the redesign is merged: start a made-up job to try the progress window.
+    /// </summary>
+    public ICommand StartTestJobCommand { get; }
+
     public MainViewModel(
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
@@ -143,6 +149,7 @@ public sealed class MainViewModel : ViewModelBase
         INavigationService navigationService,
         IDialogService dialogService,
         IGameLauncher gameLauncher,
+        FakeProgressJobService fakeProgressJobService,
         IEventBus eventBus,
         IErrorReporter errorReporter) : base(errorReporter)
     {
@@ -164,6 +171,7 @@ public sealed class MainViewModel : ViewModelBase
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync);
         OpenSettingsCommand = CreateAsyncCommand("Opening the settings", _navigationService.PushAsync<SettingsViewModel>);
+        StartTestJobCommand = CreateCommand("Starting a test job", fakeProgressJobService.Start);
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);

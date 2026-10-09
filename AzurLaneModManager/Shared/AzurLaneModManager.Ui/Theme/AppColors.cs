@@ -42,6 +42,10 @@ public static class AppColors
     public static readonly Color PreviewBackgroundLight = FromHex(AppPalette.Surface.PreviewLight);
     public static readonly Color PreviewBackgroundDark = FromHex(AppPalette.Surface.PreviewDark);
 
+    public static readonly Color FloatingBackgroundLight = FromHex(AppPalette.Surface.FloatingLight);
+    public static readonly Color FloatingBackgroundDark = FromHex(AppPalette.Surface.FloatingDark);
+    public static readonly Color FloatingShadow = FromHex(AppPalette.Surface.FloatingShadow);
+
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
 

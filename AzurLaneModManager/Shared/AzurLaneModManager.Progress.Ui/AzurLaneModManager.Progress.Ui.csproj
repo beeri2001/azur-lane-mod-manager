@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Ui.Animations\AzurLaneModManager.Ui.Animations.csproj" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
+  </ItemGroup>
+  <!-- The floating progress window the MAUI apps lay over every page, showing what the progress service reports. Builds
+       for the phone and for Windows, like the Ui project it uses. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <RootNamespace>AzurLaneModManager.Progress.Ui</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+</Project>
