@@ -14,9 +14,8 @@ public partial class ProgressWindow : ContentView
 {
     // In landscape the window sits in the bottom-right corner at this width; in portrait it spans the page.
     private const double LandscapeWindowWidth = 340;
-    // The share of the page height the list of jobs may take before it scrolls.
-    private const double PortraitListHeightShare = 0.35;
-    private const double LandscapeListHeightShare = 0.5;
+    // The share of the page height the list of jobs may take before it scrolls, in either orientation.
+    private const double ListHeightShare = 0.35;
     // How far below its place the window or pill starts when it slides in, if its height is not known yet; otherwise it
     // starts just below the bottom of the page.
     private const double FallbackSlideDistance = 400;
@@ -49,7 +48,7 @@ public partial class ProgressWindow : ContentView
         bool isLandscape = width > height;
         WindowBorder.HorizontalOptions = isLandscape ? LayoutOptions.End : LayoutOptions.Fill;
         WindowBorder.WidthRequest = isLandscape ? LandscapeWindowWidth : -1;
-        EntryScrollView.MaximumHeightRequest = height * (isLandscape ? LandscapeListHeightShare : PortraitListHeightShare);
+        EntryScrollView.MaximumHeightRequest = height * ListHeightShare;
     }
 
     // Slides up from below the page. No fading: while a view with a shadow is see-through, the shadow tints its fill.

@@ -14,6 +14,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Central progress service](central-progress-service.md) | Built (2026-10-07): planned steps in groups, its own project `AzurLaneModManager.Progress`; the sync, installs and the check report to it; shown by the UI redesign |
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the floating progress window of the UI redesign shows the sync's progress |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | Designed (2026-10-08): home page with status cards, a floating progress window, per-orientation layouts, and (2026-10-09) the mod details page; being built |
+| [Show what a job is working on in the progress window](progress-step-details.md) | To do: the mockup's detail line under each bar; needs facts per step from the progress service |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Decided (2026-10-08): not at startup, only for a Shizuku action, its status card or the settings |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |

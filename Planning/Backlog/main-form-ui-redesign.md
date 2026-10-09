@@ -71,10 +71,12 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   installing, and no page handles progress itself.
 - A floating card: across the bottom in portrait, about 340 wide in the bottom-right corner in landscape. A slim header
   row with the title "Progress" and a down-arrow to minimise (the title was dropped at first and brought back,
-  2026-10-09). One entry per job: its title, a bar, and a count when the app's
-  texts give one for that kind of job (the sync counts files; without a count only the bar shows). It grows with the
-  number of jobs up to about 35% of the screen height in portrait and 50% in landscape (to be checked once built), then
-  its list scrolls.
+  2026-10-09). One entry per job: its title on one line, cut off with "…" ("Installing" or "Uninstalling" with the
+  mod's name), a bar, and a count when the app's texts give one for that kind of job (the sync, installing and
+  uninstalling count files, the check of the installed mods counts mods; without a count only the bar shows). The
+  mockup's detail line under the bar comes later: [progress-step-details.md](progress-step-details.md). It grows with
+  the number of jobs up to about 35% of the screen height in both orientations (50% in landscape was too tall,
+  2026-10-09), then its list scrolls.
 - It appears by itself when a job starts. Minimised, it is a small pill in the bottom-right corner with the title "Progress"
   and one small bar per job, no other details, at a fixed width so it does not narrow when its last bar leaves; its bars
   grow in and shrink out like the window's entries. A new job does not open a minimised window.
