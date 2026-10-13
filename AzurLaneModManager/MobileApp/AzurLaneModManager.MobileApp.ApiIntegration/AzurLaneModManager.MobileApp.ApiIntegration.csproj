@@ -5,13 +5,12 @@
     <SupportedOSPlatformVersion>32.0</SupportedOSPlatformVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <UseMauiEssentials>true</UseMauiEssentials>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
-    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.20" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
   </ItemGroup>
 
 </Project>

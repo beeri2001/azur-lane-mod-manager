@@ -15,6 +15,7 @@ using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
+using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Handlers;
@@ -44,6 +45,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IEventBus>(new EventBus(
             MainThread.BeginInvokeOnMainThread,
             exception => errorReporter.Report(exception, "An event handler")));
+        builder.Services.AddSingleton<ISettingsStore, PreferencesSettingsStore>();
         builder.Services.AddSingleton<IProgressService, ProgressService>();
         builder.Services.AddSingleton<IProgressTexts, ProgressTexts>();
         builder.Services.AddSingleton<ProgressWindowViewModel>();

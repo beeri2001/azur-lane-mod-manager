@@ -173,7 +173,7 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   shadow tint its fill); switching between them, the open one slides out first and only then the other slides in, bars glide to a new value, and a job's entry grows from no height to its full height when it is
   added and shrinks back to nothing when it leaves. Slower than snappy, but not slow: about 600 ms for entries and bars; the
   window and the pill slide in about 300 ms (450 ms felt slow on the device, 2026-10-09). Linear easing for now.
-- Proven to work in a proof of concept (`temp/progress-window-poc`, never merged): a page template in the shared styles
+- Proven to work in a proof of concept (the branch `temp/progress-window-poc`, never merged and deleted on 2026-10-13, now that the real window is built): a page template in the shared styles
   lays the window over every page, and all pages show one shared view model.
 - Built 2026-10-09 in its own project, `Shared/AzurLaneModManager.Progress.Ui`: the page template is in its
   `ProgressWindowResources`, which the shared page style uses by key, so only an app that merges those resources (the

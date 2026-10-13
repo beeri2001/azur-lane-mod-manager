@@ -1,4 +1,6 @@
 using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.Settings;
+using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Hosting;
 
@@ -12,6 +14,7 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
         builder.ConfigureFonts(AppIcons.Register);
 
+        builder.Services.AddSingleton<ISettingsStore, PreferencesSettingsStore>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<MainPage>();
 

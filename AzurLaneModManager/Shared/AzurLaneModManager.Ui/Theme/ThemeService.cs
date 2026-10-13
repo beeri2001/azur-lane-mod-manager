@@ -1,3 +1,5 @@
+using AzurLaneModManager.Settings;
+
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
@@ -5,15 +7,16 @@ namespace AzurLaneModManager.Ui.Theme;
 /// </summary>
 public sealed class ThemeService
 {
-    private const string ThemePreferenceKey = "AppTheme";
-
+    private readonly ISettingsStore _settingsStore;
     private ThemeChoice _choice;
 
     public ThemeChoice Choice => _choice;
 
-    public ThemeService()
+    public ThemeService(ISettingsStore settingsStore)
     {
-        _choice = Enum.TryParse(Preferences.Default.Get<string?>(ThemePreferenceKey, null), out ThemeChoice saved) ? saved : ThemeChoice.System;
+        _settingsStore = settingsStore;
+
+        _choice = _settingsStore.ReadChoice(Setting.Theme, ThemeChoice.System);
     }
 
     /// <summary>
@@ -42,7 +45,7 @@ public sealed class ThemeService
     public void Choose(ThemeChoice choice)
     {
         _choice = choice;
-        Preferences.Default.Set(ThemePreferenceKey, choice.ToString());
+        _settingsStore.WriteChoice(Setting.Theme, choice);
 
         Apply();
     }

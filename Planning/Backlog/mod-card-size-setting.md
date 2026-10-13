@@ -24,7 +24,7 @@ the card height was 200 dp, so the card's shape changed with the screen width.
 ## Done (2026-10-13)
 
 - **The choice:** `ModCardSize` (Small, Medium, Large), remembered by `ModCardSizeService` in the mobile app
-  (Preferences, key `ModCardSize`; Medium until the user chooses).
+  (`Setting.ModCardSize`, through the settings store since 2026-10-13; Medium until the user chooses).
 - **Columns:** each size has a smallest card width and a smallest number of columns: Small 120 dp and 3, Medium 180 dp
   and 2 (what the library did before), Large 360 dp and 1. The library shows as many columns as fit at that width, never
   fewer than the size's number, so a phone held upright shows 3 / 2 / 1 and a wider screen more (MuMu upright: 5 / 3 /

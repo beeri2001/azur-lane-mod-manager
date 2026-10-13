@@ -9,6 +9,7 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress.Ui\AzurLaneModManager.Progress.Ui.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ApiIntegration\AzurLaneModManager.MobileApp.ApiIntegration.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModSync\AzurLaneModManager.MobileApp.ModSync.csproj" />
