@@ -3,7 +3,6 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
-using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
@@ -24,9 +23,7 @@ public sealed class ProgressTexts : IProgressTexts
         [ModSyncProgressKind.Sync] = DisplayableText.Progress.SyncingLibrary,
         [ModInstallProgressKind.Install] = DisplayableText.Progress.InstallingMod,
         [ModInstallProgressKind.Uninstall] = DisplayableText.Progress.UninstallingMod,
-        [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.CheckingInstalledMods,
-        // Temporary, removed with the test-job button before the redesign is merged.
-        [FakeProgressKind.TestJob] = "Test job"
+        [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.CheckingInstalledMods
     };
 
     private static readonly Dictionary<Enum, Func<string, string>> TitlesWithModNameByKind = new Dictionary<Enum, Func<string, string>>

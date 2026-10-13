@@ -22,7 +22,6 @@ This repository contains a single `.NET 10` solution, `AzurLaneModManager/AzurLa
 - `MobileApp/`
   - `AzurLaneModManager.MobileApp` - MAUI Android app
   - `AzurLaneModManager.MobileApp.ShizukuAccess` - Shizuku access for the mobile app: the bound Shizuku libraries plus the service that tracks Shizuku's state
-  - `AzurLaneModManager.MobileApp.Prototyping` - debugging and testing code for the mobile app, kept out of the app project (the debug page with all its test buttons, the debug services, and the old game file scanner)
 - `Api/`
   - `AzurLaneModManager.Api` - minimal API: serves the mod catalog and the mod files, and stores the mods uploaded to it
   - `AzurLaneModManager.Api.PrototypingApp` - a console app for testing that changes the Api's catalog directly: `import <directory or file>` (with `ImportPlanner`) and `remove <mod name>`; run it without arguments for the options

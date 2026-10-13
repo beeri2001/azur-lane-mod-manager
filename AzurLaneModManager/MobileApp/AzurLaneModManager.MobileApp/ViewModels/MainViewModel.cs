@@ -5,7 +5,6 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
-using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mods;
@@ -113,11 +112,6 @@ public sealed class MainViewModel : ViewModelBase
 
     public ICommand OpenSettingsCommand { get; }
 
-    /// <summary>
-    /// Temporary, removed before the redesign is merged: start a made-up job to try the progress window.
-    /// </summary>
-    public ICommand StartTestJobCommand { get; }
-
     public MainViewModel(
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
@@ -126,7 +120,6 @@ public sealed class MainViewModel : ViewModelBase
         ModCatalogStore modCatalogStore,
         INavigationService navigationService,
         IGameLauncher gameLauncher,
-        FakeProgressJobService fakeProgressJobService,
         IEventBus eventBus,
         IErrorReporter errorReporter) : base(errorReporter)
     {
@@ -143,7 +136,6 @@ public sealed class MainViewModel : ViewModelBase
         _openGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch, () => _isGameInstalled);
         OpenModLibraryCommand = CreateAsyncCommand("Opening the mod library", _navigationService.PushAsync<ModListViewModel>);
         OpenSettingsCommand = CreateAsyncCommand("Opening the settings", _navigationService.PushAsync<SettingsViewModel>);
-        StartTestJobCommand = CreateCommand("Starting a test job", fakeProgressJobService.Start);
 
         ShizukuCard = new StatusCard(
             DisplayableText.Home.ShizukuTitle,

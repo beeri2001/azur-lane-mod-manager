@@ -70,11 +70,9 @@ A single importable mod, made of one or more target files.
 - `ImportedAt`
 - `LastChangedAt` (UTC timestamp) - when the mod's metadata or files last changed, on whichever side made the
   change. Decided 2026-09-25 (user); see "Change tracking and conflicts" below.
-- `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: the existing
-  scan code already treats a "skin" as a combination of multiple bundles of different types (e.g. a
-  `live2d` bundle plus a `spinepainting` one together), see
-  `MobileApp.Prototyping/FileScanning/Models/BundleInfo.cs`. A future loading-screen mod might replace one or two
-  files somewhere else entirely in the game's files.
+- `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: a "skin" is a
+  combination of multiple bundles of different types (e.g. a `live2d` bundle plus a `spinepainting` one together).
+  A future loading-screen mod might replace one or two files somewhere else entirely in the game's files.
 
 ## ModFile
 
@@ -93,10 +91,10 @@ One target file within a mod.
   compare. The existing debug tooling already hashes this way; reusing it here is just applying it as an
   identity, not new tech.
 
-Note: the existing `BundleType` enum (`MobileApp.Prototyping.FileScanning.Models.BundleType`) and `BundleInfo` stay
-MobileApp-only - they're about *scanning what already exists* under the 4 known `AssetBundles` types today,
-a narrower and separate concern from *what a mod's files target*. They don't move to Mods and `ModFile`
-doesn't depend on them.
+Note: the old game file scanner's `BundleType` enum and `BundleInfo` were about *scanning what already exists* under
+the 4 known `AssetBundles` types, a narrower and separate concern from *what a mod's files target*; `ModFile` never
+depended on them. The scanner was removed with the `MobileApp.Prototyping` project on 2026-10-13 and is in the git
+history (last in `be8e6f2`) should a scan of the game's files be built later.
 
 `ModFile.Id` is also what the Api uses to store/serve the actual bytes - see
 [api.md](api.md)'s "Mod file storage" section. `TargetPath` (where it goes on the phone) and that storage
