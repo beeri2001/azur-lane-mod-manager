@@ -53,7 +53,7 @@ public class App : Application
         if (_window is not IToolbarElement toolbarElement || toolbarElement.Toolbar is null)
             return;
 
-        // A page without a navigation bar (the mod details) hides it; giving it a height would show it again.
+        // A page can hide the navigation bar; giving a hidden bar a height would show it again.
         IToolbar toolbar = toolbarElement.Toolbar;
         if (!toolbar.IsVisible)
             return;

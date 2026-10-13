@@ -94,7 +94,11 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 
 ### The mod details page as built (2026-10-13)
 
-- The page has no navigation bar. The preview fills it in portrait (`AspectFill`, centred; a zoom per mod comes with the preview editor), over the same
+- The page has no navigation bar: it opens as a modal page, over the whole window (changed the same evening). As a
+  page in the navigation that hid the bar, everything shifted while it opened and closed, because the bar was removed
+  and put back during the slide (user). It slides up from the bottom now, and the strip with the clock takes the
+  page's dark colour. **Open:** Android still draws the clock dark there, so it is hard to read.
+- The preview fills it in portrait (`AspectFill`, centred; a zoom per mod comes with the preview editor), over the same
   quiet grey as on the card where the image is see-through; a mod without a preview shows its placeholder colour. A
   round back button lies over the image.
 - **It looks the same in the light and the dark theme:** the image is darkened where the text sits, and the text and

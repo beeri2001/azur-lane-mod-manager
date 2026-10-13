@@ -179,7 +179,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _toggleInstallCommand = CreateAsyncCommand("Installing or removing a mod", ToggleInstallAsync, CanToggleInstall);
         ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
         ToggleFileListCommand = CreateCommand("Showing the game files", ToggleFileList);
-        BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.PopAsync);
+        BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.CloseModalAsync<ModDetailsViewModel>);
     }
 
     /// <summary>

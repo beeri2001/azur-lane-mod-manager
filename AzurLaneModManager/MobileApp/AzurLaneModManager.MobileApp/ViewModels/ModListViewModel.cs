@@ -307,7 +307,7 @@ public sealed class ModListViewModel : ViewModelBase
     private async Task ShowDetailsAsync(ModListItem item, ModInstallProblem? problem)
     {
         _modDetailsViewModel.Show(item, problem);
-        await _navigationService.PushAsync<ModDetailsViewModel>();
+        await _navigationService.PushModalAsync<ModDetailsViewModel>();
     }
 
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.

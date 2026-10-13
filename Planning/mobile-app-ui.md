@@ -113,7 +113,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md). The install/uninstall toggle itself lives on the
    card, not this page: tapping a card installs or removes it directly, no confirmation popup (decided 2026-09-26).
    **Rebuilt 2026-10-13** ([main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)): the mod's preview is the
-   background of the whole page, with no navigation bar and a round back button; over it the name, a line with the
+   background of the whole page, which opens as a modal page over the whole window (so it has no navigation bar, and
+   nothing shifts while it opens and closes) with a round back button; over it the name, a line with the
    ship, the type and the number of files, the state with an **Install** / **Uninstall** button (the page can now
    install and uninstall a mod too), a tinted card for what stopped an install with "Replace ... and install" inside
    it, "About", and a card with the authors, the tags and the files (closed to "N game files", a tap shows the list).
