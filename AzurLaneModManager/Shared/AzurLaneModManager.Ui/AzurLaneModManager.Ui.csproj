@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
   </ItemGroup>
   <!-- The Lucide icon font, embedded so both apps load it from this project (see AppIcons.Register). -->

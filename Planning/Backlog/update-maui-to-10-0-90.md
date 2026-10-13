@@ -33,12 +33,11 @@ the user on the phone, same day, "Wow that fully fixes the issue."
 ## How
 
 1. A branch of its own, from `develop` once the mobile UI redesign is merged (or from that branch, the user's call).
-2. Change `Version="10.0.20"` to `Version="10.0.90"` in the seven project files that reference MAUI:
+2. Change `Version="10.0.20"` to `Version="10.0.90"` in the six project files that reference MAUI:
    - `Microsoft.Maui.Controls`: `DesktopApp/AzurLaneModManager.DesktopApp`, `MobileApp/AzurLaneModManager.MobileApp`,
      `Shared/AzurLaneModManager.Ui`, `Shared/AzurLaneModManager.Ui.Animations`,
      `Shared/AzurLaneModManager.Progress.Ui`.
-   - `Microsoft.Maui.Essentials`: `MobileApp/AzurLaneModManager.MobileApp.ApiIntegration`,
-     `MobileApp/AzurLaneModManager.MobileApp.ShizukuAccess`.
+   - `Microsoft.Maui.Essentials`: `MobileApp/AzurLaneModManager.MobileApp.ShizukuAccess`.
 3. Build both apps; the mobile app built with 10.0.90 without a warning on 2026-10-13. The installed workload
    (`maui-windows` 10.0.20) was not changed for that; whether the desktop app needs a newer one has to be seen.
 4. Go through every screen of both apps, on MuMu and on the phone, in portrait and landscape and in both themes: an

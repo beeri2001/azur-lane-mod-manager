@@ -17,7 +17,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Show what a job is working on in the progress window](progress-step-details.md) | To do: the mockup's detail line under each bar; needs facts per step from the progress service |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Done (2026-10-13): not at startup, only for a Shizuku action, its status card or the settings |
 | [Handle "the game's files cannot be reached" in one place](central-shizuku-unavailable-handling.md) | To think about: installs and uninstalls open the Shizuku form from one class (`ModInstallActions`) since 2026-10-13; other Shizuku actions would still do it themselves; an event, or its own exception type with one central handler |
-| [One place that reads and writes the apps' settings](single-settings-store.md) | To do: the theme, the card size and the server address each write the preferences themselves, with their own key |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Update MAUI from 10.0.20 to 10.0.90](update-maui-to-10-0-90.md) | To do, on its own branch: the mod library's scrolling stops by itself on the phone with 10.0.20 and not with 10.0.90 (tried 2026-10-13); every screen needs a recheck |
 | [The import should take the full-size image as the preview](import-full-size-preview.md) | To do: the import picks the small "p.png" or the smallest image today; the details page and its zoom want the full one; resize automatically if that makes the apps slow |
@@ -53,6 +52,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [One place that reads and writes the apps' settings](single-settings-store.md) | Done (2026-10-13): `ISettingsStore` in its own project `AzurLaneModManager.Settings`, with the settings in one list (`Setting`); the theme, the card size and the server address go through it |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | Done (2026-10-13): the whole `AzurLaneModManager.MobileApp.Prototyping` project is deleted (the debug page, the debug services, the old game file scanner), and the redesign's temporary test job with it |
 | [The mod library's header and filters take too much height](library-header-height.md) | Done (2026-10-13): a less tall search box and filters, the count inside the search box, one row in landscape, a less tall navigation bar in landscape; the filter popup scrolls and its dimming reaches the screen's edges |
 | [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | Done (2026-10-08): UI texts into the MobileApp, stale-directory answers into ApiContract, one `MainThreadGuard` fewer, solution folders like the directories, Copilot file removed; Prototyping in the app is its own item |

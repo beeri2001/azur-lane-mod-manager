@@ -1,3 +1,5 @@
+using AzurLaneModManager.Settings;
+
 namespace AzurLaneModManager.MobileApp.Services;
 
 /// <summary>
@@ -12,8 +14,6 @@ public sealed class ModCardSizeService
     /// </summary>
     public const double PreviewHeightPerWidth = 1.0;
 
-    private const string CardSizePreferenceKey = "ModCardSize";
-
     // A card is never narrower than its size's width, so a wider screen shows more columns; the column count keeps a
     // narrow phone at the three, two or one columns the size stands for.
     private static readonly Dictionary<ModCardSize, (double MinimumCardWidth, int MinimumColumnCount)> LayoutsBySize = new Dictionary<ModCardSize, (double MinimumCardWidth, int MinimumColumnCount)>
@@ -23,13 +23,16 @@ public sealed class ModCardSizeService
         [ModCardSize.Large] = (360, 1)
     };
 
+    private readonly ISettingsStore _settingsStore;
     private ModCardSize _choice;
 
     public ModCardSize Choice => _choice;
 
-    public ModCardSizeService()
+    public ModCardSizeService(ISettingsStore settingsStore)
     {
-        _choice = Enum.TryParse(Preferences.Default.Get<string?>(CardSizePreferenceKey, null), out ModCardSize saved) ? saved : ModCardSize.Medium;
+        _settingsStore = settingsStore;
+
+        _choice = _settingsStore.ReadChoice(Setting.ModCardSize, ModCardSize.Medium);
     }
 
     /// <summary>
@@ -38,7 +41,7 @@ public sealed class ModCardSizeService
     public void Choose(ModCardSize choice)
     {
         _choice = choice;
-        Preferences.Default.Set(CardSizePreferenceKey, choice.ToString());
+        _settingsStore.WriteChoice(Setting.ModCardSize, choice);
     }
 
     /// <summary>

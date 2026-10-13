@@ -7,7 +7,7 @@ using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Events;
-using Microsoft.Maui.Storage;
+using AzurLaneModManager.Settings;
 
 namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
@@ -17,8 +17,6 @@ namespace AzurLaneModManager.MobileApp.ApiIntegration;
 /// </summary>
 public sealed class ApiDiscoveryService : IApiDiscovery
 {
-    private const string SavedAddressKey = "ApiAddress";
-
     // A few at a time: every address that does not answer ends in an exception, and hundreds of those at once starve the
     // thread pool, which made the rest of the app (the mod library's database read) wait seconds for a thread.
     private const int ScanParallelism = 16;
@@ -31,6 +29,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     private static readonly TimeSpan ScanConnectTimeout = TimeSpan.FromMilliseconds(500);
 
     private readonly IEventBus _eventBus;
+    private readonly ISettingsStore _settingsStore;
     private readonly NsdManager _nsdManager;
     private readonly HttpClient _httpClient = new() { Timeout = VerifyTimeout };
     private readonly HttpClient _scanHttpClient = new() { Timeout = ScanAnswerTimeout };
@@ -44,9 +43,11 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     private volatile ApiDiscoveryState _state = ApiDiscoveryState.NotStarted;
     private volatile DiscoveredApi? _api;
 
-    public ApiDiscoveryService(IEventBus eventBus)
+    public ApiDiscoveryService(IEventBus eventBus, ISettingsStore settingsStore)
     {
         _eventBus = eventBus;
+        _settingsStore = settingsStore;
+
         _nsdManager = (NsdManager)(Android.App.Application.Context.GetSystemService(Context.NsdService)
             ?? throw new InvalidOperationException("Android has no network service discovery."));
     }
@@ -201,7 +202,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
             return false;
 
         // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
-        Preferences.Default.Set(SavedAddressKey, baseUri.ToString());
+        _settingsStore.Write(Setting.ApiAddress, baseUri.ToString());
         SetFound(null, AppIdentity.Name, baseUri, "typed address");
         return true;
     }
@@ -209,7 +210,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     /// <summary>
     /// The address the user typed in last time, when there is one.
     /// </summary>
-    public string? SavedAddress => Preferences.Default.Get<string?>(SavedAddressKey, null);
+    public string? SavedAddress => _settingsStore.Read(Setting.ApiAddress);
 
     private async Task TrySavedAddressAsync(int searchId)
     {
