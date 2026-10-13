@@ -1,6 +1,6 @@
 # Image display settings for the previews
 
-- **Status:** Designed (2026-10-08); the fixed card ratio comes with the UI redesign, the editor with the desktop app
+- **Status:** Designed (2026-10-08); the fixed card frame is built, as a square (2026-10-13, filled and centred, see [mod-card-size-setting.md](mod-card-size-setting.md)), the editor comes with the desktop app
 - **Origin:** user, 2026-09-26 ("I would like the cards and the detail page to show the preview in a manner that looks good, instead of the full image like now")
 - **Related:** [mod-card-size-setting.md](mod-card-size-setting.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
 
@@ -48,3 +48,11 @@ device and orientation, so one exact crop cannot fit them all.
   set, the centre of the image.
 - **The editor's "Details page" tab** becomes: tap or drag to set the focus point, with a portrait and a landscape preview
   side by side. The editor mockup still shows the old 16:9 frame; it is redrawn when the editor's turn comes.
+
+## Change (user, 2026-10-13): the card's frame is square
+
+Built as 3:4, the cards came out too upright, so the card's frame is a square (1:1) now; see
+[mod-card-size-setting.md](mod-card-size-setting.md) for the comparison. Everything else about the card stays: one
+fixed shape at every card size and orientation in both apps, a saved centre point and zoom, always filled. The editor's
+"Card" tab and its small card preview use the square frame; the editor mockup still shows 3:4 and is redrawn when the
+editor's turn comes. Wherever this file says 3:4 above, read square.

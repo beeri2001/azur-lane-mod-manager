@@ -80,8 +80,8 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 
 - Two sections, "Appearance" and "Connections", with small upper-case headers over cards.
 - The theme is three choices next to each other in one card (`ChoiceView`, one per `FilterChip`); the line that
-  explained the choices is gone. The card size gets its own card under it in the next step
-  ([mod-card-size-setting.md](mod-card-size-setting.md)).
+  explained the choices is gone. The card size has its own card under it, with a preview
+  ([mod-card-size-setting.md](mod-card-size-setting.md), built in the step after).
 - "Connections" is one card with two rows and a thin line between them (the mockup's; the only line in the app,
   `AppPalette.Surface.Divider`): "Mod server address" with where the server is under it, and "Shizuku" with its state.
   The server counts as "Entered by hand" when it is at the address the user typed in, however the search reached it;

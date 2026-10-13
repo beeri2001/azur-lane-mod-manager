@@ -4,6 +4,7 @@
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsViewModel"
@@ -53,6 +54,53 @@
             <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
         </Style>
         <!--#endregion -->
+
+        <!--#region Preview card template -->
+        <!-- One made-up card of the card size's preview, sharing the row's width equally with the others, and built
+             like a card of the library: the placeholder with its letter, and the name and subtitle under it in a text
+             area of the same height. The space between the cards is the padding around each: a margin would make the
+             row wider than its frame. -->
+        <DataTemplate x:Key="PreviewCardTemplate"
+                      x:DataType="viewModels:ModCardPreview">
+            <Grid FlexLayout.Grow="1"
+                  FlexLayout.Basis="0"
+                  Padding="5">
+                <Border Padding="0"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Grid RowDefinitions="*,72">
+                        <Grid Grid.Row="0"
+                              BackgroundColor="{Binding PlaceholderColor}">
+                            <Label Text="{Binding Initial}"
+                                   FontSize="44"
+                                   FontAttributes="Bold"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   Opacity="0.85"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout Grid.Row="1"
+                                             Padding="14,8"
+                                             Spacing="2">
+                            <Label Text="{Binding Name}"
+                                   FontAttributes="Bold"
+                                   FontSize="14"
+                                   MaxLines="2"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Text="{x:Static texts:DisplayableText+Settings.CardSizePreviewSubtitle}"
+                                   FontSize="11"
+                                   Opacity="0.7"
+                                   MaxLines="1"
+                                   LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <!--#endregion -->
     </ContentPage.Resources>
 
     <ScrollView>
@@ -80,6 +128,42 @@
                     </Grid>
                 </VerticalStackLayout>
             </Border>
+
+            <!--#region Mod card size -->
+            <Border Style="{StaticResource SettingsCard}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static texts:DisplayableText+Settings.CardSize}"
+                           Style="{StaticResource EntryTitle}" />
+                    <Grid ColumnDefinitions="*,*,*"
+                          ColumnSpacing="8">
+                        <views:ChoiceView Grid.Column="0"
+                                          BindingContext="{Binding CardSizeChips[0]}" />
+                        <views:ChoiceView Grid.Column="1"
+                                          BindingContext="{Binding CardSizeChips[1]}" />
+                        <views:ChoiceView Grid.Column="2"
+                                          BindingContext="{Binding CardSizeChips[2]}" />
+                    </Grid>
+                    <!-- One row of made-up cards, a column each. The row is as tall as the cards are: what the width
+                         gives a card's preview, plus the text area's fixed height. So the section grows with the card
+                         size and the cards show whole. -->
+                    <Border Padding="5"
+                            StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <uiViews:AspectRatioView HeightPerWidth="{Binding CardSizePreviewHeightPerWidth}"
+                                                 ExtraHeight="72">
+                            <FlexLayout BindableLayout.ItemsSource="{Binding CardSizePreviewCards}"
+                                        BindableLayout.ItemTemplate="{StaticResource PreviewCardTemplate}" />
+                        </uiViews:AspectRatioView>
+                    </Border>
+                    <Label Text="{Binding CardSizeDetail}"
+                           Style="{StaticResource EntryDetail}" />
+                </VerticalStackLayout>
+            </Border>
+            <!--#endregion -->
             <!--#endregion -->
 
             <!--#region Connections -->

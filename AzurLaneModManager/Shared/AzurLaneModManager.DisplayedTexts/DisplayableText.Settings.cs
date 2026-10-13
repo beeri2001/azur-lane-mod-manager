@@ -15,6 +15,12 @@ public static partial class DisplayableText
         public const string ThemeLight = "Light";
         public const string ThemeDark = "Dark";
 
+        public const string CardSize = "Mod card size";
+        public const string CardSizeSmall = "Small";
+        public const string CardSizeMedium = "Medium";
+        public const string CardSizeLarge = "Large";
+        public const string CardSizePreviewSubtitle = "static - 1 file";
+
         public const string Connections = "Connections";
         public const string ServerAddress = "Mod server address";
         public const string ServerSearching = "Searching…";
@@ -24,6 +30,25 @@ public static partial class DisplayableText
         public const string Connect = "Connect";
         public const string CouldNotConnectTitle = "Could not connect";
         public const string Shizuku = "Shizuku";
+
+        /// <summary>
+        /// The name of a made-up card in the card size's preview: "Mod #1".
+        /// </summary>
+        /// <param name="number">The card's place in the row, starting at 1.</param>
+        public static string CardSizePreviewName(int number) =>
+            $"Mod #{number}";
+
+        /// <summary>
+        /// The line under the card size's preview: "2 columns upright · 4 sideways on this phone".
+        /// </summary>
+        /// <param name="uprightColumnCount">The columns of cards the library shows while the phone is held upright.</param>
+        /// <param name="sidewaysColumnCount">The columns it shows while the phone is held sideways.</param>
+        public static string CardSizeColumns(int uprightColumnCount, int sidewaysColumnCount)
+        {
+            string upright = uprightColumnCount == 1 ? "1 column" : $"{uprightColumnCount} columns";
+
+            return $"{upright} upright · {sidewaysColumnCount} sideways on this phone";
+        }
 
         /// <summary>
         /// The line under "Mod server address" when the app found the server by itself.

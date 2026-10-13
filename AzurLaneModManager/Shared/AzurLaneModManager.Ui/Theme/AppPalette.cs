@@ -175,5 +175,11 @@ public static class AppPalette
         /// </summary>
         public static string ForName(string modName) =>
             Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Count];
+
+        /// <summary>
+        /// The background at a position, for a row of made-up cards; the colours repeat after the last one.
+        /// </summary>
+        public static string At(int index) =>
+            Backgrounds[index % Backgrounds.Count];
     }
 }

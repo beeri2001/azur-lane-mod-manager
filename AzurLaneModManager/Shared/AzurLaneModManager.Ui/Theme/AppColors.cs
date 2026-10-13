@@ -83,6 +83,12 @@ public static class AppColors
     public static Color PlaceholderFor(string modName) =>
         FromHex(AppPalette.Placeholder.ForName(modName));
 
+    /// <summary>
+    /// The placeholder colour at a position, for a row of made-up cards.
+    /// </summary>
+    public static Color PlaceholderAt(int index) =>
+        FromHex(AppPalette.Placeholder.At(index));
+
     private static Color FromHex(string hex) =>
         Color.FromArgb(hex);
 }

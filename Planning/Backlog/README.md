@@ -17,16 +17,17 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Show what a job is working on in the progress window](progress-step-details.md) | To do: the mockup's detail line under each bar; needs facts per step from the progress service |
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Done (2026-10-13): not at startup, only for a Shizuku action, its status card or the settings |
 | [Handle "the game's files cannot be reached" in one place](central-shizuku-unavailable-handling.md) | To think about: each view model opens the Shizuku form itself today; an event, or its own exception type with one central handler |
+| [One place that reads and writes the apps' settings](single-settings-store.md) | To do: the theme, the card size and the server address each write the preferences themselves, with their own key |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
-| [Setting for the mod card size](mod-card-size-setting.md) | Designed (2026-10-08): Small / Medium / Large in the settings screen, cards keep a 3:4 preview |
+| [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the test commands moved to `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client and editing are open |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
-| [Image display settings for the previews](preview-image-display-settings.md) | Designed (2026-10-08, changed 2026-10-09): a fixed 3:4 card frame with a centre and zoom per mod, a focus point for the details page's full-screen background, the editor in the desktop app |
+| [Image display settings for the previews](preview-image-display-settings.md) | Designed (2026-10-08, changed 2026-10-09 and 2026-10-13): a fixed square card frame with a centre and zoom per mod, a focus point for the details page's full-screen background, the editor in the desktop app |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |

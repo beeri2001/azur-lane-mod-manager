@@ -58,7 +58,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    **First version built 2026-09-25** (`ModListPage`, XAML, reached from the home page's "Mod library" button):
    lists the mods from the local SQLite catalog as a grid of cards (user's request: more modern, quicker
    overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip,
-   the name, and character/category plus file count. The column count follows the screen width (2 on a phone
+   the name, and character/category plus file count. The column count follows the screen width and, since 2026-10-13, the card size chosen in the settings (2 on a phone
    in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
    page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
    page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs
@@ -128,8 +128,10 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card, and
    from a "Shizuku" button under "Connections" too.
    **Restyled 2026-10-13** like the mockup: two sections with small upper-case headers. "Appearance" has a card with
-   the theme as three choices next to each other (`ChoiceView`, the chosen one tinted in its colour); the card size
-   joins it later ([mod-card-size-setting.md](Backlog/mod-card-size-setting.md)). "Connections" is one card with two
+   the theme as three choices next to each other (`ChoiceView`, the chosen one tinted in its colour), and a card with
+   the mod card size: Small, Medium or Large, a preview of made-up cards and the number of columns that gives on
+   this phone ([mod-card-size-setting.md](Backlog/mod-card-size-setting.md)). The library's columns follow that choice
+   (`ModCardSizeService`), and a card's preview is a square frame at every size. "Connections" is one card with two
    rows, each a title, a line saying where it stands and an arrow: "Mod server address" ("Found automatically ·
    192.168.1.20:5050", "Entered by hand · ..." when the server is at the address the user typed in, "Searching…" or
    "Not found"; a tap asks for the address) and "Shizuku" (its state, for example "Not running"; a tap opens the
