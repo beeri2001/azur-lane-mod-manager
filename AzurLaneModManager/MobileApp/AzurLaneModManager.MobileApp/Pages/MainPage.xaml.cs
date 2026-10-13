@@ -42,7 +42,6 @@ public partial class MainPage : ContentPage
             return;
 
         bool isLandscape = width > height;
-        RootGrid.WidthRequest = Math.Min(width, isLandscape ? LandscapeMaximumWidth : PortraitMaximumWidth);
         // At least as tall as the page, so the library tile reaches the bottom; taller content scrolls.
         RootGrid.MinimumHeightRequest = height;
 
@@ -59,6 +58,7 @@ public partial class MainPage : ContentPage
     // Portrait: the status cards at the top, the library tile and the game button at the bottom, free space in between.
     private void PlacePanelsUnderEachOther()
     {
+        RootGrid.MaximumWidthRequest = PortraitMaximumWidth;
         RootGrid.ColumnDefinitions = new ColumnDefinitionCollection(new ColumnDefinition(GridLength.Star));
         RootGrid.RowDefinitions = new RowDefinitionCollection(
             new RowDefinition(GridLength.Auto),
@@ -74,6 +74,7 @@ public partial class MainPage : ContentPage
     // Landscape: the status cards on the left, only as tall as they need to be; the library tile fills the right.
     private void PlacePanelsNextToEachOther()
     {
+        RootGrid.MaximumWidthRequest = LandscapeMaximumWidth;
         RootGrid.ColumnDefinitions = new ColumnDefinitionCollection(
             new ColumnDefinition(new GridLength(LandscapeStatusColumnShare, GridUnitType.Star)),
             new ColumnDefinition(GridLength.Star));

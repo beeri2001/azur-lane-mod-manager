@@ -22,9 +22,10 @@
 
         <!--#region State and install button -->
         <Grid ColumnDefinitions="*,Auto">
+            <!-- As tall as the install button next to it; the padding gives it about that height when the button is
+                 left out. -->
             <Border Grid.Column="0"
-                    HeightRequest="44"
-                    Padding="14,0"
+                    Padding="14,12"
                     StrokeThickness="0"
                     BackgroundColor="{x:Static theme:AppColors.DetailsCard}">
                 <Border.StrokeShape>

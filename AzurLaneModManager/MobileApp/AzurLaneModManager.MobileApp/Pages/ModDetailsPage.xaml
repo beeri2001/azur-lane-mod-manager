@@ -130,11 +130,11 @@
         <!--#region Landscape: the image shows on the left with the head in its bottom corner, the cards on the right -->
         <Grid x:Name="LandscapeLayout"
               IsVisible="False"
-              ColumnDefinitions="55*,45*">
-            <!-- Darkens the bottom of the image, behind the head. -->
-            <BoxView Grid.ColumnSpan="2"
-                     x:Name="LandscapeBottomScrim"
-                     VerticalOptions="End">
+              ColumnDefinitions="55*,45*"
+              RowDefinitions="52*,48*">
+            <!-- Darkens the bottom of the image, behind the head: the lower row. -->
+            <BoxView Grid.Row="1"
+                     Grid.ColumnSpan="2">
                 <BoxView.Background>
                     <LinearGradientBrush StartPoint="0,0"
                                          EndPoint="0,1">
@@ -143,10 +143,12 @@
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>
-            <views:ModDetailsHeaderView Grid.Column="0"
+            <views:ModDetailsHeaderView Grid.RowSpan="2"
+                                        Grid.Column="0"
                                         VerticalOptions="End"
                                         Margin="24,0,16,20" />
-            <ScrollView Grid.Column="1"
+            <ScrollView Grid.RowSpan="2"
+                        Grid.Column="1"
                         Padding="24,20,24,20">
                 <views:ModDetailsInfoView VerticalOptions="Center" />
             </ScrollView>

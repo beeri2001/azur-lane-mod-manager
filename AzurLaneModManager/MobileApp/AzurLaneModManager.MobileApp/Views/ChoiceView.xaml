@@ -6,8 +6,7 @@
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Views.ChoiceView"
              x:DataType="viewModels:FilterChip">
-    <Border HeightRequest="40"
-            StrokeThickness="0"
+    <Border StrokeThickness="0"
             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
         <Border.StrokeShape>
             <RoundRectangle CornerRadius="12" />
@@ -17,7 +16,8 @@
                                   CommandParameter="{Binding}" />
         </Border.GestureRecognizers>
         <!-- The tint is on the layout, not the border (see StatusCardView). -->
-        <Grid BackgroundColor="{Binding SelectionTint}">
+        <Grid Padding="8,11"
+              BackgroundColor="{Binding SelectionTint}">
             <Label Text="{Binding Label}"
                    FontSize="14"
                    MaxLines="1"

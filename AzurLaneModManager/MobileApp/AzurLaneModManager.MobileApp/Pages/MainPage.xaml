@@ -28,7 +28,7 @@
               Padding="16"
               RowSpacing="14"
               ColumnSpacing="16"
-              HorizontalOptions="Center">
+              HorizontalOptions="Fill">
 
             <!--#region Status cards -->
             <VerticalStackLayout x:Name="StatusPanel"

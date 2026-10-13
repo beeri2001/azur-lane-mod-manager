@@ -15,8 +15,6 @@ public partial class ModDetailsPage : ContentPage
     // the left edge and ends where the cards begin.
     private const double LandscapeBandStartShare = 0.10;
     private const double LandscapeBandWidthShare = 0.56;
-    // How much of the page's height the darkening behind the head takes in landscape.
-    private const double LandscapeBottomScrimShare = 0.48;
 
     private readonly ModDetailsViewModel _viewModel;
 
@@ -51,7 +49,6 @@ public partial class ModDetailsPage : ContentPage
         LandscapeLayout.IsVisible = isLandscape;
         PortraitContent.MinimumHeightRequest = height;
         PortraitImageSpace.MinimumHeightRequest = height * PortraitImageShare;
-        LandscapeBottomScrim.HeightRequest = height * LandscapeBottomScrimShare;
 
         if (isLandscape)
             ShowPreviewInBand(width, height);
