@@ -16,6 +16,14 @@ instead of the form.
 [mobile-app-ui.md](../mobile-app-ui.md) originally described it as "the app catches that in one place and opens this
 form". This item is about whether to build that, and how.
 
+## Changed since (2026-10-13)
+
+With the rebuilt mod details page, installing and uninstalling from a card and from the details page go through one
+class, `ModInstallActions`, and it is the only place that checks for this failure and opens the Shizuku form. The two
+view models no longer do. What is left of this item: an action that needs Shizuku and does not go through
+`ModInstallActions` (a scan of the game's files, when it exists) still has to do it itself, and the failure is still
+recognised by looking inside the installer's exception.
+
 ## Options looked at (2026-10-13, not decided)
 
 1. **Leave it as it is.** Two call sites, both in view models that already handle the installer's failures. Simple and

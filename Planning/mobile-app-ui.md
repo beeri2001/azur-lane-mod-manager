@@ -103,6 +103,14 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    (`ModDetailsPage`, opened by a small button on every card, or automatically when installing hits a problem) - see
    [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md). The install/uninstall toggle itself lives on the
    card, not this page: tapping a card installs or removes it directly, no confirmation popup (decided 2026-09-26).
+   **Rebuilt 2026-10-13** ([main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)): the mod's preview is the
+   background of the whole page, with no navigation bar and a round back button; over it the name, a line with the
+   ship, the type and the number of files, the state with an **Install** / **Uninstall** button (the page can now
+   install and uninstall a mod too), a tinted card for what stopped an install with "Replace ... and install" inside
+   it, "About", and a card with the authors, the tags and the files (closed to "N game files", a tap shows the list).
+   Portrait puts all of it at the bottom of the page under the image; landscape puts the head in the image's
+   bottom-left corner and the cards on the right. The page looks the same in the light and the dark theme. What a
+   card tap and the page's buttons do is in one place, `ModInstallActions`.
 5. **Apply/remove progress + result.** Triggered by tapping the card: writes the mod's already-synced local files via
    the existing Shizuku writer, and records the result purely locally - there is no report to the Api, by decision (see
    `mobile-api-contract.md`). Built: a multi-file mod that partially succeeds (or an install/removal cut short by the

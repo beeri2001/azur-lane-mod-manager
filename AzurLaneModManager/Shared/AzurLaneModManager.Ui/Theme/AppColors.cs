@@ -57,6 +57,22 @@ public static class AppColors
     public static readonly Color AccentIconTintLight = FromHex(AppPalette.Accent.IconLight).WithAlpha(AppPalette.Accent.IconTintAlpha);
     public static readonly Color AccentIconTintDark = FromHex(AppPalette.Accent.IconDark).WithAlpha(AppPalette.Accent.IconTintAlpha);
 
+    public static readonly Color DetailsPage = FromHex(AppPalette.Details.Page);
+    public static readonly Color DetailsScrimClear = FromHex(AppPalette.Details.ScrimClear);
+    public static readonly Color DetailsScrimFaint = FromHex(AppPalette.Details.ScrimFaint);
+    public static readonly Color DetailsScrimLight = FromHex(AppPalette.Details.ScrimLight);
+    public static readonly Color DetailsScrimStrong = FromHex(AppPalette.Details.ScrimStrong);
+    public static readonly Color DetailsScrimFull = FromHex(AppPalette.Details.ScrimFull);
+    public static readonly Color DetailsText = FromHex(AppPalette.Details.Text);
+    public static readonly Color DetailsSecondaryText = FromHex(AppPalette.Details.SecondaryText);
+    public static readonly Color DetailsLabelText = FromHex(AppPalette.Details.LabelText);
+    public static readonly Color DetailsCard = FromHex(AppPalette.Details.Card);
+    public static readonly Color DetailsControl = FromHex(AppPalette.Details.Control);
+    public static readonly Color DetailsDivider = FromHex(AppPalette.Details.Divider);
+    public static readonly Color DetailsBackButton = FromHex(AppPalette.Details.BackButton);
+    public static readonly Color DetailsProblemCard = FromHex(AppPalette.Details.ProblemCard);
+    public static readonly Color DetailsProblemIcon = FromHex(AppPalette.Details.ProblemIcon);
+
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
 

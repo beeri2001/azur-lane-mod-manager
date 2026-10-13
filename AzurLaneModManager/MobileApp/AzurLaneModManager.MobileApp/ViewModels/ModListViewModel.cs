@@ -4,9 +4,7 @@ using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
-using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.MobileApp.ModSync;
-using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
@@ -27,7 +25,7 @@ public sealed class ModListViewModel : ViewModelBase
     private readonly ModInstaller _modInstaller;
     private readonly LocalModStorageService _localModStorageService;
     private readonly IGameLauncher _gameLauncher;
-    private readonly IShizukuFormLauncher _shizukuFormLauncher;
+    private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly RelayCommand _selectChipCommand;
@@ -161,13 +159,13 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, IShizukuFormLauncher shizukuFormLauncher, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
         _localModStorageService = localModStorageService;
         _gameLauncher = gameLauncher;
-        _shizukuFormLauncher = shizukuFormLauncher;
+        _modInstallActions = modInstallActions;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
 
@@ -285,60 +283,20 @@ public sealed class ModListViewModel : ViewModelBase
 
     // Tapping a card swaps the mod between installed and not installed, with no question asked. What stops that (the mod is not
     // fully on the phone, it overlaps an installed mod, writing failed) is shown in the mod's details, which open on the problem.
-    // When the game's files cannot be reached the Shizuku form opens instead; the tap is not repeated afterwards.
     private async Task SelectModAsync(ModListItem item)
     {
-        ModInstallStatus status = item.Mod.InstallState?.Status ?? ModInstallStatus.NotInstalled;
+        ModInstallResult result = await _modInstallActions.ToggleAsync(item);
 
-        if (status is ModInstallStatus.Installing or ModInstallStatus.Uninstalling)
-            return;
-
-        try
-        {
-            if (status == ModInstallStatus.Installed)
-                await _modInstaller.UninstallAsync(item.Mod);
-            else
-                await InstallAsync(item);
-        }
-        catch (Exception exception) when (exception.IsGameFileAccessUnavailable())
-        {
-            await _shizukuFormLauncher.ShowAsync();
-        }
-        catch (Exception exception) when (exception is ModConflictException or ModBusyException or ModNotFullySyncedException
-            or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
-        {
-            IReadOnlyList<Mod> conflicts = exception is ModConflictException conflictException ? conflictException.Conflicts : [];
-            await ShowDetailsAsync(item, ModInstallExceptionMessages.Map.Describe(exception), conflicts);
-        }
-    }
-
-    private async Task InstallAsync(ModListItem item)
-    {
-        if (!item.IsFullySynced)
-        {
-            await ShowDetailsAsync(item, DisplayableText.ModList.NotFullySyncedProblem, []);
-
-            return;
-        }
-
-        IReadOnlyList<Mod> conflicts = await _modInstaller.FindConflictsAsync(item.Mod);
-        if (conflicts.Count > 0)
-        {
-            string names = DisplayableText.Common.QuotedNames(conflicts.Select(conflict => conflict.Name));
-            await ShowDetailsAsync(item, DisplayableText.ModList.ConflictProblem(item.Mod.Name, names, conflicts.Count), conflicts);
-
-            return;
-        }
-
-        await _modInstaller.InstallAsync(item.Mod, replaceConflicts: false);
+        if (result.Problem is not null)
+            await ShowDetailsAsync(item, result.Problem);
     }
 
     private Task OpenDetailsAsync(ModListItem item) =>
-        ShowDetailsAsync(item, null, []);
+        ShowDetailsAsync(item, null);
 
-    private async Task ShowDetailsAsync(ModListItem item, string? problem, IReadOnlyList<Mod> conflicts)
+    private async Task ShowDetailsAsync(ModListItem item, ModInstallProblem? problem)
     {
-        _modDetailsViewModel.Show(item, problem, conflicts);
+        _modDetailsViewModel.Show(item, problem);
         await _navigationService.PushAsync<ModDetailsViewModel>();
     }
 

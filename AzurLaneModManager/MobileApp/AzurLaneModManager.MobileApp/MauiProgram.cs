@@ -74,6 +74,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
+        builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<SampleModSeeder>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();

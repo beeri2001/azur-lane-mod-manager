@@ -1,6 +1,6 @@
 # Main form / general UI redesign
 
-- **Status:** Designed (2026-10-08, mockups agreed with the user; the mod details page 2026-10-09); being built on `feature/mobile-ui-redesign`
+- **Status:** Designed (2026-10-08, mockups agreed with the user; the mod details page 2026-10-09); built on `feature/mobile-ui-redesign` up to the mod details page (2026-10-13); the preview position editor and the text review are left
 - **Origin:** user, 2026-09-25
 - **Related:** [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md), [open-azur-lane-button.md](open-azur-lane-button.md), [central-progress-service.md](central-progress-service.md), [review-all-texts.md](review-all-texts.md), [empty-library-during-first-sync.md](empty-library-during-first-sync.md), [mod-card-size-setting.md](mod-card-size-setting.md), [mobile-app-ui.md](../mobile-app-ui.md)
 
@@ -91,6 +91,53 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 - The icon constants in `AppIcons` are written as escape codes (`""`), so they read the same in every editor.
 - Checked on MuMu in portrait, light and dark: the theme choices, the server line (searching, found automatically,
   entered by hand) and the Shizuku line. Not checked: landscape, the phone.
+
+### The mod details page as built (2026-10-13)
+
+- The page has no navigation bar. The preview fills it in portrait (`AspectFill`, centred; a zoom per mod comes with the preview editor), over the same
+  quiet grey as on the card where the image is see-through; a mod without a preview shows its placeholder colour. A
+  round back button lies over the image.
+- **It looks the same in the light and the dark theme:** the image is darkened where the text sits, and the text and
+  the see-through cards are made for that (`AppPalette.Details`).
+- The head (`ModDetailsHeaderView`: name, the line "ship · type, subtype · N files", the state bar with a coloured dot,
+  and the **Install** / **Uninstall** button) and the cards (`ModDetailsInfoView`: the problem card, "About", and one
+  card with the authors, the tags as chips and the files) are two views, shown in two arrangements; the page's
+  code-behind shows the one that fits the orientation.
+- **Portrait:** at least the top 35% of the page stays free for the image, and the head and the cards sit at the bottom
+  of the page; more of them than fit scroll. The darkening is behind them and moves with them, so the image is clear
+  above the head however many cards there are (the mockup's darkening was at a fixed height).
+- **Landscape:** the image is always as tall as the page, in a band from 10% to 66% of the page's width, left of the
+  cards; its left and right edge fade into the dark page over a narrow strip (user, 2026-10-13; the mockup had the
+  image across the page). An upright image is shown whole, in a frame as wide as its shape makes it at that height, in
+  the middle of the band. An image too wide for the band (wider than tall, like "Amagi (CV) Throne of Fallen Petals")
+  fills the band and loses its sides; shown whole it left empty space above and below. The page reads the image's shape
+  from the file's header for this (`ModDetailsPage.ReadWidthPerHeight`). How it got there: covering the whole width
+  enlarged an upright image so much that only a strip of it showed; covering the band still cut the top and the
+  bottom off, a little on MuMu and the head and the feet on the phone, whose screen is much flatter. A mod without a
+  preview fills the band with its placeholder colour. The head is in the bottom-left corner, in a column 55% of the
+  page wide, partly over the image; the cards are on the dark right in the other 45%, centred, and scroll on their
+  own.
+- The page's own background is dark as well, so the strips a phone keeps free beside the content in landscape (for
+  the camera cutout) are not white. The system's button bar keeps its own colour, see "Open" below.
+- **Install and uninstall on purpose:** the button swaps the mod between installed and not installed, like a tap on
+  its card, and what stops it shows on this page. It is left out while the page offers "Replace ... and install",
+  and cannot be pressed while the mod is being installed or uninstalled or while Azur Lane is not installed.
+- **The problem card** is tinted, with a warning icon, the text, and the replace button inside it. After a replace the
+  page stays open and shows the new state (before, it closed).
+- **Files:** the row says "N game files"; a tap shows the list under it.
+- `ModInstallActions` (new) holds what a card tap and this page's buttons both do: the checks before an install, the
+  install or uninstall, the text for what stopped it, and opening the Shizuku form when the game's files cannot be
+  reached. `ModListViewModel` and `ModDetailsViewModel` no longer do any of that themselves.
+- The list of game files is in the same size as the other values and a lighter grey (user, 2026-10-13: the small grey
+  text was unclear).
+- Checked on MuMu in portrait: a mod with a preview and one without, the file list, the tags, install and uninstall
+  from the page, and the replace card with two mods that use the same file. In landscape: the layout and the file
+  list, with an upright preview and a wide one. On the phone (2026-10-13): in portrait an upright preview and a wide
+  one, the back button clear of the status bar, and Install with Shizuku stopped opening the Shizuku form; in
+  landscape the user looked at it and found it good. Not checked: a mod without a preview in landscape, and the light
+  theme.
+- **Open:** the system's button bar stays light next to the dark page (at the bottom in portrait, on the right in
+  landscape). Its colour is the app's, not a page's; making it follow this page is its own small change.
 
 ### The floating progress window
 

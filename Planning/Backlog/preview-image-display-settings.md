@@ -43,11 +43,26 @@ The mod details page now shows the preview as the background of the whole screen
 device and orientation, so one exact crop cannot fit them all.
 
 - **The card is unchanged:** its 3:4 frame, with a saved centre point and zoom.
-- **The details page saves only a focus point:** the spot of the image (a fraction across and down) that must stay in
+- **The details page saves only a focus point** (replaced 2026-10-13 by only a zoom, see below)**:** the spot of the image (a fraction across and down) that must stay in
   view. The image always fills the screen and is placed as close to centred on that point as it can be. Until it is
   set, the centre of the image.
 - **The editor's "Details page" tab** becomes: tap or drag to set the focus point, with a portrait and a landscape preview
   side by side. The editor mockup still shows the old 16:9 frame; it is redrawn when the editor's turn comes.
+
+## Change (user, 2026-10-13): the details page saves only a zoom
+
+For the details page, save only a **zoom** per mod, and no position. A position is hard to get right for the details
+page, because the page shows the image in a different shape per device and orientation: covering the whole page in
+portrait, and whole in a band left of the cards in landscape (see [main-form-ui-redesign.md](main-form-ui-redesign.md)).
+
+- **This replaces the focus point** of the 2026-10-09 change above: the image stays centred and the saved zoom
+  enlarges it around its middle.
+- **The zoom is mostly for landscape.** There the image is shown whole, so the character is quite small when the
+  decoration around it takes up a lot of the image. Zooming in cuts the decoration off and shows the character larger;
+  that cut is intended.
+- **A character that is not in the middle of its image** probably does not need a position on the details page.
+- **The card still needs both:** its saved centre point and its zoom, for its frame of one fixed shape.
+- **The editor's "Details page" tab** is worked out when the editor is built.
 
 ## Change (user, 2026-10-13): the card's frame is square
 

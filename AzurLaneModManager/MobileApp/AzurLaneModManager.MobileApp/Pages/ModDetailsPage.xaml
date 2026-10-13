@@ -4,73 +4,177 @@
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.ModDetailsPage"
              x:DataType="viewModels:ModDetailsViewModel"
-             Title="{x:Static texts:DisplayableText+ModDetails.Title}">
-    <ScrollView>
-        <VerticalStackLayout Padding="24,24"
-                             Spacing="12"
-                             MaximumWidthRequest="560"
-                             HorizontalOptions="Center">
-            <!--#region Name and status -->
-            <Label Text="{Binding Item.Name}"
-                   FontAttributes="Bold"
-                   FontSize="22" />
-            <Border BackgroundColor="{Binding Item.StatusColor}"
-                    IsVisible="{Binding Item.IsStatusVisible}"
-                    Padding="12,5"
-                    HorizontalOptions="Start"
-                    StrokeThickness="0">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="14" />
-                </Border.StrokeShape>
-                <Label Text="{Binding Item.StatusText}"
-                       Style="{DynamicResource StatusChipLabel}"
-                       FontSize="13" />
-            </Border>
-            <!--#endregion -->
+             Title="{x:Static texts:DisplayableText+ModDetails.Title}"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+    <!-- The mod's preview fills the page, darkened where the text sits. The head and the cards lie over it, under each
+         other in portrait and next to each other in landscape; the code-behind shows the layout that fits.
+         The page itself is dark too, whatever the theme: its colour shows in the strips a phone keeps free next to the
+         content, for the camera cutout and the system buttons. -->
+    <Grid x:Name="RootGrid"
+          SizeChanged="OnRootGridSizeChanged"
+          BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
 
-            <!--#region Problem and replace -->
-            <Border IsVisible="{Binding HasProblem}"
-                    Padding="16,12"
-                    StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.StatusProblem}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="14" />
-                </Border.StrokeShape>
-                <Label Text="{Binding Problem}"
-                       TextColor="{x:Static theme:AppColors.OnAccent}"
-                       FontSize="14" />
-            </Border>
-            <Button IsVisible="{Binding CanReplace}"
-                    Text="{Binding ReplaceText}"
-                    Command="{Binding ReplaceCommand}" />
-            <!--#endregion -->
+        <!--#region Background: the preview, or the placeholder colour -->
+        <!-- Portrait: the image covers the page. Landscape: the code-behind keeps it to a band of the page left of the
+             cards, in a frame as tall as the page and as wide as the image's shape makes that, so an upright image
+             shows whole; an image too wide for the band fills the band and loses its sides.
+             Behind a preview sits the same quiet grey as on the mod's card, which shows where the image is see-through. -->
+        <Grid x:Name="PreviewBand">
+            <Grid x:Name="PreviewFrame"
+                  BackgroundColor="{Binding Item.PlaceholderColor}">
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid"
+                                 Binding="{Binding Item.HasPreview}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
+                    </DataTrigger>
+                </Grid.Triggers>
+                <Image Source="{Binding Item.PreviewPath}"
+                       IsVisible="{Binding Item.HasPreview}"
+                       Aspect="AspectFill" />
 
-            <!--#region Metadata -->
-            <Label Text="{Binding Kind}"
-                   FontSize="15" />
-            <Label Text="{Binding Description}"
-                   FontSize="14"
-                   Opacity="0.85" />
-            <Label Text="{x:Static texts:DisplayableText+ModDetails.Authors}"
-                   FontAttributes="Bold"
-                   FontSize="13"
-                   Margin="0,8,0,0" />
-            <Label Text="{Binding Authors}"
-                   FontSize="14" />
-            <Label Text="{x:Static texts:DisplayableText+ModDetails.Tags}"
-                   FontAttributes="Bold"
-                   FontSize="13" />
-            <Label Text="{Binding Tags}"
-                   FontSize="14" />
-            <Label Text="{x:Static texts:DisplayableText+ModDetails.ReplacedFiles}"
-                   FontAttributes="Bold"
-                   FontSize="13" />
-            <Label Text="{Binding Files}"
-                   FontSize="12"
-                   Opacity="0.8" />
-            <!--#endregion -->
-        </VerticalStackLayout>
-    </ScrollView>
+                <!--#region Landscape: the frame's left and right edge fade into the page -->
+                <BoxView x:Name="PreviewLeftFade"
+                         IsVisible="False"
+                         WidthRequest="40"
+                         HorizontalOptions="Start">
+                    <BoxView.Background>
+                        <LinearGradientBrush StartPoint="0,0"
+                                             EndPoint="1,0">
+                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
+                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                        </LinearGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <BoxView x:Name="PreviewRightFade"
+                         IsVisible="False"
+                         WidthRequest="64"
+                         HorizontalOptions="End">
+                    <BoxView.Background>
+                        <LinearGradientBrush StartPoint="0,0"
+                                             EndPoint="1,0">
+                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                        </LinearGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <!--#endregion -->
+            </Grid>
+        </Grid>
+        <!--#endregion -->
+
+        <!--#region Portrait: the image shows at the top, the head and the cards follow under it -->
+        <Grid x:Name="PortraitLayout">
+            <!-- Darkens the top edge a little, behind the back button. -->
+            <BoxView>
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="0,1">
+                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimLight}" />
+                        <GradientStop Offset="0.14" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+            <ScrollView>
+                <!-- At least as tall as the page (set by the code-behind), so the head and the cards sit at its bottom;
+                     more of them than fit scroll. -->
+                <Grid x:Name="PortraitContent"
+                      RowDefinitions="*,Auto,Auto"
+                      RowSpacing="14"
+                      Padding="16,0,16,24">
+                    <!-- Keeps the top of the page free for the image, also when the cards fill the page. -->
+                    <BoxView Grid.Row="0"
+                             x:Name="PortraitImageSpace"
+                             Color="Transparent" />
+
+                    <!--#region Darkening behind the head and the cards -->
+                    <!-- It moves with them, so the image is clear above the head however many cards there are. The
+                         margins take it to the page's edges, through the padding and the space between the rows. -->
+                    <BoxView Grid.Row="0"
+                             HeightRequest="160"
+                             VerticalOptions="End"
+                             Margin="-16,0,-16,-14">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0"
+                                                 EndPoint="0,1">
+                                <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                                <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <BoxView Grid.Row="1"
+                             Grid.RowSpan="2"
+                             Margin="-16,0,-16,-24">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0"
+                                                 EndPoint="0,1">
+                                <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
+                                <GradientStop Offset="0.4" Color="{x:Static theme:AppColors.DetailsScrimFull}" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <!--#endregion -->
+
+                    <views:ModDetailsHeaderView Grid.Row="1" />
+                    <views:ModDetailsInfoView Grid.Row="2" />
+                </Grid>
+            </ScrollView>
+        </Grid>
+        <!--#endregion -->
+
+        <!--#region Landscape: the image shows on the left with the head in its bottom corner, the cards on the right -->
+        <Grid x:Name="LandscapeLayout"
+              IsVisible="False"
+              ColumnDefinitions="55*,45*">
+            <!-- Darkens the bottom of the image, behind the head. -->
+            <BoxView Grid.ColumnSpan="2"
+                     x:Name="LandscapeBottomScrim"
+                     VerticalOptions="End">
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="0,1">
+                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                        <GradientStop Offset="0.7" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+            <views:ModDetailsHeaderView Grid.Column="0"
+                                        VerticalOptions="End"
+                                        Margin="24,0,16,20" />
+            <ScrollView Grid.Column="1"
+                        Padding="24,20,24,20">
+                <views:ModDetailsInfoView VerticalOptions="Center" />
+            </ScrollView>
+        </Grid>
+        <!--#endregion -->
+
+        <!--#region Back button -->
+        <!-- The page has no navigation bar, so it brings its own way back. -->
+        <Border WidthRequest="44"
+                HeightRequest="44"
+                Margin="12"
+                HorizontalOptions="Start"
+                VerticalOptions="Start"
+                StrokeThickness="0"
+                BackgroundColor="{x:Static theme:AppColors.DetailsBackButton}"
+                SemanticProperties.Description="{x:Static texts:DisplayableText+ModDetails.Back}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BackCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
+                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                   FontSize="22"
+                   TextColor="{x:Static theme:AppColors.DetailsText}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
+        <!--#endregion -->
+    </Grid>
 </ContentPage>

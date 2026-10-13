@@ -29,7 +29,9 @@ retried automatically. See [main-form-ui-redesign.md](main-form-ui-redesign.md).
   `ModUninstallFailedException` (`ModInstallExceptionExtensions.IsGameFileAccessUnavailable`), in the library
   (`ModListViewModel`, a tap on a card) and on the details page (`ModDetailsViewModel`, "Replace and install"). With
   Shizuku not ready it is the installer's first check that fails, so nothing was changed yet and no progress shows; a
-  connection lost partway opens the form too. Nothing is repeated afterwards: the user taps again.
+  connection lost partway opens the form too. Nothing is repeated afterwards: the user taps again. Since the mod
+  details page was rebuilt (also 2026-10-13) the two view models no longer do this themselves: `ModInstallActions`
+  does it for both.
 - **Settings:** a "Shizuku" entry under "Connections" opens the form; since the settings page was restyled (also
   2026-10-13) it shows the state under it.
 - **The check of the installed mods** (when the library opens) stays quiet while Shizuku is not ready: it is not an
