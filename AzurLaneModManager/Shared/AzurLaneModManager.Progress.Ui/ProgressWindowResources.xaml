@@ -7,7 +7,9 @@
     <!-- Every page: its own content, with the floating progress window laid over it, so no page handles progress. The
          shared page style in the Ui project uses it by this key. -->
     <ControlTemplate x:Key="PageWithProgressWindow">
-        <Grid>
+        <!-- The grid does not keep clear of the camera cutout and the system bars itself, so a page can fill the whole
+             screen with a background or a dimming; each page's own layout keeps its content clear. -->
+        <Grid SafeAreaEdges="None">
             <ContentPresenter />
             <progress:ProgressWindow />
         </Grid>

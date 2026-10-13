@@ -7,7 +7,8 @@
              xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.MainPage"
              x:DataType="viewModels:MainViewModel"
-             Title="{x:Static texts:DisplayableText+Common.AppName}">
+             Title="{x:Static texts:DisplayableText+Common.AppName}"
+             SafeAreaEdges="Container">
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="{x:Static texts:DisplayableText+Home.Settings}"
                      Command="{Binding OpenSettingsCommand}">

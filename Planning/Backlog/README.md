@@ -18,7 +18,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Done (2026-10-13): not at startup, only for a Shizuku action, its status card or the settings |
 | [Handle "the game's files cannot be reached" in one place](central-shizuku-unavailable-handling.md) | To think about: installs and uninstalls open the Shizuku form from one class (`ModInstallActions`) since 2026-10-13; other Shizuku actions would still do it themselves; an event, or its own exception type with one central handler |
 | [One place that reads and writes the apps' settings](single-settings-store.md) | To do: the theme, the card size and the server address each write the preferences themselves, with their own key |
-| [The mod library's header and filters take too much height](library-header-height.md) | To do, later: the search box, the filters and the count take over half the height with the phone held sideways |
+| [Update MAUI from 10.0.20 to 10.0.90](update-maui-to-10-0-90.md) | To do, on its own branch: the mod library's scrolling stops by itself on the phone with 10.0.20 and not with 10.0.90 (tried 2026-10-13); every screen needs a recheck |
 | [The import should take the full-size image as the preview](import-full-size-preview.md) | To do: the import picks the small "p.png" or the smallest image today; the details page and its zoom want the full one; resize automatically if that makes the apps slow |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |
@@ -53,6 +53,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The mod library's header and filters take too much height](library-header-height.md) | Done (2026-10-13): a less tall search box and filters, the count inside the search box, one row in landscape; the filter popup scrolls and its dimming reaches the screen's edges |
 | [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | Done (2026-10-08): UI texts into the MobileApp, stale-directory answers into ApiContract, one `MainThreadGuard` fewer, solution folders like the directories, Copilot file removed; Prototyping in the app is its own item |
 | [Clean up the repository root](clean-up-the-repository-root.md) | Done (2026-10-08): all code in `AzurLaneModManager/`, shared projects in `Shared/`, Core split into Mods, Mods.Data, AzurLaneFiles, Events and ApiContract, the tests grouped like the code |
 | [Automated tests in the repository](automated-tests.md) | Done (2026-10-07): shared libraries, Api, importer, `ModInstaller` and the sync covered; the device runs stay scripts |

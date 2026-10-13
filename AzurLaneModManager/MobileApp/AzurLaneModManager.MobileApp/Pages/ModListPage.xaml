@@ -15,7 +15,7 @@
             <Setter Property="StrokeThickness" Value="0" />
             <Setter Property="StrokeShape">
                 <Setter.Value>
-                    <RoundRectangle CornerRadius="22" />
+                    <RoundRectangle CornerRadius="20" />
                 </Setter.Value>
             </Setter>
         </Style>
@@ -171,26 +171,48 @@
         <!--#endregion -->
     </ContentPage.Resources>
 
-    <Grid>
+    <!-- The page's grid and the popup's grid fill the whole screen, so the popup's dimming also covers the strip kept
+         free for the camera cutout; the grid with the search box and the cards keeps clear of it by itself. -->
+    <Grid x:Name="PageGrid"
+          SafeAreaEdges="None"
+          SizeChanged="OnPageGridSizeChanged">
         <Grid RowDefinitions="Auto,*">
             <!--#region Search box and filter bar -->
-            <VerticalStackLayout Grid.Row="0"
-                                 Padding="16,12,16,0"
-                                 Spacing="10">
-                <Border Padding="18,0"
+            <!-- Not tall, so the height is for the cards: the search box above the filters in portrait, both in one row in
+                 landscape (placed by the code-behind). The number of mods stands inside the search box. -->
+            <Grid x:Name="HeaderGrid"
+                  Grid.Row="0"
+                  Padding="16,8,16,0"
+                  ColumnSpacing="8"
+                  RowSpacing="8">
+                <Border x:Name="SearchBox"
+                        Padding="16,0"
                         StrokeThickness="0"
                         BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="24" />
+                        <RoundRectangle CornerRadius="20" />
                     </Border.StrokeShape>
-                    <Entry Placeholder="{x:Static texts:DisplayableText+ModList.SearchPlaceholder}"
-                           BackgroundColor="Transparent"
-                           ReturnType="Search"
-                           ClearButtonVisibility="WhileEditing"
-                           Text="{Binding SearchText}" />
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="8">
+                        <!-- The height is set because Android gives a text field a taller one of its own. -->
+                        <Entry Grid.Column="0"
+                               Placeholder="{x:Static texts:DisplayableText+ModList.SearchPlaceholder}"
+                               BackgroundColor="Transparent"
+                               FontSize="14"
+                               HeightRequest="40"
+                               ReturnType="Search"
+                               ClearButtonVisibility="WhileEditing"
+                               Text="{Binding SearchText}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding ResultSummary}"
+                               FontSize="12"
+                               Opacity="0.7"
+                               VerticalOptions="Center" />
+                    </Grid>
                 </Border>
 
-                <Grid ColumnDefinitions="*,*,*"
+                <Grid x:Name="FilterBar"
+                      ColumnDefinitions="*,*,*"
                       ColumnSpacing="8">
                     <Border Grid.Column="0"
                             Style="{StaticResource FilterButton}">
@@ -201,7 +223,7 @@
                              painted twice at its edge, which shows as a faint outline. -->
                         <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="8"
-                              Padding="14,12"
+                              Padding="14,10"
                               BackgroundColor="{Binding SelectedStateChip.SelectionTint}">
                             <BoxView Grid.Column="0"
                                      WidthRequest="10"
@@ -228,7 +250,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="8"
-                              Padding="14,12"
+                              Padding="14,10"
                               BackgroundColor="{Binding SelectedTypeChip.SelectionTint}">
                             <BoxView Grid.Column="0"
                                      WidthRequest="10"
@@ -255,7 +277,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="8"
-                              Padding="14,12"
+                              Padding="14,10"
                               BackgroundColor="{Binding SelectedSubTypeChip.SelectionTint}">
                             <BoxView Grid.Column="0"
                                      WidthRequest="10"
@@ -276,17 +298,14 @@
                         </Grid>
                     </Border>
                 </Grid>
-
-                <Label Text="{Binding ResultSummary}"
-                       FontSize="12" />
-            </VerticalStackLayout>
+            </Grid>
             <!--#endregion -->
 
             <!--#region Mod list -->
             <CollectionView Grid.Row="1"
                             ItemsSource="{Binding Items}"
                             ItemTemplate="{StaticResource ModCardTemplate}"
-                            Margin="12">
+                            Margin="12,10,12,12">
                 <CollectionView.ItemsLayout>
                     <GridItemsLayout x:Name="_itemsLayout"
                                      Orientation="Vertical"
@@ -304,34 +323,44 @@
         </Grid>
 
         <!--#region Filter chooser popup -->
-        <!-- A dimmed backdrop that closes it, and the options on a card. -->
-        <Grid IsVisible="{Binding IsChooserOpen}">
+        <!-- A dimmed backdrop that closes it, and the options on a card. The backdrop fills the whole screen; the card is
+             in a grid of its own, which keeps it clear of the camera cutout and the system bars. -->
+        <Grid IsVisible="{Binding IsChooserOpen}"
+              SafeAreaEdges="None">
             <BoxView Color="{x:Static theme:AppColors.PopupBackdrop}">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CloseChooserCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-            <Border MaximumWidthRequest="380"
-                    Margin="24"
-                    Padding="0,8"
-                    HorizontalOptions="Fill"
-                    VerticalOptions="Center"
-                    StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="20" />
-                </Border.StrokeShape>
-                <VerticalStackLayout>
-                    <Label Text="{Binding ChooserTitle}"
-                           FontSize="18"
-                           FontAttributes="Bold"
-                           Padding="20,12,20,8" />
-                    <ScrollView MaximumHeightRequest="360">
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding ChooserChips}"
-                                             BindableLayout.ItemTemplate="{StaticResource FilterChooserOptionTemplate}" />
-                    </ScrollView>
-                </VerticalStackLayout>
-            </Border>
+            <Grid>
+                <Border MaximumWidthRequest="380"
+                        Margin="24"
+                        Padding="0,8"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Center"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <!-- The options get the height the title leaves, so they scroll when the page is not tall enough for
+                         all of them. Neither the grid nor the options fill the height: the popup is as tall as its options
+                         when they fit. -->
+                    <Grid RowDefinitions="Auto,*"
+                          VerticalOptions="Center">
+                        <Label Grid.Row="0"
+                               Text="{Binding ChooserTitle}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Padding="20,12,20,8" />
+                        <ScrollView Grid.Row="1"
+                                    VerticalOptions="Start">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding ChooserChips}"
+                                                 BindableLayout.ItemTemplate="{StaticResource FilterChooserOptionTemplate}" />
+                        </ScrollView>
+                    </Grid>
+                </Border>
+            </Grid>
         </Grid>
         <!--#endregion -->
     </Grid>

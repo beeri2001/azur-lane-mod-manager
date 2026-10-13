@@ -68,14 +68,22 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    somewhere in the mod's name, ship, category, subcategory, description, authors, tags or file names; case, accents and
    word order do not matter, and there is no ranking, see `ModSearch` in Mods) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
    2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
-   button. The State options are generated from the `ModListStatus` enum, the Type and Subtype options from the
-   categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
+   button. The State options are generated from the `ModListStatus` enum, without "Installing" and "Uninstalling"
+   (user, 2026-10-13: they last only a moment, so they are no use to filter on); the Type and Subtype options come
+   from the categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
    with "All ..." first. On a narrow (portrait) screen the three buttons share one row, so while nothing is chosen a
    button just says "State", "Type" or "Subtype" (the popup still lists "All ..."); a chosen value is shown in full.
-   A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
+   The search box shows "X of Y mods" at its right end. The filters are kept when leaving and returning to the page.
+   **Height (2026-10-13, user: the header and filters were too tall):** the search box and the filter buttons are less
+   tall, the count has no line of its own, and in landscape the filters lie next to the search box in one row (in portrait
+   under it), so the height is for the cards. See
+   [Backlog/library-header-height.md](Backlog/library-header-height.md).
    **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
    shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
    rounded card, closed by tapping outside or with the back button) listing the options, each with its colour.
+   The card is as tall as its options and they scroll when the page is not tall enough for all of them (the phone
+   held sideways); the dimming covers the page up to the screen's edges, also the strip a phone keeps free for the camera
+   cutout, but not the title bar.
    State options use the status colours (the same as the cards' chips), the type options have no colour of their own
    (user, 2026-09-25: colours for mod types are not needed; they use the neutral filter grey), the
    subtypes have fixed colours (static grey, dynamic sky blue, live2d pink) that also tint the text area of the

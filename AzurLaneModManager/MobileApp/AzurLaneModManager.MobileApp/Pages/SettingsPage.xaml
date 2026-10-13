@@ -8,7 +8,8 @@
              xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsViewModel"
-             Title="{x:Static texts:DisplayableText+Settings.Title}">
+             Title="{x:Static texts:DisplayableText+Settings.Title}"
+             SafeAreaEdges="Container">
     <ContentPage.Resources>
         <!--#region Styles -->
         <Style x:Key="SectionHeader"

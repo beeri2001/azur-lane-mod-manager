@@ -118,7 +118,9 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   page wide, partly over the image; the cards are on the dark right in the other 45%, centred, and scroll on their
   own.
 - The page's own background is dark as well, so the strips a phone keeps free beside the content in landscape (for
-  the camera cutout) are not white. The system's button bar keeps its own colour, see "Open" below.
+  the camera cutout) are not white. The system's button bar keeps its own colour, see "Open" below. Why the content
+  did not reach those strips was found later the same day (the page template's grid kept it out; see
+  [library-header-height.md](library-header-height.md)); the image could now run under them.
 - **Install and uninstall on purpose:** the button swaps the mod between installed and not installed, like a tap on
   its card, and what stops it shows on this page. It is left out while the page offers "Replace ... and install",
   and cannot be pressed while the mod is being installed or uninstalled or while Azur Lane is not installed.

@@ -5,7 +5,8 @@
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Pages.ShizukuPage"
              x:DataType="viewModels:ShizukuViewModel"
-             Title="{x:Static texts:DisplayableText+Shizuku.Title}">
+             Title="{x:Static texts:DisplayableText+Shizuku.Title}"
+             SafeAreaEdges="Container">
     <ScrollView>
         <VerticalStackLayout Padding="24"
                              Spacing="16"

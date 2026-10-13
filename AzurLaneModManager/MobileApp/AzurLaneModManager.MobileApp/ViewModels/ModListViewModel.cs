@@ -47,7 +47,9 @@ public sealed class ModListViewModel : ViewModelBase
     public ObservableCollection<ModListItem> Items { get; } = [];
 
     /// <summary>
-    /// "All states" followed by every status in alphabetical order, so a new status appears in it by itself.
+    /// "All states" followed by the statuses in alphabetical order, so a new status appears in it by itself. The two
+    /// that last only a moment (<see cref="ModListStatus.Installing"/>, <see cref="ModListStatus.Uninstalling"/>) are
+    /// left out.
     /// </summary>
     public IList<FilterChip> StateChips { get; }
 
@@ -187,7 +189,15 @@ public sealed class ModListViewModel : ViewModelBase
 
         FilterChip allStatesChip = new(DisplayableText.ModList.AllStates, null, AppColors.FilterAll, _selectChipCommand) { IsSelected = true };
         List<FilterChip> stateChips = [allStatesChip];
-        stateChips.AddRange(Enum.GetValues<ModListStatus>()
+
+        // Installing and uninstalling last only a moment, so they are no use to filter on.
+        IEnumerable<ModListStatus> query =
+            from status in Enum.GetValues<ModListStatus>()
+            where status != ModListStatus.Installing
+            where status != ModListStatus.Uninstalling
+            select status;
+
+        stateChips.AddRange(query
             .OrderBy(status => status.ToLabel(), StringComparer.OrdinalIgnoreCase)
             .Select(status => new FilterChip(status.ToLabel(), status, status.ToColor(), _selectChipCommand)));
         StateChips = stateChips;
