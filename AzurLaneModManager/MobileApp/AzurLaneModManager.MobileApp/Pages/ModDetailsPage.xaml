@@ -9,6 +9,7 @@
              x:DataType="viewModels:ModDetailsViewModel"
              Title="{x:Static texts:DisplayableText+ModDetails.Title}"
              NavigationPage.HasNavigationBar="False"
+             SafeAreaEdges="Container"
              BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
     <!-- The mod's preview fills the page, darkened where the text sits. The head and the cards lie over it, under each
          other in portrait and next to each other in landscape; the code-behind shows the layout that fits.

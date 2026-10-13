@@ -42,6 +42,8 @@ the same bar on every page, so every page gets the change.
 - Why not MAUI's setting for it (the Android-specific `NavigationPage.BarHeight`): in MAUI 10.0.20 it is only read
   when the bar is built. Set at startup it worked; changed later it did nothing. MAUI's source confirms it: the bar is
   built once with a fixed height, and nothing on the Android side applies a changed value.
+- A bar that is hidden is left alone. The mod details page hides it; giving it a height showed it again, with the
+  title "Mod details" (found by the user the same evening; fixed in a follow-up commit).
 - Two things that did not work on the way: `Window.SizeChanged` with only the setting (right at startup, never
   updated), and `DeviceDisplay.MainDisplayInfoChanged`, which follows the phone's motion sensor and so does not fire
   for a rotation made through adb.
@@ -59,9 +61,13 @@ that grid kept every page's whole content out of the strip. So nothing a page di
 `SafeAreaEdges="None"` on the details page had no effect earlier. Now:
 
 - The template's grid is `SafeAreaEdges="None"`; each page keeps its own content clear.
-- A page whose root is a layout needs nothing: the layout does it. A page whose root is a `ScrollView` (`MainPage`,
-  `SettingsPage`, `ShizukuPage`) sets `SafeAreaEdges="Container"` on the page. Set on the `ScrollView` instead, the
-  home page's game button slid under the system buttons.
+- A page sets `SafeAreaEdges="Container"` on itself when its root is a `ScrollView` (`MainPage`, `SettingsPage`,
+  `ShizukuPage`), which does not keep clear by itself, or when its code sizes things from the root's height
+  (`ModDetailsPage`). Set on the home page's `ScrollView` instead, its game button slid under the system buttons.
+- A root layout does keep its children clear, but its own size still covers the whole screen. `ModDetailsPage` was
+  missed at first for that reason: it makes its content at least as tall as its root grid, which then included the
+  parts under the status bar and the system buttons, so the whole page scrolled (user, the same evening; fixed in a
+  follow-up commit).
 - What must reach the screen's edges sets `SafeAreaEdges="None"` on its own layout: on `ModListPage` the page's grid
   and the popup's backdrop.
 

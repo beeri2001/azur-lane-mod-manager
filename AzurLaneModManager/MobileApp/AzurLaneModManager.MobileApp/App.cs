@@ -50,10 +50,15 @@ public class App : Application
         if (_navigationPage is null || _navigationPage.Width <= 0 || _navigationPage.Height <= 0)
             return;
 
-        if (_window is not IToolbarElement toolbarElement)
+        if (_window is not IToolbarElement toolbarElement || toolbarElement.Toolbar is null)
             return;
 
-        if (toolbarElement.Toolbar?.Handler?.PlatformView is not Android.Views.View navigationBar)
+        // A page without a navigation bar (the mod details) hides it; giving it a height would show it again.
+        IToolbar toolbar = toolbarElement.Toolbar;
+        if (!toolbar.IsVisible)
+            return;
+
+        if (toolbar.Handler?.PlatformView is not Android.Views.View navigationBar)
             return;
 
         Android.Content.Context? context = navigationBar.Context;
