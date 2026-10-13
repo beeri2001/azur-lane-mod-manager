@@ -46,6 +46,14 @@ public static class AppColors
     public static readonly Color FloatingBackgroundDark = FromHex(AppPalette.Surface.FloatingDark);
     public static readonly Color FloatingShadow = FromHex(AppPalette.Surface.FloatingShadow);
 
+    public static readonly Color AccentTileLight = FromHex(AppPalette.Accent.TileLight);
+    public static readonly Color AccentTileDark = FromHex(AppPalette.Accent.TileDark);
+    public static readonly Color AccentIconLight = FromHex(AppPalette.Accent.IconLight);
+    public static readonly Color AccentIconDark = FromHex(AppPalette.Accent.IconDark);
+    public static readonly Color AccentAction = FromHex(AppPalette.Accent.Action);
+    public static readonly Color AccentIconTintLight = FromHex(AppPalette.Accent.IconLight).WithAlpha(AppPalette.Accent.IconTintAlpha);
+    public static readonly Color AccentIconTintDark = FromHex(AppPalette.Accent.IconDark).WithAlpha(AppPalette.Accent.IconTintAlpha);
+
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
 
@@ -56,6 +64,9 @@ public static class AppColors
 
     /// <summary>How see-through the tint of a selected filter or option is.</summary>
     public const float SelectionTintAlpha = AppPalette.Filter.SelectionTintAlpha;
+
+    /// <summary>How see-through the tint of a status card that needs attention is.</summary>
+    public const float AttentionTintAlpha = AppPalette.Accent.AttentionTintAlpha;
 
     /// <summary>
     /// The colour of a skin subtype (static, dynamic, live2d).

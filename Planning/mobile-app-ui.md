@@ -38,7 +38,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    `INavigationService`) and verified on the MuMu
    emulator: opens at startup when Shizuku isn't running, follows the live state (stopping Shizuku while it
    is open switches it to "not running"), closes by itself when Shizuku becomes ready, and opens on demand
-   from a "Shizuku settings" button. The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
+   from a "Shizuku settings" button (since 2026-10-13: from the home page's Shizuku status card). The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
    and opening the form) is wired in the debug page but not exercised yet, since the debug test services
    catch their own errors; the real screens will exercise it.
 2. **Api connection.** Discovery status (searching / found `<name/IP>` / not found), manual-IP entry as the
@@ -117,8 +117,10 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    a Theme section with three choices: "Follow phone" (the default), "Light" and "Dark". The choice applies at once,
    is remembered (Preferences, key `AppTheme`) and is applied again at startup (`ThemeService`, which sets
    `Application.UserAppTheme`). While the choice is "Follow phone", the app changes with the phone's theme even
-   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet; the server
-   address and Shizuku buttons are still on the home page.
+   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet.
+   **Since 2026-10-13** (the home page of the UI redesign, [main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)):
+   the screen opens from a gear in the home page's navigation bar, and the "Server address" entry moved here from the
+   home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card.
 
 ## Decisions
 

@@ -17,7 +17,8 @@ place.
 - **Replaced by a chip while the game is not installed:** `MainViewModel.IsGameInstalled` is checked every time the home page
   appears (`AppearingCommand`), so installing or removing the game shows up when the user comes back to the page. While the
   game is missing, a chip ("Azur Lane (EN) is not installed") takes the button's place; the two are never shown together (see
-  [validate-azur-lane-is-installed.md](validate-azur-lane-is-installed.md)).
+  [validate-azur-lane-is-installed.md](validate-azur-lane-is-installed.md)). Since the home page was rebuilt (2026-10-13)
+  the button stays and is disabled, reading "Azur Lane is not installed", while the game is missing.
 - **Package name:** `AzurLaneGame.PackageName` in Core (`com.YoStarEN.AzurLane`, the EN/Global client, the only client
   supported); the prototyping constants use it too.
 - **Android 11+ package visibility:** the manifest's `<queries>` lists the game's package (without it the package manager

@@ -3,72 +3,83 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The mobile app's home page: its buttons, the status chips of Shizuku, the mod server and the library sync, and the
-    /// server address dialog.
+    /// The mobile app's home page: the status cards of Shizuku, the mod server and the library sync (a title, the state
+    /// and one hint line each), the library tile and the game button.
     /// </summary>
     public static class Home
     {
-        public const string ModLibrary = "Mod library";
-        public const string OpenAzurLane = "Open Azur Lane";
-        public const string AzurLaneNotInstalled = "Azur Lane (EN) is not installed";
-        public const string ServerAddress = "Server address";
-        public const string ShizukuSettings = "Shizuku settings";
         public const string Settings = "Settings";
 
-        public const string ApiNotFound = "Mod server: not found (tap to search again)";
-        public const string ApiSearching = "Mod server: searching...";
+        public const string ShizukuTitle = "Shizuku";
+        public const string ShizukuReady = "Ready";
+        public const string ShizukuReadyHint = "Game files writable";
+        public const string ShizukuNotInstalled = "Not installed";
+        public const string ShizukuNotInstalledHint = "Tap to set it up";
+        public const string ShizukuNotRunning = "Not running";
+        public const string ShizukuNotRunningHint = "Tap to start it";
+        public const string ShizukuPermissionRequired = "Permission needed";
+        public const string ShizukuPermissionRequiredHint = "Tap to allow";
+        public const string ShizukuPermissionDenied = "Permission denied";
+        public const string ShizukuPermissionDeniedHint = "Tap to fix";
 
-        public const string LibraryNotSynced = "Library: not synced yet";
-        public const string LibrarySyncing = "Library: Syncing...";
+        public const string ApiTitle = "Mod server";
+        public const string ApiConnected = "Connected";
+        public const string ApiSearching = "Searching…";
+        public const string ApiSearchingHint = "Looking on this network";
+        public const string ApiNotFound = "Not found";
+        public const string ApiNotFoundHint = "Tap to search again";
 
-        public const string SyncNoApiFound = "No mod server found yet";
-        public const string SyncApiUnreachable = "Sync failed: the mod server did not answer";
-        public const string SyncApiError = "Sync failed: the mod server reported an error";
-        public const string SyncInvalidAnswer = "Sync failed: the mod server's answer could not be read";
-        public const string SyncLocalStorageFailed = "Sync failed: could not save on this phone";
-        public const string SyncUnexpected = "Sync failed: something went wrong";
+        public const string SyncTitle = "Library sync";
+        public const string SyncNotSynced = "Not synced yet";
+        public const string SyncNotSyncedHint = "Tap to sync";
+        public const string SyncSyncing = "Syncing…";
+        public const string SyncSyncingHint = "Fetching the latest mods";
+        public const string SyncUpToDate = "Up to date";
+        public const string SyncFilesFailed = "Some files failed";
+        public const string SyncFailed = "Sync failed";
 
-        public const string ServerAddressTitle = "Mod server";
-        public const string ServerAddressMessage = "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)";
-        public const string Connect = "Connect";
-        public const string CouldNotConnectTitle = "Could not connect";
+        public const string SyncNoApiFound = "No mod server found";
+        public const string SyncApiUnreachable = "The mod server did not answer";
+        public const string SyncApiError = "The mod server reported an error";
+        public const string SyncInvalidAnswer = "The mod server's answer could not be read";
+        public const string SyncLocalStorageFailed = "Could not save on this phone";
+        public const string SyncUnexpected = "Something went wrong";
 
-        /// <param name="state">Shizuku's state, as words.</param>
-        public static string ShizukuStatus(string state) =>
-            $"Shizuku: {state}";
+        public const string ModLibrary = "Mod library";
+        public const string OpenAzurLane = "Open Azur Lane";
+        public const string AzurLaneNotInstalled = "Azur Lane is not installed";
 
-        /// <param name="host">The address the mod server was found at.</param>
-        public static string ApiFound(string host) =>
-            $"Mod server: found at {host}";
-
-        /// <param name="doneCount">The files downloaded so far.</param>
-        /// <param name="totalCount">All files the sync downloads.</param>
-        public static string LibrarySyncingFiles(int doneCount, int totalCount) =>
-            $"Library: Syncing... {doneCount} of {totalCount} files";
-
-        /// <param name="result">What the sync did (<see cref="SyncResult"/>).</param>
-        public static string LibrarySynced(string result) =>
-            $"Library: {result}";
-
-        /// <param name="failure">Why the sync failed, or what it did when it missed some files (<see cref="SyncResultWithFailedFiles"/>).</param>
-        public static string LibrarySyncFailed(string failure) =>
-            $"Library: {failure} (tap to retry)";
-
+        /// <summary>
+        /// The hint of a sync that ran to its end: "36 mods · 5 files downloaded", or "36 mods · no changes".
+        /// </summary>
         /// <param name="modCount">The mods in the library after the sync.</param>
-        /// <param name="addedModCount">The mods the sync added.</param>
-        /// <param name="changedModCount">The mods the sync changed.</param>
-        /// <param name="removedModCount">The mods the sync removed.</param>
+        /// <param name="changeCount">The mods the sync added, changed or removed.</param>
         /// <param name="downloadedFileCount">The files the sync downloaded.</param>
-        public static string SyncResult(int modCount, int addedModCount, int changedModCount, int removedModCount, int downloadedFileCount) =>
-            $"Synced {modCount} mods ({addedModCount} new, {changedModCount} changed, {removedModCount} removed, {downloadedFileCount} files downloaded)";
+        public static string SyncResult(int modCount, int changeCount, int downloadedFileCount)
+        {
+            if (changeCount == 0 && downloadedFileCount == 0)
+                return $"{Count(modCount, "mod", "mods")} · no changes";
 
-        /// <param name="result">What the sync did (<see cref="SyncResult"/>).</param>
+            return $"{Count(modCount, "mod", "mods")} · {Count(downloadedFileCount, "file", "files")} downloaded";
+        }
+
         /// <param name="failedFileCount">The files the sync could not download.</param>
-        public static string SyncResultWithFailedFiles(string result, int failedFileCount) =>
-            $"{result}, {failedFileCount} files failed";
+        public static string SyncFilesFailedHint(int failedFileCount) =>
+            $"{Count(failedFileCount, "file", "files")} not downloaded · tap to retry";
 
-        /// <param name="address">The address the user entered.</param>
-        public static string CouldNotConnectMessage(string address) =>
-            $"Nothing at '{address}' answered like the mod server. Check the address, that the Api is running, and that the firewall allows it.";
+        /// <param name="reason">Why the sync failed, one of the sync failure texts.</param>
+        public static string SyncFailedHint(string reason) =>
+            $"{reason} · tap to retry";
+
+        /// <summary>
+        /// The line on the library tile: "36 mods · 2 installed".
+        /// </summary>
+        /// <param name="modCount">The mods in the library.</param>
+        /// <param name="installedCount">How many of them are installed.</param>
+        public static string LibraryCounts(int modCount, int installedCount) =>
+            $"{Count(modCount, "mod", "mods")} · {installedCount} installed";
+
+        private static string Count(int count, string singular, string plural) =>
+            count == 1 ? $"1 {singular}" : $"{count} {plural}";
     }
 }

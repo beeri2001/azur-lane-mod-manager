@@ -18,6 +18,8 @@ Since 2026-10-09 every text the apps show is in one place: `DisplayableText` in 
 English constants (and methods for texts with values in them), one nested class per screen; a resource file for
 translation can still replace it later. Moved as they were, so the review still has to look at them. Found while moving:
 
-- The home page's Shizuku chip shows the state's code name ("Shizuku: NotRunning"), not words.
+- The home page's Shizuku chip showed the state's code name ("Shizuku: NotRunning"), not words. Gone since the home
+  page was rebuilt (2026-10-13): its status cards have their own texts for every state, written while building and
+  still to be reviewed ("Game files writable", "Looking on this network", "Fetching the latest mods", ...).
 - The library's filter buttons and the card's details button use the letters "v" and "i" as icons; the Lucide icons
   (`AppIcons`) can replace them.

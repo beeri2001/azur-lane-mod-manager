@@ -93,13 +93,14 @@ chip; and 12 mods with 14 MB previews (they render, scrolling is fine, about 85 
 phone, and a full-size catalog (about 2.75 GB). Known limits: a same-size corruption of a local file is not noticed,
 there is no resuming of a half-downloaded file, and full-size previews are downloaded and decoded as they are (a
 thumbnail from the Api would be lighter). Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
-outside the home page chip.
+outside the home page's sync card (a chip until 2026-10-13).
 
 Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the counts of a finished
 sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
 status, an unreadable answer, a local storage failure, some files failed, or unexpected). Its progress goes to the
 progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
-step per download, all planned before the first download starts. The home page makes the texts.
+step per download, all planned before the first download starts. The app makes the texts: the home page's sync card
+for how a sync ended, and `ProgressTexts` for the floating progress window while it runs.
 The `ModSync` project is plain `net10.0`, and xUnit tests run it against the real Api in-process
 (`AzurLaneModManager/Tests/MobileApp/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
 the `HttpClient` reports an Api it cannot reach as a `WebException` (Android's own handler), not an

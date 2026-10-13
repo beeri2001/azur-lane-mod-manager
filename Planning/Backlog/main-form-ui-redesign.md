@@ -65,6 +65,17 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 - An "About" card with the description, then one card with the authors, the tags as chips, and the files: collapsed to
   "N game files", tap to show the list of game files.
 
+### The home page as built (2026-10-13)
+
+- The status cards are one `StatusCard` view model each (title, state, hint, colour, attention tint, tap command); the
+  page's two panels are placed by its code-behind per orientation, at most 520 wide in portrait and 960 in landscape.
+- The sync card's hint says what the last sync did ("36 mods · 5 files downloaded", "36 mods · no changes"). The mockup's
+  "last synced today 09:41" needs the time of the last sync to be stored, which it is not yet.
+- "Server address" moved to the settings page (a plain button under "Connections" until the settings step restyles
+  it); "Shizuku settings" is gone from the home page, since the Shizuku card opens the form.
+- The Shizuku form still opens at startup while Shizuku is not available: that changes with
+  [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md), the next step.
+
 ### The floating progress window
 
 - One shared component that shows whatever the central progress service reports; it knows nothing about syncing or

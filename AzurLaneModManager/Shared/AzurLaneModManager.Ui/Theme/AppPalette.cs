@@ -123,6 +123,26 @@ public static class AppPalette
         public const string FloatingShadow = "#000000";
     }
 
+    /// <summary>The accent of the home page: the library tile, the icons on tinted squares and the main action button.</summary>
+    public static class Accent
+    {
+        public const string TileLight = "#E3EEFB";
+        public const string TileDark = "#1A2A44";
+
+        /// <summary>An icon or a secondary line on a tile or a tinted square.</summary>
+        public const string IconLight = "#1565C0";
+        public const string IconDark = "#90CAF9";
+
+        /// <summary>The fill of the main action button, with <see cref="Text.OnAccent"/> on it.</summary>
+        public const string Action = "#1565C0";
+
+        /// <summary>How see-through the tinted square behind an icon is (0 to 1).</summary>
+        public const float IconTintAlpha = 0.22f;
+
+        /// <summary>How see-through the tint of a status card that needs attention is (0 to 1).</summary>
+        public const float AttentionTintAlpha = 0.18f;
+    }
+
     public static class SecondaryButton
     {
         public const string BackgroundLight = "#E6EAF0";

@@ -66,6 +66,16 @@
                                      BindableLayout.ItemTemplate="{StaticResource ThemeChipTemplate}" />
             </Border>
             <!--#endregion -->
+
+            <!--#region Connections -->
+            <Label Text="{x:Static texts:DisplayableText+Settings.Connections}"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Margin="0,16,0,0" />
+            <Button Text="{x:Static texts:DisplayableText+Settings.ServerAddress}"
+                    Style="{DynamicResource SecondaryButton}"
+                    Command="{Binding EnterServerAddressCommand}" />
+            <!--#endregion -->
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

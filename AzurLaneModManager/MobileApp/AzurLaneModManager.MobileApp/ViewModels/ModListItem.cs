@@ -56,7 +56,7 @@ public sealed class ModListItem : ObservableObject
 
     /// <summary>
     /// Whether Azur Lane is installed, as of the last <see cref="SetGameInstalled"/>. The card fades and stops reacting
-    /// to taps while it is not - the home page already says why (see <see cref="MainViewModel.IsGameNotInstalled"/>).
+    /// to taps while it is not - the home page already says why (see <see cref="MainViewModel.GameButtonText"/>).
     /// </summary>
     public bool IsGameInstalled
     {

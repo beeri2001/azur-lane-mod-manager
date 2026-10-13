@@ -24,7 +24,9 @@ game and its data directory.
    while the game is not installed, not hidden.
 3. **Home page:** a chip, "Azur Lane (EN) is not installed", in the same place as the "Open Azur Lane" button. The chip and the
    button are mutually exclusive (`IsGameInstalled` / `IsGameNotInstalled`), so the button is not shown disabled. This
-   overrides decision 2 for the "Open Azur Lane" button only.
+   overrides decision 2 for the "Open Azur Lane" button only. **Changed 2026-10-08, built 2026-10-13** (the UI redesign,
+   [main-form-ui-redesign.md](main-form-ui-redesign.md)): the button is always shown, and while the game is missing it
+   is disabled and reads "Azur Lane is not installed" (`MainViewModel.GameButtonText`); the chip is gone.
 4. **Other regions' clients** (JP, CN, ...): not planned, depends on demand; see
    [other-azur-lane-clients.md](other-azur-lane-clients.md).
 
