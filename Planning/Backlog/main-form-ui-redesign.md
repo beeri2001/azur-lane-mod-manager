@@ -97,7 +97,12 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 - The page has no navigation bar: it opens as a modal page, over the whole window (changed the same evening). As a
   page in the navigation that hid the bar, everything shifted while it opened and closed, because the bar was removed
   and put back during the slide (user). It slides up from the bottom now, and the strip with the clock takes the
-  page's dark colour. **Open:** Android still draws the clock dark there, so it is hard to read.
+  page's dark colour; the page makes the clock and the icons in it light, on the modal's own window, so the setting is
+  gone when the page closes (Android 11 and later).
+- **The clock and the status bar icons are light on every page** (user, the same evening: the navigation bar is dark
+  in both themes, and they were dark on it). `MainActivity` sets it once for the app's window; it stays through a
+  change of theme. A modal page has a window of its own: the Shizuku form, which is light, keeps the dark clock
+  Android gives it.
 - The preview fills it in portrait (`AspectFill`, centred; a zoom per mod comes with the preview editor), over the same
   quiet grey as on the card where the image is see-through; a mod without a preview shows its placeholder colour. A
   round back button lies over the image.

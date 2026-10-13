@@ -24,6 +24,8 @@ public partial class ModDetailsPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
+
+        Loaded += OnLoaded;
     }
 
     // The page is shown again for another mod, whose preview may have another shape.
@@ -36,6 +38,20 @@ public partial class ModDetailsPage : ContentPage
 
     private void OnRootGridSizeChanged(object? sender, EventArgs eventArgs) =>
         ShowLayoutForSize();
+
+    // The page is dark in both themes and lies under the status bar, so the clock and the icons there are light. As a
+    // modal page it has a window of its own: the setting is made on that window, and is gone with it when the page
+    // closes. Android versions before 11 keep their own colours.
+    private void OnLoaded(object? sender, EventArgs eventArgs)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+            return;
+
+        if (Handler?.PlatformView is not Android.Views.View pageView)
+            return;
+
+        pageView.WindowInsetsController?.SetSystemBarsAppearance(0, (int)Android.Views.WindowInsetsControllerAppearance.LightStatusBars);
+    }
 
     private void ShowLayoutForSize()
     {

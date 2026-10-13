@@ -2,7 +2,7 @@
 
 - **Status:** Idea; the first one wanted is the status chip on the mod cards (user, 2026-10-13)
 - **Origin:** user, 2026-10-13 ("When the 'status' chip is displayed on the cards in the mod-library, animate a scale animation from 0 to 1, so they animate in nicely"); user, 2026-09-27 ("animations for UI objects that appear on screen (cards / certain chips / etc)... can an item be itself responsible for the animation it does, so the CollectionView it is a part of doesn't need to know about it, kind of like how tweens in Unity can be hooked to OnEnabled()")
-- **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [xaml-style-regions-and-templates.md](xaml-style-regions-and-templates.md)
+- **Related:** [small-mobile-ui-touches.md](small-mobile-ui-touches.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [xaml-style-regions-and-templates.md](xaml-style-regions-and-templates.md)
 
 ## What
 
