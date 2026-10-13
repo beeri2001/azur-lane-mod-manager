@@ -39,6 +39,9 @@ public static class AppColors
     public static readonly Color CardBackgroundLight = FromHex(AppPalette.Surface.CardLight);
     public static readonly Color CardBackgroundDark = FromHex(AppPalette.Surface.CardDark);
 
+    public static readonly Color DividerLight = FromHex(AppPalette.Surface.DividerLight);
+    public static readonly Color DividerDark = FromHex(AppPalette.Surface.DividerDark);
+
     public static readonly Color PreviewBackgroundLight = FromHex(AppPalette.Surface.PreviewLight);
     public static readonly Color PreviewBackgroundDark = FromHex(AppPalette.Surface.PreviewDark);
 

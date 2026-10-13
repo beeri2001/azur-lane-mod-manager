@@ -111,6 +111,10 @@ public static class AppPalette
         public const string SearchLight = "#F2F4F7";
         public const string SearchDark = "#2A2F37";
 
+        /// <summary>A thin line between two rows that share one card.</summary>
+        public const string DividerLight = "#E6EAF0";
+        public const string DividerDark = "#2F343C";
+
         /// <summary>The dimmed area behind a popup.</summary>
         public const string PopupBackdrop = "#80000000";
 

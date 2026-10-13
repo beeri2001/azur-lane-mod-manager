@@ -4,22 +4,18 @@ public static partial class DisplayableText
 {
     /// <summary>
     /// The mobile app's home page: the status cards of Shizuku, the mod server and the library sync (a title, the state
-    /// and one hint line each), the library tile and the game button.
+    /// and one hint line each), the library tile and the game button. The Shizuku card's state texts are in
+    /// <see cref="Shizuku"/>.
     /// </summary>
     public static class Home
     {
         public const string Settings = "Settings";
 
         public const string ShizukuTitle = "Shizuku";
-        public const string ShizukuReady = "Ready";
         public const string ShizukuReadyHint = "Game files writable";
-        public const string ShizukuNotInstalled = "Not installed";
         public const string ShizukuNotInstalledHint = "Tap to set it up";
-        public const string ShizukuNotRunning = "Not running";
         public const string ShizukuNotRunningHint = "Tap to start it";
-        public const string ShizukuPermissionRequired = "Permission needed";
         public const string ShizukuPermissionRequiredHint = "Tap to allow";
-        public const string ShizukuPermissionDenied = "Permission denied";
         public const string ShizukuPermissionDeniedHint = "Tap to fix";
 
         public const string ApiTitle = "Mod server";

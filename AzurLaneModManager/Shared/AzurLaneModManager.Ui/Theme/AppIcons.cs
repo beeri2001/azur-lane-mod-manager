@@ -10,23 +10,25 @@ public static class AppIcons
     /// <summary>The font family name the apps register the icon font under.</summary>
     public const string FontFamily = "Lucide";
 
-    public const string ArrowLeft = "";
-    public const string Check = "";
-    public const string ChevronDown = "";
-    public const string ChevronUp = "";
-    public const string CircleCheck = "";
-    public const string CircleX = "";
-    public const string Download = "";
-    public const string LayoutGrid = "";
-    public const string Library = "";
-    public const string Play = "";
-    public const string RefreshCw = "";
-    public const string Search = "";
-    public const string Server = "";
-    public const string Settings = "";
-    public const string ShieldCheck = "";
-    public const string TriangleAlert = "";
-    public const string X = "";
+    // Each glyph is one character in Unicode's private-use range, written as its code so it reads the same in every editor.
+    public const string ArrowLeft = "\uE048";
+    public const string Check = "\uE06C";
+    public const string ChevronDown = "\uE06D";
+    public const string ChevronRight = "\uE06F";
+    public const string ChevronUp = "\uE070";
+    public const string CircleCheck = "\uE226";
+    public const string CircleX = "\uE084";
+    public const string Download = "\uE0B2";
+    public const string LayoutGrid = "\uE0FF";
+    public const string Library = "\uE100";
+    public const string Play = "\uE13C";
+    public const string RefreshCw = "\uE145";
+    public const string Search = "\uE151";
+    public const string Server = "\uE153";
+    public const string Settings = "\uE154";
+    public const string ShieldCheck = "\uE1FF";
+    public const string TriangleAlert = "\uE193";
+    public const string X = "\uE1B2";
 
     private const string FontFileName = "lucide.ttf";
 

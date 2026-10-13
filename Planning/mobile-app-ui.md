@@ -127,6 +127,13 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    the screen opens from a gear in the home page's navigation bar, and the "Server address" entry moved here from the
    home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card, and
    from a "Shizuku" button under "Connections" too.
+   **Restyled 2026-10-13** like the mockup: two sections with small upper-case headers. "Appearance" has a card with
+   the theme as three choices next to each other (`ChoiceView`, the chosen one tinted in its colour); the card size
+   joins it later ([mod-card-size-setting.md](Backlog/mod-card-size-setting.md)). "Connections" is one card with two
+   rows, each a title, a line saying where it stands and an arrow: "Mod server address" ("Found automatically ·
+   192.168.1.20:5050", "Entered by hand · ..." when the server is at the address the user typed in, "Searching…" or
+   "Not found"; a tap asks for the address) and "Shizuku" (its state, for example "Not running"; a tap opens the
+   Shizuku form). Both lines follow the live state (`SettingsViewModel`).
 
 ## Decisions
 

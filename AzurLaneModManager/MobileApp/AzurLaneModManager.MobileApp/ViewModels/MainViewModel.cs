@@ -23,13 +23,13 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
-    private static readonly Dictionary<ShizukuState, (string State, string Hint)> TextsByShizukuState = new Dictionary<ShizukuState, (string State, string Hint)>
+    private static readonly Dictionary<ShizukuState, string> HintsByShizukuState = new Dictionary<ShizukuState, string>
     {
-        [ShizukuState.NotInstalled] = (DisplayableText.Home.ShizukuNotInstalled, DisplayableText.Home.ShizukuNotInstalledHint),
-        [ShizukuState.NotRunning] = (DisplayableText.Home.ShizukuNotRunning, DisplayableText.Home.ShizukuNotRunningHint),
-        [ShizukuState.PermissionRequired] = (DisplayableText.Home.ShizukuPermissionRequired, DisplayableText.Home.ShizukuPermissionRequiredHint),
-        [ShizukuState.PermissionDenied] = (DisplayableText.Home.ShizukuPermissionDenied, DisplayableText.Home.ShizukuPermissionDeniedHint),
-        [ShizukuState.Ready] = (DisplayableText.Home.ShizukuReady, DisplayableText.Home.ShizukuReadyHint)
+        [ShizukuState.NotInstalled] = DisplayableText.Home.ShizukuNotInstalledHint,
+        [ShizukuState.NotRunning] = DisplayableText.Home.ShizukuNotRunningHint,
+        [ShizukuState.PermissionRequired] = DisplayableText.Home.ShizukuPermissionRequiredHint,
+        [ShizukuState.PermissionDenied] = DisplayableText.Home.ShizukuPermissionDeniedHint,
+        [ShizukuState.Ready] = DisplayableText.Home.ShizukuReadyHint
     };
 
     // A sync that missed some files (ModSyncFailure.FilesFailed) is described by its result instead.
@@ -213,11 +213,8 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     // Anything but ready needs the user: the card is tinted and says what a tap does.
-    private void ShowShizukuState(ShizukuState state)
-    {
-        (string stateText, string hint) = TextsByShizukuState[state];
-        ShizukuCard.Show(stateText, hint, state.ToColor(), needsAttention: state != ShizukuState.Ready);
-    }
+    private void ShowShizukuState(ShizukuState state) =>
+        ShizukuCard.Show(state.ToLabel(), HintsByShizukuState[state], state.ToColor(), needsAttention: state != ShizukuState.Ready);
 
     private void ShowApiState(ApiDiscoveryState state, DiscoveredApi? api)
     {

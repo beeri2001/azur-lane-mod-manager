@@ -71,11 +71,26 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   page's two panels are placed by its code-behind per orientation, at most 520 wide in portrait and 960 in landscape.
 - The sync card's hint says what the last sync did ("36 mods · 5 files downloaded", "36 mods · no changes"). The mockup's
   "last synced today 09:41" needs the time of the last sync to be stored, which it is not yet.
-- "Server address" moved to the settings page (a plain button under "Connections" until the settings step restyles
-  it); "Shizuku settings" is gone from the home page, since the Shizuku card opens the form.
+- "Server address" moved to the settings page (under "Connections", see below); "Shizuku settings" is gone from the home page, since the Shizuku card opens the form.
 - The Shizuku form no longer opens at startup (2026-10-13): it opens from the Shizuku card, from the settings, and when
   an install or uninstall cannot reach the game's files, see
   [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md).
+
+### The settings page as built (2026-10-13)
+
+- Two sections, "Appearance" and "Connections", with small upper-case headers over cards.
+- The theme is three choices next to each other in one card (`ChoiceView`, one per `FilterChip`); the line that
+  explained the choices is gone. The card size gets its own card under it in the next step
+  ([mod-card-size-setting.md](mod-card-size-setting.md)).
+- "Connections" is one card with two rows and a thin line between them (the mockup's; the only line in the app,
+  `AppPalette.Surface.Divider`): "Mod server address" with where the server is under it, and "Shizuku" with its state.
+  The server counts as "Entered by hand" when it is at the address the user typed in, however the search reached it;
+  the discovery service does not say which way it found the server.
+- The short Shizuku state texts ("Ready", "Not running", ...) are shared by the home page's card and this page:
+  `DisplayableText.Shizuku.State...`, through `ShizukuStateExtensions.ToLabel`.
+- The icon constants in `AppIcons` are written as escape codes (`""`), so they read the same in every editor.
+- Checked on MuMu in portrait, light and dark: the theme choices, the server line (searching, found automatically,
+  entered by hand) and the Shizuku line. Not checked: landscape, the phone.
 
 ### The floating progress window
 
