@@ -92,5 +92,7 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   lays the window over every page, and all pages show one shared view model.
 - Built 2026-10-09 in its own project, `Shared/AzurLaneModManager.Progress.Ui`: the page template is in its
   `ProgressWindowResources`, which the shared page style uses by key, so only an app that merges those resources (the
-  mobile app) shows the window. The app gives the texts per kind of job (`IProgressTexts`). Checked on MuMu in landscape;
-  a temporary "Test: start a progress job" button on the home page starts made-up jobs and is removed before the merge.
+  mobile app) shows the window. The app gives the texts per kind of job (`IProgressTexts`). A temporary "Test: start a progress job" button on the home page starts made-up jobs and is removed before the merge.
+- Checked on devices (2026-10-13): MuMu and the phone, each in portrait and landscape, and the dark theme on MuMu;
+  installs, an uninstall and a sync show their names and counts. In the phone's landscape the list shows just under
+  three jobs before it scrolls. The window covers the bottom of a page while it is open, as decided.
