@@ -9,23 +9,13 @@ namespace AzurLaneModManager.MobileApp.Services;
 /// </summary>
 public sealed class ShizukuFormLauncher : IShizukuFormLauncher
 {
-    private readonly ShizukuService _shizukuService;
     private readonly INavigationService _navigationService;
 
-    public ShizukuFormLauncher(ShizukuService shizukuService, INavigationService navigationService)
+    public ShizukuFormLauncher(INavigationService navigationService)
     {
-        _shizukuService = shizukuService;
         _navigationService = navigationService;
     }
 
     public Task ShowAsync() =>
         _navigationService.PushModalAsync<ShizukuViewModel>();
-
-    public Task ShowIfUnavailableAsync()
-    {
-        if (_shizukuService.State == ShizukuState.Ready)
-            return Task.CompletedTask;
-
-        return ShowAsync();
-    }
 }

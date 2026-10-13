@@ -73,8 +73,9 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   "last synced today 09:41" needs the time of the last sync to be stored, which it is not yet.
 - "Server address" moved to the settings page (a plain button under "Connections" until the settings step restyles
   it); "Shizuku settings" is gone from the home page, since the Shizuku card opens the form.
-- The Shizuku form still opens at startup while Shizuku is not available: that changes with
-  [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md), the next step.
+- The Shizuku form no longer opens at startup (2026-10-13): it opens from the Shizuku card, from the settings, and when
+  an install or uninstall cannot reach the game's files, see
+  [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md).
 
 ### The floating progress window
 

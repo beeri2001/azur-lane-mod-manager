@@ -1,6 +1,7 @@
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
+using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
@@ -15,6 +16,7 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 public sealed class ModDetailsViewModel : ViewModelBase
 {
     private readonly ModInstaller _modInstaller;
+    private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly INavigationService _navigationService;
     private ModListItem? _item;
     private string? _problem;
@@ -102,9 +104,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public AsyncRelayCommand ReplaceCommand { get; }
 
-    public ModDetailsViewModel(ModInstaller modInstaller, INavigationService navigationService, IErrorReporter errorReporter) : base(errorReporter)
+    public ModDetailsViewModel(ModInstaller modInstaller, IShizukuFormLauncher shizukuFormLauncher, INavigationService navigationService, IErrorReporter errorReporter) : base(errorReporter)
     {
         _modInstaller = modInstaller;
+        _shizukuFormLauncher = shizukuFormLauncher;
         _navigationService = navigationService;
 
         ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
@@ -140,6 +143,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         try
         {
             await _modInstaller.InstallAsync(_item.Mod, replaceConflicts: true);
+        }
+        catch (Exception exception) when (exception.IsGameFileAccessUnavailable())
+        {
+            // The form stays open under the Shizuku form, so the user can press the button again afterwards.
+            await _shizukuFormLauncher.ShowAsync();
+
+            return;
         }
         catch (Exception exception) when (exception is ModBusyException or ModNotFullySyncedException
             or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)

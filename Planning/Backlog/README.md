@@ -15,7 +15,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the floating progress window of the UI redesign shows the sync's progress |
 | [Main form / general UI redesign](main-form-ui-redesign.md) | Designed (2026-10-08): home page with status cards, a floating progress window, per-orientation layouts, and (2026-10-09) the mod details page; being built |
 | [Show what a job is working on in the progress window](progress-step-details.md) | To do: the mockup's detail line under each bar; needs facts per step from the progress service |
-| [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Decided (2026-10-08): not at startup, only for a Shizuku action, its status card or the settings |
+| [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Done (2026-10-13): not at startup, only for a Shizuku action, its status card or the settings |
+| [Handle "the game's files cannot be reached" in one place](central-shizuku-unavailable-handling.md) | To think about: each view model opens the Shizuku form itself today; an event, or its own exception type with one central handler |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |

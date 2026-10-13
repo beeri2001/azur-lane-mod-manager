@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ApiIntegration;
+using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -8,7 +9,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The settings: the theme, offered as a list of choices with the current one selected, and the mod server's address.
+/// The settings: the theme, offered as a list of choices with the current one selected, the mod server's address, and
+/// the way to the Shizuku form.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -26,13 +28,16 @@ public sealed class SettingsViewModel : ViewModelBase
     /// </summary>
     public ICommand EnterServerAddressCommand { get; }
 
-    public SettingsViewModel(ThemeService themeService, ApiDiscoveryService apiDiscoveryService, IDialogService dialogService, IErrorReporter errorReporter) : base(errorReporter)
+    public ICommand OpenShizukuFormCommand { get; }
+
+    public SettingsViewModel(ThemeService themeService, ApiDiscoveryService apiDiscoveryService, IShizukuFormLauncher shizukuFormLauncher, IDialogService dialogService, IErrorReporter errorReporter) : base(errorReporter)
     {
         _themeService = themeService;
         _apiDiscoveryService = apiDiscoveryService;
         _dialogService = dialogService;
 
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
+        OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
         RelayCommand selectThemeCommand = CreateCommand<FilterChip>("Choosing the theme", SelectTheme);
         ThemeChips =
         [

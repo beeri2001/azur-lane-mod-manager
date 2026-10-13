@@ -41,6 +41,11 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    from a "Shizuku settings" button (since 2026-10-13: from the home page's Shizuku status card). The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
    and opening the form) is wired in the debug page but not exercised yet, since the debug test services
    catch their own errors; the real screens will exercise it.
+   **Changed 2026-10-13** ([shizuku-form-opening-redesign.md](Backlog/shizuku-form-opening-redesign.md)): the form no
+   longer opens at startup. It opens from the home page's Shizuku card, from the settings' "Shizuku" button, and when an
+   install or uninstall cannot reach the game's files: the library and the mod details page recognise the
+   `AzurLaneFileAccessUnavailableException` inside the installer's failure and open the form where they used to show
+   "Could not install". The check of the installed mods stays quiet.
 2. **Api connection.** Discovery status (searching / found `<name/IP>` / not found), manual-IP entry as the
    fallback (see [architecture-overview.md](architecture-overview.md)), and a persistent "working offline
    from cache, last synced `<time>`" banner when the Api isn't currently reachable - the local SQLite cache
@@ -120,7 +125,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet.
    **Since 2026-10-13** (the home page of the UI redesign, [main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)):
    the screen opens from a gear in the home page's navigation bar, and the "Server address" entry moved here from the
-   home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card.
+   home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card, and
+   from a "Shizuku" button under "Connections" too.
 
 ## Decisions
 

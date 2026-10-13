@@ -21,6 +21,7 @@ public static partial class DisplayableText
         public const string ServerAddressMessage = "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)";
         public const string Connect = "Connect";
         public const string CouldNotConnectTitle = "Could not connect";
+        public const string Shizuku = "Shizuku";
 
         /// <param name="address">The address the user entered.</param>
         public static string CouldNotConnectMessage(string address) =>

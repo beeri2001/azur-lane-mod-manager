@@ -4,7 +4,7 @@ namespace AzurLaneModManager.MobileApp.Pages;
 
 /// <summary>
 /// The home page. Its two panels (the status cards, and the library tile with the game button) lie under each other in
-/// portrait and next to each other in landscape. Opens the Shizuku form at startup when Shizuku is not available.
+/// portrait and next to each other in landscape.
 /// </summary>
 public partial class MainPage : ContentPage
 {

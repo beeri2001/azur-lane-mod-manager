@@ -18,8 +18,8 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
 /// The home page: a status card each for the Shizuku connection, the mod server and the library sync, and the way to the
-/// mod library, the game and the settings. Searches for the Api when the app starts and opens the Shizuku form when
-/// Shizuku is not available. A job's progress is not shown here: the floating progress window shows it on every page.
+/// mod library, the game and the settings. Searches for the Api when the app starts. A job's progress is not shown
+/// here: the floating progress window shows it on every page.
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
@@ -100,7 +100,7 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <summary>
     /// What the page does whenever it appears: check whether the game is installed and count the library's mods. The first
-    /// time it also searches for the Api, and opens the Shizuku form when Shizuku is not available.
+    /// time it also searches for the Api.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
@@ -174,7 +174,6 @@ public sealed class MainViewModel : ViewModelBase
         {
             _startupDone = true;
             _apiDiscoveryService.Start();
-            await _shizukuFormLauncher.ShowIfUnavailableAsync();
         }
 
         await RefreshLibraryCountsAsync();

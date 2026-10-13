@@ -75,6 +75,9 @@
             <Button Text="{x:Static texts:DisplayableText+Settings.ServerAddress}"
                     Style="{DynamicResource SecondaryButton}"
                     Command="{Binding EnterServerAddressCommand}" />
+            <Button Text="{x:Static texts:DisplayableText+Settings.Shizuku}"
+                    Style="{DynamicResource SecondaryButton}"
+                    Command="{Binding OpenShizukuFormCommand}" />
             <!--#endregion -->
         </VerticalStackLayout>
     </ScrollView>
