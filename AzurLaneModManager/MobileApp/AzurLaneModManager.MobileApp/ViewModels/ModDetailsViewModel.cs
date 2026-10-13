@@ -1,5 +1,6 @@
-using AzurLaneModManager.MobileApp.ModInstall;
-using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
+using System.ComponentModel;
+using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
@@ -7,26 +8,30 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The details of one mod. For now it shows what the catalog knows about the mod and, when something stopped the mod from being
-/// installed, what the problem is. When the problem is that other installed mods use the same game files, the form offers to
-/// replace them.
+/// The details of one mod: what the catalog knows about it, its state with a button to install or uninstall it, and,
+/// when something stopped that, what the problem is. When the problem is that other installed mods use the same game
+/// files, the page offers to replace them.
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
-    private readonly ModInstaller _modInstaller;
+    private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
+    private readonly AsyncRelayCommand _toggleInstallCommand;
     private ModListItem? _item;
     private string? _problem;
     private IReadOnlyList<Mod> _conflicts = [];
+    private string _summary = string.Empty;
     private string _description = string.Empty;
+    private bool _hasDescription;
     private string _authors = string.Empty;
-    private string _kind = string.Empty;
-    private string _tags = string.Empty;
-    private string _files = string.Empty;
+    private IReadOnlyList<string> _tags = [];
+    private IReadOnlyList<string> _files = [];
+    private string _fileCountText = string.Empty;
+    private bool _isFileListOpen;
     private string _replaceText = string.Empty;
 
     /// <summary>
-    /// The card of the mod, for its name and its status, which stay up to date while the form is open.
+    /// The card of the mod, for its name, its preview and its status, which stay up to date while the page is open.
     /// </summary>
     public ModListItem? Item
     {
@@ -35,7 +40,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// What stopped the mod from being installed, or null when there is no problem.
+    /// What stopped the mod from being installed or uninstalled, or null when there is no problem.
     /// </summary>
     public string? Problem
     {
@@ -49,10 +54,31 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     public bool HasProblem => _problem is not null;
 
+    /// <summary>
+    /// The line under the name: the ship or character, the kind of mod and the number of files.
+    /// </summary>
+    public string Summary
+    {
+        get => _summary;
+        private set => SetProperty(ref _summary, value);
+    }
+
+    /// <summary>
+    /// The mod's description, or the text that says there is none.
+    /// </summary>
     public string Description
     {
         get => _description;
         private set => SetProperty(ref _description, value);
+    }
+
+    /// <summary>
+    /// Whether the mod has a description; the text that stands in for one is shown fainter.
+    /// </summary>
+    public bool HasDescription
+    {
+        get => _hasDescription;
+        private set => SetProperty(ref _hasDescription, value);
     }
 
     public string Authors
@@ -61,34 +87,62 @@ public sealed class ModDetailsViewModel : ViewModelBase
         private set => SetProperty(ref _authors, value);
     }
 
-    /// <summary>
-    /// The kind of mod and the ship it is for, for example "Abercrombie (skin, static)".
-    /// </summary>
-    public string Kind
-    {
-        get => _kind;
-        private set => SetProperty(ref _kind, value);
-    }
-
-    public string Tags
+    public IReadOnlyList<string> Tags
     {
         get => _tags;
-        private set => SetProperty(ref _tags, value);
+        private set
+        {
+            if (SetProperty(ref _tags, value))
+                OnPropertyChanged(nameof(HasTags));
+        }
     }
 
     /// <summary>
-    /// The game files the mod replaces, one per line.
+    /// Whether the mod has tags; the page leaves the tags row out when it has none.
     /// </summary>
-    public string Files
+    public bool HasTags => _tags.Count > 0;
+
+    /// <summary>
+    /// The game files the mod replaces, shown while <see cref="IsFileListOpen"/>.
+    /// </summary>
+    public IReadOnlyList<string> Files
     {
         get => _files;
         private set => SetProperty(ref _files, value);
     }
 
     /// <summary>
-    /// Whether the form offers to replace the installed mods that are in the way.
+    /// What the files row says: "4 game files".
+    /// </summary>
+    public string FileCountText
+    {
+        get => _fileCountText;
+        private set => SetProperty(ref _fileCountText, value);
+    }
+
+    /// <summary>
+    /// Whether the list of game files shows under the files row. Closed each time a mod is shown.
+    /// </summary>
+    public bool IsFileListOpen
+    {
+        get => _isFileListOpen;
+        private set => SetProperty(ref _isFileListOpen, value);
+    }
+
+    /// <summary>
+    /// Whether the page offers to replace the installed mods that are in the way. While it does, the plain install
+    /// button is left out: installing needs that answer first.
     /// </summary>
     public bool CanReplace => _conflicts.Count > 0;
+
+    public bool IsInstallButtonVisible => _conflicts.Count == 0;
+
+    /// <summary>
+    /// "Uninstall" for an installed mod, "Install" for every other state.
+    /// </summary>
+    public string InstallButtonText => _item is not null && _item.Status == ModListStatus.Installed
+        ? DisplayableText.ModDetails.Uninstall
+        : DisplayableText.ModDetails.Install;
 
     public string ReplaceText
     {
@@ -97,57 +151,112 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Install the mod, or uninstall it when it is installed. Cannot run while the mod is being installed or
+    /// uninstalled, or while Azur Lane is not installed.
+    /// </summary>
+    public ICommand ToggleInstallCommand => _toggleInstallCommand;
+
+    /// <summary>
     /// Remove the installed mods that are in the way and install this one.
     /// </summary>
     public AsyncRelayCommand ReplaceCommand { get; }
 
-    public ModDetailsViewModel(ModInstaller modInstaller, INavigationService navigationService, IErrorReporter errorReporter) : base(errorReporter)
+    /// <summary>
+    /// Show or hide the list of game files.
+    /// </summary>
+    public ICommand ToggleFileListCommand { get; }
+
+    /// <summary>
+    /// Leave the page; it has no navigation bar of its own.
+    /// </summary>
+    public ICommand BackCommand { get; }
+
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, IErrorReporter errorReporter) : base(errorReporter)
     {
-        _modInstaller = modInstaller;
+        _modInstallActions = modInstallActions;
         _navigationService = navigationService;
 
+        _toggleInstallCommand = CreateAsyncCommand("Installing or removing a mod", ToggleInstallAsync, CanToggleInstall);
         ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
+        ToggleFileListCommand = CreateCommand("Showing the game files", ToggleFileList);
+        BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.CloseModalAsync<ModDetailsViewModel>);
     }
 
     /// <summary>
-    /// Fill the form with a mod, before it is shown. <paramref name="problem"/> is null when there is none, and
-    /// <paramref name="conflicts"/> lists the installed mods that use the same game files.
+    /// Fill the page with a mod, before it is shown. <paramref name="problem"/> is null when there is none.
     /// </summary>
-    public void Show(ModListItem item, string? problem, IReadOnlyList<Mod> conflicts)
+    public void Show(ModListItem item, ModInstallProblem? problem)
     {
         Mod mod = item.Mod;
 
-        Item = item;
-        Problem = problem;
-        _conflicts = conflicts;
-        OnPropertyChanged(nameof(CanReplace));
-        ReplaceText = conflicts.Count == 0 ? string.Empty : $"Replace {string.Join(", ", conflicts.Select(conflict => $"'{conflict.Name}'"))} and install";
+        if (_item is not null)
+            _item.PropertyChanged -= OnItemPropertyChanged;
 
-        Description = string.IsNullOrWhiteSpace(mod.Description) ? "No description." : mod.Description;
-        Authors = mod.Authors.Count == 0 ? "Unknown" : string.Join(", ", mod.Authors);
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : $"{mod.Category}, {mod.SubCategory}";
-        Kind = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : $"{mod.CharacterOrShip} ({kind})";
-        Tags = mod.Tags.Count == 0 ? "None" : string.Join(", ", mod.Tags);
-        Files = string.Join(Environment.NewLine, mod.Files.Select(file => file.TargetPath));
+        item.PropertyChanged += OnItemPropertyChanged;
+        Item = item;
+        ShowProblem(problem);
+        ShowInstallButton();
+
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        Summary = DisplayableText.ModDetails.Summary(mod.CharacterOrShip, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+        HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
+        Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
+        Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
+        Tags = mod.Tags.ToList();
+        Files = mod.Files.Select(file => file.TargetPath).ToList();
+        FileCountText = DisplayableText.ModDetails.GameFileCount(mod.Files.Count);
+        IsFileListOpen = false;
     }
 
+    // The card changes when the mod was installed or uninstalled, also from elsewhere: the button follows it.
+    private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(ModListItem.Status) or nameof(ModListItem.IsGameInstalled))
+            ShowInstallButton();
+    }
+
+    private void ShowInstallButton()
+    {
+        OnPropertyChanged(nameof(InstallButtonText));
+        _toggleInstallCommand.RaiseCanExecuteChanged();
+    }
+
+    private void ShowProblem(ModInstallProblem? problem)
+    {
+        Problem = problem?.Text;
+        _conflicts = problem is null ? [] : problem.Conflicts;
+        ReplaceText = _conflicts.Count == 0 ? string.Empty : DisplayableText.ModDetails.ReplaceAndInstall(DisplayableText.Common.QuotedNames(_conflicts.Select(conflict => conflict.Name)));
+        OnPropertyChanged(nameof(CanReplace));
+        OnPropertyChanged(nameof(IsInstallButtonVisible));
+    }
+
+    private bool CanToggleInstall() =>
+        _item is not null && _item.IsGameInstalled && _item.Status is not (ModListStatus.Installing or ModListStatus.Uninstalling);
+
+    // What stops it shows on the page; an earlier problem is gone once the mod was installed or uninstalled.
+    private async Task ToggleInstallAsync()
+    {
+        if (_item is null)
+            return;
+
+        ModInstallResult result = await _modInstallActions.ToggleAsync(_item);
+
+        if (result.IsDone || result.Problem is not null)
+            ShowProblem(result.Problem);
+    }
+
+    // When the Shizuku form opened instead, the problem stays, so the user can press the button again afterwards.
     private async Task ReplaceAsync()
     {
         if (_item is null)
             return;
 
-        try
-        {
-            await _modInstaller.InstallAsync(_item.Mod, replaceConflicts: true);
-        }
-        catch (Exception exception) when (exception is ModBusyException or ModNotFullySyncedException
-            or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
-        {
-            Problem = ModInstallExceptionMessages.Map.Describe(exception);
+        ModInstallResult result = await _modInstallActions.ReplaceAndInstallAsync(_item);
 
-            return;
-        }
-
-        await _navigationService.PopAsync();
+        if (result.IsDone || result.Problem is not null)
+            ShowProblem(result.Problem);
     }
+
+    private void ToggleFileList() =>
+        IsFileListOpen = !IsFileListOpen;
 }

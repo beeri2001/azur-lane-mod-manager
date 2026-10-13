@@ -140,6 +140,9 @@ Shizuku's server runs as root; on the phone it runs as `shell`.
 
 ## Verified through Shizuku (M5, 2026-09-20)
 
+The debug code named in this and the next section (the debug page's buttons and `FileWriteDebugService`) was removed
+with the Prototyping project on 2026-10-13; the results stand.
+
 The app's "Debug: run write check" button (`FileWriteDebugService`) ran the writer against a scratch directory
 `<game files>/alm_probe` on both devices (emulator: Shizuku as root, phone: Shizuku as `shell`). All 11 steps passed on both,
 and afterwards no `alm_probe` was left in the game's files directory.

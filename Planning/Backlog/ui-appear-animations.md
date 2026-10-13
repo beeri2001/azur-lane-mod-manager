@@ -1,25 +1,54 @@
 # Animations for UI elements appearing on screen
 
-- **Status:** Idea
-- **Origin:** user, 2026-09-27 ("animations for UI objects that appear on screen (cards / certain chips / etc)... can an item be itself responsible for the animation it does, so the CollectionView it is a part of doesn't need to know about it, kind of like how tweens in Unity can be hooked to OnEnabled()")
-- **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [xaml-style-regions-and-templates.md](xaml-style-regions-and-templates.md)
+- **Status:** Idea; a first try for the status chip on the mod cards was taken out again (2026-10-13)
+- **Origin:** user, 2026-10-13 ("When the 'status' chip is displayed on the cards in the mod-library, animate a scale animation from 0 to 1, so they animate in nicely"); user, 2026-09-27 ("animations for UI objects that appear on screen (cards / certain chips / etc)... can an item be itself responsible for the animation it does, so the CollectionView it is a part of doesn't need to know about it, kind of like how tweens in Unity can be hooked to OnEnabled()")
+- **Related:** [small-mobile-ui-touches.md](small-mobile-ui-touches.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [xaml-style-regions-and-templates.md](xaml-style-regions-and-templates.md)
 
 ## What
 
 Mod cards, status chips and similar elements should animate in when they first appear (in a `CollectionView`, a popup, or
 anywhere else), without the container that holds them needing to know or trigger it.
 
-## How MAUI supports this
+## Wanted first: the status chip on the mod cards (user, 2026-10-13)
 
-`VisualElement` has a `Loaded` event, fired once the element is attached to the visual tree and ready — the closest
-equivalent to Unity's `OnEnable`. A reusable `Behavior<VisualElement>` (or a small base class/attached property) that plays a
-fade/scale-in on `Loaded` could be attached to a card's root `Border` (or the chip's) in its `DataTemplate`, so the animation
-lives with the element itself. The `CollectionView` (or any other container) stays unaware — it never starts or coordinates
-anything.
+When the status chip is displayed on a card in the mod library ("Not installed", "Installed", "Installing" and so
+on), it scales in from nothing to its own size, so the chips animate in nicely when the library opens.
 
-## Things to check when this is built
+**Scrolling through the open library must not play it again** (user, 2026-10-13).
+
+### Tried on 2026-10-13 and taken out again
+
+The chip became its own view (`ModStatusChipView`) that scaled in from its code-behind, 200 ms with an ease that grows
+a little past the size and settles (`Easing.SpringOut`). Three things went wrong, in this order:
+
+1. **The animation was mostly not seen.** It started on the chip's `Loaded`, which comes while the library page still
+   slides in, or while the card is still below the screen's edge, so it was over before the user could see it.
+2. **Opening the library got slower.** Each chip made a `PropertyTweener` to follow `IsStatusVisible`; that compiles
+   an expression per card. Fine for the progress window's few entries, not for a list of cards. A plain tween per chip
+   is cheap; one tween cannot drive several views, since a `Tween` belongs to one view.
+3. **The fix for the first was not good.** A short wait before the tween made it visible, but would also play on every
+   card that scrolls into view. Limiting it to "while the page opens" needed the page to announce its opening and a
+   time window in which new chips animate; the user: "That does not feel like a good solution, let's scrap the
+   animations for now."
+
+### What a next try needs
+
+- A real signal for "this card is now shown to the user as part of the page opening", not a timer: the page's
+  transition has ended, the cards are laid out, and the card is one of the first ones.
+- No per-card set-up that costs time when the list is built.
+- Nothing on cards that scroll into view.
+
+## How it is done
+
+An element that animates is a small view of its own (XAML and code-behind) that starts a tween
+(`Shared/AzurLaneModManager.Ui.Animations`) from its code-behind: on `Loaded`, the closest MAUI has to Unity's
+`OnEnable`, or through a `PropertyTweener` on its view model. The list or page that holds it knows nothing about it.
+
+Not a `Behavior` attached in XAML (user, 2026-10-13: "we decided to not use behaviours / xaml for tweens"). This item
+suggested one before the animation project existed; that suggestion is withdrawn.
+
+## Things to check
 
 - Whether `CollectionView`'s view recycling on Android replays `Loaded` for a recycled cell the way it does for a newly
-  created one (it should, since recycling still reattaches the view, but this needs a device check — recycling is also what
-  is suspected to cause the "card flicker" investigated the same day, see the install feature's test notes).
+  created one. Not settled by the 2026-10-13 try.
 - Keep it short and subtle; the goal is polish, not a slow reveal.

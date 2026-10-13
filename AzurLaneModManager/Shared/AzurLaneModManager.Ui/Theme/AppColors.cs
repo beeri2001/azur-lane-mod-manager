@@ -39,8 +39,39 @@ public static class AppColors
     public static readonly Color CardBackgroundLight = FromHex(AppPalette.Surface.CardLight);
     public static readonly Color CardBackgroundDark = FromHex(AppPalette.Surface.CardDark);
 
+    public static readonly Color DividerLight = FromHex(AppPalette.Surface.DividerLight);
+    public static readonly Color DividerDark = FromHex(AppPalette.Surface.DividerDark);
+
     public static readonly Color PreviewBackgroundLight = FromHex(AppPalette.Surface.PreviewLight);
     public static readonly Color PreviewBackgroundDark = FromHex(AppPalette.Surface.PreviewDark);
+
+    public static readonly Color FloatingBackgroundLight = FromHex(AppPalette.Surface.FloatingLight);
+    public static readonly Color FloatingBackgroundDark = FromHex(AppPalette.Surface.FloatingDark);
+    public static readonly Color FloatingShadow = FromHex(AppPalette.Surface.FloatingShadow);
+
+    public static readonly Color AccentTileLight = FromHex(AppPalette.Accent.TileLight);
+    public static readonly Color AccentTileDark = FromHex(AppPalette.Accent.TileDark);
+    public static readonly Color AccentIconLight = FromHex(AppPalette.Accent.IconLight);
+    public static readonly Color AccentIconDark = FromHex(AppPalette.Accent.IconDark);
+    public static readonly Color AccentAction = FromHex(AppPalette.Accent.Action);
+    public static readonly Color AccentIconTintLight = FromHex(AppPalette.Accent.IconLight).WithAlpha(AppPalette.Accent.IconTintAlpha);
+    public static readonly Color AccentIconTintDark = FromHex(AppPalette.Accent.IconDark).WithAlpha(AppPalette.Accent.IconTintAlpha);
+
+    public static readonly Color DetailsPage = FromHex(AppPalette.Details.Page);
+    public static readonly Color DetailsScrimClear = FromHex(AppPalette.Details.ScrimClear);
+    public static readonly Color DetailsScrimFaint = FromHex(AppPalette.Details.ScrimFaint);
+    public static readonly Color DetailsScrimLight = FromHex(AppPalette.Details.ScrimLight);
+    public static readonly Color DetailsScrimStrong = FromHex(AppPalette.Details.ScrimStrong);
+    public static readonly Color DetailsScrimFull = FromHex(AppPalette.Details.ScrimFull);
+    public static readonly Color DetailsText = FromHex(AppPalette.Details.Text);
+    public static readonly Color DetailsSecondaryText = FromHex(AppPalette.Details.SecondaryText);
+    public static readonly Color DetailsLabelText = FromHex(AppPalette.Details.LabelText);
+    public static readonly Color DetailsCard = FromHex(AppPalette.Details.Card);
+    public static readonly Color DetailsControl = FromHex(AppPalette.Details.Control);
+    public static readonly Color DetailsDivider = FromHex(AppPalette.Details.Divider);
+    public static readonly Color DetailsBackButton = FromHex(AppPalette.Details.BackButton);
+    public static readonly Color DetailsProblemCard = FromHex(AppPalette.Details.ProblemCard);
+    public static readonly Color DetailsProblemIcon = FromHex(AppPalette.Details.ProblemIcon);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
@@ -53,6 +84,9 @@ public static class AppColors
     /// <summary>How see-through the tint of a selected filter or option is.</summary>
     public const float SelectionTintAlpha = AppPalette.Filter.SelectionTintAlpha;
 
+    /// <summary>How see-through the tint of a status card that needs attention is.</summary>
+    public const float AttentionTintAlpha = AppPalette.Accent.AttentionTintAlpha;
+
     /// <summary>
     /// The colour of a skin subtype (static, dynamic, live2d).
     /// </summary>
@@ -64,6 +98,12 @@ public static class AppColors
     /// </summary>
     public static Color PlaceholderFor(string modName) =>
         FromHex(AppPalette.Placeholder.ForName(modName));
+
+    /// <summary>
+    /// The placeholder colour at a position, for a row of made-up cards.
+    /// </summary>
+    public static Color PlaceholderAt(int index) =>
+        FromHex(AppPalette.Placeholder.At(index));
 
     private static Color FromHex(string hex) =>
         Color.FromArgb(hex);

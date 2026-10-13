@@ -13,13 +13,15 @@ This repository contains a single `.NET 10` solution, `AzurLaneModManager/AzurLa
   - `AzurLaneModManager.Mods` - the mod model (mods, files, drafts, install state, characters, search) and the event for a changed catalog
   - `AzurLaneModManager.Mods.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app
   - `AzurLaneModManager.Progress` - the central progress service: operations report their progress to it, and any UI reads it
+  - `AzurLaneModManager.Progress.Ui` - the floating progress window the MAUI apps lay over every page, showing what the progress service reports
   - `AzurLaneModManager.Importing` - the importer: `ImportPlanner` works out which mods a directory holds, whatever its layout, and proposes them for review (no storage, no database); the desktop app will use it to read a directory on the user's PC and send the mods to the Api, and the test `import` command uses it too
+  - `AzurLaneModManager.DisplayedTexts` - every text the apps show, in English: one `DisplayableText` class with a nested class per screen
   - `AzurLaneModManager.Mvvm` - the MVVM building blocks for the apps with a UI (commands, `ViewModelBase`, the error reporter); no UI framework dependency, and the Api does not use it
-  - `AzurLaneModManager.Ui` - the MAUI code both apps share (the theme with the colour palette, the navigation and dialog services), built for Android and Windows
+  - `AzurLaneModManager.Ui` - the MAUI code both apps share (the theme with the colour palette and the Lucide icon font, the navigation and dialog services), built for Android and Windows
+  - `AzurLaneModManager.Ui.Animations` - animations for both apps: `Tween` animates a view, and `PropertyTweener` runs tweens when a view model's property changes
 - `MobileApp/`
   - `AzurLaneModManager.MobileApp` - MAUI Android app
   - `AzurLaneModManager.MobileApp.ShizukuAccess` - Shizuku access for the mobile app: the bound Shizuku libraries plus the service that tracks Shizuku's state
-  - `AzurLaneModManager.MobileApp.Prototyping` - debugging and testing code for the mobile app, kept out of the app project (the debug page with all its test buttons, the debug services, and the old game file scanner)
 - `Api/`
   - `AzurLaneModManager.Api` - minimal API: serves the mod catalog and the mod files, and stores the mods uploaded to it
   - `AzurLaneModManager.Api.PrototypingApp` - a console app for testing that changes the Api's catalog directly: `import <directory or file>` (with `ImportPlanner`) and `remove <mod name>`; run it without arguments for the options

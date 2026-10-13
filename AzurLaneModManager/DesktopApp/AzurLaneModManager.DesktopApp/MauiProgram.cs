@@ -10,6 +10,7 @@ public static class MauiProgram
     {
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
+        builder.ConfigureFonts(AppIcons.Register);
 
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<MainPage>();

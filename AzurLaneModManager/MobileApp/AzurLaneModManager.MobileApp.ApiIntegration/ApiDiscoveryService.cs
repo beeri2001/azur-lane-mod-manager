@@ -200,8 +200,9 @@ public sealed class ApiDiscoveryService : IApiDiscovery
         if (!await AnswersLikeApiAsync(baseUri))
             return false;
 
-        SetFound(null, AppIdentity.Name, baseUri, "typed address");
+        // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
         Preferences.Default.Set(SavedAddressKey, baseUri.ToString());
+        SetFound(null, AppIdentity.Name, baseUri, "typed address");
         return true;
     }
 

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The head of the mod details page: the name, the line under it, and the state with the install button. It lies
+     over the mod's preview image, so its colours are the details page's own and not the theme's. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             x:Class="AzurLaneModManager.MobileApp.Views.ModDetailsHeaderView"
+             x:DataType="viewModels:ModDetailsViewModel">
+    <VerticalStackLayout Spacing="14">
+        <!--#region Name and summary -->
+        <VerticalStackLayout Spacing="6">
+            <Label Text="{Binding Item.Name}"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+            <Label Text="{Binding Summary}"
+                   FontSize="14"
+                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+        </VerticalStackLayout>
+        <!--#endregion -->
+
+        <!--#region State and install button -->
+        <Grid ColumnDefinitions="*,Auto">
+            <!-- As tall as the install button next to it; the padding gives it about that height when the button is
+                 left out. -->
+            <Border Grid.Column="0"
+                    Padding="14,12"
+                    StrokeThickness="0"
+                    BackgroundColor="{x:Static theme:AppColors.DetailsCard}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                </Border.StrokeShape>
+                <HorizontalStackLayout Spacing="10">
+                    <BoxView WidthRequest="10"
+                             HeightRequest="10"
+                             CornerRadius="5"
+                             Color="{Binding Item.StatusColor}"
+                             VerticalOptions="Center" />
+                    <Label Text="{Binding Item.StatusText}"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{x:Static theme:AppColors.DetailsText}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+            <!-- Left out while the page offers to replace other mods: installing needs that answer first. The space
+                 between it and the state is its own margin, so the state reaches the edge when it is left out. -->
+            <Button Grid.Column="1"
+                    Margin="12,0,0,0"
+                    IsVisible="{Binding IsInstallButtonVisible}"
+                    Text="{Binding InstallButtonText}"
+                    Command="{Binding ToggleInstallCommand}"
+                    HeightRequest="44"
+                    Padding="20,0"
+                    CornerRadius="14"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    BackgroundColor="{x:Static theme:AppColors.DetailsControl}"
+                    TextColor="{x:Static theme:AppColors.DetailsText}" />
+        </Grid>
+        <!--#endregion -->
+    </VerticalStackLayout>
+</ContentView>

@@ -1,68 +1,222 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsViewModel"
-             Title="Settings">
+             Title="{x:Static texts:DisplayableText+Settings.Title}"
+             SafeAreaEdges="Container">
     <ContentPage.Resources>
-        <!--#region Theme chip template -->
-        <DataTemplate x:Key="ThemeChipTemplate"
-                      x:DataType="viewModels:FilterChip">
-            <Grid ColumnDefinitions="Auto,*"
-                  ColumnSpacing="14"
-                  Padding="20,12"
-                  BackgroundColor="{Binding SelectionTint}">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding SelectCommand}"
-                                          CommandParameter="{Binding}" />
-                </Grid.GestureRecognizers>
-                <BoxView Grid.Column="0"
-                         WidthRequest="14"
-                         HeightRequest="14"
-                         CornerRadius="7"
-                         Color="{Binding AccentColor}"
-                         VerticalOptions="Center" />
-                <Label Grid.Column="1"
-                       Text="{Binding Label}"
-                       FontSize="16"
-                       VerticalOptions="Center">
-                    <Label.Triggers>
-                        <DataTrigger x:DataType="viewModels:FilterChip"
-                                     TargetType="Label"
-                                     Binding="{Binding IsSelected}"
-                                     Value="True">
-                            <Setter Property="FontAttributes" Value="Bold" />
-                        </DataTrigger>
-                    </Label.Triggers>
-                </Label>
+        <!--#region Styles -->
+        <Style x:Key="SectionHeader"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextTransform" Value="Uppercase" />
+            <Setter Property="CharacterSpacing" Value="0.8" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+
+        <Style x:Key="SettingsCard"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="16" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="EntryTitle"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+
+        <Style x:Key="EntryDetail"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MaxLines" Value="1" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+
+        <Style x:Key="EntryChevron"
+               TargetType="Label">
+            <Setter Property="Text" Value="{x:Static theme:AppIcons.ChevronRight}" />
+            <Setter Property="FontFamily" Value="{x:Static theme:AppIcons.FontFamily}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+        <!--#endregion -->
+
+        <!--#region Preview card template -->
+        <!-- One made-up card of the card size's preview, sharing the row's width equally with the others, and built
+             like a card of the library: the placeholder with its letter, and the name and subtitle under it in a text
+             area of the same height. The space between the cards is the padding around each: a margin would make the
+             row wider than its frame. -->
+        <DataTemplate x:Key="PreviewCardTemplate"
+                      x:DataType="viewModels:ModCardPreview">
+            <Grid FlexLayout.Grow="1"
+                  FlexLayout.Basis="0"
+                  Padding="5">
+                <Border Padding="0"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Grid RowDefinitions="*,72">
+                        <Grid Grid.Row="0"
+                              BackgroundColor="{Binding PlaceholderColor}">
+                            <Label Text="{Binding Initial}"
+                                   FontSize="44"
+                                   FontAttributes="Bold"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   Opacity="0.85"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout Grid.Row="1"
+                                             Padding="14,8"
+                                             Spacing="2">
+                            <Label Text="{Binding Name}"
+                                   FontAttributes="Bold"
+                                   FontSize="14"
+                                   MaxLines="2"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Text="{x:Static texts:DisplayableText+Settings.CardSizePreviewSubtitle}"
+                                   FontSize="11"
+                                   Opacity="0.7"
+                                   MaxLines="1"
+                                   LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
             </Grid>
         </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
 
     <ScrollView>
-        <VerticalStackLayout Padding="24,24"
+        <VerticalStackLayout Padding="16,20"
                              Spacing="10"
-                             MaximumWidthRequest="480"
-                             HorizontalOptions="Center">
-            <!--#region Theme picker -->
-            <Label Text="Theme"
-                   FontAttributes="Bold"
-                   FontSize="18" />
-            <Label Text="Follow the phone's setting, or always use the light or the dark theme."
-                   FontSize="12"
-                   Opacity="0.7" />
+                             MaximumWidthRequest="520"
+                             HorizontalOptions="Fill">
+            <!--#region Appearance -->
+            <Label Text="{x:Static texts:DisplayableText+Settings.Appearance}"
+                   Style="{StaticResource SectionHeader}" />
 
-            <Border Padding="0,8"
-                    StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="20" />
-                </Border.StrokeShape>
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding ThemeChips}"
-                                     BindableLayout.ItemTemplate="{StaticResource ThemeChipTemplate}" />
+            <Border Style="{StaticResource SettingsCard}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static texts:DisplayableText+Settings.Theme}"
+                           Style="{StaticResource EntryTitle}" />
+                    <Grid ColumnDefinitions="*,*,*"
+                          ColumnSpacing="8">
+                        <views:ChoiceView Grid.Column="0"
+                                          BindingContext="{Binding ThemeChips[0]}" />
+                        <views:ChoiceView Grid.Column="1"
+                                          BindingContext="{Binding ThemeChips[1]}" />
+                        <views:ChoiceView Grid.Column="2"
+                                          BindingContext="{Binding ThemeChips[2]}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--#region Mod card size -->
+            <Border Style="{StaticResource SettingsCard}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static texts:DisplayableText+Settings.CardSize}"
+                           Style="{StaticResource EntryTitle}" />
+                    <Grid ColumnDefinitions="*,*,*"
+                          ColumnSpacing="8">
+                        <views:ChoiceView Grid.Column="0"
+                                          BindingContext="{Binding CardSizeChips[0]}" />
+                        <views:ChoiceView Grid.Column="1"
+                                          BindingContext="{Binding CardSizeChips[1]}" />
+                        <views:ChoiceView Grid.Column="2"
+                                          BindingContext="{Binding CardSizeChips[2]}" />
+                    </Grid>
+                    <!-- One row of made-up cards, a column each. The row is as tall as the cards are: what the width
+                         gives a card's preview, plus the text area's fixed height. So the section grows with the card
+                         size and the cards show whole. -->
+                    <Border Padding="5"
+                            StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <uiViews:AspectRatioView HeightPerWidth="{Binding CardSizePreviewHeightPerWidth}"
+                                                 ExtraHeight="72">
+                            <FlexLayout BindableLayout.ItemsSource="{Binding CardSizePreviewCards}"
+                                        BindableLayout.ItemTemplate="{StaticResource PreviewCardTemplate}" />
+                        </uiViews:AspectRatioView>
+                    </Border>
+                    <Label Text="{Binding CardSizeDetail}"
+                           Style="{StaticResource EntryDetail}" />
+                </VerticalStackLayout>
+            </Border>
+            <!--#endregion -->
+            <!--#endregion -->
+
+            <!--#region Connections -->
+            <Label Text="{x:Static texts:DisplayableText+Settings.Connections}"
+                   Style="{StaticResource SectionHeader}"
+                   Margin="4,14,0,0" />
+
+            <Border Style="{StaticResource SettingsCard}"
+                    Padding="0">
+                <VerticalStackLayout Spacing="0">
+                    <!--#region Mod server address -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EnterServerAddressCommand}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Settings.ServerAddress}"
+                                   Style="{StaticResource EntryTitle}" />
+                            <Label Text="{Binding ServerAddressDetail}"
+                                   Style="{StaticResource EntryDetail}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Style="{StaticResource EntryChevron}" />
+                    </Grid>
+                    <!--#endregion -->
+
+                    <BoxView HeightRequest="1"
+                             Margin="14,0"
+                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />
+
+                    <!--#region Shizuku -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenShizukuFormCommand}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Settings.Shizuku}"
+                                   Style="{StaticResource EntryTitle}" />
+                            <Label Text="{Binding ShizukuDetail}"
+                                   Style="{StaticResource EntryDetail}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Style="{StaticResource EntryChevron}" />
+                    </Grid>
+                    <!--#endregion -->
+                </VerticalStackLayout>
             </Border>
             <!--#endregion -->
         </VerticalStackLayout>

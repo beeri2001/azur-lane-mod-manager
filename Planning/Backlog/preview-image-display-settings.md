@@ -1,6 +1,6 @@
 # Image display settings for the previews
 
-- **Status:** Idea, wanted, no priority
+- **Status:** Designed (2026-10-08); the fixed card frame is built, as a square (2026-10-13, filled and centred, see [mod-card-size-setting.md](mod-card-size-setting.md)), the editor comes with the desktop app
 - **Origin:** user, 2026-09-26 ("I would like the cards and the detail page to show the preview in a manner that looks good, instead of the full image like now")
 - **Related:** [mod-card-size-setting.md](mod-card-size-setting.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
 
@@ -23,3 +23,51 @@ setting, because they show the picture in different shapes.
 - **Editing.** Dragging and pinching a preview inside a frame with the shape of the card, with the details page's frame as a
   second one.
 - **Cost.** The phone downloads the full image; showing a part of it is a display matter and does not need a new download.
+
+## Decision (user, 2026-10-08)
+
+- The editor is **primarily in the desktop app**; the mobile app applies the saved values (a phone editor may come later).
+- The frames have one fixed aspect ratio in both apps, at every card size and orientation: **3:4 for the card** and
+  **16:9 for the details page**. That is what makes one saved value look the same everywhere.
+- Saved per mod, for the card and the details page separately: a centre point as a fraction of the image (0 to 1 across
+  and down) and a zoom (1 = the image just fills the frame). Part of the mod's catalog data, synced like the rest.
+- The frame is always filled: the image cannot be moved or zoomed out so far that empty space shows.
+- Until a value is set, the image fills the frame and is centred.
+- The editor (mocked up): drag to move, a zoom slider and the scroll wheel to zoom, a tab per frame, a thumbnail of the
+  whole image with the visible part marked, and small previews of the card and the details page as the phone shows them.
+
+## Change (user, 2026-10-09): the details page uses the preview as its background
+
+The mod details page now shows the preview as the background of the whole screen (see
+[main-form-ui-redesign.md](main-form-ui-redesign.md)), so it has no 16:9 frame any more. A screen has a different shape per
+device and orientation, so one exact crop cannot fit them all.
+
+- **The card is unchanged:** its 3:4 frame, with a saved centre point and zoom.
+- **The details page saves only a focus point** (replaced 2026-10-13 by only a zoom, see below)**:** the spot of the image (a fraction across and down) that must stay in
+  view. The image always fills the screen and is placed as close to centred on that point as it can be. Until it is
+  set, the centre of the image.
+- **The editor's "Details page" tab** becomes: tap or drag to set the focus point, with a portrait and a landscape preview
+  side by side. The editor mockup still shows the old 16:9 frame; it is redrawn when the editor's turn comes.
+
+## Change (user, 2026-10-13): the details page saves only a zoom
+
+For the details page, save only a **zoom** per mod, and no position. A position is hard to get right for the details
+page, because the page shows the image in a different shape per device and orientation: covering the whole page in
+portrait, and whole in a band left of the cards in landscape (see [main-form-ui-redesign.md](main-form-ui-redesign.md)).
+
+- **This replaces the focus point** of the 2026-10-09 change above: the image stays centred and the saved zoom
+  enlarges it around its middle.
+- **The zoom is mostly for landscape.** There the image is shown whole, so the character is quite small when the
+  decoration around it takes up a lot of the image. Zooming in cuts the decoration off and shows the character larger;
+  that cut is intended.
+- **A character that is not in the middle of its image** probably does not need a position on the details page.
+- **The card still needs both:** its saved centre point and its zoom, for its frame of one fixed shape.
+- **The editor's "Details page" tab** is worked out when the editor is built.
+
+## Change (user, 2026-10-13): the card's frame is square
+
+Built as 3:4, the cards came out too upright, so the card's frame is a square (1:1) now; see
+[mod-card-size-setting.md](mod-card-size-setting.md) for the comparison. Everything else about the card stays: one
+fixed shape at every card size and orientation in both apps, a saved centre point and zoom, always filled. The editor's
+"Card" tab and its small card preview use the square frame; the editor mockup still shows 3:4 and is redrawn when the
+editor's turn comes. Wherever this file says 3:4 above, read square.

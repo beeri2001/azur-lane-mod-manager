@@ -1,4 +1,5 @@
 using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Controls;
 
@@ -22,6 +23,6 @@ public class App : Application
         // The theme the user chose last time, before anything is shown.
         _themeService.Apply();
 
-        return new Window(new NavigationPage(_mainPage)) { Title = "Azur Lane Mod Manager" };
+        return new Window(new NavigationPage(_mainPage)) { Title = DisplayableText.Common.AppName };
     }
 }

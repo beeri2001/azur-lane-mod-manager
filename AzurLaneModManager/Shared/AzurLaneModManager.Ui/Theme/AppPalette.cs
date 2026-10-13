@@ -111,8 +111,76 @@ public static class AppPalette
         public const string SearchLight = "#F2F4F7";
         public const string SearchDark = "#2A2F37";
 
+        /// <summary>A thin line between two rows that share one card.</summary>
+        public const string DividerLight = "#E6EAF0";
+        public const string DividerDark = "#2F343C";
+
         /// <summary>The dimmed area behind a popup.</summary>
         public const string PopupBackdrop = "#80000000";
+
+        /// <summary>
+        /// A window that floats above the page, such as the progress window: lighter than the page in the dark theme, and
+        /// lifted from it by a shadow in the light theme.
+        /// </summary>
+        public const string FloatingLight = "#FFFFFF";
+        public const string FloatingDark = "#1E2530";
+        public const string FloatingShadow = "#000000";
+    }
+
+    /// <summary>The accent of the home page: the library tile, the icons on tinted squares and the main action button.</summary>
+    public static class Accent
+    {
+        public const string TileLight = "#E3EEFB";
+        public const string TileDark = "#1A2A44";
+
+        /// <summary>An icon or a secondary line on a tile or a tinted square.</summary>
+        public const string IconLight = "#1565C0";
+        public const string IconDark = "#90CAF9";
+
+        /// <summary>The fill of the main action button, with <see cref="Text.OnAccent"/> on it.</summary>
+        public const string Action = "#1565C0";
+
+        /// <summary>How see-through the tinted square behind an icon is (0 to 1).</summary>
+        public const float IconTintAlpha = 0.22f;
+
+        /// <summary>How see-through the tint of a status card that needs attention is (0 to 1).</summary>
+        public const float AttentionTintAlpha = 0.18f;
+    }
+
+    /// <summary>
+    /// The mod details page, which lies over the mod's preview image. It looks the same in the light and the dark
+    /// theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
+    /// </summary>
+    public static class Details
+    {
+        /// <summary>The page where the image does not reach, and what the darkening ends in there.</summary>
+        public const string Page = "#121212";
+
+        /// <summary>The darkening over the image, from not at all to almost covering it.</summary>
+        public const string ScrimClear = "#00121212";
+        public const string ScrimFaint = "#26121212";
+        public const string ScrimLight = "#59121212";
+        public const string ScrimStrong = "#D1121212";
+        public const string ScrimFull = "#F0121212";
+
+        public const string Text = "#F1F3F5";
+        /// <summary>The line under the name.</summary>
+        public const string SecondaryText = "#C3CAD3";
+        /// <summary>The names of the rows, and a text that stands in for a missing one.</summary>
+        public const string LabelText = "#9AA3AE";
+
+        /// <summary>A card, slightly see-through so the image shows.</summary>
+        public const string Card = "#D123272E";
+        /// <summary>A button or a chip on the page or on a card.</summary>
+        public const string Control = "#2F343C";
+        /// <summary>The line between two rows of a card.</summary>
+        public const string Divider = "#14FFFFFF";
+        /// <summary>The round back button over the image.</summary>
+        public const string BackButton = "#8C121212";
+
+        /// <summary>The card that says what stopped an install, and its warning icon.</summary>
+        public const string ProblemCard = "#F03A2A1A";
+        public const string ProblemIcon = "#FFB74D";
     }
 
     public static class SecondaryButton
@@ -143,5 +211,11 @@ public static class AppPalette
         /// </summary>
         public static string ForName(string modName) =>
             Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Count];
+
+        /// <summary>
+        /// The background at a position, for a row of made-up cards; the colours repeat after the last one.
+        /// </summary>
+        public static string At(int index) =>
+            Backgrounds[index % Backgrounds.Count];
     }
 }

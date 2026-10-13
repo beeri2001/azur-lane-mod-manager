@@ -38,9 +38,14 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    `INavigationService`) and verified on the MuMu
    emulator: opens at startup when Shizuku isn't running, follows the live state (stopping Shizuku while it
    is open switches it to "not running"), closes by itself when Shizuku becomes ready, and opens on demand
-   from a "Shizuku settings" button. The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
+   from a "Shizuku settings" button (since 2026-10-13: from the home page's Shizuku status card). The mid-use trigger (catching `AzurLaneFileAccessUnavailableException`
    and opening the form) is wired in the debug page but not exercised yet, since the debug test services
    catch their own errors; the real screens will exercise it.
+   **Changed 2026-10-13** ([shizuku-form-opening-redesign.md](Backlog/shizuku-form-opening-redesign.md)): the form no
+   longer opens at startup. It opens from the home page's Shizuku card, from the settings' "Shizuku" button, and when an
+   install or uninstall cannot reach the game's files: the library and the mod details page recognise the
+   `AzurLaneFileAccessUnavailableException` inside the installer's failure and open the form where they used to show
+   "Could not install". The check of the installed mods stays quiet.
 2. **Api connection.** Discovery status (searching / found `<name/IP>` / not found), manual-IP entry as the
    fallback (see [architecture-overview.md](architecture-overview.md)), and a persistent "working offline
    from cache, last synced `<time>`" banner when the Api isn't currently reachable - the local SQLite cache
@@ -53,7 +58,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    **First version built 2026-09-25** (`ModListPage`, XAML, reached from the home page's "Mod library" button):
    lists the mods from the local SQLite catalog as a grid of cards (user's request: more modern, quicker
    overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip,
-   the name, and character/category plus file count. The column count follows the screen width (2 on a phone
+   the name, and character/category plus file count. The column count follows the screen width and, since 2026-10-13, the card size chosen in the settings (2 on a phone
    in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
    page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
    page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs
@@ -63,14 +68,23 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    somewhere in the mod's name, ship, category, subcategory, description, authors, tags or file names; case, accents and
    word order do not matter, and there is no ranking, see `ModSearch` in Mods) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
    2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
-   button. The State options are generated from the `ModListStatus` enum, the Type and Subtype options from the
-   categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
+   button. The State options are generated from the `ModListStatus` enum, without "Installing" and "Uninstalling"
+   (user, 2026-10-13: they last only a moment, so they are no use to filter on); the Type and Subtype options come
+   from the categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
    with "All ..." first. On a narrow (portrait) screen the three buttons share one row, so while nothing is chosen a
    button just says "State", "Type" or "Subtype" (the popup still lists "All ..."); a chosen value is shown in full.
-   A line above the cards shows "X of Y mods". The filters are kept when leaving and returning to the page.
+   The search box shows "X of Y mods" at its right end. The filters are kept when leaving and returning to the page.
+   **Height (2026-10-13, user: the header and filters were too tall):** the search box and the filter buttons are less
+   tall, the count has no line of its own, and in landscape the filters lie next to the search box in one row (in portrait
+   under it), so the height is for the cards. The navigation bar (title and back button) is less tall in landscape
+   as well, on every page. See
+   [Backlog/library-header-height.md](Backlog/library-header-height.md).
    **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
    shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
    rounded card, closed by tapping outside or with the back button) listing the options, each with its colour.
+   The card is as tall as its options and they scroll when the page is not tall enough for all of them (the phone
+   held sideways); the dimming covers the page up to the screen's edges, also the strip a phone keeps free for the camera
+   cutout, but not the title bar.
    State options use the status colours (the same as the cards' chips), the type options have no colour of their own
    (user, 2026-09-25: colours for mod types are not needed; they use the neutral filter grey), the
    subtypes have fixed colours (static grey, dynamic sky blue, live2d pink) that also tint the text area of the
@@ -98,6 +112,15 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    (`ModDetailsPage`, opened by a small button on every card, or automatically when installing hits a problem) - see
    [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md). The install/uninstall toggle itself lives on the
    card, not this page: tapping a card installs or removes it directly, no confirmation popup (decided 2026-09-26).
+   **Rebuilt 2026-10-13** ([main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)): the mod's preview is the
+   background of the whole page, which opens as a modal page over the whole window (so it has no navigation bar, and
+   nothing shifts while it opens and closes) with a round back button; over it the name, a line with the
+   ship, the type and the number of files, the state with an **Install** / **Uninstall** button (the page can now
+   install and uninstall a mod too), a tinted card for what stopped an install with "Replace ... and install" inside
+   it, "About", and a card with the authors, the tags and the files (closed to "N game files", a tap shows the list).
+   Portrait puts all of it at the bottom of the page under the image; landscape puts the head in the image's
+   bottom-left corner and the cards on the right. The page looks the same in the light and the dark theme. What a
+   card tap and the page's buttons do is in one place, `ModInstallActions`.
 5. **Apply/remove progress + result.** Triggered by tapping the card: writes the mod's already-synced local files via
    the existing Shizuku writer, and records the result purely locally - there is no report to the Api, by decision (see
    `mobile-api-contract.md`). Built: a multi-file mod that partially succeeds (or an install/removal cut short by the
@@ -117,8 +140,20 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    a Theme section with three choices: "Follow phone" (the default), "Light" and "Dark". The choice applies at once,
    is remembered (Preferences, key `AppTheme`) and is applied again at startup (`ThemeService`, which sets
    `Application.UserAppTheme`). While the choice is "Follow phone", the app changes with the phone's theme even
-   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet; the server
-   address and Shizuku buttons are still on the home page.
+   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet.
+   **Since 2026-10-13** (the home page of the UI redesign, [main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)):
+   the screen opens from a gear in the home page's navigation bar, and the "Server address" entry moved here from the
+   home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card, and
+   from a "Shizuku" button under "Connections" too.
+   **Restyled 2026-10-13** like the mockup: two sections with small upper-case headers. "Appearance" has a card with
+   the theme as three choices next to each other (`ChoiceView`, the chosen one tinted in its colour), and a card with
+   the mod card size: Small, Medium or Large, a preview of made-up cards and the number of columns that gives on
+   this phone ([mod-card-size-setting.md](Backlog/mod-card-size-setting.md)). The library's columns follow that choice
+   (`ModCardSizeService`), and a card's preview is a square frame at every size. "Connections" is one card with two
+   rows, each a title, a line saying where it stands and an arrow: "Mod server address" ("Found automatically ·
+   192.168.1.20:5050", "Entered by hand · ..." when the server is at the address the user typed in, "Searching…" or
+   "Not found"; a tap asks for the address) and "Shizuku" (its state, for example "Not running"; a tap opens the
+   Shizuku form). Both lines follow the live state (`SettingsViewModel`).
 
 ## Decisions
 

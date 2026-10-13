@@ -1,135 +1,114 @@
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
-using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Progress;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The home page: where the Shizuku connection, the mod server and the library sync stand, and the way to every other
-/// page. Searches for the Api when the app starts and opens the Shizuku form when Shizuku is not available.
+/// The home page: a status card each for the Shizuku connection, the mod server and the library sync, and the way to the
+/// mod library, the game and the settings. Searches for the Api when the app starts. A job's progress is not shown
+/// here: the floating progress window shows it on every page.
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
+    private static readonly Dictionary<ShizukuState, string> HintsByShizukuState = new Dictionary<ShizukuState, string>
+    {
+        [ShizukuState.NotInstalled] = DisplayableText.Home.ShizukuNotInstalledHint,
+        [ShizukuState.NotRunning] = DisplayableText.Home.ShizukuNotRunningHint,
+        [ShizukuState.PermissionRequired] = DisplayableText.Home.ShizukuPermissionRequiredHint,
+        [ShizukuState.PermissionDenied] = DisplayableText.Home.ShizukuPermissionDeniedHint,
+        [ShizukuState.Ready] = DisplayableText.Home.ShizukuReadyHint
+    };
+
     // A sync that missed some files (ModSyncFailure.FilesFailed) is described by its result instead.
     private static readonly Dictionary<ModSyncFailure, string> TextsBySyncFailure = new Dictionary<ModSyncFailure, string>
     {
-        [ModSyncFailure.NoApiFound] = "No mod server found yet",
-        [ModSyncFailure.ApiUnreachable] = "Sync failed: the mod server did not answer",
-        [ModSyncFailure.ApiError] = "Sync failed: the mod server reported an error",
-        [ModSyncFailure.InvalidAnswer] = "Sync failed: the mod server's answer could not be read",
-        [ModSyncFailure.LocalStorageFailed] = "Sync failed: could not save on this phone",
-        [ModSyncFailure.Unexpected] = "Sync failed: something went wrong"
+        [ModSyncFailure.NoApiFound] = DisplayableText.Home.SyncNoApiFound,
+        [ModSyncFailure.ApiUnreachable] = DisplayableText.Home.SyncApiUnreachable,
+        [ModSyncFailure.ApiError] = DisplayableText.Home.SyncApiError,
+        [ModSyncFailure.InvalidAnswer] = DisplayableText.Home.SyncInvalidAnswer,
+        [ModSyncFailure.LocalStorageFailed] = DisplayableText.Home.SyncLocalStorageFailed,
+        [ModSyncFailure.Unexpected] = DisplayableText.Home.SyncUnexpected
     };
 
     private readonly ShizukuService _shizukuService;
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ModSyncService _modSyncService;
-    private readonly IProgressService _progressService;
-    private readonly ProgressRefreshThrottle _progressRefreshThrottle;
+    private readonly ModCatalogStore _modCatalogStore;
     private readonly INavigationService _navigationService;
-    private readonly IDialogService _dialogService;
     private readonly IGameLauncher _gameLauncher;
+    private readonly RelayCommand _openGameCommand;
     private bool _startupDone;
     private bool _isGameInstalled;
-    private string _shizukuStatusText = string.Empty;
-    private Color _shizukuStatusColor = AppColors.StatusNotInstalled;
-    private string _apiStatusText = string.Empty;
-    private Color _apiStatusColor = AppColors.StatusPending;
-    private string _syncStatusText = string.Empty;
-    private Color _syncStatusColor = AppColors.StatusNotInstalled;
+    private string _libraryCountsText = string.Empty;
 
-    public string ShizukuStatusText
-    {
-        get => _shizukuStatusText;
-        private set => SetProperty(ref _shizukuStatusText, value);
-    }
+    /// <summary>
+    /// Where the Shizuku connection stands; a tap opens the Shizuku form.
+    /// </summary>
+    public StatusCard ShizukuCard { get; }
 
-    public Color ShizukuStatusColor
-    {
-        get => _shizukuStatusColor;
-        private set => SetProperty(ref _shizukuStatusColor, value);
-    }
+    /// <summary>
+    /// Whether the mod server (the Api) was found; a tap searches for it again.
+    /// </summary>
+    public StatusCard ApiCard { get; }
 
-    public string ApiStatusText
-    {
-        get => _apiStatusText;
-        private set => SetProperty(ref _apiStatusText, value);
-    }
+    /// <summary>
+    /// How the last sync of the library went; a tap syncs, also when the last sync succeeded.
+    /// </summary>
+    public StatusCard SyncCard { get; }
 
-    public Color ApiStatusColor
+    /// <summary>
+    /// The line on the library tile: how many mods the library has and how many are installed. Empty until it was counted.
+    /// </summary>
+    public string LibraryCountsText
     {
-        get => _apiStatusColor;
-        private set => SetProperty(ref _apiStatusColor, value);
-    }
-
-    public string SyncStatusText
-    {
-        get => _syncStatusText;
-        private set => SetProperty(ref _syncStatusText, value);
-    }
-
-    public Color SyncStatusColor
-    {
-        get => _syncStatusColor;
-        private set => SetProperty(ref _syncStatusColor, value);
+        get => _libraryCountsText;
+        private set => SetProperty(ref _libraryCountsText, value);
     }
 
     /// <summary>
-    /// Whether Azur Lane is installed, checked each time the page appears. While it is, the page shows the "Open Azur Lane"
-    /// button; while it is not, a chip that says so takes the button's place (<see cref="IsGameNotInstalled"/>).
+    /// Whether Azur Lane is installed, checked each time the page appears. While it is not, the game button is disabled and
+    /// says so (<see cref="GameButtonText"/>).
     /// </summary>
     public bool IsGameInstalled
     {
         get => _isGameInstalled;
         private set
         {
-            if (SetProperty(ref _isGameInstalled, value))
-                OnPropertyChanged(nameof(IsGameNotInstalled));
+            if (!SetProperty(ref _isGameInstalled, value))
+                return;
+
+            OnPropertyChanged(nameof(GameButtonText));
+            _openGameCommand.RaiseCanExecuteChanged();
         }
     }
 
-    public bool IsGameNotInstalled => !_isGameInstalled;
+    public string GameButtonText => _isGameInstalled ? DisplayableText.Home.OpenAzurLane : DisplayableText.Home.AzurLaneNotInstalled;
 
     /// <summary>
-    /// What the page does whenever it appears: check whether the game is installed. The first time it also searches for the
-    /// Api, and opens the Shizuku form when Shizuku is not available.
+    /// What the page does whenever it appears: check whether the game is installed and count the library's mods. The first
+    /// time it also searches for the Api.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
     /// <summary>
-    /// Start Azur Lane. The button is only shown while the game is installed (<see cref="IsGameInstalled"/>).
+    /// Start Azur Lane. Cannot run while the game is not installed (<see cref="IsGameInstalled"/>).
     /// </summary>
-    public ICommand OpenGameCommand { get; }
-
-    /// <summary>
-    /// Search for the Api again (tapping the mod server chip).
-    /// </summary>
-    public ICommand SearchApiCommand { get; }
-
-    /// <summary>
-    /// Sync the library with the Api (tapping the library chip).
-    /// </summary>
-    public ICommand SyncCommand { get; }
+    public ICommand OpenGameCommand => _openGameCommand;
 
     public ICommand OpenModLibraryCommand { get; }
-
-    /// <summary>
-    /// Ask for the address of the computer that runs the Api, for networks where the automatic search cannot work.
-    /// </summary>
-    public ICommand EnterServerAddressCommand { get; }
-
-    public ICommand OpenShizukuFormCommand { get; }
 
     public ICommand OpenSettingsCommand { get; }
 
@@ -138,9 +117,8 @@ public sealed class MainViewModel : ViewModelBase
         IShizukuFormLauncher shizukuFormLauncher,
         ApiDiscoveryService apiDiscoveryService,
         ModSyncService modSyncService,
-        IProgressService progressService,
+        ModCatalogStore modCatalogStore,
         INavigationService navigationService,
-        IDialogService dialogService,
         IGameLauncher gameLauncher,
         IEventBus eventBus,
         IErrorReporter errorReporter) : base(errorReporter)
@@ -149,20 +127,25 @@ public sealed class MainViewModel : ViewModelBase
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscoveryService = apiDiscoveryService;
         _modSyncService = modSyncService;
-        _progressService = progressService;
+        _modCatalogStore = modCatalogStore;
         _navigationService = navigationService;
-        _dialogService = dialogService;
         _gameLauncher = gameLauncher;
-        _isGameInstalled = _gameLauncher.IsInstalled;
 
+        _isGameInstalled = _gameLauncher.IsInstalled;
         AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
-        OpenGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch);
-        SearchApiCommand = CreateCommand("Searching for the mod server", _apiDiscoveryService.Start);
-        SyncCommand = CreateAsyncCommand("Syncing the library", SyncAsync);
+        _openGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch, () => _isGameInstalled);
         OpenModLibraryCommand = CreateAsyncCommand("Opening the mod library", _navigationService.PushAsync<ModListViewModel>);
-        EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
-        OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync);
         OpenSettingsCommand = CreateAsyncCommand("Opening the settings", _navigationService.PushAsync<SettingsViewModel>);
+
+        ShizukuCard = new StatusCard(
+            DisplayableText.Home.ShizukuTitle,
+            CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync));
+        ApiCard = new StatusCard(
+            DisplayableText.Home.ApiTitle,
+            CreateCommand("Searching for the mod server", _apiDiscoveryService.Start));
+        SyncCard = new StatusCard(
+            DisplayableText.Home.SyncTitle,
+            CreateAsyncCommand("Syncing the library", SyncAsync));
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
@@ -171,8 +154,7 @@ public sealed class MainViewModel : ViewModelBase
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
-        // The view model lives as long as the app, like its subscriptions, so the throttle is never disposed.
-        _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, RefreshSyncProgress, errorReporter);
+        eventBus.Subscribe<ModInstallStateChanged>(OnModInstallStateChanged, EventDelivery.OnMainThread);
     }
 
     private async Task AppearAsync()
@@ -180,34 +162,18 @@ public sealed class MainViewModel : ViewModelBase
         // The game may have been installed or removed since the page last showed.
         IsGameInstalled = _gameLauncher.IsInstalled;
 
-        if (_startupDone)
-            return;
+        if (!_startupDone)
+        {
+            _startupDone = true;
+            _apiDiscoveryService.Start();
+        }
 
-        _startupDone = true;
-        _apiDiscoveryService.Start();
-        await _shizukuFormLauncher.ShowIfUnavailableAsync();
+        await RefreshLibraryCountsAsync();
     }
 
     // The sync hashes and copies files, which must not happen on the main thread. It reports its own failures.
     private Task SyncAsync() =>
         Task.Run(_modSyncService.SyncAsync);
-
-    private async Task EnterServerAddressAsync()
-    {
-        string? address = await _dialogService.PromptAsync(
-            "Mod server",
-            "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)",
-            "Connect",
-            "Cancel",
-            _apiDiscoveryService.SavedAddress ?? string.Empty,
-            Keyboard.Url);
-
-        if (address is null)
-            return;
-
-        if (!await _apiDiscoveryService.UseAddressAsync(address))
-            await _dialogService.AlertAsync("Could not connect", $"Nothing at '{address}' answered like the mod server. Check the address, that the Api is running, and that the firewall allows it.", "OK");
-    }
 
     private void OnShizukuStateChanged(object? sender, EventArgs eventArgs) =>
         ShowShizukuState(_shizukuService.State);
@@ -215,38 +181,45 @@ public sealed class MainViewModel : ViewModelBase
     private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         ShowApiState(discoveryChange.State, discoveryChange.Api);
 
-    private void OnSyncStateChanged(SyncStateChanged syncChange) =>
+    // A sync that ended may have added or removed mods.
+    private async Task OnSyncStateChanged(SyncStateChanged syncChange)
+    {
         ShowSyncStatus(syncChange.Status);
 
-    // A refresh can run after the sync ended; then the text of the status it ended with stays.
-    private void RefreshSyncProgress()
-    {
-        ModSyncStatus status = _modSyncService.Status;
-        if (status.State == ModSyncState.Syncing)
-            ShowSyncStatus(status);
+        if (syncChange.Status.State is ModSyncState.Synced or ModSyncState.Failed)
+            await RefreshLibraryCountsAsync();
     }
 
-    private void ShowShizukuState(ShizukuState state)
+    private async Task OnModInstallStateChanged(ModInstallStateChanged change) =>
+        await RefreshLibraryCountsAsync();
+
+    // The catalog is a database, so it is read in the background.
+    private async Task RefreshLibraryCountsAsync()
     {
-        ShizukuStatusText = $"Shizuku: {state}";
-        ShizukuStatusColor = state.ToColor();
+        IReadOnlyList<Mod> mods = await Task.Run(GetModsAsync);
+        int installedCount = mods.Count(mod => mod.InstallState is not null && mod.InstallState.Status == ModInstallStatus.Installed);
+        LibraryCountsText = DisplayableText.Home.LibraryCounts(mods.Count, installedCount);
+
+        Task<IReadOnlyList<Mod>> GetModsAsync() =>
+            _modCatalogStore.GetModsAsync();
     }
+
+    // Anything but ready needs the user: the card is tinted and says what a tap does.
+    private void ShowShizukuState(ShizukuState state) =>
+        ShizukuCard.Show(state.ToLabel(), HintsByShizukuState[state], state.ToColor(), needsAttention: state != ShizukuState.Ready);
 
     private void ShowApiState(ApiDiscoveryState state, DiscoveredApi? api)
     {
         switch (state)
         {
             case ApiDiscoveryState.Found when api is not null:
-                ApiStatusText = $"Mod server: found at {api.BaseUri.Host}";
-                ApiStatusColor = AppColors.StatusInstalled;
+                ApiCard.Show(DisplayableText.Home.ApiConnected, api.BaseUri.Authority, AppColors.StatusInstalled, needsAttention: false);
                 break;
             case ApiDiscoveryState.NotFound:
-                ApiStatusText = "Mod server: not found (tap to search again)";
-                ApiStatusColor = AppColors.StatusWarning;
+                ApiCard.Show(DisplayableText.Home.ApiNotFound, DisplayableText.Home.ApiNotFoundHint, AppColors.StatusWarning, needsAttention: true);
                 break;
             default:
-                ApiStatusText = "Mod server: searching...";
-                ApiStatusColor = AppColors.StatusPending;
+                ApiCard.Show(DisplayableText.Home.ApiSearching, DisplayableText.Home.ApiSearchingHint, AppColors.StatusPending, needsAttention: false);
                 break;
         }
     }
@@ -256,53 +229,29 @@ public sealed class MainViewModel : ViewModelBase
         switch (status.State)
         {
             case ModSyncState.Syncing:
-                SyncStatusText = DescribeSyncProgress();
-                SyncStatusColor = AppColors.StatusPending;
+                SyncCard.Show(DisplayableText.Home.SyncSyncing, DisplayableText.Home.SyncSyncingHint, AppColors.StatusPending, needsAttention: false);
                 break;
             case ModSyncState.Synced when status.Result is not null:
-                SyncStatusText = $"Library: {DescribeResult(status.Result)}";
-                SyncStatusColor = AppColors.StatusInstalled;
+                SyncCard.Show(DisplayableText.Home.SyncUpToDate, DescribeResult(status.Result), AppColors.StatusInstalled, needsAttention: false);
+                break;
+            case ModSyncState.Failed when status.Result is not null:
+                // It ran to its end but missed some files.
+                SyncCard.Show(DisplayableText.Home.SyncFilesFailed, DisplayableText.Home.SyncFilesFailedHint(status.Result.FailedFileCount), AppColors.StatusWarning, needsAttention: true);
                 break;
             case ModSyncState.Failed:
-                SyncStatusText = $"Library: {DescribeFailure(status)} (tap to retry)";
-                SyncStatusColor = AppColors.StatusWarning;
+                SyncCard.Show(DisplayableText.Home.SyncFailed, DisplayableText.Home.SyncFailedHint(DescribeFailure(status.Failure)), AppColors.StatusWarning, needsAttention: true);
                 break;
             default:
-                SyncStatusText = "Library: not synced yet";
-                SyncStatusColor = AppColors.StatusNotInstalled;
+                SyncCard.Show(DisplayableText.Home.SyncNotSynced, DisplayableText.Home.SyncNotSyncedHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
         }
     }
 
-    // The count of files shows once the first download is done.
-    private string DescribeSyncProgress()
-    {
-        IEnumerable<ProgressSnapshot> query =
-            from operation in _progressService.GetOperations()
-            where operation.Kind is ModSyncProgressKind.Sync
-            from nestedGroup in operation.Groups
-            where nestedGroup.Kind is ModSyncProgressKind.Downloads
-            select nestedGroup;
-
-        ProgressSnapshot? downloads = query.FirstOrDefault();
-        if (downloads is not null && downloads.DoneCount > 0)
-            return $"Library: Syncing... {downloads.DoneCount} of {downloads.TotalCount} files";
-
-        return "Library: Syncing...";
-    }
-
     private static string DescribeResult(ModSyncResult result) =>
-        $"Synced {result.ModCount} mods ({result.AddedModCount} new, {result.ChangedModCount} changed, {result.RemovedModCount} removed, {result.DownloadedFileCount} files downloaded)";
+        DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount + result.ChangedModCount + result.RemovedModCount, result.DownloadedFileCount);
 
-    // A sync that ran to its end but missed some files still says what it did.
-    private static string DescribeFailure(ModSyncStatus status)
-    {
-        if (status.Result is not null)
-            return $"{DescribeResult(status.Result)}, {status.Result.FailedFileCount} files failed";
-
-        if (status.Failure is ModSyncFailure failure && TextsBySyncFailure.TryGetValue(failure, out string? text))
-            return text;
-
-        return TextsBySyncFailure[ModSyncFailure.Unexpected];
-    }
+    private static string DescribeFailure(ModSyncFailure? failure) =>
+        failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? text)
+            ? text
+            : DisplayableText.Home.SyncUnexpected;
 }

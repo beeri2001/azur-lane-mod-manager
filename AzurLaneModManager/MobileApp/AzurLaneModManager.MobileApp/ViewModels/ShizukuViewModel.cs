@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
@@ -91,24 +92,24 @@ public sealed class ShizukuViewModel : ViewModelBase
         (string status, string detail, string? actionText) = state switch
         {
             ShizukuState.NotInstalled => (
-                "Shizuku is not installed",
-                "This app needs Shizuku to read and change the game's files.",
-                "Get Shizuku"),
+                DisplayableText.Shizuku.NotInstalledStatus,
+                DisplayableText.Shizuku.NotInstalledDetail,
+                DisplayableText.Shizuku.GetShizuku),
             ShizukuState.NotRunning => (
-                "Shizuku is not running",
-                "Open Shizuku and tap Start, then come back here.",
-                "Open Shizuku"),
+                DisplayableText.Shizuku.NotRunningStatus,
+                DisplayableText.Shizuku.NotRunningDetail,
+                DisplayableText.Shizuku.OpenShizuku),
             ShizukuState.PermissionRequired => (
-                "Permission needed",
-                "Allow this app in Shizuku so it can read and change the game's files.",
-                "Grant permission"),
+                DisplayableText.Shizuku.PermissionRequiredStatus,
+                DisplayableText.Shizuku.PermissionRequiredDetail,
+                DisplayableText.Shizuku.GrantPermission),
             ShizukuState.PermissionDenied => (
-                "Permission denied",
-                "Allow this app in Shizuku's list of authorized apps, then come back here.",
-                "Open Shizuku"),
+                DisplayableText.Shizuku.PermissionDeniedStatus,
+                DisplayableText.Shizuku.PermissionDeniedDetail,
+                DisplayableText.Shizuku.OpenShizuku),
             ShizukuState.Ready => (
-                "Shizuku is ready",
-                "This app can access the game's files.",
+                DisplayableText.Shizuku.ReadyStatus,
+                DisplayableText.Shizuku.ReadyDetail,
                 null),
             _ => (state.ToString(), string.Empty, null)
         };

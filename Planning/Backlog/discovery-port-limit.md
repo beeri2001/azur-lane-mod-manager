@@ -19,7 +19,7 @@ computer (a home server, a Pi), not only the phone owner's PC. The phone's `ApiD
 ## The remaining gap
 
 Only where mDNS does not work **and** the Api's port is not the default: the scan cannot find it. The user types the address
-with the port once ("Server address"; the dialog says the port can be added, `192.168.1.20:6000`), and it is remembered. The gap
+with the port once ("Mod server address" in the settings; the dialog says the port can be added, `192.168.1.20:6000`), and it is remembered. The gap
 that stays is a host whose IP changes later while mDNS still does not work and the port is custom: then the address has to be
 typed again.
 

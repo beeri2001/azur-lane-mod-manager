@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- One job in the progress window, or only its bar in the minimised pill. Grows out of nothing when it is new and shrinks
+     back when it leaves; the outer grid clips the content while it is smaller than it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:progress="clr-namespace:AzurLaneModManager.Progress.Ui"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             x:Class="AzurLaneModManager.Progress.Ui.ProgressEntryView"
+             x:DataType="progress:ProgressEntry">
+    <Grid x:Name="ClipGrid"
+          IsClippedToBounds="True">
+        <VerticalStackLayout x:Name="EntryStack"
+                             Spacing="4"
+                             Padding="0,0,0,10"
+                             VerticalOptions="Start">
+            <Grid x:Name="DetailsGrid"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12">
+                <Label Text="{Binding Title}"
+                       FontAttributes="Bold"
+                       FontSize="14"
+                       MaxLines="1"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="1"
+                       Text="{Binding CountText}"
+                       IsVisible="{Binding HasCount}"
+                       FontSize="13"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+            </Grid>
+            <!-- Its progress is not bound: the code-behind glides it to each new value. -->
+            <ProgressBar x:Name="Bar"
+                         HeightRequest="6"
+                         ProgressColor="{Binding BarColor}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

@@ -1,75 +1,171 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.MainPage"
              x:DataType="viewModels:MainViewModel"
-             Title="Azur Lane Mod Manager">
-    <ScrollView>
-        <VerticalStackLayout Padding="24,48"
-                             Spacing="18"
-                             MaximumWidthRequest="480"
-                             HorizontalOptions="Center">
-            <Label Text="Azur Lane Mod Manager"
-                   FontAttributes="Bold"
-                   FontSize="30"
-                   HorizontalTextAlignment="Center" />
+             Title="{x:Static texts:DisplayableText+Common.AppName}"
+             SafeAreaEdges="Container">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static texts:DisplayableText+Home.Settings}"
+                     Command="{Binding OpenSettingsCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                 Glyph="{x:Static theme:AppIcons.Settings}"
+                                 Color="{x:Static theme:AppColors.NavigationBarText}"
+                                 Size="22" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
 
-            <!--#region Status chips -->
-            <Border BackgroundColor="{Binding ShizukuStatusColor}"
-                    Style="{DynamicResource StatusChip}">
-                <Label Text="{Binding ShizukuStatusText}"
-                       Style="{DynamicResource StatusChipLabel}" />
-            </Border>
-            <Border BackgroundColor="{Binding ApiStatusColor}"
-                    Style="{DynamicResource StatusChip}">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding SearchApiCommand}" />
-                </Border.GestureRecognizers>
-                <Label Text="{Binding ApiStatusText}"
-                       Style="{DynamicResource StatusChipLabel}" />
-            </Border>
-            <Border BackgroundColor="{Binding SyncStatusColor}"
-                    Style="{DynamicResource StatusChip}">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding SyncCommand}" />
-                </Border.GestureRecognizers>
-                <Label Text="{Binding SyncStatusText}"
-                       Style="{DynamicResource StatusChipLabel}" />
-            </Border>
+    <ScrollView x:Name="PageScrollView"
+                SizeChanged="OnPageScrollViewSizeChanged">
+        <!-- Two panels, placed by the code-behind: under each other in portrait, next to each other in landscape. -->
+        <Grid x:Name="RootGrid"
+              Padding="16"
+              RowSpacing="14"
+              ColumnSpacing="16"
+              HorizontalOptions="Fill">
+
+            <!--#region Status cards -->
+            <VerticalStackLayout x:Name="StatusPanel"
+                                 Spacing="12"
+                                 VerticalOptions="Start">
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="12">
+                    <views:StatusCardView Grid.Column="0"
+                                          BindingContext="{Binding ShizukuCard}" />
+                    <views:StatusCardView Grid.Column="1"
+                                          BindingContext="{Binding ApiCard}" />
+                </Grid>
+
+                <!--#region Sync card -->
+                <Border Padding="0"
+                        StrokeThickness="0"
+                        BindingContext="{Binding SyncCard}"
+                        x:DataType="viewModels:StatusCard"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TapCommand}" />
+                    </Border.GestureRecognizers>
+                    <!-- The tint is on the layout, not the border (see StatusCardView). -->
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="14"
+                          Padding="14,12"
+                          BackgroundColor="{Binding AttentionTint}">
+                        <Border Grid.Column="0"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconTintLight}, Dark={x:Static theme:AppColors.AccentIconTintDark}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Label Text="{x:Static theme:AppIcons.RefreshCw}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="22"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconLight}, Dark={x:Static theme:AppColors.AccentIconDark}}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="2"
+                                             VerticalOptions="Center">
+                            <Label Text="{Binding Title}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                            <Label Text="{Binding State}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   MaxLines="1"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Hint}"
+                                   FontSize="12"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
+                                   MaxLines="2"
+                                   LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <!--#endregion -->
+            </VerticalStackLayout>
             <!--#endregion -->
 
-            <BoxView HeightRequest="8"
-                     Color="Transparent" />
+            <!--#region Library and game -->
+            <Grid x:Name="ActionPanel"
+                  RowDefinitions="*,Auto"
+                  RowSpacing="12">
+                <!--#region Library tile -->
+                <Border Grid.Row="0"
+                        Padding="20"
+                        MinimumHeightRequest="140"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentTileLight}, Dark={x:Static theme:AppColors.AccentTileDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenModLibraryCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="6"
+                                         VerticalOptions="End">
+                        <Label Text="{x:Static theme:AppIcons.LayoutGrid}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="30"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconLight}, Dark={x:Static theme:AppColors.AccentIconDark}}" />
+                        <Label Text="{x:Static texts:DisplayableText+Home.ModLibrary}"
+                               FontSize="22"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding LibraryCountsText}"
+                               FontSize="13"
+                               Opacity="0.75" />
+                    </VerticalStackLayout>
+                </Border>
+                <!--#endregion -->
 
-            <!--#region Game -->
-            <Button Text="Mod library"
-                    Style="{DynamicResource PrimaryButton}"
-                    Command="{Binding OpenModLibraryCommand}" />
-            <Button Text="Open Azur Lane"
-                    IsVisible="{Binding IsGameInstalled}"
-                    Style="{DynamicResource SecondaryButton}"
-                    Command="{Binding OpenGameCommand}" />
-            <Border BackgroundColor="{x:Static theme:AppColors.StatusWarning}"
-                    IsVisible="{Binding IsGameNotInstalled}"
-                    Style="{DynamicResource StatusChip}">
-                <Label Text="Azur Lane (EN) is not installed"
-                       Style="{DynamicResource StatusChipLabel}" />
-            </Border>
+                <!--#region Game button -->
+                <!-- Shown also while the game is not installed: disabled then, and saying so. -->
+                <Button Grid.Row="1"
+                        Text="{Binding GameButtonText}"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        CornerRadius="16"
+                        HeightRequest="56"
+                        Command="{Binding OpenGameCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding IsGameInstalled}"
+                                     Value="True">
+                            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.AccentAction}" />
+                            <Setter Property="TextColor" Value="{x:Static theme:AppColors.OnAccent}" />
+                            <Setter Property="ImageSource">
+                                <Setter.Value>
+                                    <FontImageSource FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                                     Glyph="{x:Static theme:AppIcons.Play}"
+                                                     Color="{x:Static theme:AppColors.OnAccent}"
+                                                     Size="20" />
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding IsGameInstalled}"
+                                     Value="False">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <!--#endregion -->
+            </Grid>
             <!--#endregion -->
 
-            <!--#region Navigation -->
-            <Button Text="Server address"
-                    Style="{DynamicResource SecondaryButton}"
-                    Command="{Binding EnterServerAddressCommand}" />
-            <Button Text="Shizuku settings"
-                    Style="{DynamicResource SecondaryButton}"
-                    Command="{Binding OpenShizukuFormCommand}" />
-            <Button Text="Settings"
-                    Style="{DynamicResource SecondaryButton}"
-                    Command="{Binding OpenSettingsCommand}" />
-            <!--#endregion -->
-        </VerticalStackLayout>
+        </Grid>
     </ScrollView>
 </ContentPage>

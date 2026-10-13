@@ -1,27 +1,26 @@
-using System.Text;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 public static class ModListStatusExtensions
 {
-    /// <summary>
-    /// The status name as words: <see cref="ModListStatus.BrokenInstall"/> becomes "Broken install".
-    /// </summary>
-    public static string ToLabel(this ModListStatus status)
+    private static readonly Dictionary<ModListStatus, string> LabelsByStatus = new Dictionary<ModListStatus, string>
     {
-        StringBuilder label = new();
+        [ModListStatus.NotInstalled] = DisplayableText.Mod.StatusNotInstalled,
+        [ModListStatus.Installed] = DisplayableText.Mod.StatusInstalled,
+        [ModListStatus.BrokenInstall] = DisplayableText.Mod.StatusBrokenInstall,
+        [ModListStatus.NoLongerApplied] = DisplayableText.Mod.StatusNoLongerApplied,
+        [ModListStatus.NotFullySynced] = DisplayableText.Mod.StatusNotFullySynced,
+        [ModListStatus.Installing] = DisplayableText.Mod.StatusInstalling,
+        [ModListStatus.Uninstalling] = DisplayableText.Mod.StatusUninstalling
+    };
 
-        foreach (char letter in status.ToString())
-        {
-            if (char.IsUpper(letter) && label.Length > 0)
-                label.Append(' ').Append(char.ToLowerInvariant(letter));
-            else
-                label.Append(letter);
-        }
-
-        return label.ToString();
-    }
+    /// <summary>
+    /// What the cards and the state filter call the status, for example "Broken install".
+    /// </summary>
+    public static string ToLabel(this ModListStatus status) =>
+        LabelsByStatus[status];
 
     /// <summary>
     /// The colour of the status, the same on the cards and in the state filter.

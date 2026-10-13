@@ -10,9 +10,4 @@ public interface IShizukuFormLauncher
     /// Open the Shizuku form. Does nothing when it is already open.
     /// </summary>
     Task ShowAsync();
-
-    /// <summary>
-    /// Open the Shizuku form, unless Shizuku is ready.
-    /// </summary>
-    Task ShowIfUnavailableAsync();
 }

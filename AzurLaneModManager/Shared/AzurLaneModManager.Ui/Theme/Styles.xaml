@@ -9,6 +9,9 @@
     <Style TargetType="ContentPage"
            ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}" />
+        <!-- The progress window's page template, when the app merged the Progress.Ui project's resources; a page of an app
+             that did not has no template. -->
+        <Setter Property="ControlTemplate" Value="{DynamicResource PageWithProgressWindow}" />
     </Style>
 
     <Style TargetType="Label">

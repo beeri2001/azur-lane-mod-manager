@@ -4,6 +4,10 @@
     <ProjectReference Include="..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
   </ItemGroup>
+  <!-- The Lucide icon font, embedded so both apps load it from this project (see AppIcons.Register). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Fonts\lucide.ttf" />
+  </ItemGroup>
   <!-- The MAUI code both apps share (theme, navigation, dialogs), so it builds for the phone and for Windows. -->
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>

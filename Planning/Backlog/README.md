@@ -12,19 +12,25 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Central progress service](central-progress-service.md) | Built (2026-10-07): planned steps in groups, its own project `AzurLaneModManager.Progress`; the sync, installs and the check report to it; shown by the UI redesign |
-| [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the progress service is the real fix |
-| [Main form / general UI redesign](main-form-ui-redesign.md) | To do |
-| [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | To do |
-| [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | To do: decide what of Prototyping to keep, then drop its registrations and the app's reference |
+| [Empty library during a long first sync](empty-library-during-first-sync.md) | Decided: stays as it is; the floating progress window of the UI redesign shows the sync's progress |
+| [Main form / general UI redesign](main-form-ui-redesign.md) | Designed (2026-10-08): home page with status cards, a floating progress window, per-orientation layouts, and (2026-10-09) the mod details page; the mobile app's part is built and done (2026-10-13); the preview position editor (desktop app) and the text review are items of their own |
+| [Show what a job is working on in the progress window](progress-step-details.md) | To do: the mockup's detail line under each bar; needs facts per step from the progress service |
+| [Redesign when the Shizuku form opens](shizuku-form-opening-redesign.md) | Done (2026-10-13): not at startup, only for a Shizuku action, its status card or the settings |
+| [Handle "the game's files cannot be reached" in one place](central-shizuku-unavailable-handling.md) | To think about: installs and uninstalls open the Shizuku form from one class (`ModInstallActions`) since 2026-10-13; other Shizuku actions would still do it themselves; an event, or its own exception type with one central handler |
+| [One place that reads and writes the apps' settings](single-settings-store.md) | To do: the theme, the card size and the server address each write the preferences themselves, with their own key |
+| [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
+| [Update MAUI from 10.0.20 to 10.0.90](update-maui-to-10-0-90.md) | To do, on its own branch: the mod library's scrolling stops by itself on the phone with 10.0.20 and not with 10.0.90 (tried 2026-10-13); every screen needs a recheck |
+| [The import should take the full-size image as the preview](import-full-size-preview.md) | To do: the import picks the small "p.png" or the smallest image today; the details page and its zoom want the full one; resize automatically if that makes the apps slow |
+| [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
-| [Setting for the mod card size](mod-card-size-setting.md) | Idea |
+| [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the test commands moved to `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client and editing are open |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
-| [Image display settings for the previews](preview-image-display-settings.md) | Idea, wanted, no priority |
-| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
+| [Image display settings for the previews](preview-image-display-settings.md) | Designed (2026-10-08, changed 2026-10-09 and 2026-10-13): a fixed square card frame with a centre and zoom per mod, only a zoom for the details page's background (2026-10-13, replacing the focus point), the editor in the desktop app |
+| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
@@ -47,6 +53,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | Done (2026-10-13): the whole `AzurLaneModManager.MobileApp.Prototyping` project is deleted (the debug page, the debug services, the old game file scanner), and the redesign's temporary test job with it |
+| [The mod library's header and filters take too much height](library-header-height.md) | Done (2026-10-13): a less tall search box and filters, the count inside the search box, one row in landscape, a less tall navigation bar in landscape; the filter popup scrolls and its dimming reaches the screen's edges |
 | [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | Done (2026-10-08): UI texts into the MobileApp, stale-directory answers into ApiContract, one `MainThreadGuard` fewer, solution folders like the directories, Copilot file removed; Prototyping in the app is its own item |
 | [Clean up the repository root](clean-up-the-repository-root.md) | Done (2026-10-08): all code in `AzurLaneModManager/`, shared projects in `Shared/`, Core split into Mods, Mods.Data, AzurLaneFiles, Events and ApiContract, the tests grouped like the code |
 | [Automated tests in the repository](automated-tests.md) | Done (2026-10-07): shared libraries, Api, importer, `ModInstaller` and the sync covered; the device runs stay scripts |
