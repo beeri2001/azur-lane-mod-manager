@@ -6,6 +6,7 @@
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Views.ModDetailsInfoView"
              x:DataType="viewModels:ModDetailsViewModel">
     <ContentView.Resources>
@@ -60,12 +61,13 @@
 
         <DataTemplate x:Key="FileTemplate"
                       x:DataType="x:String">
-            <Label Text="{Binding}"
-                   FontSize="14"
-                   FontFamily="monospace"
-                   LineBreakMode="MiddleTruncation"
-                   MaxLines="1"
-                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+            <!-- Selectable, so a path can be copied. A long path wraps and is not shortened: Android does not shorten
+                 text that can be selected, and the whole path is then what gets copied. -->
+            <views:SelectableLabel Text="{Binding}"
+                                   FontSize="14"
+                                   FontFamily="monospace"
+                                   LineBreakMode="CharacterWrap"
+                                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
         </DataTemplate>
         <!--#endregion -->
     </ContentView.Resources>

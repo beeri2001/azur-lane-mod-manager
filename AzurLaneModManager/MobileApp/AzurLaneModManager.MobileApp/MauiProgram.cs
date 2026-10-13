@@ -10,6 +10,7 @@ using AzurLaneModManager.MobileApp.Prototyping;
 using AzurLaneModManager.MobileApp.Prototyping.FileScanning;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ViewModels;
+using AzurLaneModManager.MobileApp.Views;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
@@ -89,6 +90,7 @@ public static class MauiProgram
 
         // The app avoids borders and lines, and Android draws an underline under every text field.
         EntryHandler.Mapper.AppendToMapping(nameof(RemoveEntryUnderline), RemoveEntryUnderline);
+        LabelHandler.Mapper.AppendToMapping(nameof(AllowTextSelection), AllowTextSelection);
 
         MauiApp app = builder.Build();
         WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
@@ -125,6 +127,13 @@ public static class MauiProgram
 
         static void RemoveEntryUnderline(IEntryHandler handler, IEntry entry) =>
             handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+
+        // Android copies what the user selected; the app does not handle the copying.
+        static void AllowTextSelection(ILabelHandler handler, ILabel label)
+        {
+            if (label is SelectableLabel)
+                handler.PlatformView.SetTextIsSelectable(true);
+        }
 
         static FileWriteDebugService CreateFileWriteDebugService(IServiceProvider services) =>
             new(

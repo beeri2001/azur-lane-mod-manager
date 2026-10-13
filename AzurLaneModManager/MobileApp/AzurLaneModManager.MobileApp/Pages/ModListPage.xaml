@@ -5,8 +5,7 @@
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:services="clr-namespace:AzurLaneModManager.MobileApp.Services"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
-             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
-             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
              x:DataType="viewModels:ModListViewModel"
              Title="{x:Static texts:DisplayableText+ModList.Title}">
     <ContentPage.Resources>
@@ -88,28 +87,34 @@
                             <!--#endregion -->
 
                             <!--#region Details button -->
-                            <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it. -->
-                            <Border BackgroundColor="{x:Static theme:AppColors.StatusNotInstalled}"
-                                    WidthRequest="32"
-                                    HeightRequest="32"
-                                    Margin="8"
-                                    HorizontalOptions="End"
-                                    VerticalOptions="Start"
-                                    StrokeThickness="0">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="16" />
-                                </Border.StrokeShape>
-                                <Border.GestureRecognizers>
+                            <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it.
+                                 The see-through grid around the button takes the tap, a little beyond the circle on
+                                 every side, so a tap just beside it still counts: a miss would install or remove the
+                                 mod. The margin keeps the circle where it was, 8 from the card's edges. -->
+                            <Grid Padding="4"
+                                  Margin="0,4,4,0"
+                                  HorizontalOptions="End"
+                                  VerticalOptions="Start"
+                                  BackgroundColor="Transparent">
+                                <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding OpenDetailsCommand}"
                                                           CommandParameter="{Binding}" />
-                                </Border.GestureRecognizers>
-                                <Label Text="i"
-                                       TextColor="{x:Static theme:AppColors.OnAccent}"
-                                       FontAttributes="Bold"
-                                       FontSize="15"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
-                            </Border>
+                                </Grid.GestureRecognizers>
+                                <Border BackgroundColor="{x:Static theme:AppColors.StatusNotInstalled}"
+                                        WidthRequest="32"
+                                        HeightRequest="32"
+                                        StrokeThickness="0">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="16" />
+                                    </Border.StrokeShape>
+                                    <Label Text="i"
+                                           TextColor="{x:Static theme:AppColors.OnAccent}"
+                                           FontAttributes="Bold"
+                                           FontSize="15"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
                             <!--#endregion -->
                         </Grid>
                     </views:AspectRatioView>
