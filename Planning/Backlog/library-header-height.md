@@ -30,6 +30,24 @@ the phone held sideways: there they took more than half of the screen's height, 
   the dimming, and that the home page, the settings, the Shizuku form, the details page and the progress window look
   as before.
 
+## The navigation bar (2026-10-13, its own commit)
+
+The bar with the page's title and the back button was a lot of dead space with the display in landscape mode (user). It is
+the same bar on every page, so every page gets the change.
+
+- In landscape the bar is 40 high, as tall as the search box; in portrait it has the height Android's theme gives it
+  (56 on the phone). The status bar strip above it, with the clock, is the system's and stays.
+- `App` sets the height on Android's own bar whenever the navigation page's size changes, so it follows the phone
+  being turned while the app is open.
+- Why not MAUI's setting for it (the Android-specific `NavigationPage.BarHeight`): in MAUI 10.0.20 it is only read
+  when the bar is built. Set at startup it worked; changed later it did nothing. MAUI's source confirms it: the bar is
+  built once with a fixed height, and nothing on the Android side applies a changed value.
+- Two things that did not work on the way: `Window.SizeChanged` with only the setting (right at startup, never
+  updated), and `DeviceDisplay.MainDisplayInfoChanged`, which follows the phone's motion sensor and so does not fire
+  for a rotation made through adb.
+- Checked on the phone: turned to landscape and back twice with the app open, on the home page and in the library.
+  On MuMu: starts in landscape with the less tall bar.
+
 ## The cutout strip
 
 In .NET 10 every layout (`Grid`, a stack) keeps clear of the camera cutout and the system bars by itself

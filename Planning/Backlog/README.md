@@ -30,7 +30,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the test commands moved to `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client and editing are open |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Designed (2026-10-08, changed 2026-10-09 and 2026-10-13): a fixed square card frame with a centre and zoom per mod, only a zoom for the details page's background (2026-10-13, replacing the focus point), the editor in the desktop app |
-| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea |
+| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; first one wanted (2026-10-13): the status chip on the mod cards scales in from 0 to 1 |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet |
@@ -53,7 +53,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [The mod library's header and filters take too much height](library-header-height.md) | Done (2026-10-13): a less tall search box and filters, the count inside the search box, one row in landscape; the filter popup scrolls and its dimming reaches the screen's edges |
+| [The mod library's header and filters take too much height](library-header-height.md) | Done (2026-10-13): a less tall search box and filters, the count inside the search box, one row in landscape, a less tall navigation bar in landscape; the filter popup scrolls and its dimming reaches the screen's edges |
 | [Layout follow-ups after the repository clean-up](layout-follow-ups.md) | Done (2026-10-08): UI texts into the MobileApp, stale-directory answers into ApiContract, one `MainThreadGuard` fewer, solution folders like the directories, Copilot file removed; Prototyping in the app is its own item |
 | [Clean up the repository root](clean-up-the-repository-root.md) | Done (2026-10-08): all code in `AzurLaneModManager/`, shared projects in `Shared/`, Core split into Mods, Mods.Data, AzurLaneFiles, Events and ApiContract, the tests grouped like the code |
 | [Automated tests in the repository](automated-tests.md) | Done (2026-10-07): shared libraries, Api, importer, `ModInstaller` and the sync covered; the device runs stay scripts |

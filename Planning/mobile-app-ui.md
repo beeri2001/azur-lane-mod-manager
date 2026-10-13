@@ -76,7 +76,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    The search box shows "X of Y mods" at its right end. The filters are kept when leaving and returning to the page.
    **Height (2026-10-13, user: the header and filters were too tall):** the search box and the filter buttons are less
    tall, the count has no line of its own, and in landscape the filters lie next to the search box in one row (in portrait
-   under it), so the height is for the cards. See
+   under it), so the height is for the cards. The navigation bar (title and back button) is less tall in landscape
+   as well, on every page. See
    [Backlog/library-header-height.md](Backlog/library-header-height.md).
    **Styling (2026-09-25, user's feedback that it looked stiff):** each filter is a compact rounded button that
    shows the current choice, tinted in that choice's colour; tapping it opens a popup (a dimmed backdrop and a
