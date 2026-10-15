@@ -12,15 +12,16 @@ namespace AzurLaneModManager.Importing.Readers;
 internal sealed class ModDirectoryReader
 {
     /// <summary>
-    /// The preview among the images directly in the directory: one named "p", "preview" or "*-pic" wins, otherwise the
-    /// smallest (the preview is fetched for every mod when syncing to the phone). Null when the directory has no image.
+    /// The preview among the images directly in the directory: the largest file, which is the full-size artwork when a
+    /// mod comes with a small "p.png" next to it. The mod details page shows the preview large, so the small one is not
+    /// wanted, whatever its name. Null when the directory has no image.
     /// </summary>
     internal ScannedFile? ChoosePreview(ScannedDirectory directory)
     {
         IEnumerable<ScannedFile> query =
             from file in directory.Files
             where file.Kind == FileKind.Image
-            orderby IsNamedLikePreview(file) descending, file.Length
+            orderby file.Length descending
             select file;
 
         return query.FirstOrDefault();
@@ -74,15 +75,5 @@ internal sealed class ModDirectoryReader
 
         foreach (ScannedFile file in modDirectoryFiles)
             plan.AddFileIssue(file, isInGameDirectory: false);
-    }
-
-    // "p.png", "preview.png" and "chicheng_6_rw-pic.png" are previews.
-    private static bool IsNamedLikePreview(ScannedFile image)
-    {
-        string name = Path.GetFileNameWithoutExtension(image.Name);
-
-        return name.Equals(ImportingConstants.PreviewNames.P, StringComparison.OrdinalIgnoreCase)
-            || name.Equals(ImportingConstants.PreviewNames.Preview, StringComparison.OrdinalIgnoreCase)
-            || name.EndsWith(ImportingConstants.PreviewNames.PicSuffix, StringComparison.OrdinalIgnoreCase);
     }
 }

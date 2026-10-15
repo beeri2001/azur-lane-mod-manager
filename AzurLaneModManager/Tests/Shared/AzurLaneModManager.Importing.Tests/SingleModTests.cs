@@ -46,7 +46,7 @@ public sealed class SingleModTests
     }
 
     [Fact]
-    public void AModWithSeveralGameDirectoriesGivesOneModWithThePreviewNamedLikeOne()
+    public void AModWithSeveralGameDirectoriesGivesOneModWithTheLargestImageAsThePreview()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Littorio Office Lady/painting/lituoliao_5")
@@ -83,12 +83,12 @@ public sealed class SingleModTests
     }
 
     [Fact]
-    public void WithoutAnImageNamedLikeAPreviewTheSmallestImageIsThePreview()
+    public void TheFullSizeImageIsThePreviewAndNotTheSmallOneNamedLikeAPreview()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Image("Belfast Maid/artwork.png", 900)
-            .Image("Belfast Maid/small.jpg", 200);
+            .Image("Belfast Maid/p.png", 200);
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -99,10 +99,10 @@ public sealed class SingleModTests
             SubCategory = "static",
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
-            Preview = "Belfast Maid/small.jpg",
+            Preview = "Belfast Maid/artwork.png",
             Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
         };
-        ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/artwork.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview);
+        ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/p.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview);
         ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
     }
 

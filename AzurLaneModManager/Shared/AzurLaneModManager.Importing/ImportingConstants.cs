@@ -26,16 +26,6 @@ internal static class ImportingConstants
     }
 
     /// <summary>
-    /// What a mod's preview image is called (without the extension): "p", "preview", or a name ending in "-pic".
-    /// </summary>
-    internal static class PreviewNames
-    {
-        internal const string P = "p";
-        internal const string Preview = "preview";
-        internal const string PicSuffix = "-pic";
-    }
-
-    /// <summary>
     /// How the names of the bundles in the loading backgrounds directory start: login screens with "login" (login,
     /// login_260924), the rest are loading screens.
     /// </summary>

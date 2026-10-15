@@ -102,8 +102,11 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
 - Tags, from the bundles in the same way (user, 2026-10-04): `live2d` with a live2d bundle, `dynamic` with a
   spinepainting bundle, both when it has both, none otherwise. Split mods get them too, from their own bundles.
 - Ship: the part of the mod name before ` - `, when there is one.
-- Preview: in the mod (or variant) directory, an image named `p`, `preview` or `*-pic` wins, otherwise the smallest image;
-  a variant without an image of its own uses the mod directory's. Other images are ignored (finding: not the preview).
+- Preview: in the mod (or variant) directory, the largest image file, whatever its name (since 2026-10-13; before
+  that an image named `p`, `preview` or `*-pic` won, otherwise the smallest). Many mods come with a small `p.png` next
+  to the full-size artwork, and the mod details page wants the full one
+  ([import-full-size-preview.md](Backlog/import-full-size-preview.md)). A variant without an image of its own uses
+  the mod directory's. Other images are ignored (finding: not the preview).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `herohrzicon`, `squareicon`, `storyicon`),
   compared ignoring case.
@@ -147,8 +150,8 @@ only need the right extension and a size), and the plan it must give. They are m
    `AssetBundles/live2d/tiancheng_cv_2`. The same when the planner is pointed at the mod directory itself instead of its
    parent.
 2. *Several bundles and game directories*: `Littorio Office Lady/` with `painting/` (4 bundles), `paintingface/lituoliao_5`,
-   `shipyardicon/lituoliao_5`, a preview `lituoliao_5_rw-pic.png` and another image `00426-6355932.png` gives one static
-   skin with 6 files; the `-pic` image is the preview, the other image is ignored.
+   `shipyardicon/lituoliao_5`, an image `lituoliao_5_rw-pic.png` and a smaller image `00426-6355932.png` gives one
+   static skin with 6 files; the larger image is the preview, the other image is ignored.
 3. *Dynamic without a tag*: a mod with `painting/` and `spinepainting/` gives a dynamic skin.
 4. *A loose bundle*: pointed at the file `bg_10`, `login` or `beianpudunii_2`: a mod named after the file, with its game
    directory and category unknown (marked for review).
