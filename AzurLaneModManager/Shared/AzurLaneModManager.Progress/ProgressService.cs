@@ -25,7 +25,7 @@ public sealed class ProgressService : IProgressService
             _runningOperations.Add(operation.Id, operation);
         }
 
-        _eventBus.Publish(new ProgressChanged(operation.Id, kind, false));
+        _eventBus.Publish(new ProgressChanged(operation.Id, kind, null));
 
         return operation;
     }
@@ -71,17 +71,21 @@ public sealed class ProgressService : IProgressService
             kind = operation.Kind;
         }
 
-        _eventBus.Publish(new ProgressChanged(operationId, kind, false));
+        _eventBus.Publish(new ProgressChanged(operationId, kind, null));
     }
 
+    // The last snapshot is taken under the same lock that removes the operation, so no change falls between them.
     internal void EndOperation(ProgressOperation operation)
     {
+        ProgressSnapshot finalSnapshot;
         lock (_lock)
         {
             if (!_runningOperations.Remove(operation.Id))
                 return;
+
+            finalSnapshot = operation.CreateSnapshot();
         }
 
-        _eventBus.Publish(new ProgressChanged(operation.Id, operation.Kind, true));
+        _eventBus.Publish(new ProgressChanged(operation.Id, operation.Kind, finalSnapshot));
     }
 }

@@ -40,9 +40,14 @@ public class ProgressGroup
         }
     }
 
-    public ProgressStep AddStep(Guid? modId = null)
+    /// <param name="modId">The mod the step works on, if it works on one.</param>
+    /// <param name="filePath">
+    /// The file the step works on, if it works on one, as the reporting feature names it (for example a mod file's path in
+    /// the game).
+    /// </param>
+    public ProgressStep AddStep(Guid? modId = null, string? filePath = null)
     {
-        ProgressStep step = new ProgressStep(_service, _operationId, modId);
+        ProgressStep step = new ProgressStep(_service, _operationId, modId, filePath);
         _service.ApplyChange(_operationId, AddToSteps);
 
         return step;
@@ -62,7 +67,7 @@ public class ProgressGroup
             select nestedGroup.CreateSnapshot();
         IEnumerable<ProgressStepSnapshot> stepQuery =
             from step in _steps
-            select step.CreateSnapshot();
+            select step.CreateSnapshot(Kind);
 
         List<ProgressSnapshot> groupSnapshots = groupQuery.ToList();
         List<ProgressStepSnapshot> stepSnapshots = stepQuery.ToList();

@@ -17,4 +17,11 @@ public interface IProgressTexts
     /// </summary>
     /// <param name="operation">The job, as the progress service reports it.</param>
     string? DescribeCount(ProgressSnapshot operation);
+
+    /// <summary>
+    /// What the job works on right now ("Downloading Belfast · Maid"), from its <see cref="ProgressSnapshot.CurrentStep"/>;
+    /// null when there is nothing to say, for example between two steps.
+    /// </summary>
+    /// <param name="operation">The job, as the progress service reports it.</param>
+    string? DescribeDetail(ProgressSnapshot operation);
 }

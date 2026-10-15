@@ -55,6 +55,73 @@ public sealed class ProgressServiceTests
     }
 
     [Fact]
+    public void AStepSnapshotCarriesItsFileAndTheKindOfItsGroup()
+    {
+        using ProgressEventRecorder recorder = new ProgressEventRecorder();
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Install);
+        Guid modId = Guid.NewGuid();
+        Guid conflictId = Guid.NewGuid();
+        operation.AddGroup(TestProgressKind.Uninstall, conflictId).AddStep(conflictId, "AssetBundles/painting/old_tex");
+        operation.AddStep(modId, "AssetBundles/painting/new_tex");
+        operation.AddStep(modId);
+
+        ProgressSnapshot snapshot = recorder.ProgressService.GetOperation(operation.Id)!;
+
+        ProgressStepSnapshot conflictStep = Assert.Single(Assert.Single(snapshot.Groups).Steps);
+        Assert.Equal(TestProgressKind.Uninstall, conflictStep.GroupKind);
+        Assert.Equal(conflictId, conflictStep.ModId);
+        Assert.Equal("AssetBundles/painting/old_tex", conflictStep.FilePath);
+        Assert.Equal(TestProgressKind.Install, snapshot.Steps[0].GroupKind);
+        Assert.Equal("AssetBundles/painting/new_tex", snapshot.Steps[0].FilePath);
+        Assert.Null(snapshot.Steps[1].FilePath);
+    }
+
+    [Fact]
+    public void TheCurrentStepIsTheStepInProgressAlsoInANestedGroup()
+    {
+        using ProgressEventRecorder recorder = new ProgressEventRecorder();
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressStep modListStep = operation.AddGroup(TestProgressKind.SyncModList).AddStep();
+        ProgressGroup downloadsGroup = operation.AddGroup(TestProgressKind.SyncDownloads);
+        Guid modId = Guid.NewGuid();
+        ProgressStep firstDownload = downloadsGroup.AddStep(modId);
+        ProgressStep secondDownload = downloadsGroup.AddStep();
+
+        ProgressSnapshot beforeAnyStep = recorder.ProgressService.GetOperation(operation.Id)!;
+        modListStep.Start();
+        ProgressSnapshot duringModList = recorder.ProgressService.GetOperation(operation.Id)!;
+        modListStep.Finish();
+        ProgressSnapshot betweenSteps = recorder.ProgressService.GetOperation(operation.Id)!;
+        firstDownload.Start();
+        secondDownload.Start();
+        ProgressSnapshot duringDownloads = recorder.ProgressService.GetOperation(operation.Id)!;
+
+        Assert.Null(beforeAnyStep.CurrentStep);
+        Assert.Equal(TestProgressKind.SyncModList, duringModList.CurrentStep?.GroupKind);
+        Assert.Null(betweenSteps.CurrentStep);
+        Assert.NotNull(duringDownloads.CurrentStep);
+        Assert.Equal(TestProgressKind.SyncDownloads, duringDownloads.CurrentStep.GroupKind);
+        Assert.Equal(modId, duringDownloads.CurrentStep.ModId);
+        Assert.Same(duringDownloads.Groups[1].CurrentStep, duringDownloads.CurrentStep);
+    }
+
+    [Fact]
+    public void TheGroupsOwnStepInProgressComesBeforeOneInANestedGroup()
+    {
+        using ProgressEventRecorder recorder = new ProgressEventRecorder();
+        using ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Install);
+        ProgressStep nestedStep = operation.AddGroup(TestProgressKind.Uninstall).AddStep();
+        ProgressStep ownStep = operation.AddStep(filePath: "AssetBundles/painting/new_tex");
+        nestedStep.Start();
+        ownStep.Start();
+
+        ProgressSnapshot snapshot = recorder.ProgressService.GetOperation(operation.Id)!;
+
+        Assert.Equal(TestProgressKind.Install, snapshot.CurrentStep?.GroupKind);
+        Assert.Equal("AssetBundles/painting/new_tex", snapshot.CurrentStep?.FilePath);
+    }
+
+    [Fact]
     public void NestedGroupsCountsAddUpToTheParent()
     {
         using ProgressEventRecorder recorder = new ProgressEventRecorder();
@@ -185,6 +252,31 @@ public sealed class ProgressServiceTests
         Assert.Equal(operation.Id, endEvent.OperationId);
         Assert.Equal(TestProgressKind.Uninstall, endEvent.Kind);
         Assert.True(endEvent.HasEnded);
+        Assert.False(recorder.Events[0].HasEnded);
+        Assert.Null(recorder.Events[0].FinalSnapshot);
+    }
+
+    [Fact]
+    public void TheEndEventCarriesTheOperationAsItEnded()
+    {
+        using ProgressEventRecorder recorder = new ProgressEventRecorder();
+        ProgressOperation operation = recorder.ProgressService.StartOperation(TestProgressKind.Sync);
+        ProgressGroup downloadsGroup = operation.AddGroup(TestProgressKind.SyncDownloads);
+        downloadsGroup.AddStep().Finish();
+        ProgressStep lastStep = downloadsGroup.AddStep();
+        downloadsGroup.AddStep();
+        lastStep.Finish();
+
+        operation.Dispose();
+
+        ProgressChanged endEvent = recorder.Events[^1];
+        Assert.True(endEvent.HasEnded);
+        Assert.NotNull(endEvent.FinalSnapshot);
+        Assert.Equal(operation.Id, endEvent.FinalSnapshot.OperationId);
+        Assert.Equal(TestProgressKind.Sync, endEvent.FinalSnapshot.Kind);
+        Assert.Equal(2, endEvent.FinalSnapshot.DoneCount);
+        Assert.Equal(3, endEvent.FinalSnapshot.TotalCount);
+        Assert.Equal(TestProgressKind.SyncDownloads, Assert.Single(endEvent.FinalSnapshot.Groups).Kind);
     }
 
     [Fact]

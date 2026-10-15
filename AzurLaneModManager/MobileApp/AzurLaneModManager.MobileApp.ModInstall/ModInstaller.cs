@@ -298,12 +298,12 @@ public sealed class ModInstaller
     private static bool IsLookedAtByCheck(Mod mod) =>
         mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
 
-    // A step per file of mod in progressGroup, in the order of its files, each with mod's id.
+    // A step per file of mod in progressGroup, in the order of its files, each with mod's id and the file's path in the game.
     private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Mod mod)
     {
         IEnumerable<ProgressStep> query =
             from file in mod.Files
-            select progressGroup.AddStep(mod.Id);
+            select progressGroup.AddStep(mod.Id, file.TargetPath);
 
         return query.ToList();
     }

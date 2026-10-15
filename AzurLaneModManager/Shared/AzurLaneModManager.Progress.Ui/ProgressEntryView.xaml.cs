@@ -19,7 +19,8 @@ public partial class ProgressEntryView : ContentView
     private bool _isWaitingToGrow;
 
     /// <summary>
-    /// Whether the job's title and count show above its bar (the default); the minimised pill shows only the bar.
+    /// Whether the job's title and count show above its bar and what it works on below it (the default); the minimised
+    /// pill shows only the bar.
     /// </summary>
     public bool ShowsDetails
     {
@@ -27,6 +28,7 @@ public partial class ProgressEntryView : ContentView
         set
         {
             DetailsGrid.IsVisible = value;
+            DetailRow.IsVisible = value;
             EntryStack.Padding = value ? DetailsSpacing : BarOnlySpacing;
         }
     }

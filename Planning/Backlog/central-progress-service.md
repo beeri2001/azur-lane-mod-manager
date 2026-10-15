@@ -47,16 +47,22 @@ In `AzurLaneModManager.Progress` (the user preferred its own project over a dire
     operation. Disposing the operation ends it and removes it from the service, so `using` ends it on every path,
     including a failure.
   - `GetOperations()` and `GetOperation(Guid operationId)` return immutable `ProgressSnapshot`s.
-- `ProgressGroup`: `AddGroup(Enum kind, Guid? modId)` and `AddStep(Guid? modId)`. Steps and groups can be added
-  while the operation runs (the downloads are only known after the mod list is fetched), so a total can grow.
+- `ProgressGroup`: `AddGroup(Enum kind, Guid? modId)` and `AddStep(Guid? modId, string? filePath)`. Steps and groups
+  can be added while the operation runs (the downloads are only known after the mod list is fetched), so a total can
+  grow. The file path (since 2026-10-15) is for the progress window's detail line, see
+  [progress-step-details.md](progress-step-details.md).
 - `ProgressStep`: `Start()` and `Finish()`. Finishing a step that was never started is allowed (a quick step).
 - The kind: a value of the reporting feature's own enum (explicit, grouped values) that names what a group is, for
   example `ModSyncProgressKind.Downloads` in ModSync or `ModInstallProgressKind.Install` in ModInstall. The service
   knows none of them. Services report facts: groups carry no display text, and the view model turns a kind into text.
 - `ProgressSnapshot`: the operation's id, kind and mod id, its counts (planned, in progress, done, total) and its
-  groups as snapshots in the same shape. A percentage is done / total, worked out by the UI.
-- `ProgressChanged` (an `AppEvent` on `IEventBus`): the operation's id and kind, and whether it ended. It carries no
-  snapshot: a UI reads the snapshot when it refreshes, so building one per change is avoided.
+  groups as snapshots in the same shape. A percentage is done / total, worked out by the UI. Each step's snapshot has
+  its state, mod id, file path and the kind of its group; `CurrentStep` is the first step in progress (since 2026-10-15).
+- `ProgressChanged` (an `AppEvent` on `IEventBus`): the operation's id and kind, and whether it ended. While the
+  operation runs it carries no snapshot: a UI reads the snapshot when it refreshes, so building one per change is
+  avoided. The event that ends it carries its last snapshot (`FinalSnapshot`, since 2026-10-15), taken under the lock
+  that removes it: the service no longer lists it, and a refresh that folded the last step and the end together would
+  otherwise never see how far it got (the progress window ended a sync on "234 of 235 files").
 
 In `AzurLaneModManager.Mvvm` (plain `net10.0`, used by both apps' view models): a throttle that subscribes to
 `ProgressChanged` on the publishing thread and keeps at most one main-thread refresh waiting. It is given the way to

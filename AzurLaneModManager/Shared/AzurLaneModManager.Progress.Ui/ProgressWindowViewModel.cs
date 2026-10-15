@@ -49,8 +49,9 @@ public sealed class ProgressWindowViewModel : ViewModelBase
 
         ExpandCommand = CreateCommand("Opening the progress window", Expand);
         MinimiseCommand = CreateCommand("Minimising the progress window", Minimise);
-        // The view model lives as long as the app, like its subscription, so the throttle is never disposed.
+        // The view model lives as long as the app, like its subscriptions, so the throttle is never disposed.
         _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, Refresh, errorReporter);
+        eventBus.Subscribe<ProgressChanged>(OnProgressChanged, EventDelivery.OnMainThread);
     }
 
     private void Expand() =>
@@ -68,24 +69,29 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         OnVisibilityChanged();
     }
 
+    // Shows the running jobs; a job that ended is finished by its end event instead (see OnProgressChanged).
     private void Refresh()
     {
-        IReadOnlyList<ProgressSnapshot> operations = _progressService.GetOperations();
-
-        foreach (ProgressSnapshot operation in operations)
+        foreach (ProgressSnapshot operation in _progressService.GetOperations())
             ShowOperation(operation);
 
-        IEnumerable<ProgressEntry> endedQuery =
-            from entry in Entries
-            where !entry.IsFinished
-            where !operations.Any(operation => operation.OperationId == entry.OperationId)
-            select entry;
+        OnVisibilityChanged();
+    }
 
-        List<ProgressEntry> endedEntries = endedQuery.ToList();
+    // The end of a job comes with its last snapshot, which the service no longer lists: the entry shows how far the job
+    // got (a step finished just before the end may not have been refreshed yet), then finishes. A job that ended before
+    // the window showed it gets no entry.
+    private void OnProgressChanged(ProgressChanged progressChanged)
+    {
+        if (progressChanged.FinalSnapshot is not ProgressSnapshot finalSnapshot)
+            return;
 
-        foreach (ProgressEntry entry in endedEntries)
-            FinishEntry(entry);
+        ProgressEntry? entry = Entries.FirstOrDefault(existingEntry => existingEntry.OperationId == progressChanged.OperationId);
+        if (entry is null || entry.IsFinished)
+            return;
 
+        ShowOperation(finalSnapshot);
+        FinishEntry(entry);
         OnVisibilityChanged();
     }
 
@@ -100,7 +106,7 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         }
 
         double fraction = operation.TotalCount == 0 ? 0 : (double)operation.DoneCount / operation.TotalCount;
-        entry.Update(title, _progressTexts.DescribeCount(operation), fraction);
+        entry.Update(title, _progressTexts.DescribeCount(operation), _progressTexts.DescribeDetail(operation), fraction);
     }
 
     // Done for a moment, then the entry leaves: its view shrinks it, and only then is it removed.
