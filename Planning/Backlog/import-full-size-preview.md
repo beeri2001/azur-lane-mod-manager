@@ -73,8 +73,8 @@ The frames the page drops while opening are not the previews' doing: the run wit
 (68%, against 50% and 58%), which is the page on MAUI 10.0.20. With a 10.0.90 build the user scrolled the
 full-size library: the images take "a bit longer to load, but it's not that bad". Each card's image only starts
 loading when the card comes on screen, so while scrolling the cards show empty and the image pops in a moment later;
-the mod details page does the same. Loading the image ahead is its own item:
-[preload-preview-images.md](preload-preview-images.md).
+the mod details page does the same. Showing them without popping in is its own item:
+[preload-preview-images.md](preload-preview-images.md) (the details page fades its preview in since 2026-10-15).
 
 So nothing is resized. The costs that stay are space and download: about 5.7 MB more per mod on the Api and on the
 phone.
@@ -83,5 +83,7 @@ phone.
 
 - If the cards become too slow with many more mods, a small version for the cards next to the full one for the
   details page: resized by the Api, or the mod's own small image when the import keeps it (the idea in
-  [export-and-import-own-format.md](export-and-import-own-format.md)).
+  [export-and-import-own-format.md](export-and-import-own-format.md)). Since 2026-10-15 the likely way: the preview
+  editor saves the card's crop as a small image (see
+  [preview-image-display-settings.md](preview-image-display-settings.md)).
 - **Storage** when many mods are synced: see [phone-storage-limits.md](phone-storage-limits.md).

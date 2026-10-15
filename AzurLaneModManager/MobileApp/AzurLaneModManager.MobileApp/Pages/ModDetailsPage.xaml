@@ -22,7 +22,9 @@
         <!-- Portrait: the image covers the page. Landscape: the code-behind keeps it to a band of the page left of the
              cards, in a frame as tall as the page and as wide as the image's shape makes that, so an upright image
              shows whole; an image too wide for the band fills the band and loses its sides.
-             Behind a preview sits the same quiet grey as on the mod's card, which shows where the image is see-through. -->
+             Behind a preview sits the same quiet grey as on the mod's card, which shows where the image is see-through.
+             The code-behind puts the preview into the image: the page opens at once and the preview fades in when
+             PreviewImageLoader has loaded it. -->
         <Grid x:Name="PreviewBand">
             <Grid x:Name="PreviewFrame"
                   BackgroundColor="{Binding Item.PlaceholderColor}">
@@ -33,7 +35,7 @@
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
-                <Image Source="{Binding Item.PreviewPath}"
+                <Image x:Name="PreviewImage"
                        IsVisible="{Binding Item.HasPreview}"
                        Aspect="AspectFill" />
 

@@ -65,6 +65,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();
+        builder.Services.AddSingleton<PreviewImageLoader>();
 
         AddPage<ModListPage, ModListViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
