@@ -55,6 +55,8 @@ so it keeps catching the failure itself:
   as an option by itself, and the details page shows it too.
 - It clears when a check succeeds: when the library appears again, or at once when Shizuku becomes ready while the app
   runs (`ModListViewModel` listens to `ShizukuService.StateChanged`).
+- When Shizuku stops while the app runs, every card says it at once, without a check (user, 2026-10-15: after stopping
+  Shizuku with the library open, the cards still said "Not installed").
 - A tap on such a card tries the install or uninstall as usual, which fails on Shizuku and opens the form.
 
 **Checked:** the tests (Mvvm: the handler handles, does not handle, fails itself; ModInstall: the check's result, the

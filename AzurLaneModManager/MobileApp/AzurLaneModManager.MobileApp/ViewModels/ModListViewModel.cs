@@ -296,19 +296,26 @@ public sealed class ModListViewModel : ViewModelBase
     {
         InstalledModsCheckResult result = await _modInstaller.VerifyInstalledAsync();
 
-        _isInstallStateUnknown = result == InstalledModsCheckResult.GameFilesUnreachable;
+        ShowInstallStateUnknown(result == InstalledModsCheckResult.GameFilesUnreachable);
+    }
+
+    // Without Shizuku the game's files cannot be reached, so the cards say their state is not known at once, without a
+    // check. Once it is ready again, the check runs, so the cards show their state without the library being opened again.
+    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
+    {
+        if (_shizukuService.State != ShizukuState.Ready)
+            ShowInstallStateUnknown(true);
+        else if (_isInstallStateUnknown)
+            VerifyInstalledCommand.Execute(null);
+    }
+
+    private void ShowInstallStateUnknown(bool isInstallStateUnknown)
+    {
+        _isInstallStateUnknown = isInstallStateUnknown;
         foreach (ModListItem item in _allItems)
             item.SetInstallStateUnknown(_isInstallStateUnknown);
 
         ApplyFilters();
-    }
-
-    // Once Shizuku is ready, a check that could not reach the game's files runs again, so the cards show their state
-    // without the library being opened again.
-    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
-    {
-        if (_isInstallStateUnknown && _shizukuService.State == ShizukuState.Ready)
-            VerifyInstalledCommand.Execute(null);
     }
 
     private async Task OnModInstallStateChanged(ModInstallStateChanged change) =>
