@@ -19,10 +19,9 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Handle "the game's files cannot be reached" in one place](central-shizuku-unavailable-handling.md) | To think about: installs and uninstalls open the Shizuku form from one class (`ModInstallActions`) since 2026-10-13; other Shizuku actions would still do it themselves; an event, or its own exception type with one central handler |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Load the preview images before they are shown](preload-preview-images.md) | To do, after the MAUI update: the mod details page decodes its preview before it opens (decided 2026-10-15); the library's cards load ahead or fade in |
-| [Update MAUI from 10.0.20 to 10.0.90](update-maui-to-10-0-90.md) | To do, on its own branch: the mod library's scrolling stops by itself on the phone with 10.0.20 and not with 10.0.90 (tried 2026-10-13); every screen needs a recheck |
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | To do before sharing: Lucide icons (ISC), Shizuku's libraries, the NuGet packages |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
-| [Review every text shown in the app](review-all-texts.md) | To do, later (after or during the UI redesigns) |
+| [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
@@ -52,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Update MAUI from 10.0.20 (the mod library's scrolling stops by itself)](update-maui-to-10-0-90.md) | Done (2026-10-15): 10.0.110 in all six projects; the scrolling is fixed on the phone; a Debug build needs its old `bin/Debug` and `obj/Debug` deleted once |
 | [The import should take the full-size image as the preview](import-full-size-preview.md) | Done (2026-10-13): the largest image file is the preview, whatever its name; fast enough on MuMu and the phone without resizing (2026-10-15) |
 | [One place that reads and writes the apps' settings](single-settings-store.md) | Done (2026-10-13): `ISettingsStore` in its own project `AzurLaneModManager.Settings`, with the settings in one list (`Setting`); the theme, the card size and the server address go through it |
 | [Take Prototyping out of the mobile app](prototyping-out-of-the-app.md) | Done (2026-10-13): the whole `AzurLaneModManager.MobileApp.Prototyping` project is deleted (the debug page, the debug services, the old game file scanner), and the redesign's temporary test job with it |

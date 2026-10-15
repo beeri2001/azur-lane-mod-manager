@@ -5,7 +5,7 @@
     <ProjectReference Include="..\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Ui.Animations\AzurLaneModManager.Ui.Animations.csproj" />
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
   </ItemGroup>
   <!-- The floating progress window the MAUI apps lay over every page, showing what the progress service reports. Builds
        for the phone and for Windows, like the Ui project it uses. -->

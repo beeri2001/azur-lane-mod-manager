@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
   </ItemGroup>
   <!-- Animations for the MAUI apps: tweens on views, started by a view model's properties. Builds for the phone and for
        Windows, like the Ui project that uses it. -->
