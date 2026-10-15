@@ -32,7 +32,10 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    do about it, and the action button for it (get Shizuku / open Shizuku / grant permission). The
    mid-use trigger already exists in the file layer: every Shizuku failure surfaces as the one
    `AzurLaneFileAccessUnavailableException`, which by design means "send the user to Shizuku setup", so the
-   app catches that in one place and opens this form. Once the state becomes `Ready` the form can close.
+   app catches that in one place and opens this form (since 2026-10-15: `GameFileAccessFailureHandler`, the
+   `ICommandFailureHandler` every asynchronous command asks before it reports a failure; see
+   [central-shizuku-unavailable-handling.md](Backlog/central-shizuku-unavailable-handling.md)). Once the state becomes
+   `Ready` the form can close.
    It can be dismissed: Shizuku is only required when actually touching the game's files (see Decisions).
    **Built 2026-09-25** (`ShizukuPage`, XAML, bound to `ShizukuViewModel`, opened through `IShizukuFormLauncher` /
    `INavigationService`) and verified on the MuMu
@@ -52,7 +55,9 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    means the rest of the UI should stay usable in that state, just not able to apply new changes.
 3. **Mod list (primary screen).** Reads from the local cache. Per mod: name, character/skin (if linked via
    `ModFile.SkinFileId`) or `Category` otherwise, and install status (Not installed / Installed / Pending /
-   Broken install / No longer applied - see the install states in [domain-model.md](domain-model.md)).
+   Broken install / No longer applied - see the install states in [domain-model.md](domain-model.md)). When the
+   library's check of the installed mods cannot reach the game's files, every card says "Unknown - Shizuku
+   unavailable" instead, until a check succeeds (since 2026-10-15).
    Manual refresh/sync action. Needs an explicit empty/first-run state
    (no cache yet and Api unreachable) distinct from "cache exists but is empty".
    **First version built 2026-09-25** (`ModListPage`, XAML, reached from the home page's "Mod library" button):

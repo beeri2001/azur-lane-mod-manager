@@ -121,7 +121,8 @@ public sealed class MainViewModel : ViewModelBase
         INavigationService navigationService,
         IGameLauncher gameLauncher,
         IEventBus eventBus,
-        IErrorReporter errorReporter) : base(errorReporter)
+        IErrorReporter errorReporter,
+        ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;

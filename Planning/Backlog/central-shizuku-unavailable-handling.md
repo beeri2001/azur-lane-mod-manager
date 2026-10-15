@@ -1,55 +1,69 @@
 # Handle "the game's files cannot be reached" in one place
 
-- **Status:** To think about (no decision yet)
+- **Status:** Done (2026-10-15): one handler for every command opens the Shizuku form; the library's check says
+  "Unknown - Shizuku unavailable" on every card instead
 - **Origin:** user, 2026-10-13 ("I am not sure about every form checking the exception & opening the Shizuku form")
 - **Related:** [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md), [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md), [mobile-app-ui.md](../mobile-app-ui.md)
 
 ## What
 
-Since 2026-10-13 the Shizuku form opens when an install or uninstall cannot reach the game's files. Each view model that
-starts such an action does this itself: `ModListViewModel` and `ModDetailsViewModel` catch the installer's failure, ask
-`ModInstallExceptionExtensions.IsGameFileAccessUnavailable` whether an `AzurLaneFileAccessUnavailableException` is
-inside it, and open the form through `IShizukuFormLauncher`. That works for two view models, but every new action that
-needs Shizuku (a scan of the game's files, for example) has to repeat it, and one that forgets shows "Could not install"
-instead of the form.
+Since 2026-10-13 the Shizuku form opens when an install or uninstall cannot reach the game's files. At first each view
+model that started such an action did this itself: it caught the installer's failure, asked
+`ModInstallExceptionExtensions.IsGameFileAccessUnavailable` whether an `AzurLaneFileAccessUnavailableException` was
+inside it, and opened the form through `IShizukuFormLauncher`. Every new action that needs Shizuku would have had to
+repeat that, and one that forgot would show "Could not install" instead of the form. With the rebuilt mod details page
+(also 2026-10-13) it moved into one class, `ModInstallActions`, but still only for installing and uninstalling, and the
+failure was still recognised by looking inside the installer's exception.
 
 [mobile-app-ui.md](../mobile-app-ui.md) originally described it as "the app catches that in one place and opens this
-form". This item is about whether to build that, and how.
+form".
 
-## Changed since (2026-10-13)
+## Options looked at (2026-10-13)
 
-With the rebuilt mod details page, installing and uninstalling from a card and from the details page go through one
-class, `ModInstallActions`, and it is the only place that checks for this failure and opens the Shizuku form. The two
-view models no longer do. What is left of this item: an action that needs Shizuku and does not go through
-`ModInstallActions` (a scan of the game's files, when it exists) still has to do it itself, and the failure is still
-recognised by looking inside the installer's exception.
+1. **Leave it as it is.** Simple, but every further Shizuku action repeats the check.
+2. **An event** that one subscriber answers with the form. The view models would still need the check to stay quiet,
+   only actions the user pressed may publish it, and a swallowed failure that a subscriber somewhere handles is harder
+   to follow than a `catch`.
+3. **One central handler where commands handle what a view model did not catch.** Chosen (user, 2026-10-15), with the
+   file layer's own exception instead of a new type.
 
-## Options looked at (2026-10-13, not decided)
+## Built (2026-10-15)
 
-1. **Leave it as it is.** Two call sites, both in view models that already handle the installer's failures. Simple and
-   easy to follow; the repeating only starts to cost with more actions.
-2. **An event.** The installer (or the file layer) publishes "the game's files cannot be reached" on the event bus and
-   one subscriber opens the form. What speaks against it:
-   - The failure still arrives as `ModInstallFailedException`, which the view models catch to show "Could not install",
-     so each of them still needs the check to stay silent. Only the call that opens the form would move.
-   - The check of the installed mods (`ModInstaller.VerifyInstalledAsync`) hits the same failure and must stay quiet, so
-     only the actions the user pressed may publish the event, and the publisher has to know that difference.
-   - A view model that swallows the failure and trusts a subscriber somewhere to open the form is harder to follow than
-     a `catch`.
-3. **Its own exception type and one central handler** (the option preferred so far):
-   - `ModInstaller` throws its own type, for example `RequiresGameFileAccessException`, next to
-     `RequiresAzurLaneInstalledException` and `RequiresAzurLaneClosedException`, where it now wraps the failure in the
-     general "failed" exception.
-   - The view models do not name that type in their `catch`, so it passes through.
-   - One rule where commands already handle what a view model did not catch (`ViewModelBase`, which takes an
-     `IErrorReporter`) opens the Shizuku form for it. The quiet check keeps catching the failure itself, so it never
-     gets there.
+**The failure passes through as itself:** `ModInstaller` no longer wraps `AzurLaneFileAccessUnavailableException` in
+`ModInstallFailedException` or `ModUninstallFailedException`. It still does its cleanup and state changes first: a
+failed install deletes what it wrote, an uninstall or a replaced mod cut off partway is left as a broken install, and
+the mod being installed goes back to its previous state. Any later feature that uses Shizuku throws the same type by
+itself. The tests that asserted on the wrapped exception (`InstallTests`, `UninstallTests`) now expect it unwrapped
+(user's go, 2026-10-15), and new ones cover the files going away while writing, deleting and replacing.
 
-## Open points
+**One handler for every command:** `ICommandFailureHandler` (`AzurLaneModManager.Mvvm`, `Task<bool>
+TryHandleAsync(Exception)`). `AsyncRelayCommand` gives it a failure first and reports to `IErrorReporter` only what it
+did not handle; a failure of the handler itself is reported too. `ViewModelBase` passes it to the commands it makes,
+so every view model takes it. The mobile app's `GameFileAccessFailureHandler` opens the Shizuku form for
+`AzurLaneFileAccessUnavailableException`. Background work and event handlers keep reporting to `IErrorReporter` only,
+so they never open the form unasked. `ModInstallActions` dropped its special case, and
+`ModInstallExceptionExtensions` is gone.
 
-- How `ViewModelBase` and the error reporter treat an exception a command did not catch has not been read yet; option 3
-  depends on it.
-- Option 3 changes what the installer throws. The tests that assert on the inner exception (`InstallTests`,
-  `UninstallTests`) would change with it: ask the user before touching them.
-- A connection lost partway through an install or uninstall opens the form today too, with the mod left as, for
-  example, a broken install and no message about it. Decide whether that case should also say what happened to the mod.
+**The check of the installed mods** (when the library appears) also needs Shizuku (user: "Checking whether a mod is
+installed also needs shizuku"). It runs as a command too, but it must not open the form every time the library opens,
+so it keeps catching the failure itself:
+
+- `ModInstaller.VerifyInstalledAsync` returns an `InstalledModsCheckResult`: `Checked`, `GameNotInstalled` or
+  `GameFilesUnreachable`.
+- When the game's files could not be reached, every card shows the new status `ModListStatus.Unknown`, "Unknown -
+  Shizuku unavailable" (user, 2026-10-15: no extra line in the library, a status all cards get). The state filter has it
+  as an option by itself, and the details page shows it too.
+- It clears when a check succeeds: when the library appears again, or at once when Shizuku becomes ready while the app
+  runs (`ModListViewModel` listens to `ShizukuService.StateChanged`).
+- A tap on such a card tries the install or uninstall as usual, which fails on Shizuku and opens the form.
+
+**Checked:** the tests (Mvvm: the handler handles, does not handle, fails itself; ModInstall: the check's result, the
+exception passing through). On MuMu (Release build) with Shizuku stopped: every card said "Unknown - Shizuku
+unavailable" (two lines on a medium card), a tap opened the Shizuku form, closing it left the card as it was, and
+starting Shizuku again brought every card back to its real state without reopening anything. Four runs installed
+nothing; one earlier run left a mod installed, most likely a stray tap (not seen again).
+
+## Open
+
+- A connection lost partway through an install or uninstall opens the form, with the mod left as a broken install and
+  no message about it; the card's "Broken install" says what happened. Left as it is.

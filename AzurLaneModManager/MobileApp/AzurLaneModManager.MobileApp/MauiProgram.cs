@@ -42,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
         AndroidErrorReporter errorReporter = new();
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
+        builder.Services.AddSingleton<ICommandFailureHandler, GameFileAccessFailureHandler>();
         builder.Services.AddSingleton<IEventBus>(new EventBus(
             MainThread.BeginInvokeOnMainThread,
             exception => errorReporter.Report(exception, "An event handler")));

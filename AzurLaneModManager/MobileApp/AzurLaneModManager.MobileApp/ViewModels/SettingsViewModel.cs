@@ -101,7 +101,8 @@ public sealed class SettingsViewModel : ViewModelBase
         IShizukuFormLauncher shizukuFormLauncher,
         IDialogService dialogService,
         IEventBus eventBus,
-        IErrorReporter errorReporter) : base(errorReporter)
+        IErrorReporter errorReporter,
+        ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _themeService = themeService;
         _modCardSizeService = modCardSizeService;

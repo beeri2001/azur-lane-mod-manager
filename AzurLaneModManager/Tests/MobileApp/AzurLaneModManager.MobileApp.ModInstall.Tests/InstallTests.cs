@@ -82,15 +82,27 @@ public sealed class InstallTests
     }
 
     [Fact]
-    public async Task FailsWithTheCauseWhenItCannotCheckWhetherTheGameRuns()
+    public async Task PassesOnThatTheGameFilesCannotBeReachedWhenItCannotCheckWhetherTheGameRuns()
     {
         await using ModInstallerFixture fixture = new ModInstallerFixture();
         Mod mod = await fixture.AddModAsync("Mod", [FirstPath]);
         fixture.ProcessChecker.IsUnavailable = true;
 
-        ModInstallFailedException exception = await Assert.ThrowsAsync<ModInstallFailedException>(() => fixture.InstallAsync(mod));
+        await Assert.ThrowsAsync<AzurLaneFileAccessUnavailableException>(() => fixture.InstallAsync(mod));
 
-        Assert.IsType<AzurLaneFileAccessUnavailableException>(exception.InnerException);
+        Assert.True(fixture.IsNotInGame(mod));
+        Assert.Equal(ModInstallStatus.NotInstalled, await fixture.GetStatusAsync(mod));
+    }
+
+    [Fact]
+    public async Task PassesOnThatTheGameFilesCannotBeReachedWhenTheyGoWhileWriting()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
+        fixture.GameFiles.IsUnavailable = true;
+
+        await Assert.ThrowsAsync<AzurLaneFileAccessUnavailableException>(() => fixture.InstallAsync(mod));
+
         Assert.True(fixture.IsNotInGame(mod));
         Assert.Equal(ModInstallStatus.NotInstalled, await fixture.GetStatusAsync(mod));
     }

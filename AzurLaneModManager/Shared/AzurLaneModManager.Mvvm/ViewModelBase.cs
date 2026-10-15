@@ -7,10 +7,14 @@ namespace AzurLaneModManager.Mvvm;
 public abstract class ViewModelBase : ObservableObject
 {
     private readonly IErrorReporter _errorReporter;
+    private readonly ICommandFailureHandler _commandFailureHandler;
 
-    protected ViewModelBase(IErrorReporter errorReporter)
+    /// <param name="errorReporter">Where the commands report a failure.</param>
+    /// <param name="commandFailureHandler">What gets a failure of an asynchronous command before it is reported.</param>
+    protected ViewModelBase(IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler)
     {
         _errorReporter = errorReporter;
+        _commandFailureHandler = commandFailureHandler;
     }
 
     /// <summary>
@@ -29,11 +33,11 @@ public abstract class ViewModelBase : ObservableObject
     /// A command that runs asynchronous work, and cannot be started again while it runs.
     /// </summary>
     protected AsyncRelayCommand CreateAsyncCommand(string name, Func<Task> execute, Func<bool>? canExecute = null) =>
-        new AsyncRelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);
+        new AsyncRelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, _commandFailureHandler, name);
 
     /// <summary>
     /// The same, getting the binding's command parameter as a <typeparamref name="TParameter"/>.
     /// </summary>
     protected AsyncRelayCommand CreateAsyncCommand<TParameter>(string name, Func<TParameter, Task> execute) =>
-        new AsyncRelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, name);
+        new AsyncRelayCommand(parameter => execute((TParameter)parameter!), null, _errorReporter, _commandFailureHandler, name);
 }

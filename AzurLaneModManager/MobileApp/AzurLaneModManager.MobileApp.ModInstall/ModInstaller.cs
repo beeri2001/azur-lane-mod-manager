@@ -78,6 +78,10 @@ public sealed class ModInstaller
     /// </exception>
     /// <exception cref="ModInstallFailedException">Whether Azur Lane is running could not be checked, or writing to the game failed.</exception>
     /// <exception cref="ModUninstallFailedException">A conflicting mod could not be uninstalled to make room for this one.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">
+    /// The game's files cannot be reached (Shizuku is not running or has not allowed the app), before or during the
+    /// install. What was written is deleted again where possible, as with any failed install.
+    /// </exception>
     public async Task InstallAsync(Mod mod, bool replaceConflicts, CancellationToken cancellationToken = default)
     {
         EnsureGameIsInstalled();
@@ -86,7 +90,7 @@ public sealed class ModInstaller
         {
             await EnsureGameIsNotRunningAsync(cancellationToken);
         }
-        catch (AzurLaneFileAccessException exception)
+        catch (AzurLaneFileAccessException exception) when (exception is not AzurLaneFileAccessUnavailableException)
         {
             throw new ModInstallFailedException(mod, exception);
         }
@@ -122,6 +126,10 @@ public sealed class ModInstaller
     /// <exception cref="RequiresAzurLaneClosedException">Azur Lane is running.</exception>
     /// <exception cref="ModBusyException">This mod is already being installed or uninstalled.</exception>
     /// <exception cref="ModUninstallFailedException">Whether Azur Lane is running could not be checked, or deleting a file failed.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">
+    /// The game's files cannot be reached (Shizuku is not running or has not allowed the app). When that happens partway,
+    /// the mod is left as a broken install, as with any failed uninstall.
+    /// </exception>
     public async Task UninstallAsync(Mod mod, CancellationToken cancellationToken = default)
     {
         EnsureGameIsInstalled();
@@ -130,7 +138,7 @@ public sealed class ModInstaller
         {
             await EnsureGameIsNotRunningAsync(cancellationToken);
         }
-        catch (AzurLaneFileAccessException exception)
+        catch (AzurLaneFileAccessException exception) when (exception is not AzurLaneFileAccessUnavailableException)
         {
             throw new ModUninstallFailedException(mod, exception);
         }
@@ -155,12 +163,13 @@ public sealed class ModInstaller
     /// left alone; one still marked that way with nothing actually running (the app was closed mid-way, for example) becomes
     /// "broken install". Every mod's chip hides together at the start (see <see cref="ModInstallActivity.Checking"/>), including
     /// a mod that is not installed and so has nothing to check, and each one comes back as soon as its own turn is done.
-    /// Does nothing while Azur Lane is not installed: there are no game files to compare against.
+    /// Does nothing while Azur Lane is not installed: there are no game files to compare against. When the game's files
+    /// cannot be reached, the check stops quietly and says so in its result; it never asks for Shizuku itself.
     /// </summary>
-    public async Task VerifyInstalledAsync(CancellationToken cancellationToken = default)
+    public async Task<InstalledModsCheckResult> VerifyInstalledAsync(CancellationToken cancellationToken = default)
     {
         if (!_gameLauncher.IsInstalled)
-            return;
+            return InstalledModsCheckResult.GameNotInstalled;
 
         IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
 
@@ -190,12 +199,14 @@ public sealed class ModInstaller
                 }
                 catch (AzurLaneFileAccessUnavailableException)
                 {
-                    break;
+                    return InstalledModsCheckResult.GameFilesUnreachable;
                 }
 
                 step?.Finish();
                 Report(mod.Id);
             }
+
+            return InstalledModsCheckResult.Checked;
         }
         finally
         {
@@ -222,7 +233,7 @@ public sealed class ModInstaller
             foreach (Mod conflict in conflicts)
                 await UninstallFilesAsync(conflict, operation.AddGroup(ModInstallProgressKind.Uninstall, conflict.Id), cancellationToken);
         }
-        catch (Exception exception) when (exception is ModUninstallFailedException or OperationCanceledException)
+        catch (Exception exception) when (exception is ModUninstallFailedException or AzurLaneFileAccessUnavailableException or OperationCanceledException)
         {
             await SetStateAsync(mod.Id, previousStatus);
 
@@ -248,6 +259,10 @@ public sealed class ModInstaller
         catch (Exception exception) when (exception is AzurLaneFileAccessException or OperationCanceledException)
         {
             await SetStateAsync(mod.Id, ModInstallStatus.BrokenInstall);
+
+            // The app asks for Shizuku on this one, so it passes as it is.
+            if (exception is AzurLaneFileAccessUnavailableException)
+                throw;
 
             throw new ModUninstallFailedException(mod, exception);
         }
@@ -411,7 +426,8 @@ public sealed class ModInstaller
         {
             await CleanUpAfterFailedInstallAsync(mod, writtenPaths);
 
-            if (exception is OperationCanceledException or ModInstallFailedException)
+            // The app asks for Shizuku on an unreachable game, so that one passes as it is too.
+            if (exception is OperationCanceledException or ModInstallFailedException or AzurLaneFileAccessUnavailableException)
                 throw;
 
             throw new ModInstallFailedException(mod, exception);

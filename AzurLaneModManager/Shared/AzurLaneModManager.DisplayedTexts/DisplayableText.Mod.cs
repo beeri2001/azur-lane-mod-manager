@@ -15,6 +15,7 @@ public static partial class DisplayableText
         public const string StatusInstalling = "Installing";
         public const string StatusUninstalling = "Uninstalling";
         public const string StatusCleaningUp = "Cleaning up";
+        public const string StatusUnknown = "Unknown - Shizuku unavailable";
 
         /// <summary>
         /// The placeholder letter of a mod without a name.

@@ -7,8 +7,10 @@ internal sealed class TestViewModel : ViewModelBase
 {
     private string _text = string.Empty;
 
-    public TestViewModel(IErrorReporter errorReporter)
-        : base(errorReporter)
+    /// <param name="errorReporter">Where the commands report a failure.</param>
+    /// <param name="commandFailureHandler">What gets a failure of an asynchronous command first; one that handles nothing when null.</param>
+    public TestViewModel(IErrorReporter errorReporter, ICommandFailureHandler? commandFailureHandler = null)
+        : base(errorReporter, commandFailureHandler ?? new RecordingCommandFailureHandler())
     {
     }
 
