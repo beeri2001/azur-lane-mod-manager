@@ -21,8 +21,20 @@ proposed mod takes its metadata from the file instead of guessing it from names.
 an ordinary mod directory: the library's directory name ends in the mod's short id (`Amagi - ... [3f9a12bc]`), which would
 become a tag, and the metadata file would be reported as a file of an unknown kind.
 
+## Idea: keep the files the import does not use (user, 2026-10-13)
+
+Today the import drops what is not part of the mod: above all the other images in a mod directory (a small `p.png`
+next to the full-size artwork, see [import-full-size-preview.md](import-full-size-preview.md)), and notes. The user's
+idea is to keep them with the mod, in a "not used files" property and table or something like it, so an export gives
+back everything the mod came with and strips nothing.
+
+What it would touch: a new table in the catalog, the upload contract (the files have to reach the Api), and the Api's
+mod library. A kept small image could also be what the mod cards show, with the full-size one for the details page;
+on MuMu the cards were fast enough with the full-size image, so that is not needed today.
+
 ## Open
 
+- Whether the files the import does not use are kept (the idea above), and which kinds (images, notes, archives).
 - What the metadata file holds, and its versioning.
 - Whether an export is a directory or one archive.
 - Where exporting happens (DesktopApp, Api).
