@@ -1,7 +1,7 @@
 # Show the preview images without popping in
 
-- **Status:** Built (2026-10-15): the mod details page fades its preview in when it is loaded, instead of it popping
-  in; checked on MuMu, the phone is still to check. The library's cards wait for the preview editor
+- **Status:** Done (2026-10-15): the mod details page fades its preview in when it is loaded, instead of it popping
+  in; checked on MuMu and the phone. The library's cards wait for the preview editor
 - **Origin:** user, 2026-10-15, after the import started taking the full-size image as the preview
 - **Related:** [import-full-size-preview.md](import-full-size-preview.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [ui-appear-animations.md](ui-appear-animations.md), [preview-image-display-settings.md](preview-image-display-settings.md), [mobile-app-ui.md](../mobile-app-ui.md)
 
@@ -44,12 +44,12 @@ Checked on MuMu (Release build): the page opens at once; a mod opened for the fi
 the page slides up; opening another mod afterwards does not show the previous mod's image first; the same mod again
 shows its preview at once.
 
+Checked on the phone (Release build, 2026-10-15), the same three openings: the page slides up with the preview fading
+in while it slides (about 0.3 s from the start of the slide to the full image), no earlier mod's image shows first,
+and the same mod again shows its preview at once.
+
 ## The cards: with the preview editor (user, 2026-10-15)
 
 Not part of this item. The first scroll is slow because every card decodes a full-size file; the fix is a small card
 image, which the desktop app's preview editor can make from the card's crop (see
 [preview-image-display-settings.md](preview-image-display-settings.md)). Until then the cards stay as they are.
-
-## Open
-
-- Check on the phone.
