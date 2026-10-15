@@ -1,6 +1,7 @@
 # Review every text shown in the app
 
-- **Status:** To do (later, after or during the UI redesigns)
+- **Status:** To do: the mobile app once all its UI is done (user, 2026-10-13: "After all mobile UI is done"); the
+  desktop app later, the same way, once its UI is built (user, 2026-10-15). Not done in the mobile UI redesign.
 - **Origin:** user, 2026-09-25
 - **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md)
 

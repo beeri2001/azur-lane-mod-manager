@@ -39,4 +39,4 @@ already loaded?"
 
 - The library's cards: load the next rows ahead while scrolling, or fade the images in; part of this item.
 - Measure on the phone how long a full-size preview takes to decode, to set the limit.
-- Built after the MAUI 10.0.90 update, because MAUI's image loading may behave differently there.
+- Built on MAUI 10.0.110 (updated 2026-10-15), because MAUI's image loading may behave differently than on 10.0.20.
