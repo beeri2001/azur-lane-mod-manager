@@ -158,8 +158,9 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
   row with the title "Progress" and a down-arrow to minimise (the title was dropped at first and brought back,
   2026-10-09). One entry per job: its title on one line, cut off with "…" ("Installing" or "Uninstalling" with the
   mod's name), a bar, and a count when the app's texts give one for that kind of job (the sync, installing and
-  uninstalling count files, the check of the installed mods counts mods; without a count only the bar shows). The
-  mockup's detail line under the bar comes later: [progress-step-details.md](progress-step-details.md). It grows with
+  uninstalling count files, the check of the installed mods counts mods; without a count only the bar shows). Under the
+  bar, the mockup's detail line says what the job works on right now (since 2026-10-15, see
+  [progress-step-details.md](progress-step-details.md)). It grows with
   the number of jobs up to about 35% of the screen height in both orientations (50% in landscape was too tall,
   2026-10-09), then its list scrolls.
 - It appears by itself when a job starts. Minimised, it is a small pill in the bottom-right corner with the title "Progress"

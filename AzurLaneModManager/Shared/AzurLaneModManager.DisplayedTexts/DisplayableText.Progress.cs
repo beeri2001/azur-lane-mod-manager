@@ -3,7 +3,7 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The floating progress window: the titles of the jobs it shows, their counts, and its buttons.
+    /// The floating progress window: the titles of the jobs it shows, their counts, what each works on, and its buttons.
     /// </summary>
     public static class Progress
     {
@@ -29,6 +29,26 @@ public static partial class DisplayableText
         /// <param name="modName">The mod being uninstalled.</param>
         public static string Uninstalling(string modName) =>
             $"Uninstalling {modName}";
+
+        // The line under a job's bar: what the job works on right now.
+        public const string FetchingModList = "Fetching the mod list";
+        public const string UpdatingLibrary = "Updating the library";
+
+        /// <param name="modName">The mod whose preview or file is downloaded.</param>
+        public static string Downloading(string modName) =>
+            $"Downloading {modName}";
+
+        /// <param name="filePath">The file written into the game, for example "painting/belfast_tex".</param>
+        public static string Writing(string filePath) =>
+            $"Writing {filePath}";
+
+        /// <param name="filePath">The file removed from the game, for example "painting/belfast_tex".</param>
+        public static string Removing(string filePath) =>
+            $"Removing {filePath}";
+
+        /// <param name="modName">The installed mod compared with the game's files.</param>
+        public static string Checking(string modName) =>
+            $"Checking {modName}";
 
         /// <param name="doneCount">The files done so far.</param>
         /// <param name="totalCount">All files of the job.</param>

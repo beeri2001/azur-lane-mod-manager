@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
@@ -14,10 +15,13 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// <summary>
 /// The progress window's texts for the jobs of the mobile app's features: a title per kind of job, naming the mod when
 /// the job is about one, and a count of what the job works through (files or mods) where its steps are those. A job
-/// without a count shows only its bar.
+/// without a count shows only its bar. Under the bar, a line says what the job works on right now: the mod it downloads
+/// or checks, or the file it writes or removes.
 /// </summary>
 public sealed class ProgressTexts : IProgressTexts
 {
+    private const string AssetBundlesPrefix = $"{AzurLaneFileConstants.AssetBundlesDirectory}/";
+
     private static readonly Dictionary<Enum, string> TitlesByKind = new Dictionary<Enum, string>
     {
         [ModSyncProgressKind.Sync] = DisplayableText.Progress.SyncingLibrary,
@@ -46,11 +50,23 @@ public sealed class ProgressTexts : IProgressTexts
     // The names of the mods in the local catalog, by id: a job only carries its mod's id, and the window asks for its texts
     // without waiting. Read on the main thread, filled from the background.
     private readonly ConcurrentDictionary<Guid, string> _modNames = new ConcurrentDictionary<Guid, string>();
+    // What a step does follows from the group it is in; a step in an Install operation itself writes a file.
+    private readonly Dictionary<Enum, Func<ProgressStepSnapshot, string?>> _detailsByGroupKind;
 
     public ProgressTexts(ModCatalogStore modCatalogStore, IEventBus eventBus, IErrorReporter errorReporter)
     {
         _modCatalogStore = modCatalogStore;
         _errorReporter = errorReporter;
+
+        _detailsByGroupKind = new Dictionary<Enum, Func<ProgressStepSnapshot, string?>>
+        {
+            [ModSyncProgressKind.ModList] = _ => DisplayableText.Progress.FetchingModList,
+            [ModSyncProgressKind.Catalog] = _ => DisplayableText.Progress.UpdatingLibrary,
+            [ModSyncProgressKind.Downloads] = step => DescribeWithModName(step, DisplayableText.Progress.Downloading),
+            [ModInstallProgressKind.Install] = step => DescribeWithFilePath(step, DisplayableText.Progress.Writing),
+            [ModInstallProgressKind.Uninstall] = step => DescribeWithFilePath(step, DisplayableText.Progress.Removing),
+            [ModInstallProgressKind.VerifyInstalled] = step => DescribeWithModName(step, DisplayableText.Progress.Checking)
+        };
 
         // Only a sync changes the local catalog, and it says how; it lives as long as the app, like this subscription.
         eventBus.Subscribe<ModCatalogChanged>(OnModCatalogChanged);
@@ -75,6 +91,15 @@ public sealed class ProgressTexts : IProgressTexts
     public string? DescribeCount(ProgressSnapshot operation) =>
         CountsByKind.TryGetValue(operation.Kind, out Func<ProgressSnapshot, string?>? describe) ? describe(operation) : null;
 
+    public string? DescribeDetail(ProgressSnapshot operation)
+    {
+        ProgressStepSnapshot? step = operation.CurrentStep;
+        if (step is null || !_detailsByGroupKind.TryGetValue(step.GroupKind, out Func<ProgressStepSnapshot, string?>? describe))
+            return null;
+
+        return describe(step);
+    }
+
     private async Task LoadModNamesAsync()
     {
         try
@@ -97,6 +122,21 @@ public sealed class ProgressTexts : IProgressTexts
 
         foreach (Mod mod in catalogChange.RemovedMods)
             _modNames.TryRemove(mod.Id, out _);
+    }
+
+    // Null while the mod's name is not known.
+    private string? DescribeWithModName(ProgressStepSnapshot step, Func<string, string> describe) =>
+        step.ModId is Guid modId && _modNames.TryGetValue(modId, out string? modName) ? describe(modName) : null;
+
+    // Every mod file is in the AssetBundles directory, so the line leaves it out ("painting/belfast_tex").
+    private static string? DescribeWithFilePath(ProgressStepSnapshot step, Func<string, string> describe)
+    {
+        if (step.FilePath is null)
+            return null;
+
+        string shownPath = step.FilePath.StartsWith(AssetBundlesPrefix, StringComparison.OrdinalIgnoreCase) ? step.FilePath[AssetBundlesPrefix.Length..] : step.FilePath;
+
+        return describe(shownPath);
     }
 
     // The sync counts only its downloads: fetching the mod list and updating the catalog are not files.

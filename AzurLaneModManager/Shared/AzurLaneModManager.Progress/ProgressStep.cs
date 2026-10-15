@@ -9,13 +9,15 @@ public sealed class ProgressStep
     private readonly ProgressService _service;
     private readonly Guid _operationId;
     private readonly Guid? _modId;
+    private readonly string? _filePath;
     private ProgressStepState _state = ProgressStepState.Planned;
 
-    internal ProgressStep(ProgressService service, Guid operationId, Guid? modId)
+    internal ProgressStep(ProgressService service, Guid operationId, Guid? modId, string? filePath)
     {
         _service = service;
         _operationId = operationId;
         _modId = modId;
+        _filePath = filePath;
     }
 
     public void Start() =>
@@ -28,8 +30,8 @@ public sealed class ProgressStep
         _service.ApplyChange(_operationId, () => MoveTo(ProgressStepState.Done));
 
     // Called under the service's lock.
-    internal ProgressStepSnapshot CreateSnapshot() =>
-        new ProgressStepSnapshot(_state, _modId);
+    internal ProgressStepSnapshot CreateSnapshot(Enum groupKind) =>
+        new ProgressStepSnapshot(_state, groupKind, _modId, _filePath);
 
     // Called under the service's lock.
     private bool MoveTo(ProgressStepState state)

@@ -24,6 +24,7 @@ public sealed class ProgressSnapshot
         InProgressCount = CountSteps(ProgressStepState.InProgress);
         DoneCount = CountSteps(ProgressStepState.Done);
         TotalCount = PlannedCount + InProgressCount + DoneCount;
+        CurrentStep = FindStepInProgress();
     }
 
     /// <summary>
@@ -56,6 +57,12 @@ public sealed class ProgressSnapshot
     /// </summary>
     public IReadOnlyList<ProgressStepSnapshot> Steps { get; }
 
+    /// <summary>
+    /// The step being worked on, or null when none is (before the first step and between two steps). When several are,
+    /// the first of them: the group's own steps first, then those of its nested groups, in the order they were added.
+    /// </summary>
+    public ProgressStepSnapshot? CurrentStep { get; }
+
     private int CountSteps(ProgressStepState state)
     {
         int ownCount = Steps.Count(step => step.State == state);
@@ -63,4 +70,9 @@ public sealed class ProgressSnapshot
 
         return ownCount + nestedCount;
     }
+
+    // The nested groups have found theirs already, when they were made.
+    private ProgressStepSnapshot? FindStepInProgress() =>
+        Steps.FirstOrDefault(step => step.State == ProgressStepState.InProgress)
+            ?? Groups.Select(group => group.CurrentStep).FirstOrDefault(step => step is not null);
 }

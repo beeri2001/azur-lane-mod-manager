@@ -198,7 +198,7 @@ public sealed class ProgressRefreshThrottleTests
         new ProgressRefreshThrottle(_eventBus, _mainThread.Post, refresh, _errorReporter);
 
     private void PublishProgressChanged() =>
-        _eventBus.Publish(new ProgressChanged(Guid.NewGuid(), TestKind.First, false));
+        _eventBus.Publish(new ProgressChanged(Guid.NewGuid(), TestKind.First, null));
 
     private void HandlerFailed(Exception exception)
     {

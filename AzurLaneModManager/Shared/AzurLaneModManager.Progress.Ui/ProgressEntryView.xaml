@@ -31,6 +31,15 @@
             <ProgressBar x:Name="Bar"
                          HeightRequest="6"
                          ProgressColor="{Binding BarColor}" />
+            <!-- What the job works on right now; the pill leaves it out like the title. -->
+            <Grid x:Name="DetailRow">
+                <Label Text="{Binding DetailText}"
+                       IsVisible="{Binding HasDetail}"
+                       FontSize="12"
+                       MaxLines="1"
+                       LineBreakMode="TailTruncation"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+            </Grid>
         </VerticalStackLayout>
     </Grid>
 </ContentView>
