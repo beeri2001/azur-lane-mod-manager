@@ -67,7 +67,7 @@ public sealed class ShizukuViewModel : ViewModelBase
     /// </summary>
     public ICommand CloseCommand { get; }
 
-    public ShizukuViewModel(ShizukuService shizukuService, INavigationService navigationService, IErrorReporter errorReporter) : base(errorReporter)
+    public ShizukuViewModel(ShizukuService shizukuService, INavigationService navigationService, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _shizukuService = shizukuService;
         _navigationService = navigationService;

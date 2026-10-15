@@ -5,6 +5,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
+using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
@@ -28,6 +29,7 @@ public sealed class ModListViewModel : ViewModelBase
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
+    private readonly ShizukuService _shizukuService;
     private readonly RelayCommand _selectChipCommand;
     private readonly AsyncRelayCommand _openDetailsCommand;
     private readonly SemaphoreSlim _loadLock = new(1, 1);
@@ -43,6 +45,8 @@ public sealed class ModListViewModel : ViewModelBase
     private IList<FilterChip> _chooserChips = [];
     private string _resultSummary = string.Empty;
     private string _emptyText = DisplayableText.ModList.Loading;
+    // The last check of the installed mods could not reach the game's files, so every card says its state is not known.
+    private bool _isInstallStateUnknown;
 
     public ObservableCollection<ModListItem> Items { get; } = [];
 
@@ -161,7 +165,7 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, IEventBus eventBus, IErrorReporter errorReporter) : base(errorReporter)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
@@ -170,6 +174,10 @@ public sealed class ModListViewModel : ViewModelBase
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
+        _shizukuService = shizukuService;
+
+        // The service and this view model live as long as the app, so the subscription is never removed.
+        _shizukuService.StateChanged += OnShizukuStateChanged;
 
         // A sync that ended may have added, changed or removed mods, so the list shows them without being reopened.
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
@@ -282,8 +290,33 @@ public sealed class ModListViewModel : ViewModelBase
         await LoadAsync();
     }
 
-    private Task VerifyInstalledAsync() =>
-        _modInstaller.VerifyInstalledAsync();
+    // The check stays quiet when it cannot reach the game's files: the cards then say their state is not known, until a
+    // check succeeds.
+    private async Task VerifyInstalledAsync()
+    {
+        InstalledModsCheckResult result = await _modInstaller.VerifyInstalledAsync();
+
+        ShowInstallStateUnknown(result == InstalledModsCheckResult.GameFilesUnreachable);
+    }
+
+    // Without Shizuku the game's files cannot be reached, so the cards say their state is not known at once, without a
+    // check. Once it is ready again, the check runs, so the cards show their state without the library being opened again.
+    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
+    {
+        if (_shizukuService.State != ShizukuState.Ready)
+            ShowInstallStateUnknown(true);
+        else if (_isInstallStateUnknown)
+            VerifyInstalledCommand.Execute(null);
+    }
+
+    private void ShowInstallStateUnknown(bool isInstallStateUnknown)
+    {
+        _isInstallStateUnknown = isInstallStateUnknown;
+        foreach (ModListItem item in _allItems)
+            item.SetInstallStateUnknown(_isInstallStateUnknown);
+
+        ApplyFilters();
+    }
 
     private async Task OnModInstallStateChanged(ModInstallStateChanged change) =>
         await LoadAsync();
@@ -323,6 +356,7 @@ public sealed class ModListViewModel : ViewModelBase
 
         item.Update(mod, previewPath, isFullySynced);
         item.SetGameInstalled(isGameInstalled);
+        item.SetInstallStateUnknown(_isInstallStateUnknown);
 
         return item;
     }
@@ -337,6 +371,7 @@ public sealed class ModListViewModel : ViewModelBase
         AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item), () => item.IsGameInstalled);
         item = new ModListItem(mod, previewPath, isFullySynced, cardTapCommand, _openDetailsCommand);
         item.SetGameInstalled(isGameInstalled);
+        item.SetInstallStateUnknown(_isInstallStateUnknown);
 
         return item;
     }

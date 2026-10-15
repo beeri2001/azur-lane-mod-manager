@@ -19,8 +19,9 @@ public sealed class VerifyInstalledTests
         Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
         await fixture.InstallAsync(mod);
 
-        await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
+        InstalledModsCheckResult result = await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
 
+        Assert.Equal(InstalledModsCheckResult.Checked, result);
         Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(mod));
     }
 
@@ -123,8 +124,9 @@ public sealed class VerifyInstalledTests
         fixture.GameLauncher.IsInstalled = false;
         int eventCountBefore = fixture.ProgressEvents.Count;
 
-        await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
+        InstalledModsCheckResult result = await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
 
+        Assert.Equal(InstalledModsCheckResult.GameNotInstalled, result);
         Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(mod));
         Assert.Equal(eventCountBefore, fixture.ProgressEvents.Count);
     }
@@ -161,8 +163,9 @@ public sealed class VerifyInstalledTests
         await fixture.InstallAsync(second);
         fixture.GameFiles.IsUnavailable = true;
 
-        await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
+        InstalledModsCheckResult result = await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
 
+        Assert.Equal(InstalledModsCheckResult.GameFilesUnreachable, result);
         Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(first));
         Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(second));
         Assert.Equal(ModInstallActivity.None, fixture.ProgressEvents.Last(progress => progress.ModId == first.Id).Activity);

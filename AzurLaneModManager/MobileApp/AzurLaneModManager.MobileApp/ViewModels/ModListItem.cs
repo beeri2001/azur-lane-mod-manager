@@ -32,6 +32,7 @@ public sealed class ModListItem : ObservableObject
     private Color _subTypeTint = Colors.Transparent;
     private string _searchText = string.Empty;
     private bool _isGameInstalled = true;
+    private bool _isInstallStateUnknown;
 
     /// <summary>
     /// The mod this card shows, as of the last <see cref="Update"/>.
@@ -209,6 +210,19 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
+    /// Tell the card whether the last check of the installed mods could not reach the game's files: while it could not,
+    /// the card shows <see cref="ModListStatus.Unknown"/> instead of the mod's state.
+    /// </summary>
+    public void SetInstallStateUnknown(bool isInstallStateUnknown)
+    {
+        if (_isInstallStateUnknown == isInstallStateUnknown)
+            return;
+
+        _isInstallStateUnknown = isInstallStateUnknown;
+        ShowDescribedStatus();
+    }
+
+    /// <summary>
     /// Show the mod as it is now (the same mod, read again), its preview image, which is null when it is not on this phone, and
     /// whether all of its files are on this phone.
     /// </summary>
@@ -224,17 +238,26 @@ public sealed class ModListItem : ObservableObject
         // so a mod always gets the same one.
         PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
         Subtitle = DescribeMod(mod);
-        (ModListStatus status, string statusText) = DescribeStatus(mod.InstallState, isFullySynced);
-        Status = status;
-        _describedStatusText = statusText;
-        _describedStatusColor = status.ToColor();
-        ShowStatus();
+        ShowDescribedStatus();
         PreviewPath = previewPath;
         // Static skins are the plain case, so their cards look like every card without a subtype.
         SubTypeTint = string.IsNullOrEmpty(mod.SubCategory) || (SkinSubTypes.TryParse(mod.SubCategory, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
             ? Colors.Transparent
             : AppColors.ForSubType(mod.SubCategory).WithAlpha(SubTypeTintAlpha);
         SearchText = ModSearch.BuildSearchText(mod);
+    }
+
+    // The status follows from the mod's install state, unless the last check could not reach the game's files.
+    private void ShowDescribedStatus()
+    {
+        (ModListStatus status, string statusText) = _isInstallStateUnknown
+            ? (ModListStatus.Unknown, ModListStatus.Unknown.ToLabel())
+            : DescribeStatus(Mod.InstallState, IsFullySynced);
+
+        Status = status;
+        _describedStatusText = statusText;
+        _describedStatusColor = status.ToColor();
+        ShowStatus();
     }
 
     // While something is being done to the mod the chip says what, in the colour of "pending" - except the library's own quiet

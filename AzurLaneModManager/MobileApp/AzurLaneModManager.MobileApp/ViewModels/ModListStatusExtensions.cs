@@ -13,7 +13,8 @@ public static class ModListStatusExtensions
         [ModListStatus.NoLongerApplied] = DisplayableText.Mod.StatusNoLongerApplied,
         [ModListStatus.NotFullySynced] = DisplayableText.Mod.StatusNotFullySynced,
         [ModListStatus.Installing] = DisplayableText.Mod.StatusInstalling,
-        [ModListStatus.Uninstalling] = DisplayableText.Mod.StatusUninstalling
+        [ModListStatus.Uninstalling] = DisplayableText.Mod.StatusUninstalling,
+        [ModListStatus.Unknown] = DisplayableText.Mod.StatusUnknown
     };
 
     /// <summary>

@@ -42,7 +42,8 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         IProgressService progressService,
         IProgressTexts progressTexts,
         IEventBus eventBus,
-        IErrorReporter errorReporter) : base(errorReporter)
+        IErrorReporter errorReporter,
+        ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _progressService = progressService;
         _progressTexts = progressTexts;

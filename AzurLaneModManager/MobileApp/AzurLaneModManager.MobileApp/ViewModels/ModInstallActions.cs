@@ -1,25 +1,25 @@
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
-using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
 /// Installing and uninstalling a mod as the user asks for it, the same from a card of the library and from the mod's
-/// details: what stops it comes back as a <see cref="ModInstallProblem"/> for the caller to show, and when the game's
-/// files cannot be reached the Shizuku form opens instead. Nothing is repeated afterwards: the user asks again.
+/// details: what stops it comes back as a <see cref="ModInstallProblem"/> for the caller to show. When the game's files
+/// cannot be reached, the <see cref="AzurLaneFileAccessUnavailableException"/> passes through, and the command that started
+/// the action opens the Shizuku form for it (see <see cref="Services.GameFileAccessFailureHandler"/>). Nothing is
+/// repeated afterwards: the user asks again.
 /// </summary>
 public sealed class ModInstallActions
 {
     private readonly ModInstaller _modInstaller;
-    private readonly IShizukuFormLauncher _shizukuFormLauncher;
 
-    public ModInstallActions(ModInstaller modInstaller, IShizukuFormLauncher shizukuFormLauncher)
+    public ModInstallActions(ModInstaller modInstaller)
     {
         _modInstaller = modInstaller;
-        _shizukuFormLauncher = shizukuFormLauncher;
     }
 
     /// <summary>
@@ -74,12 +74,6 @@ public sealed class ModInstallActions
             await action();
 
             return new ModInstallResult(isDone: true, problem: null);
-        }
-        catch (Exception exception) when (exception.IsGameFileAccessUnavailable())
-        {
-            await _shizukuFormLauncher.ShowAsync();
-
-            return new ModInstallResult(isDone: false, problem: null);
         }
         catch (Exception exception) when (exception is ModConflictException or ModBusyException or ModNotFullySyncedException
             or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)

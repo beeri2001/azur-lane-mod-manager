@@ -31,11 +31,13 @@ retried automatically. See [main-form-ui-redesign.md](main-form-ui-redesign.md).
   Shizuku not ready it is the installer's first check that fails, so nothing was changed yet and no progress shows; a
   connection lost partway opens the form too. Nothing is repeated afterwards: the user taps again. Since the mod
   details page was rebuilt (also 2026-10-13) the two view models no longer do this themselves: `ModInstallActions`
-  does it for both.
+  does it for both. Since 2026-10-15 the installer lets the exception through unwrapped and one handler for every
+  command opens the form (see [central-shizuku-unavailable-handling.md](central-shizuku-unavailable-handling.md)).
 - **Settings:** a "Shizuku" entry under "Connections" opens the form; since the settings page was restyled (also
   2026-10-13) it shows the state under it.
 - **The check of the installed mods** (when the library opens) stays quiet while Shizuku is not ready: it is not an
-  action the user pressed, so it opens no form.
+  action the user pressed, so it opens no form. Since 2026-10-15 every card then says "Unknown - Shizuku unavailable"
+  (see [central-shizuku-unavailable-handling.md](central-shizuku-unavailable-handling.md)).
 - Checked on MuMu with Shizuku stopped: the app starts on the home page with the Shizuku card saying "Not running", a
   tap on a mod's card opens the form and leaves the mod not installed, the settings button opens the form, and the form
   closes by itself once Shizuku is started. Not checked on a device: "Replace and install" with Shizuku stopped.

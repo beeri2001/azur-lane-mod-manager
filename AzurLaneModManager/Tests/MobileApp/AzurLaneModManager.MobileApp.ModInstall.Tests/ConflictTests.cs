@@ -1,3 +1,4 @@
+using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 using AzurLaneModManager.Mods;
@@ -80,6 +81,21 @@ public sealed class ConflictTests
         Assert.Equal(ModInstallStatus.BrokenInstall, await fixture.GetStatusAsync(first));
         Assert.Equal(ModInstallStatus.NotInstalled, await fixture.GetStatusAsync(second));
         Assert.Null(fixture.GameFiles.GetFile(ModInstallerFixture.GamePath(OnlySecondPath)));
+    }
+
+    [Fact]
+    public async Task AReplaceThatCannotReachTheGameFilesPassesThatOnAndLeavesTheNewModAsItWas()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod first = await fixture.AddModAsync("First", [SharedPath, OnlyFirstPath]);
+        Mod second = await fixture.AddModAsync("Second", [SharedPath, OnlySecondPath]);
+        await fixture.InstallAsync(first);
+        fixture.GameFiles.IsUnavailable = true;
+
+        await Assert.ThrowsAsync<AzurLaneFileAccessUnavailableException>(() => fixture.InstallAsync(second, replaceConflicts: true));
+
+        Assert.Equal(ModInstallStatus.BrokenInstall, await fixture.GetStatusAsync(first));
+        Assert.Equal(ModInstallStatus.NotInstalled, await fixture.GetStatusAsync(second));
     }
 
     [Fact]
