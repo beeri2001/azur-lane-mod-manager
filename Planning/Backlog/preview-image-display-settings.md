@@ -71,3 +71,19 @@ Built as 3:4, the cards came out too upright, so the card's frame is a square (1
 fixed shape at every card size and orientation in both apps, a saved centre point and zoom, always filled. The editor's
 "Card" tab and its small card preview use the square frame; the editor mockup still shows 3:4 and is redrawn when the
 editor's turn comes. Wherever this file says 3:4 above, read square.
+
+## Idea (user, 2026-10-15): the editor also makes a small card image
+
+Since 2026-10-13 the preview is the full-size image (see [import-full-size-preview.md](import-full-size-preview.md)), so
+the library's cards decode files of 8 MB and more the first time they are shown, which shows as lag while scrolling
+(see [preload-preview-images.md](preload-preview-images.md)). User: "maybe this can be combined with the
+preview-editor we will create for the desktop app later, because it could actually duplicate & edit the image so it can
+use a smaller file?"
+
+- The card's frame is the same square everywhere, so one crop fits every device and orientation: the editor can save
+  the card's part of the image, at its centre point and zoom, as a small square image of its own (for example 512 by 512)
+  next to the preview. It is synced like the preview, and the cards show it instead of the full image.
+- The full image stays: the details page shows it, with its zoom.
+- With that, the phone does not apply the card's centre point and zoom itself; the card image already is the crop.
+- Open: every mod needs a card image before anyone has edited its crop, so a default one (filled and centred) has to be
+  made by something: the import, or the phone when the preview arrives.

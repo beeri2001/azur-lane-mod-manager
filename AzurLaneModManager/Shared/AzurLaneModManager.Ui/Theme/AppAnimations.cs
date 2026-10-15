@@ -15,6 +15,9 @@ public static class AppAnimations
     /// <summary>A progress bar gliding to a new value.</summary>
     public static readonly TimeSpan Bar = TimeSpan.FromMilliseconds(600);
 
+    /// <summary>An image fading in once it is loaded, such as a preview that took longer than the page.</summary>
+    public static readonly TimeSpan ImageFade = TimeSpan.FromMilliseconds(250);
+
     /// <summary>How every animation speeds up and slows down.</summary>
     public static readonly Easing Easing = Easing.Linear;
 }

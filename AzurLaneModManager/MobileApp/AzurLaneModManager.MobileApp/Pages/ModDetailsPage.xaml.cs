@@ -1,5 +1,10 @@
+using System.ComponentModel;
 using Android.Graphics;
+using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ViewModels;
+using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ui.Animations;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp.Pages;
 
@@ -17,27 +22,139 @@ public partial class ModDetailsPage : ContentPage
     private const double LandscapeBandWidthShare = 0.56;
 
     private readonly ModDetailsViewModel _viewModel;
+    private readonly PreviewImageLoader _previewImageLoader;
+    private readonly IErrorReporter _errorReporter;
+    private readonly Tween _previewFadeIn;
+    private readonly Tween _previewHide;
+    private ModListItem? _watchedItem;
+    private string? _shownPreviewPath;
+    private Bitmap? _preview;
 
-    public ModDetailsPage(ModDetailsViewModel viewModel)
+    public ModDetailsPage(ModDetailsViewModel viewModel, PreviewImageLoader previewImageLoader, IErrorReporter errorReporter)
     {
         _viewModel = viewModel;
+        _previewImageLoader = previewImageLoader;
+        _errorReporter = errorReporter;
 
         InitializeComponent();
         BindingContext = _viewModel;
 
+        _previewFadeIn = new Tween(PreviewImage)
+            .OpacityTo(1)
+            .Over(AppAnimations.ImageFade)
+            .Ease(AppAnimations.Easing);
+        _previewHide = new Tween(PreviewImage)
+            .OpacityTo(0);
+
         Loaded += OnLoaded;
+        PreviewImage.HandlerChanged += OnPreviewImageHandlerChanged;
     }
 
-    // The page is shown again for another mod, whose preview may have another shape.
+    // The page is shown again for another mod, with another preview, which may have another shape.
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
+        WatchItem(_viewModel.Item);
+        ShowPreview();
         ShowLayoutForSize();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        WatchItem(null);
     }
 
     private void OnRootGridSizeChanged(object? sender, EventArgs eventArgs) =>
         ShowLayoutForSize();
+
+    // A sync can replace the mod's preview while the page is open.
+    private void WatchItem(ModListItem? item)
+    {
+        if (_watchedItem is not null)
+            _watchedItem.PropertyChanged -= OnItemPropertyChanged;
+
+        _watchedItem = item;
+        if (_watchedItem is not null)
+            _watchedItem.PropertyChanged += OnItemPropertyChanged;
+    }
+
+    private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName != nameof(ModListItem.PreviewPath))
+            return;
+
+        ShowPreview();
+        ShowLayoutForSize();
+    }
+
+    // A preview that is loaded already shows at once; one that is still loading fades in when it is.
+    private void ShowPreview()
+    {
+        string? previewPath = _viewModel.Item?.PreviewPath;
+        if (previewPath == _shownPreviewPath)
+            return;
+
+        _shownPreviewPath = previewPath;
+        if (previewPath is null)
+        {
+            SetPreview(null);
+            return;
+        }
+
+        Task<Bitmap?> loading = _previewImageLoader.LoadAsync(previewPath);
+        if (loading.IsCompletedSuccessfully)
+        {
+            SetPreview(loading.Result);
+            _previewFadeIn.Complete();
+            return;
+        }
+
+        SetPreview(null);
+        _previewHide.Complete();
+        Task.Run(FadeInWhenLoadedAsync);
+
+        async Task FadeInWhenLoadedAsync()
+        {
+            try
+            {
+                Bitmap? preview = await loading;
+                MainThread.BeginInvokeOnMainThread(() => FadeInPreview(previewPath, preview));
+            }
+            catch (Exception exception)
+            {
+                _errorReporter.Report(exception, "Loading the mod's preview");
+            }
+        }
+    }
+
+    // A preview that took longer than the page; skipped when the page shows another mod's preview by now.
+    private void FadeInPreview(string previewPath, Bitmap? preview)
+    {
+        if (previewPath != _shownPreviewPath)
+            return;
+
+        SetPreview(preview);
+        _previewFadeIn.Run();
+    }
+
+    private void SetPreview(Bitmap? preview)
+    {
+        _preview = preview;
+        ShowPreviewInImage();
+    }
+
+    // The image may get its Android view after the preview arrived.
+    private void OnPreviewImageHandlerChanged(object? sender, EventArgs eventArgs) =>
+        ShowPreviewInImage();
+
+    private void ShowPreviewInImage()
+    {
+        if (PreviewImage.Handler?.PlatformView is Android.Widget.ImageView imageView)
+            imageView.SetImageBitmap(_preview);
+    }
 
     // The page is dark in both themes and lies under the status bar, so the clock and the icons there are light. As a
     // modal page it has a window of its own: the setting is made on that window, and is gone with it when the page
