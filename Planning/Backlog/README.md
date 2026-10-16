@@ -27,7 +27,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26); the test commands moved to `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client and editing are open |
+| [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26, editing 2026-10-16); the test commands moved to `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client is open |
+| [Show "Installed - outdated" for a mod that changed after its install](installed-outdated-state.md) | To do (mobile app): a mod edited on the Api after it was installed |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Image display settings for the previews](preview-image-display-settings.md) | Designed (2026-10-08, changed 2026-10-09 and 2026-10-13): a fixed square card frame with a centre and zoom per mod, only a zoom for the details page's background (2026-10-13, replacing the focus point), the editor in the desktop app |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |

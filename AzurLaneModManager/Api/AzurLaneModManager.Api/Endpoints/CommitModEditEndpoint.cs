@@ -1,0 +1,28 @@
+using AzurLaneModManager.Api.Edits;
+using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.Mods;
+
+namespace AzurLaneModManager.Api.Endpoints;
+
+/// <summary>
+/// Finishes an edit: when everything announced has arrived, the mod is changed and answered with 200.
+/// </summary>
+public sealed class CommitModEditEndpoint : ApiEndpoint
+{
+    public override void Map(WebApplication app) =>
+        app.MapPost(CommitModEditRequest.Route, HandleAsync);
+
+    private static async Task<IResult> HandleAsync(Guid modId, ModEditService edits, CancellationToken cancellationToken)
+    {
+        try
+        {
+            Mod mod = await edits.CommitAsync(modId, cancellationToken);
+
+            return TypedResults.Ok(mod);
+        }
+        catch (ModEditException exception)
+        {
+            return exception.ToResult();
+        }
+    }
+}

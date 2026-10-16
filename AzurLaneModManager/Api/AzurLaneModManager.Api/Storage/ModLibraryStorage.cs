@@ -17,6 +17,7 @@ public sealed class ModLibraryStorage
 
     private const int CopyBufferSize = 81920;
     private const string UploadedPreviewTemporaryName = "uploaded-image.tmp";
+    private const string RenameTemporarySuffix = ".renaming";
 
     private readonly string _libraryDirectory;
 
@@ -46,70 +47,113 @@ public sealed class ModLibraryStorage
     /// <summary>
     /// The same, reading the file from a stream (an upload). A file that is already stored under that path is replaced.
     /// </summary>
-    public async Task<(string Hash, long Length)> SaveFileAsync(ModMetadata mod, string targetPath, Stream source, CancellationToken cancellationToken = default)
-    {
-        string destinationPath = GetFilePath(mod, targetPath);
-        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+    public Task<(string Hash, long Length)> SaveFileAsync(ModMetadata mod, string targetPath, Stream source, CancellationToken cancellationToken = default) =>
+        SaveFileToAsync(GetFilePath(mod, targetPath), source, cancellationToken);
 
-        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        long length = 0;
-
-        await using (FileStream destination = File.Create(destinationPath))
-        {
-            byte[] buffer = new byte[CopyBufferSize];
-            int readCount;
-
-            while ((readCount = await source.ReadAsync(buffer, cancellationToken)) > 0)
-            {
-                hash.AppendData(buffer, 0, readCount);
-                await destination.WriteAsync(buffer.AsMemory(0, readCount), cancellationToken);
-                length += readCount;
-            }
-        }
-
-        return (Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(), length);
-    }
+    /// <summary>
+    /// Store the new content of a file for an edit of the mod, apart from the mod's own files (in its
+    /// <see cref="ModDirectoryLayout.EditDirectoryName"/> directory) until <see cref="ApplyEdit"/>. Returns its SHA-256
+    /// (lowercase hex) and length.
+    /// </summary>
+    public Task<(string Hash, long Length)> SaveEditFileAsync(ModMetadata mod, string targetPath, Stream source, CancellationToken cancellationToken = default) =>
+        SaveFileToAsync(Path.Combine(GetEditDirectory(mod), ModDirectoryLayout.GetRelativeFilePath(targetPath)), source, cancellationToken);
 
     /// <summary>
     /// Copy the mod's preview image into its directory, named <see cref="ModDirectoryLayout.PreviewFileName"/> with an
     /// extension that matches what the image really is (the picture's own file name can say anything).
     /// </summary>
-    public void SavePreview(ModMetadata mod, string sourcePath)
-    {
-        string modDirectory = GetModDirectory(mod);
-        Directory.CreateDirectory(modDirectory);
-
-        DeletePreview(mod);
-        File.Copy(sourcePath, Path.Combine(modDirectory, ModDirectoryLayout.PreviewFileName + DetectExtension(sourcePath)), overwrite: true);
-    }
+    public void SavePreview(ModMetadata mod, string sourcePath) =>
+        CopyPreviewInto(GetModDirectory(mod), sourcePath);
 
     /// <summary>
     /// The same, reading the image from a stream (an upload). Only PNG and JPEG images are accepted (the phone's cards and the
     /// preview endpoint know no other type).
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
-    public async Task SavePreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default)
+    public Task SavePreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
+        SavePreviewIntoAsync(GetModDirectory(mod), source, cancellationToken);
+
+    /// <summary>
+    /// Store the new preview image for an edit of the mod, apart from its own preview until <see cref="ApplyEdit"/>. Only
+    /// PNG and JPEG images are accepted.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
+    public Task SaveEditPreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
+        SavePreviewIntoAsync(GetEditDirectory(mod), source, cancellationToken);
+
+    /// <summary>
+    /// Apply an edit to the mod's directory: the files stored for the edit replace or join the mod's files, the removed
+    /// files are deleted, the preview is replaced or removed, and the directory takes the mod's new name. Every step
+    /// checks whether it was done already, so after a failure (a file in use) the same edit can be applied again.
+    /// </summary>
+    /// <param name="mod">The mod as it is before the edit.</param>
+    /// <param name="newName">The mod's name after the edit.</param>
+    /// <param name="uploadedPaths">The game paths of the files stored for the edit.</param>
+    /// <param name="removedPaths">The game paths of the mod's files the edit removes.</param>
+    /// <param name="previewChange">What the edit does with the preview.</param>
+    /// <exception cref="IOException">A file could not be moved or deleted (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">A file could not be moved or deleted.</exception>
+    public void ApplyEdit(ModMetadata mod, string newName, IEnumerable<string> uploadedPaths, IEnumerable<string> removedPaths, ModPreviewChange previewChange)
     {
         string modDirectory = GetModDirectory(mod);
-        Directory.CreateDirectory(modDirectory);
+        string renamedDirectory = Path.Combine(_libraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, newName));
 
-        // Not named "preview.*", so that it is never taken for a stored preview while it is being written.
-        string temporaryPath = Path.Combine(modDirectory, UploadedPreviewTemporaryName);
+        // The rename is the last step, so a directory that has it already was edited completely on an earlier attempt.
+        bool isRenamed = !string.Equals(modDirectory, renamedDirectory, StringComparison.Ordinal);
+        if (isRenamed && !Directory.Exists(modDirectory) && Directory.Exists(renamedDirectory))
+            return;
 
-        try
+        string editDirectory = GetEditDirectory(mod);
+
+        foreach (string removedPath in removedPaths)
         {
-            await using (FileStream destination = File.Create(temporaryPath))
-                await source.CopyToAsync(destination, cancellationToken);
-
-            if (DetectKnownExtension(temporaryPath) is null)
-                throw new InvalidDataException("The preview must be a PNG or a JPEG image.");
-
-            SavePreview(mod, temporaryPath);
+            string filePath = GetFilePath(mod, removedPath);
+            if (File.Exists(filePath))
+                File.Delete(filePath);
         }
-        finally
+
+        foreach (string uploadedPath in uploadedPaths)
         {
-            File.Delete(temporaryPath);
+            string relativePath = ModDirectoryLayout.GetRelativeFilePath(uploadedPath);
+            string storedPath = Path.Combine(editDirectory, relativePath);
+            if (!File.Exists(storedPath))
+                continue;
+
+            string destinationPath = Path.Combine(modDirectory, relativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+            File.Move(storedPath, destinationPath, overwrite: true);
         }
+
+        ApplyPreviewChange(mod, previewChange);
+        DeleteEdit(mod);
+        DeleteEmptyDirectories(modDirectory);
+
+        if (isRenamed)
+            RenameDirectory(modDirectory, renamedDirectory);
+    }
+
+    /// <summary>
+    /// Delete what was stored for an edit of the mod; the mod's own files are not touched.
+    /// </summary>
+    public void DeleteEdit(ModMetadata mod)
+    {
+        string editDirectory = GetEditDirectory(mod);
+
+        if (Directory.Exists(editDirectory))
+            Directory.Delete(editDirectory, recursive: true);
+    }
+
+    /// <summary>
+    /// Whether a mod renamed to <paramref name="newName"/> would get a directory that something else already uses (a
+    /// directory left over from an earlier mod, for example).
+    /// </summary>
+    public bool IsRenameBlocked(ModMetadata mod, string newName)
+    {
+        string modDirectory = GetModDirectory(mod);
+        string renamedDirectory = Path.Combine(_libraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, newName));
+
+        // Windows does not tell names apart by letter case, so a directory that only differs in case is the mod's own.
+        return !string.Equals(modDirectory, renamedDirectory, StringComparison.OrdinalIgnoreCase) && Directory.Exists(renamedDirectory);
     }
 
     /// <summary>
@@ -194,9 +238,117 @@ public sealed class ModLibraryStorage
         return new StaleDirectory(directory, files.Length, files.Sum(file => file.Length));
     }
 
-    private void DeletePreview(ModMetadata mod)
+    private string GetEditDirectory(ModMetadata mod) =>
+        Path.Combine(GetModDirectory(mod), ModDirectoryLayout.EditDirectoryName);
+
+    // Copies the stream to the file while hashing it.
+    private static async Task<(string Hash, long Length)> SaveFileToAsync(string destinationPath, Stream source, CancellationToken cancellationToken)
     {
-        string? existingPreview = FindPreview(mod);
+        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        long length = 0;
+
+        await using (FileStream destination = File.Create(destinationPath))
+        {
+            byte[] buffer = new byte[CopyBufferSize];
+            int readCount;
+
+            while ((readCount = await source.ReadAsync(buffer, cancellationToken)) > 0)
+            {
+                hash.AppendData(buffer, 0, readCount);
+                await destination.WriteAsync(buffer.AsMemory(0, readCount), cancellationToken);
+                length += readCount;
+            }
+        }
+
+        return (Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(), length);
+    }
+
+    private void ApplyPreviewChange(ModMetadata mod, ModPreviewChange previewChange)
+    {
+        if (previewChange == ModPreviewChange.Remove)
+        {
+            DeletePreview(GetModDirectory(mod));
+
+            return;
+        }
+
+        string? storedPreview = previewChange == ModPreviewChange.Replace ? ModDirectoryLayout.FindPreview(GetEditDirectory(mod)) : null;
+        if (storedPreview is null)
+            return;
+
+        string modDirectory = GetModDirectory(mod);
+        DeletePreview(modDirectory);
+        File.Move(storedPreview, Path.Combine(modDirectory, Path.GetFileName(storedPreview)));
+    }
+
+    // Removing a mod's files can leave the directories they were in empty; those go too.
+    private static void DeleteEmptyDirectories(string modDirectory)
+    {
+        IEnumerable<string> query =
+            from directory in Directory.EnumerateDirectories(modDirectory, "*", SearchOption.AllDirectories)
+            orderby directory.Length descending
+            select directory;
+
+        List<string> deepestFirst = query.ToList();
+
+        foreach (string directory in deepestFirst)
+        {
+            if (!Directory.EnumerateFileSystemEntries(directory).Any())
+                Directory.Delete(directory);
+        }
+    }
+
+    // A rename that only changes letter case goes through a temporary name, which Windows needs to see a change at all.
+    private static void RenameDirectory(string modDirectory, string renamedDirectory)
+    {
+        if (!string.Equals(modDirectory, renamedDirectory, StringComparison.OrdinalIgnoreCase))
+        {
+            Directory.Move(modDirectory, renamedDirectory);
+
+            return;
+        }
+
+        string temporaryDirectory = modDirectory + RenameTemporarySuffix;
+        Directory.Move(modDirectory, temporaryDirectory);
+        Directory.Move(temporaryDirectory, renamedDirectory);
+    }
+
+    private static async Task SavePreviewIntoAsync(string directory, Stream source, CancellationToken cancellationToken)
+    {
+        Directory.CreateDirectory(directory);
+
+        // Not named "preview.*", so that it is never taken for a stored preview while it is being written.
+        string temporaryPath = Path.Combine(directory, UploadedPreviewTemporaryName);
+
+        try
+        {
+            await using (FileStream destination = File.Create(temporaryPath))
+                await source.CopyToAsync(destination, cancellationToken);
+
+            if (DetectKnownExtension(temporaryPath) is null)
+                throw new InvalidDataException("The preview must be a PNG or a JPEG image.");
+
+            CopyPreviewInto(directory, temporaryPath);
+        }
+        finally
+        {
+            File.Delete(temporaryPath);
+        }
+    }
+
+    private static void CopyPreviewInto(string directory, string sourcePath)
+    {
+        Directory.CreateDirectory(directory);
+
+        DeletePreview(directory);
+        File.Copy(sourcePath, Path.Combine(directory, ModDirectoryLayout.PreviewFileName + DetectExtension(sourcePath)), overwrite: true);
+    }
+
+    private static void DeletePreview(string directory)
+    {
+        string? existingPreview = ModDirectoryLayout.FindPreview(directory);
 
         if (existingPreview is not null)
             File.Delete(existingPreview);

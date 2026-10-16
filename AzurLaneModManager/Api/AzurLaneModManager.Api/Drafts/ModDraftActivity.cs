@@ -1,9 +1,9 @@
 namespace AzurLaneModManager.Api.Drafts;
 
 /// <summary>
-/// What is going on with one draft right now: requests that are receiving a file, and a commit in progress. It only exists
-/// while the Api runs and is not stored; the draft itself (its metadata and what has arrived) is in the database. Files may
-/// arrive at the same time, so everything here is safe to use from several requests.
+/// What is going on with one draft (or one edit of a mod) right now: requests that are receiving a file, and a commit in
+/// progress. It only exists while the Api runs and is not stored; the draft itself (its metadata and what has arrived) is
+/// in the database. Files may arrive at the same time, so everything here is safe to use from several requests.
 /// </summary>
 public sealed class ModDraftActivity
 {

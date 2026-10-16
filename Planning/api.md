@@ -90,7 +90,34 @@ write through it rather than holding their own independent copies of the truth. 
   previews, the failure cases above, a 100 MB file, cancel and delete, the draft list and finding a draft again), by
   restarting the Api in the middle of a draft, and by syncing the uploaded catalog to the app on MuMu. The checks are listed
   in [Backlog/api-draft-tests.md](Backlog/api-draft-tests.md), for when they become real tests.
-- Not built: editing a mod (`PUT /mods/{id}`), auth (none by decision). Not planned: a desired-state or reconcile
+- **Editing a mod** (built 2026-10-16, for the desktop app; `AzurLaneModManager/Api/AzurLaneModManager.Api/Edits` and the
+  `...ModEdit...` endpoints). Works like a draft, in steps, under the mod's own route `/mods/{modId}/edit`:
+  1. `POST /mods/{modId}/edit` with `ModEditStart`: the mod as it should be afterwards, its metadata (all of it, changed
+     or not), the game paths of the files it keeps as they are (`KeptFilePaths`), the game paths of the files that get new
+     content or are new (`UploadedFilePaths`), and what happens to the preview (`ModPreviewChange`: `Keep`, `Replace`,
+     `Remove`). Every file of the mod in neither list is removed. Answers `201`; `404` for an unknown mod; `409` when the mod
+     is already being edited or another mod or a draft has the name; `400` for no name, no category, no files, a kept path
+     the mod does not have, an uploaded path that is not valid, or a path both kept and uploaded.
+  2. `PUT /mods/{modId}/edit/files/{game path}` and `PUT /mods/{modId}/edit/preview` upload the new content, as for a draft
+     (answering a `ModEditFile` with the hash and length, and `204`). They wait in the mod's own directory, in its `.edit`
+     directory (`ModDirectoryLayout.EditDirectoryName`, which no game path may start with), so the mod stays as it is and
+     phones can keep downloading it.
+  3. `POST /mods/{modId}/edit/commit` applies the edit (`ModLibraryStorage.ApplyEdit`): the new files replace or join the
+     mod's files, removed files (and the directories they leave empty) are deleted, the preview is replaced or removed, and
+     the mod's directory is renamed when its name changed (also when only the letter case changed). Then the catalog
+     entry is updated with `Revision` + 1, so the phones fetch the mod again (their sync already renames the directory,
+     downloads the changed files and deletes the removed ones). An uploaded file becomes a new `ModFile` (a new id); a kept
+     file keeps its id. Answers `200` with the `Mod`, or `409` with what is missing, when the name was taken in the
+     meantime, or when a file could not be changed (in use): every step checks whether it was done already, so the commit
+     can simply be sent again.
+  `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory
+  only** (decided 2026-10-16): it takes minutes from one desktop session, and new tables would not reach existing
+  databases (`EnsureCreated`, no migrations). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
+  deleted when the mod is edited next. A mod has one edit at a time. The requests are `StartModEditRequest`,
+  `UploadModEditFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and `CancelModEditRequest`. Tested in
+  `Edits/EditTests` and `Edits/EditRefusalTests`. A mod installed on the phone whose files change is still installed with
+  the old ones: see [Backlog/installed-outdated-state.md](Backlog/installed-outdated-state.md).
+- Not built: duplicating a mod (planned, see [desktop-app.md](desktop-app.md)), auth (none by decision). Not planned: a desired-state or reconcile
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
 

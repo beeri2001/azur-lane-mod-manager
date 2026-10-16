@@ -21,6 +21,12 @@ public static class ModDirectoryLayout
     /// </summary>
     public const string PreviewFileName = "preview";
 
+    /// <summary>
+    /// The directory inside a mod's directory where the Api keeps the files of an edit until it is committed. No game file
+    /// can have this name as its first directory.
+    /// </summary>
+    public const string EditDirectoryName = ".edit";
+
     private const string PngContentType = "image/png";
     private const string JpegContentType = "image/jpeg";
     private const string BinaryContentType = "application/octet-stream";
@@ -48,7 +54,9 @@ public static class ModDirectoryLayout
     /// The path of a mod file inside its mod's directory, from the file's game path ("AssetBundles/live2d/x" gives
     /// "live2d/x").
     /// </summary>
-    /// <exception cref="InvalidDataException">The path would leave the mod's directory.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The path would leave the mod's directory, or would be inside its <see cref="EditDirectoryName"/> directory.
+    /// </exception>
     public static string GetRelativeFilePath(string targetPath)
     {
         string[] segments = targetPath.Replace('\\', '/').Split('/');
@@ -59,6 +67,9 @@ public static class ModDirectoryLayout
 
         if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':')))
             throw new InvalidDataException($"'{targetPath}' is not a valid path for a mod file.");
+
+        if (string.Equals(segments[0], EditDirectoryName, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"'{targetPath}' is inside the directory the Api keeps edits in.");
 
         return string.Join('/', segments);
     }

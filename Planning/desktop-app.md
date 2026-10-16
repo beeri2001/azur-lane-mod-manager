@@ -102,7 +102,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 
 ### What the Api still needs
 
-- **Editing a mod** (`PUT /mods/{id}` or similar): not built ([api.md](api.md)).
+- ~~**Editing a mod**~~: built 2026-10-16, its details, files and preview, in steps like an upload ([api.md](api.md),
+  "Editing a mod").
+- **Duplicating a mod** (user, 2026-10-16): so an edited mod can be saved as a new mod. An endpoint that copies a mod
+  under another name (its files and preview copied on the Api, nothing uploaded again); the desktop app then edits the
+  copy.
 - **The small card image** (upload and download), once the preview editor makes it.
 - Later: the version check ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16).
 
