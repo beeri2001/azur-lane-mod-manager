@@ -21,6 +21,9 @@ file is also the marker by which the importer recognizes the format.
   names its preview, and holds all the metadata the catalog knows about the mod.
 - **The import** looks for that file first, and validates it before it uses it.
 - **The export** is built in the desktop app.
+- **What is exported** follows the library's selection: one mod is a directory with its metadata file, preview and
+  game files; several are a mod pack, a directory holding one such mod directory per mod.
+- **What is imported** is any file or directory on the user's PC; it may come from our export, but may as well not.
 
 ## The importer
 
@@ -44,6 +47,7 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 
 - Whether the files the import does not use are kept (the idea above), and which kinds (images, notes, archives).
 - The metadata file's exact fields, and its versioning.
-- Whether an export is a directory or one archive.
+- Optional, to be decided when the export is built (user, 2026-10-16): whether the export can also be zipped (the
+  single mod or the mod pack, as one archive).
 - What the import does with a metadata file that fails validation (refuse the mod, or fall back to reading it as an
   ordinary mod directory).
