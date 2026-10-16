@@ -47,6 +47,10 @@ While fixing the wording of this message the user caught the underlying design s
 recorded separately as [exception-messages-shown-in-ui.md](exception-messages-shown-in-ui.md) (deferred, not part of
 this item).
 
+Changed 2026-10-16: a process of the game that Android started in the background, without the game being opened,
+no longer counts as running; `dumpsys activity processes` tells it apart (see
+[game-running-check-background-process.md](game-running-check-background-process.md)).
+
 ## Still open
 
 - Whether replacing/deleting a bundle while the game is running is actually unsafe in practice was never confirmed
