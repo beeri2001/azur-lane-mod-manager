@@ -5,22 +5,118 @@
 Frontend for the mod catalog. Used to import, change and manage mods. Talks to the `Api`, which will
 normally be running on the same machine. See [architecture-overview.md](architecture-overview.md).
 
+It does not install mods: what is installed is the phone's own business (decided 2026-09-26, see
+[domain-model.md](domain-model.md)), so the desktop app shows no install state.
+
 ## Current state
 
 **Decided 2026-10-06 (user): MAUI, Windows only.** `AzurLaneModManager.DesktopApp` targets
 `net10.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
 lowest Windows it runs on, Windows 10 2004) and is unpackaged (`WindowsPackageType` `None`), so it runs straight from
 its build output. It shares the theme, navigation and dialogs with the MobileApp through `AzurLaneModManager.Ui`, and
-the MVVM building blocks through `AzurLaneModManager.Mvvm`. It has a placeholder main page only; the first real screen
-is the import review (see [importer.md](importer.md)).
+the MVVM building blocks through `AzurLaneModManager.Mvvm`. It has a placeholder main page only.
 
 Not shared (yet): the mod cards. The phone's card shows the install state, which the desktop does not have, so the two
 cards will differ (user, 2026-10-06). Once the desktop has a library view, see whether a common part (the preview and
 the name) is worth sharing; the status part stays per app.
 
-## Open questions
+## Overview: what it needs (draft, 2026-10-16)
 
-- How it talks to the Api: direct HTTP client assumed (see [architecture-overview.md](architecture-overview.md)'s
-  sync model open questions) - not yet designed.
-- Whether it needs to handle the Api being on a different device at all (the "usually same device" framing
-  implies this is a secondary case, not the primary design target).
+Started 2026-10-16 (user: "Lets start designing the desktopApp. I would like the styling to be similar."). A list of
+what the app has to do, gathered from the decisions made so far; to be gone through with the user before anything is
+built.
+
+**Mockups first** (user, 2026-10-16: "Before implementing anything, create mockups for everything in the same
+artifacts project"): every screen below is mocked up in the same design canvas as the mobile app's mockups, as a
+"Desktop app" section (window size 1280 by 800): the shared sidebar, home, the library (and with several mods
+selected), a mod's details and editing, the preview editor, the export, the import (start, review, upload), the
+settings, the credits and maintenance. Nothing is built until they are agreed.
+
+### Screens
+
+1. **Main window and navigation** (decided 2026-10-16, user: "both, home page like the app, and a sidebar for quick
+   navigation"): a home page like the phone's, with status cards and the main actions, and a sidebar to jump between
+   the sections (Home, Library, Import, Settings); the floating progress window in its corner, as on the phone.
+2. **Connection to the Api.** Normally on the same PC (`localhost`); found the same way the phone finds it, or entered
+   by hand (the settings store already has the address). Shown as a status, like the phone's "Mod server" card.
+   **The desktop app starts the Api when it is not running** (decided 2026-10-16). The Api is independent of the
+   desktop app: it keeps running when the app closes, and the app is only able to start it (user, 2026-10-16).
+   How (decided 2026-10-16):
+   - **Shipped together.** The desktop app's release holds the Api's program in a fixed place next to its own (for
+     example an `Api` subdirectory). As long as the Api stays where it was packed, the desktop app manages it; once it
+     is moved, the user manages the Api themselves.
+   - **A tray program on Windows** (user, 2026-10-16, as for their other Apis). The Api itself stays headless and
+     cross-platform (plain `net10.0`, so it still runs on a Raspberry Pi, where a tray would have no desktop to show
+     in). A small Windows-only tray program ships next to it and runs it in its own process (decided 2026-10-16: one
+     thing to start, stop and register). Its tray icon shows the Api's status; a double-click opens the desktop app,
+     and its right-click menu has "Open the desktop app" and "Stop". It registers itself to start with Windows; the
+     desktop app's settings show the same switch.
+   - **When the desktop app opens:** it looks for a running Api the way the phone does (this PC first, then the
+     network) and uses whichever it finds. Finding none, it starts the tray program next to it; when there is none
+     there, it asks for the address (for example an Api on a Raspberry Pi).
+   - **An Api on another device** (decided 2026-10-16): the desktop app connects to it like to a local one, but never
+     starts it.
+   - **A separate Api release**, if there ever is one, comes with a setup page saying how to set it up, for users
+     technical enough to get it running themselves.
+3. **Library** (decided 2026-10-16: "Style the mod library like in the app"): the catalog as a grid of cards in the
+   phone's style (square preview, name, subtitle), without an install state; the same search and type and subtype
+   filters; a mod's details open as a page of their own, as on the phone. **Several mods can be selected at once**
+   (decided 2026-10-16), to delete, tag or export them together. A click on a card opens its details; Ctrl+click
+   selects or deselects a card and Shift+click selects a range, as in Windows Explorer (user, 2026-10-16). How a
+   selected card looks (its outline) is tried out in a couple of versions when the selection is built.
+4. **Mod details and editing.** Everything the catalog knows (name, category and subcategory, ship, tags, description,
+   authors, source), its game files and its preview, editable, with the same validation as the import review (a unique
+   name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists).
+5. **Import** ([importer.md](importer.md)): pick a directory or a file (or drop it on the window), the `ImportPlanner` proposes
+   mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the game
+   directory of a loose bundle, the category, a name that is not unique) and only valid mods can be accepted. Then the
+   upload: a draft per mod (`POST /mods/drafts`, the files and the preview, then the commit), with its progress in the
+   progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to resume or drop.
+   Our own format comes first: a directory with `mod-metadata.almm.json` is read from that file and validated
+   ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)). What is imported is any file or
+   directory on the user's PC (decided 2026-10-16): it may have been written by our export (a mod, or a mod pack), but
+   may as well not, so the import never counts on our format being there.
+6. **Preview editor** ([preview-image-display-settings.md](Backlog/preview-image-display-settings.md)): per mod, the
+   card's square crop (centre and zoom) and the details page's zoom, with small previews of how the phone shows them.
+   Saving the crop also makes the small card image the phone's cards will show.
+7. **Export** (decided 2026-10-16): of what is selected in the library. One mod selected exports that mod, as a
+   directory with its game directories, its preview and `mod-metadata.almm.json`; several selected export a mod pack
+   of them. **A mod pack** (decided 2026-10-16) is a directory of mod directories, each of them as a single mod's
+   export (its metadata file, preview and bundles).
+8. **Settings:** the theme (as on the phone), the Api's address, and About > Credits (Lucide only: the desktop app
+   does not use Shizuku; see [credit-third-party-licences.md](Backlog/credit-third-party-licences.md)).
+9. **Maintenance:** directories in the Api's library that belong to no mod (`GET` and `DELETE /stale-directories`
+   exist).
+
+### Styling: what it shares with the mobile app
+
+- Already shared through `AzurLaneModManager.Ui`: the colours (`AppPalette`, `AppColors`), the Lucide icons
+  (`AppIcons`), the theme (`ThemeService`), the settings store, navigation and dialogs, `AspectRatioView`, and the
+  credits list. The progress window (`AzurLaneModManager.Progress.Ui`), the commands (`Mvvm`) and the texts
+  (`DisplayedTexts`, with a section per screen) are shared too.
+- To move from the mobile app into `Ui` so both use them: `ChoiceView` (the theme and card size choices), the status
+  card (`StatusCardView`), the filter chips and their popup, the search (`ModSearch`), and the common part of a mod
+  card (the preview and the name).
+- Per app: the phone's card status and install button; the desktop's sidebar, the import review and the editors.
+
+### What the Api still needs
+
+- **Editing a mod** (`PUT /mods/{id}` or similar): not built ([api.md](api.md)).
+- **The small card image** (upload and download), once the preview editor makes it.
+- Later: the version check ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16).
+
+### The order to build it in (agreed 2026-10-16)
+
+0. The mockups agreed with the user.
+1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings.
+2. The library, read only.
+3. The import review and the upload.
+4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
+5. The preview editor and the small card image.
+6. The export.
+7. Maintenance.
+
+### Open questions
+
+- **The window's minimum size:** whatever still looks fine (user, 2026-10-16); chosen while building step 1, for
+  example the sidebar with at least two columns of cards.

@@ -30,9 +30,11 @@
 
 ## Topology
 
-- Api + DesktopApp: expected to usually be co-located on the same Windows machine. Exact process model
-  (Api as a background/tray service the DesktopApp launches or attaches to, vs. something the user starts
-  separately) is an open question - see below.
+- Api + DesktopApp: expected to usually be co-located on the same Windows machine. Decided 2026-10-16 (user): the Api
+  is independent of the DesktopApp and keeps running when it closes. The two are shipped together; the DesktopApp
+  manages (starts) the Api as long as it stays where it was packed, and uses any running Api it finds. A moved or
+  separately released Api is the user's to run. On Windows a small tray program runs the Api in its own process (and
+  starts with Windows); the Api itself stays headless and cross-platform. Details in [desktop-app.md](desktop-app.md).
 - MobileApp: a separate device on the same local network. Not always reachable (phone leaves the network,
   Api isn't running, etc.) - the MobileApp side needs to tolerate the Api being absent.
 
@@ -141,7 +143,8 @@ Noted 2026-09-23 (user), explicitly **not being solved now**. Candidate future m
 
 ## Open items to resolve before implementation starts
 
-1. Api process model when co-located with DesktopApp (see "Topology").
+1. ~~Api process model when co-located with DesktopApp~~ - decided 2026-10-16: a Windows tray program runs it in its
+   own process (see "Topology").
 2. ~~`DesktopApp`'s actual target platform~~ - decided 2026-10-06: MAUI on Windows only, see
    [desktop-app.md](desktop-app.md).
 3. Remaining open questions in [domain-model.md](domain-model.md) and
