@@ -21,4 +21,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- Real outputs of "dumpsys activity processes com.YoStarEN.AzurLane", captured on the MuMu emulator (Android 12). -->
+  <ItemGroup>
+    <None Include="ProcessDumps\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

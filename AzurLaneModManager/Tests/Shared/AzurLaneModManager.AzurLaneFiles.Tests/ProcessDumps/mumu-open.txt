@@ -1,0 +1,144 @@
+ACTIVITY MANAGER RUNNING PROCESSES (dumpsys activity processes)
+  All known processes:
+  *APP* UID 10050 ProcessRecord{a4a02fa 4821:com.YoStarEN.AzurLane/u0a50}
+    user #0 uid=10050 gids={3002, 3003, 50050, 20050, 9997}
+    mRequiredAbi=arm64-v8a instructionSet=arm64
+    dir=/data/app/~~jfHmDvF3v8n8vr3WpMPqMQ==/com.YoStarEN.AzurLane-VlLqKIAJVpEg-ykrk2NoCA==/base.apk publicDir=/data/app/~~jfHmDvF3v8n8vr3WpMPqMQ==/com.YoStarEN.AzurLane-VlLqKIAJVpEg-ykrk2NoCA==/base.apk data=/data/user/0/com.YoStarEN.AzurLane
+    packageList={com.YoStarEN.AzurLane}
+    compat={360dpi always-compat}
+    thread=android.app.IApplicationThread$Stub$Proxy@ea0b98f
+    pid=4821
+    lastActivityTime=-19s791ms
+    startSeq=43
+    mountMode=DEFAULT
+    lastPssTime=-9s726ms pssProcState=2 pssStatType=0 nextPssTime=+269ms
+    lastPss=635MB lastSwapPss=0.00 lastCachedPss=0.00 lastCachedSwapPss=0.00 lastRss=772MB
+    trimMemoryLevel=0
+    procStateMemTracker: best=1 (1=1 1.0x)
+    lastRequestedGc=-20s6ms lastLowMemory=-20s6ms reportLowMemory=false
+    reportedInteraction=true time=-20s4ms
+    adjSeq=2970 lruSeq=1170
+    oom adj: max=1001 curRaw=0 setRaw=0 cur=0 set=0
+    mCurSchedGroup=3 setSchedGroup=3 systemNoUi=false
+    curProcState=2 mRepProcState=2 setProcState=2 lastStateTime=-20s4ms
+    curCapability=LCMN setCapability=LCMN
+    allowStartFgsState=2
+    hasShownUi=true pendingUiClean=true
+    cached=false empty=false
+    foregroundActivities=true (rep=true)
+    Services:
+      - ServiceRecord{722102f u0 com.YoStarEN.AzurLane/com.google.firebase.sessions.SessionLifecycleService}
+    mConnections:
+      - ConnectionRecord{250d66c u0 CR com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService:@73d631f}
+      - ConnectionRecord{2f1e6a4 u0 CR WACT CAPS com.google.android.gms/.chimera.PersistentApiService:@9243137}
+      - ConnectionRecord{5ba2e0e u0 CR IMP com.YoStarEN.AzurLane/com.google.firebase.sessions.SessionLifecycleService:@350ac09}
+      - ConnectionRecord{a2a627d u0 CR WACT CAPS com.google.android.gms/.games.chimera.GamesAndroidServiceProxy:@9ee40d4}
+    Published Providers:
+      - com.google.android.gms.games.provider.PlayGamesInitProvider
+        -> ContentProviderRecord{692c41c u0 com.YoStarEN.AzurLane/com.google.android.gms.games.provider.PlayGamesInitProvider}
+      - com.ys4fun.downloader.YsDownloadProvider
+        -> ContentProviderRecord{de63825 u0 com.YoStarEN.AzurLane/com.ys4fun.downloader.YsDownloadProvider}
+      - androidx.startup.InitializationProvider
+        -> ContentProviderRecord{1bf5dfa u0 com.YoStarEN.AzurLane/androidx.startup.InitializationProvider}
+      - com.ys.webview.ToolsProvider
+        -> ContentProviderRecord{6795fab u0 com.YoStarEN.AzurLane/com.ys.webview.ToolsProvider}
+      - com.aliyun.sls.android.producer.provider.SLSContentProvider
+        -> ContentProviderRecord{6160608 u0 com.YoStarEN.AzurLane/com.aliyun.sls.android.producer.provider.SLSContentProvider}
+      - androidx.core.content.FileProvider
+        -> ContentProviderRecord{f6731a1 u0 com.YoStarEN.AzurLane/androidx.core.content.FileProvider}
+      - com.facebook.FacebookContentProvider
+        -> ContentProviderRecord{3955fc6 u0 com.YoStarEN.AzurLane/com.facebook.FacebookContentProvider}
+      - com.adjust.sdk.SystemLifecycleContentProvider
+        -> ContentProviderRecord{2ec4b87 u0 com.YoStarEN.AzurLane/com.adjust.sdk.SystemLifecycleContentProvider}
+      - com.google.firebase.provider.FirebaseInitProvider
+        -> ContentProviderRecord{f097ab4 u0 com.YoStarEN.AzurLane/com.google.firebase.provider.FirebaseInitProvider}
+      - com.facebook.internal.FacebookInitProvider
+        -> ContentProviderRecord{5a446dd u0 com.YoStarEN.AzurLane/com.facebook.internal.FacebookInitProvider}
+      - com.yostar.airisdk.core.plugins.analytics.MyFirebaseInitProvider
+        -> ContentProviderRecord{77b252 u0 com.YoStarEN.AzurLane/com.yostar.airisdk.core.plugins.analytics.MyFirebaseInitProvider}
+    Connected Providers:
+      - 8b4a158/com.android.providers.settings/.SettingsProvider->4821:com.YoStarEN.AzurLane/u0a50 s1/1 u0/0 +19s946ms
+    mReceivers:
+      - ReceiverList{5de193 4821 com.YoStarEN.AzurLane/10050/u0 remote:cce9682}
+      - ReceiverList{8a7f7b8 4821 com.YoStarEN.AzurLane/10050/u0 remote:b1a4a1b}
+      - ReceiverList{92a92f8 4821 com.YoStarEN.AzurLane/10050/u0 remote:4654a5b}
+      - ReceiverList{a002115 4821 com.YoStarEN.AzurLane/10050/u0 remote:b0ffacc}
+      - ReceiverList{acdb7af 4821 com.YoStarEN.AzurLane/10050/u0 remote:6b5c38e}
+      - ReceiverList{b24d341 4821 com.YoStarEN.AzurLane/10050/u0 remote:7e4aa28}
+      - ReceiverList{efe0290 4821 com.YoStarEN.AzurLane/10050/u0 remote:d18d953}
+    lastCompactTime=0 lastCompactAction=0
+    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+    Activities:
+      - ActivityRecord{ba915f0 u0 com.YoStarEN.AzurLane/com.manjuu.azurlane.PrePermissionActivity t934}
+      - ActivityRecord{e589640 u0 com.YoStarEN.AzurLane/com.manjuu.azurlane.MainActivity t934}
+    Recent Tasks:
+      - Task{7473e4f #934 type=standard A=10050:com.YoStarEN.AzurLane U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+    BoundClientUids:[10050]
+     Configuration={1.0 302mcc780mnc [en_US] ldltr sw640dp w1137dp h640dp 360dpi lrg long land finger -keyb/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 2560, 1440) mAppBounds=Rect(0, 0 - 2560, 1440) mMaxBounds=Rect(0, 0 - 2560, 1440) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.54 fontWeightAdjustment=0}
+     OverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir sw640dp w1137dp h640dp 360dpi lrg long land ?uimode ?night finger -keyb/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 2560, 1440) mAppBounds=Rect(0, 0 - 2560, 1440) mMaxBounds=Rect(0, 0 - 2560, 1440) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90} s.1 ?fontWeightAdjustment}
+     mLastReportedConfiguration={1.0 302mcc780mnc [en_US] ldltr sw640dp w1137dp h640dp 360dpi lrg long land finger -keyb/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 2560, 1440) mAppBounds=Rect(0, 0 - 2560, 1440) mMaxBounds=Rect(0, 0 - 2560, 1440) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.54 fontWeightAdjustment=0}
+     mActivityStateFlags=W|V|R|taskLayer=1
+
+  OOM levels:
+    -900: SYSTEM_ADJ (   73,728K)
+    -800: PERSISTENT_PROC_ADJ (   73,728K)
+    -700: PERSISTENT_SERVICE_ADJ (   73,728K)
+      0: FOREGROUND_APP_ADJ (   73,728K)
+     100: VISIBLE_APP_ADJ (   92,160K)
+     200: PERCEPTIBLE_APP_ADJ (  110,592K)
+     225: PERCEPTIBLE_MEDIUM_APP_ADJ (  129,024K)
+     250: PERCEPTIBLE_LOW_APP_ADJ (  129,024K)
+     300: BACKUP_APP_ADJ (  221,184K)
+     400: HEAVY_WEIGHT_APP_ADJ (  221,184K)
+     500: SERVICE_ADJ (  221,184K)
+     600: HOME_APP_ADJ (  221,184K)
+     700: PREVIOUS_APP_ADJ (  221,184K)
+     800: SERVICE_B_ADJ (  221,184K)
+     900: CACHED_APP_MIN_ADJ (  221,184K)
+     999: CACHED_APP_MAX_ADJ (  322,560K)
+
+  Process OOM control (28 total, non-act at 3, non-svc at 3):
+    Proc # 0: fg     T/A/TOP  LCMN  t: 0 4821:com.YoStarEN.AzurLane/u0a50 (top-activity)
+        oom: max=1001 curRaw=0 setRaw=0 cur=0 set=0
+        state: cur=TOP  set=TOP  lastPss=635MB lastSwapPss=0.00 lastCachedPss=0.00
+        cached=false empty=false hasAboveClient=false
+
+  mHomeProcess: ProcessRecord{3799aa6 1648:app.lawnchair/u0a19}
+  mPreviousProcess: null
+
+  Raw LRU list (dumpsys activity lru):
+    Activities:
+    #27: fg     TOP  LCMN 4821:com.YoStarEN.AzurLane/u0a50 act:activities|recents
+
+  Process LRU list (sorted by oom_adj, 28 total, non-act at 3, non-svc at 3):
+    Proc # 0: fg     T/A/TOP  LCMN  t: 0 4821:com.YoStarEN.AzurLane/u0a50 (top-activity)
+
+  PID mappings:
+    PID #4821: ProcessRecord{a4a02fa 4821:com.YoStarEN.AzurLane/u0a50}
+  mPreviousProcessVisibleTime: 0
+
+  mUidChangeDispatchCount=268
+  Slow UID dispatches:
+    com.android.server.job.JobSchedulerService$4: 0 / Max 1ms
+    com.android.server.usage.UsageStatsService$3: 0 / Max 1ms
+    com.android.server.power.hint.HintManagerService$UidObserver: 0 / Max 1ms
+    com.android.server.AppStateTrackerImpl$UidObserver: 0 / Max 1ms
+    com.android.server.PinnerService$3: 0 / Max 0ms
+    android.app.ActivityManager$UidObserver: 0 / Max 1ms
+    android.app.IUidObserver$Stub$Proxy: 0 / Max 0ms
+    android.app.ActivityManager$UidObserver: 0 / Max 1ms
+    com.android.server.vibrator.VibrationSettings$UidObserver: 0 / Max 1ms
+    com.android.server.net.NetworkPolicyManagerService$4: 0 / Max 1ms
+    android.app.IUidObserver$Stub$Proxy: 0 / Max 1ms
+    com.android.server.job.controllers.QuotaController$QcUidObserver: 0 / Max 1ms
+    android.app.IUidObserver$Stub$Proxy: 0 / Max 2ms
+    android.app.ActivityManager$UidObserver: 0 / Max 1ms
+    com.android.server.pm.ShortcutService$4: 0 / Max 1ms
+    android.app.IUidObserver$Stub$Proxy: 0 / Max 2ms
+    android.app.IUidObserver$Stub$Proxy: 0 / Max 6ms
+    com.android.server.job.controllers.QuotaController$QcUidObserver: 0 / Max 0ms
+  mDeviceIdleAllowlist=[2000, 10021, 10025, 10053]
+  mDeviceIdleExceptIdleAllowlist=[2000, 10021, 10024, 10025, 10027, 10053]
+  mDeviceIdleTempAllowlist=[]
+  mFgsStartTempAllowList:
+  mForceBackgroundCheck=false
