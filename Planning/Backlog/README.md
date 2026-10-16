@@ -33,8 +33,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
 | [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet; idea (2026-10-13): keep the files the import does not use, so an export strips nothing |
-| [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, the game downloads on demand, only `loadingbg` rotates; what to build from it is not decided |
-| [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Found, not yet used for anything |
+| [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
+| [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
 | [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
@@ -46,7 +46,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
-| [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Cause found 2026-10-06: upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008), fixed in 10.0.13; decided: no workaround, update when it is out |
+| [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Done (2026-10-16): updated to 10.0.13, which fixes upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008); 30 full test runs without a failure |
 
 ## Done
 

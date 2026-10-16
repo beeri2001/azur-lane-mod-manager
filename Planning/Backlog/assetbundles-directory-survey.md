@@ -35,11 +35,17 @@ About 27 files whose names contain spaces got no size; the counts below leave th
 **Size:** 118 top-level directories (6 files lie directly in `AssetBundles`), 6,506 directories in all, 58,241 files,
 29.2 GB. The "roughly 200" of the first listing (2026-09-27) does not hold now.
 
-**The game downloads on demand.** The directories hold only what the game has fetched so far: of the 2,236 skins with a
-`paintingface` file, `painting` has 2,199, `char` 2,065 and `shipmodels` 2,060, but `shipyardicon` only 652,
-`squareicon` 199, `herohrzicon` 180 and `qicon` 184. `splitpack` names download groups (`group_cv`, `group_dorm`,
-`group_gallery_pic`, `group_map`, `group_painting`, ...). So a directory's contents on one device are not the game's
-full set, and a file a mod replaces may simply not be there yet.
+**Not every skin has every file.** Of the 2,236 skins with a `paintingface` file, `painting` has 2,199, `char` 2,065
+and `shipmodels` 2,060, but `shipyardicon` 652, `squareicon` 199, `herohrzicon` 180 and `qicon` 184. The game's own hash
+lists (see [game-hash-manifest-files.md](game-hash-manifest-files.md)) name exactly these files: `squareicon` 222 listed
+and 222 on disk, `herohrzicon` 180 and 180. So the icon directories are not partly downloaded: only some ships and
+skins have these icons. The game does download in groups (`splitpack` names them: `group_cv`, `group_dorm`,
+`group_gallery_pic`, `group_map`, `group_painting`, ...), but on MuMu only 34 listed files were missing (corrected
+2026-10-16, after comparing with the hash lists; the first reading was that the icon directories were incomplete).
+
+**Not all of it is the game's own:** 3,536 files on MuMu (in `painting`, `paintingface`, `shipyardicon` and `live2d`)
+differ from the game's hash lists or are in none, all written on 2026-09-15 and 09-16, most likely a mod pack copied
+onto MuMu then. The counts below include them.
 
 **The skin directories share one key per skin**, the ship's name in pinyin with a skin number (`aidang_2`, `2b_2`,
 `zhuzi_2_doa`):

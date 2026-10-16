@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.13" />
   </ItemGroup>
 
 </Project>

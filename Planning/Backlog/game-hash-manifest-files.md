@@ -1,6 +1,7 @@
 # Azur Lane's own hash manifest files (hashes*.csv)
 
-- **Status:** Found, not yet used for anything
+- **Status:** Researched (2026-10-16, MuMu): MD5, one list per download group, they cover exactly what the game has;
+  not used by the apps yet
 - **Origin:** user, 2026-09-27 ("there are hashes_xxx.csv files in there, no idea what they are for"), while testing real
   mod installs on MuMu
 - **Related:** [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md), [game-auto-repair-behavior.md]
@@ -35,12 +36,44 @@ download, and possibly the source of the "auto-repair" behaviour already observe
   still rendered as the mod in-game) - so this is most likely only consulted during the update/patch process, not as a
   continuous integrity check. Not confirmed either way, just an observation from this one test.
 
+## Researched (2026-10-16, MuMu, game version 9.3.384)
+
+Compared with the listing of every file in `AssetBundles` made the same day (see
+[assetbundles-directory-survey.md](assetbundles-directory-survey.md)), read-only:
+
+- **The hash is MD5:** `loadingbg/bg_5`'s MD5, computed on MuMu, equals its entry (`b96de5b1c8dd4a2b6519a32d11da9933`).
+- **One list per download group, no overlap:** 57,746 entries in all, no path in two lists. `hashes-painting.csv` has
+  `painting` (10,240), `hashes-live2d.csv` `live2d` (260), `hashes-cv.csv` the voices in `cue` (2,792),
+  `hashes-dorm.csv` `dorm3d` (5,948), `hashes-map.csv` `island` (7,747), `hashes-manga.csv` `mangapic` (392),
+  `hashes-pic.csv` `gallerypic` (156); `hashes.csv` has everything else (30,211), including the rest of `cue` and
+  `paintingface`, `char`, `shipmodels`, the icons, `spinepainting` and `loadingbg`. The groups are the ones `splitpack`
+  names.
+- **Each list has a version file:** `version.txt` 9.3.384 (the game), `version-painting.txt` 0.0.662,
+  `version-live2d.txt` 0.0.967, `version-cv.txt` 0.0.844, `version-dorm.txt` 0.0.301, `version-map.txt` 0.0.96,
+  `version-manga.txt` 0.0.144, `version-pic.txt` 0.0.41, and `version-s.txt` 71.
+- **The lists name what the game has, nearly file for file:** only 34 listed files were not on disk (28 in `island`,
+  3 in `cue`, 2 in `dorm3d`, 1 in `map`); the skin directories match exactly (`squareicon` 222 listed and 222 on disk,
+  `herohrzicon` 180 and 180, `char` 3,262 and 3,262, ...).
+- **They show which files are not the game's own:** 3,047 files had another size than their entry (2,463 in
+  `painting`, 486 in `paintingface`, 92 in `shipyardicon`, 6 in `live2d`), and 489 files in `shipyardicon` were in no
+  list. All of them were written on 2026-09-15 or 09-16, in one go, while the game's own files carry other dates (most
+  of them 2026-09-13 and 2025-08-23): most likely a mod pack copied onto MuMu then. The size alone found them; the MD5
+  would also find a replaced file of the same size.
+- **Ownership would have missed them:** a mismatched `painting/leiniya_2_n` is owned by the game's own user (10050),
+  and an unlisted `shipyardicon/xianghe_h` by another app's user (10047, probably the file manager that copied it). So a
+  file copied by other means can carry the game's owner, which weakens
+  [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md).
+
+## What it could be used for
+
+- **The check of the installed mods** could compare a file with the game's own entry as well as with the mod's: a file
+  that matches the list is the game's again (repaired or updated), so the mod is "no longer applied" for certain.
+- **A scan for files that are not the game's own**, also those written by other tools, by size first and MD5 where the
+  size matches; with the lists read through Shizuku, like the game's files.
+- **Reference hashes** of the original files, for tests and for checking imported mods.
+
 ## Not decided / not done
 
-- Which hash algorithm exactly (assumed MD5 from the 32-hex-character length; not verified against a computed MD5).
-- Whether the main `hashes.csv` and the category-specific ones overlap or complement each other (found the same
-  `tiancheng_cv_2` name meaning different things in `hashes.csv` under `char/`, `paintingface/` and `shipmodels/`, versus
-  the live2d bundle itself only in `hashes-live2d.csv` - so the split is not simply "by asset type" in an obvious way).
-- Whether these files are refreshed only at launch, only after an update, or on some other schedule, and whether the app
-  could read them (through the same reader used for `AssetBundles`, since they are outside `AssetBundles` but inside the
-  game's own `files` root) to get genuine reference hashes without needing `AssetBundles/` at all.
+- Whether and how the apps use the lists (above).
+- When the game rewrites them: at launch, after an update, or after it downloads a group; and whether it re-checks
+  existing files against them (one earlier observation says it does not, at least not at launch).

@@ -1,7 +1,6 @@
 # Microsoft.Data.Sqlite's connection pool can hand one connection to two callers (a flaky catalog test)
 
-- **Status:** Cause found (2026-10-06): a bug in Microsoft.Data.Sqlite, not in our code; decided: no workaround, wait
-  for the fix in 10.0.13
+- **Status:** Done (2026-10-16): updated to 10.0.13, which has the fix; 30 full test runs without a failure
 - **Origin:** seen while running the new `ModInstaller` tests many times ([automated-tests.md](automated-tests.md))
 - **Upstream issue:** [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008), "SQLite pool activation can
   lend the same connection to two live owners", fixed in Microsoft.Data.Sqlite **10.0.13**
@@ -72,9 +71,10 @@ can happen (in the test and, rarely, in the apps) and is left to error.
 
 The option that was not chosen: turning pooling off for the catalog (`Pooling=False` in `AddModCatalog`) until the update.
 
-## Open
+## Done (2026-10-16)
 
-- Update `Microsoft.EntityFrameworkCore.Sqlite` to 10.0.13 or later when it is on NuGet. That brings the fixed
-  Microsoft.Data.Sqlite; our code needs no change.
-- Then run the full test suite many times (and the repro, if it is still around) and close this item. #38854 is only
-  fixed in 12.0, but it only showed up while the tests cleared every pool, which they no longer do.
+`Microsoft.EntityFrameworkCore.Sqlite` updated from 10.0.12 to 10.0.13 (in `AzurLaneModManager.Mods.Data`), which brings
+Microsoft.Data.Sqlite 10.0.13 with the fix; our code needed no change. The full test suite then ran 30 times in a row
+without a failure; `ModCatalogDatabaseTests` ran on the fixed library in every run (before, about one full run in ten
+failed). #38854 is only fixed in 12.0, but it only showed up while the tests cleared every pool, which they no longer
+do.

@@ -29,6 +29,12 @@ listing (the `find -printf` command needs `%u` added to its format, see `Docs/sh
   re-check if Shizuku ever runs some other way.
 - If anything else resets a file's ownership back to the game's uid without changing its content (for example a root
   `chown`), the signal would be wrong.
+- **A file copied by other means can carry the game's owner** (found 2026-10-16 on MuMu): a painting from a mod pack
+  copied onto MuMu on 2026-09-15 is owned by the game's own user, and an icon from the same copy by another app's user.
+  So ownership only reliably flags files our app wrote. The game's own hash lists do not have this gap (see
+  [game-hash-manifest-files.md](game-hash-manifest-files.md)).
+- No feature waits on this (2026-10-16): it would make the check of the installed mods cheaper, or power a scan for
+  modded files, both of which the hash lists can do too.
 - The game's own app uid has to be discovered per install (`u0_a50` on this MuMu instance; not necessarily the same on
   every device or user slot).
 
