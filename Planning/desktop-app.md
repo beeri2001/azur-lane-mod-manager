@@ -50,7 +50,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
      in). A small Windows-only tray program ships next to it and runs it in its own process (decided 2026-10-16: one
      thing to start, stop and register). Its tray icon shows the Api's status; a double-click opens the desktop app,
      and its right-click menu has "Open the desktop app" and "Stop". It registers itself to start with Windows; the
-     desktop app's settings show the same switch.
+     desktop app's settings show the same switch. **Built** 2026-10-16 (`AzurLaneModManager.Api.Tray`, see
+     [api.md](api.md)); copying it into the desktop app's output (its `Api` directory) comes with step 1.
    - **When the desktop app opens:** it looks for a running Api the way the phone does (this PC first, then the
      network) and uses whichever it finds. Finding none, it starts the tray program next to it; when there is none
      there, it asks for the address (for example an Api on a Raspberry Pi).
