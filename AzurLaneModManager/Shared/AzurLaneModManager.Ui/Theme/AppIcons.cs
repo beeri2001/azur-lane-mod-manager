@@ -19,6 +19,11 @@ public static class AppIcons
     public const string CircleCheck = "\uE226";
     public const string CircleX = "\uE084";
     public const string Download = "\uE0B2";
+
+    /// <summary>Lucide's "house" (the font names the glyph by its older name, "home").</summary>
+    public const string House = "\uE0F5";
+
+    public const string Import = "\uE22F";
     public const string LayoutGrid = "\uE0FF";
     public const string Library = "\uE100";
     public const string Play = "\uE13C";
@@ -28,6 +33,7 @@ public static class AppIcons
     public const string Settings = "\uE154";
     public const string ShieldCheck = "\uE1FF";
     public const string TriangleAlert = "\uE193";
+    public const string Wrench = "\uE1B1";
     public const string X = "\uE1B2";
 
     private const string FontFileName = "lucide.ttf";

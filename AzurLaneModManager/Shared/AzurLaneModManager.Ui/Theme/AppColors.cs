@@ -81,6 +81,14 @@ public static class AppColors
     public static readonly Color SecondaryButtonTextLight = FromHex(AppPalette.SecondaryButton.TextLight);
     public static readonly Color SecondaryButtonTextDark = FromHex(AppPalette.SecondaryButton.TextDark);
 
+    public static readonly Color SidebarBackgroundLight = FromHex(AppPalette.Sidebar.BackgroundLight);
+    public static readonly Color SidebarBackgroundDark = FromHex(AppPalette.Sidebar.BackgroundDark);
+    public static readonly Color SidebarItemTextLight = FromHex(AppPalette.Sidebar.ItemTextLight);
+    public static readonly Color SidebarItemTextDark = FromHex(AppPalette.Sidebar.ItemTextDark);
+    public static readonly Color SidebarStatusLight = FromHex(AppPalette.Sidebar.StatusLight);
+    public static readonly Color SidebarStatusDark = FromHex(AppPalette.Sidebar.StatusDark);
+    public static readonly Color SidebarSelectedTint = FromHex(AppPalette.Accent.Action).WithAlpha(AppPalette.Sidebar.SelectedTintAlpha);
+
     /// <summary>How see-through the tint of a selected filter or option is.</summary>
     public const float SelectionTintAlpha = AppPalette.Filter.SelectionTintAlpha;
 

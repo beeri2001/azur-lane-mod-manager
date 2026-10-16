@@ -14,7 +14,18 @@ It does not install mods: what is installed is the phone's own business (decided
 `net10.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
 lowest Windows it runs on, Windows 10 2004) and is unpackaged (`WindowsPackageType` `None`), so it runs straight from
 its build output. It shares the theme, navigation and dialogs with the MobileApp through `AzurLaneModManager.Ui`, and
-the MVVM building blocks through `AzurLaneModManager.Mvvm`. It has a placeholder main page only.
+the MVVM building blocks through `AzurLaneModManager.Mvvm`.
+
+**The window** (built 2026-10-16, step 1 of the build order): `ShellPage` is a `FlyoutPage` in split mode, with the
+sidebar (`SidebarPage`) as a fixed 240-wide pane on the left (Windows' fold-away button and back button are hidden, in
+`MauiProgram`) and the section it shows on the right. `SectionNavigator` switches between the sections (`DesktopSection`:
+Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so a section keeps its pages while another
+one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
+pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
+three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
+the import action and maintenance; until the app connects to the mod server, the cards say so. The other sections show a
+placeholder (`SectionPlaceholderPage`). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
+building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
 
 Not shared (yet): the mod cards. The phone's card shows the install state, which the desktop does not have, so the two
 cards will differ (user, 2026-10-06). Once the desktop has a library view, see whether a common part (the preview and
@@ -124,5 +135,4 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 
 ### Open questions
 
-- **The window's minimum size:** whatever still looks fine (user, 2026-10-16); chosen while building step 1, for
-  example the sidebar with at least two columns of cards.
+None at the moment (the last ones were answered on 2026-10-16).

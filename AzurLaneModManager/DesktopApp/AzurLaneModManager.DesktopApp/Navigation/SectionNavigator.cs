@@ -1,0 +1,72 @@
+using AzurLaneModManager.DesktopApp.Pages;
+
+namespace AzurLaneModManager.DesktopApp.Navigation;
+
+/// <summary>
+/// Switches the window between the sections of the sidebar. Each section is a stack of pages of its own, so a section the
+/// user comes back to shows what it showed when they left it; choosing the section that shows already goes back to its
+/// first page.
+/// </summary>
+public sealed class SectionNavigator
+{
+    private readonly IServiceProvider _services;
+    private readonly Dictionary<DesktopSection, NavigationPage> _sectionPages = [];
+    private FlyoutPage? _shellPage;
+
+    public DesktopSection CurrentSection { get; private set; } = DesktopSection.Home;
+
+    /// <summary>
+    /// Another section shows now (<see cref="CurrentSection"/>).
+    /// </summary>
+    public event EventHandler? CurrentSectionChanged;
+
+    public SectionNavigator(IServiceProvider services)
+    {
+        _services = services;
+    }
+
+    /// <summary>
+    /// Show the sections in the window's page, starting with <see cref="CurrentSection"/>.
+    /// </summary>
+    public void Attach(FlyoutPage shellPage)
+    {
+        _shellPage = shellPage;
+        shellPage.Detail = GetSectionPage(CurrentSection);
+    }
+
+    /// <summary>
+    /// Show <paramref name="section"/>, or go back to its first page when it shows already.
+    /// </summary>
+    public Task ShowAsync(DesktopSection section) =>
+        MainThread.InvokeOnMainThreadAsync(() => SwitchToSectionAsync(section));
+
+    private Task SwitchToSectionAsync(DesktopSection section)
+    {
+        FlyoutPage shellPage = _shellPage
+            ?? throw new InvalidOperationException("The window has no page to show the sections in yet.");
+
+        if (section == CurrentSection)
+            return shellPage.Detail.Navigation.PopToRootAsync();
+
+        CurrentSection = section;
+        shellPage.Detail = GetSectionPage(section);
+        CurrentSectionChanged?.Invoke(this, EventArgs.Empty);
+
+        return Task.CompletedTask;
+    }
+
+    private NavigationPage GetSectionPage(DesktopSection section)
+    {
+        if (_sectionPages.TryGetValue(section, out NavigationPage? sectionPage))
+            return sectionPage;
+
+        sectionPage = new NavigationPage(CreateFirstPage(section));
+        _sectionPages[section] = sectionPage;
+
+        return sectionPage;
+    }
+
+    // Only the home page is built; the other sections show what is still to come.
+    private Page CreateFirstPage(DesktopSection section) =>
+        section == DesktopSection.Home ? _services.GetRequiredService<HomePage>() : new SectionPlaceholderPage(section);
+}

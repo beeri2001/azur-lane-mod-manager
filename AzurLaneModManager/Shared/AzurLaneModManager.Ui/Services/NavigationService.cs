@@ -66,7 +66,12 @@ public sealed class NavigationService : INavigationService
     private Page GetPage<TViewModel>() where TViewModel : ViewModelBase =>
         (Page)_services.GetRequiredService(_pageRegistry.GetPageType(typeof(TViewModel)));
 
-    private static INavigation GetNavigation() =>
-        Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation
+    // A window with a sidebar (the desktop app's flyout page) navigates in the section it shows, so the sidebar stays.
+    private static INavigation GetNavigation()
+    {
+        Page page = Application.Current?.Windows.FirstOrDefault()?.Page
             ?? throw new InvalidOperationException("The app has no window with a page to navigate in yet.");
+
+        return page is FlyoutPage flyoutPage ? flyoutPage.Detail.Navigation : page.Navigation;
+    }
 }
