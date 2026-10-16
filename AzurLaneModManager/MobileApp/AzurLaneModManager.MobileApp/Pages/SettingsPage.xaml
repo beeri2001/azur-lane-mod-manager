@@ -5,7 +5,6 @@
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
-             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsViewModel"
              Title="{x:Static texts:DisplayableText+Settings.Title}"
@@ -120,12 +119,12 @@
                            Style="{StaticResource EntryTitle}" />
                     <Grid ColumnDefinitions="*,*,*"
                           ColumnSpacing="8">
-                        <views:ChoiceView Grid.Column="0"
-                                          BindingContext="{Binding ThemeChips[0]}" />
-                        <views:ChoiceView Grid.Column="1"
-                                          BindingContext="{Binding ThemeChips[1]}" />
-                        <views:ChoiceView Grid.Column="2"
-                                          BindingContext="{Binding ThemeChips[2]}" />
+                        <uiViews:ChoiceView Grid.Column="0"
+                                            BindingContext="{Binding ThemeChips[0]}" />
+                        <uiViews:ChoiceView Grid.Column="1"
+                                            BindingContext="{Binding ThemeChips[1]}" />
+                        <uiViews:ChoiceView Grid.Column="2"
+                                            BindingContext="{Binding ThemeChips[2]}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
@@ -138,12 +137,12 @@
                            Style="{StaticResource EntryTitle}" />
                     <Grid ColumnDefinitions="*,*,*"
                           ColumnSpacing="8">
-                        <views:ChoiceView Grid.Column="0"
-                                          BindingContext="{Binding CardSizeChips[0]}" />
-                        <views:ChoiceView Grid.Column="1"
-                                          BindingContext="{Binding CardSizeChips[1]}" />
-                        <views:ChoiceView Grid.Column="2"
-                                          BindingContext="{Binding CardSizeChips[2]}" />
+                        <uiViews:ChoiceView Grid.Column="0"
+                                            BindingContext="{Binding CardSizeChips[0]}" />
+                        <uiViews:ChoiceView Grid.Column="1"
+                                            BindingContext="{Binding CardSizeChips[1]}" />
+                        <uiViews:ChoiceView Grid.Column="2"
+                                            BindingContext="{Binding CardSizeChips[2]}" />
                     </Grid>
                     <!-- One row of made-up cards, a column each. The row is as tall as the cards are: what the width
                          gives a card's preview, plus the text area's fixed height. So the section grows with the card

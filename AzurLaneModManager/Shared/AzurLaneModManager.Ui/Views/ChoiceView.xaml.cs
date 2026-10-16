@@ -1,6 +1,6 @@
-using AzurLaneModManager.MobileApp.ViewModels;
+using AzurLaneModManager.Ui.ViewModels;
 
-namespace AzurLaneModManager.MobileApp.Views;
+namespace AzurLaneModManager.Ui.Views;
 
 /// <summary>
 /// One of a few choices that lie next to each other in a settings card, showing the <see cref="FilterChip"/> it is given

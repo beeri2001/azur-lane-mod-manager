@@ -94,10 +94,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 - Already shared through `AzurLaneModManager.Ui`: the colours (`AppPalette`, `AppColors`), the Lucide icons
   (`AppIcons`), the theme (`ThemeService`), the settings store, navigation and dialogs, `AspectRatioView`, and the
   credits list. The progress window (`AzurLaneModManager.Progress.Ui`), the commands (`Mvvm`) and the texts
-  (`DisplayedTexts`, with a section per screen) are shared too.
-- To move from the mobile app into `Ui` so both use them: `ChoiceView` (the theme and card size choices), the status
-  card (`StatusCardView`), the filter chips and their popup, the search (`ModSearch`), and the common part of a mod
-  card (the preview and the name).
+  (`DisplayedTexts`, with a section per screen) are shared too. Moved from the mobile app on 2026-10-16: the status
+  card (`StatusCardView` with its `StatusCard` view model) and the choices of a setting (`ChoiceView`, showing a
+  `FilterChip`), in `Ui.Views` and `Ui.ViewModels`.
+- Still to move from the mobile app into `Ui` when the desktop needs them: the filter chips' buttons and their popup,
+  the search (`ModSearch`), and the common part of a mod card (the preview and the name).
 - Per app: the phone's card status and install button; the desktop's sidebar, the import review and the editors.
 
 ### What the Api still needs

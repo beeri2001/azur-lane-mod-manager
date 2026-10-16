@@ -4,7 +4,8 @@
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
-             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              x:Class="AzurLaneModManager.MobileApp.Pages.MainPage"
              x:DataType="viewModels:MainViewModel"
              Title="{x:Static texts:DisplayableText+Common.AppName}"
@@ -36,17 +37,17 @@
                                  VerticalOptions="Start">
                 <Grid ColumnDefinitions="*,*"
                       ColumnSpacing="12">
-                    <views:StatusCardView Grid.Column="0"
-                                          BindingContext="{Binding ShizukuCard}" />
-                    <views:StatusCardView Grid.Column="1"
-                                          BindingContext="{Binding ApiCard}" />
+                    <uiViews:StatusCardView Grid.Column="0"
+                                            BindingContext="{Binding ShizukuCard}" />
+                    <uiViews:StatusCardView Grid.Column="1"
+                                            BindingContext="{Binding ApiCard}" />
                 </Grid>
 
                 <!--#region Sync card -->
                 <Border Padding="0"
                         StrokeThickness="0"
                         BindingContext="{Binding SyncCard}"
-                        x:DataType="viewModels:StatusCard"
+                        x:DataType="uiViewModels:StatusCard"
                         BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="16" />

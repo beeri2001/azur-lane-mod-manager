@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- One small status card of the home page: a dot in the state's colour with the title, the state and a hint line. -->
+<!-- One small status card of a home page: a dot in the state's colour with the title, the state and a hint line. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
-             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
-             x:Class="AzurLaneModManager.MobileApp.Views.StatusCardView"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             x:Class="AzurLaneModManager.Ui.Views.StatusCardView"
              x:DataType="viewModels:StatusCard">
     <Border Padding="0"
             StrokeThickness="0"

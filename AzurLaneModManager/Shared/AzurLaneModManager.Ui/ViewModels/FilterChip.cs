@@ -2,10 +2,11 @@ using System.Windows.Input;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 
-namespace AzurLaneModManager.MobileApp.ViewModels;
+namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// One choice of a filter. Its colour shows on the filter button when chosen, and next to it in the popup.
+/// One choice of a filter, or of a setting with a few choices. Its colour shows on the filter button when chosen, and next
+/// to it in the popup; a setting's choice (<see cref="Views.ChoiceView"/>) is tinted in it.
 /// </summary>
 public sealed class FilterChip : ObservableObject
 {
@@ -14,7 +15,7 @@ public sealed class FilterChip : ObservableObject
     public string Label { get; }
 
     /// <summary>
-    /// What the choice stands for (a <see cref="ModListStatus"/> or a type name), or null for "all".
+    /// What the choice stands for (a state, a type name or a setting's value), or null for "all".
     /// </summary>
     public object? Value { get; }
 

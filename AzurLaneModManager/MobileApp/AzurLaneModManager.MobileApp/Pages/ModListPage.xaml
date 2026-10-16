@@ -5,7 +5,9 @@
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:services="clr-namespace:AzurLaneModManager.MobileApp.Services"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
-             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
              x:DataType="viewModels:ModListViewModel"
              Title="{x:Static texts:DisplayableText+ModList.Title}">
     <ContentPage.Resources>
@@ -143,7 +145,7 @@
 
         <!--#region Filter chooser option template -->
         <DataTemplate x:Key="FilterChooserOptionTemplate"
-                      x:DataType="viewModels:FilterChip">
+                      x:DataType="uiViewModels:FilterChip">
             <Grid ColumnDefinitions="Auto,*"
                   ColumnSpacing="14"
                   Padding="20,12"
@@ -163,7 +165,7 @@
                        FontSize="16"
                        VerticalOptions="Center">
                     <Label.Triggers>
-                        <DataTrigger x:DataType="viewModels:FilterChip"
+                        <DataTrigger x:DataType="uiViewModels:FilterChip"
                                      TargetType="Label"
                                      Binding="{Binding IsSelected}"
                                      Value="True">
