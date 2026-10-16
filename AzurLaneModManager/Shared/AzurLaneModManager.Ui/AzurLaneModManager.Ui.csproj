@@ -9,6 +9,11 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\Fonts\lucide.ttf" />
   </ItemGroup>
+  <!-- The licences of the credited works, kept only in the repository's Docs/Credits (see ThirdPartyCredits). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\Docs\Credits\*-LICENSE.txt"
+                      LogicalName="Credits.%(Filename)%(Extension)" />
+  </ItemGroup>
   <!-- The MAUI code both apps share (theme, navigation, dialogs), so it builds for the phone and for Windows. -->
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>

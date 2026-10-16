@@ -93,6 +93,11 @@ public sealed class SettingsViewModel : ViewModelBase
 
     public ICommand OpenShizukuFormCommand { get; }
 
+    /// <summary>
+    /// Show the works of others the app uses, with their licences.
+    /// </summary>
+    public ICommand OpenCreditsCommand { get; }
+
     public SettingsViewModel(
         ThemeService themeService,
         ModCardSizeService modCardSizeService,
@@ -100,6 +105,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
         IDialogService dialogService,
+        INavigationService navigationService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
@@ -112,6 +118,7 @@ public sealed class SettingsViewModel : ViewModelBase
 
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
+        OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
         RelayCommand selectThemeCommand = CreateCommand<FilterChip>("Choosing the theme", SelectTheme);
         ThemeChips =
         [

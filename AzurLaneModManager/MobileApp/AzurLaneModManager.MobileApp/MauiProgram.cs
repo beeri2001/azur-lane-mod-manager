@@ -57,6 +57,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<INavigationService, NavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
+        builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<ApiDiscoveryService>());
         builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
@@ -71,6 +72,7 @@ public static class MauiProgram
         AddPage<ModListPage, ModListViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
+        AddPage<CreditsPage, CreditsViewModel>();
         AddPage<ShizukuPage, ShizukuViewModel>();
         builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
         AddPage<MainPage, MainViewModel>();

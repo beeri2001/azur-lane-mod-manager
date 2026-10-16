@@ -31,6 +31,10 @@ public static partial class DisplayableText
         public const string CouldNotConnectTitle = "Could not connect";
         public const string Shizuku = "Shizuku";
 
+        public const string About = "About";
+        public const string Credits = "Credits";
+        public const string CreditsDetail = "The work of others this app uses";
+
         /// <summary>
         /// The name of a made-up card in the card size's preview: "Mod #1".
         /// </summary>
