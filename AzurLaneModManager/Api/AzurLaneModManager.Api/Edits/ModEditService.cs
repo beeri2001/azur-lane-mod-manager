@@ -1,0 +1,398 @@
+using System.Collections.Concurrent;
+using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
+
+namespace AzurLaneModManager.Api.Edits;
+
+/// <summary>
+/// Changes a mod in steps, like a draft adds one: start an edit (the mod as it should be afterwards), one request per new
+/// file (and one for a new preview), then commit. Until the commit the mod stays as it is, so phones can keep downloading it;
+/// the new files wait in the mod's <see cref="ModDirectoryLayout.EditDirectoryName"/> directory. An edit is kept in memory
+/// only (an edit lost to a restart leaves the mod as it was), and a mod has one edit at a time.
+/// </summary>
+public sealed class ModEditService
+{
+    private readonly ModCatalogStore _modCatalogStore;
+    private readonly ModDraftStore _modDraftStore;
+    private readonly ModLibraryStorage _modLibraryStorage;
+    private readonly ConcurrentDictionary<Guid, ModEdit> _edits = [];
+
+    public ModEditService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage)
+    {
+        _modCatalogStore = modCatalogStore;
+        _modDraftStore = modDraftStore;
+        _modLibraryStorage = modLibraryStorage;
+    }
+
+    /// <summary>
+    /// Check the mod as it should be afterwards and open an edit for it.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is unknown (404) or already being edited, the name is taken (409), or the edit is not valid (400).
+    /// </exception>
+    public async Task StartAsync(Guid modId, ModEditStart start, CancellationToken cancellationToken = default)
+    {
+        Mod mod = await GetModAsync(modId, cancellationToken);
+
+        if (_edits.ContainsKey(modId))
+            throw new ModEditException(StatusCodes.Status409Conflict, $"'{mod.Name}' is already being edited.");
+
+        ModEditStart checkedStart = CheckStart(start);
+        List<string> keptFilePaths = FindKeptFilePaths(mod, checkedStart.KeptFilePaths);
+        List<string> removedFilePaths = FindRemovedFilePaths(mod, keptFilePaths, checkedStart.UploadedFilePaths);
+
+        await CheckNameIsFreeAsync(modId, checkedStart.Name, cancellationToken);
+
+        ModEdit edit = new ModEdit(checkedStart, keptFilePaths, removedFilePaths);
+        if (!_edits.TryAdd(modId, edit))
+            throw new ModEditException(StatusCodes.Status409Conflict, $"'{mod.Name}' is already being edited.");
+
+        // What an edit lost to a restart had stored is in the way of this one.
+        try
+        {
+            _modLibraryStorage.DeleteEdit(mod);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _edits.TryRemove(modId, out _);
+
+            throw new ModEditException(StatusCodes.Status409Conflict, $"Could not delete what an earlier edit left: {exception.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Store the new content of one of the files the edit announced, hashing it while it is written. Sending a file again
+    /// replaces it.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is not being edited (404), the edit did not announce the file (400), or it is being committed (409).
+    /// </exception>
+    public async Task<ModEditFile> SaveFileAsync(Guid modId, string targetPath, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModEdit edit = GetEdit(modId);
+        string uploadedPath = edit.FindUploadedPath(targetPath)
+            ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{targetPath}' is not one of the files this edit announced.");
+        Mod mod = await GetModAsync(modId, cancellationToken);
+
+        edit.Activity.EnterRequest();
+        try
+        {
+            RefuseWhenCommitting(edit);
+
+            (string hash, long length) = await _modLibraryStorage.SaveEditFileAsync(mod, uploadedPath, content, cancellationToken);
+            ModEditFile file = new ModEditFile { TargetPath = uploadedPath, ContentHash = hash, ContentLength = length };
+            edit.MarkFileReceived(file);
+
+            return file;
+        }
+        finally
+        {
+            edit.Activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Store the new preview image, when the edit replaces the preview.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is not being edited (404), the edit does not replace the preview or the image is not a PNG or a JPEG
+    /// (400), or it is being committed (409).
+    /// </exception>
+    public async Task SavePreviewAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModEdit edit = GetEdit(modId);
+
+        if (edit.Start.PreviewChange != ModPreviewChange.Replace)
+            throw new ModEditException(StatusCodes.Status400BadRequest, "This edit does not replace the preview image.");
+
+        Mod mod = await GetModAsync(modId, cancellationToken);
+
+        edit.Activity.EnterRequest();
+        try
+        {
+            RefuseWhenCommitting(edit);
+
+            await _modLibraryStorage.SaveEditPreviewAsync(mod, content, cancellationToken);
+            edit.MarkPreviewReceived();
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new ModEditException(StatusCodes.Status400BadRequest, exception.Message);
+        }
+        finally
+        {
+            edit.Activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Finish the edit: every announced file (and the new preview) must have arrived. The mod's files and its catalog entry
+    /// are changed, and its <see cref="Mod.Revision"/> goes up, so the phones fetch it again. When a file cannot be changed
+    /// (in use), the edit stays open and the commit can be tried again.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is not being edited or is gone (404), or something is missing, the name was taken in the meantime, or a
+    /// file could not be changed (409).
+    /// </exception>
+    public async Task<Mod> CommitAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        ModEdit edit = GetEdit(modId);
+
+        if (edit.Activity.IsBusy)
+            throw new ModEditException(StatusCodes.Status409Conflict, "A file of this edit is still being received.");
+
+        if (!edit.Activity.TryStartCommit())
+            throw new ModEditException(StatusCodes.Status409Conflict, "This edit is already being committed.");
+
+        try
+        {
+            CheckEverythingArrived(edit);
+
+            Mod? mod = await _modCatalogStore.GetModAsync(modId, cancellationToken);
+            if (mod is null)
+            {
+                _edits.TryRemove(modId, out _);
+
+                throw new ModEditException(StatusCodes.Status404NotFound, "The mod was deleted while it was being edited.");
+            }
+
+            await CheckNameIsFreeAsync(modId, edit.Start.Name, cancellationToken);
+
+            if (_modLibraryStorage.IsRenameBlocked(mod, edit.Start.Name))
+                throw new ModEditException(StatusCodes.Status409Conflict, $"The directory for the name '{edit.Start.Name}' is in use; delete the leftover directories first.");
+
+            ApplyToFiles(mod, edit);
+
+            Mod editedMod = CreateEditedMod(mod, edit);
+            await _modCatalogStore.UpsertModAsync(editedMod, cancellationToken);
+            _edits.TryRemove(modId, out _);
+
+            return await _modCatalogStore.GetModAsync(modId, cancellationToken) ?? editedMod;
+        }
+        catch
+        {
+            edit.Activity.FailCommit();
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Give an edit up: what it received is deleted and the mod stays as it was.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is not being edited (404), or the edit is receiving a file or being committed (409).
+    /// </exception>
+    public async Task CancelAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        ModEdit edit = GetEdit(modId);
+
+        if (edit.Activity.IsBusy || edit.Activity.IsCommitting)
+            throw new ModEditException(StatusCodes.Status409Conflict, "This edit is receiving a file or being committed right now.");
+
+        Mod? mod = await _modCatalogStore.GetModAsync(modId, cancellationToken);
+        if (mod is not null)
+        {
+            try
+            {
+                _modLibraryStorage.DeleteEdit(mod);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                throw new ModEditException(StatusCodes.Status409Conflict, $"Could not delete what this edit received: {exception.Message}");
+            }
+        }
+
+        _edits.TryRemove(modId, out _);
+    }
+
+    private async Task<Mod> GetModAsync(Guid modId, CancellationToken cancellationToken) =>
+        await _modCatalogStore.GetModAsync(modId, cancellationToken)
+            ?? throw new ModEditException(StatusCodes.Status404NotFound, "There is no such mod.");
+
+    private ModEdit GetEdit(Guid modId) =>
+        _edits.GetValueOrDefault(modId)
+            ?? throw new ModEditException(StatusCodes.Status404NotFound, "This mod is not being edited (the edit may have been committed or cancelled, or the Api restarted).");
+
+    private async Task CheckNameIsFreeAsync(Guid modId, string name, CancellationToken cancellationToken)
+    {
+        Mod? modWithName = await _modCatalogStore.FindModByNameAsync(name, cancellationToken);
+        bool isTakenByMod = modWithName is not null && modWithName.Id != modId;
+
+        if (isTakenByMod || await _modDraftStore.DraftNameExistsAsync(name, cancellationToken))
+            throw new ModEditException(StatusCodes.Status409Conflict, $"A mod named '{name}' already exists, or is being drafted.");
+    }
+
+    private void ApplyToFiles(Mod mod, ModEdit edit)
+    {
+        try
+        {
+            _modLibraryStorage.ApplyEdit(mod, edit.Start.Name, edit.Start.UploadedFilePaths, edit.RemovedFilePaths, edit.Start.PreviewChange);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new ModEditException(StatusCodes.Status409Conflict, $"Could not change the files of '{mod.Name}': {exception.Message}. Try the commit again when nothing uses them.");
+        }
+    }
+
+    // The metadata is checked as a draft's is; the files must be one or more, and none of them twice.
+    private static ModEditStart CheckStart(ModEditStart start)
+    {
+        string name = start.Name.Trim();
+        if (name.Length == 0)
+            throw new ModEditException(StatusCodes.Status400BadRequest, "The mod needs a name.");
+
+        if (string.IsNullOrWhiteSpace(start.Category))
+            throw new ModEditException(StatusCodes.Status400BadRequest, "The mod needs a category.");
+
+        if (!Enum.IsDefined(start.PreviewChange))
+            throw new ModEditException(StatusCodes.Status400BadRequest, "The preview change is not known.");
+
+        if (start.KeptFilePaths.Count + start.UploadedFilePaths.Count == 0)
+            throw new ModEditException(StatusCodes.Status400BadRequest, "A mod needs at least one file.");
+
+        List<string> uploadedFilePaths = CheckUploadedFilePaths(start.UploadedFilePaths);
+
+        foreach (string keptPath in start.KeptFilePaths)
+        {
+            if (uploadedFilePaths.Contains(keptPath, StringComparer.OrdinalIgnoreCase))
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is both kept and uploaded.");
+        }
+
+        return new ModEditStart
+        {
+            Name = name,
+            Description = start.Description,
+            Authors = start.Authors.ToList(),
+            Source = start.Source,
+            Category = start.Category.Trim(),
+            SubCategory = start.SubCategory,
+            CharacterOrShip = start.CharacterOrShip,
+            Tags = start.Tags.ToList(),
+            KeptFilePaths = start.KeptFilePaths.ToList(),
+            UploadedFilePaths = uploadedFilePaths,
+            PreviewChange = start.PreviewChange
+        };
+    }
+
+    // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
+    private static List<string> CheckUploadedFilePaths(IEnumerable<string> announcedPaths)
+    {
+        List<string> filePaths = [];
+
+        foreach (string path in announcedPaths)
+        {
+            try
+            {
+                ModDirectoryLayout.GetRelativeFilePath(path);
+            }
+            catch (InvalidDataException exception)
+            {
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{path}' is not a valid game path: {exception.Message}");
+            }
+
+            if (filePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{path}' is announced twice.");
+
+            filePaths.Add(path);
+        }
+
+        return filePaths;
+    }
+
+    // Each kept path must be one of the mod's files, once; it is spelled as the mod has it.
+    private static List<string> FindKeptFilePaths(Mod mod, IEnumerable<string> keptPaths)
+    {
+        List<string> filePaths = [];
+
+        foreach (string keptPath in keptPaths)
+        {
+            ModFile file = mod.Files.FirstOrDefault(modFile => string.Equals(modFile.TargetPath, keptPath, StringComparison.OrdinalIgnoreCase))
+                ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is not one of the mod's files, so it cannot be kept.");
+
+            if (filePaths.Contains(file.TargetPath))
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is kept twice.");
+
+            filePaths.Add(file.TargetPath);
+        }
+
+        return filePaths;
+    }
+
+    // The mod's files that are neither kept nor uploaded again.
+    private static List<string> FindRemovedFilePaths(Mod mod, List<string> keptFilePaths, List<string> uploadedFilePaths)
+    {
+        IEnumerable<string> query =
+            from file in mod.Files
+            where !keptFilePaths.Contains(file.TargetPath, StringComparer.OrdinalIgnoreCase)
+            where !uploadedFilePaths.Contains(file.TargetPath, StringComparer.OrdinalIgnoreCase)
+            select file.TargetPath;
+
+        return query.ToList();
+    }
+
+    private static void CheckEverythingArrived(ModEdit edit)
+    {
+        IEnumerable<string> query =
+            from path in edit.Start.UploadedFilePaths
+            where edit.FindReceivedFile(path) is null
+            select path;
+
+        List<string> missing = query.ToList();
+
+        if (edit.Start.PreviewChange == ModPreviewChange.Replace && !edit.IsPreviewReceived)
+            missing.Add("the preview image");
+
+        if (missing.Count > 0)
+            throw new ModEditException(StatusCodes.Status409Conflict, $"The edit is not complete, still missing: {string.Join(", ", missing)}.");
+    }
+
+    // The mod as the edit leaves it: kept files as they were, uploaded files with their new content (as new files, so
+    // nothing still holds on to the old content), and the revision raised.
+    private static Mod CreateEditedMod(Mod mod, ModEdit edit)
+    {
+        IEnumerable<ModFile> keptFiles =
+            from file in mod.Files
+            where edit.KeptFilePaths.Contains(file.TargetPath)
+            select file;
+
+        IEnumerable<ModFile> uploadedFiles =
+            from path in edit.Start.UploadedFilePaths
+            let received = edit.FindReceivedFile(path)!
+            select new ModFile { Id = Guid.NewGuid(), ModId = mod.Id, TargetPath = path, ContentHash = received.ContentHash, ContentLength = received.ContentLength };
+
+        List<ModFile> files = keptFiles
+            .Concat(uploadedFiles)
+            .ToList();
+
+        return new Mod
+        {
+            Id = mod.Id,
+            Name = edit.Start.Name,
+            Description = edit.Start.Description,
+            Authors = edit.Start.Authors.ToList(),
+            Source = edit.Start.Source,
+            Category = edit.Start.Category,
+            SubCategory = edit.Start.SubCategory,
+            CharacterOrShip = edit.Start.CharacterOrShip,
+            Tags = edit.Start.Tags.ToList(),
+            ImportedAt = mod.ImportedAt,
+            HasPreviewImage = edit.Start.PreviewChange switch
+            {
+                ModPreviewChange.Replace => true,
+                ModPreviewChange.Remove => false,
+                _ => mod.HasPreviewImage
+            },
+            LastChangedAt = DateTime.UtcNow,
+            Revision = mod.Revision + 1,
+            Files = files
+        };
+    }
+
+    private static void RefuseWhenCommitting(ModEdit edit)
+    {
+        if (edit.Activity.IsCommitting)
+            throw new ModEditException(StatusCodes.Status409Conflict, "This edit is being committed.");
+    }
+}

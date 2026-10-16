@@ -1,4 +1,5 @@
 using AzurLaneModManager.Api.Drafts;
+using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
@@ -104,6 +105,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton(storageLocations);
             builder.Services.AddSingleton<ModLibraryStorage>();
             builder.Services.AddSingleton<ModDraftService>();
+            builder.Services.AddSingleton<ModEditService>();
             builder.Services.AddHostedService<ApiAdvertiser>();
 
             WebApplication application = builder.Build();

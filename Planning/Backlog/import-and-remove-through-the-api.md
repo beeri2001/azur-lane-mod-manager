@@ -1,6 +1,6 @@
 # Import and remove through the Api (retire the command-line commands)
 
-- **Status:** Api side done (2026-09-26); the test commands moved out of the Api into
+- **Status:** Api side done (2026-09-26, editing 2026-10-16); the test commands moved out of the Api into
   `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client that uses the endpoints is still to do
 - **Origin:** user, 2026-09-26 ("the import functionality is part of the intended behaviour of the suite, so it should also happen through an API")
 - **Related:** [importing-into-own-project.md](importing-into-own-project.md), [delete-dangling-files-on-remove.md](delete-dangling-files-on-remove.md), [api.md](../api.md), [mobile-api-contract.md](../mobile-api-contract.md), the core use case in [../use-cases-and-epics.md](../use-cases-and-epics.md)
@@ -50,8 +50,8 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
   new importer ([../importer.md](../importer.md), `ImportPlanner`), show the plan for review, and upload the accepted mods
   with the request classes. The review screen must validate thoroughly
   before the user can accept (user, 2026-09-29; the rules are in the design, "Where it runs").
-- **Editing a mod** (`PUT /mods/{id}`): renaming and changing its metadata, bumping the revision (the sync already handles a
-  renamed mod's directory). Not built.
+- ~~**Editing a mod**~~: built 2026-10-16 as an edit in steps like a draft (its details, files and preview), see
+  [api.md](../api.md) ("Editing a mod").
 - **Safety:** these endpoints change data and the Api has no login; the network is the trust ([auth-and-pairing.md](auth-and-pairing.md)).
 - **Resuming inside one file:** an interrupted big file is sent again from the start (per-file resume is not built).
 - **Abandoned drafts:** they never expire, so a client (or the user) has to cancel a draft it no longer wants; a cleanup of
