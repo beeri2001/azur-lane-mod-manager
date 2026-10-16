@@ -263,9 +263,10 @@ only need the right extension and a size), and the plan it must give. They are m
   as the subcategory, so they might replace it for skins. That touches Mods (`SkinSubType`), the catalog, the Api and
   the apps' filters, so it is a decision of its own, not part of the importer.
 - **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
-  by the suite will carry a metadata file (for example `mod-metadata.azmm.json`). The importer must recognize such a
-  directory before any other layout and take the metadata from the file instead of guessing it from names. Not in the
-  first tests, since the format is not designed yet.
+  by the suite will carry a metadata file, `mod-metadata.almm.json` in the mod's root directory (decided 2026-10-16:
+  the game files, the preview and all the catalog's metadata). The importer must recognize such a directory before any
+  other layout, validate the file, and take the metadata from it instead of guessing it from names. Not built yet: the
+  file's exact fields are not designed.
 - The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
   `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
   `ImportPlanner` is in `AzurLaneModManager/Shared/AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").

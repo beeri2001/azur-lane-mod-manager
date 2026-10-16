@@ -1,6 +1,7 @@
 # Export and import mods in our own format
 
-- **Status:** Idea, planned; the format is not designed yet
+- **Status:** Planned; the metadata file is decided (2026-10-16), the export (desktop app) and the import of it are not
+  built
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -11,8 +12,15 @@ The suite gets a feature to export mods from the library and import them again, 
 everything it has in the catalog (description, authors, source, category, tags, ship, preview) and not only what a
 directory name can say.
 
-An exported mod will probably be a directory with the game directories and the preview, plus a metadata file, for example
-`mod-metadata.azmm.json`. That file is also the marker by which the importer recognizes the format.
+An exported mod will probably be a directory with the game directories and the preview, plus a metadata file. That
+file is also the marker by which the importer recognizes the format.
+
+## Decided (user, 2026-10-16)
+
+- **The metadata file:** `mod-metadata.almm.json`, in the mod's root directory. It lists all of the mod's game files,
+  names its preview, and holds all the metadata the catalog knows about the mod.
+- **The import** looks for that file first, and validates it before it uses it.
+- **The export** is built in the desktop app.
 
 ## The importer
 
@@ -35,6 +43,7 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 ## Open
 
 - Whether the files the import does not use are kept (the idea above), and which kinds (images, notes, archives).
-- What the metadata file holds, and its versioning.
+- The metadata file's exact fields, and its versioning.
 - Whether an export is a directory or one archive.
-- Where exporting happens (DesktopApp, Api).
+- What the import does with a metadata file that fails validation (refuse the mod, or fall back to reading it as an
+  ordinary mod directory).

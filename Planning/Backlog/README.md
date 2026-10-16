@@ -32,12 +32,12 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
-| [Export and import mods in our own format](export-and-import-own-format.md) | Idea, planned; the format is not designed yet; idea (2026-10-13): keep the files the import does not use, so an export strips nothing |
+| [Export and import mods in our own format](export-and-import-own-format.md) | Planned: `mod-metadata.almm.json` in the mod's root (game files, preview, all catalog metadata), checked and validated first by the import (decided 2026-10-16); the export in the desktop app; idea (2026-10-13): keep the files the import does not use |
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
-| [Version match check (apps and Api)](version-match-check.md) | Idea, for later |
+| [Version match check (apps and Api)](version-match-check.md) | Decided (2026-10-16): on a mismatch the app tells the user to update it (no update mechanism yet); the Api need not enforce it on every call |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
 | [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |
 | [Phone storage limits and sync optimization](phone-storage-limits.md) | Deferred |
