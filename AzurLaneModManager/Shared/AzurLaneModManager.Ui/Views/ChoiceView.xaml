@@ -2,9 +2,9 @@
 <!-- One of a few choices next to each other in a settings card; the chosen one is tinted in its colour. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
-             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
-             x:Class="AzurLaneModManager.MobileApp.Views.ChoiceView"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             x:Class="AzurLaneModManager.Ui.Views.ChoiceView"
              x:DataType="viewModels:FilterChip">
     <Border StrokeThickness="0"
             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
