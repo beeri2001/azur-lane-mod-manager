@@ -183,6 +183,24 @@ public static class AppPalette
         public const string ProblemIcon = "#FFB74D";
     }
 
+    /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>
+    public static class Sidebar
+    {
+        public const string BackgroundLight = "#F2F4F7";
+        public const string BackgroundDark = "#181B20";
+
+        /// <summary>The text and icon of a section that is not the chosen one.</summary>
+        public const string ItemTextLight = "#3E4C59";
+        public const string ItemTextDark = "#C3CAD3";
+
+        /// <summary>The box at the bottom with the mod server's state.</summary>
+        public const string StatusLight = "#E6EAF0";
+        public const string StatusDark = "#1F2329";
+
+        /// <summary>How see-through the accent behind the chosen section is (0 to 1).</summary>
+        public const float SelectedTintAlpha = 0.32f;
+    }
+
     public static class SecondaryButton
     {
         public const string BackgroundLight = "#E6EAF0";
