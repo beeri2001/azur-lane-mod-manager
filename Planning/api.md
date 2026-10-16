@@ -117,7 +117,14 @@ write through it rather than holding their own independent copies of the truth. 
   `UploadModEditFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and `CancelModEditRequest`. Tested in
   `Edits/EditTests` and `Edits/EditRefusalTests`. A mod installed on the phone whose files change is still installed with
   the old ones: see [Backlog/installed-outdated-state.md](Backlog/installed-outdated-state.md).
-- Not built: duplicating a mod (planned, see [desktop-app.md](desktop-app.md)), auth (none by decision). Not planned: a desired-state or reconcile
+- **Duplicating a mod** (built 2026-10-16, so the desktop app can save an edited mod as a new mod: it duplicates the mod,
+  then edits the copy): `POST /mods/{modId}/duplicate` with `ModDuplicate` (the copy's name) copies the mod's files and
+  preview into a directory of the copy's own (`ModLibraryStorage.CopyMod`; an edit in progress is not copied) and adds
+  the copy to the catalog: a new id, its first revision, its files as new entries with the same content. Answers `201`
+  with the copy; `404` for an unknown mod, `409` when a mod (the original too) or a draft has the name or the copy's
+  directory is in use, `400` for no name. When copying fails, what was copied is deleted and the catalog is not
+  touched. The request is `DuplicateModRequest`; tested in `Mods/DuplicateTests`.
+- Not built: auth (none by decision). Not planned: a desired-state or reconcile
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
 

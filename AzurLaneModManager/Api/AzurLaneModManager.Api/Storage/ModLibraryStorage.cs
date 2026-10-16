@@ -133,6 +133,45 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
+    /// Copy a mod's files and preview into the directory of <paramref name="copy"/>, which must not exist yet. An edit in
+    /// progress (its <see cref="ModDirectoryLayout.EditDirectoryName"/> directory) is not copied. When copying fails, what
+    /// was copied so far is deleted.
+    /// </summary>
+    /// <exception cref="IOException">
+    /// The copy's directory exists already, or a file could not be read or written.
+    /// </exception>
+    /// <exception cref="UnauthorizedAccessException">A file could not be read or written.</exception>
+    public void CopyMod(ModMetadata mod, ModMetadata copy)
+    {
+        string modDirectory = GetModDirectory(mod);
+        string copyDirectory = GetModDirectory(copy);
+
+        if (Directory.Exists(copyDirectory))
+            throw new IOException($"The directory '{Path.GetFileName(copyDirectory)}' is in use; delete the leftover directories first.");
+
+        string editDirectory = GetEditDirectory(mod);
+        try
+        {
+            Directory.CreateDirectory(copyDirectory);
+            foreach (string filePath in Directory.EnumerateFiles(modDirectory, "*", SearchOption.AllDirectories))
+            {
+                if (filePath.StartsWith(editDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string destinationPath = Path.Combine(copyDirectory, Path.GetRelativePath(modDirectory, filePath));
+                Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+                File.Copy(filePath, destinationPath);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            DeleteMod(copy);
+
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Delete what was stored for an edit of the mod; the mod's own files are not touched.
     /// </summary>
     public void DeleteEdit(ModMetadata mod)
