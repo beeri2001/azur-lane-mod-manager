@@ -219,6 +219,32 @@
                 </VerticalStackLayout>
             </Border>
             <!--#endregion -->
+
+            <!--#region About -->
+            <Label Text="{x:Static texts:DisplayableText+Settings.About}"
+                   Style="{StaticResource SectionHeader}"
+                   Margin="4,14,0,0" />
+
+            <Border Style="{StaticResource SettingsCard}"
+                    Padding="0">
+                <Grid ColumnDefinitions="*,Auto"
+                      ColumnSpacing="12"
+                      Padding="14">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenCreditsCommand}" />
+                    </Grid.GestureRecognizers>
+                    <VerticalStackLayout Grid.Column="0"
+                                         Spacing="2">
+                        <Label Text="{x:Static texts:DisplayableText+Settings.Credits}"
+                               Style="{StaticResource EntryTitle}" />
+                        <Label Text="{x:Static texts:DisplayableText+Settings.CreditsDetail}"
+                               Style="{StaticResource EntryDetail}" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="1"
+                           Style="{StaticResource EntryChevron}" />
+                </Grid>
+            </Border>
+            <!--#endregion -->
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

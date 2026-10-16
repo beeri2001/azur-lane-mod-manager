@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
+             x:Class="AzurLaneModManager.MobileApp.Pages.CreditsPage"
+             x:DataType="viewModels:CreditsViewModel"
+             Title="{x:Static texts:DisplayableText+Credits.Title}"
+             SafeAreaEdges="Container">
+    <ContentPage.Resources>
+        <!--#region Styles -->
+        <Style x:Key="CreditCard"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="16" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FaintText"
+               TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+
+        <Style x:Key="RowIcon"
+               TargetType="Label"
+               BasedOn="{StaticResource FaintText}">
+            <Setter Property="FontFamily" Value="{x:Static theme:AppIcons.FontFamily}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="RowDivider"
+               TargetType="BoxView">
+            <Setter Property="HeightRequest" Value="1" />
+            <Setter Property="Margin" Value="14,0" />
+            <Setter Property="Color" Value="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />
+        </Style>
+        <!--#endregion -->
+
+        <!--#region Credit card template -->
+        <!-- A credit: its name and use, the licence (a tap shows its full text under it), and the website. -->
+        <DataTemplate x:Key="CreditTemplate"
+                      x:DataType="viewModels:CreditItem">
+            <Border Style="{StaticResource CreditCard}"
+                    Padding="0">
+                <VerticalStackLayout Spacing="0">
+                    <VerticalStackLayout Padding="14"
+                                         Spacing="2">
+                        <Label Text="{Binding Name}"
+                               FontSize="15"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding Detail}"
+                               Style="{StaticResource FaintText}"
+                               FontSize="12" />
+                    </VerticalStackLayout>
+
+                    <BoxView Style="{StaticResource RowDivider}" />
+
+                    <!--#region Licence -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleLicenceCommand}"
+                                                  CommandParameter="{Binding}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="{Binding LicenceTitle}"
+                               FontSize="14"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{x:Static theme:AppIcons.ChevronDown}"
+                               Style="{StaticResource RowIcon}">
+                            <Label.Triggers>
+                                <DataTrigger x:DataType="viewModels:CreditItem"
+                                             TargetType="Label"
+                                             Binding="{Binding IsLicenceOpen}"
+                                             Value="True">
+                                    <Setter Property="Text" Value="{x:Static theme:AppIcons.ChevronUp}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
+                    <Label Text="{Binding LicenceText}"
+                           IsVisible="{Binding IsLicenceOpen}"
+                           Style="{StaticResource FaintText}"
+                           FontSize="11"
+                           Padding="14,0,14,14" />
+                    <!--#endregion -->
+
+                    <BoxView Style="{StaticResource RowDivider}" />
+
+                    <!--#region Website -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenWebsiteCommand}"
+                                                  CommandParameter="{Binding}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="{x:Static texts:DisplayableText+Credits.Website}"
+                               FontSize="14"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{x:Static theme:AppIcons.ChevronRight}"
+                               Style="{StaticResource RowIcon}" />
+                    </Grid>
+                    <!--#endregion -->
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+        <!--#endregion -->
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,20"
+                             Spacing="10"
+                             MaximumWidthRequest="520"
+                             HorizontalOptions="Fill">
+            <Label Text="{x:Static texts:DisplayableText+Credits.Introduction}"
+                   Style="{StaticResource FaintText}"
+                   FontSize="13"
+                   Margin="4,0,4,4" />
+            <VerticalStackLayout Spacing="10"
+                                 BindableLayout.ItemsSource="{Binding Credits}"
+                                 BindableLayout.ItemTemplate="{StaticResource CreditTemplate}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
