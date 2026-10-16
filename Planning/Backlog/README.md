@@ -46,7 +46,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Multi-device MobileApp support](multi-device-mobile-app.md) | Deferred |
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
-| [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Cause found 2026-10-06: upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008), fixed in 10.0.13; decided: no workaround, update when it is out |
+| [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Done (2026-10-16): updated to 10.0.13, which fixes upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008); 30 full test runs without a failure |
 
 ## Done
 
