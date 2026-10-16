@@ -28,8 +28,17 @@ write through it rather than holding their own independent copies of the truth. 
 - The server itself (its settings, services and endpoints) is built by `ApiServer` (2026-10-16): `Program` runs it from
   the command line (`ApiServer.Factory.Create`, settings files read from the current directory, as `dotnet run` does),
   and another program can run it in its own process (`ApiServer.Factory.CreateIn`, settings files read from a given
-  directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program will run it (see
-  [desktop-app.md](desktop-app.md)).
+  directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program runs it (see below).
+- **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net10.0-windows`, so the Api
+  itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
+  own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
+  Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why
+  (the port is in use, or something else). A double-click opens the desktop app; the right-click menu has "Open the
+  desktop app", "Start with Windows" and "Stop" (which stops the Api and ends the program). The desktop app is looked
+  for one directory up (`DesktopAppLocation`), as the two are packed; when it is not there, the menu item is greyed
+  out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`); it counts
+  only when it starts this copy of the program. Its icon is Windows' standard one for now
+  ([Backlog/app-icon.md](Backlog/app-icon.md)).
 - Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).

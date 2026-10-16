@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.Api\AzurLaneModManager.Api.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Windows only, unlike the Api itself: the tray icon is Windows' own (WinForms' NotifyIcon). On Linux the Api runs
+         without it. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+</Project>
