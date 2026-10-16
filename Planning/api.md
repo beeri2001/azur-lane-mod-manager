@@ -25,6 +25,11 @@ write through it rather than holding their own independent copies of the truth. 
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`, and the draft, upload and delete requests
   below): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
+- The server itself (its settings, services and endpoints) is built by `ApiServer` (2026-10-16): `Program` runs it from
+  the command line (`ApiServer.Factory.Create`, settings files read from the current directory, as `dotnet run` does),
+  and another program can run it in its own process (`ApiServer.Factory.CreateIn`, settings files read from a given
+  directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program will run it (see
+  [desktop-app.md](desktop-app.md)).
 - Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
@@ -222,8 +227,8 @@ Implemented 2026-09-25.
 
 ## Open questions
 
-- Process model: does the Api run as a background/tray service that starts independently of the
-  DesktopApp, or does the DesktopApp launch/own the Api process?
+- ~~Process model~~: decided 2026-10-16, the Api is independent of the DesktopApp; on Windows a tray program runs it in
+  its own process, and the DesktopApp only starts that program (see [desktop-app.md](desktop-app.md)).
 - Versioning/migration story for the catalog schema once it exists.
 - Whether the Api computes `ContentHash` itself on upload (authoritative) or trusts a client-supplied hash
   and just verifies it - leaning authoritative (Api always hashes what it actually stored) but not decided.

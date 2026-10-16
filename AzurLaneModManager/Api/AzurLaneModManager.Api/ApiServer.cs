@@ -1,0 +1,119 @@
+using AzurLaneModManager.Api.Drafts;
+using AzurLaneModManager.Api.Endpoints;
+using AzurLaneModManager.Api.Networking;
+using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.Mods.Data;
+using Microsoft.AspNetCore.Http.Json;
+
+namespace AzurLaneModManager.Api;
+
+/// <summary>
+/// The Api's web server, with its settings, services and endpoints. <see cref="Program"/> runs it from the command line;
+/// another program (the Windows tray program) can run it in its own process.
+/// </summary>
+public sealed class ApiServer : IAsyncDisposable
+{
+    private const string LocalSettingsFileName = "appsettings.Local.json";
+
+    private readonly WebApplication _application;
+
+    /// <summary>
+    /// Where the Api listens.
+    /// </summary>
+    public ApiNetworkSettings NetworkSettings { get; }
+
+    /// <summary>
+    /// Where the Api keeps its database and its mod library.
+    /// </summary>
+    public StorageLocations StorageLocations { get; }
+
+    private ApiServer(WebApplication application, ApiNetworkSettings networkSettings, StorageLocations storageLocations)
+    {
+        _application = application;
+        NetworkSettings = networkSettings;
+        StorageLocations = storageLocations;
+    }
+
+    /// <summary>
+    /// Start the server and its mDNS advertising; the task completes once it listens.
+    /// </summary>
+    public Task StartAsync(CancellationToken cancellationToken) =>
+        _application.StartAsync(cancellationToken);
+
+    /// <summary>
+    /// Stop the server: it stops listening and lets the requests in progress finish.
+    /// </summary>
+    public Task StopAsync(CancellationToken cancellationToken) =>
+        _application.StopAsync(cancellationToken);
+
+    /// <summary>
+    /// Run the server until the process is asked to stop (Ctrl+C, or the operating system ending it).
+    /// </summary>
+    public Task RunAsync() =>
+        _application.RunAsync();
+
+    public ValueTask DisposeAsync() =>
+        _application.DisposeAsync();
+
+    /// <summary>
+    /// Builds the server from its settings: appsettings.json, the local settings file (appsettings.Local.json),
+    /// environment variables and "--key=value" arguments, each overriding the ones before it.
+    /// </summary>
+    public static class Factory
+    {
+        /// <summary>
+        /// A server that reads its settings files from the current directory, as "dotnet run" does.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
+        public static ApiServer Create(string[] settingArguments) =>
+            Build(new WebApplicationOptions { Args = settingArguments });
+
+        /// <summary>
+        /// A server that reads its settings files from <paramref name="contentRootPath"/>, for a program that does not
+        /// control its current directory (the tray program, started by the desktop app or by Windows).
+        /// </summary>
+        /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
+        public static ApiServer CreateIn(string contentRootPath, string[] settingArguments) =>
+            Build(new WebApplicationOptions { Args = settingArguments, ContentRootPath = contentRootPath });
+
+        private static ApiServer Build(WebApplicationOptions options)
+        {
+            WebApplicationBuilder builder = WebApplication.CreateBuilder(options);
+
+            // Machine-specific settings (such as where the database and files go) can live in a file that is not committed.
+            builder.Configuration.AddJsonFile(LocalSettingsFileName, optional: true, reloadOnChange: false);
+
+            // Added after the local file, so that environment variables and command-line settings still win over it (a
+            // later source overrides an earlier one).
+            builder.Configuration.AddEnvironmentVariables();
+            builder.Configuration.AddCommandLine(options.Args ?? []);
+
+            StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration);
+            storageLocations.CreateDirectories();
+
+            // The phone has to reach the Api, so it listens on every network interface, on the port from the configuration.
+            ApiNetworkSettings networkSettings = ApiNetworkSettings.Factory.FromConfiguration(builder.Configuration);
+            builder.WebHost.ConfigureKestrel(kestrelOptions => kestrelOptions.ListenAnyIP(networkSettings.Port));
+            builder.Services.AddSingleton(networkSettings);
+
+            builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+            builder.Services.ConfigureHttpJsonOptions(ConfigureJson);
+            builder.Services.AddModCatalog(storageLocations.DatabasePath);
+            builder.Services.AddSingleton(storageLocations);
+            builder.Services.AddSingleton<ModLibraryStorage>();
+            builder.Services.AddSingleton<ModDraftService>();
+            builder.Services.AddHostedService<ApiAdvertiser>();
+
+            WebApplication application = builder.Build();
+            application.MapGet(GetIdentityRequest.Route, () => AppIdentity.Name);
+            application.MapModEndpoints();
+
+            return new ApiServer(application, networkSettings, storageLocations);
+        }
+
+        private static void ConfigureJson(JsonOptions options) =>
+            ApiJson.Configure(options.SerializerOptions);
+    }
+}
