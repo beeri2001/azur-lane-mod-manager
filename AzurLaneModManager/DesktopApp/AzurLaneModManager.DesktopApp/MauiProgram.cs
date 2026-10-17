@@ -7,6 +7,7 @@ using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Settings;
@@ -70,8 +71,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
+        builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ImportPlanner>();
+        builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();
+        builder.Services.AddSingleton<ThumbnailMaker>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();
@@ -94,6 +98,7 @@ public static class MauiProgram
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
         EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
+        CheckBoxHandler.Mapper.AppendToMapping(nameof(ShowCheckBoxAsWideAsItsBox), ShowCheckBoxAsWideAsItsBox);
         // Windows scrolls only with the wheel and the scroll bars; the mouse drags the pages and lists as well.
         MouseDragScroller mouseDragScroller = new MouseDragScroller();
         ScrollViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
@@ -130,5 +135,10 @@ public static class MauiProgram
             resources["TextControlBorderThemeThickness"] = new Microsoft.UI.Xaml.Thickness(0);
             resources["TextControlBorderThemeThicknessFocused"] = new Microsoft.UI.Xaml.Thickness(0);
         }
+
+        // Windows keeps a check box at least 120 wide, for a text of its own; the app's check boxes have their label
+        // beside them, which then stood far off.
+        static void ShowCheckBoxAsWideAsItsBox(ICheckBoxHandler handler, ICheckBox view) =>
+            handler.PlatformView.MinWidth = 0;
     }
 }

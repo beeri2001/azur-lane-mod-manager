@@ -114,16 +114,18 @@ public sealed class ReviewTests
             .Bundle("Pack/Takao - Bunny/painting/gaoxiong_4")
             .Bundle("Pack/Atago - Bunny/painting/aidang_4");
         IReadOnlyList<ReviewedMod> mods = PlanMods(tree);
-        mods[0].Draft.Name = "Bunny";
-        mods[1].Draft.Name = "bunny";
+        ReviewedMod keptMod = mods[0];
+        ReviewedMod leftOutMod = mods[1];
+        keptMod.Draft.Name = "Bunny";
+        leftOutMod.Draft.Name = "bunny";
 
         IReadOnlyList<IReadOnlyList<ModReviewProblem>> problemsBefore = Validate(mods, []);
-        mods[1].IsIncluded = false;
+        leftOutMod.IsIncluded = false;
         IReadOnlyList<IReadOnlyList<ModReviewProblem>> problemsAfter = Validate(mods, []);
 
         Assert.All(problemsBefore, problems => Assert.Equal([ModReviewProblem.NameUsedTwice], problems));
         Assert.Empty(problemsAfter[0]);
-        Assert.Equal(ModReviewState.Excluded, _validator.GetState(mods[1], problemsAfter[1]));
+        Assert.Equal(ModReviewState.Excluded, _validator.GetState(leftOutMod, problemsAfter[1]));
     }
 
     [Fact]
@@ -146,13 +148,13 @@ public sealed class ReviewTests
             .Bundle("everything/painting/aerbien_4")
             .Bundle("everything/painting/aerbien_4_tex")
             .Bundle("everything/painting/shi_2");
-        IReadOnlyList<ReviewedMod> mods = PlanMods(tree);
+        ReviewedMod splitMod = PlanMods(tree)[0];
 
-        ModReviewState stateBefore = GetState(mods[0], []);
-        mods[0].IsChecked = true;
-        ModReviewState stateAfter = GetState(mods[0], []);
+        ModReviewState stateBefore = GetState(splitMod, []);
+        splitMod.IsChecked = true;
+        ModReviewState stateAfter = GetState(splitMod, []);
 
-        Assert.True(mods[0].NeedsCheck);
+        Assert.True(splitMod.NeedsCheck);
         Assert.Equal(ModReviewState.ToCheck, stateBefore);
         Assert.Equal(ModReviewState.Ready, stateAfter);
     }

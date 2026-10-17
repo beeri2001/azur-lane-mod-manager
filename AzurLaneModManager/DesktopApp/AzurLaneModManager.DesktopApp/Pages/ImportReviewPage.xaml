@@ -1,89 +1,428 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The review of an import: where the mods were read from, what was found, and the proposed mods. -->
+<!-- The review of an import: what was found and how it stands, the proposed mods on the left, the chosen mod's details
+     to check and change on the right, and a bar along the bottom with what will be uploaded. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
              x:Class="AzurLaneModManager.DesktopApp.Pages.ImportReviewPage"
              x:DataType="viewModels:ImportReviewViewModel"
              Title="{x:Static texts:DisplayableText+Import.ReviewTitle}"
              NavigationPage.HasNavigationBar="False">
     <ContentPage.Resources>
-        <!--#region Proposed mod template -->
+        <!--#region Styles -->
+        <Style x:Key="Card"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="16" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryLabel"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+
+        <Style x:Key="TextField"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <!-- The page's colour, so the field stands out on its card. -->
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="10" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButton"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonText"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+        </Style>
+        <!--#endregion -->
+
+        <!--#region Templates -->
         <DataTemplate x:Key="ProposedModTemplate"
-                      x:DataType="viewModels:ProposedModItem">
-            <VerticalStackLayout Padding="14,10"
-                                 Spacing="2">
-                <Label Text="{Binding Name}"
-                       FontSize="14"
-                       LineBreakMode="TailTruncation" />
-                <Label Text="{Binding Details}"
-                       FontSize="12"
-                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
-            </VerticalStackLayout>
+                      x:DataType="viewModels:ReviewedModItem">
+            <Grid ColumnDefinitions="36,*,Auto"
+                  ColumnSpacing="10"
+                  Padding="8"
+                  BackgroundColor="{Binding SelectionTint}">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectModCommand, Source={RelativeSource AncestorType={x:Type viewModels:ImportReviewViewModel}}, x:DataType=viewModels:ImportReviewViewModel}"
+                                          CommandParameter="{Binding}" />
+                </Grid.GestureRecognizers>
+
+                <!--#region Small picture -->
+                <Border Grid.Column="0"
+                        HeightRequest="36"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+                    <Image Source="{Binding Thumbnail}"
+                           IsVisible="{Binding HasThumbnail}"
+                           Aspect="AspectFill" />
+                </Border>
+                <!--#endregion -->
+
+                <!--#region Name and kind -->
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="1"
+                                     VerticalOptions="Center">
+                    <Label Text="{Binding Name}"
+                           FontSize="14"
+                           LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Details}"
+                           FontSize="11"
+                           LineBreakMode="TailTruncation"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                </VerticalStackLayout>
+                <!--#endregion -->
+
+                <!--#region Where it stands -->
+                <BoxView Grid.Column="2"
+                         WidthRequest="10"
+                         HeightRequest="10"
+                         CornerRadius="5"
+                         VerticalOptions="Center"
+                         Color="{Binding StateColor}"
+                         SemanticProperties.Description="{Binding StateText}" />
+                <!--#endregion -->
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ChoiceTemplate"
+                      x:DataType="uiViewModels:FilterChip">
+            <!-- A choice's own padding is narrow (in the settings the choices fill equal columns); this keeps a short
+                 name such as "Skin" from making a tiny chip. -->
+            <uiViews:ChoiceView MinimumWidthRequest="90"
+                                Margin="0,0,8,8" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="FileTemplate"
+                      x:DataType="x:String">
+            <Label Text="{Binding}"
+                   FontSize="12"
+                   FontFamily="Consolas"
+                   LineBreakMode="CharacterWrap"
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
         </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,*"
+    <Grid RowDefinitions="Auto,*,Auto"
           RowSpacing="16"
-          Padding="32,24,32,24">
-        <!--#region Title, what was found and cancel -->
+          Padding="32,24,32,0">
+        <!--#region Title, what was found and how it stands -->
         <Grid Grid.Row="0"
               ColumnDefinitions="*,Auto"
               ColumnSpacing="16">
             <VerticalStackLayout Grid.Column="0"
                                  Spacing="2">
                 <Label Text="{Binding SourcePath}"
-                       FontSize="13"
-                       LineBreakMode="MiddleTruncation"
-                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                       Style="{StaticResource SecondaryLabel}"
+                       LineBreakMode="MiddleTruncation" />
                 <Label Text="{x:Static texts:DisplayableText+Import.ReviewTitle}"
                        FontSize="24"
                        FontAttributes="Bold" />
                 <Label Text="{Binding Summary}"
-                       FontSize="14"
-                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                       Style="{StaticResource SecondaryLabel}" />
+                <HorizontalStackLayout Spacing="8"
+                                       IsVisible="{Binding HasTakenNamesNote}">
+                    <BoxView WidthRequest="10"
+                             HeightRequest="10"
+                             CornerRadius="5"
+                             VerticalOptions="Center"
+                             Color="{x:Static theme:AppColors.StatusWarning}" />
+                    <Label Text="{Binding TakenNamesNote}"
+                           Style="{StaticResource SecondaryLabel}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </VerticalStackLayout>
-            <Border Grid.Column="1"
-                    HeightRequest="40"
-                    Padding="18,0"
-                    VerticalOptions="End"
-                    StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
-                </Border.StrokeShape>
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding CancelCommand}" />
-                </Border.GestureRecognizers>
-                <Label Text="{x:Static texts:DisplayableText+Common.Cancel}"
-                       FontSize="14"
-                       FontAttributes="Bold"
-                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
-                       VerticalOptions="Center" />
-            </Border>
+            <HorizontalStackLayout Grid.Column="1"
+                                   Spacing="8"
+                                   VerticalOptions="End">
+                <Border Style="{StaticResource SecondaryButton}"
+                        HeightRequest="32"
+                        Padding="12,0">
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="10"
+                                 HeightRequest="10"
+                                 CornerRadius="5"
+                                 VerticalOptions="Center"
+                                 Color="{x:Static theme:AppColors.StatusInstalled}" />
+                        <Label Text="{Binding ReadyText}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+                <Border Style="{StaticResource SecondaryButton}"
+                        HeightRequest="32"
+                        Padding="12,0">
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="10"
+                                 HeightRequest="10"
+                                 CornerRadius="5"
+                                 VerticalOptions="Center"
+                                 Color="{x:Static theme:AppColors.StatusWarning}" />
+                        <Label Text="{Binding ToCheckText}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+                <Border Style="{StaticResource SecondaryButton}"
+                        HeightRequest="32"
+                        Padding="12,0">
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="10"
+                                 HeightRequest="10"
+                                 CornerRadius="5"
+                                 VerticalOptions="Center"
+                                 Color="{x:Static theme:AppColors.StatusProblem}" />
+                        <Label Text="{Binding InvalidText}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
         </Grid>
         <!--#endregion -->
 
-        <!--#region Proposed mods -->
-        <Border Grid.Row="1"
-                Padding="0,6"
+        <!-- The list takes two fifths of the width, the details the rest. -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="2*,3*"
+              ColumnSpacing="16">
+            <!--#region Proposed mods -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource Card}"
+                    Padding="6">
+                <CollectionView ItemsSource="{Binding Mods}"
+                                ItemTemplate="{StaticResource ProposedModTemplate}">
+                    <CollectionView.EmptyView>
+                        <Label Text="{x:Static texts:DisplayableText+Import.NoMods}"
+                               Style="{StaticResource SecondaryLabel}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Border>
+            <!--#endregion -->
+
+            <!--#region The chosen mod's details -->
+            <Label Grid.Column="1"
+                   Text="{x:Static texts:DisplayableText+Import.PickAMod}"
+                   IsVisible="{Binding HasNoSelectedMod}"
+                   Style="{StaticResource SecondaryLabel}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+            <ScrollView Grid.Column="1"
+                        IsVisible="{Binding HasSelectedMod}">
+                <VerticalStackLayout Spacing="12"
+                                     Padding="0,0,0,16">
+                    <!--#region Picture, name and whether it is imported -->
+                    <Grid ColumnDefinitions="84,*,Auto"
+                          ColumnSpacing="14">
+                        <Border Grid.Column="0"
+                                HeightRequest="84"
+                                StrokeThickness="0"
+                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="14" />
+                            </Border.StrokeShape>
+                            <Image Source="{Binding SelectedMod.Thumbnail}"
+                                   IsVisible="{Binding SelectedMod.HasThumbnail}"
+                                   Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="2"
+                                             VerticalOptions="Center">
+                            <Label Text="{Binding SelectedMod.Name}"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding SelectedMod.SourcePath}"
+                                   Style="{StaticResource SecondaryLabel}"
+                                   LineBreakMode="MiddleTruncation" />
+                        </VerticalStackLayout>
+                        <HorizontalStackLayout Grid.Column="2"
+                                               Spacing="4"
+                                               VerticalOptions="Center">
+                            <CheckBox IsChecked="{Binding SelectedMod.IsIncluded}"
+                                      Color="{x:Static theme:AppColors.AccentAction}"
+                                      VerticalOptions="Center" />
+                            <Label Text="{x:Static texts:DisplayableText+Import.ImportThisMod}"
+                                   FontSize="14"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                    <!--#endregion -->
+
+                    <!--#region Problem -->
+                    <Border Style="{StaticResource Card}"
+                            Padding="14,12"
+                            IsVisible="{Binding SelectedMod.HasProblem}">
+                        <Grid ColumnDefinitions="Auto,*"
+                              ColumnSpacing="10">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     CornerRadius="5"
+                                     VerticalOptions="Start"
+                                     Margin="0,5,0,0"
+                                     Color="{Binding SelectedMod.StateColor}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding SelectedMod.Problem}"
+                                   FontSize="14" />
+                        </Grid>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Fields -->
+                    <Border Style="{StaticResource Card}"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="14">
+                            <Grid ColumnDefinitions="*,*"
+                                  ColumnSpacing="12">
+                                <VerticalStackLayout Grid.Column="0"
+                                                     Spacing="6">
+                                    <Label Text="{x:Static texts:DisplayableText+Import.Name}"
+                                           Style="{StaticResource SecondaryLabel}" />
+                                    <Border Style="{StaticResource TextField}">
+                                        <Entry Text="{Binding SelectedMod.Name}"
+                                               FontSize="14"
+                                               BackgroundColor="Transparent"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="6">
+                                    <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ship}"
+                                           Style="{StaticResource SecondaryLabel}" />
+                                    <Border Style="{StaticResource TextField}">
+                                        <Entry Text="{Binding SelectedMod.Ship}"
+                                               FontSize="14"
+                                               BackgroundColor="Transparent"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <VerticalStackLayout Spacing="6"
+                                                 IsVisible="{Binding SelectedMod.HasFilesWithoutGameDirectory}">
+                                <Label Text="{x:Static texts:DisplayableText+Import.GameDirectory}"
+                                       Style="{StaticResource SecondaryLabel}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.GameDirectoryChoices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+Import.Category}"
+                                       Style="{StaticResource SecondaryLabel}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.CategoryChoices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="6"
+                                                 IsVisible="{Binding SelectedMod.IsSkin}">
+                                <Label Text="{x:Static texts:DisplayableText+Import.SubCategory}"
+                                       Style="{StaticResource SecondaryLabel}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.SubCategoryChoices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
+                            </VerticalStackLayout>
+
+                            <HorizontalStackLayout Spacing="4"
+                                                   IsVisible="{Binding SelectedMod.NeedsCheck}">
+                                <CheckBox IsChecked="{Binding SelectedMod.IsChecked}"
+                                          Color="{x:Static theme:AppColors.AccentAction}"
+                                          VerticalOptions="Center" />
+                                <Label Text="{x:Static texts:DisplayableText+Import.Checked}"
+                                       FontSize="14"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Files -->
+                    <Border Style="{StaticResource Card}"
+                            Padding="14,12">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static texts:DisplayableText+Import.Files}"
+                                   Style="{StaticResource SecondaryLabel}" />
+                            <VerticalStackLayout Spacing="4"
+                                                 BindableLayout.ItemsSource="{Binding SelectedMod.FileLines}"
+                                                 BindableLayout.ItemTemplate="{StaticResource FileTemplate}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+                </VerticalStackLayout>
+            </ScrollView>
+            <!--#endregion -->
+        </Grid>
+
+        <!--#region What will be uploaded -->
+        <Border Grid.Row="2"
+                Padding="16,12"
                 StrokeThickness="0"
                 BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
             <Border.StrokeShape>
-                <RoundRectangle CornerRadius="18" />
+                <RoundRectangle CornerRadius="16,16,0,0" />
             </Border.StrokeShape>
-            <CollectionView ItemsSource="{Binding Mods}"
-                            ItemTemplate="{StaticResource ProposedModTemplate}">
-                <CollectionView.EmptyView>
-                    <Label Text="{x:Static texts:DisplayableText+Import.NoMods}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
-                </CollectionView.EmptyView>
-            </CollectionView>
+            <Grid ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="10">
+                <Label Grid.Column="0"
+                       Text="{Binding UploadSummary}"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+                <Border Grid.Column="1"
+                        Style="{StaticResource SecondaryButton}"
+                        IsVisible="{Binding CanMarkAllChecked}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding MarkAllCheckedCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static texts:DisplayableText+Import.MarkAllChecked}"
+                           Style="{StaticResource SecondaryButtonText}" />
+                </Border>
+                <Border Grid.Column="2"
+                        Style="{StaticResource SecondaryButton}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static texts:DisplayableText+Common.Cancel}"
+                           Style="{StaticResource SecondaryButtonText}" />
+                </Border>
+            </Grid>
         </Border>
         <!--#endregion -->
     </Grid>

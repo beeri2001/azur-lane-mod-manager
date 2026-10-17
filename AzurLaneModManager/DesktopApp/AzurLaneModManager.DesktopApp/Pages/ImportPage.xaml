@@ -121,11 +121,19 @@
                    FontSize="14"
                    VerticalOptions="Center" />
         </HorizontalStackLayout>
-        <Label Grid.Row="2"
-               Text="{Binding Problem}"
-               IsVisible="{Binding HasProblem}"
-               FontSize="14"
-               TextColor="{x:Static theme:AppColors.StatusProblem}" />
+        <!-- The status colour is on a dot beside the text, never on the text itself. -->
+        <HorizontalStackLayout Grid.Row="2"
+                               Spacing="10"
+                               IsVisible="{Binding HasProblem}">
+            <BoxView WidthRequest="10"
+                     HeightRequest="10"
+                     CornerRadius="5"
+                     VerticalOptions="Center"
+                     Color="{x:Static theme:AppColors.StatusProblem}" />
+            <Label Text="{Binding Problem}"
+                   FontSize="14"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
         <!--#endregion -->
     </Grid>
 </ContentPage>

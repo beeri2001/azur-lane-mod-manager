@@ -221,7 +221,19 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    3. The review page, with its validation (see "Import" under "Screens"), in two commits: the review's rules in
       `Importing` (`ReviewedMod`, `ImportReviewValidator`; [importer.md](importer.md), "The review"; done 2026-10-17),
       then the page. Decided 2026-10-17 (user): a mod split from a dump needs a "Checked" tick; picking a loose
-      bundle's game directory suggests its category; the list shows each mod's preview as a small picture.
+      bundle's game directory suggests its category; the list shows each mod's preview as a small picture. The page
+      (done 2026-10-17): `ImportReviewPage` with a `ReviewedModItem` per proposed mod, one for as long as the review
+      shows. Along the top how many are ready, to check and invalid; on the left the proposed mods (small picture,
+      name, kind, a dot for where it stands); on the right the chosen mod's details: whether it is imported, what
+      keeps it from being uploaded, its name and ship, the game directory for a loose bundle, its category and (for
+      a skin) how it is animated as choices (`ChoiceView`), the Checked tick for a split mod, and its files. The bar
+      along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
+      mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
+      when it is not connected or they cannot be read, the page says they are not checked. The small pictures are
+      made one after the other in the background (`ThumbnailMaker`, Windows' own imaging), so a large mod pack does
+      not decode every full-size preview. Windows' minimum width of a check box (120) is taken off in `MauiProgram`,
+      as the app's check boxes have their label beside them. Checked in Windows Sandbox: the states and counts,
+      choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
