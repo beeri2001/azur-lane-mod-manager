@@ -5,7 +5,7 @@ namespace AzurLaneModManager.AzurLaneFiles;
 /// line like "*APP* UID 10050 ProcessRecord{a4a02fa 4821:com.YoStarEN.AzurLane/u0a50}"; its details follow, indented
 /// further, and an open app lists its screens there under "Activities:" as "- ActivityRecord{... com.YoStarEN.AzurLane/...}".
 /// </summary>
-public static class AndroidProcessDump
+public sealed class AndroidProcessDumpReader
 {
     private const string ProcessEntryStart = "*APP*";
     private const string ProcessRecordStart = "ProcessRecord{";
@@ -17,7 +17,7 @@ public static class AndroidProcessDump
     /// </summary>
     /// <param name="dump">The output of "dumpsys activity processes" for the app.</param>
     /// <param name="packageName">The app's package name, which is also the name of its main process.</param>
-    public static AppProcessActivities ReadActivities(string dump, string packageName)
+    public AppProcessActivities ReadActivities(string dump, string packageName)
     {
         string processMarker = $":{packageName}/";
         string activityMarker = $" {packageName}/";

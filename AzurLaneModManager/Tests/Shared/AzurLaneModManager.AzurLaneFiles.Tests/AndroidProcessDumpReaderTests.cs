@@ -1,7 +1,9 @@
 namespace AzurLaneModManager.AzurLaneFiles.Tests;
 
-public sealed class AndroidProcessDumpTests
+public sealed class AndroidProcessDumpReaderTests
 {
+    private readonly AndroidProcessDumpReader _dumpReader = new AndroidProcessDumpReader();
+
     [Theory]
     [InlineData("mumu-open", AppProcessActivities.HasActivities)]
     [InlineData("mumu-minimised", AppProcessActivities.HasActivities)]
@@ -11,7 +13,7 @@ public sealed class AndroidProcessDumpTests
     {
         string dump = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ProcessDumps", $"{dumpName}.txt"));
 
-        AppProcessActivities activities = AndroidProcessDump.ReadActivities(dump, AzurLaneGame.PackageName);
+        AppProcessActivities activities = _dumpReader.ReadActivities(dump, AzurLaneGame.PackageName);
 
         Assert.Equal(expected, activities);
     }
@@ -29,7 +31,7 @@ public sealed class AndroidProcessDumpTests
             "    Activities:",
             "      - ActivityRecord{e589640 u0 com.YoStarEN.AzurLane/com.manjuu.azurlane.MainActivity t934}");
 
-        AppProcessActivities activities = AndroidProcessDump.ReadActivities(dump, AzurLaneGame.PackageName);
+        AppProcessActivities activities = _dumpReader.ReadActivities(dump, AzurLaneGame.PackageName);
 
         Assert.Equal(AppProcessActivities.NoActivities, activities);
     }
@@ -47,7 +49,7 @@ public sealed class AndroidProcessDumpTests
             "      - ActivityRecord{9f8e7d6 u0 com.example.other/.ShareActivity t936}",
             "  OOM levels:");
 
-        AppProcessActivities activities = AndroidProcessDump.ReadActivities(dump, AzurLaneGame.PackageName);
+        AppProcessActivities activities = _dumpReader.ReadActivities(dump, AzurLaneGame.PackageName);
 
         Assert.Equal(AppProcessActivities.NoActivities, activities);
     }
@@ -55,7 +57,7 @@ public sealed class AndroidProcessDumpTests
     [Fact]
     public void ADumpWithoutAProcessEntryIsNotRecognised()
     {
-        AppProcessActivities activities = AndroidProcessDump.ReadActivities("Permission Denial: can't dump ActivityManager", AzurLaneGame.PackageName);
+        AppProcessActivities activities = _dumpReader.ReadActivities("Permission Denial: can't dump ActivityManager", AzurLaneGame.PackageName);
 
         Assert.Equal(AppProcessActivities.NotRecognised, activities);
     }

@@ -119,7 +119,7 @@ internal sealed class ModDirectoryShape
                     continue;
                 }
 
-                ModDirectoryShape? variant = canHaveVariants && ModNameUtility.IsVariantName(subdirectory.Name) ? TryRead(subdirectory, canHaveVariants: false) : null;
+                ModDirectoryShape? variant = canHaveVariants && ModNameRules.IsVariantName(subdirectory.Name) ? TryRead(subdirectory, canHaveVariants: false) : null;
                 if (variant is not null)
                     variants.Add(variant);
                 else if (subdirectory.Directories.Count == 0)

@@ -43,6 +43,19 @@ public static class ModDirectoryLayout
     // Not allowed in a file name on Windows; used on every system so a mod directory can be moved between them.
     private static readonly char[] ForbiddenCharacters = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
+    private static readonly Dictionary<string, string> ExtensionsByContentType = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [PngContentType] = PngExtension,
+        [JpegContentType] = JpegExtension
+    };
+
+    private static readonly Dictionary<string, string> ContentTypesByExtension = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [PngExtension] = PngContentType,
+        [JpegExtension] = JpegContentType,
+        [".jpeg"] = JpegContentType
+    };
+
     /// <summary>
     /// The name of the mod's directory: the mod's name (readable when browsing) and the start of its id (which keeps two
     /// mods with the same name apart and never changes).
@@ -78,23 +91,13 @@ public static class ModDirectoryLayout
     /// The extension for a preview image of this content type ("image/png" gives ".png").
     /// </summary>
     public static string GetPreviewExtension(string? contentType) =>
-        contentType?.ToLowerInvariant() switch
-        {
-            PngContentType => PngExtension,
-            JpegContentType => JpegExtension,
-            _ => UnknownImageExtension
-        };
+        contentType is not null && ExtensionsByContentType.TryGetValue(contentType, out string? extension) ? extension : UnknownImageExtension;
 
     /// <summary>
     /// The content type of a preview image, from its file name.
     /// </summary>
     public static string GetPreviewContentType(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() switch
-        {
-            PngExtension => PngContentType,
-            JpegExtension or ".jpeg" => JpegContentType,
-            _ => BinaryContentType
-        };
+        ContentTypesByExtension.GetValueOrDefault(Path.GetExtension(path), BinaryContentType);
 
     /// <summary>
     /// The preview image inside a mod's directory, or null when there is none.

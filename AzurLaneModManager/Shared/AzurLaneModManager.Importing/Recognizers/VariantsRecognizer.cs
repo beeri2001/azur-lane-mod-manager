@@ -30,8 +30,8 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
             return;
 
         ScannedDirectory modDirectory = shape.Directory;
-        string name = ModNameUtility.RemoveTags(modDirectory.Name);
-        string? ship = ModNameUtility.ReadShip(name);
+        string name = ModNameRules.RemoveTags(modDirectory.Name);
+        string? ship = ModNameRules.ReadShip(name);
         ScannedFile? modDirectoryPreview = _modDirectoryReader.ChoosePreview(modDirectory);
         bool isModDirectoryPreviewUsed = false;
 

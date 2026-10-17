@@ -30,20 +30,20 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         _catalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
 
-        LocalModStorageService = new LocalModStorageService(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<ModInstallProgressChanged>(RecordProgress);
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgressChange, EventDelivery.OnPublishingThread);
-        ModInstaller = new ModInstaller(GameFiles, GameFiles, ModCatalogStore, LocalModStorageService, GameLauncher, ProcessChecker, EventBus, ProgressService);
+        ModInstaller = new ModInstaller(GameFiles, GameFiles, ModCatalogStore, LocalModStorage, GameLauncher, ProcessChecker, EventBus, ProgressService);
     }
 
     public ModInstaller ModInstaller { get; }
 
     public ModCatalogStore ModCatalogStore => _catalog.ModCatalogStore;
 
-    public LocalModStorageService LocalModStorageService { get; }
+    public LocalModStorage LocalModStorage { get; }
 
     public EventBus EventBus { get; }
 
@@ -215,7 +215,7 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
 
     private void PutOnPhone(Mod mod, ModFile file)
     {
-        string path = LocalModStorageService.GetFilePath(mod, file);
+        string path = LocalModStorage.GetFilePath(mod, file);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, ContentOf(mod.Name, file.TargetPath));
     }

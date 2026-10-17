@@ -1,7 +1,7 @@
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 
-namespace AzurLaneModManager.ApiContract.Tests.Mods;
+namespace AzurLaneModManager.Mods.Tests;
 
 public sealed class ModDirectoryLayoutTests
 {

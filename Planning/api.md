@@ -35,7 +35,7 @@ write through it rather than holding their own independent copies of the truth. 
   Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why
   (the port is in use, or something else). A double-click opens the desktop app; the right-click menu has "Open the
   desktop app", "Start with Windows" and "Stop" (which stops the Api and ends the program). The desktop app is looked
-  for one directory up (`DesktopAppLocation`), as the two are packed; when it is not there, the menu item is greyed
+  for one directory up (`DesktopAppLocator`), as the two are packed; when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
   only when it starts this copy of the program. Its icon is Windows' standard one for now
@@ -139,7 +139,7 @@ write through it rather than holding their own independent copies of the truth. 
   advertising every adapter's address also lists the virtual ones (Hyper-V, WSL, Docker, VPN) that a phone cannot
   reach (seen on the first phone test); the phone also tries every advertised address. If advertising fails the Api
   logs a warning and keeps serving.
-- The phone (`ApiDiscoveryService`, Android `NsdManager`) browses for that service. At the same time it tries the
+- The phone (`MobileApiDiscovery`, Android `NsdManager`) browses for that service. At the same time it tries the
   address the user typed last time and asks the gateway at the default port (two or three probes, no measurable load; on an
   emulator the gateway is the host computer). If mDNS finds nothing within 3 seconds (a router that blocks multicast, or the
   Api is not on the gateway) it also asks every other address on its own /24 at the default port. It accepts only an address

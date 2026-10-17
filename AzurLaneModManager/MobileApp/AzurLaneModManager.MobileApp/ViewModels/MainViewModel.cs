@@ -45,7 +45,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private readonly ShizukuService _shizukuService;
     private readonly IShizukuFormLauncher _shizukuFormLauncher;
-    private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ModSyncService _modSyncService;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly INavigationService _navigationService;
@@ -116,7 +116,7 @@ public sealed class MainViewModel : ViewModelBase
     public MainViewModel(
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
-        ApiDiscoveryService apiDiscoveryService,
+        MobileApiDiscovery apiDiscovery,
         ModSyncService modSyncService,
         ModCatalogStore modCatalogStore,
         INavigationService navigationService,
@@ -127,7 +127,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
-        _apiDiscoveryService = apiDiscoveryService;
+        _apiDiscovery = apiDiscovery;
         _modSyncService = modSyncService;
         _modCatalogStore = modCatalogStore;
         _navigationService = navigationService;
@@ -144,13 +144,13 @@ public sealed class MainViewModel : ViewModelBase
             CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync));
         ApiCard = new StatusCard(
             DisplayableText.Home.ApiTitle,
-            CreateCommand("Searching for the mod server", _apiDiscoveryService.Start));
+            CreateCommand("Searching for the mod server", _apiDiscovery.Start));
         SyncCard = new StatusCard(
             DisplayableText.Home.SyncTitle,
             CreateAsyncCommand("Syncing the library", SyncAsync));
 
         ShowShizukuState(_shizukuService.State);
-        ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
         ShowSyncStatus(_modSyncService.Status);
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
@@ -167,7 +167,7 @@ public sealed class MainViewModel : ViewModelBase
         if (!_startupDone)
         {
             _startupDone = true;
-            _apiDiscoveryService.Start();
+            _apiDiscovery.Start();
         }
 
         await RefreshLibraryCountsAsync();

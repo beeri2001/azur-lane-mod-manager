@@ -30,7 +30,7 @@ The `IDE...` hints the IDE shows are not printed by a normal build. They can be 
 | IDE0090 target-typed `new` | 13 | Switched off: a returned object keeps its type in view (`new DiscoveryResult(...)`). |
 | IDE0028 `new()` to `[]` | 5 | Applied. |
 | IDE0130 namespace vs folder | 4 | Switched off: the MAUI template files under `Platforms/` keep the template's namespaces. |
-| IDE0330 use `System.Threading.Lock` | 3 | Applied (`EventBus`, `ApiDiscoveryService`, `ModSyncService`). |
+| IDE0330 use `System.Threading.Lock` | 3 | Applied (`EventBus`, `MobileApiDiscovery`, `ModSyncService`). |
 | IDE0019 use pattern matching | 2 | Switched off: the `as` result is used outside the check. |
 | IDE0062 make a local function static | 1 | Applied (`IsIn` in `TypedBundleFoldersFormat`). |
 | IDE0270 simplify a null check | 1 | Applied (`??` with a throw in `ShizukuCommandRunner.StartProcess`). |

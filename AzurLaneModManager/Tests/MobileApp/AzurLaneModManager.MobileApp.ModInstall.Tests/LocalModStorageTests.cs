@@ -3,13 +3,13 @@ using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;
 
-public sealed class LocalModStorageServiceTests
+public sealed class LocalModStorageTests
 {
     [Fact]
     public void KeepsAModInItsOwnDirectoryWithItsFilesAtTheirGamePaths()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorageService storage = new LocalModStorageService(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
 
         string modDirectory = storage.GetModDirectory(mod);
@@ -23,7 +23,7 @@ public sealed class LocalModStorageServiceTests
     public void RefusesAFilePathThatLeavesTheModsDirectory()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorageService storage = new LocalModStorageService(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/../../outside", 3);
 
         Assert.Throws<InvalidDataException>(() => storage.GetFilePath(mod, mod.Files[0]));
@@ -34,7 +34,7 @@ public sealed class LocalModStorageServiceTests
     public void AModIsFullyPresentOnlyWhenEveryFileHasItsFullSize()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorageService storage = new LocalModStorageService(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         string filePath = storage.GetFilePath(mod, mod.Files[0]);
 
@@ -54,7 +54,7 @@ public sealed class LocalModStorageServiceTests
     public void StampsADownloadedPreviewOnceSoAReplacedPreviewGetsANewPath()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorageService storage = new LocalModStorageService(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         Directory.CreateDirectory(storage.GetModDirectory(mod));
         File.WriteAllBytes(Path.Combine(storage.GetModDirectory(mod), "preview.png"), [1]);
@@ -73,7 +73,7 @@ public sealed class LocalModStorageServiceTests
     public void FindsNoPreviewForAModWithoutOne()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorageService storage = new LocalModStorageService(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
 
         storage.StampPreview(mod);
@@ -85,7 +85,7 @@ public sealed class LocalModStorageServiceTests
     public void DeletesAModsDirectoryAndIgnoresOneThatIsNotThere()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorageService storage = new LocalModStorageService(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         string filePath = storage.GetFilePath(mod, mod.Files[0]);
         Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);

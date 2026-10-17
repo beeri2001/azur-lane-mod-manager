@@ -6,7 +6,7 @@
 
 ## What
 
-`ApiDiscoveryService` looks for the Api with mDNS, and with a fallback scan when mDNS has found nothing after `ScanDelay`
+`MobileApiDiscovery` looks for the Api with mDNS, and with a fallback scan when mDNS has found nothing after `ScanDelay`
 (3 seconds). The delay is a head start for mDNS, so a normal network does not get 254 probes and the extra load whenever mDNS
 would have answered anyway. The 3 seconds was a guess. On the MuMu emulator mDNS never works (`NsdManager` fails with
 `InternalError`), so the Api used to be found only after at least 3 seconds plus the time until the scan reached it.

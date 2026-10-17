@@ -33,7 +33,7 @@ This also answers the "does MobileApp cache a local copy" open question from
    find what changed.
 2. **File content** - `GET /mods/{modId}/files/{fileId}`: streams one `ModFile`'s bytes (addressed by its
    own `Id`, not its path - see [domain-model.md](domain-model.md)), so `MobileApp` can write it to
-   `TargetPath` via the existing `AzurLaneFileWriter_Shizuku`. Downloaded per file during sync (the phone
+   `TargetPath` via the existing `ShizukuAzurLaneFileWriter`. Downloaded per file during sync (the phone
    keeps the full library locally, see the sync flow below), not bundled into the catalog response.
 3. **Preview image** - `GET /mods/{modId}/preview`: streams the mod's preview image if `HasPreviewImage` is
    true (see [domain-model.md](domain-model.md)). Same per-file shape as file content, also downloaded during

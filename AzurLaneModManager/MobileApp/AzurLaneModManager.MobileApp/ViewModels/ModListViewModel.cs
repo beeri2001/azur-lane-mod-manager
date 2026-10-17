@@ -25,12 +25,13 @@ public sealed class ModListViewModel : ViewModelBase
 {
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModInstaller _modInstaller;
-    private readonly LocalModStorageService _localModStorageService;
+    private readonly LocalModStorage _localModStorage;
     private readonly IGameLauncher _gameLauncher;
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ShizukuService _shizukuService;
+    private readonly ModSearch _modSearch;
     private readonly RelayCommand _selectChipCommand;
     private readonly AsyncRelayCommand _openDetailsCommand;
     private readonly SemaphoreSlim _loadLock = new(1, 1);
@@ -166,16 +167,17 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
-        _localModStorageService = localModStorageService;
+        _localModStorage = localModStorage;
         _gameLauncher = gameLauncher;
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
         _shizukuService = shizukuService;
+        _modSearch = modSearch;
 
         // The service and this view model live as long as the app, so the subscription is never removed.
         _shizukuService.StateChanged += OnShizukuStateChanged;
@@ -347,10 +349,10 @@ public sealed class ModListViewModel : ViewModelBase
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
     private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById, bool isGameInstalled)
     {
-        _localModStorageService.StampPreview(mod);
-        string? previewPath = _localModStorageService.FindPreview(mod);
+        _localModStorage.StampPreview(mod);
+        string? previewPath = _localModStorage.FindPreview(mod);
 
-        bool isFullySynced = _localModStorageService.IsFullyPresent(mod);
+        bool isFullySynced = _localModStorage.IsFullyPresent(mod);
 
         if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
             return CreateModListItem(mod, previewPath, isFullySynced, isGameInstalled);
@@ -370,7 +372,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         ModListItem item = null!;
         AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item), () => item.IsGameInstalled);
-        item = new ModListItem(mod, previewPath, isFullySynced, cardTapCommand, _openDetailsCommand);
+        item = new ModListItem(mod, previewPath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
@@ -462,7 +464,7 @@ public sealed class ModListViewModel : ViewModelBase
 
         IEnumerable<ModListItem> query =
             from item in _allItems
-            where ModSearch.Matches(item.SearchText, searchText)
+            where _modSearch.Matches(item.SearchText, searchText)
             where selectedStatus is null || item.Status == selectedStatus
             where selectedType is null || string.Equals(item.Category, selectedType, StringComparison.OrdinalIgnoreCase)
             where selectedSubType is null || string.Equals(item.SubCategory, selectedSubType, StringComparison.OrdinalIgnoreCase)

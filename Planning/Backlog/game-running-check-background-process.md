@@ -9,7 +9,7 @@
 ## What
 
 Installing and uninstalling refuse while Azur Lane runs (`RequiresAzurLaneClosedException`): the game may have a bundle
-open, and replacing it underneath is not worth the risk. `AzurLaneGameProcessChecker_Shizuku` decided that with
+open, and replacing it underneath is not worth the risk. `ShizukuAzurLaneGameProcessChecker` decided that with
 `pidof com.YoStarEN.AzurLane`, run through Shizuku, so any process of the game counted.
 
 On MuMu (2026-10-15) the game had a process without ever being opened: started at 23:32:15, 0 seconds of CPU time in
@@ -47,14 +47,14 @@ user does.
 
 ## Built (2026-10-16)
 
-- `AndroidProcessDump.ReadActivities` (`AzurLaneFiles`) reads that dump: it finds the entry of the game's main process
+- `AndroidProcessDumpReader.ReadActivities` (`AzurLaneFiles`) reads that dump: it finds the entry of the game's main process
   (the line `*APP* ... ProcessRecord{...:com.YoStarEN.AzurLane/...}` and the lines indented under it) and says whether
   it lists an activity of the game (`AppProcessActivities`: `HasActivities`, `NoActivities`, `NotRecognised`).
   "Activities:" also appears further down the dump, in the LRU list, so only the process's own entry counts.
-- `AzurLaneGameProcessChecker_Shizuku` still runs `pidof` first: no process, not running. With a process it runs the
+- `ShizukuAzurLaneGameProcessChecker` still runs `pidof` first: no process, not running. With a process it runs the
   `dumpsys` through Shizuku, and the game counts as running unless the dump clearly shows its process without
   activities. A dump it cannot read counts as running, as the process alone did before: the safe side.
-- Tests (`AndroidProcessDumpTests`) read the four real dumps from MuMu (`ProcessDumps/*.txt` in the test project), plus
+- Tests (`AndroidProcessDumpReaderTests`) read the four real dumps from MuMu (`ProcessDumps/*.txt` in the test project), plus
   activities outside the process's entry, another app's process and activities, and a dump without an entry.
 
 **Checked on MuMu** (Release build): with the game parked, a tap on a card installed the mod; with the game open and

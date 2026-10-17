@@ -15,6 +15,16 @@ public static class ShizukuStateExtensions
         [ShizukuState.Ready] = DisplayableText.Shizuku.StateReady
     };
 
+    // Green when ready, amber when the user has something to do, red when Shizuku is not there.
+    private static readonly Dictionary<ShizukuState, Color> ColorsByState = new Dictionary<ShizukuState, Color>
+    {
+        [ShizukuState.NotInstalled] = AppColors.ShizukuUnavailable,
+        [ShizukuState.NotRunning] = AppColors.ShizukuUnavailable,
+        [ShizukuState.PermissionRequired] = AppColors.ShizukuNeedsAttention,
+        [ShizukuState.PermissionDenied] = AppColors.ShizukuNeedsAttention,
+        [ShizukuState.Ready] = AppColors.ShizukuReady
+    };
+
     /// <summary>
     /// The state in a few words, for example "Not running", for where the title already says it is about Shizuku.
     /// </summary>
@@ -25,11 +35,5 @@ public static class ShizukuStateExtensions
     /// The colour of the state: green when ready, amber when the user has something to do, red when Shizuku is not there.
     /// </summary>
     public static Color ToColor(this ShizukuState state) =>
-        state switch
-        {
-            ShizukuState.Ready => AppColors.ShizukuReady,
-            ShizukuState.PermissionRequired => AppColors.ShizukuNeedsAttention,
-            ShizukuState.PermissionDenied => AppColors.ShizukuNeedsAttention,
-            _ => AppColors.ShizukuUnavailable
-        };
+        ColorsByState[state];
 }

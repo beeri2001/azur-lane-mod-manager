@@ -100,7 +100,7 @@ public sealed class FailureTests
         Mod phoneMod = Assert.Single(await fixture.GetPhoneModsAsync());
         Assert.Equal(synced.Id, phoneMod.Id);
         Assert.True(fixture.HasAllFilesOnPhone(synced));
-        Assert.False(Directory.Exists(fixture.LocalModStorageService.GetModDirectory(notSynced)));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(notSynced)));
     }
 
     [Fact]

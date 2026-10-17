@@ -21,7 +21,7 @@ internal static class Program
         string programPath = Environment.ProcessPath
             ?? throw new InvalidOperationException("The tray program's own path is not known.");
         WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);
-        string? desktopAppPath = DesktopAppLocation.Find(AppContext.BaseDirectory);
+        string? desktopAppPath = new DesktopAppLocator().Find(AppContext.BaseDirectory);
 
         using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath);
         Application.Run(context);

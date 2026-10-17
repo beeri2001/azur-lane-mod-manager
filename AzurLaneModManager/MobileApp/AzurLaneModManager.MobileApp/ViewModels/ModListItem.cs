@@ -15,6 +15,14 @@ public sealed class ModListItem : ObservableObject
 {
     private const float SubTypeTintAlpha = 0.22f;
 
+    // What the card shows while something is being done to the mod, in place of its status; an activity that is not here
+    // shows the status (or, for the quiet check, nothing).
+    private static readonly Dictionary<ModInstallActivity, string> TextsByActivity = new Dictionary<ModInstallActivity, string>
+    {
+        [ModInstallActivity.CleaningUp] = DisplayableText.Mod.StatusCleaningUp
+    };
+
+    private readonly ModSearch _modSearch;
     private string _name = string.Empty;
     private string _category = string.Empty;
     private string? _subCategory;
@@ -179,11 +187,13 @@ public sealed class ModListItem : ObservableObject
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
-    public ModListItem(Mod mod, string? previewPath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand)
+    public ModListItem(Mod mod, string? previewPath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch)
     {
         Mod = mod;
         CardTapCommand = cardTapCommand;
         OpenDetailsCommand = openDetailsCommand;
+        _modSearch = modSearch;
+
         Update(mod, previewPath, isFullySynced);
     }
 
@@ -244,7 +254,7 @@ public sealed class ModListItem : ObservableObject
         SubTypeTint = string.IsNullOrEmpty(mod.SubCategory) || (SkinSubTypes.TryParse(mod.SubCategory, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
             ? Colors.Transparent
             : AppColors.ForSubType(mod.SubCategory).WithAlpha(SubTypeTintAlpha);
-        SearchText = ModSearch.BuildSearchText(mod);
+        SearchText = _modSearch.BuildSearchText(mod);
     }
 
     // The status follows from the mod's install state, unless the last check could not reach the game's files.
@@ -264,20 +274,12 @@ public sealed class ModListItem : ObservableObject
     // check, which shows nothing rather than a chip that would flash on every open.
     private void ShowStatus()
     {
-        string? activityText = DescribeActivity(_activity);
+        string? activityText = TextsByActivity.GetValueOrDefault(_activity);
 
         IsStatusVisible = _activity != ModInstallActivity.Checking;
         StatusText = activityText ?? _describedStatusText;
         StatusColor = activityText is null ? _describedStatusColor : AppColors.StatusPending;
     }
-
-    // What the chip says for an activity that shows one; null for None and for an activity that hides the chip instead.
-    private static string? DescribeActivity(ModInstallActivity activity) =>
-        activity switch
-        {
-            ModInstallActivity.CleaningUp => DisplayableText.Mod.StatusCleaningUp,
-            _ => null
-        };
 
     private static string DescribeMod(Mod mod)
     {

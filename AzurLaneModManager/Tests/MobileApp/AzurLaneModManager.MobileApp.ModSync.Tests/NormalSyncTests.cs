@@ -23,10 +23,10 @@ public sealed class NormalSyncTests
         await fixture.AssertPhoneCatalogMatchesApiAsync();
         Assert.True(fixture.HasAllFilesOnPhone(withPreview));
         Assert.True(fixture.HasAllFilesOnPhone(withoutPreview));
-        string? preview = fixture.LocalModStorageService.FindPreview(withPreview);
+        string? preview = fixture.LocalModStorage.FindPreview(withPreview);
         Assert.NotNull(preview);
         Assert.Equal(TestMod.PngImage, File.ReadAllBytes(preview));
-        Assert.Null(fixture.LocalModStorageService.FindPreview(withoutPreview));
+        Assert.Null(fixture.LocalModStorage.FindPreview(withoutPreview));
         Assert.Empty(fixture.HandlerFailures);
     }
 

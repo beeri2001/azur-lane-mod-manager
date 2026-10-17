@@ -209,7 +209,7 @@ Everything above used a scratch directory (`alm_probe`) the app created itself. 
 game's own real `AssetBundles` files, using a real mod from the user's mod library, on both the emulator and the phone.
 
 - **The game reads files our writer wrote.** A real mod bundle (`live2d/tiancheng_cv_2`, Amagi(CV)'s Live2D skin) was
-  written from the user's mod library over the game's own genuine bundle through `AzurLaneFileWriter_Shizuku`. Azur Lane
+  written from the user's mod library over the game's own genuine bundle through `ShizukuAzurLaneFileWriter`. Azur Lane
   was opened and the modded skin rendered correctly, on both the emulator and the phone. This settles the "can the game
   read files Shizuku wrote" question below: yes.
 - **Deleting a real bundle triggers the game's own repair.** Deleting `tiancheng_cv_2` through the writer and opening the
