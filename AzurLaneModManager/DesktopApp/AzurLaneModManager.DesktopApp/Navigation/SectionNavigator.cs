@@ -66,7 +66,12 @@ public sealed class SectionNavigator
         return sectionPage;
     }
 
-    // Only the home page is built; the other sections show what is still to come.
+    // The sections that are not built yet show what is still to come.
     private Page CreateFirstPage(DesktopSection section) =>
-        section == DesktopSection.Home ? _services.GetRequiredService<HomePage>() : new SectionPlaceholderPage(section);
+        section switch
+        {
+            DesktopSection.Home => _services.GetRequiredService<HomePage>(),
+            DesktopSection.Settings => _services.GetRequiredService<SettingsPage>(),
+            _ => new SectionPlaceholderPage(section)
+        };
 }

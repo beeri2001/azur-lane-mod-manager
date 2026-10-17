@@ -10,5 +10,5 @@ project embeds them from here; keep them here only).
 | [Shizuku API](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | The mobile app's access to Azur Lane's files (`aidl`, `shared`, `api` and `provider` from `dev.rikka.shizuku`) | MIT | [shizuku-api-LICENSE.txt](shizuku-api-LICENSE.txt) |
 
 When a credited work is updated or a new one is added, update its row and its licence file here, and its entry in
-`ThirdPartyCredits` (`AzurLaneModManager.Ui`, which also embeds every `*-LICENSE.txt` of this directory). The mobile
-app shows them under Settings > About > Credits.
+`ThirdPartyCredits` (`AzurLaneModManager.Ui`, which also embeds every `*-LICENSE.txt` of this directory), with the list
+of each app that uses it. Both apps show their own under Settings > About > Credits.

@@ -8,8 +8,11 @@ using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Settings;
+using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.WindowsStartup;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 
@@ -41,7 +44,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<IApiNetworkBrowser, MulticastApiBrowser>();
-        builder.Services.AddSingleton<IShippedApiLauncher>(new ShippedApiLauncher(AppContext.BaseDirectory));
+        ShippedApiLauncher shippedApiLauncher = new ShippedApiLauncher(AppContext.BaseDirectory);
+        builder.Services.AddSingleton(shippedApiLauncher);
+        builder.Services.AddSingleton<IShippedApiLauncher>(shippedApiLauncher);
+        // The same entry the tray program's menu switches.
+        builder.Services.AddSingleton(new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, shippedApiLauncher.ProgramPath));
         builder.Services.AddSingleton(ApiSearchSettings.Factory.ForThisPc());
         builder.Services.AddSingleton<DesktopApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
@@ -53,9 +60,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<INavigationService, NavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<SectionNavigator>();
+        builder.Services.AddSingleton(Launcher.Default);
+        builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.DesktopApp));
 
         AddPage<SidebarPage, SidebarViewModel>();
         AddPage<HomePage, HomeViewModel>();
+        AddPage<SettingsPage, SettingsViewModel>();
+        AddPage<CreditsPage, CreditsViewModel>();
         builder.Services.AddSingleton<ShellPage>();
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);

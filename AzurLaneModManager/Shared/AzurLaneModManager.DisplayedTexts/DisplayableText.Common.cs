@@ -11,6 +11,7 @@ public static partial class DisplayableText
         public const string Ok = "OK";
         public const string Cancel = "Cancel";
         public const string Close = "Close";
+        public const string Back = "Back";
 
         /// <summary>
         /// Names in quotes, separated by commas: 'Amagi', 'Unzen'.

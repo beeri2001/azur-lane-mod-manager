@@ -36,7 +36,8 @@ write through it rather than holding their own independent copies of the truth. 
   (the port is in use, or something else). A double-click opens the desktop app; the right-click menu has "Open the
   desktop app", "Start with Windows" and "Stop" (which stops the Api and ends the program). The desktop app is looked
   for one directory up (`DesktopAppLocation`), as the two are packed; when it is not there, the menu item is greyed
-  out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`); it counts
+  out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
+  `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
   only when it starts this copy of the program. Its icon is Windows' standard one for now
   ([Backlog/app-icon.md](Backlog/app-icon.md)).
 - Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,

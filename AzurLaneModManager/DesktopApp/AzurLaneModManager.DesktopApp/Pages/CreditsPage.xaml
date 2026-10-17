@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.CreditsPage"
+             x:DataType="uiViewModels:CreditsViewModel"
+             Title="{x:Static texts:DisplayableText+Credits.Title}"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="40,24"
+                             Spacing="14">
+            <!--#region Back and title -->
+            <!-- The sidebar hides Windows' own back button, so the page has one. -->
+            <HorizontalStackLayout Spacing="8">
+                <Border WidthRequest="44"
+                        HeightRequest="44"
+                        StrokeThickness="0"
+                        BackgroundColor="Transparent"
+                        SemanticProperties.Description="{x:Static texts:DisplayableText+Common.Back}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="22" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding BackCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="22"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="{x:Static texts:DisplayableText+Credits.Title}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <!--#endregion -->
+
+            <!-- As wide as the settings' column, on the left (see SettingsPage). -->
+            <uiViews:CreditsView WidthRequest="640"
+                                 HorizontalOptions="Start" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

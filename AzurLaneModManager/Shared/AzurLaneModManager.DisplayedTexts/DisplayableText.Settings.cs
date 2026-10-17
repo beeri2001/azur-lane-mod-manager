@@ -12,6 +12,7 @@ public static partial class DisplayableText
         public const string Appearance = "Appearance";
         public const string Theme = "Theme";
         public const string ThemeFollowPhone = "Follow phone";
+        public const string ThemeFollowWindows = "Follow Windows";
         public const string ThemeLight = "Light";
         public const string ThemeDark = "Dark";
 

@@ -3,7 +3,7 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The desktop app's window: its sidebar, its home page, and the sections that are not built yet.
+    /// The desktop app's window: its sidebar, its home page, its settings, and the sections that are not built yet.
     /// </summary>
     public static class Desktop
     {
@@ -35,5 +35,12 @@ public static partial class DisplayableText
         public const string LibraryMaintenanceHint = "Leftover directories in the mod server's library";
 
         public const string NotBuiltYet = "This part of the app is not built yet.";
+
+        public const string ServerAddressNotEntered = "None entered · searched for automatically";
+        public const string StartWithWindows = "Start with Windows";
+        public const string StartWithWindowsHint = "Starts the mod server when you sign in to Windows";
+        public const string StartWithWindowsNotShipped = "The mod server is not next to this app";
+        public const string StartWithWindowsNotChangedTitle = "Starting with Windows was not changed";
+        public const string StartWithWindowsNotChangedMessage = "Windows did not allow the change.";
     }
 }
