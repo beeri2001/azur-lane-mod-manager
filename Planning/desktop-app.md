@@ -23,9 +23,9 @@ Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so 
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
-the import action and maintenance; the mod server's card follows the connection (below), the other two cards and the
-library tile say they come in a later version. The mod library and the import show a
-placeholder (`SectionPlaceholderPage`); the settings are below. The window opens at 1280 by 800 and is at least 960 by 600 (decided while
+the import action and maintenance; the mod server's card follows the connection (below), the other two cards say they
+come in a later version. The import shows a placeholder (`SectionPlaceholderPage`); the library and the settings are
+below. The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
@@ -51,6 +51,26 @@ greyed); and About > Credits (Lucide only), a page of its own with a back arrow,
 Library > Maintenance from the mockup comes with step 7. The mockup's "stops when the app closes" no longer holds: the
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
+
+**The library, read only** (built 2026-10-17, step 2; `ModLibraryPage`, `ModLibraryViewModel`), as in the mockup: the
+title with the Import button (it opens the Import section), the search with the number of mods in it, the type and
+subtype filters, and a grid of cards with as many columns as fit cards of at least 140 (four in the smallest window, six
+in the design's). The cards, the search and the filters are the phone's (`ModCard`, `ModFilters` in `Ui`; see
+"Styling"), without the install state; the preview is square in both apps (`ModCard.PreviewHeightPerWidth`), so a preview
+position saved later looks the same everywhere. `ModCatalogClient` (in `ApiIntegration`, not through the system's proxy)
+reads the catalog (`GET /mods`) each time the page shows and when the search for the mod server ends, keeping a card per
+mod as the phone does; a preview is shown straight from the mod server (`GET /mods/{id}/preview`, with the mod's revision in the
+address so a changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
+once it was filtered out and shown again). While the mod server is looked for, the cards that show stay (or the library
+says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
+stay for the next load. A click on a card opens its details
+(`ModDetailsPage`, `ModDetailsViewModel`), read only: the whole preview with the name and the summary on the left (dark,
+as the phone's; its own image, not the card's picture, since a card will show the crop saved in the preview editor and
+the details the whole image with a zoom of its own), and the ship, type, subtype, authors, description, source, tags and game files on the right. Selecting
+several mods, editing and deleting come with step 4. Checked in Windows Sandbox on a test catalog of six mods (two with a
+preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
+back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the
+same way.
 
 What both apps' searches share is in `AzurLaneModManager.ApiSearch` (2026-10-16): reading a typed address
 (`ApiAddressParser`), asking an address whether it is the Api (`ApiIdentityChecker`, not through the system's proxy),
@@ -177,7 +197,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 0. The mockups agreed with the user.
 1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings. Done
    2026-10-17.
-2. The library, read only.
+2. The library, read only. Done 2026-10-17.
 3. The import review and the upload.
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
 5. The preview editor and the small card image.
