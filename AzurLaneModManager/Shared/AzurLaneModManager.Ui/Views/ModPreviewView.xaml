@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A mod card's picture: the preview image, or the mod's first letter on a colour of its own until it has one. As large
+     as it is given; the card decides its shape. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             x:Class="AzurLaneModManager.Ui.Views.ModPreviewView"
+             x:DataType="viewModels:ModCard">
+    <Grid BackgroundColor="{Binding PlaceholderColor}">
+        <!-- A card with a preview image sits on a quiet grey; the random colour is only for the letter placeholder. -->
+        <Grid.Triggers>
+            <DataTrigger x:DataType="viewModels:ModCard"
+                         TargetType="Grid"
+                         Binding="{Binding HasPreview}"
+                         Value="True">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
+            </DataTrigger>
+        </Grid.Triggers>
+        <Image Source="{Binding Preview}"
+               IsVisible="{Binding HasPreview}"
+               Aspect="AspectFill" />
+        <Label Text="{Binding Initial}"
+               IsVisible="{Binding HasPlaceholder}"
+               FontSize="44"
+               FontAttributes="Bold"
+               TextColor="{x:Static theme:AppColors.OnAccent}"
+               Opacity="0.85"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
+    </Grid>
+</ContentView>

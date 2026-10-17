@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A mod card's text under the picture: the name and the line about the mod, on a faint tint of its subtype. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             x:Class="AzurLaneModManager.Ui.Views.ModCardTextView"
+             x:DataType="viewModels:ModCard">
+    <VerticalStackLayout Padding="14,8"
+                         Spacing="2"
+                         BackgroundColor="{Binding SubTypeTint}">
+        <Label Text="{Binding Name}"
+               FontAttributes="Bold"
+               FontSize="14"
+               MaxLines="2"
+               LineBreakMode="TailTruncation" />
+        <Label Text="{Binding Subtitle}"
+               FontSize="11"
+               Opacity="0.7"
+               MaxLines="1"
+               LineBreakMode="TailTruncation" />
+    </VerticalStackLayout>
+</ContentView>

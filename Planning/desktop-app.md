@@ -71,9 +71,9 @@ release:** both also take the Api's `appsettings.Local.json` (the developer's ow
 (the targets do not pass a runtime or self-contained setting on), so a self-contained desktop app would still ship a tray
 program that needs .NET installed; a release decides how both are packed.
 
-Not shared (yet): the mod cards. The phone's card shows the install state, which the desktop does not have, so the two
-cards will differ (user, 2026-10-06). Once the desktop has a library view, see whether a common part (the preview and
-the name) is worth sharing; the status part stays per app.
+The mod cards: the phone's card shows the install state, which the desktop does not have, so the two cards differ
+(user, 2026-10-06). Their common part (the preview, the name and the line under it) is shared since 2026-10-17 (see
+"Styling" below); the status part stays the phone's.
 
 ## Overview: what it needs (draft, 2026-10-16)
 
@@ -155,8 +155,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
   `FilterChip`), in `Ui.Views` and `Ui.ViewModels`. Moved on 2026-10-17, for the settings: the theme's choices
   (`ThemeChoicesView`, `ThemeChoices`) and the credits (`CreditsView`, `CreditsViewModel`, with a list of credited works
   per app). The starting with Windows entry is shared with the tray program (`AzurLaneModManager.WindowsStartup`).
-- Still to move from the mobile app into `Ui` when the desktop needs them: the filter chips' buttons and their popup,
-  the search (`ModSearch`), and the common part of a mod card (the preview and the name).
+- Moved on 2026-10-17, for the library: the common part of a mod card (`ModCard`, shown by `ModPreviewView` and
+  `ModCardTextView`; the phone's `ModListItem` adds the install state around it), the search with the type and subtype
+  filters (`ModFilters`, with a `ChipFilter` per filter, `FilterButtonView`, and the popup `FilterChooser` with
+  `FilterChooserView`; the phone adds its state filter to the same popup), and the in-place update of a filtered list
+  (`FilteredItems`). `ModSearch` was already shared (in `Mods`).
 - Per app: the phone's card status and install button; the desktop's sidebar, the import review and the editors.
 
 ### What the Api still needs

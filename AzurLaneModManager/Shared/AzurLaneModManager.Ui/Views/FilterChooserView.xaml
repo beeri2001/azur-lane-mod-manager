@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The popup with a filter's options: a dimmed backdrop that closes it, and the options on a card. It lies over the
+     whole page; the page places it last, so it is on top. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             x:Class="AzurLaneModManager.Ui.Views.FilterChooserView"
+             x:DataType="viewModels:FilterChooser"
+             IsVisible="{Binding IsOpen}">
+    <ContentView.Resources>
+        <!--#region Option template -->
+        <DataTemplate x:Key="OptionTemplate"
+                      x:DataType="viewModels:FilterChip">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="14"
+                  Padding="20,12"
+                  BackgroundColor="{Binding SelectionTint}">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectCommand}"
+                                          CommandParameter="{Binding}" />
+                </Grid.GestureRecognizers>
+                <BoxView Grid.Column="0"
+                         WidthRequest="14"
+                         HeightRequest="14"
+                         CornerRadius="7"
+                         Color="{Binding AccentColor}"
+                         VerticalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{Binding Label}"
+                       FontSize="16"
+                       VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger x:DataType="viewModels:FilterChip"
+                                     TargetType="Label"
+                                     Binding="{Binding IsSelected}"
+                                     Value="True">
+                            <Setter Property="FontAttributes" Value="Bold" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Grid>
+        </DataTemplate>
+        <!--#endregion -->
+    </ContentView.Resources>
+
+    <!-- The backdrop fills the whole page; the card is in a grid of its own, which keeps it clear of the phone's camera
+         cutout and system bars. -->
+    <Grid SafeAreaEdges="None">
+        <BoxView Color="{x:Static theme:AppColors.PopupBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <!-- The space around the card is the grid's padding, not the card's margin: on Windows a margin within the card's
+             maximum width cut off its right edge. -->
+        <Grid Padding="24">
+            <Border MaximumWidthRequest="380"
+                    Padding="0,8"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20" />
+                </Border.StrokeShape>
+                <!-- The options get the height the title leaves, so they scroll when the page is not tall enough for all
+                     of them. Neither the grid nor the options fill the height: the popup is as tall as its options when
+                     they fit. -->
+                <Grid RowDefinitions="Auto,*"
+                      VerticalOptions="Center">
+                    <Label Grid.Row="0"
+                           Text="{Binding Title}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           Padding="20,12,20,8" />
+                    <ScrollView Grid.Row="1"
+                                VerticalOptions="Start">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Chips}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionTemplate}" />
+                    </ScrollView>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentView>

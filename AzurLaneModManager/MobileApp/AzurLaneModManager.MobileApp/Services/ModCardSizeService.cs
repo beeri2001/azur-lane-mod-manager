@@ -8,12 +8,6 @@ namespace AzurLaneModManager.MobileApp.Services;
 /// </summary>
 public sealed class ModCardSizeService
 {
-    /// <summary>
-    /// The shape of a card's preview, as its height per width: a square frame, at every card size. One fixed shape, so
-    /// a preview position saved for a mod looks the same on every card.
-    /// </summary>
-    public const double PreviewHeightPerWidth = 1.0;
-
     // A card is never narrower than its size's width, so a wider screen shows more columns; the column count keeps a
     // narrow phone at the three, two or one columns the size stands for.
     private static readonly Dictionary<ModCardSize, (double MinimumCardWidth, int MinimumColumnCount)> LayoutsBySize = new Dictionary<ModCardSize, (double MinimumCardWidth, int MinimumColumnCount)>

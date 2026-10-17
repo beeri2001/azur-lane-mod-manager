@@ -30,7 +30,7 @@ the card height was 200 dp, so the card's shape changed with the screen width.
   fewer than the size's number, so a phone held upright shows 3 / 2 / 1 and a wider screen more (MuMu upright: 5 / 3 /
   1).
 - **Shape:** the card's preview is a square (1:1) frame at every width (`AspectRatioView` in the shared Ui project, as
-  tall as its width makes it; the shape is `ModCardSizeService.PreviewHeightPerWidth`), with a text area of a fixed
+  tall as its width makes it; the shape is `ModCard.PreviewHeightPerWidth`, in the shared Ui project since 2026-10-17), with a text area of a fixed
   height under it. The image fills the frame, centred. See "The frame is square, not 3:4" below.
 - **Settings:** a "Mod card size" card under the theme, with the three choices, a preview and a line such as
   "2 columns upright · 4 sideways on this phone". The preview is one row of made-up cards, one per upright column, never

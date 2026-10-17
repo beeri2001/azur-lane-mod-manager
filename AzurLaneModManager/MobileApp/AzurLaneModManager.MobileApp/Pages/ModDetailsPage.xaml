@@ -27,16 +27,16 @@
              PreviewImageLoader has loaded it. -->
         <Grid x:Name="PreviewBand">
             <Grid x:Name="PreviewFrame"
-                  BackgroundColor="{Binding Item.PlaceholderColor}">
+                  BackgroundColor="{Binding Item.Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
-                                 Binding="{Binding Item.HasPreview}"
+                                 Binding="{Binding Item.Card.HasPreview}"
                                  Value="True">
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
                 <Image x:Name="PreviewImage"
-                       IsVisible="{Binding Item.HasPreview}"
+                       IsVisible="{Binding Item.Card.HasPreview}"
                        Aspect="AspectFill" />
 
                 <!--#region Landscape: the frame's left and right edge fade into the page -->
