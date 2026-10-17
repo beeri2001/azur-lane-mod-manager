@@ -14,6 +14,7 @@ using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 using AzurLaneModManager.WindowsStartup;
+using Microsoft.Maui.Controls.Handlers.Items;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 
@@ -88,6 +89,10 @@ public static class MauiProgram
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
         EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
+        // Windows scrolls only with the wheel and the scroll bars; the mouse drags the pages and lists as well.
+        MouseDragScroller mouseDragScroller = new MouseDragScroller();
+        ScrollViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
+        CollectionViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
 
         return builder.Build();
 
