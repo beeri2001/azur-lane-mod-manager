@@ -67,6 +67,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModServerCardViewModel>();
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();
+        builder.Services.AddSingleton<ImageShapeReader>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();

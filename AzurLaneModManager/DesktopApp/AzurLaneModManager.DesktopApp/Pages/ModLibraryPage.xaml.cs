@@ -8,8 +8,9 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 /// </summary>
 public partial class ModLibraryPage : ContentPage
 {
-    // As narrow as a card gets: six columns in the design's window (1280 wide), four in a window of 960.
-    private const double MinimumCardWidth = 140;
+    // As narrow as a card gets: as the phone's library with its medium cards, so the cards have the same shape there
+    // (their text area has one height at every width). Three columns in a window of 960, four in the design's 1280.
+    private const double MinimumCardWidth = 180;
 
     private readonly ModLibraryViewModel _viewModel;
 

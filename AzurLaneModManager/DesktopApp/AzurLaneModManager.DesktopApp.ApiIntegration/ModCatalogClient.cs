@@ -8,7 +8,7 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 
 /// <summary>
-/// Reads the mod server's catalog: every mod's metadata, and where a mod's preview image is.
+/// Reads the mod server's catalog: every mod's metadata, where a mod's preview image is, and the image itself.
 /// </summary>
 public sealed class ModCatalogClient
 {
@@ -40,4 +40,12 @@ public sealed class ModCatalogClient
     /// </summary>
     public Uri GetPreviewUri(DiscoveredApi api, Mod mod) =>
         new Uri(api.BaseUri, $"{new GetModPreviewRequest(mod.Id).Path}?revision={mod.Revision}");
+
+    /// <summary>
+    /// The image file at <paramref name="previewUri"/>, an address from <see cref="GetPreviewUri"/>.
+    /// </summary>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
+    public Task<byte[]> GetPreviewAsync(Uri previewUri) =>
+        _httpClient.GetByteArrayAsync(previewUri);
 }
