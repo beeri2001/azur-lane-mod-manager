@@ -228,9 +228,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     private async Task OpenModAsync(ModCard card)
     {
-        ImageSource? preview = _previewUrisById.TryGetValue(card.Id, out Uri? previewUri) ? CreatePreviewSource(previewUri) : null;
+        Uri? previewUri = _previewUrisById.GetValueOrDefault(card.Id);
 
-        _modDetailsViewModel.Show(card, preview);
+        _modDetailsViewModel.Show(card, previewUri);
         await _navigationService.PushAsync<ModDetailsViewModel>();
     }
 

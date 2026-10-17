@@ -54,8 +54,8 @@ a restart.
 
 **The library, read only** (built 2026-10-17, step 2; `ModLibraryPage`, `ModLibraryViewModel`), as in the mockup: the
 title with the Import button (it opens the Import section), the search with the number of mods in it, the type and
-subtype filters, and a grid of cards with as many columns as fit cards of at least 140 (four in the smallest window, six
-in the design's). The cards, the search and the filters are the phone's (`ModCard`, `ModFilters` in `Ui`; see
+subtype filters, and a grid of cards with as many columns as fit cards of at least 180, the phone's medium cards (three
+in the smallest window, four in the design's; at 140 the fixed-height text made the cards slimmer than the phone's). The cards, the search and the filters are the phone's (`ModCard`, `ModFilters` in `Ui`; see
 "Styling"), without the install state; the preview is square in both apps (`ModCard.PreviewHeightPerWidth`), so a preview
 position saved later looks the same everywhere. `ModCatalogClient` (in `ApiIntegration`, not through the system's proxy)
 reads the catalog (`GET /mods`) each time the page shows and when the search for the mod server ends, keeping a card per
@@ -66,7 +66,10 @@ says it is loading); not found, or a catalog that cannot be read, says so instea
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only: the whole preview with the name and the summary on the left (dark,
 as the phone's; its own image, not the card's picture, since a card will show the crop saved in the preview editor and
-the details the whole image with a zoom of its own), and the ship, type, subtype, authors, description, source, tags and game files on the right. Selecting
+the details the whole image with a zoom of its own; as on the phone held sideways, the image is as tall as the page and
+the band as wide as the image's shape makes it, at least 420 and as far as the fields keep 400, so a wide image loses
+its sides only when the window is too small; the view model loads the image and reads its shape, and it fades in once
+loaded, as the phone's), and the ship, type, subtype, authors, description, source, tags and game files on the right. Selecting
 several mods, editing and deleting come with step 4. Checked in Windows Sandbox on a test catalog of six mods (two with a
 preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
 back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the

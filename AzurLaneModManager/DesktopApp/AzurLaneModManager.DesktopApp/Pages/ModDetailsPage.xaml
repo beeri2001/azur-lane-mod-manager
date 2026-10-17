@@ -60,15 +60,26 @@
         <!--#endregion -->
     </ContentPage.Resources>
 
-    <Grid ColumnDefinitions="420,*">
+    <Grid x:Name="RootGrid"
+          SizeChanged="OnRootGridSizeChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="PreviewColumn"
+                              Width="420" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
         <!--#region Preview, name and back -->
-        <!-- The whole preview fills the band, darkened under the name, so the light text stays readable on any image; the
+        <!-- The preview in a band on the left, darkened under the name, so the light text stays readable on any image; the
              band is dark whatever the theme, like the phone's details. Its right edge fades into the page. Not the card's
              picture: a card will show the crop saved in the preview editor, this page the whole image with its own zoom.
-             Behind a preview sits the card's quiet grey; without one, the card's placeholder colour. -->
+             As on the phone held sideways, the image is as tall as the page, in a frame as wide as its shape makes that,
+             in the middle of the band; the code-behind widens the band for a wide image, as far as the fields leave room,
+             and an image wider than that fills the band and loses its sides. The image fades in once it is loaded.
+             Behind a preview sits the card's quiet grey; without one, the card's placeholder colour fills the band. -->
         <Grid Grid.Column="0"
               BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
-            <Grid BackgroundColor="{Binding Card.PlaceholderColor}">
+            <Grid x:Name="PreviewFrame"
+                  BackgroundColor="{Binding Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
                                  Binding="{Binding HasPreview}"
@@ -76,9 +87,38 @@
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
-                <Image Source="{Binding Preview}"
+                <Image x:Name="PreviewImage"
+                       Source="{Binding Preview}"
                        IsVisible="{Binding HasPreview}"
+                       Opacity="0"
                        Aspect="AspectFill" />
+
+                <!--#region A frame narrower than the band: its left and right edge fade into the band -->
+                <BoxView x:Name="PreviewLeftFade"
+                         IsVisible="False"
+                         WidthRequest="40"
+                         HorizontalOptions="Start">
+                    <BoxView.Background>
+                        <LinearGradientBrush StartPoint="0,0"
+                                             EndPoint="1,0">
+                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
+                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                        </LinearGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <BoxView x:Name="PreviewRightFade"
+                         IsVisible="False"
+                         WidthRequest="40"
+                         HorizontalOptions="End">
+                    <BoxView.Background>
+                        <LinearGradientBrush StartPoint="0,0"
+                                             EndPoint="1,0">
+                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                        </LinearGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <!--#endregion -->
             </Grid>
             <BoxView HeightRequest="340"
                      VerticalOptions="End">
