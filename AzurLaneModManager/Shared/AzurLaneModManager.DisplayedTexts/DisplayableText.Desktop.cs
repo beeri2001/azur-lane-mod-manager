@@ -16,13 +16,18 @@ public static partial class DisplayableText
         public const string Settings = "Settings";
 
         public const string ModServer = "Mod server";
-        public const string ModServerNotConnected = "Not connected yet";
-        public const string ModServerNotConnectedHint = "Connecting comes in a later version";
+        public const string ModServerSearching = "Searching…";
+        public const string ModServerSearchingHint = "On this PC and the network";
+        public const string ModServerStarting = "Starting…";
+        public const string ModServerStartingHint = "Shipped with this app";
+        public const string ModServerConnected = "Connected";
+        public const string ModServerNotFound = "Not found";
+        public const string ModServerNotFoundHint = "Click to search again";
 
         public const string UnfinishedUploads = "Unfinished uploads";
         public const string LibraryStorage = "Library storage";
         public const string Unknown = "Unknown";
-        public const string NeedsTheModServer = "Shows once the mod server is connected";
+        public const string ComesLater = "Comes in a later version";
 
         public const string ImportMods = "Import mods";
         public const string ImportModsHint = "Drop a directory or file, or choose one";

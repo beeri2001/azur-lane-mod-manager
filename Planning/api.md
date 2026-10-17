@@ -146,6 +146,10 @@ write through it rather than holding their own independent copies of the truth. 
   (mDNS does not work there) the Api is found through the gateway `10.0.2.2` right when the app starts (2026-09-26; before
   that it needed the 3-second delay and the scan), and on the real phone (Samsung, Android 16) through mDNS at the PC's LAN
   address (2026-09-25). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
+- The desktop app (`DesktopApiDiscovery`, built 2026-10-16) tries the address typed last time, then this PC at the
+  default port, then browses for the service for 3 seconds (`MulticastApiBrowser`, the same mDNS library); with no
+  answer it starts the tray program shipped next to it and waits for it. It has no subnet scan: an Api it cannot find
+  is typed in. Details in [desktop-app.md](desktop-app.md).
 - **Known limit:** the fallback scan only tries the default port, so a changed `Api:Port` is found through mDNS or
   the manual address only.
 - **Firewall:** the Api never changes it. `dotnet run --project AzurLaneModManager/Api/AzurLaneModManager.Api -- firewall` prints the

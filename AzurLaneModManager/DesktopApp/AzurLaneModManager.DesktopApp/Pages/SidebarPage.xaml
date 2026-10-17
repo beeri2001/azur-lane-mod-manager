@@ -93,6 +93,9 @@
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="12" />
             </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ModServerCard.TapCommand}" />
+            </Border.GestureRecognizers>
             <Grid ColumnDefinitions="Auto,*"
                   ColumnSpacing="10"
                   Padding="12">
@@ -100,14 +103,14 @@
                          WidthRequest="10"
                          HeightRequest="10"
                          CornerRadius="5"
-                         Color="{Binding ModServerColor}"
+                         Color="{Binding ModServerCard.Color}"
                          VerticalOptions="Center" />
                 <VerticalStackLayout Grid.Column="1"
                                      Spacing="2">
-                    <Label Text="{Binding ModServerState}"
+                    <Label Text="{Binding ModServerCard.State}"
                            FontSize="13"
                            FontAttributes="Bold" />
-                    <Label Text="{Binding ModServerHint}"
+                    <Label Text="{Binding ModServerCard.Hint}"
                            FontSize="12"
                            LineBreakMode="TailTruncation"
                            TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />

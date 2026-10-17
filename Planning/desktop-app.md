@@ -23,9 +23,43 @@ Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so 
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
-the import action and maintenance; until the app connects to the mod server, the cards say so. The other sections show a
+the import action and maintenance; the mod server's card follows the connection (below), the other two cards and the
+library tile say they come in a later version. The other sections show a
 placeholder (`SectionPlaceholderPage`). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
+
+**The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
+`net10.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
+address the user typed in last time, then this PC (`127.0.0.1`, the default port: Windows waits a while on each of
+`localhost`'s two addresses when nothing listens), then the Apis that advertise themselves on the network for a few
+seconds (`MulticastApiBrowser`, mDNS with the library the Api advertises with); an address only counts once it answered
+like the Api. When none answers, `ShippedApiLauncher` starts the tray program from the `Api` directory next to the app
+and the search waits up to 20 seconds for it (`ApiDiscoveryState.Starting`); without a tray program there, or when a
+step fails, the search ends as not found. A new search, or a typed address (`UseAddressAsync`, checked and remembered;
+the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
+not start the shipped Api. The sidebar's box and the home page's card are one and the same card
+(`ModServerCardViewModel`): searching, starting, connected (with the address) or not found; clicking it searches again
+when it was not found, and otherwise opens the settings. The mDNS browser only takes answers for the Api's service type,
+and finds nothing when mDNS cannot be used.
+
+What both apps' searches share is in `AzurLaneModManager.ApiSearch` (2026-10-16): reading a typed address
+(`ApiAddressParser`), asking an address whether it is the Api (`ApiIdentityChecker`, not through the system's proxy),
+the saved address (`SavedApiAddress`), and the state of a search (`ApiSearchState`: which search is current, where it
+stands, the Api it found, each change published in order and outside its lock). The rest stays per app: the phone's
+Android search and subnet scan; the desktop's mDNS browser, this PC and start of the shipped Api; and how each app shows
+the state on its card.
+
+**Known limit:** the desktop app looks for its own Api at the default port. When the Api's port is changed
+(`Api:Port`), the shipped Api is started but only found through mDNS; without mDNS every search waits for it and ends as
+not found (as the phone's scan, which also only tries the default port).
+
+The tray program is a project reference of the desktop app (without using its code), so every build of the app builds it
+too, once. After a build, the tray program's build output is copied into the app's `Api` directory; "dotnet publish" of
+the app publishes it into the published app's `Api` directory (targets in the desktop app's project file). **Before a
+release:** both also take the Api's `appsettings.Local.json` (the developer's own data directory) and
+`appsettings.Development.json` along; a release must leave them out. And the tray program is always framework-dependent
+(the targets do not pass a runtime or self-contained setting on), so a self-contained desktop app would still ship a tray
+program that needs .NET installed; a release decides how both are packed.
 
 Not shared (yet): the mod cards. The phone's card shows the install state, which the desktop does not have, so the two
 cards will differ (user, 2026-10-06). Once the desktop has a library view, see whether a common part (the preview and
@@ -62,7 +96,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
      thing to start, stop and register). Its tray icon shows the Api's status; a double-click opens the desktop app,
      and its right-click menu has "Open the desktop app" and "Stop". It registers itself to start with Windows; the
      desktop app's settings show the same switch. **Built** 2026-10-16 (`AzurLaneModManager.Api.Tray`, see
-     [api.md](api.md)); copying it into the desktop app's output (its `Api` directory) comes with step 1.
+     [api.md](api.md)), and published into the desktop app's output (its `Api` directory) since step 1.
    - **When the desktop app opens:** it looks for a running Api the way the phone does (this PC first, then the
      network) and uses whichever it finds. Finding none, it starts the tray program next to it; when there is none
      there, it asks for the address (for example an Api on a Raspberry Pi).

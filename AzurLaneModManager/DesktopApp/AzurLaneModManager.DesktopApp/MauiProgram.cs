@@ -1,7 +1,11 @@
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ui.Services;
@@ -22,10 +26,26 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
         builder.ConfigureFonts(AppIcons.Register);
 
-        builder.Services.AddSingleton<IErrorReporter, DebugErrorReporter>();
+        DebugErrorReporter errorReporter = new DebugErrorReporter();
+        builder.Services.AddSingleton<IErrorReporter>(errorReporter);
         builder.Services.AddSingleton<ICommandFailureHandler, NoCommandFailureHandler>();
+        builder.Services.AddSingleton<IEventBus>(new EventBus(
+            MainThread.BeginInvokeOnMainThread,
+            exception => errorReporter.Report(exception, "An event handler")));
         builder.Services.AddSingleton<ISettingsStore, PreferencesSettingsStore>();
         builder.Services.AddSingleton<ThemeService>();
+
+        // The mod server: found like the phone finds it, or started from the "Api" directory next to the app.
+        builder.Services.AddSingleton<ApiAddressParser>();
+        builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<SavedApiAddress>();
+        builder.Services.AddSingleton<ApiSearchState>();
+        builder.Services.AddSingleton<IApiNetworkBrowser, MulticastApiBrowser>();
+        builder.Services.AddSingleton<IShippedApiLauncher>(new ShippedApiLauncher(AppContext.BaseDirectory));
+        builder.Services.AddSingleton(ApiSearchSettings.Factory.ForThisPc());
+        builder.Services.AddSingleton<DesktopApiDiscovery>();
+        builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
+        builder.Services.AddSingleton<ModServerCardViewModel>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();

@@ -70,6 +70,8 @@ code must follow, and how a cloud session works on a task.
   separate `where` clauses instead of `&&`, and materialize (`ToListAsync()`, `ToList()`) on its own line after building
   the query. A single call without a chain (`mods.Any(...)`) stays method syntax.
 - Prefer named local functions over multi-line lambdas; short one-expression lambdas are fine.
+- Utilities are instance services (a class with instance methods, registered and passed in through the constructor), not
+  static classes. Static classes are for constants and for the nested `Factory` classes.
 - Use `nameof()` when a string names a code element.
 - Do not index the same array position repeatedly (`parts[0]` ... `parts[0]`): read it once into a named local.
 - Fixed lookups (codes to values, known names) are `readonly` dictionary or set fields, not switch helper methods; a

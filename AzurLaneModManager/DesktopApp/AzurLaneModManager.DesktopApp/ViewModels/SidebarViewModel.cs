@@ -3,6 +3,7 @@ using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
@@ -18,20 +19,21 @@ public sealed class SidebarViewModel : ViewModelBase
     /// </summary>
     public IReadOnlyList<SidebarItem> Items { get; }
 
-    public string ModServerState => DisplayableText.Desktop.ModServerNotConnected;
-
-    public string ModServerHint => DisplayableText.Desktop.ModServerNotConnectedHint;
-
     /// <summary>
-    /// The colour of the mod server's state, shown as a dot.
+    /// The mod server's state, as the box at the bottom shows it: the same card as the home page's, without its title.
     /// </summary>
-    public Color ModServerColor => AppColors.StatusNotInstalled;
+    public StatusCard ModServerCard { get; }
 
-    public SidebarViewModel(SectionNavigator sectionNavigator, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler)
+    public SidebarViewModel(
+        SectionNavigator sectionNavigator,
+        ModServerCardViewModel modServerCard,
+        IErrorReporter errorReporter,
+        ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
     {
         _sectionNavigator = sectionNavigator;
 
+        ModServerCard = modServerCard.Card;
         ICommand selectCommand = CreateAsyncCommand<SidebarItem>("Opening a section", OpenSectionAsync);
         Items =
         [
@@ -41,8 +43,8 @@ public sealed class SidebarViewModel : ViewModelBase
             new SidebarItem(DesktopSection.Settings, DisplayableText.Desktop.Settings, AppIcons.Settings, selectCommand)
         ];
 
-        MarkCurrentSection();
         _sectionNavigator.CurrentSectionChanged += OnCurrentSectionChanged;
+        MarkCurrentSection();
     }
 
     private Task OpenSectionAsync(SidebarItem item) =>

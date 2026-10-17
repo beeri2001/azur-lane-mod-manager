@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Helpers that more than one test project needs: temporary directories and a catalog database per test. -->
+  <!-- Helpers that more than one test project needs: temporary directories, a catalog database per test, and settings
+       kept in memory. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
@@ -8,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
   </ItemGroup>
 
 </Project>
