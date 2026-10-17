@@ -24,8 +24,8 @@ one shows, and choosing the section that shows already goes back to its first pa
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the other two cards say they
-come in a later version. The import shows a placeholder (`SectionPlaceholderPage`); the library and the settings are
-below. The window opens at 1280 by 800 and is at least 960 by 600 (decided while
+come in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
+build it in"). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
@@ -210,7 +210,14 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       preview, commits or cancels it, and lists the drafts never committed; a refusal the Api names comes back as a
       `ModDraftRefusedException` with a `ModDraftRefusal` (invalid, not found, conflict). Tested against the real Api
       in-process. Done 2026-10-17.
-   2. The import's start page: choose a directory or a file, or drop one on the window.
+   2. The import's start page: choose a directory or a file, or drop one on the window. Done 2026-10-17:
+      `ImportPage` (`ImportViewModel`) with a drop area (a drop from the Explorer; the first of several dropped is
+      taken) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
+      review page (`ImportReviewPage`, `ImportReviewViewModel`) lists the proposed mods with how many files and
+      directories were left out; when another section shows by the time the choice is read, the review opens once the
+      import shows again. A choice that is gone or cannot be read says so on the start page. Checked in Windows
+      Sandbox with a directory of real mods and loose backgrounds; the drop by the user on their PC (the sandbox
+      cannot take drops).
    3. The review page, with its validation (see "Import" under "Screens").
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).

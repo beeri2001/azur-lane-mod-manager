@@ -72,6 +72,7 @@ public sealed class SectionNavigator
         {
             DesktopSection.Home => _services.GetRequiredService<HomePage>(),
             DesktopSection.ModLibrary => _services.GetRequiredService<ModLibraryPage>(),
+            DesktopSection.Import => _services.GetRequiredService<ImportPage>(),
             DesktopSection.Settings => _services.GetRequiredService<SettingsPage>(),
             _ => new SectionPlaceholderPage(section)
         };

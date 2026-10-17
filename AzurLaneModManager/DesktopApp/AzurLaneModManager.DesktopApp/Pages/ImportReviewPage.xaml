@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The review of an import: where the mods were read from, what was found, and the proposed mods. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.ImportReviewPage"
+             x:DataType="viewModels:ImportReviewViewModel"
+             Title="{x:Static texts:DisplayableText+Import.ReviewTitle}"
+             NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <!--#region Proposed mod template -->
+        <DataTemplate x:Key="ProposedModTemplate"
+                      x:DataType="viewModels:ProposedModItem">
+            <VerticalStackLayout Padding="14,10"
+                                 Spacing="2">
+                <Label Text="{Binding Name}"
+                       FontSize="14"
+                       LineBreakMode="TailTruncation" />
+                <Label Text="{Binding Details}"
+                       FontSize="12"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+        <!--#endregion -->
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*"
+          RowSpacing="16"
+          Padding="32,24,32,24">
+        <!--#region Title, what was found and cancel -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="16">
+            <VerticalStackLayout Grid.Column="0"
+                                 Spacing="2">
+                <Label Text="{Binding SourcePath}"
+                       FontSize="13"
+                       LineBreakMode="MiddleTruncation"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                <Label Text="{x:Static texts:DisplayableText+Import.ReviewTitle}"
+                       FontSize="24"
+                       FontAttributes="Bold" />
+                <Label Text="{Binding Summary}"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+            </VerticalStackLayout>
+            <Border Grid.Column="1"
+                    HeightRequest="40"
+                    Padding="18,0"
+                    VerticalOptions="End"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CancelCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="{x:Static texts:DisplayableText+Common.Cancel}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                       VerticalOptions="Center" />
+            </Border>
+        </Grid>
+        <!--#endregion -->
+
+        <!--#region Proposed mods -->
+        <Border Grid.Row="1"
+                Padding="0,6"
+                StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <CollectionView ItemsSource="{Binding Mods}"
+                            ItemTemplate="{StaticResource ProposedModTemplate}">
+                <CollectionView.EmptyView>
+                    <Label Text="{x:Static texts:DisplayableText+Import.NoMods}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Border>
+        <!--#endregion -->
+    </Grid>
+</ContentPage>

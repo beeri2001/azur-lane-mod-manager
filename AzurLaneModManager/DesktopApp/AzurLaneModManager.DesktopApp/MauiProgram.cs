@@ -6,6 +6,7 @@ using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Settings;
@@ -69,6 +70,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
+        builder.Services.AddSingleton<ImportPlanner>();
+        builder.Services.AddSingleton<PathPicker>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();
@@ -83,6 +86,8 @@ public static class MauiProgram
         AddPage<HomePage, HomeViewModel>();
         AddPage<ModLibraryPage, ModLibraryViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
+        AddPage<ImportPage, ImportViewModel>();
+        AddPage<ImportReviewPage, ImportReviewViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
         builder.Services.AddSingleton<ShellPage>();

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The import's start: a large area to drop a directory or a file on, with buttons to choose one instead. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.ImportPage"
+             x:DataType="viewModels:ImportViewModel"
+             Title="{x:Static texts:DisplayableText+Desktop.ImportMods}"
+             NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <Style x:Key="ChooseButton"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Padding" Value="20,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          RowSpacing="20"
+          Padding="32,24,32,24">
+        <!--#region Title -->
+        <VerticalStackLayout Grid.Row="0"
+                             Spacing="4">
+            <Label Text="{x:Static texts:DisplayableText+Desktop.ImportMods}"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+            <Label Text="{x:Static texts:DisplayableText+Import.Intro}"
+                   FontSize="14"
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </VerticalStackLayout>
+        <!--#endregion -->
+
+        <!--#region Drop area -->
+        <!-- The code-behind takes what is dropped from the Explorer and hands its path to the view model. -->
+        <Border Grid.Row="1"
+                StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <DropGestureRecognizer DragOver="OnDragOver"
+                                       Drop="OnDrop" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="14"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center">
+                <Border WidthRequest="72"
+                        HeightRequest="72"
+                        HorizontalOptions="Center"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconTintLight}, Dark={x:Static theme:AppColors.AccentIconTintDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="22" />
+                    </Border.StrokeShape>
+                    <Label Text="{x:Static theme:AppIcons.Import}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="36"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconLight}, Dark={x:Static theme:AppColors.AccentIconDark}}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="{x:Static texts:DisplayableText+Import.DropHere}"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="{x:Static texts:DisplayableText+Import.DropHint}"
+                       FontSize="14"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+
+                <!--#region Choose buttons -->
+                <HorizontalStackLayout Spacing="12"
+                                       Padding="0,8,0,0"
+                                       HorizontalOptions="Center">
+                    <Border Style="{StaticResource ChooseButton}"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseDirectoryCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Import.ChooseDirectory}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Border Style="{StaticResource ChooseButton}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseFileCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Import.ChooseFile}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                               VerticalOptions="Center" />
+                    </Border>
+                </HorizontalStackLayout>
+                <!--#endregion -->
+            </VerticalStackLayout>
+        </Border>
+        <!--#endregion -->
+
+        <!--#region Reading and problems -->
+        <HorizontalStackLayout Grid.Row="2"
+                               Spacing="10"
+                               IsVisible="{Binding IsReading}">
+            <ActivityIndicator IsRunning="{Binding IsReading}"
+                               WidthRequest="18"
+                               HeightRequest="18"
+                               Color="{x:Static theme:AppColors.AccentAction}" />
+            <Label Text="{Binding ReadingText}"
+                   FontSize="14"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <Label Grid.Row="2"
+               Text="{Binding Problem}"
+               IsVisible="{Binding HasProblem}"
+               FontSize="14"
+               TextColor="{x:Static theme:AppColors.StatusProblem}" />
+        <!--#endregion -->
+    </Grid>
+</ContentPage>
