@@ -1,3 +1,5 @@
+using AzurLaneModManager.WindowsStartup;
+
 namespace AzurLaneModManager.Api.Tray;
 
 /// <summary>

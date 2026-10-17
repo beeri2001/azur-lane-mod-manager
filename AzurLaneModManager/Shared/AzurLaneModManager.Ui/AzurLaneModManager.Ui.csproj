@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />

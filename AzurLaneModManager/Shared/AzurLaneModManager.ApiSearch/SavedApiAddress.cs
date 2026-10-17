@@ -17,6 +17,13 @@ public sealed class SavedApiAddress
     /// </summary>
     public string? Saved => _settingsStore.Read(Setting.ApiAddress);
 
+    /// <summary>
+    /// The saved address as the Api's base address, read like a typed address; null when there is none, or when a value
+    /// changed by hand is not an http address.
+    /// </summary>
+    public Uri? SavedBaseUri =>
+        Saved is string saved && _addressParser.TryParse(saved, out Uri? baseUri) ? baseUri : null;
+
     public SavedApiAddress(ISettingsStore settingsStore, ApiAddressParser addressParser, ApiIdentityChecker identityChecker)
     {
         _settingsStore = settingsStore;
@@ -29,15 +36,14 @@ public sealed class SavedApiAddress
     /// the one the user typed in.
     /// </summary>
     public bool IsSaved(Uri baseUri) =>
-        Saved is string saved && _addressParser.TryParse(saved, out Uri? savedUri) && savedUri == baseUri;
+        SavedBaseUri == baseUri;
 
     /// <summary>
     /// The saved address, when there is one and it answers like the Api within <paramref name="timeout"/>; otherwise null.
     /// </summary>
     public async Task<Uri?> FindSavedApiAsync(TimeSpan timeout)
     {
-        // Read like a typed address, so a value changed by hand that is not an http address is passed over.
-        if (Saved is not string saved || !_addressParser.TryParse(saved, out Uri? baseUri))
+        if (SavedBaseUri is not Uri baseUri)
             return null;
 
         return await _identityChecker.IsApiAsync(baseUri, timeout) ? baseUri : null;

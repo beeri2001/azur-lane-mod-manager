@@ -1,11 +1,13 @@
+using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Credits;
+using AzurLaneModManager.Ui.Services;
 
-namespace AzurLaneModManager.MobileApp.ViewModels;
+namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The credits page: every work of others the app uses (<see cref="ThirdPartyCredits"/>), with what it is used for, its
+/// The credits page: every work of others the app uses (<see cref="CreditedWorks"/>), with what it is used for, its
 /// licence's full text, and a link to its website.
 /// </summary>
 public sealed class CreditsViewModel : ViewModelBase
@@ -20,14 +22,26 @@ public sealed class CreditsViewModel : ViewModelBase
 
     public IReadOnlyList<CreditItem> Credits { get; }
 
-    public CreditsViewModel(ILauncher launcher, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    /// <summary>
+    /// Back to the settings, for a page without a navigation bar of its own.
+    /// </summary>
+    public ICommand BackCommand { get; }
+
+    public CreditsViewModel(
+        CreditedWorks creditedWorks,
+        ILauncher launcher,
+        INavigationService navigationService,
+        IErrorReporter errorReporter,
+        ICommandFailureHandler commandFailureHandler)
+        : base(errorReporter, commandFailureHandler)
     {
         _launcher = launcher;
 
+        BackCommand = CreateAsyncCommand("Going back from the credits", navigationService.PopAsync);
         RelayCommand toggleLicenceCommand = CreateCommand<CreditItem>("Showing a licence", ToggleLicence);
         AsyncRelayCommand openWebsiteCommand = CreateAsyncCommand<CreditItem>("Opening a credited work's website", OpenWebsiteAsync);
         IEnumerable<CreditItem> query =
-            from credit in ThirdPartyCredits.All
+            from credit in creditedWorks.All
             select CreateItem(credit, toggleLicenceCommand, openWebsiteCommand);
 
         Credits = query.ToList();

@@ -17,8 +17,10 @@ using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
+using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
 
@@ -73,6 +75,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();
+        builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.MobileApp));
 
         AddPage<ModListPage, ModListViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();

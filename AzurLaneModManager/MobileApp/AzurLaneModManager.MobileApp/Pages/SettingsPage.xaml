@@ -117,15 +117,7 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="{x:Static texts:DisplayableText+Settings.Theme}"
                            Style="{StaticResource EntryTitle}" />
-                    <Grid ColumnDefinitions="*,*,*"
-                          ColumnSpacing="8">
-                        <uiViews:ChoiceView Grid.Column="0"
-                                            BindingContext="{Binding ThemeChips[0]}" />
-                        <uiViews:ChoiceView Grid.Column="1"
-                                            BindingContext="{Binding ThemeChips[1]}" />
-                        <uiViews:ChoiceView Grid.Column="2"
-                                            BindingContext="{Binding ThemeChips[2]}" />
-                    </Grid>
+                    <uiViews:ThemeChoicesView BindingContext="{Binding ThemeChoices}" />
                 </VerticalStackLayout>
             </Border>
 
