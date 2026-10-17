@@ -153,7 +153,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the game
    directory of a loose bundle, the category, a name that is not unique) and only valid mods can be accepted. Then the
    upload: a draft per mod (`POST /mods/drafts`, the files and the preview, then the commit), with its progress in the
-   progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to resume or drop.
+   progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to drop; resuming one is
+   for later (user, 2026-10-17).
    Our own format comes first: a directory with `mod-metadata.almm.json` is read from that file and validated
    ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)). What is imported is any file or
    directory on the user's PC (decided 2026-10-16): it may have been written by our export (a mod, or a mod pack), but
@@ -204,7 +205,18 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings. Done
    2026-10-17.
 2. The library, read only. Done 2026-10-17.
-3. The import review and the upload.
+3. The import review and the upload, in five parts, each its own commit and test round (user, 2026-10-17):
+   1. The client for the Api's drafts: `ModDraftClient` (in `ApiIntegration`) starts a draft, sends its files and
+      preview, commits or cancels it, and lists the drafts never committed; a refusal the Api names comes back as a
+      `ModDraftRefusedException` with a `ModDraftRefusal` (invalid, not found, conflict). Tested against the real Api
+      in-process. Done 2026-10-17.
+   2. The import's start page: choose a directory or a file, or drop one on the window.
+   3. The review page, with its validation (see "Import" under "Screens").
+   4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
+      goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
+   5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
+      one means importing its directory again; continuing would need the app to remember each draft's source
+      directory on this PC.
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
 5. The preview editor and the small card image.
 6. The export.
