@@ -218,7 +218,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       import shows again. A choice that is gone or cannot be read says so on the start page. Checked in Windows
       Sandbox with a directory of real mods and loose backgrounds; the drop by the user on their PC (the sandbox
       cannot take drops).
-   3. The review page, with its validation (see "Import" under "Screens").
+   3. The review page, with its validation (see "Import" under "Screens"), in two commits: the review's rules in
+      `Importing` (`ReviewedMod`, `ImportReviewValidator`; [importer.md](importer.md), "The review"; done 2026-10-17),
+      then the page. Decided 2026-10-17 (user): a mod split from a dump needs a "Checked" tick; picking a loose
+      bundle's game directory suggests its category; the list shows each mod's preview as a small picture.
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing

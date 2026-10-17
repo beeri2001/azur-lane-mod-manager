@@ -131,6 +131,10 @@ in with the functionality make it hard to read what each part does):
 - `Models/Scanning/`: `ScannedDirectory`, `ScannedFile` and `FileKind`.
 - `Models/Recognizers/`: `DirectoryClaim` (what of one directory is claimed), `ModDirectoryShape` (a directory read as
   a mod directory) and `ModDirectoryProblem`.
+- `Reviewing/` (2026-10-17): `ImportReviewValidator`, the checks of the review screen before anything is uploaded
+  (see "The review" below).
+- `Models/Reviewing/`: `ReviewedMod` (a proposed mod as the user reviews it: it edits the proposal's own
+  `ModDraftStart`, no copy of its fields), `ModReviewProblem` and `ModReviewState`.
 - `ImportingConstants`: the importer's own names (file extensions, preview names, the login screen prefix). The game's names
   and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants`, `KnownGameDirectories` and `ModConstants`.
 
@@ -138,6 +142,21 @@ The services (the scanner, the recognizers, `ModDirectoryReader`) are instances;
 passes each what it needs. A single chosen file goes through the same recognizers, as the only file of the
 directory that holds it. The directory the planner is pointed at is planned without the directory-without-bundles
 recognizer, so it never gets that issue itself.
+
+## The review (2026-10-17)
+
+The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name,
+ship, category, subcategory), leaves a mod out, picks the game directory of a loose bundle (`ChooseGameDirectory`: the
+files get their game paths, and the draft gets the category, subcategory and tags `ModCategoryRules` gives, so
+`loadingbg` suggests a loading screen, or a login screen for a `login` name, and the user can still change it), and
+ticks a mod split from a dump as checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once).
+
+`ImportReviewValidator` names each problem of a mod that is imported (`ModReviewProblem`): no name, a name used twice
+among the imported mods or taken on the mod server (by a mod in its library or an unfinished upload, which it refuses
+too; surrounding spaces and letter case ignored, so the library never holds two mods told apart only by case), a category that is missing or unknown, a skin without one of the
+skin subcategories or another category with one, a file without a game directory, and a split mod not checked yet.
+From the problems, a mod is ready, to check (only not checked yet), invalid, or left out (`ModReviewState`). Only ready
+mods are uploaded; `TrimDraft` leaves the spaces around the name and the ship out before a draft is sent.
 
 ## Test scenarios
 
