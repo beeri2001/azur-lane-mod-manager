@@ -83,6 +83,8 @@ public static class AppColors
 
     public static readonly Color SidebarBackgroundLight = FromHex(AppPalette.Sidebar.BackgroundLight);
     public static readonly Color SidebarBackgroundDark = FromHex(AppPalette.Sidebar.BackgroundDark);
+    public static readonly Color SidebarBackgroundClearLight = FromHex(AppPalette.Sidebar.BackgroundClearLight);
+    public static readonly Color SidebarBackgroundClearDark = FromHex(AppPalette.Sidebar.BackgroundClearDark);
     public static readonly Color SidebarItemTextLight = FromHex(AppPalette.Sidebar.ItemTextLight);
     public static readonly Color SidebarItemTextDark = FromHex(AppPalette.Sidebar.ItemTextDark);
     public static readonly Color SidebarStatusLight = FromHex(AppPalette.Sidebar.StatusLight);

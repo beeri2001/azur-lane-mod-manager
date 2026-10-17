@@ -64,12 +64,15 @@ address so a changed preview is never an old one, and without MAUI's download ca
 once it was filtered out and shown again). While the mod server is looked for, the cards that show stay (or the library
 says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
 stay for the next load. A click on a card opens its details
-(`ModDetailsPage`, `ModDetailsViewModel`), read only: the whole preview with the name and the summary on the left (dark,
-as the phone's; its own image, not the card's picture, since a card will show the crop saved in the preview editor and
-the details the whole image with a zoom of its own; as on the phone held sideways, the image is as tall as the page and
-the band as wide as the image's shape makes it, at least 420 and as far as the fields keep 400, so a wide image loses
-its sides only when the window is too small; the view model loads the image and reads its shape, and it fades in once
-loaded, as the phone's), and the ship, type, subtype, authors, description, source, tags and game files on the right. Selecting
+(`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed
+band was its look, not its layout): a dark page whatever the theme, the whole preview on the left with the name and the
+summary over its darkened bottom, and the ship, type, subtype, authors, description, source, tags and game files in the
+phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card will show the
+crop saved in the preview editor and the details the whole image with a zoom of its own. As on the phone, the image is
+as tall as the page in a frame as wide as its shape makes that, within a band of the page's width: here from the left
+edge, coming out of the sidebar with a short fade from the sidebar's colour, to two thirds of the page, where the
+phone's band ends; an upright image shows whole, a wide one fills the band and loses its sides, and a wider window
+shows more. The view model loads the image and reads its shape, and the image fades in once loaded, as the phone's. Selecting
 several mods, editing and deleting come with step 4. Checked in Windows Sandbox on a test catalog of six mods (two with a
 preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
 back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the

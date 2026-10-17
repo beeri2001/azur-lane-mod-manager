@@ -11,9 +11,9 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 /// </summary>
 public partial class ModDetailsPage : ContentPage
 {
-    // The band of the preview is at least this wide, and wider for a wide image while the fields keep their width.
-    private const double MinimumBandWidth = 420;
-    private const double MinimumFieldsWidth = 400;
+    // The share of the page's width the image may use: from the left edge, where the sidebar is, to where the phone's
+    // band ends held sideways, a little under the fields.
+    private const double BandWidthShare = 0.66;
 
     private readonly ModDetailsViewModel _viewModel;
     private readonly Tween _previewFadeIn;
@@ -56,9 +56,9 @@ public partial class ModDetailsPage : ContentPage
             _previewFadeIn.Run();
     }
 
-    // The image is as tall as the page. The band is as wide as the image's shape makes it, between its minimum width and
-    // what the fields leave; an upright image narrower than the band sits whole in the middle, and an image wider than
-    // the band fills it and loses its sides. Without a known shape, the band has its minimum width and the frame fills it.
+    // As the phone's details held sideways: the image is always as tall as the page. An upright image is shown whole, in
+    // a frame as wide as its shape makes it at that height, at the band's left edge. An image too wide for the band
+    // fills the band and loses its sides. A mod without a preview fills the band with its placeholder colour.
     private void ShowBandForSize()
     {
         double width = RootGrid.Width;
@@ -66,17 +66,11 @@ public partial class ModDetailsPage : ContentPage
         if (width <= 0 || height <= 0)
             return;
 
+        double bandWidth = width * BandWidthShare;
         double? widthPerHeight = _viewModel.PreviewWidthPerHeight;
-        double imageWidth = widthPerHeight is double shape ? height * shape : MinimumBandWidth;
-        double widestBand = Math.Max(MinimumBandWidth, width - MinimumFieldsWidth);
-        double bandWidth = Math.Clamp(imageWidth, MinimumBandWidth, widestBand);
-        double frameWidth = Math.Min(imageWidth, bandWidth);
-        bool isFrameNarrower = frameWidth < bandWidth;
+        double frameWidth = widthPerHeight is double shape ? Math.Min(height * shape, bandWidth) : bandWidth;
 
-        PreviewColumn.Width = new GridLength(bandWidth);
+        PreviewBand.WidthRequest = bandWidth;
         PreviewFrame.WidthRequest = frameWidth;
-        PreviewFrame.HorizontalOptions = isFrameNarrower ? LayoutOptions.Center : LayoutOptions.Fill;
-        PreviewLeftFade.IsVisible = isFrameNarrower;
-        PreviewRightFade.IsVisible = isFrameNarrower;
     }
 }
