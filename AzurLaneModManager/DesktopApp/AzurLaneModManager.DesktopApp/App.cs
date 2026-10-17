@@ -1,5 +1,7 @@
+using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Controls;
 
@@ -17,14 +19,22 @@ public class App : Application
 
     private readonly ShellPage _shellPage;
     private readonly ThemeService _themeService;
+    private readonly DesktopApiDiscovery _apiDiscovery;
+    private readonly IErrorReporter _errorReporter;
 
-    public App(ShellPage shellPage, ThemeService themeService)
+    public App(ShellPage shellPage, ThemeService themeService, DesktopApiDiscovery apiDiscovery, IErrorReporter errorReporter)
     {
         _shellPage = shellPage;
         _themeService = themeService;
+        _apiDiscovery = apiDiscovery;
+        _errorReporter = errorReporter;
 
         Resources.MergedDictionaries.Add(new Styles());
     }
+
+    // The mod server is looked for (and started) as soon as the app runs, while the window shows that it searches.
+    protected override void OnStart() =>
+        Task.Run(SearchForModServerAsync);
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
@@ -39,5 +49,17 @@ public class App : Application
             MinimumWidth = MinimumWidth,
             MinimumHeight = MinimumHeight
         };
+    }
+
+    private async Task SearchForModServerAsync()
+    {
+        try
+        {
+            await _apiDiscovery.SearchAsync();
+        }
+        catch (Exception exception)
+        {
+            _errorReporter.Report(exception, "Searching for the mod server");
+        }
     }
 }
