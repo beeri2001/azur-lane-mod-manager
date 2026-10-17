@@ -12,24 +12,32 @@ public sealed class ShippedApiLauncher : IShippedApiLauncher
     private const string DirectoryName = "Api";
     private const string ProgramFileName = "AzurLaneModManager.Api.Tray.exe";
 
-    private readonly string _programPath;
+    /// <summary>
+    /// Where the tray program is as it was packed, whether it is there or not.
+    /// </summary>
+    public string ProgramPath { get; }
+
+    /// <summary>
+    /// Whether the tray program is where it was packed.
+    /// </summary>
+    public bool IsShipped => File.Exists(ProgramPath);
 
     /// <param name="appDirectory">The directory of the desktop app's program.</param>
     public ShippedApiLauncher(string appDirectory)
     {
-        _programPath = Path.Combine(appDirectory, DirectoryName, ProgramFileName);
+        ProgramPath = Path.Combine(appDirectory, DirectoryName, ProgramFileName);
     }
 
     public bool TryStart()
     {
-        if (!File.Exists(_programPath))
+        if (!IsShipped)
             return false;
 
         // A process of its own, which keeps running when the desktop app closes: the Api is independent of the app.
-        ProcessStartInfo startInfo = new ProcessStartInfo(_programPath)
+        ProcessStartInfo startInfo = new ProcessStartInfo(ProgramPath)
         {
             UseShellExecute = false,
-            WorkingDirectory = Path.GetDirectoryName(_programPath)
+            WorkingDirectory = Path.GetDirectoryName(ProgramPath)
         };
 
         try

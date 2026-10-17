@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The theme's three choices side by side, in a settings card. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views"
+             x:Class="AzurLaneModManager.Ui.Views.ThemeChoicesView"
+             x:DataType="viewModels:ThemeChoices">
+    <Grid ColumnDefinitions="*,*,*"
+          ColumnSpacing="8">
+        <views:ChoiceView Grid.Column="0"
+                          BindingContext="{Binding Chips[0]}" />
+        <views:ChoiceView Grid.Column="1"
+                          BindingContext="{Binding Chips[1]}" />
+        <views:ChoiceView Grid.Column="2"
+                          BindingContext="{Binding Chips[2]}" />
+    </Grid>
+</ContentView>

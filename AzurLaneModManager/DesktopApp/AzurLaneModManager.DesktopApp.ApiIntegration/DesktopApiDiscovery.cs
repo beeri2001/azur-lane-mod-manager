@@ -30,6 +30,11 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     /// </summary>
     public string? SavedAddress => _savedAddress.Saved;
 
+    /// <summary>
+    /// <see cref="SavedAddress"/> as the Api's base address, when there is one.
+    /// </summary>
+    public Uri? SavedBaseUri => _savedAddress.SavedBaseUri;
+
     public DesktopApiDiscovery(
         ApiSearchState searchState,
         SavedApiAddress savedAddress,

@@ -1,7 +1,7 @@
 using System.Windows.Input;
 using AzurLaneModManager.Mvvm;
 
-namespace AzurLaneModManager.MobileApp.ViewModels;
+namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
 /// One credit on the credits page: the work's name, what the app uses it for, and its licence, whose full text shows

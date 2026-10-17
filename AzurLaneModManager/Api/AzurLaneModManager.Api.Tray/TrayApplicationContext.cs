@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Security;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.WindowsStartup;
 using Microsoft.AspNetCore.Connections;
 
 namespace AzurLaneModManager.Api.Tray;

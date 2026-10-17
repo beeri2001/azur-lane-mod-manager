@@ -108,7 +108,8 @@ Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is me
   model) and `IDialogService` (prompt, alert); a view model never touches a page. `PageRegistry` maps a view model to its
   page, filled by `AddPage<TPage, TViewModel>()` in the mobile app's `MauiProgram`.
 - **`AzurLaneModManager.Ui`** (since 2026-10-06): the MAUI code both apps share, built for Android and Windows: the
-  theme (`AppColors`, `Styles.xaml`, `ThemeService`), the navigation and dialog services above, and `MainThreadGuard`.
+  theme (`AppColors`, `Styles.xaml`, `ThemeService`), the navigation and dialog services above, `MainThreadGuard`, and
+  the views both apps' pages place (the status card, a setting's choices, the theme's choices, the credits).
   App-specific UI (the mod cards with their install state, the colour of each Shizuku state) stays in each app.
 - **Settings go through one store: `ISettingsStore`** (`AzurLaneModManager/Shared/AzurLaneModManager.Settings`, since
   2026-10-13). `Setting` lists everything the apps remember on the device (the theme, the mod card size, the typed

@@ -19,7 +19,6 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
-    private readonly ThemeService _themeService;
     private readonly ModCardSizeService _modCardSizeService;
     private readonly ApiDiscoveryService _apiDiscoveryService;
     private readonly ShizukuService _shizukuService;
@@ -30,10 +29,7 @@ public sealed class SettingsViewModel : ViewModelBase
     private string _serverAddressDetail = string.Empty;
     private string _shizukuDetail = string.Empty;
 
-    /// <summary>
-    /// Follow the phone, light and dark, in that order. Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
-    /// </summary>
-    public IList<FilterChip> ThemeChips { get; }
+    public ThemeChoices ThemeChoices { get; }
 
     /// <summary>
     /// Small, medium and large, in that order. Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
@@ -111,7 +107,6 @@ public sealed class SettingsViewModel : ViewModelBase
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
-        _themeService = themeService;
         _modCardSizeService = modCardSizeService;
         _apiDiscoveryService = apiDiscoveryService;
         _shizukuService = shizukuService;
@@ -120,13 +115,7 @@ public sealed class SettingsViewModel : ViewModelBase
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
         OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
-        RelayCommand selectThemeCommand = CreateCommand<FilterChip>("Choosing the theme", SelectTheme);
-        ThemeChips =
-        [
-            new FilterChip(DisplayableText.Settings.ThemeFollowPhone, ThemeChoice.System, AppColors.FilterAll, selectThemeCommand),
-            new FilterChip(DisplayableText.Settings.ThemeLight, ThemeChoice.Light, AppColors.ThemeLight, selectThemeCommand),
-            new FilterChip(DisplayableText.Settings.ThemeDark, ThemeChoice.Dark, AppColors.ThemeDark, selectThemeCommand)
-        ];
+        ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
         RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>("Choosing the mod card size", SelectCardSize);
         CardSizeChips =
         [
@@ -135,29 +124,12 @@ public sealed class SettingsViewModel : ViewModelBase
             new FilterChip(DisplayableText.Settings.CardSizeLarge, ModCardSize.Large, AppColors.AccentAction, selectCardSizeCommand)
         ];
 
-        ShowChoice(_themeService.Choice);
         ShowCardSize(_modCardSizeService.Choice);
         ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
         ShowShizukuState();
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
-    }
-
-    // The user tapped a theme: it is remembered and applied at once.
-    private void SelectTheme(FilterChip chip)
-    {
-        if (chip.Value is not ThemeChoice choice)
-            return;
-
-        _themeService.Choose(choice);
-        ShowChoice(choice);
-    }
-
-    private void ShowChoice(ThemeChoice choice)
-    {
-        foreach (FilterChip chip in ThemeChips)
-            chip.IsSelected = chip.Value is ThemeChoice chipChoice && chipChoice == choice;
     }
 
     // The user tapped a card size: it is remembered, and the library uses it the next time it appears.

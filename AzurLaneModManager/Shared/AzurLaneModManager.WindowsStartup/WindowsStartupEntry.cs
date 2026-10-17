@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace AzurLaneModManager.Api.Tray;
+namespace AzurLaneModManager.WindowsStartup;
 
 /// <summary>
 /// An entry that starts a program when the current user signs in to Windows: a value under the user's "Run" registry

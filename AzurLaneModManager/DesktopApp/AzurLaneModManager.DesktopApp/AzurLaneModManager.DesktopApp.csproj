@@ -3,6 +3,7 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.WindowsStartup\AzurLaneModManager.WindowsStartup.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ApiIntegration\AzurLaneModManager.DesktopApp.ApiIntegration.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
   </ItemGroup>

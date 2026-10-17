@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace AzurLaneModManager.Api.Tray.Tests;
+namespace AzurLaneModManager.WindowsStartup.Tests;
 
 /// <summary>
 /// The entry's tests write to a registry key of their own under the current user's, never to Windows' real "Run" key,

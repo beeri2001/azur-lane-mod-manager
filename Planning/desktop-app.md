@@ -24,8 +24,8 @@ one shows, and choosing the section that shows already goes back to its first pa
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the other two cards and the
-library tile say they come in a later version. The other sections show a
-placeholder (`SectionPlaceholderPage`). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
+library tile say they come in a later version. The mod library and the import show a
+placeholder (`SectionPlaceholderPage`); the settings are below. The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
@@ -41,6 +41,16 @@ not start the shipped Api. The sidebar's box and the home page's card are one an
 (`ModServerCardViewModel`): searching, starting, connected (with the address) or not found; clicking it searches again
 when it was not found, and otherwise opens the settings. The mDNS browser only takes answers for the Api's service type,
 and finds nothing when mDNS cannot be used.
+
+**The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
+in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
+card as the sidebar's), its address (the phone's dialog: checked, remembered and used at once; the line shows the address
+typed in, or that there is none) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
+`WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
+greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
+Library > Maintenance from the mockup comes with step 7. The mockup's "stops when the app closes" no longer holds: the
+Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
+a restart.
 
 What both apps' searches share is in `AzurLaneModManager.ApiSearch` (2026-10-16): reading a typed address
 (`ApiAddressParser`), asking an address whether it is the Api (`ApiIdentityChecker`, not through the system's proxy),
@@ -129,8 +139,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    directory with its game directories, its preview and `mod-metadata.almm.json`; several selected export a mod pack
    of them. **A mod pack** (decided 2026-10-16) is a directory of mod directories, each of them as a single mod's
    export (its metadata file, preview and bundles).
-8. **Settings:** the theme (as on the phone), the Api's address, and About > Credits (Lucide only: the desktop app
-   does not use Shizuku; see [credit-third-party-licences.md](Backlog/credit-third-party-licences.md)).
+8. **Settings:** the theme (as on the phone), the Api's address, starting the Api with Windows, and About > Credits
+   (Lucide only: the desktop app does not use Shizuku; see
+   [credit-third-party-licences.md](Backlog/credit-third-party-licences.md)). Built 2026-10-17 (see "Current state").
 9. **Maintenance:** directories in the Api's library that belong to no mod (`GET` and `DELETE /stale-directories`
    exist).
 
@@ -141,7 +152,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
   credits list. The progress window (`AzurLaneModManager.Progress.Ui`), the commands (`Mvvm`) and the texts
   (`DisplayedTexts`, with a section per screen) are shared too. Moved from the mobile app on 2026-10-16: the status
   card (`StatusCardView` with its `StatusCard` view model) and the choices of a setting (`ChoiceView`, showing a
-  `FilterChip`), in `Ui.Views` and `Ui.ViewModels`.
+  `FilterChip`), in `Ui.Views` and `Ui.ViewModels`. Moved on 2026-10-17, for the settings: the theme's choices
+  (`ThemeChoicesView`, `ThemeChoices`) and the credits (`CreditsView`, `CreditsViewModel`, with a list of credited works
+  per app). The starting with Windows entry is shared with the tray program (`AzurLaneModManager.WindowsStartup`).
 - Still to move from the mobile app into `Ui` when the desktop needs them: the filter chips' buttons and their popup,
   the search (`ModSearch`), and the common part of a mod card (the preview and the name).
 - Per app: the phone's card status and install button; the desktop's sidebar, the import review and the editors.
@@ -159,7 +172,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 ### The order to build it in (agreed 2026-10-16)
 
 0. The mockups agreed with the user.
-1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings.
+1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings. Done
+   2026-10-17.
 2. The library, read only.
 3. The import review and the upload.
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
