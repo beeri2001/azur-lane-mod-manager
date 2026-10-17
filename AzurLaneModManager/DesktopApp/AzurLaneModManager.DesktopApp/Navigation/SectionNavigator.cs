@@ -71,6 +71,7 @@ public sealed class SectionNavigator
         section switch
         {
             DesktopSection.Home => _services.GetRequiredService<HomePage>(),
+            DesktopSection.ModLibrary => _services.GetRequiredService<ModLibraryPage>(),
             DesktopSection.Settings => _services.GetRequiredService<SettingsPage>(),
             _ => new SectionPlaceholderPage(section)
         };

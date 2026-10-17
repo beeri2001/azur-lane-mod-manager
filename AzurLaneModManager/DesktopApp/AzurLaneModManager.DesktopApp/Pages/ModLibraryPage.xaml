@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.ModLibraryPage"
+             x:DataType="viewModels:ModLibraryViewModel"
+             Title="{x:Static texts:DisplayableText+Desktop.ModLibrary}"
+             NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <!--#region Mod card template -->
+        <DataTemplate x:Key="ModCardTemplate"
+                      x:DataType="uiViewModels:ModCard">
+            <!-- The card is as wide as its column; its preview has the shape every card's has, in both apps (a saved
+                 preview position must look the same everywhere). The text area has a fixed height, so the cards of a row
+                 are equally tall. -->
+            <Border Padding="0"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenModCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                          CommandParameter="{Binding}" />
+                </Border.GestureRecognizers>
+                <Grid RowDefinitions="Auto,72">
+                    <uiViews:AspectRatioView Grid.Row="0"
+                                             HeightPerWidth="{x:Static uiViewModels:ModCard.PreviewHeightPerWidth}">
+                        <uiViews:ModPreviewView />
+                    </uiViews:AspectRatioView>
+                    <uiViews:ModCardTextView Grid.Row="1" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <!--#endregion -->
+
+        <Style x:Key="FilterButtonBackground"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="20" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,Auto,*"
+              RowSpacing="16"
+              Padding="32,24,32,0">
+            <!--#region Title and import -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0"
+                       Text="{x:Static texts:DisplayableText+Desktop.ModLibrary}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+                <Border Grid.Column="1"
+                        HeightRequest="40"
+                        Padding="18,0"
+                        StrokeThickness="0"
+                        BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenImportCommand}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{x:Static theme:AppIcons.Import}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="18"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               VerticalOptions="Center" />
+                        <Label Text="{x:Static texts:DisplayableText+Desktop.Import}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+            <!--#endregion -->
+
+            <!--#region Search and filters -->
+            <!-- The search box is at most as wide as the design's and gives up width first in a small window; the filters
+                 follow it. The number of mods stands inside the search box. -->
+            <Grid Grid.Row="1"
+                  ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="10"
+                  MaximumWidthRequest="800"
+                  HorizontalOptions="Start">
+                <Border Grid.Column="0"
+                        HeightRequest="40"
+                        Padding="16,0"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="{x:Static theme:AppIcons.Search}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="18"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        <Entry Grid.Column="1"
+                               Placeholder="{x:Static texts:DisplayableText+ModList.SearchPlaceholder}"
+                               BackgroundColor="Transparent"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               ClearButtonVisibility="WhileEditing"
+                               Text="{Binding Filters.SearchText}" />
+                        <Label Grid.Column="2"
+                               Text="{Binding Filters.ResultSummary}"
+                               FontSize="12"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1"
+                        Style="{StaticResource FilterButtonBackground}">
+                    <uiViews:FilterButtonView BindingContext="{Binding Filters.TypeFilter}" />
+                </Border>
+                <Border Grid.Column="2"
+                        Style="{StaticResource FilterButtonBackground}">
+                    <uiViews:FilterButtonView BindingContext="{Binding Filters.SubTypeFilter}" />
+                </Border>
+            </Grid>
+            <!--#endregion -->
+
+            <!--#region Mod cards -->
+            <CollectionView x:Name="CardList"
+                            Grid.Row="2"
+                            ItemsSource="{Binding Cards}"
+                            ItemTemplate="{StaticResource ModCardTemplate}"
+                            SizeChanged="OnCardListSizeChanged">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout x:Name="CardLayout"
+                                     Orientation="Vertical"
+                                     Span="4"
+                                     HorizontalItemSpacing="14"
+                                     VerticalItemSpacing="14" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24"
+                             Color="Transparent" />
+                </CollectionView.Footer>
+                <CollectionView.EmptyView>
+                    <Label Text="{Binding EmptyText}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+            <!--#endregion -->
+        </Grid>
+
+        <uiViews:FilterChooserView BindingContext="{Binding Filters.Chooser}" />
+    </Grid>
+</ContentPage>

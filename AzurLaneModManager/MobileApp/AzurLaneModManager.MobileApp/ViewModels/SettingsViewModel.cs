@@ -24,7 +24,7 @@ public sealed class SettingsViewModel : ViewModelBase
     private readonly ShizukuService _shizukuService;
     private readonly IDialogService _dialogService;
     private IReadOnlyList<ModCardPreview> _cardSizePreviewCards = [];
-    private double _cardSizePreviewHeightPerWidth = ModCardSizeService.PreviewHeightPerWidth;
+    private double _cardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth;
     private string _cardSizeDetail = string.Empty;
     private string _serverAddressDetail = string.Empty;
     private string _shizukuDetail = string.Empty;
@@ -154,7 +154,7 @@ public sealed class SettingsViewModel : ViewModelBase
         int uprightColumnCount = ModCardSizeService.GetColumnCount(size, shortSide);
         int sidewaysColumnCount = ModCardSizeService.GetColumnCount(size, longSide);
 
-        CardSizePreviewHeightPerWidth = ModCardSizeService.PreviewHeightPerWidth / uprightColumnCount;
+        CardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth / uprightColumnCount;
         CardSizePreviewCards = Enumerable.Range(0, uprightColumnCount).Select(CreatePreviewCard).ToList();
         CardSizeDetail = DisplayableText.Settings.CardSizeColumns(uprightColumnCount, sidewaysColumnCount);
     }

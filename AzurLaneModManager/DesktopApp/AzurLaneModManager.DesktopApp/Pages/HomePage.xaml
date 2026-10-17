@@ -68,7 +68,7 @@
                         <Label Text="{x:Static texts:DisplayableText+Desktop.ModLibrary}"
                                FontSize="24"
                                FontAttributes="Bold" />
-                        <Label Text="{x:Static texts:DisplayableText+Desktop.ComesLater}"
+                        <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.TileHint}"
                                FontSize="14"
                                TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
                     </VerticalStackLayout>

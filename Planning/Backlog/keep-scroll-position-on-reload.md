@@ -10,7 +10,7 @@ cleared and filled again, so the scroll position was lost.
 
 ## Done
 
-- **The list is updated in place** (`ModListViewModel.ShowMatches`): a card that is no longer shown is removed, a card that is
+- **The list is updated in place** (`ModListViewModel.ShowMatches`, since 2026-10-17 the shared `FilteredItems.Show`): a card that is no longer shown is removed, a card that is
   new (or now matches the filters) is inserted where it belongs, and every other card is not touched. Identical lists cause no
   change at all, so reopening the page or picking the filter that is already chosen leaves the list where it is.
 - **A card updates itself.** `ModListItem` wraps the mod it shows (`ModListItem(Mod mod, string? previewPath)`) and is an

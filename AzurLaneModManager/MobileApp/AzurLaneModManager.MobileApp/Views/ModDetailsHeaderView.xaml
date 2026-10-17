@@ -10,7 +10,7 @@
     <VerticalStackLayout Spacing="14">
         <!--#region Name and summary -->
         <VerticalStackLayout Spacing="6">
-            <Label Text="{Binding Item.Name}"
+            <Label Text="{Binding Item.Card.Name}"
                    FontSize="26"
                    FontAttributes="Bold"
                    TextColor="{x:Static theme:AppColors.DetailsText}" />

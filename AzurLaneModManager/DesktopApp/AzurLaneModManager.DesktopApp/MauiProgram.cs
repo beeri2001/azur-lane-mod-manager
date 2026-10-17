@@ -6,6 +6,7 @@ using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ui.Credits;
@@ -22,6 +23,17 @@ public static class MauiProgram
 {
     // As wide as the sidebar of the design.
     private const double SidebarWidth = 240;
+
+    // The theme resources of a Windows text field's background and border, in each of its states.
+    private static readonly string[] TextFieldFrameBrushKeys =
+    [
+        "TextControlBackground",
+        "TextControlBackgroundPointerOver",
+        "TextControlBackgroundFocused",
+        "TextControlBorderBrush",
+        "TextControlBorderBrushPointerOver",
+        "TextControlBorderBrushFocused"
+    ];
 
     public static MauiApp CreateMauiApp()
     {
@@ -53,6 +65,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<DesktopApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
         builder.Services.AddSingleton<ModServerCardViewModel>();
+        builder.Services.AddSingleton<ModCatalogClient>();
+        builder.Services.AddSingleton<ModSearch>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();
@@ -65,11 +79,14 @@ public static class MauiProgram
 
         AddPage<SidebarPage, SidebarViewModel>();
         AddPage<HomePage, HomeViewModel>();
+        AddPage<ModLibraryPage, ModLibraryViewModel>();
+        AddPage<ModDetailsPage, ModDetailsViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
         builder.Services.AddSingleton<ShellPage>();
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
+        EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
 
         return builder.Build();
 
@@ -88,6 +105,19 @@ public static class MauiProgram
             handler.PlatformView.IsPaneToggleButtonVisible = false;
             handler.PlatformView.IsBackButtonVisible = Microsoft.UI.Xaml.Controls.NavigationViewBackButtonVisible.Collapsed;
             handler.PlatformView.OpenPaneLength = SidebarWidth;
+        }
+
+        // Windows draws a text field as a box of its own, with a border and a line that lights up; the app's text fields
+        // sit in a rounded field of the design instead (the library's search), so only the text shows.
+        static void ShowEntryWithoutFrame(IEntryHandler handler, IEntry view)
+        {
+            Microsoft.UI.Xaml.Media.SolidColorBrush transparent = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            Microsoft.UI.Xaml.ResourceDictionary resources = handler.PlatformView.Resources;
+            foreach (string brushKey in TextFieldFrameBrushKeys)
+                resources[brushKey] = transparent;
+
+            resources["TextControlBorderThemeThickness"] = new Microsoft.UI.Xaml.Thickness(0);
+            resources["TextControlBorderThemeThicknessFocused"] = new Microsoft.UI.Xaml.Thickness(0);
         }
     }
 }

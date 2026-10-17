@@ -52,10 +52,10 @@ public partial class ModListPage : ContentPage
     // While a filter's popup is open, the back button closes it instead of leaving the page.
     protected override bool OnBackButtonPressed()
     {
-        if (!_viewModel.IsChooserOpen)
+        if (!_viewModel.Filters.Chooser.IsOpen)
             return base.OnBackButtonPressed();
 
-        _viewModel.CloseChooserCommand.Execute(null);
+        _viewModel.Filters.Chooser.Close();
         return true;
     }
 
