@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- How the desktop app finds the mod server, and starts the one that ships with it. Plain net10.0, without MAUI, so
+       its tests run against a real web server. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiSearch\AzurLaneModManager.ApiSearch.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Makaretu.Dns.Multicast.New" Version="0.38.0" />
+  </ItemGroup>
+
+</Project>

@@ -53,8 +53,9 @@ What discovery reports is platform-neutral, in `AzurLaneModManager.ApiContract.D
 (its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the `ApiDiscoveryStateChanged` event. What
 both apps search with is in `AzurLaneModManager.ApiSearch` (since 2026-10-16; not in `ApiContract`, which the Api
 references too): `ApiAddressParser` (a typed address), `ApiIdentityChecker` (whether an address answers like the Api),
-`SavedApiAddress` and `ApiSearchState` (the state of a search, published in order). The Android search (`ApiDiscoveryService` in `MobileApp.ApiIntegration`) implements `IApiDiscovery`, and the sync only knows
-the interface, so the DesktopApp can find the Api the same way later.
+`SavedApiAddress` and `ApiSearchState` (the state of a search, published in order). The Android search (`ApiDiscoveryService` in `MobileApp.ApiIntegration`) and
+the desktop's (`DesktopApiDiscovery` in `DesktopApp.ApiIntegration`, which also starts the Api shipped with the desktop
+app; see [desktop-app.md](desktop-app.md)) implement `IApiDiscovery`, and the sync only knows the interface.
 
 Caveat: mDNS relies on multicast (UDP 224.0.0.251:5353), which a minority of routers or "AP isolation"
 guest networks block. A manual-IP fallback should exist for that case, but it's a fallback, not the primary
