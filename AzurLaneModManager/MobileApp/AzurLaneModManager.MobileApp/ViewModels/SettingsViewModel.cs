@@ -207,14 +207,10 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     // The server counts as entered by hand when it is at the address the user typed in, however this search reached it.
-    private string DescribeFoundServer(Uri baseUri)
-    {
-        bool isEnteredAddress = Uri.TryCreate(_apiDiscoveryService.SavedAddress, UriKind.Absolute, out Uri? savedUri) && savedUri == baseUri;
-
-        return isEnteredAddress
+    private string DescribeFoundServer(Uri baseUri) =>
+        _apiDiscoveryService.IsSavedAddress(baseUri)
             ? DisplayableText.Settings.ServerAtEnteredAddress(baseUri.Authority)
             : DisplayableText.Settings.ServerFoundAutomatically(baseUri.Authority);
-    }
 
     private void ShowShizukuState() =>
         ShizukuDetail = _shizukuService.State.ToLabel();

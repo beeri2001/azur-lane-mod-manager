@@ -1,4 +1,5 @@
 using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
@@ -58,6 +59,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton(Launcher.Default);
+        builder.Services.AddSingleton<ApiAddressParser>();
+        builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<SavedApiAddress>();
+        builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<ApiDiscoveryService>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<ApiDiscoveryService>());
         builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));

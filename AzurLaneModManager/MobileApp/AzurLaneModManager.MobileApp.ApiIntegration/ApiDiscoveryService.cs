@@ -1,13 +1,10 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
 using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
-using AzurLaneModManager.Events;
-using AzurLaneModManager.Settings;
+using AzurLaneModManager.ApiSearch;
 
 namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
@@ -22,61 +19,60 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     private const int ScanParallelism = 16;
 
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(20);
-    private static readonly TimeSpan VerifyTimeout = TimeSpan.FromSeconds(3);
     // mDNS gets a head start; the scan of the whole subnet only runs when it found nothing by then (the gateway is asked at once).
     private static readonly TimeSpan ScanDelay = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ScanAnswerTimeout = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan ScanConnectTimeout = TimeSpan.FromMilliseconds(500);
 
-    private readonly IEventBus _eventBus;
-    private readonly ISettingsStore _settingsStore;
+    private readonly ApiSearchState _searchState;
+    private readonly SavedApiAddress _savedAddress;
+    private readonly ApiIdentityChecker _identityChecker;
     private readonly NsdManager _nsdManager;
-    private readonly HttpClient _httpClient = new() { Timeout = VerifyTimeout };
-    private readonly HttpClient _scanHttpClient = new() { Timeout = ScanAnswerTimeout };
+    // Guards Android's discovery and the queue of services to resolve; the search's own state is in the ApiSearchState.
     private readonly Lock _lock = new();
     private readonly Queue<NsdServiceInfo> _servicesToResolve = new();
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
-    private int _searchId;
-    // Changed under the lock, read without it: each is a single value, and a reader that sees a new state before the
-    // matching Api (or the other way round) only shows the change a moment late.
-    private volatile ApiDiscoveryState _state = ApiDiscoveryState.NotStarted;
-    private volatile DiscoveredApi? _api;
 
-    public ApiDiscoveryService(IEventBus eventBus, ISettingsStore settingsStore)
+    public ApiDiscoveryService(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker)
     {
-        _eventBus = eventBus;
-        _settingsStore = settingsStore;
+        _searchState = searchState;
+        _savedAddress = savedAddress;
+        _identityChecker = identityChecker;
 
         _nsdManager = (NsdManager)(Android.App.Application.Context.GetSystemService(Context.NsdService)
             ?? throw new InvalidOperationException("Android has no network service discovery."));
     }
 
-    public ApiDiscoveryState State => _state;
+    public ApiDiscoveryState State => _searchState.State;
 
-    public DiscoveredApi? Api => _api;
+    public DiscoveredApi? Api => _searchState.Api;
 
     /// <summary>
     /// Start (or restart) looking for the Api. Gives up with <see cref="ApiDiscoveryState.NotFound"/> after a while.
     /// </summary>
     public void Start()
     {
-        int searchId;
+        int searchId = _searchState.BeginSearch();
 
         lock (_lock)
         {
+            // A Start that came after this one (or a typed address) overtook it already. The discovery of the search before
+            // may still run, when the typed address came in between and found nothing of this search's to stop.
+            if (!_searchState.IsCurrent(searchId))
+            {
+                StopFinishedDiscovery();
+                return;
+            }
+
             StopDiscovery();
             _servicesToResolve.Clear();
             _isResolving = false;
-            _api = null;
-            _state = ApiDiscoveryState.Searching;
-            searchId = ++_searchId;
 
             _discoveryListener = new DiscoveryListener(this, searchId);
             _nsdManager.DiscoverServices(ApiDiscovery.ServiceType, NsdProtocol.DnsSd, _discoveryListener);
         }
 
-        PublishStateChanged();
         RunInBackground(() => TrySavedAddressAsync(searchId), "Trying the saved address");
         RunInBackground(() => AskGatewaysAsync(searchId), "Asking the gateway");
         RunInBackground(() => ScanLocalNetworkAsync(searchId), "Scanning the local network");
@@ -105,20 +101,20 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     {
         await Task.Delay(SearchTimeout);
 
+        if (!_searchState.TryReportNotFound(searchId))
+            return;
+
         lock (_lock)
-        {
-            if (searchId != _searchId || _state != ApiDiscoveryState.Searching)
-                return;
-
-            StopDiscovery();
-            _state = ApiDiscoveryState.NotFound;
-        }
-
-        PublishStateChanged();
+            StopFinishedDiscovery();
     }
 
-    private void PublishStateChanged() =>
-        _eventBus.Publish(new ApiDiscoveryStateChanged(_state, _api));
+    // Only a discovery whose search no longer counts (finished or overtaken): a search that began since then runs its own.
+    // The caller holds the lock.
+    private void StopFinishedDiscovery()
+    {
+        if (_discoveryListener is not null && !_searchState.IsCurrent(_discoveryListener.SearchId))
+            StopDiscovery();
+    }
 
     // The caller holds the lock.
     private void StopDiscovery()
@@ -142,7 +138,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     {
         lock (_lock)
         {
-            if (searchId != _searchId)
+            if (!_searchState.IsCurrent(searchId))
                 return;
 
             _servicesToResolve.Enqueue(serviceInfo);
@@ -158,7 +154,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
         lock (_lock)
         {
-            if (searchId != _searchId || _isResolving || !_servicesToResolve.TryDequeue(out NsdServiceInfo? next))
+            if (!_searchState.IsCurrent(searchId) || _isResolving || !_servicesToResolve.TryDequeue(out NsdServiceInfo? next))
                 return;
 
             _isResolving = true;
@@ -180,7 +176,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     {
         lock (_lock)
         {
-            if (searchId != _searchId)
+            if (!_searchState.IsCurrent(searchId))
                 return;
 
             _isResolving = false;
@@ -195,50 +191,51 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     /// </summary>
     public async Task<bool> UseAddressAsync(string address)
     {
-        if (!TryParseAddress(address, out Uri? baseUri))
-            return false;
-
-        if (!await AnswersLikeApiAsync(baseUri))
-            return false;
-
         // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
-        _settingsStore.Write(Setting.ApiAddress, baseUri.ToString());
-        SetFound(null, AppIdentity.Name, baseUri, "typed address");
+        Uri? baseUri = await _savedAddress.TryUseAsync(address, ApiIdentityChecker.DefaultTimeout);
+        if (baseUri is null)
+        {
+            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"The typed address '{address}' is not an address that answered like the Api.");
+            return false;
+        }
+
+        _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
+        OnFound(AppIdentity.Name, baseUri, "typed address");
         return true;
     }
 
     /// <summary>
     /// The address the user typed in last time, when there is one.
     /// </summary>
-    public string? SavedAddress => _settingsStore.Read(Setting.ApiAddress);
+    public string? SavedAddress => _savedAddress.Saved;
+
+    /// <summary>
+    /// Whether <paramref name="baseUri"/> is the address the user typed in.
+    /// </summary>
+    public bool IsSavedAddress(Uri baseUri) =>
+        _savedAddress.IsSaved(baseUri);
 
     private async Task TrySavedAddressAsync(int searchId)
     {
-        if (SavedAddress is not string saved || !Uri.TryCreate(saved, UriKind.Absolute, out Uri? baseUri))
-            return;
-
-        if (await AnswersLikeApiAsync(baseUri))
+        if (await _savedAddress.FindSavedApiAsync(ApiIdentityChecker.DefaultTimeout) is Uri baseUri)
             SetFound(searchId, AppIdentity.Name, baseUri, "saved address");
     }
 
-    // With a search id the result only counts while that search is still the current one.
-    private void SetFound(int? searchId, string name, Uri baseUri, string route)
+    // Only counts while the search is still the current one; the first answer that counts finishes it, so the others that
+    // arrive after it are ignored.
+    private void SetFound(int searchId, string name, Uri baseUri, string route)
     {
+        if (_searchState.TryReportFound(searchId, new DiscoveredApi(name, baseUri)))
+            OnFound(name, baseUri, route);
+    }
+
+    // The search that ended with this Api (or was overtaken by it) no longer needs its discovery.
+    private void OnFound(string name, Uri baseUri, string route)
+    {
+        Android.Util.Log.Info(nameof(ApiDiscoveryService), $"Found '{name}' at {baseUri} ({route}).");
+
         lock (_lock)
-        {
-            // Once one answer is accepted the search id moves on, so the other answers that arrive after it are ignored.
-            if (searchId is not null && searchId != _searchId)
-                return;
-
-            Android.Util.Log.Info(nameof(ApiDiscoveryService), $"Found '{name}' at {baseUri} ({route}).");
-
-            StopDiscovery();
-            _searchId++;
-            _api = new DiscoveredApi(name, baseUri);
-            _state = ApiDiscoveryState.Found;
-        }
-
-        PublishStateChanged();
+            StopFinishedDiscovery();
     }
 
     // The first part of the fallback for when mDNS cannot reach the Api (an emulator, or a router that blocks multicast): ask
@@ -252,11 +249,8 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     {
         await Task.Delay(ScanDelay);
 
-        lock (_lock)
-        {
-            if (searchId != _searchId || _state != ApiDiscoveryState.Searching)
-                return;
-        }
+        if (!_searchState.IsCurrent(searchId))
+            return;
 
         List<string> addresses = GetSubnetAddresses(GetGatewayAddresses());
         Android.Util.Log.Info(nameof(ApiDiscoveryService), $"mDNS found nothing yet, asking {addresses.Count} more addresses on the local network.");
@@ -276,14 +270,11 @@ public sealed class ApiDiscoveryService : IApiDiscovery
             await limit.WaitAsync();
             try
             {
-                lock (_lock)
-                {
-                    if (searchId != _searchId || _state != ApiDiscoveryState.Searching)
-                        return;
-                }
+                if (!_searchState.IsCurrent(searchId))
+                    return;
 
                 // A plain connect first: only an address with the port open gets the (much heavier) HTTP request.
-                if (await IsPortOpenAsync(candidate) && await AnswersLikeApiAsync(candidate, _scanHttpClient, logFailure: false))
+                if (await IsPortOpenAsync(candidate) && await AnswersLikeApiAsync(candidate, ScanAnswerTimeout, logFailure: false))
                     SetFound(searchId, AppIdentity.Name, candidate, route);
             }
             finally
@@ -352,45 +343,17 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     }
 
     private Task<bool> AnswersLikeApiAsync(Uri baseUri) =>
-        AnswersLikeApiAsync(baseUri, _httpClient, logFailure: true);
+        AnswersLikeApiAsync(baseUri, ApiIdentityChecker.DefaultTimeout, logFailure: true);
 
-    private static async Task<bool> AnswersLikeApiAsync(Uri baseUri, HttpClient httpClient, bool logFailure)
+    private async Task<bool> AnswersLikeApiAsync(Uri baseUri, TimeSpan timeout, bool logFailure)
     {
-        try
-        {
-            using HttpRequestMessage request = new GetIdentityRequest().ToHttpRequest(baseUri);
-            using HttpResponseMessage response = await httpClient.SendAsync(request);
+        ApiIdentityAnswer answer = await _identityChecker.AskAsync(baseUri, timeout);
 
-            return response.IsSuccessStatusCode && await response.Content.ReadAsStringAsync() == AppIdentity.Name;
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            // Another device, nothing there, or a firewall in the way.
-            if (logFailure)
-                Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"{baseUri} did not answer like the Api: {exception.Message}");
+        // Another device, nothing there, or a firewall in the way.
+        if (answer != ApiIdentityAnswer.Api && logFailure)
+            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"{baseUri} did not answer like the Api ({answer}).");
 
-            return false;
-        }
-    }
-
-    private static bool TryParseAddress(string address, [NotNullWhen(true)] out Uri? baseUri)
-    {
-        baseUri = null;
-
-        string text = address.Trim();
-        if (text.Length == 0)
-            return false;
-
-        if (!text.Contains("://"))
-            text = $"http://{text}";
-
-        if (!Uri.TryCreate(text, UriKind.Absolute, out Uri? parsed) || parsed.Scheme != Uri.UriSchemeHttp)
-            return false;
-
-        // Without a typed port the default one is used (an http address would otherwise mean port 80).
-        bool hasPort = text[(text.IndexOf("://", StringComparison.Ordinal) + 3)..].Contains(':');
-        baseUri = new UriBuilder(Uri.UriSchemeHttp, parsed.Host, hasPort ? parsed.Port : ApiDiscovery.DefaultPort).Uri;
-        return true;
+        return answer == ApiIdentityAnswer.Api;
     }
 
     // Only IPv4: an IPv6 address needs brackets in a URL, and a link-local one a scope.
@@ -433,6 +396,11 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     {
         private readonly ApiDiscoveryService _owner;
         private readonly int _searchId;
+
+        /// <summary>
+        /// The search that started this discovery.
+        /// </summary>
+        public int SearchId => _searchId;
 
         public DiscoveryListener(ApiDiscoveryService owner, int searchId)
         {

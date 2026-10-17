@@ -1,4 +1,6 @@
-namespace AzurLaneModManager.Settings.Tests.Support;
+using AzurLaneModManager.Settings;
+
+namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
 /// A settings store that keeps its values in memory, so a test never touches a device's preferences.

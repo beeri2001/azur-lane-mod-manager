@@ -15,6 +15,11 @@ public enum ApiDiscoveryState
 
     Searching = 20,
 
+    /// <summary>
+    /// Nothing answered, so the app started the Api that ships with it and waits for it to answer (the desktop app only).
+    /// </summary>
+    Starting = 21,
+
     #endregion
 
     #region Finished
