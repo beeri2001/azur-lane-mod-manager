@@ -49,8 +49,8 @@ scenarios in [../importer.md](../importer.md)); they pass since the importer was
 [importer-format-detection.md](importer-format-detection.md)).
 
 `ModInstaller` is covered since 2026-10-06 (now `AzurLaneModManager.MobileApp.ModInstall.Tests`, 51 tests). To make that
-possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorageService` (was
-the static `LocalModStorage`), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
+possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorage` (a
+static class until 2026-10-06, now an instance service), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
 temporary directory in the tests. The tests run the real installer over a real catalog database, with the game's files
 (`FakeGameFileSystem`, in memory, with failures, changes behind the installer's back and held writes), the process check
 and the launcher faked:
@@ -63,7 +63,7 @@ and the launcher faked:
   as busy, a removed mod's gate forgotten, two replace-installs of the same mods, a mod being uninstalled as a conflict
 - `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
   installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
-- `LocalModStorageService`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
+- `LocalModStorage`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
   too, until the texts moved into the MobileApp on 2026-10-08, where a plain `net10.0` test project cannot reach them
 
 Writing them found a race between two replace-installs, since fixed, see

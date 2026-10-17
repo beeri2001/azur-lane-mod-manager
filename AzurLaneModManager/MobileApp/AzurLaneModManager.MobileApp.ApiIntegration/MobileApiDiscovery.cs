@@ -12,7 +12,7 @@ namespace AzurLaneModManager.MobileApp.ApiIntegration;
 /// Finds the Api on the local network by itself: the Api advertises an mDNS/DNS-SD service and Android's
 /// <see cref="NsdManager"/> browses for it. A found service is only accepted after the address answered like the Api.
 /// </summary>
-public sealed class ApiDiscoveryService : IApiDiscovery
+public sealed class MobileApiDiscovery : IApiDiscovery
 {
     // A few at a time: every address that does not answer ends in an exception, and hundreds of those at once starve the
     // thread pool, which made the rest of the app (the mod library's database read) wait seconds for a thread.
@@ -34,7 +34,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
 
-    public ApiDiscoveryService(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker)
+    public MobileApiDiscovery(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker)
     {
         _searchState = searchState;
         _savedAddress = savedAddress;
@@ -92,7 +92,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
             }
             catch (Exception exception)
             {
-                Android.Util.Log.Error(nameof(ApiDiscoveryService), $"{description} failed: {exception}");
+                Android.Util.Log.Error(nameof(MobileApiDiscovery), $"{description} failed: {exception}");
             }
         }
     }
@@ -195,7 +195,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
         Uri? baseUri = await _savedAddress.TryUseAsync(address, ApiIdentityChecker.DefaultTimeout);
         if (baseUri is null)
         {
-            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"The typed address '{address}' is not an address that answered like the Api.");
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"The typed address '{address}' is not an address that answered like the Api.");
             return false;
         }
 
@@ -232,7 +232,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     // The search that ended with this Api (or was overtaken by it) no longer needs its discovery.
     private void OnFound(string name, Uri baseUri, string route)
     {
-        Android.Util.Log.Info(nameof(ApiDiscoveryService), $"Found '{name}' at {baseUri} ({route}).");
+        Android.Util.Log.Info(nameof(MobileApiDiscovery), $"Found '{name}' at {baseUri} ({route}).");
 
         lock (_lock)
             StopFinishedDiscovery();
@@ -253,7 +253,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
             return;
 
         List<string> addresses = GetSubnetAddresses(GetGatewayAddresses());
-        Android.Util.Log.Info(nameof(ApiDiscoveryService), $"mDNS found nothing yet, asking {addresses.Count} more addresses on the local network.");
+        Android.Util.Log.Info(nameof(MobileApiDiscovery), $"mDNS found nothing yet, asking {addresses.Count} more addresses on the local network.");
 
         await AskAddressesAsync(searchId, addresses, "network scan");
     }
@@ -351,7 +351,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
         // Another device, nothing there, or a firewall in the way.
         if (answer != ApiIdentityAnswer.Api && logFailure)
-            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"{baseUri} did not answer like the Api ({answer}).");
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"{baseUri} did not answer like the Api ({answer}).");
 
         return answer == ApiIdentityAnswer.Api;
     }
@@ -394,7 +394,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
     private sealed class DiscoveryListener : Java.Lang.Object, NsdManager.IDiscoveryListener
     {
-        private readonly ApiDiscoveryService _owner;
+        private readonly MobileApiDiscovery _owner;
         private readonly int _searchId;
 
         /// <summary>
@@ -402,7 +402,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
         /// </summary>
         public int SearchId => _searchId;
 
-        public DiscoveryListener(ApiDiscoveryService owner, int searchId)
+        public DiscoveryListener(MobileApiDiscovery owner, int searchId)
         {
             _owner = owner;
             _searchId = searchId;
@@ -428,7 +428,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
         public void OnStartDiscoveryFailed(string? serviceType, NsdFailure errorCode)
         {
-            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"Starting discovery failed: {errorCode}");
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"Starting discovery failed: {errorCode}");
         }
 
         public void OnStopDiscoveryFailed(string? serviceType, NsdFailure errorCode)
@@ -438,10 +438,10 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
     private sealed class ResolveListener : Java.Lang.Object, NsdManager.IResolveListener
     {
-        private readonly ApiDiscoveryService _owner;
+        private readonly MobileApiDiscovery _owner;
         private readonly int _searchId;
 
-        public ResolveListener(ApiDiscoveryService owner, int searchId)
+        public ResolveListener(MobileApiDiscovery owner, int searchId)
         {
             _owner = owner;
             _searchId = searchId;
@@ -457,7 +457,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
         public void OnResolveFailed(NsdServiceInfo? serviceInfo, NsdFailure errorCode)
         {
-            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"Resolving {serviceInfo?.ServiceName} failed: {errorCode}");
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"Resolving {serviceInfo?.ServiceName} failed: {errorCode}");
             _owner.OnResolveFinished(_searchId);
         }
     }
@@ -467,12 +467,12 @@ public sealed class ApiDiscoveryService : IApiDiscovery
     [SupportedOSPlatform("android34.0")]
     private sealed class ServiceInfoCallback : Java.Lang.Object, NsdManager.IServiceInfoCallback
     {
-        private readonly ApiDiscoveryService _owner;
+        private readonly MobileApiDiscovery _owner;
         private readonly int _searchId;
         private readonly NsdManager _nsdManager;
         private bool _isFinished;
 
-        public ServiceInfoCallback(ApiDiscoveryService owner, int searchId, NsdManager nsdManager)
+        public ServiceInfoCallback(MobileApiDiscovery owner, int searchId, NsdManager nsdManager)
         {
             _owner = owner;
             _searchId = searchId;
@@ -493,7 +493,7 @@ public sealed class ApiDiscoveryService : IApiDiscovery
 
         public void OnServiceInfoCallbackRegistrationFailed(NsdFailure errorCode)
         {
-            Android.Util.Log.Warn(nameof(ApiDiscoveryService), $"Resolving a service failed: {errorCode}");
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"Resolving a service failed: {errorCode}");
 
             if (Finish())
                 _owner.OnResolveFinished(_searchId);

@@ -122,8 +122,8 @@ in with the functionality make it hard to read what each part does):
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
   is left over in a mod directory.
-- `Rules/`: the name rules, as static utilities: `BundleNameUtility` (base names), `ModNameUtility` (name, ship, variant
-  names), `ModCategoryUtility` (category, subcategory and tags from the bundles).
+- `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `BundleNameRules` (base names), `ModNameRules` (name, ship, variant
+  names), `ModCategoryRules` (category, subcategory and tags from the bundles).
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts).
 - `Models/Planning/`: the public shape: `ImportPlan`, `ProposedMod`, `ProposedFile`, `ImportIssue` and the enums.
   `ProposedMod.Factory` (internal) creates the proposed mods and their drafts, also the ones split off a dump or loose

@@ -13,7 +13,7 @@ There was no single place for the settings the apps remember. Three services eac
 |---|---|---|---|
 | `ThemeService` | `Shared/AzurLaneModManager.Ui` | `AppTheme` | the theme choice |
 | `ModCardSizeService` | `MobileApp/AzurLaneModManager.MobileApp` | `ModCardSize` | the size of the mod cards |
-| `ApiDiscoveryService` | `MobileApp/AzurLaneModManager.MobileApp.ApiIntegration` | `ApiAddress` | the server address the user typed in |
+| `MobileApiDiscovery` | `MobileApp/AzurLaneModManager.MobileApp.ApiIntegration` | `ApiAddress` | the server address the user typed in |
 
 So nothing listed the settings or their keys, a new setting copied the pattern again, and none of it could be tested
 without the device's preferences.

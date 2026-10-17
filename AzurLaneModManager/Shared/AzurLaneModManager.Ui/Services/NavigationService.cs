@@ -15,33 +15,33 @@ public sealed class NavigationService : INavigationService
 
     public Task PushAsync<TViewModel>() where TViewModel : ViewModelBase
     {
-        return MainThread.InvokeOnMainThreadAsync(PushOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PushViewModelPageAsync);
 
-        Task PushOnMainThreadAsync() =>
+        Task PushViewModelPageAsync() =>
             GetNavigation().PushAsync(GetPage<TViewModel>());
     }
 
     public Task PushPageAsync<TPage>() where TPage : Page
     {
-        return MainThread.InvokeOnMainThreadAsync(PushOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PushRegisteredPageAsync);
 
-        Task PushOnMainThreadAsync() =>
+        Task PushRegisteredPageAsync() =>
             GetNavigation().PushAsync(_services.GetRequiredService<TPage>());
     }
 
     public Task PopAsync()
     {
-        return MainThread.InvokeOnMainThreadAsync(PopOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PopPageAsync);
 
-        Task PopOnMainThreadAsync() =>
+        Task PopPageAsync() =>
             GetNavigation().PopAsync();
     }
 
     public Task PushModalAsync<TViewModel>() where TViewModel : ViewModelBase
     {
-        return MainThread.InvokeOnMainThreadAsync(PushModalOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PushModalPageAsync);
 
-        Task PushModalOnMainThreadAsync()
+        Task PushModalPageAsync()
         {
             INavigation navigation = GetNavigation();
             Page page = GetPage<TViewModel>();
@@ -52,9 +52,9 @@ public sealed class NavigationService : INavigationService
 
     public Task CloseModalAsync<TViewModel>() where TViewModel : ViewModelBase
     {
-        return MainThread.InvokeOnMainThreadAsync(CloseModalOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(CloseModalPageAsync);
 
-        async Task CloseModalOnMainThreadAsync()
+        async Task CloseModalPageAsync()
         {
             INavigation navigation = GetNavigation();
 

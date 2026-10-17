@@ -41,7 +41,7 @@ public sealed class ApiChangeTests
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 0, removedModCount: 1, downloadedFileCount: 0, failedFileCount: 0);
         Mod phoneMod = Assert.Single(await fixture.GetPhoneModsAsync());
         Assert.Equal(kept.Id, phoneMod.Id);
-        Assert.False(Directory.Exists(fixture.LocalModStorageService.GetModDirectory(removed)));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(removed)));
         Assert.True(fixture.HasAllFilesOnPhone(kept));
         Assert.Equal([removed.Id], fixture.CatalogChanges[^1].RemovedMods.Select(mod => mod.Id));
     }
@@ -81,7 +81,7 @@ public sealed class ApiChangeTests
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
         Assert.Empty(DownloadsSince(fixture, requestCountBefore));
-        Assert.False(Directory.Exists(fixture.LocalModStorageService.GetModDirectory(mod)));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(mod)));
         Assert.True(fixture.HasAllFilesOnPhone(renamed));
         await fixture.AssertPhoneCatalogMatchesApiAsync();
     }
@@ -97,7 +97,7 @@ public sealed class ApiChangeTests
         ModSyncStatus status = await fixture.SyncAsync();
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 1, failedFileCount: 0);
-        string? preview = fixture.LocalModStorageService.FindPreview(mod);
+        string? preview = fixture.LocalModStorage.FindPreview(mod);
         Assert.NotNull(preview);
         Assert.Equal(TestMod.JpegImage, File.ReadAllBytes(preview));
     }
@@ -113,7 +113,7 @@ public sealed class ApiChangeTests
         ModSyncStatus status = await fixture.SyncAsync();
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
-        Assert.Null(fixture.LocalModStorageService.FindPreview(mod));
+        Assert.Null(fixture.LocalModStorage.FindPreview(mod));
         Assert.True(fixture.HasAllFilesOnPhone(mod));
     }
 

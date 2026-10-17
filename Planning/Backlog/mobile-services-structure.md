@@ -8,7 +8,7 @@
 
 `MobileApp/AzurLaneModManager.MobileApp/Services` is one flat directory with 15 files covering unrelated things: navigation and
 dialogs (`INavigationService`, `NavigationService`, `PageRegistry`, `IDialogService`, `DialogService`), discovery and sync
-(`ApiDiscoveryService`, `ModSyncService`), the local mod library on disk (`LocalModStorage`), installing mods
+(`MobileApiDiscovery`, `ModSyncService`), the local mod library on disk (`LocalModStorage`), installing mods
 (`ModInstaller`, `ModInstallException`), the game and Shizuku's setup form (`GameLauncher`, `IGameLauncher`,
 `ShizukuFormLauncher`), the theme (`ThemeService`), and error reporting (`AndroidErrorReporter`). It will keep growing (mod
 groups, the details form, more of the install feature).
@@ -60,10 +60,10 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
 
 - **`AzurLaneModManager.MobileApp.ApiIntegration`** (net10.0-android, `UseMauiEssentials=true` + an explicit
   `Microsoft.Maui.Essentials` package reference - `UseMauiEssentials` alone no longer pulls in the package since
-  .NET 8): `ApiDiscoveryService` and `ApiDiscoveryStateChanged`. Kept separate from `ModSync` since discovery is
+  .NET 8): `MobileApiDiscovery` and `ApiDiscoveryStateChanged`. Kept separate from `ModSync` since discovery is
   more general and other Api-using features may want it later, per the user's request. (2026-10-07: the discovery
   types `DiscoveredApi`, `ApiDiscoveryState` and `ApiDiscoveryStateChanged` moved to `AzurLaneModManager.Core.Discovery`,
-  with an `IApiDiscovery` interface that `ApiDiscoveryService` implements, so `ModSync` no longer references this
+  with an `IApiDiscovery` interface that `MobileApiDiscovery` implements, so `ModSync` no longer references this
   project; see [../Tasks/tests-mod-sync.md](../Tasks/tests-mod-sync.md).)
 - **`AzurLaneModManager.MobileApp.ModSync`** (net10.0-android, references `ApiIntegration` and `ModInstall`):
   `ModSyncService` and `SyncStateChanged`. Needs `ModInstall` for `LocalModStorage` (sync writes downloaded files
@@ -74,8 +74,8 @@ Three new projects, alongside the existing `ShizukuAccess`/`Prototyping`:
   available outside an Android/MAUI target): `ModInstaller`, `LocalModStorage`, `ModInstallActivity`,
   `ModInstallExceptionMessages`, `IGameLauncher`, `ModInstallStateChanged`, `ModInstallProgressChanged`, and all
   7 exception types (now under an `Exceptions/` subdirectory of this project, not the main app).
-  Later (2026-10-06) it became plain `net10.0` after all, for the tests: `LocalModStorage` became
-  `LocalModStorageService`, which the app gives its directory (`FileSystem.AppDataDirectory/ModLibrary`).
+  Later (2026-10-06) it became plain `net10.0` after all, for the tests: `LocalModStorage` became an
+  instance service, which the app gives its directory (`FileSystem.AppDataDirectory/ModLibrary`).
 - **`ModCatalogChanged`** moved from `MobileApp/Events` into `AzurLaneModManager.Core/Events` - it is the one
   event genuinely shared between `ModSync` (publishes it) and `ModInstall` (subscribes, to forget removed mods'
   gates), and putting it in Core avoids a circular reference between those two projects.

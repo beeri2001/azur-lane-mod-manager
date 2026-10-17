@@ -27,10 +27,10 @@ internal sealed class ModDirectoryRecognizer : IDirectoryRecognizer
             return;
 
         ScannedDirectory modDirectory = shape.Directory;
-        string name = ModNameUtility.RemoveTags(modDirectory.Name);
+        string name = ModNameRules.RemoveTags(modDirectory.Name);
         ScannedFile? preview = _modDirectoryReader.ChoosePreview(modDirectory);
 
-        plan.AddMod(ProposedMod.Factory.Create(name, ModNameUtility.ReadShip(name), shape.Bundles, preview?.Path, modDirectory.Path, ModLayout.ModDirectory));
+        plan.AddMod(ProposedMod.Factory.Create(name, ModNameRules.ReadShip(name), shape.Bundles, preview?.Path, modDirectory.Path, ModLayout.ModDirectory));
 
         _modDirectoryReader.ReportUnusedImages(modDirectory, preview, plan);
         _modDirectoryReader.ReportLeftovers(shape, plan);

@@ -9,7 +9,7 @@ namespace AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 /// Changes Azur Lane files through Shizuku, using ordinary commands (sh, mv, mkdir, rm, rmdir) run with Shizuku's privileges.
 /// Paths are checked by the path guard before anything is run, and the allowed directory itself is never changed.
 /// </summary>
-public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
+public sealed class ShizukuAzurLaneFileWriter : IAzurLaneFileWriter
 {
     private const string TemporaryFileSuffix = ".alm-part";
 
@@ -22,7 +22,7 @@ public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
     private readonly Lock _pathsBeingWrittenLock = new();
     private readonly HashSet<string> _pathsBeingWritten = [];
 
-    public AzurLaneFileWriter_Shizuku(ShizukuService shizukuService, AzurLaneFilePathGuard pathGuard, IAzurLaneFileReader fileReader)
+    public ShizukuAzurLaneFileWriter(ShizukuService shizukuService, AzurLaneFilePathGuard pathGuard, IAzurLaneFileReader fileReader)
     {
         _executor = new ShizukuFileCommandExecutor(shizukuService);
         _pathGuard = pathGuard;
@@ -130,7 +130,7 @@ public sealed class AzurLaneFileWriter_Shizuku : IAzurLaneFileWriter
         }
         catch (Exception exception)
         {
-            System.Diagnostics.Debug.WriteLine($"[{nameof(AzurLaneFileWriter_Shizuku)}] Removing {temporaryPath} failed: {exception.Message}");
+            System.Diagnostics.Debug.WriteLine($"[{nameof(ShizukuAzurLaneFileWriter)}] Removing {temporaryPath} failed: {exception.Message}");
         }
 
         Task<ShizukuCommandResult> RemoveTemporaryFileAsync() =>

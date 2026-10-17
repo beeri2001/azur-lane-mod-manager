@@ -5,9 +5,9 @@ namespace AzurLaneModManager.Importing.Rules;
 /// <summary>
 /// What a mod directory's name says: the mod's name, its ship, and whether it is the name of a variant. The tags a
 /// directory name ends in are not used: the mod's tags come from its bundles (see
-/// <see cref="ModCategoryUtility.GetTags"/>).
+/// <see cref="ModCategoryRules.GetTags"/>).
 /// </summary>
-internal static partial class ModNameUtility
+internal static partial class ModNameRules
 {
     /// <summary>
     /// The directory name without its trailing tags: "Some Mod [live2d] [dynamic]" gives "Some Mod".

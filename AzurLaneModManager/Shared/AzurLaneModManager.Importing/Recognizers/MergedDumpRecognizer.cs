@@ -28,7 +28,7 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
 
         IEnumerable<IGrouping<string, ProposedFile>> skinQuery =
             from file in shape.Bundles
-            group file by BundleNameUtility.GetBaseName(file.FileName) into skin
+            group file by BundleNameRules.GetBaseName(file.FileName) into skin
             select skin;
 
         List<IGrouping<string, ProposedFile>> skins = skinQuery.ToList();

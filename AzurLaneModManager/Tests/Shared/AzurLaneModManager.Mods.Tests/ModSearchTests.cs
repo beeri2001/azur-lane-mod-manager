@@ -1,10 +1,12 @@
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.ApiContract.Tests.Mods;
+namespace AzurLaneModManager.Mods.Tests;
 
 public sealed class ModSearchTests
 {
     private static readonly Guid ModId = Guid.Parse("3f9a12bc-1111-2222-3333-444455556666");
+
+    private readonly ModSearch _modSearch = new ModSearch();
 
     [Theory]
     [InlineData("")]
@@ -27,9 +29,9 @@ public sealed class ModSearchTests
     public void MatchesAQueryAgainstTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = ModSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod);
 
-        Assert.True(ModSearch.Matches(searchText, query));
+        Assert.True(_modSearch.Matches(searchText, query));
     }
 
     [Theory]
@@ -40,9 +42,9 @@ public sealed class ModSearchTests
     public void DoesNotMatchAQueryForSomethingNotInTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = ModSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod);
 
-        Assert.False(ModSearch.Matches(searchText, query));
+        Assert.False(_modSearch.Matches(searchText, query));
     }
 
     [Fact]
@@ -50,10 +52,10 @@ public sealed class ModSearchTests
     {
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen" };
 
-        string searchText = ModSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod);
 
         Assert.Equal("Login screen", searchText);
-        Assert.True(ModSearch.Matches(searchText, "login"));
+        Assert.True(_modSearch.Matches(searchText, "login"));
     }
 
     private static Mod BuildMod() =>

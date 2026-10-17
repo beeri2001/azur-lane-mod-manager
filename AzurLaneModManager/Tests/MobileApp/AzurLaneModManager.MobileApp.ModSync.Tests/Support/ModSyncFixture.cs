@@ -41,7 +41,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         _phoneCatalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
         _httpClient = api.CreateClient(Handler);
-        LocalModStorageService = new LocalModStorageService(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
         Discovery = new FakeApiDiscovery { State = ApiDiscoveryState.Found, Api = new DiscoveredApi("Test Api", _httpClient.BaseAddress!) };
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<SyncStateChanged>(RecordStatus);
@@ -49,7 +49,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorageService, EventBus, ProgressService, _httpClient);
+        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, EventBus, ProgressService, _httpClient);
     }
 
     public ApiTestHost Api { get; }
@@ -72,7 +72,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     /// <summary>
     /// The phone's copy of the mods.
     /// </summary>
-    public LocalModStorageService LocalModStorageService { get; }
+    public LocalModStorage LocalModStorage { get; }
 
     /// <summary>
     /// The statuses the sync published so far, in order.
@@ -272,7 +272,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     /// Where the phone keeps this file of the mod.
     /// </summary>
     public string GetPhoneFilePath(Mod mod, ModFile file) =>
-        LocalModStorageService.GetFilePath(mod, file);
+        LocalModStorage.GetFilePath(mod, file);
 
     /// <summary>
     /// Whether every file of the mod is on the phone with the hash the mod names.

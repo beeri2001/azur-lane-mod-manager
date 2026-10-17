@@ -20,7 +20,7 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly ModCardSizeService _modCardSizeService;
-    private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ShizukuService _shizukuService;
     private readonly IDialogService _dialogService;
     private IReadOnlyList<ModCardPreview> _cardSizePreviewCards = [];
@@ -98,7 +98,7 @@ public sealed class SettingsViewModel : ViewModelBase
     public SettingsViewModel(
         ThemeService themeService,
         ModCardSizeService modCardSizeService,
-        ApiDiscoveryService apiDiscoveryService,
+        MobileApiDiscovery apiDiscovery,
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
         IDialogService dialogService,
@@ -108,7 +108,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCardSizeService = modCardSizeService;
-        _apiDiscoveryService = apiDiscoveryService;
+        _apiDiscovery = apiDiscovery;
         _shizukuService = shizukuService;
         _dialogService = dialogService;
 
@@ -125,7 +125,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ];
 
         ShowCardSize(_modCardSizeService.Choice);
-        ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
         ShowShizukuState();
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
@@ -180,7 +180,7 @@ public sealed class SettingsViewModel : ViewModelBase
 
     // The server counts as entered by hand when it is at the address the user typed in, however this search reached it.
     private string DescribeFoundServer(Uri baseUri) =>
-        _apiDiscoveryService.IsSavedAddress(baseUri)
+        _apiDiscovery.IsSavedAddress(baseUri)
             ? DisplayableText.Settings.ServerAtEnteredAddress(baseUri.Authority)
             : DisplayableText.Settings.ServerFoundAutomatically(baseUri.Authority);
 
@@ -194,13 +194,13 @@ public sealed class SettingsViewModel : ViewModelBase
             DisplayableText.Settings.ServerAddressMessage,
             DisplayableText.Settings.Connect,
             DisplayableText.Common.Cancel,
-            _apiDiscoveryService.SavedAddress ?? string.Empty,
+            _apiDiscovery.SavedAddress ?? string.Empty,
             Keyboard.Url);
 
         if (address is null)
             return;
 
-        if (!await _apiDiscoveryService.UseAddressAsync(address))
+        if (!await _apiDiscovery.UseAddressAsync(address))
             await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
     }
 }

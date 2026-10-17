@@ -53,7 +53,7 @@ What discovery reports is platform-neutral, in `AzurLaneModManager.ApiContract.D
 (its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the `ApiDiscoveryStateChanged` event. What
 both apps search with is in `AzurLaneModManager.ApiSearch` (since 2026-10-16; not in `ApiContract`, which the Api
 references too): `ApiAddressParser` (a typed address), `ApiIdentityChecker` (whether an address answers like the Api),
-`SavedApiAddress` and `ApiSearchState` (the state of a search, published in order). The Android search (`ApiDiscoveryService` in `MobileApp.ApiIntegration`) and
+`SavedApiAddress` and `ApiSearchState` (the state of a search, published in order). The Android search (`MobileApiDiscovery` in `MobileApp.ApiIntegration`) and
 the desktop's (`DesktopApiDiscovery` in `DesktopApp.ApiIntegration`, which also starts the Api shipped with the desktop
 app; see [desktop-app.md](desktop-app.md)) implement `IApiDiscovery`, and the sync only knows the interface.
 
@@ -115,7 +115,7 @@ Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is me
   2026-10-13). `Setting` lists everything the apps remember on the device (the theme, the mod card size, the typed
   server address); the store reads and writes a text value per setting, and `ReadChoice` / `WriteChoice` do that for
   an enum, with a fallback when nothing valid is saved. The service that owns a setting decides its type and its
-  fallback (`ThemeService`, `ModCardSizeService`, `ApiDiscoveryService`). `PreferencesSettingsStore` in
+  fallback (`ThemeService`, `ModCardSizeService`, `MobileApiDiscovery`). `PreferencesSettingsStore` in
   `AzurLaneModManager.Ui` is the only class that touches MAUI's `Preferences`, and holds the stored key of each
   setting. Settings stay on the device: they are not in the mod catalog and not synced with the Api.
 

@@ -10,14 +10,16 @@ namespace AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
 /// ordinary app cannot see another app's running processes on modern Android). A process without activities, which
 /// Android starts in the background for a broadcast or a scheduled job of the game's own, does not count.
 /// </summary>
-public sealed class AzurLaneGameProcessChecker_Shizuku : IAzurLaneGameProcessChecker
+public sealed class ShizukuAzurLaneGameProcessChecker : IAzurLaneGameProcessChecker
 {
     private readonly ShizukuService _shizukuService;
+    private readonly AndroidProcessDumpReader _dumpReader;
     private readonly ShizukuCommandRunner _commandRunner = new();
 
-    public AzurLaneGameProcessChecker_Shizuku(ShizukuService shizukuService)
+    public ShizukuAzurLaneGameProcessChecker(ShizukuService shizukuService, AndroidProcessDumpReader dumpReader)
     {
         _shizukuService = shizukuService;
+        _dumpReader = dumpReader;
     }
 
     public async Task<bool> IsGameRunningAsync(CancellationToken cancellationToken = default)
@@ -34,6 +36,6 @@ public sealed class AzurLaneGameProcessChecker_Shizuku : IAzurLaneGameProcessChe
         // read counts as running, as the process alone did before.
         ShizukuCommandResult dump = await _commandRunner.RunAsync(["dumpsys", "activity", "processes", AzurLaneGame.PackageName], cancellationToken);
 
-        return AndroidProcessDump.ReadActivities(dump.StandardOutput, AzurLaneGame.PackageName) != AppProcessActivities.NoActivities;
+        return _dumpReader.ReadActivities(dump.StandardOutput, AzurLaneGame.PackageName) != AppProcessActivities.NoActivities;
     }
 }

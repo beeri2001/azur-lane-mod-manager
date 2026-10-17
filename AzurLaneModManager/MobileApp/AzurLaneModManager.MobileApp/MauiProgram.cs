@@ -13,6 +13,7 @@ using AzurLaneModManager.MobileApp.Views;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
@@ -30,15 +31,16 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        var builder = MauiApp.CreateBuilder();
+        MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
         builder.ConfigureFonts(AppIcons.Register);
 
         builder.Services.AddSingleton<ShizukuService>();
         builder.Services.AddSingleton(new AzurLaneFilePathGuard(AzurLaneGamePaths.GameFilesPath));
-        builder.Services.AddSingleton<IAzurLaneFileReader, AzurLaneFileReader_Shizuku>();
-        builder.Services.AddSingleton<IAzurLaneFileWriter, AzurLaneFileWriter_Shizuku>();
-        builder.Services.AddSingleton<IAzurLaneGameProcessChecker, AzurLaneGameProcessChecker_Shizuku>();
+        builder.Services.AddSingleton<IAzurLaneFileReader, ShizukuAzurLaneFileReader>();
+        builder.Services.AddSingleton<IAzurLaneFileWriter, ShizukuAzurLaneFileWriter>();
+        builder.Services.AddSingleton<AndroidProcessDumpReader>();
+        builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
         // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
         // the schema is simply recreated.
@@ -65,9 +67,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ApiIdentityChecker>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
-        builder.Services.AddSingleton<ApiDiscoveryService>();
-        builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<ApiDiscoveryService>());
-        builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
+        builder.Services.AddSingleton<MobileApiDiscovery>();
+        builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<MobileApiDiscovery>());
+        builder.Services.AddSingleton(new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
@@ -75,6 +77,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();
+        builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.MobileApp));
 
         AddPage<ModListPage, ModListViewModel>();

@@ -9,12 +9,12 @@ namespace AzurLaneModManager.MobileApp.ModInstall;
 /// noticed (preview.638...png, see <see cref="StampPreview"/>), so a replaced preview is a different file to the image
 /// cache.
 /// </summary>
-public sealed class LocalModStorageService
+public sealed class LocalModStorage
 {
     private readonly string _modLibraryDirectory;
 
     /// <param name="modLibraryDirectory">The directory that holds one directory per mod.</param>
-    public LocalModStorageService(string modLibraryDirectory)
+    public LocalModStorage(string modLibraryDirectory)
     {
         _modLibraryDirectory = modLibraryDirectory;
     }

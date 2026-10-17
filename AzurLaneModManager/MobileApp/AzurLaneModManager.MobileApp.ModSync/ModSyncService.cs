@@ -49,7 +49,7 @@ public sealed class ModSyncService
 
     private readonly IApiDiscovery _apiDiscovery;
     private readonly ModCatalogStore _modCatalogStore;
-    private readonly LocalModStorageService _localModStorageService;
+    private readonly LocalModStorage _localModStorage;
     private readonly IEventBus _eventBus;
     private readonly IProgressService _progressService;
     private readonly HttpClient _httpClient;
@@ -58,15 +58,15 @@ public sealed class ModSyncService
 
     /// <param name="apiDiscovery">Finds the Api to sync with.</param>
     /// <param name="modCatalogStore">The phone's catalog.</param>
-    /// <param name="localModStorageService">The phone's copy of the mods' files.</param>
+    /// <param name="localModStorage">The phone's copy of the mods' files.</param>
     /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
     /// <param name="progressService">Where the sync reports its progress, as the operation <see cref="ModSyncProgressKind.Sync"/>.</param>
     /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
-    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IEventBus eventBus, IProgressService progressService, HttpClient httpClient)
+    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorage localModStorage, IEventBus eventBus, IProgressService progressService, HttpClient httpClient)
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
-        _localModStorageService = localModStorageService;
+        _localModStorage = localModStorage;
         _eventBus = eventBus;
         _progressService = progressService;
         _httpClient = httpClient;
@@ -206,7 +206,7 @@ public sealed class ModSyncService
         foreach (Mod removedMod in removedMods)
         {
             await _modCatalogStore.RemoveModAsync(removedMod.Id);
-            _localModStorageService.DeleteModDirectory(removedMod);
+            _localModStorage.DeleteModDirectory(removedMod);
         }
 
         CatalogChanges changes = new CatalogChanges(addedMods, changedMods, removedMods);
@@ -219,20 +219,20 @@ public sealed class ModSyncService
     // and a file that changed (different hash or path) or is gone is downloaded again.
     private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
-        string localDirectory = _localModStorageService.GetModDirectory(localMod);
-        string remoteDirectory = _localModStorageService.GetModDirectory(remoteMod);
+        string localDirectory = _localModStorage.GetModDirectory(localMod);
+        string remoteDirectory = _localModStorage.GetModDirectory(remoteMod);
 
         if (localDirectory != remoteDirectory && Directory.Exists(localDirectory) && !Directory.Exists(remoteDirectory))
             Directory.Move(localDirectory, remoteDirectory);
 
-        if (_localModStorageService.FindPreview(remoteMod) is string preview)
+        if (_localModStorage.FindPreview(remoteMod) is string preview)
             File.Delete(preview);
 
         foreach (ModFile localFile in localMod.Files)
         {
             ModFile? remoteFile = remoteMod.Files.FirstOrDefault(file => file.Id == localFile.Id);
             if (remoteFile is null || remoteFile.ContentHash != localFile.ContentHash || remoteFile.TargetPath != localFile.TargetPath)
-                DeleteLocalFile(_localModStorageService.GetFilePath(remoteMod, localFile));
+                DeleteLocalFile(_localModStorage.GetFilePath(remoteMod, localFile));
         }
     }
 
@@ -293,12 +293,12 @@ public sealed class ModSyncService
     private IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
         from mod in mods
         where mod.HasPreviewImage
-        select FileDownload.Factory.ForPreview(mod, _localModStorageService);
+        select FileDownload.Factory.ForPreview(mod, _localModStorage);
 
     private IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
         from mod in mods
         from file in mod.Files
-        select FileDownload.Factory.ForFile(mod, file, _localModStorageService);
+        select FileDownload.Factory.ForFile(mod, file, _localModStorage);
 
     // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
     // checked against the expected hash (when there is one) before it is moved into place.
@@ -439,12 +439,12 @@ public sealed class ModSyncService
         /// </summary>
         public static class Factory
         {
-            public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorageService localModStorageService) =>
-                new FileDownload(new GetModFileRequest(mod.Id, file.Id), mod.Id, localModStorageService.GetModDirectory(mod), localModStorageService.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+            public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorage localModStorage) =>
+                new FileDownload(new GetModFileRequest(mod.Id, file.Id), mod.Id, localModStorage.GetModDirectory(mod), localModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
 
             // A preview has no path of its own: its extension depends on what the Api sends.
-            public static FileDownload ForPreview(Mod mod, LocalModStorageService localModStorageService) =>
-                new FileDownload(new GetModPreviewRequest(mod.Id), mod.Id, localModStorageService.GetModDirectory(mod), null, null, null);
+            public static FileDownload ForPreview(Mod mod, LocalModStorage localModStorage) =>
+                new FileDownload(new GetModPreviewRequest(mod.Id), mod.Id, localModStorage.GetModDirectory(mod), null, null, null);
         }
     }
 }

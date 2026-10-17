@@ -2,7 +2,7 @@ namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
 /// What Android's process dump says about the activities of an app's main process (see
-/// <see cref="AndroidProcessDump.ReadActivities"/>).
+/// <see cref="AndroidProcessDumpReader.ReadActivities"/>).
 /// </summary>
 public enum AppProcessActivities
 {

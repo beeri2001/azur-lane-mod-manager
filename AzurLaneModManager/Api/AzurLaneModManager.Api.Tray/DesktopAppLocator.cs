@@ -5,7 +5,7 @@ namespace AzurLaneModManager.Api.Tray;
 /// the desktop app's program (the "Api" directory), so the desktop app is one directory up. Once the tray program is
 /// moved, it no longer knows the desktop app.
 /// </summary>
-public static class DesktopAppLocation
+public sealed class DesktopAppLocator
 {
     /// <summary>
     /// The desktop app's program file.
@@ -16,7 +16,7 @@ public static class DesktopAppLocation
     /// The desktop app's program for a tray program in <paramref name="trayDirectory"/>, or null when it is not there
     /// (the tray program was moved, or runs from its own build output).
     /// </summary>
-    public static string? Find(string trayDirectory)
+    public string? Find(string trayDirectory)
     {
         string fullTrayDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(trayDirectory));
         string? parentDirectory = Path.GetDirectoryName(fullTrayDirectory);

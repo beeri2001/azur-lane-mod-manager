@@ -2,14 +2,15 @@ using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tray.Tests;
 
-public sealed class DesktopAppLocationTests : IDisposable
+public sealed class DesktopAppLocatorTests : IDisposable
 {
     private const string TrayDirectoryName = "Api";
 
     private readonly TemporaryDirectory _directory = new TemporaryDirectory();
+    private readonly DesktopAppLocator _locator = new DesktopAppLocator();
     private readonly string _trayDirectory;
 
-    public DesktopAppLocationTests()
+    public DesktopAppLocatorTests()
     {
         _trayDirectory = Path.Combine(_directory.Path, TrayDirectoryName);
         Directory.CreateDirectory(_trayDirectory);
@@ -20,7 +21,7 @@ public sealed class DesktopAppLocationTests : IDisposable
     {
         string programPath = CreateDesktopAppProgram();
 
-        Assert.Equal(programPath, DesktopAppLocation.Find(_trayDirectory));
+        Assert.Equal(programPath, _locator.Find(_trayDirectory));
     }
 
     [Fact]
@@ -28,19 +29,19 @@ public sealed class DesktopAppLocationTests : IDisposable
     {
         string programPath = CreateDesktopAppProgram();
 
-        Assert.Equal(programPath, DesktopAppLocation.Find(_trayDirectory + Path.DirectorySeparatorChar));
+        Assert.Equal(programPath, _locator.Find(_trayDirectory + Path.DirectorySeparatorChar));
     }
 
     [Fact]
     public void NoDesktopAppOneDirectoryUpIsNotFound() =>
-        Assert.Null(DesktopAppLocation.Find(_trayDirectory));
+        Assert.Null(_locator.Find(_trayDirectory));
 
     [Fact]
     public void ADesktopAppInTheTrayDirectoryItselfIsNotFound()
     {
-        File.WriteAllText(Path.Combine(_trayDirectory, DesktopAppLocation.ProgramFileName), "");
+        File.WriteAllText(Path.Combine(_trayDirectory, DesktopAppLocator.ProgramFileName), "");
 
-        Assert.Null(DesktopAppLocation.Find(_trayDirectory));
+        Assert.Null(_locator.Find(_trayDirectory));
     }
 
     public void Dispose() =>
@@ -48,7 +49,7 @@ public sealed class DesktopAppLocationTests : IDisposable
 
     private string CreateDesktopAppProgram()
     {
-        string programPath = Path.Combine(_directory.Path, DesktopAppLocation.ProgramFileName);
+        string programPath = Path.Combine(_directory.Path, DesktopAppLocator.ProgramFileName);
         File.WriteAllText(programPath, "");
 
         return programPath;

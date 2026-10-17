@@ -42,7 +42,7 @@ the library.
    finishes. `ModInstaller` reports only a fact, `ModInstallActivity` (`None`/`Checking`/`CleaningUp`), through
    `ModInstallProgressChanged`; the view model alone turns that into a colour, text, and whether the chip shows at
    all - the service carries no UI text and makes no display decision. Checked afterwards for the same pattern in
-   the app's other services (`ModSyncService`, `ApiDiscoveryService`, `ShizukuService`, `ThemeService`,
+   the app's other services (`ModSyncService`, `MobileApiDiscovery`, `ShizukuService`, `ThemeService`,
    `GameLauncher`); all already report a plain enum and, where they also carry a message string, only interpolate
    it into a sentence rather than branch on it - `ModInstaller` was the only place with the smell.
 

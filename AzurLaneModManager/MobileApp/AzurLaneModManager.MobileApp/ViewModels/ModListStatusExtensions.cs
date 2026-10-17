@@ -17,6 +17,18 @@ public static class ModListStatusExtensions
         [ModListStatus.Unknown] = DisplayableText.Mod.StatusUnknown
     };
 
+    private static readonly Dictionary<ModListStatus, Color> ColorsByStatus = new Dictionary<ModListStatus, Color>
+    {
+        [ModListStatus.NotInstalled] = AppColors.StatusNotInstalled,
+        [ModListStatus.Installed] = AppColors.StatusInstalled,
+        [ModListStatus.BrokenInstall] = AppColors.StatusProblem,
+        [ModListStatus.NoLongerApplied] = AppColors.StatusWarning,
+        [ModListStatus.NotFullySynced] = AppColors.StatusPending,
+        [ModListStatus.Installing] = AppColors.StatusPending,
+        [ModListStatus.Uninstalling] = AppColors.StatusPending,
+        [ModListStatus.Unknown] = AppColors.StatusNotInstalled
+    };
+
     /// <summary>
     /// What the cards and the state filter call the status, for example "Broken install".
     /// </summary>
@@ -27,12 +39,5 @@ public static class ModListStatusExtensions
     /// The colour of the status, the same on the cards and in the state filter.
     /// </summary>
     public static Color ToColor(this ModListStatus status) =>
-        status switch
-        {
-            ModListStatus.Installed => AppColors.StatusInstalled,
-            ModListStatus.NotFullySynced or ModListStatus.Installing or ModListStatus.Uninstalling => AppColors.StatusPending,
-            ModListStatus.NoLongerApplied => AppColors.StatusWarning,
-            ModListStatus.BrokenInstall => AppColors.StatusProblem,
-            _ => AppColors.StatusNotInstalled
-        };
+        ColorsByStatus[status];
 }

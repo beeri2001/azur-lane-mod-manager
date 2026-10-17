@@ -56,6 +56,12 @@ code must follow, and how a cloud session works on a task.
 - No property patterns (`x is { Task.IsCompleted: false }`); write the explicit checks (`x is not null && !x.Task.IsCompleted`).
 - A directory is called a directory, never a folder, in names, comments and docs (like .NET's `Directory`).
 - No abbreviations in names (`directoryPath`, not `dirPath`). Fields are `_camelCase`; async methods end in `Async`.
+- Type names say their role, the same way across the solution: a feature's stateful service ends in `Service`
+  (`ThemeService`); a single-purpose tool is named for what it does (`ApiAddressParser`, `ApiIdentityChecker`,
+  `ShippedApiLauncher`); a database or settings store ends in `Store`, a directory of files in `Storage`
+  (`ModLibraryStorage`, `LocalModStorage`). One implementation of an interface among several is named by
+  what it runs on, as a prefix (`ShizukuAzurLaneFileReader`, `MulticastApiBrowser`, `MobileApiDiscovery`), never with an
+  underscore suffix. No `Utility` or `Helper` names.
 - Explicit types instead of `var`. `new TypeName(...)` rather than target-typed `new(...)` for a returned object.
 - In a constructor, first the assignments that copy a parameter, then one blank line, then the values it calculates.
 - Member order in a type: fields and properties, then methods, then nested types. Public above private within each group.

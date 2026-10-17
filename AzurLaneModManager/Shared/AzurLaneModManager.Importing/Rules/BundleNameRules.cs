@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Importing.Rules;
 /// The base-name rule for splitting dumps (see the importer design, "Bundle names"): a bundle's name is a ship code,
 /// maybe a skin, and then endings for the parts of one skin. Bundles with the same base name belong to one skin.
 /// </summary>
-internal static partial class BundleNameUtility
+internal static partial class BundleNameRules
 {
     /// <summary>
     /// The bundle name with the part endings removed from its end, repeatedly: "zengkehaijunshangjiang_2_n_rw_hx_tex"

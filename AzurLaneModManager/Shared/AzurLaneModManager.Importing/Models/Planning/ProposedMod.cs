@@ -74,7 +74,7 @@ public sealed class ProposedMod
         /// </summary>
         internal static ProposedMod Create(string name, string? ship, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout)
         {
-            (string category, string? subCategory) = ModCategoryUtility.Classify(name, files);
+            (string category, string? subCategory) = ModCategoryRules.Classify(name, files);
 
             // A file whose game directory is still unknown gets its target path once the user has chosen the directory.
             IEnumerable<string> knownTargetPathQuery =
@@ -90,7 +90,7 @@ public sealed class ProposedMod
                 Category = category,
                 SubCategory = subCategory,
                 CharacterOrShip = ship,
-                Tags = ModCategoryUtility.GetTags(files),
+                Tags = ModCategoryRules.GetTags(files),
                 FilePaths = knownTargetPaths,
                 HasPreviewImage = previewImagePath is not null
             };

@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Mods;
 /// Searching mods: broad (every text a mod has), and forgiving (case, accents and word order do not matter), but with no
 /// ranking: a mod either matches or it does not.
 /// </summary>
-public static class ModSearch
+public sealed class ModSearch
 {
     private const CompareOptions ForgivingComparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
 
@@ -14,7 +14,7 @@ public static class ModSearch
     /// The one text a mod is searched in: its name, ship, category, subcategory, description, authors, tags and the names
     /// of its files. The preview, the source link and the ids are left out: they are not something a user types.
     /// </summary>
-    public static string BuildSearchText(Mod mod)
+    public string BuildSearchText(Mod mod)
     {
         IEnumerable<string?> texts = new[] { mod.Name, mod.CharacterOrShip, mod.Category, mod.SubCategory, mod.Description }
             .Concat(mod.Authors)
@@ -27,7 +27,7 @@ public static class ModSearch
     /// <summary>
     /// Whether the search text contains every word of the query, in any order. An empty query matches everything.
     /// </summary>
-    public static bool Matches(string searchText, string query) =>
+    public bool Matches(string searchText, string query) =>
         SplitWords(query).All(word => Contains(searchText, word));
 
     private static string[] SplitWords(string query) =>

@@ -9,13 +9,13 @@ namespace AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 /// Reads Azur Lane files through Shizuku, using ordinary commands (find, test, cat) run with Shizuku's privileges.
 /// Paths are checked by the path guard before anything is run.
 /// </summary>
-public sealed class AzurLaneFileReader_Shizuku : IAzurLaneFileReader
+public sealed class ShizukuAzurLaneFileReader : IAzurLaneFileReader
 {
     private readonly ShizukuFileCommandExecutor _executor;
     private readonly AzurLaneFilePathGuard _pathGuard;
     private readonly ShizukuCommandRunner _commandRunner = new();
 
-    public AzurLaneFileReader_Shizuku(ShizukuService shizukuService, AzurLaneFilePathGuard pathGuard)
+    public ShizukuAzurLaneFileReader(ShizukuService shizukuService, AzurLaneFilePathGuard pathGuard)
     {
         _executor = new ShizukuFileCommandExecutor(shizukuService);
         _pathGuard = pathGuard;

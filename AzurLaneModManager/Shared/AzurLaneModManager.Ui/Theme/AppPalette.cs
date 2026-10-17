@@ -61,17 +61,18 @@ public static class AppPalette
         public const string Dynamic = "#87CEEB";
         public const string Live2D = "#F48FB1";
 
+        private static readonly Dictionary<SkinSubType, string> ColorsBySubType = new Dictionary<SkinSubType, string>
+        {
+            [SkinSubType.Static] = Static,
+            [SkinSubType.Dynamic] = Dynamic,
+            [SkinSubType.Live2D] = Live2D
+        };
+
         /// <summary>
         /// The colour of a skin subtype.
         /// </summary>
         public static string For(SkinSubType subType) =>
-            subType switch
-            {
-                SkinSubType.Static => Static,
-                SkinSubType.Dynamic => Dynamic,
-                SkinSubType.Live2D => Live2D,
-                _ => Filter.All
-            };
+            ColorsBySubType[subType];
 
         /// <summary>
         /// The colour of a stored subtype (<see cref="ModMetadata.SubCategory"/>); one that is not a known skin subtype gets the

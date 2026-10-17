@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Importing.Rules;
 /// screen background, and its tags. Every check looks at the game directory a bundle goes to
 /// (<see cref="ProposedFile.GameDirectory"/>), never at the name of the directory it was imported from.
 /// </summary>
-internal static class ModCategoryUtility
+internal static class ModCategoryRules
 {
     /// <summary>
     /// The category and subcategory of a mod with these files. A file whose game directory is unknown leaves the category

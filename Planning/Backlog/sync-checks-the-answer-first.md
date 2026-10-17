@@ -18,7 +18,7 @@ Nothing is ever written outside the intended directories:
 
 - Every local path goes through `ModDirectoryLayout.GetRelativeFilePath`, which refuses `..`, `.`, empty segments and
   `:` before a path is built. The test checks that nothing is written outside the phone's mod library.
-- Installing checks `LocalModStorageService.IsFullyPresent` first, which is false for a mod with an invalid path, so the
+- Installing checks `LocalModStorage.IsFullyPresent` first, which is false for a mod with an invalid path, so the
   mod can never be installed.
 - The Shizuku file writer checks every game path with `AzurLaneFilePathGuard.ValidateForChange` as well.
 
