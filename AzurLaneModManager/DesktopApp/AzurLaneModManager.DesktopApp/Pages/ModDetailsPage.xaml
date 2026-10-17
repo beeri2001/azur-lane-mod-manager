@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- A mod's details, laid out as the phone's details held sideways: the page is dark whatever the theme, the preview
+     shows on the left with the name in its bottom corner, and the fields lie on the right. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
@@ -10,11 +12,12 @@
              NavigationPage.HasNavigationBar="False">
     <ContentPage.Resources>
         <!--#region Styles -->
+        <!-- The cards lie over the preview, so their colours are the details page's own, as on the phone. -->
         <Style x:Key="DetailsCard"
                TargetType="Border">
             <Setter Property="StrokeThickness" Value="0" />
             <Setter Property="Padding" Value="16" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}" />
+            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsCard}" />
             <Setter Property="StrokeShape">
                 <Setter.Value>
                     <RoundRectangle CornerRadius="16" />
@@ -25,12 +28,13 @@
         <Style x:Key="FieldName"
                TargetType="Label">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
         </Style>
 
         <Style x:Key="FieldValue"
                TargetType="Label">
             <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
         </Style>
         <!--#endregion -->
 
@@ -40,12 +44,13 @@
             <Border Padding="12,5"
                     Margin="0,0,8,8"
                     StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                    BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="15" />
                 </Border.StrokeShape>
                 <Label Text="{Binding}"
-                       FontSize="13" />
+                       FontSize="13"
+                       TextColor="{x:Static theme:AppColors.DetailsText}" />
             </Border>
         </DataTemplate>
 
@@ -55,30 +60,27 @@
                    FontSize="12"
                    FontFamily="Consolas"
                    LineBreakMode="CharacterWrap"
-                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
         </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
 
     <Grid x:Name="RootGrid"
-          SizeChanged="OnRootGridSizeChanged">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="PreviewColumn"
-                              Width="420" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+          SizeChanged="OnRootGridSizeChanged"
+          BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
 
-        <!--#region Preview, name and back -->
-        <!-- The preview in a band on the left, darkened under the name, so the light text stays readable on any image; the
-             band is dark whatever the theme, like the phone's details. Its right edge fades into the page. Not the card's
-             picture: a card will show the crop saved in the preview editor, this page the whole image with its own zoom.
-             As on the phone held sideways, the image is as tall as the page, in a frame as wide as its shape makes that,
-             in the middle of the band; the code-behind widens the band for a wide image, as far as the fields leave room,
-             and an image wider than that fills the band and loses its sides. The image fades in once it is loaded.
-             Behind a preview sits the card's quiet grey; without one, the card's placeholder colour fills the band. -->
-        <Grid Grid.Column="0"
-              BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+        <!--#region Preview -->
+        <!-- As on the phone held sideways, the code-behind keeps the preview to a band of the page left of the fields, in
+             a frame as tall as the page and as wide as the image's shape makes that, so an upright image shows whole; an
+             image too wide for the band fills the band and loses its sides. Unlike the phone, the band starts at the
+             page's left edge and the frame keeps to it: the image comes out of the sidebar, its left edge fading from the
+             sidebar's colour, and its right edge fades into the page. Not the card's picture: a card will show the crop
+             saved in the preview editor, this page the whole image with its own zoom. Behind a preview sits the card's
+             quiet grey; without one, the card's placeholder colour. The image fades in once it is loaded. -->
+        <Grid x:Name="PreviewBand"
+              HorizontalOptions="Start">
             <Grid x:Name="PreviewFrame"
+                  HorizontalOptions="Start"
                   BackgroundColor="{Binding Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
@@ -93,22 +95,18 @@
                        Opacity="0"
                        Aspect="AspectFill" />
 
-                <!--#region A frame narrower than the band: its left and right edge fade into the band -->
-                <BoxView x:Name="PreviewLeftFade"
-                         IsVisible="False"
-                         WidthRequest="40"
+                <!--#region The frame's left edge fades out of the sidebar, its right edge into the page -->
+                <BoxView WidthRequest="16"
                          HorizontalOptions="Start">
                     <BoxView.Background>
                         <LinearGradientBrush StartPoint="0,0"
                                              EndPoint="1,0">
-                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
-                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.SidebarBackgroundLight}, Dark={x:Static theme:AppColors.SidebarBackgroundDark}}" />
+                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.SidebarBackgroundClearLight}, Dark={x:Static theme:AppColors.SidebarBackgroundClearDark}}" />
                         </LinearGradientBrush>
                     </BoxView.Background>
                 </BoxView>
-                <BoxView x:Name="PreviewRightFade"
-                         IsVisible="False"
-                         WidthRequest="40"
+                <BoxView WidthRequest="64"
                          HorizontalOptions="End">
                     <BoxView.Background>
                         <LinearGradientBrush StartPoint="0,0"
@@ -120,150 +118,152 @@
                 </BoxView>
                 <!--#endregion -->
             </Grid>
-            <BoxView HeightRequest="340"
-                     VerticalOptions="End">
+        </Grid>
+        <!--#endregion -->
+
+        <!--#region Name on the left, fields on the right -->
+        <Grid ColumnDefinitions="55*,45*"
+              RowDefinitions="52*,48*">
+            <!-- Darkens the bottom of the image, behind the name: the lower row. -->
+            <BoxView Grid.Row="1"
+                     Grid.ColumnSpan="2">
                 <BoxView.Background>
                     <LinearGradientBrush StartPoint="0,0"
                                          EndPoint="0,1">
                         <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                        <GradientStop Offset="0.7" Color="{x:Static theme:AppColors.DetailsScrimFull}" />
+                        <GradientStop Offset="0.7" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>
-            <BoxView WidthRequest="80"
-                     HorizontalOptions="End">
-                <BoxView.Background>
-                    <LinearGradientBrush StartPoint="0,0"
-                                         EndPoint="1,0">
-                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                        <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}" />
-                    </LinearGradientBrush>
-                </BoxView.Background>
-            </BoxView>
+            <VerticalStackLayout Grid.RowSpan="2"
+                                 Grid.Column="0"
+                                 VerticalOptions="End"
+                                 Margin="24,0,16,20"
+                                 Spacing="4">
+                <Label Text="{Binding Card.Name}"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                <Label Text="{Binding Summary}"
+                       FontSize="14"
+                       TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+            </VerticalStackLayout>
 
-            <Grid RowDefinitions="Auto,*,Auto"
-                  Padding="24,16,24,24">
-                <!-- The design's back button; Windows' arrow in the title bar does the same, but is easy to miss. -->
-                <Border Grid.Row="0"
-                        WidthRequest="44"
-                        HeightRequest="44"
-                        HorizontalOptions="Start"
-                        StrokeThickness="0"
-                        BackgroundColor="{x:Static theme:AppColors.DetailsBackButton}"
-                        SemanticProperties.Description="{x:Static texts:DisplayableText+Common.Back}">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="22" />
-                    </Border.StrokeShape>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding BackCommand}" />
-                    </Border.GestureRecognizers>
-                    <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
-                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
-                           FontSize="22"
-                           TextColor="{x:Static theme:AppColors.DetailsText}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
-                </Border>
-                <VerticalStackLayout Grid.Row="2"
-                                     Spacing="4">
-                    <Label Text="{Binding Card.Name}"
-                           FontSize="28"
-                           FontAttributes="Bold"
-                           TextColor="{x:Static theme:AppColors.DetailsText}" />
-                    <Label Text="{Binding Summary}"
-                           FontSize="14"
-                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+            <ScrollView Grid.RowSpan="2"
+                        Grid.Column="1"
+                        Padding="24,20,24,20">
+                <VerticalStackLayout VerticalOptions="Center"
+                                     Spacing="14">
+                    <!--#region Fields -->
+                    <Border Style="{StaticResource DetailsCard}">
+                        <Grid ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                              ColumnSpacing="16"
+                              RowSpacing="14">
+                            <VerticalStackLayout Grid.Row="0"
+                                                 Grid.Column="0"
+                                                 Spacing="4">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ship}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{Binding Ship}"
+                                       Style="{StaticResource FieldValue}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="0"
+                                                 Grid.Column="1"
+                                                 Spacing="4">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Authors}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{Binding Authors}"
+                                       Style="{StaticResource FieldValue}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1"
+                                                 Grid.Column="0"
+                                                 Spacing="4">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Type}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{Binding Type}"
+                                       Style="{StaticResource FieldValue}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1"
+                                                 Grid.Column="1"
+                                                 Spacing="4">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.SubType}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{Binding SubType}"
+                                       Style="{StaticResource FieldValue}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="2"
+                                                 Grid.ColumnSpan="2"
+                                                 Spacing="4">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Description}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{Binding Description}"
+                                       Style="{StaticResource FieldValue}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="3"
+                                                 Grid.ColumnSpan="2"
+                                                 Spacing="4">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Source}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{Binding Source}"
+                                       Style="{StaticResource FieldValue}"
+                                       LineBreakMode="CharacterWrap" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="4"
+                                                 Grid.ColumnSpan="2"
+                                                 Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Tags}"
+                                       Style="{StaticResource FieldName}" />
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.None}"
+                                       IsVisible="{Binding HasNoTags}"
+                                       Style="{StaticResource FieldValue}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding Tags}"
+                                            BindableLayout.ItemTemplate="{StaticResource TagTemplate}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Game files -->
+                    <Border Style="{StaticResource DetailsCard}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding GameFilesTitle}"
+                                   Style="{StaticResource FieldName}" />
+                            <VerticalStackLayout Spacing="4"
+                                                 BindableLayout.ItemsSource="{Binding GameFiles}"
+                                                 BindableLayout.ItemTemplate="{StaticResource GameFileTemplate}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
                 </VerticalStackLayout>
-            </Grid>
+            </ScrollView>
         </Grid>
         <!--#endregion -->
 
-        <ScrollView Grid.Column="1">
-            <VerticalStackLayout Padding="16,24,32,24"
-                                 Spacing="14">
-                <!--#region Fields -->
-                <Border Style="{StaticResource DetailsCard}">
-                    <Grid ColumnDefinitions="*,*"
-                          RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                          ColumnSpacing="16"
-                          RowSpacing="14">
-                        <VerticalStackLayout Grid.Row="0"
-                                             Grid.Column="0"
-                                             Spacing="4">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ship}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{Binding Ship}"
-                                   Style="{StaticResource FieldValue}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="0"
-                                             Grid.Column="1"
-                                             Spacing="4">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Authors}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{Binding Authors}"
-                                   Style="{StaticResource FieldValue}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="1"
-                                             Grid.Column="0"
-                                             Spacing="4">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Type}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{Binding Type}"
-                                   Style="{StaticResource FieldValue}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="1"
-                                             Grid.Column="1"
-                                             Spacing="4">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.SubType}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{Binding SubType}"
-                                   Style="{StaticResource FieldValue}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="2"
-                                             Grid.ColumnSpan="2"
-                                             Spacing="4">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Description}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{Binding Description}"
-                                   Style="{StaticResource FieldValue}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="3"
-                                             Grid.ColumnSpan="2"
-                                             Spacing="4">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Source}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{Binding Source}"
-                                   Style="{StaticResource FieldValue}"
-                                   LineBreakMode="CharacterWrap" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="4"
-                                             Grid.ColumnSpan="2"
-                                             Spacing="6">
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Tags}"
-                                   Style="{StaticResource FieldName}" />
-                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.None}"
-                                   IsVisible="{Binding HasNoTags}"
-                                   Style="{StaticResource FieldValue}" />
-                            <FlexLayout Wrap="Wrap"
-                                        BindableLayout.ItemsSource="{Binding Tags}"
-                                        BindableLayout.ItemTemplate="{StaticResource TagTemplate}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-                <!--#endregion -->
-
-                <!--#region Game files -->
-                <Border Style="{StaticResource DetailsCard}">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="{Binding GameFilesTitle}"
-                               Style="{StaticResource FieldName}" />
-                        <VerticalStackLayout Spacing="4"
-                                             BindableLayout.ItemsSource="{Binding GameFiles}"
-                                             BindableLayout.ItemTemplate="{StaticResource GameFileTemplate}" />
-                    </VerticalStackLayout>
-                </Border>
-                <!--#endregion -->
-            </VerticalStackLayout>
-        </ScrollView>
+        <!--#region Back button -->
+        <!-- The design's back button; Windows' arrow in the title bar does the same, but is easy to miss. -->
+        <Border WidthRequest="44"
+                HeightRequest="44"
+                Margin="12"
+                HorizontalOptions="Start"
+                VerticalOptions="Start"
+                StrokeThickness="0"
+                BackgroundColor="{x:Static theme:AppColors.DetailsBackButton}"
+                SemanticProperties.Description="{x:Static texts:DisplayableText+Common.Back}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BackCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
+                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                   FontSize="22"
+                   TextColor="{x:Static theme:AppColors.DetailsText}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
+        <!--#endregion -->
     </Grid>
 </ContentPage>

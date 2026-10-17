@@ -190,6 +190,10 @@ public static class AppPalette
         public const string BackgroundLight = "#F2F4F7";
         public const string BackgroundDark = "#181B20";
 
+        /// <summary>The background, see-through: the end of a fade out of the sidebar (the desktop's mod details).</summary>
+        public const string BackgroundClearLight = "#00F2F4F7";
+        public const string BackgroundClearDark = "#00181B20";
+
         /// <summary>The text and icon of a section that is not the chosen one.</summary>
         public const string ItemTextLight = "#3E4C59";
         public const string ItemTextDark = "#C3CAD3";
