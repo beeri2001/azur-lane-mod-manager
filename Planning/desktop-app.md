@@ -228,11 +228,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings. Done
    2026-10-17.
 2. The library, read only. Done 2026-10-17.
-3. The import review and the upload, in five parts, each its own commit and test round (user, 2026-10-17):
+3. The import review and the upload, in five parts (six in the end), each its own commit and test round (user,
+   2026-10-17). Done 2026-10-18.
    1. The client for the Api's drafts: `ModDraftClient` (in `ApiIntegration`) starts a draft, sends its files and
       preview, commits or cancels it, and lists the drafts never committed; a refusal the Api names comes back as a
-      `ModDraftRefusedException` with a `ModDraftRefusal` (invalid, not found, conflict). Tested against the real Api
-      in-process. Done 2026-10-17.
+      `ModServerRefusedException` with a `ModServerRefusal` (invalid, not found, conflict; named for drafts only until
+      step 4). Tested against the real Api in-process. Done 2026-10-17.
    2. The import's start page: choose a directory or a file, or drop one on the window. Done 2026-10-17:
       `ImportPage` (`ImportViewModel`) with a drop area (a drop from the Explorer; the first of several dropped is
       taken) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
@@ -327,11 +328,29 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       name and a locked file failed, both were kept with their reasons, the database held one row per failed upload,
       proposal and file; once the name was free one was uploaded and its rows went, the other failed again and kept
       its rows, and once the file was unlocked it was uploaded too.
-4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
+4. Editing and deleting mods (with the Api's edit endpoint), and selecting several, in five parts, each its own commit
+   and test round (user, 2026-10-18):
+   1. The groundwork. Done 2026-10-18: the rules of a mod's metadata (a name, a known category and, for a skin, a known
+      subcategory, and names compared without their surrounding spaces and letter case) moved from the import review
+      into `ModMetadataValidator` in Mods (`ModMetadataProblem`), which `ImportReviewValidator` uses and the editing will
+      too. `ModEditClient` (in `ApiIntegration`) edits a mod in the same steps as `ModDraftClient` uploads one (start,
+      files, preview, commit or cancel); both send through `ApiRequestSender`, which turns a refusal the mod server
+      names into a `ModServerRefusedException`. Tested against the real Api in-process.
+   2. Editing the details on the details page: its fields editable, as in the mockup, with a bar saying what changed and
+      Discard and Save, and the validation of the import review. The page edits its own copy of the mod, not the
+      catalog's. Leaving the page with changes asks first.
+   3. The files and the preview (user, 2026-10-18): per file, each row of the game files can be replaced by choosing a
+      file or by dropping one on the row, and removed; a drop area of its own takes new files. Still open: which game
+      file a new file dropped there is. The preview can be replaced or removed. The upload shows in the progress window,
+      as the import's.
+   4. "Save as new mod" (the mod is duplicated, then the copy edited, see "What the Api still needs") and deleting a
+      mod, after asking.
+   5. Selecting several mods in the library (Ctrl+click, Shift+click; the selected card's outline tried in a couple of
+      versions), with the bar of the mockup: select all, add a tag, delete. The export comes with step 6.
 5. The preview editor and the small card image.
 6. The export.
 7. Maintenance.
 
 ### Open questions
 
-None at the moment (the last ones were answered on 2026-10-16).
+- Which game file a new file dropped on a mod's details page is (step 4, part 3; user, 2026-10-18: not yet sure).

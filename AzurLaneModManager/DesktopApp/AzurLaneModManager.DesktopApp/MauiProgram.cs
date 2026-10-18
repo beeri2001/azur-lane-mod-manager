@@ -92,7 +92,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
-        builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton<ModDraftClient>();
+        builder.Services.AddSingleton<ModEditClient>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
@@ -104,6 +106,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProgressWindowViewModel>();
 
         builder.Services.AddSingleton<ImportPlanner>();
+        builder.Services.AddSingleton<ModMetadataValidator>();
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<ThumbnailMaker>();

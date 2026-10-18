@@ -15,7 +15,7 @@ public sealed class ReviewTests
     private const string AmagiDirectory = "Amagi(CV) - Throne of Fallen Petals Mod [live2d]";
     private const string AmagiName = "Amagi(CV) - Throne of Fallen Petals Mod";
 
-    private readonly ImportReviewValidator _validator = new ImportReviewValidator();
+    private readonly ImportReviewValidator _validator = new ImportReviewValidator(new ModMetadataValidator());
 
     [Fact]
     public void AProposedModWithAKnownKindAndANewNameIsReady()

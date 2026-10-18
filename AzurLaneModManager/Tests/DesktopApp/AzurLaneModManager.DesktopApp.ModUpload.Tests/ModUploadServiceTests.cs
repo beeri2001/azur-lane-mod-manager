@@ -339,14 +339,14 @@ public sealed class ModUploadServiceTests
     private static async Task<Guid> StartDraftAsync(ApiTestHost host, ReviewedMod reviewedMod)
     {
         Guid draftId = Guid.NewGuid();
-        await new ModDraftClient(host.Client).StartAsync(CreateApi(host), draftId, reviewedMod.Draft, TestContext.Current.CancellationToken);
+        await new ModDraftClient(new ApiRequestSender(host.Client)).StartAsync(CreateApi(host), draftId, reviewedMod.Draft, TestContext.Current.CancellationToken);
         return draftId;
     }
 
     // The services as the app has them, with the failed uploads kept in the test's own database.
     private static UploadServices CreateServices(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept)
     {
-        ModDraftClient modDraftClient = new ModDraftClient(host.Client);
+        ModDraftClient modDraftClient = new ModDraftClient(new ApiRequestSender(host.Client));
         UnfinishedUploadService unfinished = new UnfinishedUploadService(modDraftClient, eventBus);
         FailedUploadService failedUploads = new FailedUploadService(kept.CreateStore(), unfinished, eventBus);
         ModUploadService upload = new ModUploadService(modDraftClient, new ProgressService(eventBus), eventBus, failedUploads, unfinished);

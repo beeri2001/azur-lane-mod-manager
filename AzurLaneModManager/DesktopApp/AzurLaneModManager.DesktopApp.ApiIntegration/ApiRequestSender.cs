@@ -1,0 +1,62 @@
+using System.Net;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiContract.Requests;
+
+namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+
+/// <summary>
+/// Sends the steps of uploads and edits to a mod server (for <see cref="ModDraftClient"/> and <see cref="ModEditClient"/>):
+/// an answer in which the mod server names why it refused the step becomes a <see cref="ModServerRefusedException"/>.
+/// </summary>
+public sealed class ApiRequestSender
+{
+    // The answers in which the mod server says why it refused a step; any other failure is an HttpRequestException.
+    private static readonly IReadOnlyDictionary<HttpStatusCode, ModServerRefusal> RefusalsByStatusCode = new Dictionary<HttpStatusCode, ModServerRefusal>
+    {
+        [HttpStatusCode.BadRequest] = ModServerRefusal.Invalid,
+        [HttpStatusCode.NotFound] = ModServerRefusal.NotFound,
+        [HttpStatusCode.Conflict] = ModServerRefusal.Conflict
+    };
+
+    private readonly HttpClient _httpClient;
+
+    public ApiRequestSender(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    /// <summary>
+    /// Send <paramref name="request"/> to <paramref name="api"/>. Returns the answer, which the caller disposes, when the
+    /// mod server took the step.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">The mod server refused the step for a reason it names.</exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    public async Task<HttpResponseMessage> SendAsync(DiscoveredApi api, ApiRequest request, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage httpRequest = request.ToHttpRequest(api.BaseUri);
+        HttpResponseMessage response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+        if (response.IsSuccessStatusCode)
+            return response;
+
+        HttpStatusCode statusCode = response.StatusCode;
+        response.Dispose();
+
+        if (RefusalsByStatusCode.TryGetValue(statusCode, out ModServerRefusal refusal))
+            throw new ModServerRefusedException(refusal);
+
+        throw new HttpRequestException($"The mod server answered {(int)statusCode}.", null, statusCode);
+    }
+
+    public static class Factory
+    {
+        // A file upload may take a while over a slow network; a mod server that stops answering still ends the step.
+        private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(10);
+
+        /// <summary>
+        /// A sender for a mod server on this PC or the local network: without the system's proxy, as the identity check.
+        /// </summary>
+        public static ApiRequestSender ForLocalNetwork() =>
+            new ApiRequestSender(new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout });
+    }
+}

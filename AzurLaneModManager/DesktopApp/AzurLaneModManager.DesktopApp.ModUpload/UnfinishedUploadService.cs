@@ -64,10 +64,10 @@ public sealed class UnfinishedUploadService
         {
             await _modDraftClient.CancelAsync(api, draftId, CancellationToken.None);
         }
-        catch (ModDraftRefusedException exception) when (exception.Refusal == ModDraftRefusal.NotFound)
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
         {
         }
-        catch (Exception exception) when (exception is ModDraftRefusedException or HttpRequestException or TaskCanceledException or JsonException)
+        catch (Exception exception) when (exception is ModServerRefusedException or HttpRequestException or TaskCanceledException or JsonException)
         {
             return false;
         }

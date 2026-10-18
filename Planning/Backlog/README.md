@@ -27,6 +27,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | To do: Windows' own arrow is not in the app's style; the pushed pages bring their own way back |
 | [Continue an unfinished upload where it stopped](continue-unfinished-uploads.md) | To do: a failed mod is sent again as a whole; sending only the files that did not arrive needs the kept mod's sources |
 | [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
+| [Infer how a skin is animated when "Skin" is chosen](infer-skin-animation-on-category-change.md) | To do: the import review leaves "How it is animated" empty when the category is switched to Skin; to be filled from the files, as the importer does |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |

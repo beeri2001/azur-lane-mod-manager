@@ -155,6 +155,9 @@ ticks a mod split from a dump as checked (user, 2026-10-17: a "Checked" tick, wi
 among the imported mods or taken on the mod server (by a mod in its library or an unfinished upload, which it refuses
 too; surrounding spaces and letter case ignored, so the library never holds two mods told apart only by case), a category that is missing or unknown, a skin without one of the
 skin subcategories or another category with one, a file without a game directory, and a split mod not checked yet.
+The rules of the metadata itself (the name, the known categories and subcategories, and how names are compared) are
+`ModMetadataValidator` in Mods since 2026-10-18 (`ModMetadataProblem`), so the editing of a mod in the desktop app
+checks them the same way; `ImportReviewValidator` adds what only an import has.
 From the problems, a mod is ready, to check (only not checked yet), invalid, or left out (`ModReviewState`). Only ready
 mods are uploaded; `TrimDraft` leaves the spaces around the name and the ship out before a draft is sent.
 
