@@ -20,6 +20,7 @@ using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 using AzurLaneModManager.WindowsStartup;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Maui.Controls.Handlers.Items;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Hosting;
@@ -28,6 +29,9 @@ namespace AzurLaneModManager.DesktopApp;
 
 public static class MauiProgram
 {
+    private const string SettingsFileName = "appsettings.json";
+    private const string LocalSettingsFileName = "appsettings.Local.json";
+
     // As wide as the sidebar of the design.
     private const double SidebarWidth = 240;
 
@@ -47,6 +51,17 @@ public static class MauiProgram
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
         builder.ConfigureFonts(AppIcons.Register);
+
+        // The settings, read as the Api reads its own: appsettings.json and the local settings file (not committed) next
+        // to the program, environment variables and "--key=value" arguments, each overriding the ones before it.
+        string[] commandLineArguments = Environment.GetCommandLineArgs();
+        builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, SettingsFileName), optional: true, reloadOnChange: false);
+        builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, LocalSettingsFileName), optional: true, reloadOnChange: false);
+        builder.Configuration.AddEnvironmentVariables();
+        builder.Configuration.AddCommandLine(commandLineArguments[1..]);
+
+        StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration, typeof(MauiProgram).Assembly);
+        storageLocations.CreateDirectories();
 
         DebugErrorReporter errorReporter = new DebugErrorReporter();
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
@@ -77,7 +92,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
-        builder.Services.AddDesktopAppDatabase(Path.Combine(FileSystem.AppDataDirectory, "desktop-app.db"));
+        builder.Services.AddDesktopAppDatabase(storageLocations.DatabasePath);
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
 

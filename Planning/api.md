@@ -13,6 +13,8 @@ write through it rather than holding their own independent copies of the truth. 
 - SQLite catalog through the shared `AzurLaneModManager.Mods.Data` project (the same mapping the phone uses) and the
   mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
+  `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
+  `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
   `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables

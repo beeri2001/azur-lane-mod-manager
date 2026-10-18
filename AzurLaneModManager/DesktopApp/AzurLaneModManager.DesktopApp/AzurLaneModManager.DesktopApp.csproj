@@ -9,6 +9,14 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.WindowsStartup\AzurLaneModManager.WindowsStartup.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ApiIntegration\AzurLaneModManager.DesktopApp.ApiIntegration.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The settings, next to the program (MauiProgram); a local appsettings.Local.json beside it is not committed. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
@@ -22,7 +30,17 @@
     <ApplicationId>com.beeri2001.azurlanemodmanager.desktopapp</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
+    <!-- The app's data goes into %LocalAppData%\AzurLaneModManager\DesktopApp\Data, next to the Api's
+         (AppStorageSettings). -->
+    <Company>AzurLaneModManager</Company>
+    <Product>DesktopApp</Product>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- MAUI puts its own files (the preferences, a cache) into %LocalAppData%\<Company>\<package name>; an unpackaged
+         app's package name is this value, or else the assembly's title. The product, so they all end up in one
+         directory. -->
+    <AssemblyMetadata Include="Microsoft.Maui.ApplicationModel.AppInfo.PackageName" Value="$(Product)" />
+  </ItemGroup>
 
   <!-- The mod server ships with the desktop app: its Windows tray program goes into the "Api" directory next to the app's
        program, where the app starts it from (ShippedApiLauncher) and the tray program finds the app again. -->

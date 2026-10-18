@@ -52,6 +52,22 @@ Library > Maintenance from the mockup comes with step 7. The mockup's "stops whe
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
 
+**Where the app keeps its data** (2026-10-18): every app's project sets `<Company>AzurLaneModManager</Company>` and its
+own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `MobileApp`). The Api and the desktop app
+build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
+`%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
+has a setting of its own (the desktop app's `DatabasePath`, for `desktop-app.db`). The desktop app reads its settings
+the way the Api does (`StorageLocations` in `DesktopApp.Data`): `appsettings.json` and the git-ignored
+`appsettings.Local.json` next to the program, environment variables (`Storage__DataDirectory`) and `--key=value`
+arguments. The environment variables are the Api's names, without a prefix: one set for the desktop app moves the Api's
+data too when the desktop app starts the shipped Api, which inherits them (their files have different names, so they
+do not collide). MAUI puts its own files (the preferences, a cache, the fonts) into
+`%LocalAppData%\<Company>\<package name>`, and an unpackaged app's package name is the assembly metadata
+`Microsoft.Maui.ApplicationModel.AppInfo.PackageName` (or else its title), so the project sets that to its product: the
+default `Data` is the directory `FileSystem.AppDataDirectory` gives, and the title (the file's description) stays. A
+moved data directory moves only the app's own files. On Android the mobile app keeps its data in its private
+files directory whatever its company and product say.
+
 **The library, read only** (built 2026-10-17, step 2; `ModLibraryPage`, `ModLibraryViewModel`), as in the mockup: the
 title with the Import button (it opens the Import section), the search with the number of mods in it, the type and
 subtype filters, and a grid of cards with as many columns as fit cards of at least 180, the phone's medium cards (three
@@ -277,7 +293,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       `ModUploadResult` in `AzurLaneModManager.DesktopApp.Uploads`) holds the review's own `ProposedMod` with the edits
       in its draft, the ticks, the chosen game directory, why it failed and the draft it left on the mod server.
       `AzurLaneModManager.DesktopApp.Data` stores them the way `Mods.Data` stores the catalog: the desktop app's own
-      SQLite database (`desktop-app.db` in the app's data directory, recreated empty when its schema version changes),
+      SQLite database (`desktop-app.db` in the app's data directory, see "Where the app keeps its data"; recreated
+      empty when its schema version changes),
       with a table and a set for each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
       the user's edits as columns of that row), whose files are in `ProposedFiles` with their place among them; a
       failed upload goes with its proposal, and the proposal with its files. `FailedUploadStore` adds, updates (a mod
