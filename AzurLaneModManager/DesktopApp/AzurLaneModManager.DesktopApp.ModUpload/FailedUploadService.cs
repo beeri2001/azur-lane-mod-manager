@@ -1,11 +1,12 @@
 using System.Text.Json;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.Data;
+using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Uploads;
+using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Reviewing;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
 /// The mods whose upload failed, kept on this PC (<see cref="FailedUploadStore"/>) until they are uploaded or forgotten.

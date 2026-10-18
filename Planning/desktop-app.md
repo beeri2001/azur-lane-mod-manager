@@ -28,6 +28,12 @@ counts the mod server's drafts (step 3, part 5), and the storage's card says it 
 build it in"). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
 
+**The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
+(the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
+here `DesktopApp.ModUpload` (the upload and the failed uploads, their events); its models are in
+`DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
+`DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
+
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
 `net10.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
 address the user typed in last time, then this PC (`127.0.0.1`, the default port: Windows waits a while on each of
@@ -56,12 +62,13 @@ a restart.
 own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `MobileApp`). The Api and the desktop app
 build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
 `%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
-has a setting of its own (the desktop app's `DatabasePath`, for `desktop-app.db`). The desktop app reads its settings
-the way the Api does (`StorageLocations` in `DesktopApp.Data`): `appsettings.json` and the git-ignored
-`appsettings.Local.json` next to the program, environment variables (`Storage__DataDirectory`) and `--key=value`
-arguments. The environment variables are the Api's names, without a prefix: one set for the desktop app moves the Api's
-data too when the desktop app starts the shipped Api, which inherits them (their files have different names, so they
-do not collide). MAUI puts its own files (the preferences, a cache, the fonts) into
+has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`; a name the Api's
+settings do not use). The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
+`Storage` directory, as the Api's is in its own): `appsettings.json` and the git-ignored `appsettings.Local.json` next
+to the program, environment variables (`Storage__DataDirectory`) and `--key=value` arguments. The environment variables
+are the Api's names, without a prefix: a `DataDirectory` set for the desktop app moves the Api's data too when the
+desktop app starts the shipped Api, which inherits it. Their files have different names, and each database refuses a
+file of another kind (see [domain-model.md](domain-model.md)), so one can never take the other's. MAUI puts its own files (the preferences, a cache, the fonts) into
 `%LocalAppData%\<Company>\<package name>`, and an unpackaged app's package name is the assembly metadata
 `Microsoft.Maui.ApplicationModel.AppInfo.PackageName` (or else its title), so the project sets that to its product: the
 default `Data` is the directory `FileSystem.AppDataDirectory` gives, and the title (the file's description) stays. A
@@ -252,7 +259,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
-      Done 2026-10-18: `ModUploadService` (in `ApiIntegration`, tested against the real Api in-process) uploads the
+      Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the
       ready mods one after the other, each as a draft with its files and preview from this PC, then commits it; a mod
       that fails (a taken name, a file that cannot be read, the mod server not answering) does not stop the others, and
       its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
@@ -292,10 +299,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       kept on this PC, so they are still there after a restart: `FailedUpload` (with `ModUploadOutcome` and
       `ModUploadResult` in `AzurLaneModManager.DesktopApp.Uploads`) holds the review's own `ProposedMod` with the edits
       in its draft, the ticks, the chosen game directory, why it failed and the draft it left on the mod server.
-      `AzurLaneModManager.DesktopApp.Data` stores them the way `Mods.Data` stores the catalog: the desktop app's own
-      SQLite database (`desktop-app.db` in the app's data directory, see "Where the app keeps its data"; recreated
-      empty when its schema version changes),
-      with a table and a set for each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
+      `AzurLaneModManager.DesktopApp.Uploads.Data` stores them the way `Mods.Data` stores the catalog, in a SQLite
+      database of their own (`failed-uploads.db` in the app's data directory, see "Where the app keeps its data";
+      recreated empty when its schema version changes, `DatabaseSchemas.FailedUploads`), with a table and a set for
+      each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
       the user's edits as columns of that row), whose files are in `ProposedFiles` with their place among them; a
       failed upload goes with its proposal, and the proposal with its files. `FailedUploadStore` adds, updates (a mod
       that fails again keeps its failed upload's id and row) and removes them one failed upload at a time. The

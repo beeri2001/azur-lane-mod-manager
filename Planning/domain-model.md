@@ -33,9 +33,15 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
 - Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
   for the Api's conflict counter.
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
-  an open item. Until then a schema version (`ModCatalogDatabase.SchemaVersion`, stored in SQLite's `user_version`)
-  guards against a database made by another version: the Api refuses to start and says to delete the database and
-  import again, the phone recreates its database (it is only a copy of the Api's catalog).
+  an open item. Until then a schema version guards against a database made by another version: the Api refuses to
+  start and says to delete the database and import again, the phone recreates its database (it is only a copy of the
+  Api's catalog). Since 2026-10-18 every database of the apps works this way through the shared
+  `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase` derives from): the kinds
+  and their versions are kept together in `DatabaseSchemas`, and the SQLite header records both, the kind as its
+  `application_id` and the version as its `user_version`. A file of another kind is never touched, only refused, so a
+  setting that points one app at another's database cannot cost it; a file made before the kinds were marked counts as
+  this kind only with this kind's version. Each database's tests record a fingerprint of its tables (EF's create
+  script) with its version, and fail when the tables change without a new version.
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 - **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length
   stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from

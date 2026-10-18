@@ -21,7 +21,7 @@ public static class ModCatalogServiceCollectionExtensions
 
         void ConfigureDatabase(DbContextOptionsBuilder options)
         {
-            // WAL mode (turned on once, see ModCatalogDatabase) lets a writer and a reader work without blocking each
+            // WAL mode (turned on once, see SqliteDatabase) lets a writer and a reader work without blocking each
             // other. Two writers that do still collide (ModInstaller lets an install/uninstall and VerifyInstalledAsync
             // write at the same time) need no setting here: Microsoft.Data.Sqlite retries a busy or locked database on
             // its own until the command timeout ("Default Timeout", 30 seconds unless set) runs out.

@@ -1,20 +1,20 @@
-using AzurLaneModManager.DesktopApp.Data.Configurations;
+using AzurLaneModManager.DesktopApp.Uploads.Data.Configurations;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Importing.Models.Planning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
-namespace AzurLaneModManager.DesktopApp.Data;
+namespace AzurLaneModManager.DesktopApp.Uploads.Data;
 
 /// <summary>
 /// Reads and writes the failed uploads kept on this PC, each with its proposal and the proposal's files, so they are still
-/// there after the app restarts. The database is created on first use (see <see cref="DesktopAppDatabase"/>).
+/// there after the app restarts. The database is created on first use (see <see cref="FailedUploadDatabase"/>).
 /// </summary>
 public sealed class FailedUploadStore
 {
-    private readonly DesktopAppDatabase _database;
+    private readonly FailedUploadDatabase _database;
 
-    public FailedUploadStore(DesktopAppDatabase database)
+    public FailedUploadStore(FailedUploadDatabase database)
     {
         _database = database;
     }
@@ -24,7 +24,7 @@ public sealed class FailedUploadStore
     /// </summary>
     public async Task<IReadOnlyList<FailedUpload>> GetFailedUploadsAsync(CancellationToken cancellationToken = default)
     {
-        await using DesktopAppDbContext database = await _database.OpenAsync(cancellationToken);
+        await using FailedUploadDbContext database = await _database.OpenAsync(cancellationToken);
 
         IQueryable<FailedUpload> query =
             from failedUpload in database.FailedUploads
@@ -45,7 +45,7 @@ public sealed class FailedUploadStore
     /// </summary>
     public async Task SaveAsync(IReadOnlyList<FailedUpload> failedUploads, IReadOnlyCollection<Guid> removedIds, CancellationToken cancellationToken = default)
     {
-        await using DesktopAppDbContext database = await _database.OpenAsync(cancellationToken);
+        await using FailedUploadDbContext database = await _database.OpenAsync(cancellationToken);
 
         IEnumerable<Guid> keptIdQuery =
             from failedUpload in failedUploads
@@ -90,7 +90,7 @@ public sealed class FailedUploadStore
     /// </summary>
     public async Task ClearLeftDraftAsync(Guid failedUploadId, CancellationToken cancellationToken = default)
     {
-        await using DesktopAppDbContext database = await _database.OpenAsync(cancellationToken);
+        await using FailedUploadDbContext database = await _database.OpenAsync(cancellationToken);
 
         IQueryable<FailedUpload> query =
             from failedUpload in database.FailedUploads
@@ -106,7 +106,7 @@ public sealed class FailedUploadStore
     }
 
     // The proposal and its files come along, each file with its place among them.
-    private static void Add(DesktopAppDbContext database, FailedUpload failedUpload)
+    private static void Add(FailedUploadDbContext database, FailedUpload failedUpload)
     {
         database.FailedUploads.Add(failedUpload);
 
@@ -116,7 +116,7 @@ public sealed class FailedUploadStore
     }
 
     // The proposal's files never change once it is planned, so only its own row is updated with the failed upload's.
-    private static void Update(DesktopAppDbContext database, FailedUpload stored, FailedUpload failedUpload)
+    private static void Update(FailedUploadDbContext database, FailedUpload stored, FailedUpload failedUpload)
     {
         database.Entry(stored).CurrentValues.SetValues(failedUpload);
 
@@ -126,7 +126,7 @@ public sealed class FailedUploadStore
     }
 
     // The proposal's files go with the proposal.
-    private static void Remove(DesktopAppDbContext database, FailedUpload stored)
+    private static void Remove(FailedUploadDbContext database, FailedUpload stored)
     {
         database.FailedUploads.Remove(stored);
         database.ProposedMods.Remove(stored.ProposedMod);

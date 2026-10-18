@@ -216,7 +216,8 @@ login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-
 each, and no other in-game mod type turned up in the user's sources.
 
 The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
-version, with a message to delete it and import again (see [domain-model.md](domain-model.md)). Version 3 (the drafts
+version, with a message to delete it and import again, and on a file that is not the catalog at all (see
+[domain-model.md](domain-model.md)). Version 3 (the drafts
 tables) needed exactly that, and the real catalog has to be recreated once; real migrations are an action point for later. The read endpoints
 return both `category` and `subCategory`.
 

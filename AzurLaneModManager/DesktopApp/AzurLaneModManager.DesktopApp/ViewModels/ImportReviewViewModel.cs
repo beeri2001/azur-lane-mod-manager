@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
-using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;

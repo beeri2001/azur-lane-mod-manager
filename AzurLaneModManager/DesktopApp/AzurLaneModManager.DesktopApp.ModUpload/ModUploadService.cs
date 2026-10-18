@@ -1,13 +1,14 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Progress;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
 /// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview

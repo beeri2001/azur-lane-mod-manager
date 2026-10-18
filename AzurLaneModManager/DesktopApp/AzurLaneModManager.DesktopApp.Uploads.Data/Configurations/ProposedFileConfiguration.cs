@@ -2,7 +2,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.DesktopApp.Data.Configurations;
+namespace AzurLaneModManager.DesktopApp.Uploads.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="ProposedFile"/> of a kept proposal is stored: its own row, pointing at its proposal, with its place

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.AppStorage\AzurLaneModManager.AppStorage.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
@@ -8,6 +9,8 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ui.Animations\AzurLaneModManager.Ui.Animations.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.WindowsStartup\AzurLaneModManager.WindowsStartup.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ApiIntegration\AzurLaneModManager.DesktopApp.ApiIntegration.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModUpload\AzurLaneModManager.DesktopApp.ModUpload.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads.Data\AzurLaneModManager.DesktopApp.Uploads.Data.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.12" />

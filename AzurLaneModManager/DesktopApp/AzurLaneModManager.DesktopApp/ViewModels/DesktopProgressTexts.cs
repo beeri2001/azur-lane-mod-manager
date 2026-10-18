@@ -1,4 +1,4 @@
-using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;

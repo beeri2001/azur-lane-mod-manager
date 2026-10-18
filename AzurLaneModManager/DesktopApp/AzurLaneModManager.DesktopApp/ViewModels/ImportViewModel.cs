@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
-using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.Uploads;

@@ -1,11 +1,12 @@
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
-using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
-using AzurLaneModManager.DesktopApp.Data;
+using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Storage;
+using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Planning;
@@ -60,7 +61,7 @@ public static class MauiProgram
         builder.Configuration.AddEnvironmentVariables();
         builder.Configuration.AddCommandLine(commandLineArguments[1..]);
 
-        StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration, typeof(MauiProgram).Assembly);
+        StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration);
         storageLocations.CreateDirectories();
 
         DebugErrorReporter errorReporter = new DebugErrorReporter();
@@ -92,7 +93,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
-        builder.Services.AddDesktopAppDatabase(storageLocations.DatabasePath);
+        builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
 

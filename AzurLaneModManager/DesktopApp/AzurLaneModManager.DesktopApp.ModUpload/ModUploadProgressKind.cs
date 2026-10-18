@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
 /// What the upload reports to the progress service; the app turns it into the progress window's texts.

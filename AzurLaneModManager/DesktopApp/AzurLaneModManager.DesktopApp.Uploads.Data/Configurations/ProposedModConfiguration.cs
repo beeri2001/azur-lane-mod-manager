@@ -2,7 +2,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.DesktopApp.Data.Configurations;
+namespace AzurLaneModManager.DesktopApp.Uploads.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="ProposedMod"/> of a failed upload is stored: its own row, with the draft and its edits as columns of

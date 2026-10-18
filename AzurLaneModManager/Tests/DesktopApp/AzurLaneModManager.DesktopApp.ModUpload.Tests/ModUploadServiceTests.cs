@@ -1,6 +1,7 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
@@ -10,7 +11,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;
+namespace AzurLaneModManager.DesktopApp.ModUpload.Tests;
 
 public sealed class ModUploadServiceTests
 {
@@ -22,7 +23,7 @@ public sealed class ModUploadServiceTests
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
         WriteMod(mods.Path, "Atago - Bunny", "aidang_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         EventBus eventBus = new EventBus(null, exception => throw exception);
         List<ModsUploaded> published = [];
         using IDisposable subscription = eventBus.Subscribe<ModsUploaded>(published.Add);
@@ -54,7 +55,7 @@ public sealed class ModUploadServiceTests
         WriteMod(mods.Path, "Atago - Bunny", "aidang_4", withPreview: false);
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         await TestMod.Factory.Create("Atago - Bunny").UploadAndCommitAsync(host);
         ModUploadService service = CreateService(host, new EventBus(null, exception => throw exception), kept);
 
@@ -71,7 +72,7 @@ public sealed class ModUploadServiceTests
         using TemporaryDirectory data = new TemporaryDirectory();
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         ModUploadService service = CreateService(host, new EventBus(null, exception => throw exception), kept);
         IReadOnlyList<ReviewedMod> reviewedMods = PlanMods(mods.Path);
         File.Delete(bundlePath);
@@ -88,10 +89,9 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         ModUploadService service = CreateService(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         reviewedMod.Draft.Name = "Takao - Renamed";
@@ -116,10 +116,9 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         EventBus eventBus = new EventBus(null, exception => throw exception);
         FailedUploadService failedUploadService = CreateFailedUploadService(host, eventBus, kept);
         ModUploadService service = CreateService(host, eventBus, failedUploadService);
@@ -142,12 +141,11 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         string textureBundlePath = Path.Combine(Path.GetDirectoryName(bundlePath)!, "gaoxiong_4_tex");
         File.WriteAllBytes(textureBundlePath, [5, 6, 7, 8]);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         EventBus eventBus = new EventBus(null, exception => throw exception);
         FailedUploadService failedUploadService = CreateFailedUploadService(host, eventBus, kept);
         ModUploadService service = CreateService(host, eventBus, failedUploadService);
@@ -171,10 +169,9 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         FailedUploadService failedUploadService = CreateFailedUploadService(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         await kept.CreateStore().SaveAsync([new FailedUpload(Guid.NewGuid(), reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, null, DateTime.UtcNow)], [], TestContext.Current.CancellationToken);
@@ -195,10 +192,9 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         FailedUploadService failedUploadService = CreateFailedUploadService(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         Guid leftDraftId = await new ModDraftClient(host.Client).StartAsync(CreateApi(host), reviewedMod.Draft, TestContext.Current.CancellationToken);
@@ -216,10 +212,9 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         EventBus eventBus = new EventBus(null, exception => throw exception);
         FailedUploadService failedUploadService = CreateFailedUploadService(host, eventBus, kept);
         ModUploadService service = CreateService(host, eventBus, failedUploadService);
@@ -240,11 +235,10 @@ public sealed class ModUploadServiceTests
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
-        using TemporaryDirectory keptDirectory = new TemporaryDirectory();
         WriteMod(mods.Path, "Atago - Bunny", "aidang_4", withPreview: false);
         string takaoBundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
-        using KeptFailedUploads kept = new KeptFailedUploads(keptDirectory.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
         FailedUploadService failedUploadService = CreateFailedUploadService(host, new EventBus(null, exception => throw exception), kept);
         IReadOnlyList<ReviewedMod> reviewedMods = PlanMods(mods.Path);
 
@@ -290,13 +284,13 @@ public sealed class ModUploadServiceTests
     }
 
     // The failed uploads are kept in the test's own database.
-    private static ModUploadService CreateService(ApiTestHost host, EventBus eventBus, KeptFailedUploads kept) =>
+    private static ModUploadService CreateService(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept) =>
         CreateService(host, eventBus, CreateFailedUploadService(host, eventBus, kept));
 
     private static ModUploadService CreateService(ApiTestHost host, EventBus eventBus, FailedUploadService failedUploadService) =>
         new ModUploadService(new ModDraftClient(host.Client), new ProgressService(eventBus), eventBus, failedUploadService);
 
-    private static FailedUploadService CreateFailedUploadService(ApiTestHost host, EventBus eventBus, KeptFailedUploads kept) =>
+    private static FailedUploadService CreateFailedUploadService(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept) =>
         new FailedUploadService(kept.CreateStore(), new ModDraftClient(host.Client), eventBus);
 
     private static DiscoveredApi CreateApi(ApiTestHost host) =>

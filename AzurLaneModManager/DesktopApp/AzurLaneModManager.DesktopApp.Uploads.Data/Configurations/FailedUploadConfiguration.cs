@@ -3,7 +3,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AzurLaneModManager.DesktopApp.Data.Configurations;
+namespace AzurLaneModManager.DesktopApp.Uploads.Data.Configurations;
 
 /// <summary>
 /// How a <see cref="FailedUpload"/> is stored: the review and why it failed, pointing at its proposal
