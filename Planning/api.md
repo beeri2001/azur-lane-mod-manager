@@ -70,7 +70,8 @@ write through it rather than holding their own independent copies of the truth. 
      while it writes, into the mod's directory in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
      length), so the client can compare the hash with its own. The path is matched ignoring letter case; sending a file
      again replaces it; `400` for a file that was not announced. `PUT /mods/{modId}/draft/preview` does the same for the
-     preview (PNG or JPEG only, kept as `preview.<extension>`, no hash, `204`), and only when the draft announced one. (The
+     preview (PNG or JPEG only, no size limit either, kept as `preview.<extension>`, no hash, `204`), and only when the
+     draft announced one; a preview can be larger than the web server's default limit of 30 MB too (seen 2026-10-18). (The
      routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
   3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
      to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
