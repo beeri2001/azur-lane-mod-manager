@@ -17,7 +17,9 @@ public sealed class ModDraftClientTests
         TestMod testMod = TestMod.Factory.Create("Uploaded mod", preview: TestMod.PngImage);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-        Guid modId = await client.StartAsync(api, testMod.Start, cancellationToken);
+        Guid modId = Guid.NewGuid();
+
+        await client.StartAsync(api, modId, testMod.Start, cancellationToken);
         List<ModDraftFile> uploadedFiles = [];
         foreach ((string targetPath, byte[] content) in testMod.Files)
             uploadedFiles.Add(await client.UploadFileAsync(api, modId, targetPath, new MemoryStream(content), cancellationToken));
@@ -44,7 +46,7 @@ public sealed class ModDraftClientTests
         await testMod.UploadAndCommitAsync(host);
 
         ModDraftRefusedException exception = await Assert.ThrowsAsync<ModDraftRefusedException>(
-            () => client.StartAsync(CreateApi(host), testMod.Start, TestContext.Current.CancellationToken));
+            () => client.StartAsync(CreateApi(host), Guid.NewGuid(), testMod.Start, TestContext.Current.CancellationToken));
 
         Assert.Equal(ModDraftRefusal.Conflict, exception.Refusal);
     }
@@ -58,7 +60,7 @@ public sealed class ModDraftClientTests
         ModDraftStart start = new ModDraftStart { Name = "No files", Category = "skin" };
 
         ModDraftRefusedException exception = await Assert.ThrowsAsync<ModDraftRefusedException>(
-            () => client.StartAsync(CreateApi(host), start, TestContext.Current.CancellationToken));
+            () => client.StartAsync(CreateApi(host), Guid.NewGuid(), start, TestContext.Current.CancellationToken));
 
         Assert.Equal(ModDraftRefusal.Invalid, exception.Refusal);
     }
@@ -72,7 +74,8 @@ public sealed class ModDraftClientTests
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Incomplete mod");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        Guid modId = await client.StartAsync(api, testMod.Start, cancellationToken);
+        Guid modId = Guid.NewGuid();
+        await client.StartAsync(api, modId, testMod.Start, cancellationToken);
 
         ModDraftRefusedException exception = await Assert.ThrowsAsync<ModDraftRefusedException>(
             () => client.CommitAsync(api, modId, cancellationToken));
@@ -89,7 +92,8 @@ public sealed class ModDraftClientTests
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Cancelled mod");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        Guid modId = await client.StartAsync(api, testMod.Start, cancellationToken);
+        Guid modId = Guid.NewGuid();
+        await client.StartAsync(api, modId, testMod.Start, cancellationToken);
 
         IReadOnlyList<ModDraft> draftsBefore = await client.GetDraftsAsync(api, cancellationToken);
         await client.CancelAsync(api, modId, cancellationToken);

@@ -8,7 +8,8 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data;
 
 /// <summary>
 /// Reads and writes the failed uploads kept on this PC, each with its proposal and the proposal's files, so they are still
-/// there after the app restarts. The database is created on first use (see <see cref="FailedUploadDatabase"/>).
+/// there after the app restarts. A failed upload goes by its proposal's id. The database is created on first use (see
+/// <see cref="FailedUploadDatabase"/>).
 /// </summary>
 public sealed class FailedUploadStore
 {
@@ -38,30 +39,31 @@ public sealed class FailedUploadStore
     }
 
     /// <summary>
-    /// Keep <paramref name="failedUploads"/> and stop keeping the failed uploads with <paramref name="removedIds"/>, all at
-    /// once. A failed upload that is new is added with its proposal and files; one already kept (the same id) is updated:
-    /// its review, why it failed, and its proposal's draft, which holds the user's edits. A removed one goes with its
-    /// proposal and files; an id that is not kept is passed over.
+    /// Keep <paramref name="failedUploads"/>, and stop keeping those of the proposals with
+    /// <paramref name="removedProposedModIds"/>, all at once. A failed upload of a proposal that has none yet is added with
+    /// the proposal and its files; one that has one is updated in its place: the review, why it failed, the draft it
+    /// left, and the proposal's draft, which holds the user's edits. A removed one goes with its proposal and files; a
+    /// proposal without a failed upload is passed over.
     /// </summary>
-    public async Task SaveAsync(IReadOnlyList<FailedUpload> failedUploads, IReadOnlyCollection<Guid> removedIds, CancellationToken cancellationToken = default)
+    public async Task SaveAsync(IReadOnlyList<FailedUpload> failedUploads, IReadOnlyCollection<Guid> removedProposedModIds, CancellationToken cancellationToken = default)
     {
         await using FailedUploadDbContext database = await _database.OpenAsync(cancellationToken);
 
         IEnumerable<Guid> keptIdQuery =
             from failedUpload in failedUploads
-            select failedUpload.Id;
+            select failedUpload.ProposedMod.Id;
 
-        List<Guid> touchedIds = keptIdQuery.Concat(removedIds).ToList();
+        List<Guid> touchedIds = keptIdQuery.Concat(removedProposedModIds).ToList();
 
         IQueryable<FailedUpload> storedQuery =
             from failedUpload in database.FailedUploads.Include(entity => entity.ProposedMod)
-            where touchedIds.Contains(failedUpload.Id)
+            where touchedIds.Contains(EF.Property<Guid>(failedUpload, FailedUploadConfiguration.ProposedModIdProperty))
             select failedUpload;
 
         List<FailedUpload> storedFailedUploads = await storedQuery.ToListAsync(cancellationToken);
-        Dictionary<Guid, FailedUpload> storedById = storedFailedUploads.ToDictionary(failedUpload => failedUpload.Id);
+        Dictionary<Guid, FailedUpload> storedById = storedFailedUploads.ToDictionary(failedUpload => failedUpload.ProposedMod.Id);
 
-        foreach (Guid removedId in removedIds)
+        foreach (Guid removedId in removedProposedModIds)
         {
             if (storedById.TryGetValue(removedId, out FailedUpload? stored))
                 Remove(database, stored);
@@ -69,7 +71,7 @@ public sealed class FailedUploadStore
 
         foreach (FailedUpload failedUpload in failedUploads)
         {
-            if (storedById.TryGetValue(failedUpload.Id, out FailedUpload? stored))
+            if (storedById.TryGetValue(failedUpload.ProposedMod.Id, out FailedUpload? stored))
                 Update(database, stored, failedUpload);
             else
                 Add(database, failedUpload);
@@ -79,29 +81,32 @@ public sealed class FailedUploadStore
     }
 
     /// <summary>
-    /// Stop keeping the failed upload with this id, with its proposal and files. Does nothing when it is not kept.
+    /// Stop keeping the failed upload of the proposal with this id, with the proposal and its files. Does nothing when it
+    /// has none.
     /// </summary>
-    public Task RemoveAsync(Guid failedUploadId, CancellationToken cancellationToken = default) =>
-        SaveAsync([], [failedUploadId], cancellationToken);
+    public Task RemoveAsync(Guid proposedModId, CancellationToken cancellationToken = default) =>
+        SaveAsync([], [proposedModId], cancellationToken);
 
     /// <summary>
-    /// Forget the draft the failed upload with this id left on the mod server, once it was dropped there. Does nothing
-    /// when the failed upload is not kept.
+    /// Forget the draft the failed upload of the proposal with this id left on a mod server, once it was dropped there.
+    /// Does nothing when the proposal has no failed upload.
     /// </summary>
-    public async Task ClearLeftDraftAsync(Guid failedUploadId, CancellationToken cancellationToken = default)
+    public async Task ClearLeftDraftAsync(Guid proposedModId, CancellationToken cancellationToken = default)
     {
         await using FailedUploadDbContext database = await _database.OpenAsync(cancellationToken);
 
         IQueryable<FailedUpload> query =
             from failedUpload in database.FailedUploads
-            where failedUpload.Id == failedUploadId
+            where EF.Property<Guid>(failedUpload, FailedUploadConfiguration.ProposedModIdProperty) == proposedModId
             select failedUpload;
 
         FailedUpload? stored = await query.FirstOrDefaultAsync(cancellationToken);
         if (stored is null)
             return;
 
-        database.Entry(stored).Property(entity => entity.LeftDraftId).CurrentValue = null;
+        EntityEntry<FailedUpload> entry = database.Entry(stored);
+        entry.Property(entity => entity.LeftDraftId).CurrentValue = null;
+        entry.Property(entity => entity.LeftDraftServer).CurrentValue = null;
         await database.SaveChangesAsync(cancellationToken);
     }
 

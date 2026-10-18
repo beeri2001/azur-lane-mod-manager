@@ -26,10 +26,19 @@ public sealed class ModDraftService
     }
 
     /// <summary>
-    /// Check the metadata and open a draft for it. Returns the id the mod will get.
+    /// Check the metadata and open a draft for it with <paramref name="modId"/>, the id the mod will get. The client
+    /// chooses the id, so it knows the draft also when the answer to its start never arrived, and can send the start again:
+    /// a draft with this id and name is that start's, and stays as it is. Returns whether the draft was opened now.
     /// </summary>
-    public async Task<Guid> StartAsync(ModDraftStart start, CancellationToken cancellationToken = default)
+    /// <exception cref="ModDraftException">
+    /// The id is empty, or the metadata misses a name, a category or files, or names a file that is not a game path (400);
+    /// the id is another draft's or a mod's, or the name is taken by a mod or another draft (409).
+    /// </exception>
+    public async Task<bool> StartAsync(Guid modId, ModDraftStart start, CancellationToken cancellationToken = default)
     {
+        if (modId == Guid.Empty)
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "The mod needs an id.");
+
         string name = start.Name.Trim();
         if (name.Length == 0)
             throw new ModDraftException(StatusCodes.Status400BadRequest, "The mod needs a name.");
@@ -42,13 +51,25 @@ public sealed class ModDraftService
 
         List<string> filePaths = CheckFilePaths(start.FilePaths);
 
+        ModDraft? existingDraft = await _modDraftStore.GetDraftAsync(modId, cancellationToken);
+        if (existingDraft is not null)
+        {
+            if (existingDraft.Name == name)
+                return false;
+
+            throw new ModDraftException(StatusCodes.Status409Conflict, "Another draft has this id.");
+        }
+
+        if (await _modCatalogStore.GetModAsync(modId, cancellationToken) is not null)
+            throw new ModDraftException(StatusCodes.Status409Conflict, "A mod has this id already.");
+
         if (await _modCatalogStore.ModNameExistsAsync(name, cancellationToken) || await _modDraftStore.DraftNameExistsAsync(name, cancellationToken))
             throw new ModDraftException(StatusCodes.Status409Conflict, $"A mod named '{name}' already exists, or is being drafted.");
 
         DateTime now = DateTime.UtcNow;
         ModDraft draft = new()
         {
-            Id = Guid.NewGuid(),
+            Id = modId,
             Name = name,
             Description = start.Description,
             Authors = start.Authors.ToList(),
@@ -65,7 +86,7 @@ public sealed class ModDraftService
 
         await _modDraftStore.AddDraftAsync(draft, cancellationToken);
 
-        return draft.Id;
+        return true;
     }
 
     /// <summary>

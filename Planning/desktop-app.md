@@ -30,7 +30,7 @@ building, as the user left it open: the sidebar, three status cards and two colu
 
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
-here `DesktopApp.ModUpload` (the upload and the failed uploads, their events); its models are in
+here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events); its models are in
 `DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
@@ -175,7 +175,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 5. **Import** ([importer.md](importer.md)): pick a directory or a file (or drop it on the window), the `ImportPlanner` proposes
    mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the game
    directory of a loose bundle, the category, a name that is not unique) and only valid mods can be accepted. Then the
-   upload: a draft per mod (`POST /mods/drafts`, the files and the preview, then the commit), with its progress in the
+   upload: a draft per mod (`POST /mods/{modId}/draft`, the files and the preview, then the commit), with its progress in the
    progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to drop; resuming one is
    for later (user, 2026-10-17).
    Our own format comes first: a directory with `mod-metadata.almm.json` is read from that file and validated
@@ -288,30 +288,36 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
       one means importing its directory again; continuing would need the app to remember each draft's source
-      directory on this PC. Done 2026-10-18: `UnfinishedUploadsViewModel` reads the mod server's drafts when it is
-      found, after an upload, after a drop and when the import's start shows, and leaves out the drafts named like a
-      mod of an upload that runs now (`ModUploadService.IsUploading`, by name so it also covers a draft the mod server
-      is still starting), so a running upload cannot be dropped. The start page lists
+      directory on this PC. Done 2026-10-18: `UnfinishedUploadService` (in `DesktopApp.ModUpload`) lists a mod server's
+      drafts, leaving out those of an upload that runs now (`ModUploadService` chooses each draft's id before the upload
+      starts and tells it, so also a draft the mod server is still starting), so a running upload cannot be dropped;
+      it drops them, and publishes `UnfinishedUploadsChanged` when one is dropped, by the user or by the app.
+      `UnfinishedUploadsViewModel` reads the list when the mod server is found, after an upload, when one is dropped
+      and when the import's start shows. The start page lists
       them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
       cancels the draft, and one the mod server did not drop stays in the list. The home page's card says how many
       are left and opens the import; it tells "not connected" and "could not be read" apart from "none".
    6. Checking failed mods again (user, 2026-10-18, after part 5). Done 2026-10-18: the mods whose upload failed are
       kept on this PC, so they are still there after a restart: `FailedUpload` (with `ModUploadOutcome` and
       `ModUploadResult` in `AzurLaneModManager.DesktopApp.Uploads`) holds the review's own `ProposedMod` with the edits
-      in its draft, the ticks, the chosen game directory, why it failed and the draft it left on the mod server.
+      in its draft, the ticks, the chosen game directory, why it failed, and the draft it left with the mod server that
+      holds it (a draft on another mod server is only dropped once that one is found again). A proposal has one failed
+      upload at most, which goes by the proposal's id.
       `AzurLaneModManager.DesktopApp.Uploads.Data` stores them the way `Mods.Data` stores the catalog, in a SQLite
       database of their own (`failed-uploads.db` in the app's data directory, see "Where the app keeps its data";
       recreated empty when its schema version changes, `DatabaseSchemas.FailedUploads`), with a table and a set for
       each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
       the user's edits as columns of that row), whose files are in `ProposedFiles` with their place among them; a
       failed upload goes with its proposal, and the proposal with its files. `FailedUploadStore` adds, updates (a mod
-      that fails again keeps its failed upload's id and row) and removes them one failed upload at a time. The
+      that fails again keeps its proposal, so its failed upload is updated in its place) and removes them one failed
+      upload at a time. The
       importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
       uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
       review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
       files again), each mod's details saying why its last upload failed. The drafts they left on the mod server, which
       hold their names, are dropped first, and again when their upload starts for those the mod server could not be
-      reached for. A mod reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
+      reached for; a draft start whose answer never arrived is dropped too, by the id the app chose for it. A mod
+      reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
       once uploaded it is no longer kept, and when it fails again it is kept with the new reason; while it is being
       uploaded it is not listed or reviewed again. With mods not uploaded or unfinished uploads to list, the drop area
       takes only the height it needs and the lists scroll in the rest. Checked in Windows Sandbox (with the JSON file

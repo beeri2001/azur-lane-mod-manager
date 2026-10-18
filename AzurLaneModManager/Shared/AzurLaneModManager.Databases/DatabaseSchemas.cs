@@ -17,7 +17,8 @@ public static class DatabaseSchemas
     public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 4);
 
     /// <summary>
-    /// The desktop app's failed uploads. 1: first version.
+    /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
+    /// mod server holds the draft it left.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 1);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 2);
 }

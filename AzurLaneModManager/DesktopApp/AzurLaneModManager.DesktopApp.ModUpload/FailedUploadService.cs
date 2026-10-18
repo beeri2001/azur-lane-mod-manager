@@ -1,6 +1,4 @@
-using System.Text.Json;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.Events;
@@ -9,28 +7,25 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
-/// The mods whose upload failed, kept on this PC (<see cref="FailedUploadStore"/>) until they are uploaded or forgotten.
-/// When an upload ends its failed mods are kept (<see cref="KeepAsync"/>); a mod checked again
-/// (<see cref="CheckAgainAsync"/>) takes the place of the failed upload it came from, so once it is uploaded it is no
-/// longer kept, and when it fails again it is kept with the new reason. Publishes <see cref="FailedUploadsChanged"/>.
+/// The mods whose upload failed, kept on this PC (<see cref="FailedUploadStore"/>) until they are uploaded or forgotten,
+/// each by its proposal. When an upload ends its failed mods are kept (<see cref="KeepAsync"/>); a mod reviewed again
+/// (<see cref="CheckAgainAsync"/>) keeps its proposal, so once it is uploaded its failed upload goes, and when it fails
+/// again its failed upload is updated with the new reason. Publishes <see cref="FailedUploadsChanged"/>.
 /// </summary>
 public sealed class FailedUploadService
 {
     private readonly FailedUploadStore _store;
-    private readonly ModDraftClient _modDraftClient;
+    private readonly UnfinishedUploadService _unfinishedUploadService;
     private readonly IEventBus _eventBus;
-    // One check again or keep at a time, so a check never restores a failed upload that an ending upload replaces.
-    private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
     private readonly Lock _lock = new Lock();
-    // The failed upload each mod checked again came from, so the mod's next upload replaces it.
-    private readonly Dictionary<ReviewedMod, FailedUpload> _failedUploadsByMod = [];
-    // The failed uploads whose mods are being uploaded again right now: not listed, and not checked again meanwhile.
-    private readonly HashSet<Guid> _failedUploadIdsBeingUploaded = [];
+    // The proposals of the mods being uploaded right now: their failed uploads are not listed, and not checked again
+    // meanwhile. An upload marks its mods before it starts and unmarks them only once their failures are kept.
+    private readonly HashSet<Guid> _proposedModIdsBeingUploaded = [];
 
-    public FailedUploadService(FailedUploadStore store, ModDraftClient modDraftClient, IEventBus eventBus)
+    public FailedUploadService(FailedUploadStore store, UnfinishedUploadService unfinishedUploadService, IEventBus eventBus)
     {
         _store = store;
-        _modDraftClient = modDraftClient;
+        _unfinishedUploadService = unfinishedUploadService;
         _eventBus = eventBus;
     }
 
@@ -39,197 +34,135 @@ public sealed class FailedUploadService
     /// </summary>
     public async Task<IReadOnlyList<FailedUpload>> GetFailedUploadsAsync()
     {
+        // An upload that ends while the store is read removes its mods' failed uploads and only then unmarks them, so a
+        // mod marked when the read started stays out too: what was read may still hold its failed upload.
+        HashSet<Guid> markedBeforeReading;
+        lock (_lock)
+            markedBeforeReading = new HashSet<Guid>(_proposedModIdsBeingUploaded);
+
         IReadOnlyList<FailedUpload> failedUploads = await _store.GetFailedUploadsAsync();
 
         lock (_lock)
-            return LeaveOutBeingUploaded(failedUploads);
-    }
-
-    /// <summary>
-    /// The kept failed uploads as reviewed mods, with the user's edits, to review and upload again. First the drafts they
-    /// left on <paramref name="api"/> are dropped, as those hold the mods' names there; without a mod server (null) they
-    /// stay, and are dropped on a later check.
-    /// </summary>
-    public async Task<IReadOnlyList<ReviewedMod>> CheckAgainAsync(DiscoveredApi? api)
-    {
-        await _gate.WaitAsync();
-        try
         {
-            if (api is not null)
-            {
-                foreach (FailedUpload failedUpload in await GetFailedUploadsAsync())
-                {
-                    if (failedUpload.LeftDraftId is Guid leftDraftId && await TryDropDraftAsync(api, leftDraftId))
-                        await _store.ClearLeftDraftAsync(failedUpload.Id);
-                }
-            }
+            IEnumerable<FailedUpload> query =
+                from failedUpload in failedUploads
+                where !markedBeforeReading.Contains(failedUpload.ProposedMod.Id)
+                where !_proposedModIdsBeingUploaded.Contains(failedUpload.ProposedMod.Id)
+                select failedUpload;
 
-            IReadOnlyList<FailedUpload> keptFailedUploads = await _store.GetFailedUploadsAsync();
-
-            lock (_lock)
-                return RestoreWaiting(keptFailedUploads);
-        }
-        finally
-        {
-            _gate.Release();
+            return query.ToList();
         }
     }
 
     /// <summary>
-    /// How the last upload of a mod checked again (<see cref="CheckAgainAsync"/>) ended; null for any other mod.
+    /// The failed uploads to review and upload again (each one's <see cref="FailedUpload.Restore"/> gives the mod with the
+    /// user's edits, and its <see cref="FailedUpload.Outcome"/> why it failed). First the drafts they left on
+    /// <paramref name="api"/> are dropped, as those hold the mods' names there; without a mod server (null) they stay, and
+    /// are dropped when the mods' upload starts.
     /// </summary>
-    public ModUploadOutcome? FindLastOutcome(ReviewedMod mod)
+    public async Task<IReadOnlyList<FailedUpload>> CheckAgainAsync(DiscoveredApi? api)
     {
-        lock (_lock)
-            return _failedUploadsByMod.GetValueOrDefault(mod)?.Outcome;
+        if (api is not null)
+            await DropLeftDraftsAsync(api, await GetFailedUploadsAsync());
+
+        return await GetFailedUploadsAsync();
     }
 
     /// <summary>
-    /// Stop keeping the failed upload with this id. A draft it left on the mod server stays there, among the unfinished
-    /// uploads.
+    /// Stop keeping the failed upload of the proposal with this id. A draft it left on the mod server stays there, among
+    /// the unfinished uploads.
     /// </summary>
-    public async Task ForgetAsync(Guid failedUploadId)
+    public async Task ForgetAsync(Guid proposedModId)
     {
-        await _store.RemoveAsync(failedUploadId);
+        await _store.RemoveAsync(proposedModId);
 
         _eventBus.Publish(new FailedUploadsChanged());
     }
 
     /// <summary>
-    /// An upload of <paramref name="mods"/> to <paramref name="api"/> starts: the failed uploads that mods checked again
-    /// came from are not listed or checked again until it ends (<see cref="KeepAsync"/>). The drafts they left on the mod
-    /// server that are still there (it could not be reached when they were checked again) are dropped first, as those hold
-    /// the mods' names there.
+    /// An upload of <paramref name="mods"/> to <paramref name="api"/> starts: the failed uploads of mods reviewed again
+    /// are not listed or checked again until it ends (<see cref="KeepAsync"/>), and the drafts they left there that are
+    /// still there (the mod server could not be reached when they were checked again) are dropped, as those hold the
+    /// mods' names.
     /// </summary>
     public async Task UploadingAsync(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods)
     {
-        List<(ReviewedMod Mod, FailedUpload FailedUpload)> checkedAgainMods = [];
+        HashSet<Guid> proposedModIds = ProposedModIdsOf(mods);
         lock (_lock)
-        {
-            foreach (ReviewedMod mod in mods)
-            {
-                if (_failedUploadsByMod.TryGetValue(mod, out FailedUpload? failedUpload) && _failedUploadIdsBeingUploaded.Add(failedUpload.Id))
-                    checkedAgainMods.Add((mod, failedUpload));
-            }
-        }
+            _proposedModIdsBeingUploaded.UnionWith(proposedModIds);
 
-        if (checkedAgainMods.Count == 0)
+        IReadOnlyList<FailedUpload> failedUploads = await _store.GetFailedUploadsAsync();
+
+        IEnumerable<FailedUpload> checkedAgainQuery =
+            from failedUpload in failedUploads
+            where proposedModIds.Contains(failedUpload.ProposedMod.Id)
+            select failedUpload;
+
+        List<FailedUpload> checkedAgain = checkedAgainQuery.ToList();
+
+        if (checkedAgain.Count == 0)
             return;
 
         _eventBus.Publish(new FailedUploadsChanged());
-
-        foreach ((ReviewedMod mod, FailedUpload failedUpload) in checkedAgainMods)
-        {
-            if (failedUpload.LeftDraftId is not Guid leftDraftId || !await TryDropDraftAsync(api, leftDraftId))
-                continue;
-
-            await _store.ClearLeftDraftAsync(failedUpload.Id);
-            lock (_lock)
-                _failedUploadsByMod[mod] = failedUpload.WithoutLeftDraft();
-        }
+        await DropLeftDraftsAsync(api, checkedAgain);
     }
 
     /// <summary>
-    /// Keep the mods of an upload that ended whose upload failed, and stop keeping the failed uploads that mods checked
-    /// again came from. A mod checked again that fails once more keeps the draft its earlier failure left, when the
-    /// mod server could not drop it. A mod of <paramref name="mods"/> without a result (the upload stopped before it)
-    /// keeps its failed upload, which is listed again.
+    /// Keep the mods of an upload to <paramref name="api"/> that ended whose upload failed, and stop keeping the failed
+    /// uploads of mods reviewed again that were uploaded now. A mod that fails once more keeps the draft its earlier
+    /// failure left, when that was not dropped. A mod of <paramref name="mods"/> without a result (the upload stopped
+    /// before it) keeps its failed upload, which is listed again.
     /// </summary>
-    public async Task KeepAsync(IReadOnlyList<ReviewedMod> mods, IReadOnlyList<ModUploadResult> results)
+    public async Task KeepAsync(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods, IReadOnlyList<ModUploadResult> results)
     {
-        await _gate.WaitAsync();
         try
         {
+            IReadOnlyList<FailedUpload> keptFailedUploads = await _store.GetFailedUploadsAsync();
+            Dictionary<Guid, FailedUpload> keptByProposedModId = keptFailedUploads.ToDictionary(failedUpload => failedUpload.ProposedMod.Id);
+
             List<FailedUpload> failedUploads = [];
             List<Guid> uploadedIds = [];
-            lock (_lock)
+            foreach (ModUploadResult result in results)
             {
-                foreach (ModUploadResult result in results)
-                {
-                    FailedUpload? checkedAgain = _failedUploadsByMod.GetValueOrDefault(result.Mod);
-                    if (result.Outcome != ModUploadOutcome.Uploaded)
-                        failedUploads.Add(FailedUpload.Factory.Create(result, checkedAgain));
-                    else if (checkedAgain is not null)
-                        uploadedIds.Add(checkedAgain.Id);
-                }
+                Guid proposedModId = result.Mod.ProposedMod.Id;
+                FailedUpload? earlierFailedUpload = keptByProposedModId.GetValueOrDefault(proposedModId);
+                if (result.Outcome != ModUploadOutcome.Uploaded)
+                    failedUploads.Add(FailedUpload.Factory.Create(result, api.BaseUri, earlierFailedUpload));
+                else if (earlierFailedUpload is not null)
+                    uploadedIds.Add(proposedModId);
             }
 
-            try
-            {
-                await _store.SaveAsync(failedUploads, uploadedIds);
-            }
-            finally
-            {
-                lock (_lock)
-                    ForgetCheckedAgain(mods);
-            }
+            await _store.SaveAsync(failedUploads, uploadedIds);
         }
         finally
         {
-            _gate.Release();
+            HashSet<Guid> proposedModIds = ProposedModIdsOf(mods);
+            lock (_lock)
+                _proposedModIdsBeingUploaded.ExceptWith(proposedModIds);
         }
 
         _eventBus.Publish(new FailedUploadsChanged());
     }
 
-    // A draft that is gone already counts as dropped.
-    private async Task<bool> TryDropDraftAsync(DiscoveredApi api, Guid draftId)
+    private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedMod> mods)
     {
-        try
-        {
-            await _modDraftClient.CancelAsync(api, draftId, CancellationToken.None);
-            return true;
-        }
-        catch (ModDraftRefusedException exception) when (exception.Refusal == ModDraftRefusal.NotFound)
-        {
-            return true;
-        }
-        catch (Exception exception) when (exception is ModDraftRefusedException or HttpRequestException or TaskCanceledException or JsonException)
-        {
-            return false;
-        }
+        IEnumerable<Guid> query =
+            from mod in mods
+            select mod.ProposedMod.Id;
+
+        return query.ToHashSet();
     }
 
-    private List<FailedUpload> LeaveOutBeingUploaded(IReadOnlyList<FailedUpload> failedUploads)
+    // Only a draft on this mod server can be dropped here; one on another stays until that one is found again.
+    private async Task DropLeftDraftsAsync(DiscoveredApi api, IReadOnlyList<FailedUpload> failedUploads)
     {
-        IEnumerable<FailedUpload> query =
-            from failedUpload in failedUploads
-            where !_failedUploadIdsBeingUploaded.Contains(failedUpload.Id)
-            select failedUpload;
-
-        return query.ToList();
-    }
-
-    // The mods of an earlier check that were never uploaded (its review was cancelled) are replaced by these.
-    private List<ReviewedMod> RestoreWaiting(IReadOnlyList<FailedUpload> keptFailedUploads)
-    {
-        IEnumerable<ReviewedMod> notUploadingQuery =
-            from pair in _failedUploadsByMod
-            where !_failedUploadIdsBeingUploaded.Contains(pair.Value.Id)
-            select pair.Key;
-
-        List<ReviewedMod> notUploadingMods = notUploadingQuery.ToList();
-
-        foreach (ReviewedMod notUploadingMod in notUploadingMods)
-            _failedUploadsByMod.Remove(notUploadingMod);
-
-        List<ReviewedMod> mods = [];
-        foreach (FailedUpload failedUpload in LeaveOutBeingUploaded(keptFailedUploads))
+        foreach (FailedUpload failedUpload in failedUploads)
         {
-            ReviewedMod mod = failedUpload.Restore();
-            _failedUploadsByMod[mod] = failedUpload;
-            mods.Add(mod);
-        }
+            if (failedUpload.LeftDraftId is not Guid leftDraftId || failedUpload.LeftDraftServer != api.BaseUri)
+                continue;
 
-        return mods;
-    }
-
-    private void ForgetCheckedAgain(IReadOnlyList<ReviewedMod> mods)
-    {
-        foreach (ReviewedMod mod in mods)
-        {
-            if (_failedUploadsByMod.Remove(mod, out FailedUpload? failedUpload))
-                _failedUploadIdsBeingUploaded.Remove(failedUpload.Id);
+            if (await _unfinishedUploadService.TryDropAsync(api, leftDraftId))
+                await _store.ClearLeftDraftAsync(failedUpload.ProposedMod.Id);
         }
     }
 }

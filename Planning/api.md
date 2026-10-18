@@ -64,9 +64,12 @@ write through it rather than holding their own independent copies of the truth. 
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
-  1. `POST /mods/drafts` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors, source, the
-     game paths of the files to expect, and whether a preview follows) answers `201` with the id the mod will get,
-     a plain GUID as JSON. `409` when a mod with that name exists or is being drafted; `400` for no name, no
+  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
+     source, the game paths of the files to expect, and whether a preview follows) opens the draft and answers `201`.
+     The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering
+     with an id the Api chose), so it knows the draft also when the answer never arrived, and can cancel it or send the
+     start again: a draft with that id and name is that start's, and the answer is `200`. `409` when a mod with that
+     name exists or is being drafted, or the id is another draft's or a mod's; `400` for an empty id, no name, no
      category, no files, a game path that leaves the mod's directory, or the same path twice.
   2. `PUT /mods/{modId}/draft/files/{game path}` streams one announced file as the body (no size limit; the Api hashes
      while it writes, into the mod's directory in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
@@ -86,7 +89,7 @@ write through it rather than holding their own independent copies of the truth. 
   stale-directory cleanup counts a draft's directory as pointed to, like a mod's. The commit is one database transaction: the mod
   is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
-  `start` (or restarted) finds its draft again by name, sends the files that are still missing and commits. The requests are
+  `start` (or restarted) finds its draft again by its id, sends the files that are still missing and commits. The requests are
   `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
   `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in ApiContract. Like all endpoints they have no login:
   everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).

@@ -94,6 +94,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
+        builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
 

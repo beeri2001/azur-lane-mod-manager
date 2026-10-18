@@ -15,16 +15,16 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// The uploads the mod server holds as drafts that were never committed (an upload the app could not finish, or one that
-/// was stopped): listed on the import's start, where each can be dropped, and counted on the home page's card, which
-/// opens the import. Finishing one means importing its directory again. The list is read again when the mod server is
-/// found, after an upload, after a drop, and when the import's start shows; an upload that runs now is left out.
+/// The uploads the mod server holds as drafts that were never committed (<see cref="UnfinishedUploadService"/>): listed
+/// on the import's start, where each can be dropped, and counted on the home page's card, which opens the import.
+/// Finishing one means importing its directory again. The list is read again when the mod server is found, after an
+/// upload, when one is dropped (by the user, or by the app when a mod is checked again), and when the import's start
+/// shows; an upload that runs now is left out.
 /// </summary>
 public sealed class UnfinishedUploadsViewModel : ViewModelBase
 {
-    private readonly ModDraftClient _modDraftClient;
+    private readonly UnfinishedUploadService _unfinishedUploadService;
     private readonly DesktopApiDiscovery _discovery;
-    private readonly ModUploadService _modUploadService;
     private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
     private IReadOnlyList<UnfinishedUploadItem> _uploads = [];
 
@@ -56,18 +56,16 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
     public ICommand DropCommand { get; }
 
     public UnfinishedUploadsViewModel(
-        ModDraftClient modDraftClient,
+        UnfinishedUploadService unfinishedUploadService,
         DesktopApiDiscovery discovery,
-        ModUploadService modUploadService,
         SectionNavigator sectionNavigator,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
     {
-        _modDraftClient = modDraftClient;
+        _unfinishedUploadService = unfinishedUploadService;
         _discovery = discovery;
-        _modUploadService = modUploadService;
 
         Card = new StatusCard(DisplayableText.Desktop.UnfinishedUploads, CreateAsyncCommand("Opening the import", () => sectionNavigator.ShowAsync(DesktopSection.Import)));
         LoadCommand = CreateAsyncCommand("Reading the unfinished uploads", LoadAsync);
@@ -76,7 +74,8 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
-        eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModsUploaded>(_ => LoadAsync(), EventDelivery.OnMainThread);
+        eventBus.Subscribe<UnfinishedUploadsChanged>(_ => LoadAsync(), EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -110,7 +109,7 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
         IReadOnlyList<ModDraft> drafts;
         try
         {
-            drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
+            drafts = await _unfinishedUploadService.GetUnfinishedUploadsAsync(api);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -121,7 +120,6 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
 
         IEnumerable<UnfinishedUploadItem> query =
             from draft in drafts
-            where !_modUploadService.IsUploading(draft.Name)
             select new UnfinishedUploadItem(draft);
 
         List<UnfinishedUploadItem> uploads = query.ToList();
@@ -139,27 +137,16 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
         Card.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.UnfinishedUploadsNotConnected, AppColors.StatusNotInstalled, needsAttention: false);
     }
 
-    // Either way the list is read again: a draft that is gone (dropped elsewhere, or finished meanwhile) leaves it, and
-    // one the mod server did not drop (it could not be reached, or the draft is being committed) stays in it.
+    // A drop publishes UnfinishedUploadsChanged, which reads the list again; one the mod server did not drop (it could not
+    // be reached, or the draft is being committed) stays in it, so the list is read again then too.
     private async Task DropAsync(UnfinishedUploadItem upload)
     {
         DiscoveredApi? api = _discovery.Api;
-        if (_discovery.State == ApiDiscoveryState.Found && api is not null)
-        {
-            try
-            {
-                await _modDraftClient.CancelAsync(api, upload.Draft.Id, CancellationToken.None);
-            }
-            catch (Exception exception) when (exception is ModDraftRefusedException or HttpRequestException or TaskCanceledException)
-            {
-            }
-        }
+        if (_discovery.State == ApiDiscoveryState.Found && api is not null && await _unfinishedUploadService.TryDropAsync(api, upload.Draft.Id))
+            return;
 
         await LoadAsync();
     }
-
-    private Task OnModsUploaded(ModsUploaded upload) =>
-        LoadAsync();
 
     private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
     {

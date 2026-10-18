@@ -32,20 +32,19 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
-    /// Start a draft of a mod on <paramref name="api"/>. Returns the draft's id, which the mod keeps once committed.
+    /// Start a draft of a mod on <paramref name="api"/> with <paramref name="modId"/>, a new id the mod keeps once
+    /// committed. Knowing the id beforehand, the caller can cancel the draft also when the answer never arrived. Sending
+    /// the same start again leaves the draft as it is.
     /// </summary>
     /// <exception cref="ModDraftRefusedException">
-    /// <see cref="ModDraftRefusal.Conflict"/>: a mod with that name exists or is being drafted;
+    /// <see cref="ModDraftRefusal.Conflict"/>: a mod with that name exists or is being drafted, or the id is taken;
     /// <see cref="ModDraftRefusal.Invalid"/>: the metadata or a file path is not valid.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
-    /// <exception cref="JsonException">The answer was not a draft's id.</exception>
-    public async Task<Guid> StartAsync(DiscoveredApi api, ModDraftStart start, CancellationToken cancellationToken)
+    public async Task StartAsync(DiscoveredApi api, Guid modId, ModDraftStart start, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await SendAsync(api, new StartModDraftRequest(start), cancellationToken);
-
-        return await response.Content.ReadFromJsonAsync<Guid>(_jsonOptions, cancellationToken);
+        using HttpResponseMessage response = await SendAsync(api, new StartModDraftRequest(modId, start), cancellationToken);
     }
 
     /// <summary>

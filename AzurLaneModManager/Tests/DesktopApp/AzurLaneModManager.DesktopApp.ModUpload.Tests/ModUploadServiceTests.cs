@@ -27,9 +27,9 @@ public sealed class ModUploadServiceTests
         EventBus eventBus = new EventBus(null, exception => throw exception);
         List<ModsUploaded> published = [];
         using IDisposable subscription = eventBus.Subscribe<ModsUploaded>(published.Add);
-        ModUploadService service = CreateService(host, eventBus, kept);
+        UploadServices services = CreateServices(host, eventBus, kept);
 
-        IReadOnlyList<ModUploadResult> results = await service.UploadAsync(CreateApi(host), PlanMods(mods.Path));
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), PlanMods(mods.Path));
         List<Mod> catalog = await host.GetModsAsync();
 
         IEnumerable<string> nameQuery =
@@ -57,9 +57,9 @@ public sealed class ModUploadServiceTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
         await TestMod.Factory.Create("Atago - Bunny").UploadAndCommitAsync(host);
-        ModUploadService service = CreateService(host, new EventBus(null, exception => throw exception), kept);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
 
-        IReadOnlyList<ModUploadResult> results = await service.UploadAsync(CreateApi(host), PlanMods(mods.Path));
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), PlanMods(mods.Path));
 
         Assert.Equal([ModUploadOutcome.NameTaken, ModUploadOutcome.Uploaded], results.Select(result => result.Outcome));
         Assert.Equal(2, (await host.GetModsAsync()).Count);
@@ -73,11 +73,11 @@ public sealed class ModUploadServiceTests
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        ModUploadService service = CreateService(host, new EventBus(null, exception => throw exception), kept);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         IReadOnlyList<ReviewedMod> reviewedMods = PlanMods(mods.Path);
         File.Delete(bundlePath);
 
-        IReadOnlyList<ModUploadResult> results = await service.UploadAsync(CreateApi(host), reviewedMods);
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), reviewedMods);
 
         Assert.Equal(ModUploadOutcome.FileUnreadable, Assert.Single(results).Outcome);
         Assert.Empty(await host.GetModsAsync());
@@ -92,18 +92,19 @@ public sealed class ModUploadServiceTests
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        ModUploadService service = CreateService(host, new EventBus(null, exception => throw exception), kept);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         reviewedMod.Draft.Name = "Takao - Renamed";
         reviewedMod.Draft.CharacterOrShip = "Takao";
         File.Delete(bundlePath);
 
-        await service.UploadAsync(CreateApi(host), [reviewedMod]);
+        await services.Upload.UploadAsync(CreateApi(host), [reviewedMod]);
         FailedUpload failedUpload = Assert.Single(await kept.CreateStore().GetFailedUploadsAsync(TestContext.Current.CancellationToken));
         ReviewedMod restored = failedUpload.Restore();
 
         Assert.Equal(ModUploadOutcome.FileUnreadable, failedUpload.Outcome);
         Assert.Null(failedUpload.LeftDraftId);
+        Assert.Equal(reviewedMod.ProposedMod.Id, restored.ProposedMod.Id);
         Assert.Equal("Takao - Renamed", restored.Draft.Name);
         Assert.Equal("Takao", restored.Draft.CharacterOrShip);
         Assert.Equal(reviewedMod.Draft.FilePaths, restored.Draft.FilePaths);
@@ -119,21 +120,19 @@ public sealed class ModUploadServiceTests
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        EventBus eventBus = new EventBus(null, exception => throw exception);
-        FailedUploadService failedUploadService = CreateFailedUploadService(host, eventBus, kept);
-        ModUploadService service = CreateService(host, eventBus, failedUploadService);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         reviewedMod.Draft.Name = "Takao - Renamed";
         File.Delete(bundlePath);
-        await service.UploadAsync(CreateApi(host), [reviewedMod]);
+        await services.Upload.UploadAsync(CreateApi(host), [reviewedMod]);
         File.WriteAllBytes(bundlePath, [1, 2, 3, 4]);
 
-        IReadOnlyList<ReviewedMod> checkedAgain = await failedUploadService.CheckAgainAsync(CreateApi(host));
-        IReadOnlyList<ModUploadResult> results = await service.UploadAsync(CreateApi(host), checkedAgain);
+        IReadOnlyList<ReviewedMod> checkedAgain = RestoreAll(await services.FailedUploads.CheckAgainAsync(CreateApi(host)));
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), checkedAgain);
 
         Assert.Equal(ModUploadOutcome.Uploaded, Assert.Single(results).Outcome);
         Assert.Equal("Takao - Renamed", Assert.Single(await host.GetModsAsync()).Name);
-        Assert.Empty(await failedUploadService.GetFailedUploadsAsync());
+        Assert.Empty(await services.FailedUploads.GetFailedUploadsAsync());
     }
 
     [Fact]
@@ -146,22 +145,19 @@ public sealed class ModUploadServiceTests
         File.WriteAllBytes(textureBundlePath, [5, 6, 7, 8]);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        EventBus eventBus = new EventBus(null, exception => throw exception);
-        FailedUploadService failedUploadService = CreateFailedUploadService(host, eventBus, kept);
-        ModUploadService service = CreateService(host, eventBus, failedUploadService);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         File.Delete(bundlePath);
-        await service.UploadAsync(CreateApi(host), [reviewedMod]);
-        FailedUpload firstFailure = Assert.Single(await failedUploadService.GetFailedUploadsAsync());
+        await services.Upload.UploadAsync(CreateApi(host), [reviewedMod]);
 
-        ReviewedMod checkedAgain = Assert.Single(await failedUploadService.CheckAgainAsync(CreateApi(host)));
+        ReviewedMod checkedAgain = Assert.Single(RestoreAll(await services.FailedUploads.CheckAgainAsync(CreateApi(host))));
         checkedAgain.Draft.Name = "Takao - Renamed";
-        await service.UploadAsync(CreateApi(host), [checkedAgain]);
-        FailedUpload secondFailure = Assert.Single(await kept.CreateStore().GetFailedUploadsAsync(TestContext.Current.CancellationToken));
+        await services.Upload.UploadAsync(CreateApi(host), [checkedAgain]);
+        FailedUpload failedAgain = Assert.Single(await kept.CreateStore().GetFailedUploadsAsync(TestContext.Current.CancellationToken));
 
-        Assert.Equal(firstFailure.Id, secondFailure.Id);
-        Assert.Equal("Takao - Renamed", secondFailure.ProposedMod.ModDraft.Name);
-        Assert.Equal([bundlePath, textureBundlePath], secondFailure.ProposedMod.Files.Select(file => file.SourcePath));
+        Assert.Equal(reviewedMod.ProposedMod.Id, failedAgain.ProposedMod.Id);
+        Assert.Equal("Takao - Renamed", failedAgain.ProposedMod.ModDraft.Name);
+        Assert.Equal([bundlePath, textureBundlePath], failedAgain.ProposedMod.Files.Select(file => file.SourcePath));
     }
 
     [Fact]
@@ -172,19 +168,19 @@ public sealed class ModUploadServiceTests
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        FailedUploadService failedUploadService = CreateFailedUploadService(host, new EventBus(null, exception => throw exception), kept);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
-        await kept.CreateStore().SaveAsync([new FailedUpload(Guid.NewGuid(), reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, null, DateTime.UtcNow)], [], TestContext.Current.CancellationToken);
-        IReadOnlyList<ReviewedMod> checkedAgain = await failedUploadService.CheckAgainAsync(CreateApi(host));
+        await kept.CreateStore().SaveAsync([CreateFailedUpload(reviewedMod, null, null)], [], TestContext.Current.CancellationToken);
+        IReadOnlyList<ReviewedMod> checkedAgain = RestoreAll(await services.FailedUploads.CheckAgainAsync(CreateApi(host)));
 
-        await failedUploadService.UploadingAsync(CreateApi(host), checkedAgain);
-        IReadOnlyList<FailedUpload> listedWhileUploading = await failedUploadService.GetFailedUploadsAsync();
-        IReadOnlyList<ReviewedMod> checkedWhileUploading = await failedUploadService.CheckAgainAsync(CreateApi(host));
-        await failedUploadService.KeepAsync(checkedAgain, []);
+        await services.FailedUploads.UploadingAsync(CreateApi(host), checkedAgain);
+        IReadOnlyList<FailedUpload> listedWhileUploading = await services.FailedUploads.GetFailedUploadsAsync();
+        IReadOnlyList<FailedUpload> checkedWhileUploading = await services.FailedUploads.CheckAgainAsync(CreateApi(host));
+        await services.FailedUploads.KeepAsync(CreateApi(host), checkedAgain, []);
 
         Assert.Empty(listedWhileUploading);
         Assert.Empty(checkedWhileUploading);
-        Assert.Single(await failedUploadService.GetFailedUploadsAsync());
+        Assert.Single(await services.FailedUploads.GetFailedUploadsAsync());
     }
 
     [Fact]
@@ -195,16 +191,42 @@ public sealed class ModUploadServiceTests
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        FailedUploadService failedUploadService = CreateFailedUploadService(host, new EventBus(null, exception => throw exception), kept);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<UnfinishedUploadsChanged> published = [];
+        using IDisposable subscription = eventBus.Subscribe<UnfinishedUploadsChanged>(published.Add);
+        UploadServices services = CreateServices(host, eventBus, kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
-        Guid leftDraftId = await new ModDraftClient(host.Client).StartAsync(CreateApi(host), reviewedMod.Draft, TestContext.Current.CancellationToken);
-        await kept.CreateStore().SaveAsync([new FailedUpload(Guid.NewGuid(), reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, leftDraftId, DateTime.UtcNow)], [], TestContext.Current.CancellationToken);
+        Guid leftDraftId = await StartDraftAsync(host, reviewedMod);
+        await kept.CreateStore().SaveAsync([CreateFailedUpload(reviewedMod, leftDraftId, CreateApi(host).BaseUri)], [], TestContext.Current.CancellationToken);
 
-        IReadOnlyList<ReviewedMod> checkedAgain = await failedUploadService.CheckAgainAsync(CreateApi(host));
+        IReadOnlyList<FailedUpload> checkedAgain = await services.FailedUploads.CheckAgainAsync(CreateApi(host));
 
-        Assert.Equal("Takao - Bunny", Assert.Single(checkedAgain).Draft.Name);
+        Assert.Equal("Takao - Bunny", Assert.Single(checkedAgain).ProposedMod.ModDraft.Name);
         Assert.Empty(await host.GetDraftsAsync());
-        Assert.Null(Assert.Single(await failedUploadService.GetFailedUploadsAsync()).LeftDraftId);
+        Assert.Null(Assert.Single(await services.FailedUploads.GetFailedUploadsAsync()).LeftDraftId);
+        Assert.Single(published);
+    }
+
+    [Fact]
+    public async Task CheckingAgainLeavesADraftOnAnotherModServer()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
+        ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
+        Guid leftDraftId = await StartDraftAsync(host, reviewedMod);
+        Uri otherModServer = new Uri("http://192.0.2.1:5050/");
+        await kept.CreateStore().SaveAsync([CreateFailedUpload(reviewedMod, leftDraftId, otherModServer)], [], TestContext.Current.CancellationToken);
+
+        await services.FailedUploads.CheckAgainAsync(CreateApi(host));
+
+        FailedUpload failedUpload = Assert.Single(await services.FailedUploads.GetFailedUploadsAsync());
+        Assert.Equal(leftDraftId, failedUpload.LeftDraftId);
+        Assert.Equal(otherModServer, failedUpload.LeftDraftServer);
+        Assert.Single(await host.GetDraftsAsync());
     }
 
     [Fact]
@@ -215,19 +237,17 @@ public sealed class ModUploadServiceTests
         WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        EventBus eventBus = new EventBus(null, exception => throw exception);
-        FailedUploadService failedUploadService = CreateFailedUploadService(host, eventBus, kept);
-        ModUploadService service = CreateService(host, eventBus, failedUploadService);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
-        Guid leftDraftId = await new ModDraftClient(host.Client).StartAsync(CreateApi(host), reviewedMod.Draft, TestContext.Current.CancellationToken);
-        await kept.CreateStore().SaveAsync([new FailedUpload(Guid.NewGuid(), reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, leftDraftId, DateTime.UtcNow)], [], TestContext.Current.CancellationToken);
+        Guid leftDraftId = await StartDraftAsync(host, reviewedMod);
+        await kept.CreateStore().SaveAsync([CreateFailedUpload(reviewedMod, leftDraftId, CreateApi(host).BaseUri)], [], TestContext.Current.CancellationToken);
 
-        IReadOnlyList<ReviewedMod> checkedAgain = await failedUploadService.CheckAgainAsync(null);
-        IReadOnlyList<ModUploadResult> results = await service.UploadAsync(CreateApi(host), checkedAgain);
+        IReadOnlyList<ReviewedMod> checkedAgain = RestoreAll(await services.FailedUploads.CheckAgainAsync(null));
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), checkedAgain);
 
         Assert.Equal(ModUploadOutcome.Uploaded, Assert.Single(results).Outcome);
         Assert.Empty(await host.GetDraftsAsync());
-        Assert.Empty(await failedUploadService.GetFailedUploadsAsync());
+        Assert.Empty(await services.FailedUploads.GetFailedUploadsAsync());
     }
 
     [Fact]
@@ -239,23 +259,43 @@ public sealed class ModUploadServiceTests
         string takaoBundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
-        FailedUploadService failedUploadService = CreateFailedUploadService(host, new EventBus(null, exception => throw exception), kept);
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         IReadOnlyList<ReviewedMod> reviewedMods = PlanMods(mods.Path);
 
         IEnumerable<FailedUpload> failedUploadQuery =
             from reviewedMod in reviewedMods
-            select new FailedUpload(Guid.NewGuid(), reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, null, DateTime.UtcNow);
+            select CreateFailedUpload(reviewedMod, null, null);
 
         List<FailedUpload> failedUploads = failedUploadQuery.ToList();
         FailedUpload atago = failedUploads.Single(failedUpload => failedUpload.ProposedMod.ModDraft.Name == "Atago - Bunny");
 
         await kept.CreateStore().SaveAsync(failedUploads, [], TestContext.Current.CancellationToken);
-        await failedUploadService.ForgetAsync(atago.Id);
+        await services.FailedUploads.ForgetAsync(atago.ProposedMod.Id);
         FailedUpload left = Assert.Single(await kept.CreateStore().GetFailedUploadsAsync(TestContext.Current.CancellationToken));
 
         Assert.Equal("Takao - Bunny", left.ProposedMod.ModDraft.Name);
         Assert.Equal([takaoBundlePath], left.ProposedMod.Files.Select(file => file.SourcePath));
         Assert.Equal(["AssetBundles/painting/gaoxiong_4"], left.ProposedMod.Files.Select(file => file.TargetPath));
+    }
+
+    [Fact]
+    public async Task TheDraftsOfAnUploadThatRunsAreNotListedAsUnfinished()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
+        Guid draftId = await StartDraftAsync(host, Assert.Single(PlanMods(mods.Path)));
+
+        services.Unfinished.BeginUpload(draftId);
+        IReadOnlyList<ModDraft> listedWhileUploading = await services.Unfinished.GetUnfinishedUploadsAsync(CreateApi(host));
+        services.Unfinished.EndUpload(draftId);
+        IReadOnlyList<ModDraft> listedAfterwards = await services.Unfinished.GetUnfinishedUploadsAsync(CreateApi(host));
+
+        Assert.Empty(listedWhileUploading);
+        Assert.Equal(draftId, Assert.Single(listedAfterwards).Id);
     }
 
     // A mod directory with one painting bundle and, if asked, a preview image. Returns the bundle's path.
@@ -283,16 +323,53 @@ public sealed class ModUploadServiceTests
         return query.ToList();
     }
 
-    // The failed uploads are kept in the test's own database.
-    private static ModUploadService CreateService(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept) =>
-        CreateService(host, eventBus, CreateFailedUploadService(host, eventBus, kept));
+    private static IReadOnlyList<ReviewedMod> RestoreAll(IReadOnlyList<FailedUpload> failedUploads)
+    {
+        IEnumerable<ReviewedMod> query =
+            from failedUpload in failedUploads
+            select failedUpload.Restore();
 
-    private static ModUploadService CreateService(ApiTestHost host, EventBus eventBus, FailedUploadService failedUploadService) =>
-        new ModUploadService(new ModDraftClient(host.Client), new ProgressService(eventBus), eventBus, failedUploadService);
+        return query.ToList();
+    }
 
-    private static FailedUploadService CreateFailedUploadService(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept) =>
-        new FailedUploadService(kept.CreateStore(), new ModDraftClient(host.Client), eventBus);
+    private static FailedUpload CreateFailedUpload(ReviewedMod reviewedMod, Guid? leftDraftId, Uri? leftDraftServer) =>
+        new FailedUpload(reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, leftDraftId, leftDraftServer, DateTime.UtcNow);
+
+    // A draft as an upload that failed would have left it. Returns its id.
+    private static async Task<Guid> StartDraftAsync(ApiTestHost host, ReviewedMod reviewedMod)
+    {
+        Guid draftId = Guid.NewGuid();
+        await new ModDraftClient(host.Client).StartAsync(CreateApi(host), draftId, reviewedMod.Draft, TestContext.Current.CancellationToken);
+        return draftId;
+    }
+
+    // The services as the app has them, with the failed uploads kept in the test's own database.
+    private static UploadServices CreateServices(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept)
+    {
+        ModDraftClient modDraftClient = new ModDraftClient(host.Client);
+        UnfinishedUploadService unfinished = new UnfinishedUploadService(modDraftClient, eventBus);
+        FailedUploadService failedUploads = new FailedUploadService(kept.CreateStore(), unfinished, eventBus);
+        ModUploadService upload = new ModUploadService(modDraftClient, new ProgressService(eventBus), eventBus, failedUploads, unfinished);
+
+        return new UploadServices(upload, failedUploads, unfinished);
+    }
 
     private static DiscoveredApi CreateApi(ApiTestHost host) =>
         new DiscoveredApi("Test Api", host.Client.BaseAddress!);
+
+    private sealed class UploadServices
+    {
+        public ModUploadService Upload { get; }
+
+        public FailedUploadService FailedUploads { get; }
+
+        public UnfinishedUploadService Unfinished { get; }
+
+        public UploadServices(ModUploadService upload, FailedUploadService failedUploads, UnfinishedUploadService unfinished)
+        {
+            Upload = upload;
+            FailedUploads = failedUploads;
+            Unfinished = unfinished;
+        }
+    }
 }

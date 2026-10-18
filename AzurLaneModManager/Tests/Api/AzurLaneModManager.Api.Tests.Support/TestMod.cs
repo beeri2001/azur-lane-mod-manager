@@ -42,14 +42,15 @@ public sealed class TestMod
         Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
 
     /// <summary>
-    /// Start a draft for this mod and return its id.
+    /// Start a draft for this mod, with a new id, and return the id.
     /// </summary>
     public async Task<Guid> StartDraftAsync(ApiTestHost host)
     {
-        using HttpResponseMessage response = await host.SendAsync(new StartModDraftRequest(Start));
+        Guid modId = Guid.NewGuid();
+        using HttpResponseMessage response = await host.SendAsync(new StartModDraftRequest(modId, Start));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        return await ApiTestHost.ReadJsonAsync<Guid>(response);
+        return modId;
     }
 
     /// <summary>

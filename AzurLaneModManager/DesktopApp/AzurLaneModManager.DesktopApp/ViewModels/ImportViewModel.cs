@@ -293,14 +293,13 @@ public sealed class ImportViewModel : ViewModelBase
     private async Task CheckAgainAsync()
     {
         DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
-        IReadOnlyList<ReviewedMod> mods = await _failedUploadService.CheckAgainAsync(api);
-        if (mods.Count == 0)
+        IReadOnlyList<FailedUpload> failedUploads = await _failedUploadService.CheckAgainAsync(api);
+        if (failedUploads.Count == 0)
             return;
 
         IEnumerable<(ReviewedMod Mod, string LastFailure)> query =
-            from mod in mods
-            let outcome = _failedUploadService.FindLastOutcome(mod) ?? ModUploadOutcome.Failed
-            select (mod, NotUploadedReasons.GetValueOrDefault(outcome, DisplayableText.Import.NotUploadedFailed));
+            from failedUpload in failedUploads
+            select (failedUpload.Restore(), NotUploadedReasons.GetValueOrDefault(failedUpload.Outcome, DisplayableText.Import.NotUploadedFailed));
 
         List<(ReviewedMod Mod, string LastFailure)> modsWithLastFailure = query.ToList();
 
@@ -315,7 +314,7 @@ public sealed class ImportViewModel : ViewModelBase
     }
 
     private Task ForgetAsync(FailedUploadItem failedUpload) =>
-        _failedUploadService.ForgetAsync(failedUpload.FailedUpload.Id);
+        _failedUploadService.ForgetAsync(failedUpload.FailedUpload.ProposedMod.Id);
 
     private async Task ImportChosenAsync(Func<Task<string?>> choosePathAsync)
     {

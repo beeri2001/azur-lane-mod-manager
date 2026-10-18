@@ -13,7 +13,7 @@ The Api never reads a directory of mods. Until the review screen exists, test ca
 command of `AzurLaneModManager.Api.PrototypingApp`, which imports what the planner proposes, except the mods that need a
 review (see [api.md](api.md), "Importing mods for testing").
 
-Each proposed mod carries the `ModDraftStart` (Mods) that will be sent to `POST /mods/drafts`, so the plan, the review
+Each proposed mod carries the `ModDraftStart` (Mods) that will be sent to `POST /mods/{modId}/draft`, so the plan, the review
 screen and the upload all work on the same object.
 
 **The review screen must validate thoroughly** (user, 2026-09-29): the DesktopApp only lets the user accept a mod when

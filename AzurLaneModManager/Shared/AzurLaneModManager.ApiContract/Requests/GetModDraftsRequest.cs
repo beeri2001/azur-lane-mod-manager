@@ -6,7 +6,7 @@ namespace AzurLaneModManager.ApiContract.Requests;
 /// </summary>
 public sealed class GetModDraftsRequest : ApiRequest
 {
-    public const string Route = StartModDraftRequest.Route;
+    public const string Route = "/mods/drafts";
 
     public override HttpMethod Method => HttpMethod.Get;
 
