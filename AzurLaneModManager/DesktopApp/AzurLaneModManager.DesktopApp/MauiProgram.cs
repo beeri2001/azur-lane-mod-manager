@@ -71,6 +71,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<DesktopApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
         builder.Services.AddSingleton<ModServerCardViewModel>();
+        builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();

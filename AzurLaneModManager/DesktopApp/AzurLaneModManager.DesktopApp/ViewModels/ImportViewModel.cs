@@ -15,7 +15,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The import's start: the user chooses a directory or a file (or drops one on the page), the importer reads it, and the
-/// review of the mods it proposes opens. Once an upload of reviewed mods ends, the start says how it went.
+/// review of the mods it proposes opens. Once an upload of reviewed mods ends, the start says how it went; under it are
+/// the uploads the mod server holds unfinished, to drop.
 /// </summary>
 public sealed class ImportViewModel : ViewModelBase
 {
@@ -108,6 +109,11 @@ public sealed class ImportViewModel : ViewModelBase
         private set => SetProperty(ref _notUploadedLines, value);
     }
 
+    /// <summary>
+    /// The uploads the mod server holds unfinished, listed under the drop area.
+    /// </summary>
+    public UnfinishedUploadsViewModel UnfinishedUploads { get; }
+
     public ICommand ChooseDirectoryCommand { get; }
 
     public ICommand ChooseFileCommand { get; }
@@ -123,6 +129,7 @@ public sealed class ImportViewModel : ViewModelBase
         INavigationService navigationService,
         ImportReviewViewModel importReviewViewModel,
         SectionNavigator sectionNavigator,
+        UnfinishedUploadsViewModel unfinishedUploads,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -133,6 +140,7 @@ public sealed class ImportViewModel : ViewModelBase
         _navigationService = navigationService;
         _importReviewViewModel = importReviewViewModel;
         _sectionNavigator = sectionNavigator;
+        UnfinishedUploads = unfinishedUploads;
 
         ChooseDirectoryCommand = CreateAsyncCommand("Choosing a directory to import", () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
         ChooseFileCommand = CreateAsyncCommand("Choosing a file to import", () => ImportChosenAsync(_pathPicker.ChooseFileAsync));

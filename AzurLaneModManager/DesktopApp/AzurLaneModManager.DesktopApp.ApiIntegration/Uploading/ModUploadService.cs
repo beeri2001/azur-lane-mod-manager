@@ -79,6 +79,14 @@ public sealed class ModUploadService
     public string? FindModName(Guid stepId) =>
         _modNamesByStepId.GetValueOrDefault(stepId);
 
+    /// <summary>
+    /// Whether a mod with this name (letter case ignored) is part of an upload that runs now, from its start to its end:
+    /// a draft with that name is then that upload's, not an unfinished upload left behind, also while the mod server
+    /// is still starting it.
+    /// </summary>
+    public bool IsUploading(string modName) =>
+        _modNamesByStepId.Values.Any(name => string.Equals(name, modName.Trim(), StringComparison.OrdinalIgnoreCase));
+
     // Nothing cancels an upload: a TaskCanceledException from the client means the mod server did not answer in time.
     private async Task<ModUploadOutcome> UploadModAsync(DiscoveredApi api, ReviewedMod mod)
     {

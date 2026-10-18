@@ -23,8 +23,8 @@ Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so 
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
-the import action and maintenance; the mod server's card follows the connection (below), the other two cards say they
-come in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
+the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
+counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
 build it in"). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
 
@@ -265,7 +265,13 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
       one means importing its directory again; continuing would need the app to remember each draft's source
-      directory on this PC.
+      directory on this PC. Done 2026-10-18: `UnfinishedUploadsViewModel` reads the mod server's drafts when it is
+      found, after an upload, after a drop and when the import's start shows, and leaves out the drafts named like a
+      mod of an upload that runs now (`ModUploadService.IsUploading`, by name so it also covers a draft the mod server
+      is still starting), so a running upload cannot be dropped. The start page lists
+      them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
+      cancels the draft, and one the mod server did not drop stays in the list. The home page's card says how many
+      are left and opens the import; it tells "not connected" and "could not be read" apart from "none".
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
 5. The preview editor and the small card image.
 6. The export.

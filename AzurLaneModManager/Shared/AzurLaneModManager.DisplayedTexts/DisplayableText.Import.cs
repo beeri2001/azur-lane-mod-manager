@@ -118,6 +118,19 @@ public static partial class DisplayableText
         public static string LeftOutCount(int count) =>
             count == 1 ? "1 file or directory" : $"{count} files and directories";
 
+        public const string UnfinishedTitle = "Unfinished uploads";
+        public const string UnfinishedIntro = "Uploads that stopped before they were finished. Each keeps its name on the mod server; drop it, then import its directory again.";
+        public const string Drop = "Drop";
+
+        /// <summary>
+        /// The line under an unfinished upload's name: "4 of 10 files arrived · last change 18-10-2026 12:30".
+        /// </summary>
+        /// <param name="arrivedCount">The files that reached the mod server.</param>
+        /// <param name="fileCount">The files the upload announced.</param>
+        /// <param name="lastChange">When the mod server last received something for it, in local time.</param>
+        public static string UnfinishedDetails(int arrivedCount, int fileCount, DateTime lastChange) =>
+            $"{arrivedCount} of {Mod.FileCount(fileCount)} arrived · last change {lastChange:g}";
+
         public const string NotConnected = "Not connected to the mod server: names already on it are not checked.";
         public const string TakenNamesFailed = "The mod server's names could not be read, so they are not checked.";
 

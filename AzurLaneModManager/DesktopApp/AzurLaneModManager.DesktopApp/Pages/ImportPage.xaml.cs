@@ -26,12 +26,13 @@ public partial class ImportPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    // A review read while another section showed opens now.
+    // A review read while another section showed opens now, and the unfinished uploads are read again.
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
         _viewModel.OpenWaitingReviewCommand.Execute(null);
+        _viewModel.UnfinishedUploads.LoadCommand.Execute(null);
     }
 
     // Only files and directories from the Explorer can be dropped; the Windows drag tells what it holds. The drop is a
