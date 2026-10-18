@@ -13,6 +13,8 @@ write through it rather than holding their own independent copies of the truth. 
 - SQLite catalog through the shared `AzurLaneModManager.Mods.Data` project (the same mapping the phone uses) and the
   mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
+  `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
+  `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
   `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
@@ -62,15 +64,19 @@ write through it rather than holding their own independent copies of the truth. 
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
-  1. `POST /mods/drafts` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors, source, the
-     game paths of the files to expect, and whether a preview follows) answers `201` with the id the mod will get,
-     a plain GUID as JSON. `409` when a mod with that name exists or is being drafted; `400` for no name, no
+  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
+     source, the game paths of the files to expect, and whether a preview follows) opens the draft and answers `201`.
+     The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering
+     with an id the Api chose), so it knows the draft also when the answer never arrived, and can cancel it or send the
+     start again: a draft with that id and name is that start's, and the answer is `200`. `409` when a mod with that
+     name exists or is being drafted, or the id is another draft's or a mod's; `400` for an empty id, no name, no
      category, no files, a game path that leaves the mod's directory, or the same path twice.
   2. `PUT /mods/{modId}/draft/files/{game path}` streams one announced file as the body (no size limit; the Api hashes
      while it writes, into the mod's directory in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
      length), so the client can compare the hash with its own. The path is matched ignoring letter case; sending a file
      again replaces it; `400` for a file that was not announced. `PUT /mods/{modId}/draft/preview` does the same for the
-     preview (PNG or JPEG only, kept as `preview.<extension>`, no hash, `204`), and only when the draft announced one. (The
+     preview (PNG or JPEG only, no size limit either, kept as `preview.<extension>`, no hash, `204`), and only when the
+     draft announced one; a preview can be larger than the web server's default limit of 30 MB too (seen 2026-10-18). (The
      routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
   3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
      to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
@@ -83,7 +89,7 @@ write through it rather than holding their own independent copies of the truth. 
   stale-directory cleanup counts a draft's directory as pointed to, like a mod's. The commit is one database transaction: the mod
   is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
-  `start` (or restarted) finds its draft again by name, sends the files that are still missing and commits. The requests are
+  `start` (or restarted) finds its draft again by its id, sends the files that are still missing and commits. The requests are
   `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
   `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in ApiContract. Like all endpoints they have no login:
   everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
@@ -213,7 +219,8 @@ login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-
 each, and no other in-game mod type turned up in the user's sources.
 
 The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
-version, with a message to delete it and import again (see [domain-model.md](domain-model.md)). Version 3 (the drafts
+version, with a message to delete it and import again, and on a file that is not the catalog at all (see
+[domain-model.md](domain-model.md)). Version 3 (the drafts
 tables) needed exactly that, and the real catalog has to be recreated once; real migrations are an action point for later. The read endpoints
 return both `category` and `subCategory`.
 

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The failed uploads' database on this PC, as Mods.Data is the catalog's: the models of DesktopApp.Uploads mapped to
+       SQLite tables. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Databases\AzurLaneModManager.Databases.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads\AzurLaneModManager.DesktopApp.Uploads.csproj" />
+  </ItemGroup>
+
+</Project>

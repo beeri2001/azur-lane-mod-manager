@@ -25,6 +25,17 @@ public static partial class DisplayableText
         public const string ModServerNotFoundHint = "Click to search again";
 
         public const string UnfinishedUploads = "Unfinished uploads";
+        public const string UnfinishedUploadsNone = "None";
+        public const string UnfinishedUploadsNoneHint = "Every upload was finished";
+        public const string UnfinishedUploadsHint = "Click to see them on the import page";
+        public const string UnfinishedUploadsNotConnected = "Not connected to the mod server";
+        public const string UnfinishedUploadsReadFailed = "Could not be read from the mod server";
+
+        /// <summary>
+        /// The unfinished uploads' card: "2 left".
+        /// </summary>
+        public static string UnfinishedUploadsCount(int count) =>
+            $"{count} left";
         public const string LibraryStorage = "Library storage";
         public const string Unknown = "Unknown";
         public const string ComesLater = "Comes in a later version";

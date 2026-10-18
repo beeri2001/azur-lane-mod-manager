@@ -9,7 +9,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The home page: status cards for the mod server, unfinished uploads and the library's storage, the mod library tile, and
-/// the import and maintenance actions. The mod server's card follows the search for it; the other cards come later.
+/// the import and maintenance actions. The mod server's card follows the search for it, the unfinished uploads' card the
+/// mod server's drafts; the storage's card comes later.
 /// </summary>
 public sealed class HomeViewModel : ViewModelBase
 {
@@ -20,6 +21,9 @@ public sealed class HomeViewModel : ViewModelBase
     /// </summary>
     public StatusCard ModServerCard { get; }
 
+    /// <summary>
+    /// Counts the unfinished uploads, which the import's start lists.
+    /// </summary>
     public StatusCard UploadsCard { get; }
 
     public StatusCard StorageCard { get; }
@@ -36,6 +40,7 @@ public sealed class HomeViewModel : ViewModelBase
     public HomeViewModel(
         SectionNavigator sectionNavigator,
         ModServerCardViewModel modServerCard,
+        UnfinishedUploadsViewModel unfinishedUploads,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -43,13 +48,12 @@ public sealed class HomeViewModel : ViewModelBase
         _sectionNavigator = sectionNavigator;
 
         ModServerCard = modServerCard.Card;
+        UploadsCard = unfinishedUploads.Card;
         OpenLibraryCommand = CreateSectionCommand("Opening the mod library", DesktopSection.ModLibrary);
         OpenImportCommand = CreateSectionCommand("Opening the import", DesktopSection.Import);
         OpenMaintenanceCommand = CreateSectionCommand("Opening the maintenance", DesktopSection.Settings);
-        UploadsCard = new StatusCard(DisplayableText.Desktop.UnfinishedUploads, OpenImportCommand);
         StorageCard = new StatusCard(DisplayableText.Desktop.LibraryStorage, OpenLibraryCommand);
 
-        UploadsCard.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.ComesLater, AppColors.StatusNotInstalled, needsAttention: false);
         StorageCard.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.ComesLater, AppColors.StatusNotInstalled, needsAttention: false);
     }
 

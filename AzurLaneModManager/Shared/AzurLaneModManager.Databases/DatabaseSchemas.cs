@@ -1,0 +1,24 @@
+namespace AzurLaneModManager.Databases;
+
+/// <summary>
+/// Every kind of database of the apps, with the version of its tables, kept together so they are raised in one place.
+/// Raise a version whenever its tables change shape, also through a type of another project they store (a database with
+/// another version is recreated or refused, see <see cref="SqliteDatabase{TContext}"/>, as there are no migrations yet).
+/// Each database's tests record its tables with their version and fail when the tables change without a new one.
+/// </summary>
+public static class DatabaseSchemas
+{
+    /// <summary>
+    /// The mod catalog: the Api's (the source of truth) and the phone's copy of it. 1: first version. 2: added the mod's
+    /// subcategory. 3: the drafts tables, and the shared metadata as the base of mods and drafts (the mod columns did not
+    /// change, but the model did). 4: removed the install state's DesiredInstalled (dead: nothing ever read it once install
+    /// state became phone-only).
+    /// </summary>
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 4);
+
+    /// <summary>
+    /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
+    /// mod server holds the draft it left.
+    /// </summary>
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 2);
+}

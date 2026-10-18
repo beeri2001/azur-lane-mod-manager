@@ -10,22 +10,24 @@ namespace AzurLaneModManager.Progress.Ui;
 /// after navigating.
 /// The view model says whether the window or the pill shows; this view slides them in and out, one after the other.
 /// </summary>
-public partial class ProgressWindow : ContentView
+public partial class ProgressWindow : Grid
 {
-    // In landscape the window sits in the bottom-right corner at this width; in portrait it spans the page.
-    private const double LandscapeWindowWidth = 340;
-    // The share of the page height the list of jobs may take before it scrolls, in either orientation.
-    private const double ListHeightShare = 0.35;
     // How far below its place the window or pill starts when it slides in, if its height is not known yet; otherwise it
     // starts just below the bottom of the page.
     private const double FallbackSlideDistance = 400;
 
     // Lives as long as the view and stops listening by itself while the view is off screen, so it is never disposed.
     private readonly PropertyTweener<ProgressWindowViewModel> _tweener;
+    // From the XAML's resources.
+    private readonly double _landscapeWindowWidth;
+    private readonly double _listHeightShare;
 
     public ProgressWindow()
     {
         InitializeComponent();
+
+        _landscapeWindowWidth = (double)Resources["LandscapeWindowWidth"];
+        _listHeightShare = (double)Resources["ListHeightShare"];
 
         // Set here, not inherited: inside the page template the page's own view model would be inherited instead.
         ProgressWindowViewModel viewModel = IPlatformApplication.Current!.Services.GetRequiredService<ProgressWindowViewModel>();
@@ -47,8 +49,8 @@ public partial class ProgressWindow : ContentView
 
         bool isLandscape = width > height;
         WindowBorder.HorizontalOptions = isLandscape ? LayoutOptions.End : LayoutOptions.Fill;
-        WindowBorder.WidthRequest = isLandscape ? LandscapeWindowWidth : -1;
-        EntryScrollView.MaximumHeightRequest = height * ListHeightShare;
+        WindowBorder.WidthRequest = isLandscape ? _landscapeWindowWidth : -1;
+        EntryScrollView.MaximumHeightRequest = height * _listHeightShare;
     }
 
     // Slides up from below the page. No fading: while a view with a shadow is see-through, the shadow tints its fill.

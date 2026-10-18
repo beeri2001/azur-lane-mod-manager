@@ -2,7 +2,7 @@ namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// What a client tells the Api to start a draft of a mod: the mod's metadata, and which files (and whether a preview) will
-/// follow. The Api answers with the draft's id, which is the id the mod gets when the draft is committed.
+/// follow. The draft's id, chosen by the client, is sent with it, and is the id the mod gets when the draft is committed.
 /// </summary>
 public class ModDraftStart
 {

@@ -1,16 +1,19 @@
+using AzurLaneModManager.AppStorage;
+
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Where the Api keeps its database and its mod library, read from the "Storage" configuration section. Every setting
-/// is optional: "DataDirectory" is the base (default: the AzurLaneModManager\Api directory in the local application data),
-/// and the database file ("DatabasePath") and the mod library ("ModLibraryDirectory") each default to a place inside it
-/// but can be moved anywhere. The mod library holds one directory per mod, with the mod's files and its preview image in
-/// it.
+/// Where the Api keeps its database and its mod library, read from the "Storage" configuration section
+/// (<see cref="AppStorageSettings"/>). Every setting is optional: "DataDirectory" is the base (default:
+/// %LocalAppData%\AzurLaneModManager\Api\Data), and the database file ("DatabasePath") and the mod library
+/// ("ModLibraryDirectory") each default to a place inside it but can be moved anywhere. The mod library holds one
+/// directory per mod, with the mod's files and its preview image in it.
 /// </summary>
 public sealed class StorageLocations
 {
-    private const string SectionName = "Storage";
+    private const string DatabasePathKey = "DatabasePath";
     private const string DatabaseFileName = "catalog.db";
+    private const string ModLibraryDirectoryKey = "ModLibraryDirectory";
     private const string ModLibraryDirectoryName = "ModLibrary";
 
     /// <summary>
@@ -38,23 +41,22 @@ public sealed class StorageLocations
         Directory.CreateDirectory(ModLibraryDirectory);
     }
 
-    private static string ValueOrDefault(string? value, string defaultValue) =>
-        string.IsNullOrWhiteSpace(value) ? defaultValue : Environment.ExpandEnvironmentVariables(value.Trim());
-
     /// <summary>
     /// Reads the locations from the configuration.
     /// </summary>
     public static class Factory
     {
+        /// <summary>
+        /// The locations in <paramref name="configuration"/>, with the Api's own defaults (its project's company and
+        /// product), whichever program runs the Api.
+        /// </summary>
         public static StorageLocations FromConfiguration(IConfiguration configuration)
         {
-            IConfigurationSection section = configuration.GetSection(SectionName);
-            string defaultDataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AzurLaneModManager", "Api");
-            string dataDirectory = ValueOrDefault(section["DataDirectory"], defaultDataDirectory);
+            AppStorageSettings settings = new AppStorageSettings(configuration, typeof(StorageLocations).Assembly);
 
             return new StorageLocations(
-                ValueOrDefault(section["DatabasePath"], Path.Combine(dataDirectory, DatabaseFileName)),
-                ValueOrDefault(section["ModLibraryDirectory"], Path.Combine(dataDirectory, ModLibraryDirectoryName)));
+                settings.GetPath(DatabasePathKey, DatabaseFileName),
+                settings.GetPath(ModLibraryDirectoryKey, ModLibraryDirectoryName));
         }
     }
 }

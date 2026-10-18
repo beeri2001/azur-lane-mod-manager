@@ -12,6 +12,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- The same product as the Api it runs, which keeps its data by its own project's product. -->
+    <Company>AzurLaneModManager</Company>
+    <Product>Api</Product>
   </PropertyGroup>
 
 </Project>

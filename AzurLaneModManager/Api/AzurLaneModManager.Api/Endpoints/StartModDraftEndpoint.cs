@@ -5,21 +5,21 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.Api.Endpoints;
 
 /// <summary>
-/// Starts a draft: takes the mod's metadata and the game paths of the files to expect, and answers 201 with the id the mod
-/// will get (a plain GUID).
+/// Starts a draft with the id the client chose for the mod: takes the mod's metadata and the game paths of the files to
+/// expect, and answers 201, or 200 when that start arrived already.
 /// </summary>
 public sealed class StartModDraftEndpoint : ApiEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPost(StartModDraftRequest.Route, HandleAsync);
 
-    private static async Task<IResult> HandleAsync(ModDraftStart start, ModDraftService drafts, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(Guid modId, ModDraftStart start, ModDraftService drafts, CancellationToken cancellationToken)
     {
         try
         {
-            Guid modId = await drafts.StartAsync(start, cancellationToken);
+            bool isNew = await drafts.StartAsync(modId, start, cancellationToken);
 
-            return TypedResults.Created($"/mods/{modId}/draft", modId);
+            return isNew ? TypedResults.Created($"/mods/{modId}/draft") : TypedResults.Ok();
         }
         catch (ModDraftException exception)
         {

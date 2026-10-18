@@ -23,10 +23,16 @@ Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so 
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
-the import action and maintenance; the mod server's card follows the connection (below), the other two cards say they
-come in a later version. The import shows a placeholder (`SectionPlaceholderPage`); the library and the settings are
-below. The window opens at 1280 by 800 and is at least 960 by 600 (decided while
+the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
+counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
+build it in"). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
 building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
+
+**The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
+(the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
+here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events); its models are in
+`DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
+`DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
 `net10.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
@@ -51,6 +57,23 @@ greyed); and About > Credits (Lucide only), a page of its own with a back arrow,
 Library > Maintenance from the mockup comes with step 7. The mockup's "stops when the app closes" no longer holds: the
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
+
+**Where the app keeps its data** (2026-10-18): every app's project sets `<Company>AzurLaneModManager</Company>` and its
+own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `MobileApp`). The Api and the desktop app
+build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
+`%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
+has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`; a name the Api's
+settings do not use). The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
+`Storage` directory, as the Api's is in its own): `appsettings.json` and the git-ignored `appsettings.Local.json` next
+to the program, environment variables (`Storage__DataDirectory`) and `--key=value` arguments. The environment variables
+are the Api's names, without a prefix: a `DataDirectory` set for the desktop app moves the Api's data too when the
+desktop app starts the shipped Api, which inherits it. Their files have different names, and each database refuses a
+file of another kind (see [domain-model.md](domain-model.md)), so one can never take the other's. MAUI puts its own files (the preferences, a cache, the fonts) into
+`%LocalAppData%\<Company>\<package name>`, and an unpackaged app's package name is the assembly metadata
+`Microsoft.Maui.ApplicationModel.AppInfo.PackageName` (or else its title), so the project sets that to its product: the
+default `Data` is the directory `FileSystem.AppDataDirectory` gives, and the title (the file's description) stays. A
+moved data directory moves only the app's own files. On Android the mobile app keeps its data in its private
+files directory whatever its company and product say.
 
 **The library, read only** (built 2026-10-17, step 2; `ModLibraryPage`, `ModLibraryViewModel`), as in the mockup: the
 title with the Import button (it opens the Import section), the search with the number of mods in it, the type and
@@ -152,8 +175,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 5. **Import** ([importer.md](importer.md)): pick a directory or a file (or drop it on the window), the `ImportPlanner` proposes
    mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the game
    directory of a loose bundle, the category, a name that is not unique) and only valid mods can be accepted. Then the
-   upload: a draft per mod (`POST /mods/drafts`, the files and the preview, then the commit), with its progress in the
-   progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to resume or drop.
+   upload: a draft per mod (`POST /mods/{modId}/draft`, the files and the preview, then the commit), with its progress in the
+   progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to drop; resuming one is
+   for later (user, 2026-10-17).
    Our own format comes first: a directory with `mod-metadata.almm.json` is read from that file and validated
    ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)). What is imported is any file or
    directory on the user's PC (decided 2026-10-16): it may have been written by our export (a mod, or a mod pack), but
@@ -204,7 +228,105 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings. Done
    2026-10-17.
 2. The library, read only. Done 2026-10-17.
-3. The import review and the upload.
+3. The import review and the upload, in five parts, each its own commit and test round (user, 2026-10-17):
+   1. The client for the Api's drafts: `ModDraftClient` (in `ApiIntegration`) starts a draft, sends its files and
+      preview, commits or cancels it, and lists the drafts never committed; a refusal the Api names comes back as a
+      `ModDraftRefusedException` with a `ModDraftRefusal` (invalid, not found, conflict). Tested against the real Api
+      in-process. Done 2026-10-17.
+   2. The import's start page: choose a directory or a file, or drop one on the window. Done 2026-10-17:
+      `ImportPage` (`ImportViewModel`) with a drop area (a drop from the Explorer; the first of several dropped is
+      taken) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
+      review page (`ImportReviewPage`, `ImportReviewViewModel`) lists the proposed mods with how many files and
+      directories were left out; when another section shows by the time the choice is read, the review opens once the
+      import shows again. A choice that is gone or cannot be read says so on the start page. Checked in Windows
+      Sandbox with a directory of real mods and loose backgrounds; the drop by the user on their PC (the sandbox
+      cannot take drops).
+   3. The review page, with its validation (see "Import" under "Screens"), in two commits: the review's rules in
+      `Importing` (`ReviewedMod`, `ImportReviewValidator`; [importer.md](importer.md), "The review"; done 2026-10-17),
+      then the page. Decided 2026-10-17 (user): a mod split from a dump needs a "Checked" tick; picking a loose
+      bundle's game directory suggests its category; the list shows each mod's preview as a small picture. The page
+      (done 2026-10-17): `ImportReviewPage` with a `ReviewedModItem` per proposed mod, one for as long as the review
+      shows. Along the top how many are ready, to check and invalid; on the left the proposed mods (small picture,
+      name, kind, a dot for where it stands); on the right the chosen mod's details: whether it is imported, what
+      keeps it from being uploaded, its name and ship, the game directory for a loose bundle, its category and (for
+      a skin) how it is animated as choices (`ChoiceView`), the Checked tick for a split mod, and its files. The bar
+      along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
+      mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
+      when it is not connected or they cannot be read, the page says they are not checked. The small pictures are
+      made one after the other in the background (`ThumbnailMaker`, Windows' own imaging), so a large mod pack does
+      not decode every full-size preview. Windows' minimum width of a check box (120) is taken off in `MauiProgram`,
+      as the app's check boxes have their label beside them. Checked in Windows Sandbox: the states and counts,
+      choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
+   4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
+      goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
+      Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the
+      ready mods one after the other, each as a draft with its files and preview from this PC, then commits it; a mod
+      that fails (a taken name, a file that cannot be read, the mod server not answering) does not stop the others, and
+      its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
+      `ModsUploaded`, after which the import's start says how many were uploaded and which were not and why, and the
+      library reads the mod server again. The review's Upload button shows while mods are ready and the review was
+      opened while connected. The desktop app shows the floating progress window on every page now (the page template
+      of `Progress.Ui`, not on the sidebar), with `DesktopProgressTexts` for the upload ("Uploading mods", "4 of 11
+      mods", "Uploading Belfast · Maid"). Two things the template needed on Windows: the window's shell is made only
+      after the resources are added (a page made before gets the template later and its content lost the page's view
+      model), and the progress window is a layout itself, which lets clicks through while the window and the pill take
+      theirs (the view around it took every click on the page below on Windows). Checked in Windows Sandbox: a review
+      of 12 proposed mods, "Mark all as checked", 7 uploaded with the progress window, the result line, and the library
+      with the new mods; on MuMu, the phone app's pages, the window's minimise button and the pill still take taps.
+      A drag over the import's start now says "Import" instead of Windows' "Copy" (the drop is still a copy, so the
+      Explorer leaves the source alone). From the user's test (2026-10-18), the review got: a "Left out by the
+      importer" row under the list, which shows in the details what the importer put in no mod and why, grouped by
+      kind (`LeftOutGroup`, `LeftOutItem`); a mod's details list what was left out of its own directory too (a file
+      in a directory several mods share stays only under the importer's row); the "Import mod" tick in each row of the
+      list too, under its kind, and under the picture in the details; the list's rows tinted with a dynamic or Live2D
+      skin's colour, as the library's cards are (`AppColors.SubTypeTintFor`, used by both); the Checked tick in the box of the problem that asks
+      for it; the review's check boxes take back the room Windows leaves around their box, so they line up with the
+      text; larger pictures without a background of their
+      own, made to cover their square instead of fitting in it (a fitted picture was stretched, and blurred); the
+      mod's whole path; and "Import N mods" on its button (the user imports; that the mods go to
+      the mod server is not theirs to know). The ship stays a text field for now
+      ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
+   5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
+      one means importing its directory again; continuing would need the app to remember each draft's source
+      directory on this PC. Done 2026-10-18: `UnfinishedUploadService` (in `DesktopApp.ModUpload`) lists a mod server's
+      drafts, leaving out those of an upload that runs now (`ModUploadService` chooses each draft's id before the upload
+      starts and tells it, so also a draft the mod server is still starting), so a running upload cannot be dropped;
+      it drops them, and publishes `UnfinishedUploadsChanged` when one is dropped, by the user or by the app.
+      `UnfinishedUploadsViewModel` reads the list when the mod server is found, after an upload, when one is dropped
+      and when the import's start shows. The start page lists
+      them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
+      cancels the draft, and one the mod server did not drop stays in the list. The home page's card says how many
+      are left and opens the import; it tells "not connected" and "could not be read" apart from "none".
+   6. Checking failed mods again (user, 2026-10-18, after part 5). Done 2026-10-18: the mods whose upload failed are
+      kept on this PC, so they are still there after a restart: `FailedUpload` (with `ModUploadOutcome` and
+      `ModUploadResult` in `AzurLaneModManager.DesktopApp.Uploads`) holds the review's own `ProposedMod` with the edits
+      in its draft, the ticks, the chosen game directory, why it failed, and the draft it left with the mod server that
+      holds it (a draft on another mod server is only dropped once that one is found again). A proposal has one failed
+      upload at most, which goes by the proposal's id.
+      `AzurLaneModManager.DesktopApp.Uploads.Data` stores them the way `Mods.Data` stores the catalog, in a SQLite
+      database of their own (`failed-uploads.db` in the app's data directory, see "Where the app keeps its data";
+      recreated empty when its schema version changes, `DatabaseSchemas.FailedUploads`), with a table and a set for
+      each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
+      the user's edits as columns of that row), whose files are in `ProposedFiles` with their place among them; a
+      failed upload goes with its proposal, and the proposal with its files. `FailedUploadStore` adds, updates (a mod
+      that fails again keeps its proposal, so its failed upload is updated in its place) and removes them one failed
+      upload at a time. The
+      importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
+      uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
+      review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
+      files again), each mod's details saying why its last upload failed. The drafts they left on the mod server, which
+      hold their names, are dropped first, and again when their upload starts for those the mod server could not be
+      reached for; a draft start whose answer never arrived is dropped too, by the id the app chose for it. A mod
+      reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
+      once uploaded it is no longer kept, and when it fails again it is kept with the new reason; while it is being
+      uploaded it is not listed or reviewed again. With mods not uploaded or unfinished uploads to list, the drop area
+      takes only the height it needs and the lists scroll in the rest. Checked in Windows Sandbox (with the JSON file
+      the failed uploads were first kept in): a mod whose bundle was moved away failed, was still listed after the app
+      restarted, and once the bundle was back it was renamed in the review and uploaded; the review said why it failed;
+      Forget; six unfinished uploads scrolled at the smallest window. Checked on this PC with the database: a taken
+      name and a locked file failed, both were kept with their reasons, the database held one row per failed upload,
+      proposal and file; once the name was free one was uploaded and its rows went, the other failed again and kept
+      its rows, and once the file was unlocked it was uploaded too.
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
 5. The preview editor and the small card image.
 6. The export.

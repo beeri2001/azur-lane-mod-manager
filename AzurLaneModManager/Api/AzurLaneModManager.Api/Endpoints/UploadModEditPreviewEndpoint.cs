@@ -13,6 +13,8 @@ public sealed class UploadModEditPreviewEndpoint : ApiEndpoint
 
     private static async Task<IResult> HandleAsync(Guid modId, HttpContext httpContext, ModEditService edits, CancellationToken cancellationToken)
     {
+        AllowAnyBodySize(httpContext);
+
         try
         {
             await edits.SavePreviewAsync(modId, httpContext.Request.Body, cancellationToken);

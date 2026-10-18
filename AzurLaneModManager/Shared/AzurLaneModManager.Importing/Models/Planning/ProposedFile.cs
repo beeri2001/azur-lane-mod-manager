@@ -7,6 +7,11 @@ namespace AzurLaneModManager.Importing.Models.Planning;
 /// </summary>
 public sealed class ProposedFile
 {
+    /// <summary>
+    /// Identifies the file where it is kept (the desktop app keeps the proposals of failed uploads).
+    /// </summary>
+    public Guid Id { get; }
+
     public string SourcePath { get; }
 
     public string FileName { get; }
@@ -28,6 +33,7 @@ public sealed class ProposedFile
         FileName = fileName;
         GameDirectory = gameDirectory;
 
+        Id = Guid.NewGuid();
         TargetPath = gameDirectory is null ? null : $"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{fileName}";
     }
 }

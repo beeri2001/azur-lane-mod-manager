@@ -23,6 +23,10 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | Done (2026-10-16 phone, 2026-10-17 desktop): a credits screen in each app (Settings > About > Credits), with the works that app uses, and `Docs/Credits/`; the NuGet packages not for now |
 | [Go through the solution for design rule mistakes](design-rule-review.md) | Done (2026-10-17): three utilities now instance services, switch lookups as dictionaries, a naming rule in `CLAUDE.md` with the names made consistent; what stays static and why is in the item |
 | [An icon for the apps and the tray program](app-icon.md) | To do: the tray program shows Windows' standard application icon for now |
+| [A black line along the desktop window's edges](desktop-window-edge-line.md) | To do: one pixel along the left, right and bottom edge, on every page |
+| [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | To do: Windows' own arrow is not in the app's style; the pushed pages bring their own way back |
+| [Continue an unfinished upload where it stopped](continue-unfinished-uploads.md) | To do: a failed mod is sent again as a whole; sending only the files that did not arrive needs the kept mod's sources |
+| [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |

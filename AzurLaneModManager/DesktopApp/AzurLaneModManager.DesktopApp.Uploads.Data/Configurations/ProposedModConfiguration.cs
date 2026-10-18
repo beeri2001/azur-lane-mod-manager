@@ -1,0 +1,36 @@
+using AzurLaneModManager.Importing.Models.Planning;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace AzurLaneModManager.DesktopApp.Uploads.Data.Configurations;
+
+/// <summary>
+/// How a <see cref="ProposedMod"/> of a failed upload is stored: its own row, with the draft and its edits as columns of
+/// that row (the draft's lists and the manual review reasons as JSON), and its files (<see cref="ProposedFileConfiguration"/>),
+/// which go with it. The model has no setters, so each property is named here and EF Core fills its backing field.
+/// </summary>
+internal sealed class ProposedModConfiguration : IEntityTypeConfiguration<ProposedMod>
+{
+    public void Configure(EntityTypeBuilder<ProposedMod> proposedMod)
+    {
+        proposedMod.HasKey(entity => entity.Id);
+        proposedMod.Property(entity => entity.Id)
+            .ValueGeneratedNever();
+
+        proposedMod.Property(entity => entity.PreviewImagePath);
+        proposedMod.Property(entity => entity.SourcePath);
+        proposedMod.Property(entity => entity.Layout);
+        proposedMod.PrimitiveCollection(entity => entity.ManualReviewReasons);
+
+        // The draft has no identity of its own: it is part of the proposal, in the same row.
+        proposedMod.OwnsOne(entity => entity.ModDraft);
+        proposedMod.Navigation(entity => entity.ModDraft)
+            .IsRequired();
+
+        proposedMod.HasMany(entity => entity.Files)
+            .WithOne()
+            .HasForeignKey(ProposedFileConfiguration.ProposedModIdProperty)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

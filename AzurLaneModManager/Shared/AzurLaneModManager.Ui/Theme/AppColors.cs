@@ -1,3 +1,5 @@
+using AzurLaneModManager.Mods;
+
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
@@ -102,6 +104,15 @@ public static class AppColors
     /// </summary>
     public static Color ForSubType(string subType) =>
         FromHex(AppPalette.SubType.For(subType));
+
+    /// <summary>
+    /// A faint tint of a mod's subtype behind its name, on a card or in a list; see-through when it has no subtype or is
+    /// static, the plain case, so it looks like every mod without a subtype.
+    /// </summary>
+    public static Color SubTypeTintFor(string? subType) =>
+        string.IsNullOrEmpty(subType) || (SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
+            ? Colors.Transparent
+            : ForSubType(subType).WithAlpha(AppPalette.SubType.TintAlpha);
 
     /// <summary>
     /// The colour of the placeholder on a mod's card, always the same one for the same mod name.

@@ -7,7 +7,9 @@
              x:Class="AzurLaneModManager.DesktopApp.Pages.SidebarPage"
              x:DataType="viewModels:SidebarViewModel"
              Title="{x:Static texts:DisplayableText+Common.AppName}"
-             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SidebarBackgroundLight}, Dark={x:Static theme:AppColors.SidebarBackgroundDark}}">
+             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SidebarBackgroundLight}, Dark={x:Static theme:AppColors.SidebarBackgroundDark}}"
+             ControlTemplate="{x:Null}">
+    <!-- No page template: the progress window shows on the section's page beside the sidebar, not in the sidebar too. -->
     <ContentPage.Resources>
         <!-- One section: its icon and name on a rounded row, tinted while it is the one that shows. -->
         <DataTemplate x:Key="SectionTemplate"

@@ -13,6 +13,8 @@ public sealed class UploadModDraftPreviewEndpoint : ApiEndpoint
 
     private static async Task<IResult> HandleAsync(Guid modId, HttpContext httpContext, ModDraftService drafts, CancellationToken cancellationToken)
     {
+        AllowAnyBodySize(httpContext);
+
         try
         {
             await drafts.SavePreviewAsync(modId, httpContext.Request.Body, cancellationToken);

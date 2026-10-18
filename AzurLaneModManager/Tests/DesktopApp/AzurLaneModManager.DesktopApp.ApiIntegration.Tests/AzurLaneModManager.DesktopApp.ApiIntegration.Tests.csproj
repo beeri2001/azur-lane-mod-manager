@@ -10,11 +10,14 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\DesktopApp\AzurLaneModManager.DesktopApp.ApiIntegration\AzurLaneModManager.DesktopApp.ApiIntegration.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
+    <!-- The draft client's tests upload to the real Api, in-process: over a temporary data directory and without
+         advertising itself on the network (ApiTestHost). -->
+    <ProjectReference Include="..\..\Api\AzurLaneModManager.Api.Tests.Support\AzurLaneModManager.Api.Tests.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The tests answer like the Api from small web servers of their own, not the real Api: that one would advertise
-         itself on the user's network and open a catalog. -->
+    <!-- The discovery's tests answer like the Api from small web servers of their own: a real Api listening on a port
+         would advertise itself on the user's network. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

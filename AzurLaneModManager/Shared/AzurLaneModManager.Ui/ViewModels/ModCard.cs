@@ -19,8 +19,6 @@ public sealed class ModCard : ObservableObject
     /// </summary>
     public const double PreviewHeightPerWidth = 1.0;
 
-    private const float SubTypeTintAlpha = 0.22f;
-
     private readonly ModSearch _modSearch;
     private string _name = string.Empty;
     private string _category = string.Empty;
@@ -147,10 +145,7 @@ public sealed class ModCard : ObservableObject
         // so a mod always gets the same one.
         PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
         Subtitle = DescribeMod(mod);
-        // Static skins are the plain case, so their cards look like every card without a subtype.
-        SubTypeTint = string.IsNullOrEmpty(mod.SubCategory) || (SkinSubTypes.TryParse(mod.SubCategory, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
-            ? Colors.Transparent
-            : AppColors.ForSubType(mod.SubCategory).WithAlpha(SubTypeTintAlpha);
+        SubTypeTint = AppColors.SubTypeTintFor(mod.SubCategory);
         SearchText = _modSearch.BuildSearchText(mod);
     }
 
