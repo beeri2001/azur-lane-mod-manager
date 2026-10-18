@@ -405,6 +405,32 @@
                     </HorizontalStackLayout>
                     <!--#endregion -->
 
+                    <!--#region Why the last upload failed -->
+                    <!-- Only for a mod reviewed again after its upload failed, so it is not reviewed blindly. -->
+                    <Border Style="{StaticResource Card}"
+                            Padding="14,12"
+                            IsVisible="{Binding SelectedMod.HasLastFailure}">
+                        <Grid ColumnDefinitions="Auto,*"
+                              ColumnSpacing="10">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     CornerRadius="5"
+                                     VerticalOptions="Start"
+                                     Margin="0,5,0,0"
+                                     Color="{x:Static theme:AppColors.StatusWarning}" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="2">
+                                <Label Text="{x:Static texts:DisplayableText+Import.LastUploadFailed}"
+                                       FontSize="14"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding SelectedMod.LastFailure}"
+                                       FontSize="14" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <!--#endregion -->
+
                     <!--#region Problem, and the Checked tick it may ask for -->
                     <Border Style="{StaticResource Card}"
                             Padding="14,12"

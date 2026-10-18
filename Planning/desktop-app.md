@@ -272,6 +272,31 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
       cancels the draft, and one the mod server did not drop stays in the list. The home page's card says how many
       are left and opens the import; it tells "not connected" and "could not be read" apart from "none".
+   6. Checking failed mods again (user, 2026-10-18, after part 5). Done 2026-10-18: the mods whose upload failed are
+      kept on this PC, so they are still there after a restart: `FailedUpload` (with `ModUploadOutcome` and
+      `ModUploadResult` in `AzurLaneModManager.DesktopApp.Uploads`) holds the review's own `ProposedMod` with the edits
+      in its draft, the ticks, the chosen game directory, why it failed and the draft it left on the mod server.
+      `AzurLaneModManager.DesktopApp.Data` stores them the way `Mods.Data` stores the catalog: the desktop app's own
+      SQLite database (`desktop-app.db` in the app's data directory, recreated empty when its schema version changes),
+      with a table and a set for each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
+      the user's edits as columns of that row), whose files are in `ProposedFiles` with their place among them; a
+      failed upload goes with its proposal, and the proposal with its files. `FailedUploadStore` adds, updates (a mod
+      that fails again keeps its failed upload's id and row) and removes them one failed upload at a time. The
+      importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
+      uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
+      review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
+      files again), each mod's details saying why its last upload failed. The drafts they left on the mod server, which
+      hold their names, are dropped first, and again when their upload starts for those the mod server could not be
+      reached for. A mod reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
+      once uploaded it is no longer kept, and when it fails again it is kept with the new reason; while it is being
+      uploaded it is not listed or reviewed again. With mods not uploaded or unfinished uploads to list, the drop area
+      takes only the height it needs and the lists scroll in the rest. Checked in Windows Sandbox (with the JSON file
+      the failed uploads were first kept in): a mod whose bundle was moved away failed, was still listed after the app
+      restarted, and once the bundle was back it was renamed in the review and uploaded; the review said why it failed;
+      Forget; six unfinished uploads scrolled at the smallest window. Checked on this PC with the database: a taken
+      name and a locked file failed, both were kept with their reasons, the database held one row per failed upload,
+      proposal and file; once the name was free one was uploaded and its rows went, the other failed again and kept
+      its rows, and once the file was unlocked it was uploaded too.
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
 5. The preview editor and the small card image.
 6. The export.

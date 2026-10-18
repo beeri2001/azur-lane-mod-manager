@@ -9,7 +9,14 @@ namespace AzurLaneModManager.Importing.Models.Planning;
 /// </summary>
 public sealed class ProposedMod
 {
+    private readonly List<ProposedFile> _files;
     private readonly List<ManualReviewReason> _manualReviewReasons;
+
+    /// <summary>
+    /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod
+    /// gets on the mod server.
+    /// </summary>
+    public Guid Id { get; }
 
     /// <summary>
     /// What is sent to start the mod's draft. <see cref="ModDraftStart.FilePaths"/> holds the target paths of the files
@@ -21,7 +28,7 @@ public sealed class ProposedMod
     /// <summary>
     /// Every bundle of the mod, ordered by target path, then by source path.
     /// </summary>
-    public IReadOnlyList<ProposedFile> Files { get; }
+    public IReadOnlyList<ProposedFile> Files => _files;
 
     public string? PreviewImagePath { get; }
 
@@ -41,12 +48,23 @@ public sealed class ProposedMod
     public ProposedMod(ModDraftStart modDraft, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, IReadOnlyList<ManualReviewReason> manualReviewReasons)
     {
         ModDraft = modDraft;
-        Files = files;
         PreviewImagePath = previewImagePath;
         SourcePath = sourcePath;
         Layout = layout;
 
+        Id = Guid.NewGuid();
+        _files = files.ToList();
         _manualReviewReasons = manualReviewReasons.ToList();
+    }
+
+    // For EF Core, which reads a kept proposal into the properties itself.
+    private ProposedMod()
+    {
+        ModDraft = null!;
+        SourcePath = string.Empty;
+
+        _files = [];
+        _manualReviewReasons = [];
     }
 
     /// <summary>

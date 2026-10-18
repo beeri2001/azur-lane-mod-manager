@@ -42,9 +42,15 @@ public static partial class DisplayableText
         public const string StateInvalid = "Cannot be uploaded yet";
         public const string StateExcluded = "Left out";
 
-        public const string NotUploadedNameTaken = "the mod server already has a mod or an unfinished upload with this name";
-        public const string NotUploadedFileUnreadable = "one of its files could not be read";
-        public const string NotUploadedFailed = "the mod server could not be reached or did not take it";
+        public const string NotUploadedTitle = "Not uploaded";
+        public const string NotUploadedIntro = "Kept on this PC until they are imported or forgotten. Review them to change what stopped them, then import them once more.";
+        public const string ReviewNotUploaded = "Review";
+        public const string LastUploadFailed = "Not uploaded last time";
+        public const string Forget = "Forget";
+        public const string CheckAgainSource = "The mods that were not uploaded";
+        public const string NotUploadedNameTaken = "The mod server already has a mod or an unfinished upload with this name.";
+        public const string NotUploadedFileUnreadable = "One of its files could not be read.";
+        public const string NotUploadedFailed = "The mod server could not be reached, or did not take it.";
 
         /// <summary>
         /// The review's upload button: "Import 11 mods" (the user imports; that the mods go to the mod server is not
@@ -63,14 +69,6 @@ public static partial class DisplayableText
             uploadedCount == totalCount
                 ? (totalCount == 1 ? "Uploaded 1 mod." : $"Uploaded {totalCount} mods.")
                 : $"Uploaded {uploadedCount} of {totalCount} mods.";
-
-        /// <summary>
-        /// One mod the last upload did not upload, and why: "Atago - Bunny: one of its files could not be read".
-        /// </summary>
-        /// <param name="modName">The mod's name.</param>
-        /// <param name="reason">Why it was not uploaded, for example <see cref="NotUploadedFileUnreadable"/>.</param>
-        public static string NotUploaded(string modName, string reason) =>
-            $"{modName}: {reason}";
 
         public const string LeftOutTitle = "Left out by the importer";
         public const string LeftOutOfMod = "In its directory, but not imported";

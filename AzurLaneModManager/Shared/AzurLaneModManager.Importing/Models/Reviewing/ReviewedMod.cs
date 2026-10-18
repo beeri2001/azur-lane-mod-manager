@@ -106,4 +106,33 @@ public sealed class ReviewedMod
     // A file the importer could not place goes into the chosen game directory; the others stay where they are.
     private static ProposedFile PlaceFile(ProposedFile file, string gameDirectory) =>
         file.GameDirectory is null ? new ProposedFile(file.SourcePath, file.FileName, gameDirectory) : file;
+
+    public static class Factory
+    {
+        /// <summary>
+        /// A reviewed mod as it was kept: <paramref name="proposedMod"/>'s draft holds the user's edits, and the chosen
+        /// game directory places the files again without classifying the mod again, so the category the user chose stays.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        /// <paramref name="chosenGameDirectory"/> is given, but the mod has no files without a game directory.
+        /// </exception>
+        /// <exception cref="ArgumentException"><paramref name="chosenGameDirectory"/> is not a known game directory.</exception>
+        public static ReviewedMod Restore(ProposedMod proposedMod, bool isIncluded, bool isChecked, string? chosenGameDirectory)
+        {
+            ReviewedMod mod = new ReviewedMod(proposedMod)
+            {
+                IsIncluded = isIncluded,
+                IsChecked = isChecked
+            };
+            if (chosenGameDirectory is null)
+                return mod;
+
+            ModDraftStart draft = mod.Draft;
+            (string category, string? subCategory, List<string> tags) = (draft.Category, draft.SubCategory, draft.Tags);
+            mod.ChooseGameDirectory(chosenGameDirectory);
+            (draft.Category, draft.SubCategory, draft.Tags) = (category, subCategory, tags);
+
+            return mod;
+        }
+    }
 }

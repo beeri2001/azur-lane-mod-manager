@@ -13,6 +13,8 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiSearch\AzurLaneModManager.ApiSearch.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Data\AzurLaneModManager.DesktopApp.Data.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads\AzurLaneModManager.DesktopApp.Uploads.csproj" />
   </ItemGroup>
 
   <ItemGroup>

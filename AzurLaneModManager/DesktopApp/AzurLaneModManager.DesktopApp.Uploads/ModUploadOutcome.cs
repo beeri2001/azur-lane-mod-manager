@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+namespace AzurLaneModManager.DesktopApp.Uploads;
 
 /// <summary>
 /// How the upload of one mod ended (<see cref="ModUploadResult"/>).

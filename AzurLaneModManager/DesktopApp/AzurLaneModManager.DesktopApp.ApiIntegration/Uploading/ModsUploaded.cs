@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;

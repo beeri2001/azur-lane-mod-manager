@@ -2,6 +2,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+using AzurLaneModManager.DesktopApp.Data;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
@@ -76,6 +77,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
+        builder.Services.AddDesktopAppDatabase(Path.Combine(FileSystem.AppDataDirectory, "desktop-app.db"));
+        builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
 
         // The jobs' progress, shown by the floating progress window on every page (see App).

@@ -1,10 +1,15 @@
+using System.ComponentModel;
 using System.Windows.Input;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui;
@@ -15,8 +20,9 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The import's start: the user chooses a directory or a file (or drops one on the page), the importer reads it, and the
-/// review of the mods it proposes opens. Once an upload of reviewed mods ends, the start says how it went; under it are
-/// the uploads the mod server holds unfinished, to drop.
+/// review of the mods it proposes opens. Once an upload of reviewed mods ends, the start says how it went. Under it are
+/// the mods that were not uploaded, kept on this PC to check again or forget, and the uploads the mod server holds
+/// unfinished, to drop.
 /// </summary>
 public sealed class ImportViewModel : ViewModelBase
 {
@@ -32,13 +38,16 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly ImportReviewViewModel _importReviewViewModel;
     private readonly SectionNavigator _sectionNavigator;
+    private readonly FailedUploadService _failedUploadService;
+    private readonly DesktopApiDiscovery _discovery;
+    private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _problem;
     // A review that was ready while another section showed; it opens when the import shows again.
     private bool _isReviewWaiting;
     private string? _uploadResult;
     private bool _isUploadComplete;
-    private IReadOnlyList<string> _notUploadedLines = [];
+    private IReadOnlyList<FailedUploadItem> _failedUploads = [];
 
     /// <summary>
     /// What is being read, while the importer reads it; null otherwise. Nothing else can be chosen meanwhile.
@@ -101,13 +110,28 @@ public sealed class ImportViewModel : ViewModelBase
     public Color UploadResultColor => _isUploadComplete ? AppColors.StatusInstalled : AppColors.StatusWarning;
 
     /// <summary>
-    /// The mods the last upload did not upload, each with why.
+    /// The mods whose upload failed, each with why, kept on this PC until they are uploaded or forgotten.
     /// </summary>
-    public IReadOnlyList<string> NotUploadedLines
+    public IReadOnlyList<FailedUploadItem> FailedUploads
     {
-        get => _notUploadedLines;
-        private set => SetProperty(ref _notUploadedLines, value);
+        get => _failedUploads;
+        private set
+        {
+            if (!SetProperty(ref _failedUploads, value))
+                return;
+
+            OnPropertyChanged(nameof(HasFailedUploads));
+            OnPropertyChanged(nameof(HasLists));
+        }
     }
+
+    public bool HasFailedUploads => _failedUploads.Count > 0;
+
+    /// <summary>
+    /// Whether there are mods not uploaded or unfinished uploads to list; the lists then share the page with the drop
+    /// area.
+    /// </summary>
+    public bool HasLists => HasFailedUploads || UnfinishedUploads.HasUploads;
 
     /// <summary>
     /// The uploads the mod server holds unfinished, listed under the drop area.
@@ -123,6 +147,21 @@ public sealed class ImportViewModel : ViewModelBase
     /// </summary>
     public ICommand OpenWaitingReviewCommand { get; }
 
+    /// <summary>
+    /// Read the failed uploads kept on this PC, for when the import's start shows.
+    /// </summary>
+    public ICommand LoadFailedUploadsCommand { get; }
+
+    /// <summary>
+    /// Open the review with the mods that were not uploaded, as they were reviewed, to change them and import them again.
+    /// </summary>
+    public ICommand CheckAgainCommand { get; }
+
+    /// <summary>
+    /// Stop keeping the failed upload it is given.
+    /// </summary>
+    public ICommand ForgetCommand { get; }
+
     public ImportViewModel(
         ImportPlanner importPlanner,
         PathPicker pathPicker,
@@ -130,6 +169,8 @@ public sealed class ImportViewModel : ViewModelBase
         ImportReviewViewModel importReviewViewModel,
         SectionNavigator sectionNavigator,
         UnfinishedUploadsViewModel unfinishedUploads,
+        FailedUploadService failedUploadService,
+        DesktopApiDiscovery discovery,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -141,13 +182,21 @@ public sealed class ImportViewModel : ViewModelBase
         _importReviewViewModel = importReviewViewModel;
         _sectionNavigator = sectionNavigator;
         UnfinishedUploads = unfinishedUploads;
+        _failedUploadService = failedUploadService;
+        _discovery = discovery;
 
         ChooseDirectoryCommand = CreateAsyncCommand("Choosing a directory to import", () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
         ChooseFileCommand = CreateAsyncCommand("Choosing a file to import", () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
         OpenWaitingReviewCommand = CreateAsyncCommand("Opening the import review", OpenWaitingReviewAsync);
+        LoadFailedUploadsCommand = CreateAsyncCommand("Reading the mods that were not uploaded", LoadFailedUploadsAsync);
+        CheckAgainCommand = CreateAsyncCommand("Checking the mods that were not uploaded again", CheckAgainAsync);
+        ForgetCommand = CreateAsyncCommand<FailedUploadItem>("Forgetting a mod that was not uploaded", ForgetAsync);
 
-        // The view model lives as long as the app, so the subscription is never removed.
+        // The view model lives as long as the app, as does the unfinished uploads' one, so the subscriptions are never
+        // removed.
         eventBus.Subscribe<ModsUploaded>(ShowUploadResult, EventDelivery.OnMainThread);
+        eventBus.Subscribe<FailedUploadsChanged>(_ => LoadFailedUploadsAsync(), EventDelivery.OnMainThread);
+        UnfinishedUploads.PropertyChanged += OnUnfinishedUploadsChanged;
     }
 
     /// <summary>
@@ -202,20 +251,71 @@ public sealed class ImportViewModel : ViewModelBase
         await _navigationService.PushAsync<ImportReviewViewModel>();
     }
 
+    // Which mods were not uploaded, and why, the kept failed uploads show (FailedUploadsChanged follows).
     private void ShowUploadResult(ModsUploaded upload)
     {
-        IEnumerable<string> notUploadedQuery =
-            from result in upload.Results
-            where result.Outcome != ModUploadOutcome.Uploaded
-            select DisplayableText.Import.NotUploaded(result.Mod.Draft.Name, NotUploadedReasons.GetValueOrDefault(result.Outcome, DisplayableText.Import.NotUploadedFailed));
-
-        List<string> notUploadedLines = notUploadedQuery.ToList();
-        int uploadedCount = upload.Results.Count - notUploadedLines.Count;
+        int uploadedCount = upload.Results.Count(result => result.Outcome == ModUploadOutcome.Uploaded);
 
         UploadResult = DisplayableText.Import.Uploaded(uploadedCount, upload.Results.Count);
-        IsUploadComplete = notUploadedLines.Count == 0;
-        NotUploadedLines = notUploadedLines;
+        IsUploadComplete = uploadedCount == upload.Results.Count;
     }
+
+    // Reads can follow each other closely (an upload starts, and its first mod fails); one after the other, the last
+    // wins.
+    private async Task LoadFailedUploadsAsync()
+    {
+        await _failedUploadsLoadLock.WaitAsync();
+        try
+        {
+            ShowFailedUploads(await _failedUploadService.GetFailedUploadsAsync());
+        }
+        finally
+        {
+            _failedUploadsLoadLock.Release();
+        }
+    }
+
+    // A last upload that left mods behind says so only while some of them are kept: once all are forgotten there is
+    // nothing left to do about it.
+    private void ShowFailedUploads(IReadOnlyList<FailedUpload> failedUploads)
+    {
+        IEnumerable<FailedUploadItem> query =
+            from failedUpload in failedUploads
+            select new FailedUploadItem(failedUpload, NotUploadedReasons.GetValueOrDefault(failedUpload.Outcome, DisplayableText.Import.NotUploadedFailed));
+
+        FailedUploads = query.ToList();
+        if (!IsUploadComplete && FailedUploads.Count == 0)
+            UploadResult = null;
+    }
+
+    // The mods as they were reviewed, each with why its last upload failed; their review opens as a new one, without
+    // what an importer left out.
+    private async Task CheckAgainAsync()
+    {
+        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        IReadOnlyList<ReviewedMod> mods = await _failedUploadService.CheckAgainAsync(api);
+        if (mods.Count == 0)
+            return;
+
+        IEnumerable<(ReviewedMod Mod, string LastFailure)> query =
+            from mod in mods
+            let outcome = _failedUploadService.FindLastOutcome(mod) ?? ModUploadOutcome.Failed
+            select (mod, NotUploadedReasons.GetValueOrDefault(outcome, DisplayableText.Import.NotUploadedFailed));
+
+        List<(ReviewedMod Mod, string LastFailure)> modsWithLastFailure = query.ToList();
+
+        _importReviewViewModel.ShowAgain(DisplayableText.Import.CheckAgainSource, modsWithLastFailure);
+        await _navigationService.PushAsync<ImportReviewViewModel>();
+    }
+
+    private void OnUnfinishedUploadsChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(UnfinishedUploadsViewModel.HasUploads))
+            OnPropertyChanged(nameof(HasLists));
+    }
+
+    private Task ForgetAsync(FailedUploadItem failedUpload) =>
+        _failedUploadService.ForgetAsync(failedUpload.FailedUpload.Id);
 
     private async Task ImportChosenAsync(Func<Task<string?>> choosePathAsync)
     {

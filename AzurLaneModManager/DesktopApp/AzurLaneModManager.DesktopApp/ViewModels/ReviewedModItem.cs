@@ -169,6 +169,13 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool HasLeftOutFiles => LeftOutFiles.Count > 0;
 
+    /// <summary>
+    /// Why the mod's last upload failed, when it is reviewed again after that; null otherwise.
+    /// </summary>
+    public string? LastFailure { get; }
+
+    public bool HasLastFailure => LastFailure is not null;
+
     public ModReviewState State => _state;
 
     public string StateText => StateTexts[_state];
@@ -215,10 +222,11 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool HasThumbnail => _thumbnail is not null;
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, IErrorReporter errorReporter)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
+        LastFailure = lastFailure;
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
         RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");

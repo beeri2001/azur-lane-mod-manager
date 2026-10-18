@@ -339,15 +339,38 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        int reviewNumber = ++_reviewNumber;
-
         Dictionary<ProposedMod, List<LeftOutItem>> leftOutFilesByMod = FindLeftOutFilesByMod(plan);
 
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _errorReporter);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _errorReporter, null);
 
         List<ReviewedModItem> mods = query.ToList();
+
+        ShowMods(sourcePath, mods, DisplayableText.Import.Found(plan.Mods.Count, plan.Issues.Count), CreateLeftOutGroups(sourcePath, plan.Issues));
+    }
+
+    /// <summary>
+    /// Fill the review with <paramref name="mods"/> that were reviewed before, with their edits and why their last upload
+    /// failed, before it is shown: the mods that were not uploaded, checked again. <paramref name="title"/> takes the
+    /// place of the path they were read from; nothing was left out by an importer this time.
+    /// </summary>
+    public void ShowAgain(string title, IReadOnlyList<(ReviewedMod Mod, string LastFailure)> mods)
+    {
+        MainThreadGuard.ThrowIfNotOnMainThread();
+
+        IEnumerable<ReviewedModItem> query =
+            from mod in mods
+            select new ReviewedModItem(mod.Mod, [], _errorReporter, mod.LastFailure);
+
+        List<ReviewedModItem> items = query.ToList();
+
+        ShowMods(title, items, DisplayableText.Import.Found(items.Count, 0), []);
+    }
+
+    private void ShowMods(string sourcePath, IReadOnlyList<ReviewedModItem> mods, string summary, IReadOnlyList<LeftOutGroup> leftOutGroups)
+    {
+        int reviewNumber = ++_reviewNumber;
 
         foreach (ReviewedModItem mod in _mods)
             mod.Changed -= OnModChanged;
@@ -356,9 +379,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
             mod.Changed += OnModChanged;
 
         SourcePath = sourcePath;
-        Summary = DisplayableText.Import.Found(plan.Mods.Count, plan.Issues.Count);
+        Summary = summary;
         Mods = mods;
-        LeftOutGroups = CreateLeftOutGroups(sourcePath, plan.Issues);
+        LeftOutGroups = leftOutGroups;
         // With no mods proposed, what was left out is all there is to see.
         if (mods.Count == 0 && HasLeftOut)
             ShowLeftOut();
