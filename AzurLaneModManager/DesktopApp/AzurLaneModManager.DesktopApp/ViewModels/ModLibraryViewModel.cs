@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -89,8 +90,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OpenModCommand = CreateAsyncCommand<ModCard>("Opening the mod details", OpenModAsync);
         OpenImportCommand = CreateAsyncCommand("Opening the import", () => sectionNavigator.ShowAsync(DesktopSection.Import));
 
-        // The view model lives as long as the app, so the subscription is never removed.
+        // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -233,6 +235,10 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _modDetailsViewModel.Show(card, previewUri);
         await _navigationService.PushAsync<ModDetailsViewModel>();
     }
+
+    // The uploaded mods are in the mod server's library now.
+    private Task OnModsUploaded(ModsUploaded upload) =>
+        LoadAsync();
 
     // While the mod server is searched for again, the cards stay; they change once it is found or not.
     private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)

@@ -11,6 +11,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiSearch\AzurLaneModManager.ApiSearch.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
   </ItemGroup>
 
   <ItemGroup>

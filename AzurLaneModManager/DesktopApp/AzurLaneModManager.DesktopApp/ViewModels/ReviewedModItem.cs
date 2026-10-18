@@ -134,6 +134,11 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool IsSkin => Mod.Draft.Category == ModConstants.Categories.Skin;
 
+    /// <summary>
+    /// The tint of the skin's subtype behind the mod in the list, as on the library's cards.
+    /// </summary>
+    public Color SubTypeTint => AppColors.SubTypeTintFor(IsSkin ? Mod.Draft.SubCategory : null);
+
     public IReadOnlyList<FilterChip> CategoryChoices { get; }
 
     public IReadOnlyList<FilterChip> SubCategoryChoices { get; }
@@ -157,6 +162,13 @@ public sealed class ReviewedModItem : ObservableObject
     public IReadOnlyList<string> FileLines =>
         DescribeFiles(Mod.Files);
 
+    /// <summary>
+    /// What the importer left out of the mod's own directory (notes, other images), by path within it.
+    /// </summary>
+    public IReadOnlyList<LeftOutItem> LeftOutFiles { get; }
+
+    public bool HasLeftOutFiles => LeftOutFiles.Count > 0;
+
     public ModReviewState State => _state;
 
     public string StateText => StateTexts[_state];
@@ -169,6 +181,12 @@ public sealed class ReviewedModItem : ObservableObject
     public string? Problem => _problem;
 
     public bool HasProblem => _problem is not null;
+
+    /// <summary>
+    /// Whether the details show the box with the problem, which also holds the Checked tick of a mod that needs one:
+    /// it stays once the mod is checked, so the tick can be taken back.
+    /// </summary>
+    public bool HasProblemOrCheck => HasProblem || NeedsCheck;
 
     public bool IsSelected
     {
@@ -197,9 +215,10 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool HasThumbnail => _thumbnail is not null;
 
-    public ReviewedModItem(ReviewedMod mod, IErrorReporter errorReporter)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, IErrorReporter errorReporter)
     {
         Mod = mod;
+        LeftOutFiles = leftOutFiles;
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
         RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
@@ -228,6 +247,7 @@ public sealed class ReviewedModItem : ObservableObject
         OnPropertyChanged(nameof(StateColor));
         OnPropertyChanged(nameof(Problem));
         OnPropertyChanged(nameof(HasProblem));
+        OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
     private void SelectCategory(object? parameter)
@@ -278,6 +298,7 @@ public sealed class ReviewedModItem : ObservableObject
             chip.IsSelected = Equals(chip.Value, Mod.ChosenGameDirectory);
 
         OnPropertyChanged(nameof(IsSkin));
+        OnPropertyChanged(nameof(SubTypeTint));
         OnPropertyChanged(nameof(Details));
     }
 

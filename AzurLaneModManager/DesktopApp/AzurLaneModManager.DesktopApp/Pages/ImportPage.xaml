@@ -10,6 +10,7 @@
              Title="{x:Static texts:DisplayableText+Desktop.ImportMods}"
              NavigationPage.HasNavigationBar="False">
     <ContentPage.Resources>
+        <!--#region Styles -->
         <Style x:Key="ChooseButton"
                TargetType="Border">
             <Setter Property="HeightRequest" Value="44" />
@@ -21,6 +22,16 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!--#endregion -->
+
+        <!--#region Templates -->
+        <DataTemplate x:Key="NotUploadedTemplate"
+                      x:DataType="x:String">
+            <Label Text="{Binding}"
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </DataTemplate>
+        <!--#endregion -->
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*,Auto"
@@ -109,31 +120,52 @@
         </Border>
         <!--#endregion -->
 
-        <!--#region Reading and problems -->
-        <HorizontalStackLayout Grid.Row="2"
-                               Spacing="10"
-                               IsVisible="{Binding IsReading}">
-            <ActivityIndicator IsRunning="{Binding IsReading}"
-                               WidthRequest="18"
-                               HeightRequest="18"
-                               Color="{x:Static theme:AppColors.AccentAction}" />
-            <Label Text="{Binding ReadingText}"
-                   FontSize="14"
-                   VerticalOptions="Center" />
-        </HorizontalStackLayout>
-        <!-- The status colour is on a dot beside the text, never on the text itself. -->
-        <HorizontalStackLayout Grid.Row="2"
-                               Spacing="10"
-                               IsVisible="{Binding HasProblem}">
-            <BoxView WidthRequest="10"
-                     HeightRequest="10"
-                     CornerRadius="5"
-                     VerticalOptions="Center"
-                     Color="{x:Static theme:AppColors.StatusProblem}" />
-            <Label Text="{Binding Problem}"
-                   FontSize="14"
-                   VerticalOptions="Center" />
-        </HorizontalStackLayout>
-        <!--#endregion -->
+        <!-- A status colour is on a dot beside the text, never on the text itself. -->
+        <VerticalStackLayout Grid.Row="2"
+                             Spacing="8">
+            <!--#region Reading and problems -->
+            <HorizontalStackLayout Spacing="10"
+                                   IsVisible="{Binding IsReading}">
+                <ActivityIndicator IsRunning="{Binding IsReading}"
+                                   WidthRequest="18"
+                                   HeightRequest="18"
+                                   Color="{x:Static theme:AppColors.AccentAction}" />
+                <Label Text="{Binding ReadingText}"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="10"
+                                   IsVisible="{Binding HasProblem}">
+                <BoxView WidthRequest="10"
+                         HeightRequest="10"
+                         CornerRadius="5"
+                         VerticalOptions="Center"
+                         Color="{x:Static theme:AppColors.StatusProblem}" />
+                <Label Text="{Binding Problem}"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <!--#endregion -->
+
+            <!--#region How the last upload went -->
+            <VerticalStackLayout Spacing="4"
+                                 IsVisible="{Binding HasUploadResult}">
+                <HorizontalStackLayout Spacing="10">
+                    <BoxView WidthRequest="10"
+                             HeightRequest="10"
+                             CornerRadius="5"
+                             VerticalOptions="Center"
+                             Color="{Binding UploadResultColor}" />
+                    <Label Text="{Binding UploadResult}"
+                           FontSize="14"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <VerticalStackLayout Spacing="2"
+                                     Padding="20,0,0,0"
+                                     BindableLayout.ItemsSource="{Binding NotUploadedLines}"
+                                     BindableLayout.ItemTemplate="{StaticResource NotUploadedTemplate}" />
+            </VerticalStackLayout>
+            <!--#endregion -->
+        </VerticalStackLayout>
     </Grid>
 </ContentPage>

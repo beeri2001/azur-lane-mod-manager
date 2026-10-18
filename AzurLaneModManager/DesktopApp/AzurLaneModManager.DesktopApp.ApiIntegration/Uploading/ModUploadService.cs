@@ -1,0 +1,150 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.Events;
+using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Models.Reviewing;
+using AzurLaneModManager.Progress;
+
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
+
+/// <summary>
+/// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview
+/// from this PC and is then committed, which adds the mod to the library. A mod that fails does not stop the others; its
+/// draft is cancelled when the mod server can still be reached, and is otherwise left as an unfinished upload. The
+/// upload reports one progress step per mod, and publishes <see cref="ModsUploaded"/> when it ends.
+/// </summary>
+public sealed class ModUploadService
+{
+    private readonly ModDraftClient _modDraftClient;
+    private readonly IProgressService _progressService;
+    private readonly IEventBus _eventBus;
+    // The names of the mods being uploaded, by the id their progress step carries: a mod has no id of its own until its
+    // draft starts.
+    private readonly ConcurrentDictionary<Guid, string> _modNamesByStepId = new ConcurrentDictionary<Guid, string>();
+
+    public ModUploadService(ModDraftClient modDraftClient, IProgressService progressService, IEventBus eventBus)
+    {
+        _modDraftClient = modDraftClient;
+        _progressService = progressService;
+        _eventBus = eventBus;
+    }
+
+    /// <summary>
+    /// Upload <paramref name="mods"/> to <paramref name="api"/>, in their order. Returns how each upload ended, in the
+    /// same order; the same results are published as <see cref="ModsUploaded"/>, also when something unexpected stops
+    /// the upload (then with the mods done before it).
+    /// </summary>
+    public async Task<IReadOnlyList<ModUploadResult>> UploadAsync(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods)
+    {
+        List<ModUploadResult> results = [];
+        List<Guid> stepIds = [];
+        using ProgressOperation operation = _progressService.StartOperation(ModUploadProgressKind.Upload);
+        try
+        {
+            List<ProgressStep> steps = [];
+            foreach (ReviewedMod mod in mods)
+            {
+                Guid stepId = Guid.NewGuid();
+                _modNamesByStepId[stepId] = mod.Draft.Name.Trim();
+                stepIds.Add(stepId);
+                steps.Add(operation.AddStep(stepId));
+            }
+
+            for (int index = 0; index < mods.Count; index++)
+            {
+                ProgressStep step = steps[index];
+                ReviewedMod mod = mods[index];
+                step.Start();
+                ModUploadOutcome outcome = await UploadModAsync(api, mod);
+                step.Finish();
+                results.Add(new ModUploadResult(mod, outcome));
+            }
+        }
+        finally
+        {
+            foreach (Guid stepId in stepIds)
+                _modNamesByStepId.TryRemove(stepId, out _);
+
+            // The mods committed so far are in the library, whatever happened after them.
+            _eventBus.Publish(new ModsUploaded(results));
+        }
+
+        return results;
+    }
+
+    /// <summary>
+    /// The name of the mod whose upload is the progress step with this id, while it is being uploaded; null otherwise.
+    /// </summary>
+    public string? FindModName(Guid stepId) =>
+        _modNamesByStepId.GetValueOrDefault(stepId);
+
+    // Nothing cancels an upload: a TaskCanceledException from the client means the mod server did not answer in time.
+    private async Task<ModUploadOutcome> UploadModAsync(DiscoveredApi api, ReviewedMod mod)
+    {
+        mod.TrimDraft();
+
+        Guid modId;
+        try
+        {
+            modId = await _modDraftClient.StartAsync(api, mod.Draft, CancellationToken.None);
+        }
+        catch (ModDraftRefusedException exception) when (exception.Refusal == ModDraftRefusal.Conflict)
+        {
+            return ModUploadOutcome.NameTaken;
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return ModUploadOutcome.Failed;
+        }
+
+        try
+        {
+            await SendFilesAsync(api, modId, mod);
+            await _modDraftClient.CommitAsync(api, modId, CancellationToken.None);
+            return ModUploadOutcome.Uploaded;
+        }
+        // A path that cannot be opened at all (ArgumentException, NotSupportedException) counts as a file not read too.
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            await CancelDraftAsync(api, modId);
+            return ModUploadOutcome.FileUnreadable;
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            await CancelDraftAsync(api, modId);
+            return ModUploadOutcome.Failed;
+        }
+    }
+
+    private async Task SendFilesAsync(DiscoveredApi api, Guid modId, ReviewedMod mod)
+    {
+        foreach (ProposedFile file in mod.Files)
+        {
+            await using FileStream content = File.OpenRead(file.SourcePath);
+            await _modDraftClient.UploadFileAsync(api, modId, file.TargetPath!, content, CancellationToken.None);
+        }
+
+        string? previewPath = mod.ProposedMod.PreviewImagePath;
+        if (previewPath is null)
+            return;
+
+        await using FileStream preview = File.OpenRead(previewPath);
+        await _modDraftClient.UploadPreviewAsync(api, modId, preview, CancellationToken.None);
+    }
+
+    // What arrived goes; when the mod server cannot be told, the draft stays as an unfinished upload, to be dropped later.
+    private async Task CancelDraftAsync(DiscoveredApi api, Guid modId)
+    {
+        try
+        {
+            await _modDraftClient.CancelAsync(api, modId, CancellationToken.None);
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+        }
+    }
+
+    private static bool IsServerFailure(Exception exception) =>
+        exception is ModDraftRefusedException or HttpRequestException or TaskCanceledException or JsonException;
+}

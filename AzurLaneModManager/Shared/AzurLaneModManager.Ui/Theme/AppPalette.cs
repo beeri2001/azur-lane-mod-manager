@@ -61,6 +61,9 @@ public static class AppPalette
         public const string Dynamic = "#87CEEB";
         public const string Live2D = "#F48FB1";
 
+        /// <summary>How see-through the tint of a mod's subtype behind its name is, on a card or in a list (0 to 1).</summary>
+        public const float TintAlpha = 0.22f;
+
         private static readonly Dictionary<SkinSubType, string> ColorsBySubType = new Dictionary<SkinSubType, string>
         {
             [SkinSubType.Static] = Static,

@@ -236,6 +236,33 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
+      Done 2026-10-18: `ModUploadService` (in `ApiIntegration`, tested against the real Api in-process) uploads the
+      ready mods one after the other, each as a draft with its files and preview from this PC, then commits it; a mod
+      that fails (a taken name, a file that cannot be read, the mod server not answering) does not stop the others, and
+      its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
+      `ModsUploaded`, after which the import's start says how many were uploaded and which were not and why, and the
+      library reads the mod server again. The review's Upload button shows while mods are ready and the review was
+      opened while connected. The desktop app shows the floating progress window on every page now (the page template
+      of `Progress.Ui`, not on the sidebar), with `DesktopProgressTexts` for the upload ("Uploading mods", "4 of 11
+      mods", "Uploading Belfast · Maid"). Two things the template needed on Windows: the window's shell is made only
+      after the resources are added (a page made before gets the template later and its content lost the page's view
+      model), and the progress window is a layout itself, which lets clicks through while the window and the pill take
+      theirs (the view around it took every click on the page below on Windows). Checked in Windows Sandbox: a review
+      of 12 proposed mods, "Mark all as checked", 7 uploaded with the progress window, the result line, and the library
+      with the new mods; on MuMu, the phone app's pages, the window's minimise button and the pill still take taps.
+      A drag over the import's start now says "Import" instead of Windows' "Copy" (the drop is still a copy, so the
+      Explorer leaves the source alone). From the user's test (2026-10-18), the review got: a "Left out by the
+      importer" row under the list, which shows in the details what the importer put in no mod and why, grouped by
+      kind (`LeftOutGroup`, `LeftOutItem`); a mod's details list what was left out of its own directory too (a file
+      in a directory several mods share stays only under the importer's row); the "Import mod" tick in each row of the
+      list too, under its kind, and under the picture in the details; the list's rows tinted with a dynamic or Live2D
+      skin's colour, as the library's cards are (`AppColors.SubTypeTintFor`, used by both); the Checked tick in the box of the problem that asks
+      for it; the review's check boxes take back the room Windows leaves around their box, so they line up with the
+      text; larger pictures without a background of their
+      own, made to cover their square instead of fitting in it (a fitted picture was stretched, and blurred); the
+      mod's whole path; and "Import N mods" on its button (the user imports; that the mods go to
+      the mod server is not theirs to know). The ship stays a text field for now
+      ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
       one means importing its directory again; continuing would need the app to remember each draft's source
       directory on this PC.

@@ -10,6 +10,7 @@ public static partial class DisplayableText
         public const string Intro = "The app reads what you give it, proposes the mods it finds, and you check them before anything is uploaded.";
         public const string DropHere = "Drop a directory or a file here";
         public const string DropHint = "A mod's directory, a directory full of mods, or a single bundle";
+        public const string DropCaption = "Import";
         public const string ChooseDirectory = "Choose a directory…";
         public const string ChooseFile = "Choose a file…";
         public const string NotFound = "There is nothing at that place any more.";
@@ -19,7 +20,7 @@ public static partial class DisplayableText
         public const string NoCategory = "No category yet";
         public const string PickAMod = "Choose a mod on the left to check it.";
 
-        public const string ImportThisMod = "Import this mod";
+        public const string ImportThisMod = "Import mod";
         public const string Checked = "Checked";
         public const string MarkAllChecked = "Mark all as checked";
         public const string Name = "Name";
@@ -40,6 +41,82 @@ public static partial class DisplayableText
         public const string StateToCheck = "Needs a look";
         public const string StateInvalid = "Cannot be uploaded yet";
         public const string StateExcluded = "Left out";
+
+        public const string NotUploadedNameTaken = "the mod server already has a mod or an unfinished upload with this name";
+        public const string NotUploadedFileUnreadable = "one of its files could not be read";
+        public const string NotUploadedFailed = "the mod server could not be reached or did not take it";
+
+        /// <summary>
+        /// The review's upload button: "Import 11 mods" (the user imports; that the mods go to the mod server is not
+        /// theirs to know).
+        /// </summary>
+        /// <param name="count">The mods that are ready.</param>
+        public static string Upload(int count) =>
+            count == 1 ? "Import 1 mod" : $"Import {count} mods";
+
+        /// <summary>
+        /// What the last upload did, on the import's start: "Uploaded 11 mods." or "Uploaded 10 of 11 mods."
+        /// </summary>
+        /// <param name="uploadedCount">The mods now in the mod server's library.</param>
+        /// <param name="totalCount">The mods the upload was given.</param>
+        public static string Uploaded(int uploadedCount, int totalCount) =>
+            uploadedCount == totalCount
+                ? (totalCount == 1 ? "Uploaded 1 mod." : $"Uploaded {totalCount} mods.")
+                : $"Uploaded {uploadedCount} of {totalCount} mods.";
+
+        /// <summary>
+        /// One mod the last upload did not upload, and why: "Atago - Bunny: one of its files could not be read".
+        /// </summary>
+        /// <param name="modName">The mod's name.</param>
+        /// <param name="reason">Why it was not uploaded, for example <see cref="NotUploadedFileUnreadable"/>.</param>
+        public static string NotUploaded(string modName, string reason) =>
+            $"{modName}: {reason}";
+
+        public const string LeftOutTitle = "Left out by the importer";
+        public const string LeftOutOfMod = "In its directory, but not imported";
+        public const string LeftOutIntro = "The files and directories that are in none of the proposed mods, and why.";
+        public const string LeftOutNotRecognized = "Not recognized";
+        public const string LeftOutNotRecognizedHint = "The importer does not know what these are: check that nothing you need is among them.";
+        public const string LeftOutInvalid = "Not a valid mod";
+        public const string LeftOutInvalidHint = "Meant as a mod, but they break a rule, so they are not proposed. Fix them on disk and import again.";
+        public const string LeftOutIgnored = "Ignored";
+        public const string LeftOutIgnoredHint = "Known not to be part of a mod, and left out on purpose.";
+
+        public const string LeftOutNote = "A note";
+        public const string LeftOutArchive = "An archive; what is in it is not read";
+        public const string LeftOutUnknownFileKind = "Not a bundle, an image, a note or an archive";
+        public const string LeftOutNonPrimaryPreview = "Another image is the mod's preview";
+        public const string LeftOutImageInGameDirectory = "An image inside a game directory";
+        public const string LeftOutEmptyDirectory = "An empty directory";
+        public const string LeftOutNoBundles = "Holds no bundles";
+
+        /// <summary>
+        /// A mod directory that holds bundles in a directory the game does not have.
+        /// </summary>
+        /// <param name="directoryName">The directory's name.</param>
+        public static string LeftOutUnknownGameDirectory(string directoryName) =>
+            $"Holds bundles in \"{directoryName}\", which is not a game directory";
+
+        /// <summary>
+        /// A mod directory whose game directory holds a directory with bundles.
+        /// </summary>
+        /// <param name="directoryPath">That directory's path within the mod directory.</param>
+        public static string LeftOutDirectoryInGameDirectory(string directoryPath) =>
+            $"A game directory holds a directory with bundles: {directoryPath}";
+
+        /// <summary>
+        /// The title of one kind of what the importer left out: "Not recognized · 2".
+        /// </summary>
+        /// <param name="kind">The kind, for example <see cref="LeftOutNotRecognized"/>.</param>
+        /// <param name="count">How many files and directories are of that kind.</param>
+        public static string LeftOutGroupTitle(string kind, int count) =>
+            $"{kind} · {count}";
+
+        /// <summary>
+        /// The line under the review's "Left out by the importer": "5 files and directories".
+        /// </summary>
+        public static string LeftOutCount(int count) =>
+            count == 1 ? "1 file or directory" : $"{count} files and directories";
 
         public const string NotConnected = "Not connected to the mod server: names already on it are not checked.";
         public const string TakenNamesFailed = "The mod server's names could not be read, so they are not checked.";

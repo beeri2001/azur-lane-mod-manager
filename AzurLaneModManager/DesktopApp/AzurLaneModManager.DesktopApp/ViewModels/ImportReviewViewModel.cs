@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;
@@ -11,6 +12,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
@@ -22,8 +24,46 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// </summary>
 public sealed class ImportReviewViewModel : ViewModelBase
 {
-    // Twice as large as the details show it, so it stays sharp; the list shows it smaller.
-    private const uint ThumbnailSize = 168;
+    // The layouts in which a mod is a whole directory, which can hold what the importer left out of that mod.
+    private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant };
+
+    // What the importer left out, the kinds that need the user's look most first.
+    private static readonly IReadOnlyList<ImportIssueKind> LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
+
+    private static readonly IReadOnlyDictionary<ImportIssueKind, string> LeftOutKindNames = new Dictionary<ImportIssueKind, string>
+    {
+        [ImportIssueKind.Invalid] = DisplayableText.Import.LeftOutInvalid,
+        [ImportIssueKind.NotRecognized] = DisplayableText.Import.LeftOutNotRecognized,
+        [ImportIssueKind.Ignored] = DisplayableText.Import.LeftOutIgnored
+    };
+
+    private static readonly IReadOnlyDictionary<ImportIssueKind, string> LeftOutKindHints = new Dictionary<ImportIssueKind, string>
+    {
+        [ImportIssueKind.Invalid] = DisplayableText.Import.LeftOutInvalidHint,
+        [ImportIssueKind.NotRecognized] = DisplayableText.Import.LeftOutNotRecognizedHint,
+        [ImportIssueKind.Ignored] = DisplayableText.Import.LeftOutIgnoredHint
+    };
+
+    private static readonly IReadOnlyDictionary<ImportIssueKind, Color> LeftOutKindColors = new Dictionary<ImportIssueKind, Color>
+    {
+        [ImportIssueKind.Invalid] = AppColors.StatusProblem,
+        [ImportIssueKind.NotRecognized] = AppColors.StatusWarning,
+        [ImportIssueKind.Ignored] = AppColors.StatusNotInstalled
+    };
+
+    // The detail is the fact the reason names (a directory's name or path); the planner gives it for those reasons.
+    private static readonly IReadOnlyDictionary<ImportIssueReason, Func<string?, string>> LeftOutReasons = new Dictionary<ImportIssueReason, Func<string?, string>>
+    {
+        [ImportIssueReason.Note] = _ => DisplayableText.Import.LeftOutNote,
+        [ImportIssueReason.Archive] = _ => DisplayableText.Import.LeftOutArchive,
+        [ImportIssueReason.UnknownFileKind] = _ => DisplayableText.Import.LeftOutUnknownFileKind,
+        [ImportIssueReason.NonPrimaryPreview] = _ => DisplayableText.Import.LeftOutNonPrimaryPreview,
+        [ImportIssueReason.ImageInGameDirectory] = _ => DisplayableText.Import.LeftOutImageInGameDirectory,
+        [ImportIssueReason.EmptyDirectory] = _ => DisplayableText.Import.LeftOutEmptyDirectory,
+        [ImportIssueReason.NoBundles] = _ => DisplayableText.Import.LeftOutNoBundles,
+        [ImportIssueReason.UnknownGameDirectory] = detail => DisplayableText.Import.LeftOutUnknownGameDirectory(detail ?? string.Empty),
+        [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty)
+    };
 
     private readonly INavigationService _navigationService;
     private readonly ImportReviewValidator _validator;
@@ -31,20 +71,31 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModCatalogClient _modCatalogClient;
     private readonly ModDraftClient _modDraftClient;
     private readonly DesktopApiDiscovery _discovery;
+    private readonly ModUploadService _modUploadService;
     private readonly IErrorReporter _errorReporter;
+    // The mod server the review was shown for, or null when it was not connected: the upload goes there.
+    private DiscoveredApi? _api;
+    // Whether the review's mods are on their way, so a second click does not send them again.
+    private bool _isUploadStarted;
     private IReadOnlyCollection<string> _takenNames = [];
     // Counts the reviews shown, so what is read in the background for an earlier one is dropped.
     private int _reviewNumber;
+    // The review whose small pictures are being made, so showing the page again does not start them twice.
+    private int _thumbnailReviewNumber;
     // While several mods change at once, they are checked once at the end instead of after each.
     private bool _isChangingSeveral;
     private string _sourcePath = string.Empty;
     private string _summary = string.Empty;
     private IReadOnlyList<ReviewedModItem> _mods = [];
     private ReviewedModItem? _selectedMod;
+    private IReadOnlyList<LeftOutGroup> _leftOutGroups = [];
+    private bool _isLeftOutShown;
     private string _readyText = string.Empty;
     private string _toCheckText = string.Empty;
     private string _invalidText = string.Empty;
     private string _uploadSummary = string.Empty;
+    private string _uploadText = string.Empty;
+    private bool _canUpload;
     private bool _canMarkAllChecked;
     private string? _takenNamesNote;
 
@@ -86,7 +137,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             if (SetProperty(ref _selectedMod, value))
             {
                 OnPropertyChanged(nameof(HasSelectedMod));
-                OnPropertyChanged(nameof(HasNoSelectedMod));
+                OnPropertyChanged(nameof(IsNothingShown));
             }
 
             if (_selectedMod is not null)
@@ -96,7 +147,57 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     public bool HasSelectedMod => _selectedMod is not null;
 
-    public bool HasNoSelectedMod => _selectedMod is null;
+    /// <summary>
+    /// Whether the details show neither a mod nor what the importer left out.
+    /// </summary>
+    public bool IsNothingShown => _selectedMod is null && !_isLeftOutShown;
+
+    /// <summary>
+    /// What the importer put in no proposed mod, by kind; empty when it left nothing out.
+    /// </summary>
+    public IReadOnlyList<LeftOutGroup> LeftOutGroups
+    {
+        get => _leftOutGroups;
+        private set
+        {
+            if (SetProperty(ref _leftOutGroups, value))
+            {
+                OnPropertyChanged(nameof(HasLeftOut));
+                OnPropertyChanged(nameof(LeftOutCountText));
+                OnPropertyChanged(nameof(LeftOutColor));
+            }
+        }
+    }
+
+    public bool HasLeftOut => _leftOutGroups.Count > 0;
+
+    /// <summary>
+    /// "5 files and directories".
+    /// </summary>
+    public string LeftOutCountText => DisplayableText.Import.LeftOutCount(_leftOutGroups.Sum(group => group.Items.Count));
+
+    /// <summary>
+    /// The colour of the kind that needs the user's look most.
+    /// </summary>
+    public Color LeftOutColor => _leftOutGroups.Count > 0 ? _leftOutGroups[0].Color : Colors.Transparent;
+
+    /// <summary>
+    /// Whether the details show what the importer left out, instead of a mod.
+    /// </summary>
+    public bool IsLeftOutShown
+    {
+        get => _isLeftOutShown;
+        private set
+        {
+            if (SetProperty(ref _isLeftOutShown, value))
+            {
+                OnPropertyChanged(nameof(IsNothingShown));
+                OnPropertyChanged(nameof(LeftOutTint));
+            }
+        }
+    }
+
+    public Color LeftOutTint => _isLeftOutShown ? AppColors.AccentAction.WithAlpha(AppColors.SelectionTintAlpha) : Colors.Transparent;
 
     public string ReadyText
     {
@@ -123,6 +224,25 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         get => _uploadSummary;
         private set => SetProperty(ref _uploadSummary, value);
+    }
+
+    /// <summary>
+    /// "Import 11 mods".
+    /// </summary>
+    public string UploadText
+    {
+        get => _uploadText;
+        private set => SetProperty(ref _uploadText, value);
+    }
+
+    /// <summary>
+    /// Whether some mods are ready, the review was shown while connected to the mod server, and the upload has not
+    /// started yet.
+    /// </summary>
+    public bool CanUpload
+    {
+        get => _canUpload;
+        private set => SetProperty(ref _canUpload, value);
     }
 
     /// <summary>
@@ -155,14 +275,31 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand SelectModCommand { get; }
 
     /// <summary>
+    /// Show what the importer left out, instead of a mod.
+    /// </summary>
+    public ICommand ShowLeftOutCommand { get; }
+
+    /// <summary>
     /// Tick every imported mod split from a dump as checked.
     /// </summary>
     public ICommand MarkAllCheckedCommand { get; }
 
     /// <summary>
+    /// Upload the mods that are ready, in the background, and go back to the import's start; the progress window shows
+    /// how far it is, and the start says how it ended.
+    /// </summary>
+    public ICommand UploadCommand { get; }
+
+    /// <summary>
     /// Back to the import's start, uploading nothing.
     /// </summary>
     public ICommand CancelCommand { get; }
+
+    /// <summary>
+    /// Make the small pictures of the review's previews in the background, as large as it is given (in pixels), once
+    /// per review: when the page shows, which knows how large it shows them.
+    /// </summary>
+    public ICommand MakeThumbnailsCommand { get; }
 
     public ImportReviewViewModel(
         INavigationService navigationService,
@@ -171,6 +308,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModCatalogClient modCatalogClient,
         ModDraftClient modDraftClient,
         DesktopApiDiscovery discovery,
+        ModUploadService modUploadService,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -181,11 +319,15 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modCatalogClient = modCatalogClient;
         _modDraftClient = modDraftClient;
         _discovery = discovery;
+        _modUploadService = modUploadService;
         _errorReporter = errorReporter;
 
-        SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", mod => SelectedMod = mod);
+        SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
+        ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
         MarkAllCheckedCommand = CreateCommand("Marking the split mods as checked", MarkAllChecked);
+        UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", _navigationService.PopAsync);
+        MakeThumbnailsCommand = CreateCommand<uint>("Making the previews' small pictures", StartThumbnails);
     }
 
     /// <summary>
@@ -199,9 +341,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         int reviewNumber = ++_reviewNumber;
 
+        Dictionary<ProposedMod, List<LeftOutItem>> leftOutFilesByMod = FindLeftOutFilesByMod(plan);
+
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), _errorReporter);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _errorReporter);
 
         List<ReviewedModItem> mods = query.ToList();
 
@@ -214,18 +358,110 @@ public sealed class ImportReviewViewModel : ViewModelBase
         SourcePath = sourcePath;
         Summary = DisplayableText.Import.Found(plan.Mods.Count, plan.Issues.Count);
         Mods = mods;
-        SelectedMod = mods.FirstOrDefault();
+        LeftOutGroups = CreateLeftOutGroups(sourcePath, plan.Issues);
+        // With no mods proposed, what was left out is all there is to see.
+        if (mods.Count == 0 && HasLeftOut)
+            ShowLeftOut();
+        else
+            SelectMod(mods.FirstOrDefault());
         _takenNames = [];
+        _isUploadStarted = false;
         TakenNamesNote = null;
-        CheckMods();
 
         DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        _api = api;
+        CheckMods();
         if (api is null)
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
             Task.Run(() => ReadTakenNamesAsync(api, reviewNumber));
+    }
 
-        Task.Run(() => MakeThumbnailsAsync(mods, reviewNumber));
+    private void SelectMod(ReviewedModItem? mod)
+    {
+        IsLeftOutShown = false;
+        SelectedMod = mod;
+    }
+
+    private void ShowLeftOut()
+    {
+        SelectedMod = null;
+        IsLeftOutShown = true;
+    }
+
+    // One group per kind, in the plan's order (by path) within each.
+    private static List<LeftOutGroup> CreateLeftOutGroups(string sourcePath, IReadOnlyList<ImportIssue> issues)
+    {
+        List<LeftOutGroup> groups = [];
+        foreach (ImportIssueKind kind in LeftOutKindOrder)
+        {
+            IEnumerable<LeftOutItem> itemQuery =
+                from issue in issues
+                where issue.Kind == kind
+                select CreateLeftOutItem(sourcePath, issue);
+
+            List<LeftOutItem> items = itemQuery.ToList();
+            if (items.Count > 0)
+                groups.Add(new LeftOutGroup(DisplayableText.Import.LeftOutGroupTitle(LeftOutKindNames[kind], items.Count), LeftOutKindHints[kind], LeftOutKindColors[kind], items));
+        }
+
+        return groups;
+    }
+
+    // A file or directory the importer left out belongs to the mod found in the nearest directory above it, when that
+    // directory is the mod's own: not when several mods were found there (the skins of a dump), nor when it only holds
+    // the mod (a loose bundle's directory, which may hold anything else).
+    private static Dictionary<ProposedMod, List<LeftOutItem>> FindLeftOutFilesByMod(ImportPlan plan)
+    {
+        Dictionary<string, List<ProposedMod>> modsByDirectory = new Dictionary<string, List<ProposedMod>>(StringComparer.OrdinalIgnoreCase);
+        foreach (ProposedMod mod in plan.Mods)
+        {
+            if (!modsByDirectory.TryGetValue(mod.SourcePath, out List<ProposedMod>? directoryMods))
+            {
+                directoryMods = [];
+                modsByDirectory[mod.SourcePath] = directoryMods;
+            }
+
+            directoryMods.Add(mod);
+        }
+
+        Dictionary<ProposedMod, List<LeftOutItem>> leftOutFilesByMod = [];
+        foreach (ImportIssue issue in plan.Issues)
+        {
+            ProposedMod? mod = FindOwningMod(modsByDirectory, issue.Path);
+            if (mod is null)
+                continue;
+
+            if (!leftOutFilesByMod.TryGetValue(mod, out List<LeftOutItem>? items))
+            {
+                items = [];
+                leftOutFilesByMod[mod] = items;
+            }
+
+            items.Add(CreateLeftOutItem(mod.SourcePath, issue));
+        }
+
+        return leftOutFilesByMod;
+    }
+
+    private static ProposedMod? FindOwningMod(Dictionary<string, List<ProposedMod>> modsByDirectory, string path)
+    {
+        for (string? directory = Path.GetDirectoryName(path); directory is not null; directory = Path.GetDirectoryName(directory))
+        {
+            if (modsByDirectory.TryGetValue(directory, out List<ProposedMod>? directoryMods))
+                return directoryMods.Count == 1 && OwnDirectoryLayouts.Contains(directoryMods[0].Layout) ? directoryMods[0] : null;
+        }
+
+        return null;
+    }
+
+    // Its path within rootPath; when rootPath is the file itself (an import of a single file), its name.
+    private static LeftOutItem CreateLeftOutItem(string rootPath, ImportIssue issue)
+    {
+        string relativePath = Path.GetRelativePath(rootPath, issue.Path);
+        string path = relativePath == "." ? Path.GetFileName(issue.Path) : relativePath;
+
+        return new LeftOutItem(path, LeftOutReasons[issue.Reason](issue.Detail));
     }
 
     private void OnModChanged(object? sender, EventArgs eventArgs)
@@ -261,7 +497,47 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ToCheckText = DisplayableText.Import.ToCheckCount(toCheckCount);
         InvalidText = DisplayableText.Import.InvalidCount(invalidCount);
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
+        UploadText = DisplayableText.Import.Upload(readyCount);
+        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted;
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
+    }
+
+    // Only the mods that are ready go; the rest stay behind with the review.
+    private async Task UploadAsync()
+    {
+        DiscoveredApi? api = _api;
+        if (!CanUpload || api is null)
+            return;
+
+        IEnumerable<ReviewedMod> readyModQuery =
+            from mod in _mods
+            where mod.State == ModReviewState.Ready
+            select mod.Mod;
+
+        List<ReviewedMod> readyMods = readyModQuery.ToList();
+
+        _isUploadStarted = true;
+        CanUpload = false;
+        StartUpload(api, readyMods);
+        await _navigationService.PopAsync();
+    }
+
+    // The upload runs on in the background while the app is used; how it ends is published (ModsUploaded).
+    private void StartUpload(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods)
+    {
+        Task.Run(UploadInBackgroundAsync);
+
+        async Task UploadInBackgroundAsync()
+        {
+            try
+            {
+                await _modUploadService.UploadAsync(api, mods);
+            }
+            catch (Exception exception)
+            {
+                _errorReporter.Report(exception, "Uploading the reviewed mods");
+            }
+        }
     }
 
     private void MarkAllChecked()
@@ -324,9 +600,20 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckMods();
     }
 
+    private void StartThumbnails(uint size)
+    {
+        if (_thumbnailReviewNumber == _reviewNumber)
+            return;
+
+        int reviewNumber = _reviewNumber;
+        IReadOnlyList<ReviewedModItem> mods = _mods;
+        _thumbnailReviewNumber = reviewNumber;
+        Task.Run(() => MakeThumbnailsAsync(mods, reviewNumber, size));
+    }
+
     // One after the other, so a large mod pack does not decode all its previews at once. A preview that cannot be read
     // leaves its mod without a picture.
-    private async Task MakeThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, int reviewNumber)
+    private async Task MakeThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, int reviewNumber, uint size)
     {
         try
         {
@@ -336,7 +623,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
                 if (previewPath is null || reviewNumber != _reviewNumber)
                     continue;
 
-                byte[]? thumbnail = await MakeThumbnailAsync(previewPath);
+                byte[]? thumbnail = await MakeThumbnailAsync(previewPath, size);
                 if (thumbnail is not null)
                     MainThread.BeginInvokeOnMainThread(() => mod.Thumbnail = ImageSource.FromStream(() => new MemoryStream(thumbnail)));
             }
@@ -347,11 +634,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
         }
     }
 
-    private async Task<byte[]?> MakeThumbnailAsync(string previewPath)
+    private async Task<byte[]?> MakeThumbnailAsync(string previewPath, uint size)
     {
         try
         {
-            return await _thumbnailMaker.MakeAsync(previewPath, ThumbnailSize);
+            return await _thumbnailMaker.MakeAsync(previewPath, size);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

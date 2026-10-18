@@ -1,6 +1,7 @@
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
@@ -10,6 +11,8 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Progress;
+using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
@@ -72,6 +75,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton<ModUploadService>();
+
+        // The jobs' progress, shown by the floating progress window on every page (see App).
+        builder.Services.AddSingleton<IProgressService, ProgressService>();
+        builder.Services.AddSingleton<IProgressTexts, DesktopProgressTexts>();
+        builder.Services.AddSingleton<ProgressWindowViewModel>();
+
         builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();

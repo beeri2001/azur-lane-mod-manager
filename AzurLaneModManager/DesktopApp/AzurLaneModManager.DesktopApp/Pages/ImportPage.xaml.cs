@@ -1,4 +1,5 @@
 using AzurLaneModManager.DesktopApp.ViewModels;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -33,13 +34,20 @@ public partial class ImportPage : ContentPage
         _viewModel.OpenWaitingReviewCommand.Execute(null);
     }
 
-    // Only files and directories from the Explorer can be dropped; the Windows drag tells what it holds.
+    // Only files and directories from the Explorer can be dropped; the Windows drag tells what it holds. The drop is a
+    // copy, so the Explorer leaves the source alone, but the pointer says it imports instead of "Copy".
     private void OnDragOver(object? sender, DragEventArgs eventArgs)
     {
         Microsoft.UI.Xaml.DragEventArgs? platformArgs = eventArgs.PlatformArgs?.DragEventArgs;
-        bool holdsPaths = platformArgs is not null && platformArgs.DataView.Contains(StandardDataFormats.StorageItems);
+        if (platformArgs is null || !platformArgs.DataView.Contains(StandardDataFormats.StorageItems))
+        {
+            eventArgs.AcceptedOperation = DataPackageOperation.None;
+            return;
+        }
 
-        eventArgs.AcceptedOperation = holdsPaths ? DataPackageOperation.Copy : DataPackageOperation.None;
+        eventArgs.AcceptedOperation = DataPackageOperation.Copy;
+        platformArgs.DragUIOverride.Caption = DisplayableText.Import.DropCaption;
+        platformArgs.DragUIOverride.IsGlyphVisible = false;
     }
 
     // The first of what was dropped is imported. Its path is read after the drop, so the drop waits for that, and not for

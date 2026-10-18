@@ -1,21 +1,31 @@
 using System.Windows.Input;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Uploading;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The import's start: the user chooses a directory or a file (or drops one on the page), the importer reads it, and the
-/// review of the mods it proposes opens.
+/// review of the mods it proposes opens. Once an upload of reviewed mods ends, the start says how it went.
 /// </summary>
 public sealed class ImportViewModel : ViewModelBase
 {
+    private static readonly IReadOnlyDictionary<ModUploadOutcome, string> NotUploadedReasons = new Dictionary<ModUploadOutcome, string>
+    {
+        [ModUploadOutcome.NameTaken] = DisplayableText.Import.NotUploadedNameTaken,
+        [ModUploadOutcome.FileUnreadable] = DisplayableText.Import.NotUploadedFileUnreadable,
+        [ModUploadOutcome.Failed] = DisplayableText.Import.NotUploadedFailed
+    };
+
     private readonly ImportPlanner _importPlanner;
     private readonly PathPicker _pathPicker;
     private readonly INavigationService _navigationService;
@@ -25,6 +35,9 @@ public sealed class ImportViewModel : ViewModelBase
     private string? _problem;
     // A review that was ready while another section showed; it opens when the import shows again.
     private bool _isReviewWaiting;
+    private string? _uploadResult;
+    private bool _isUploadComplete;
+    private IReadOnlyList<string> _notUploadedLines = [];
 
     /// <summary>
     /// What is being read, while the importer reads it; null otherwise. Nothing else can be chosen meanwhile.
@@ -56,6 +69,45 @@ public sealed class ImportViewModel : ViewModelBase
 
     public bool HasProblem => _problem is not null;
 
+    /// <summary>
+    /// How the last upload went ("Uploaded 10 of 11 mods."), or null before the first one ended.
+    /// </summary>
+    public string? UploadResult
+    {
+        get => _uploadResult;
+        private set
+        {
+            if (SetProperty(ref _uploadResult, value))
+                OnPropertyChanged(nameof(HasUploadResult));
+        }
+    }
+
+    public bool HasUploadResult => _uploadResult is not null;
+
+    /// <summary>
+    /// Whether the last upload uploaded every mod it was given.
+    /// </summary>
+    public bool IsUploadComplete
+    {
+        get => _isUploadComplete;
+        private set
+        {
+            if (SetProperty(ref _isUploadComplete, value))
+                OnPropertyChanged(nameof(UploadResultColor));
+        }
+    }
+
+    public Color UploadResultColor => _isUploadComplete ? AppColors.StatusInstalled : AppColors.StatusWarning;
+
+    /// <summary>
+    /// The mods the last upload did not upload, each with why.
+    /// </summary>
+    public IReadOnlyList<string> NotUploadedLines
+    {
+        get => _notUploadedLines;
+        private set => SetProperty(ref _notUploadedLines, value);
+    }
+
     public ICommand ChooseDirectoryCommand { get; }
 
     public ICommand ChooseFileCommand { get; }
@@ -71,6 +123,7 @@ public sealed class ImportViewModel : ViewModelBase
         INavigationService navigationService,
         ImportReviewViewModel importReviewViewModel,
         SectionNavigator sectionNavigator,
+        IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -84,6 +137,9 @@ public sealed class ImportViewModel : ViewModelBase
         ChooseDirectoryCommand = CreateAsyncCommand("Choosing a directory to import", () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
         ChooseFileCommand = CreateAsyncCommand("Choosing a file to import", () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
         OpenWaitingReviewCommand = CreateAsyncCommand("Opening the import review", OpenWaitingReviewAsync);
+
+        // The view model lives as long as the app, so the subscription is never removed.
+        eventBus.Subscribe<ModsUploaded>(ShowUploadResult, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -136,6 +192,21 @@ public sealed class ImportViewModel : ViewModelBase
 
         _isReviewWaiting = false;
         await _navigationService.PushAsync<ImportReviewViewModel>();
+    }
+
+    private void ShowUploadResult(ModsUploaded upload)
+    {
+        IEnumerable<string> notUploadedQuery =
+            from result in upload.Results
+            where result.Outcome != ModUploadOutcome.Uploaded
+            select DisplayableText.Import.NotUploaded(result.Mod.Draft.Name, NotUploadedReasons.GetValueOrDefault(result.Outcome, DisplayableText.Import.NotUploadedFailed));
+
+        List<string> notUploadedLines = notUploadedQuery.ToList();
+        int uploadedCount = upload.Results.Count - notUploadedLines.Count;
+
+        UploadResult = DisplayableText.Import.Uploaded(uploadedCount, upload.Results.Count);
+        IsUploadComplete = notUploadedLines.Count == 0;
+        NotUploadedLines = notUploadedLines;
     }
 
     private async Task ImportChosenAsync(Func<Task<string?>> choosePathAsync)

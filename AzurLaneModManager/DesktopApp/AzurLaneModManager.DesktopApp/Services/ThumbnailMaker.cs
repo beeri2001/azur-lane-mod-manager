@@ -11,9 +11,10 @@ namespace AzurLaneModManager.DesktopApp.Services;
 public sealed class ThumbnailMaker
 {
     /// <summary>
-    /// The image at <paramref name="imagePath"/>, scaled down to fit <paramref name="size"/> by <paramref name="size"/>
-    /// pixels and keeping its shape, as a PNG file; null when the file is not an image Windows can read. A smaller image
-    /// keeps its size.
+    /// The image at <paramref name="imagePath"/>, scaled down to cover <paramref name="size"/> by <paramref name="size"/>
+    /// pixels (its shorter side that long) and keeping its shape, as a PNG file; null when the file is not an image
+    /// Windows can read. A smaller image keeps its size. Covering, not fitting: the pages fill a square with it, and a
+    /// fitted image would be stretched to fill it, and blurred.
     /// </summary>
     /// <exception cref="IOException">The file could not be read.</exception>
     /// <exception cref="UnauthorizedAccessException">The file may not be read.</exception>
@@ -26,7 +27,7 @@ public sealed class ThumbnailMaker
         {
             BitmapDecoder decoder = await BitmapDecoder.CreateAsync(input);
             // The image is scaled as it is stored, and turned the way the photo says only after that.
-            double scale = Math.Min(1.0, (double)size / Math.Max(decoder.PixelWidth, decoder.PixelHeight));
+            double scale = Math.Min(1.0, (double)size / Math.Min(decoder.PixelWidth, decoder.PixelHeight));
             BitmapTransform transform = new BitmapTransform
             {
                 ScaledWidth = Math.Max(1, (uint)(decoder.PixelWidth * scale)),
