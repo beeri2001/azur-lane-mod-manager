@@ -30,7 +30,8 @@ building, as the user left it open: the sidebar, three status cards and two colu
 
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
-here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events); its models are in
+here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events) and
+`DesktopApp.ModEditing` (editing a mod already on the mod server); the upload's models are in
 `DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
@@ -339,6 +340,18 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    2. Editing the details on the details page: its fields editable, as in the mockup, with a bar saying what changed and
       Discard and Save, and the validation of the import review. The page edits its own copy of the mod, not the
       catalog's. Leaving the page with changes asks first.
+      Done 2026-10-18: `EditedModDetails` (in `DesktopApp.ModEditing`) is the page's copy of a mod's details and names
+      what changed (`ModDetailsField`; spaces around a value and an empty value are no change); `ModEditService` saves
+      it as an edit that keeps every file and the preview, tells the app (`ModEdited`, the library reloads), and says
+      why a save failed (`ModEditOutcome`: refused, for a taken name or a mod being edited elsewhere; the mod gone;
+      failed), cancelling the edit it started. Tested against the real Api in-process. The page's fields are editable
+      (the tags as chips with an entry to add one); its problems are the import review's, a name taken by another mod
+      or a draft among them. The changes are the last card of the details (user, 2026-10-18: not floating over the
+      fields), with what changed and Discard and Save; Save waits for the problems to be solved, and while it runs the
+      fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar and when the
+      sidebar's library is chosen again. Checked in the Windows Sandbox against the test Api: the name, the authors,
+      the description and the tags were changed and saved (the mod's revision went up, the library showed the new
+      name), a taken name was named as a problem, and each way of leaving asked, Discard going back to the library.
    3. The files and the preview (user, 2026-10-18): per file, each row of the game files can be replaced by choosing a
       file or by dropping one on the row, and removed; a drop area of its own takes new files. Still open: which game
       file a new file dropped there is. The preview can be replaced or removed. The upload shows in the progress window,

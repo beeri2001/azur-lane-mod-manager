@@ -185,6 +185,14 @@ public static class AppPalette
         /// <summary>The card that says what stopped an install, and its warning icon.</summary>
         public const string ProblemCard = "#F03A2A1A";
         public const string ProblemIcon = "#FFB74D";
+
+        /// <summary>A text field on a card (the desktop's editing of a mod), darker than the card.</summary>
+        public const string Field = "#1B1E23";
+        /// <summary>The bar along the bottom that says what changed, with Discard and Save.</summary>
+        public const string ChangesBar = "#1A2A44";
+        /// <summary>The dot in that bar, and the text of its Discard button.</summary>
+        public const string ChangesDot = "#42A5F5";
+        public const string ChangesSecondaryText = "#B7C3D3";
     }
 
     /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>

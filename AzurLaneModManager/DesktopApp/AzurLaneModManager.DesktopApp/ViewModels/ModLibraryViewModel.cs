@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
@@ -93,6 +94,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -238,6 +240,10 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     // The uploaded mods are in the mod server's library now.
     private Task OnModsUploaded(ModsUploaded upload) =>
+        LoadAsync();
+
+    // The edited mod's card shows its new details; the cards are the same, so the details page's card follows too.
+    private Task OnModEdited(ModEdited edit) =>
         LoadAsync();
 
     // While the mod server is searched for again, the cards stay; they change once it is found or not.

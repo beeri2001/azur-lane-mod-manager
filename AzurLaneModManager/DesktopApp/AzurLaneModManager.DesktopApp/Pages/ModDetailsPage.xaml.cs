@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Ui.Animations;
 using AzurLaneModManager.Ui.Theme;
@@ -6,10 +7,11 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.DesktopApp.Pages;
 
 /// <summary>
-/// A mod's details, read only, opened from the library: the preview with the name on the left, what the catalog knows
-/// and the game files on the right.
+/// A mod's details, opened from the library: the preview with the name on the left, what the catalog knows (to edit)
+/// and the game files on the right. Left with unsaved changes, it asks first: by its back button, by Windows' arrow in
+/// the title bar, and when the sidebar's library is chosen again (<see cref="ILeaveConfirmation"/>).
 /// </summary>
-public partial class ModDetailsPage : ContentPage
+public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 {
     // The share of the page's width the image may use: from the left edge, where the sidebar is, to where the phone's
     // band ends held sideways, a little under the fields.
@@ -36,6 +38,18 @@ public partial class ModDetailsPage : ContentPage
         // The page and its view model live as long as the app, so the subscriptions are never removed.
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         PreviewImage.PropertyChanged += OnPreviewImagePropertyChanged;
+    }
+
+    public Task<bool> ConfirmLeaveAsync() =>
+        _viewModel.ConfirmLeaveAsync();
+
+    // Windows' arrow in the title bar goes back the way the page's own back button does, asking first with changes.
+    protected override bool OnBackButtonPressed()
+    {
+        if (_viewModel.BackCommand.CanExecute(null))
+            _viewModel.BackCommand.Execute(null);
+
+        return true;
     }
 
     private void OnRootGridSizeChanged(object? sender, EventArgs eventArgs) =>

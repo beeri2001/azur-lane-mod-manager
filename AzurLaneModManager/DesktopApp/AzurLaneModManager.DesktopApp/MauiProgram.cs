@@ -1,6 +1,7 @@
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
@@ -95,6 +96,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<ModEditClient>();
+        builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
@@ -132,6 +134,7 @@ public static class MauiProgram
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
         EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
+        EditorHandler.Mapper.AppendToMapping(nameof(ShowEditorWithoutFrame), ShowEditorWithoutFrame);
         CheckBoxHandler.Mapper.AppendToMapping(nameof(ShowCheckBoxAsWideAsItsBox), ShowCheckBoxAsWideAsItsBox);
         // Windows scrolls only with the wheel and the scroll bars; the mouse drags the pages and lists as well.
         MouseDragScroller mouseDragScroller = new MouseDragScroller();
@@ -159,10 +162,16 @@ public static class MauiProgram
 
         // Windows draws a text field as a box of its own, with a border and a line that lights up; the app's text fields
         // sit in a rounded field of the design instead (the library's search), so only the text shows.
-        static void ShowEntryWithoutFrame(IEntryHandler handler, IEntry view)
+        static void ShowEntryWithoutFrame(IEntryHandler handler, IEntry view) =>
+            RemoveTextFieldFrame(handler.PlatformView.Resources);
+
+        // The same for a text field of several lines (a mod's description).
+        static void ShowEditorWithoutFrame(IEditorHandler handler, IEditor view) =>
+            RemoveTextFieldFrame(handler.PlatformView.Resources);
+
+        static void RemoveTextFieldFrame(Microsoft.UI.Xaml.ResourceDictionary resources)
         {
             Microsoft.UI.Xaml.Media.SolidColorBrush transparent = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
-            Microsoft.UI.Xaml.ResourceDictionary resources = handler.PlatformView.Resources;
             foreach (string brushKey in TextFieldFrameBrushKeys)
                 resources[brushKey] = transparent;
 

@@ -14,4 +14,10 @@ public interface IDialogService
     /// Tell the user something, with a single button.
     /// </summary>
     Task AlertAsync(string title, string message, string closeText);
+
+    /// <summary>
+    /// Ask the user to choose between two answers. Returns true for <paramref name="acceptText"/>, false for
+    /// <paramref name="cancelText"/>.
+    /// </summary>
+    Task<bool> ConfirmAsync(string title, string message, string acceptText, string cancelText);
 }

@@ -74,6 +74,10 @@ public static class AppColors
     public static readonly Color DetailsBackButton = FromHex(AppPalette.Details.BackButton);
     public static readonly Color DetailsProblemCard = FromHex(AppPalette.Details.ProblemCard);
     public static readonly Color DetailsProblemIcon = FromHex(AppPalette.Details.ProblemIcon);
+    public static readonly Color DetailsField = FromHex(AppPalette.Details.Field);
+    public static readonly Color DetailsChangesBar = FromHex(AppPalette.Details.ChangesBar);
+    public static readonly Color DetailsChangesDot = FromHex(AppPalette.Details.ChangesDot);
+    public static readonly Color DetailsChangesSecondaryText = FromHex(AppPalette.Details.ChangesSecondaryText);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
