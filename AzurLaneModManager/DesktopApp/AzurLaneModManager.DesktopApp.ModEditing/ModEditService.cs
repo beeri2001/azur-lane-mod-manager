@@ -8,10 +8,11 @@ using AzurLaneModManager.Progress;
 namespace AzurLaneModManager.DesktopApp.ModEditing;
 
 /// <summary>
-/// Saves edits of mods on the mod server (<see cref="ModEditClient"/>), and publishes <see cref="ModEdited"/> when one is
-/// saved. The files and the preview that change are sent from this PC, reported as progress, one step per file. An edit
-/// that did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel
-/// would make it refuse the next edit of the mod, so it is cancelled before that edit starts.
+/// Saves edits of mods on the mod server (<see cref="ModEditClient"/>), saves them as a new mod, and deletes mods; it
+/// publishes <see cref="ModEdited"/>, <see cref="ModCopied"/> and <see cref="ModDeleted"/> when one of them is done.
+/// The files and the preview that change are sent from this PC, reported as progress, one step per file. An edit that
+/// did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel would
+/// make it refuse the next edit of the mod, so it is cancelled before that edit starts.
 /// </summary>
 public sealed class ModEditService
 {
@@ -36,9 +37,89 @@ public sealed class ModEditService
     /// <exception cref="InvalidOperationException">A gained file has no game directory yet (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
     public async Task<ModEditResult> SaveAsync(DiscoveredApi api, EditedModDetails details)
     {
-        // Nothing cancels a save: a TaskCanceledException from the client means the mod server did not answer in time.
-        Guid modId = details.Mod.Id;
         ModEditStart start = details.ToEditStart();
+        ModEditResult result = await EditAsync(api, details.Mod.Id, start, details);
+        if (result.EditedMod is not null)
+            _eventBus.Publish(new ModEdited(result.EditedMod));
+
+        return result;
+    }
+
+    /// <summary>
+    /// Save <paramref name="details"/> on <paramref name="api"/> as a new mod: the mod is copied under the details' name,
+    /// which must not be taken, and the copy edited to the rest of the details; the mod itself stays as it was. When
+    /// editing the copy does not get through, the copy is deleted again.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A gained file has no game directory yet (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
+    public async Task<ModEditResult> SaveAsNewAsync(DiscoveredApi api, EditedModDetails details)
+    {
+        ModEditStart start = details.ToEditStart();
+        Mod copy;
+        try
+        {
+            copy = await _modEditClient.DuplicateAsync(api, details.Mod.Id, start.Name, CancellationToken.None);
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.Conflict)
+        {
+            return new ModEditResult(ModEditOutcome.Refused, null);
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
+        {
+            return new ModEditResult(ModEditOutcome.ModGone, null);
+        }
+        // The copy may have been made without the answer arriving; the library shows it once it reads the catalog again.
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return new ModEditResult(ModEditOutcome.Failed, null);
+        }
+
+        // The copy has the name already, so only other changes need an edit.
+        bool hasOtherChanges = details.FindChanges().Any(field => field != ModDetailsField.Name);
+        ModEditResult result = hasOtherChanges ? await EditAsync(api, copy.Id, start, details) : new ModEditResult(ModEditOutcome.Saved, copy);
+        if (result.EditedMod is not null)
+        {
+            _eventBus.Publish(new ModCopied(result.EditedMod));
+            return result;
+        }
+
+        if (await TryDeleteAsync(api, copy.Id))
+            return result;
+
+        _eventBus.Publish(new ModCopied(copy));
+        return new ModEditResult(ModEditOutcome.CopyLeft, null);
+    }
+
+    /// <summary>
+    /// Delete the mod with <paramref name="modId"/> on <paramref name="api"/>: its files and its catalog entry. A mod that
+    /// is gone already counts as deleted.
+    /// </summary>
+    public async Task<ModDeleteOutcome> DeleteAsync(DiscoveredApi api, Guid modId)
+    {
+        try
+        {
+            await _modEditClient.DeleteAsync(api, modId, CancellationToken.None);
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
+        {
+            // Deleted elsewhere meanwhile: the mod is gone, as asked.
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.Conflict)
+        {
+            return ModDeleteOutcome.InUse;
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return ModDeleteOutcome.Failed;
+        }
+
+        _eventBus.Publish(new ModDeleted(modId));
+        return ModDeleteOutcome.Deleted;
+    }
+
+    // Edits the mod with modId to start, sending the files and the preview of details that change.
+    private async Task<ModEditResult> EditAsync(DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details)
+    {
+        // Nothing cancels a save: a TaskCanceledException from the client means the mod server did not answer in time.
         await CancelLeftEditAsync(api, modId);
 
         try
@@ -62,9 +143,8 @@ public sealed class ModEditService
 
         try
         {
-            await SendFilesAsync(api, details);
+            await SendFilesAsync(api, modId, details);
             Mod editedMod = await _modEditClient.CommitAsync(api, modId, CancellationToken.None);
-            _eventBus.Publish(new ModEdited(editedMod));
             return new ModEditResult(ModEditOutcome.Saved, editedMod);
         }
         // The mod was deleted meanwhile, which ended the edit.
@@ -93,9 +173,8 @@ public sealed class ModEditService
     }
 
     // The files with new content, then the new preview; an edit that sends nothing reports no progress.
-    private async Task SendFilesAsync(DiscoveredApi api, EditedModDetails details)
+    private async Task SendFilesAsync(DiscoveredApi api, Guid modId, EditedModDetails details)
     {
-        Guid modId = details.Mod.Id;
         IEnumerable<EditedModFile> sentFileQuery =
             from file in details.Files
             where file.SourcePath is not null
@@ -132,6 +211,24 @@ public sealed class ModEditService
             await _modEditClient.UploadPreviewAsync(api, modId, preview, CancellationToken.None);
 
         previewStep.Finish();
+    }
+
+    // Whether the mod is gone: deleted now, or already.
+    private async Task<bool> TryDeleteAsync(DiscoveredApi api, Guid modId)
+    {
+        try
+        {
+            await _modEditClient.DeleteAsync(api, modId, CancellationToken.None);
+            return true;
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
+        {
+            return true;
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return false;
+        }
     }
 
     // An edit this app could not cancel earlier goes before a new one starts; when it still cannot be cancelled, the new

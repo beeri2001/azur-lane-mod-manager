@@ -194,6 +194,131 @@ public sealed class ModEditServiceTests
         Assert.Equal(ModEditOutcome.ModGone, result.Outcome);
     }
 
+    [Fact]
+    public async Task SavesTheEditAsANewModAndLeavesTheModAsItWas()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory sources = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ModCopied> published = [];
+        using IDisposable subscription = eventBus.Subscribe<ModCopied>(published.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Original", fileCount: 2).UploadAndCommitAsync(host);
+        byte[] replacement = [1, 2, 3, 4];
+        EditedModDetails details = new EditedModDetails(mod);
+        string replacedPath = details.Files[0].TargetPath!;
+        details.Name = "Copy";
+        details.Description = "Changed in the copy";
+        details.ReplaceFile(details.Files[0], WriteFile(sources, "replacement", replacement));
+
+        ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
+        IReadOnlyList<Mod> catalogMods = await host.GetModsAsync();
+        Mod original = Assert.Single(catalogMods, catalogMod => catalogMod.Id == mod.Id);
+        Mod copy = Assert.Single(catalogMods, catalogMod => catalogMod.Id != mod.Id);
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.Equal(copy.Id, result.EditedMod?.Id);
+        Assert.Equal("Original", original.Name);
+        Assert.Equal(mod.Description, original.Description);
+        Assert.Equal(mod.Revision, original.Revision);
+        Assert.Equal(mod.Files[0].ContentHash, Assert.Single(original.Files, file => file.TargetPath == replacedPath).ContentHash);
+        Assert.Equal("Copy", copy.Name);
+        Assert.Equal("Changed in the copy", copy.Description);
+        Assert.Equal(TestMod.HashOf(replacement), Assert.Single(copy.Files, file => file.TargetPath == replacedPath).ContentHash);
+        Assert.Equal(2, copy.Files.Count);
+        Assert.Equal(copy.Id, Assert.Single(published).Mod.Id);
+    }
+
+    [Fact]
+    public async Task ANewNameAloneCopiesTheModWithoutEditingIt()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
+        Mod mod = await TestMod.Factory.Create("Original", preview: TestMod.PngImage).UploadAndCommitAsync(host);
+        EditedModDetails details = new EditedModDetails(mod);
+        details.Name = "Copy";
+
+        ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
+        Mod copy = Assert.Single(await host.GetModsAsync(), catalogMod => catalogMod.Id != mod.Id);
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.Equal("Copy", copy.Name);
+        Assert.Equal(1, copy.Revision);
+        Assert.True(copy.HasPreviewImage);
+    }
+
+    [Fact]
+    public async Task SavingAsNewUnderTheModsOwnNameIsRefused()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
+        Mod mod = await TestMod.Factory.Create("Original").UploadAndCommitAsync(host);
+        EditedModDetails details = new EditedModDetails(mod);
+        details.Description = "Changed";
+
+        ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
+
+        Assert.Equal(ModEditOutcome.Refused, result.Outcome);
+        Assert.Null(result.EditedMod);
+        Assert.Equal(mod.Description, Assert.Single(await host.GetModsAsync()).Description);
+    }
+
+    [Fact]
+    public async Task ACopyWhoseEditFailsIsDeletedAgain()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory sources = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ModCopied> published = [];
+        using IDisposable subscription = eventBus.Subscribe<ModCopied>(published.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Original").UploadAndCommitAsync(host);
+        EditedModDetails details = new EditedModDetails(mod);
+        details.Name = "Copy";
+        details.ReplaceFile(details.Files[0], Path.Combine(sources.Path, "moved away"));
+
+        ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
+
+        Assert.Equal(ModEditOutcome.FileUnreadable, result.Outcome);
+        Assert.Equal(mod.Id, Assert.Single(await host.GetModsAsync()).Id);
+        Assert.Empty(published);
+    }
+
+    [Fact]
+    public async Task DeletesTheModAndTellsTheApp()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ModDeleted> published = [];
+        using IDisposable subscription = eventBus.Subscribe<ModDeleted>(published.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Deleted mod").UploadAndCommitAsync(host);
+        Mod keptMod = await TestMod.Factory.Create("Kept mod").UploadAndCommitAsync(host);
+
+        ModDeleteOutcome outcome = await service.DeleteAsync(CreateApi(host), mod.Id);
+
+        Assert.Equal(ModDeleteOutcome.Deleted, outcome);
+        Assert.Equal(keptMod.Id, Assert.Single(await host.GetModsAsync()).Id);
+        Assert.Equal(mod.Id, Assert.Single(published).ModId);
+    }
+
+    [Fact]
+    public async Task AModThatIsGoneAlreadyCountsAsDeleted()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
+
+        ModDeleteOutcome outcome = await service.DeleteAsync(CreateApi(host), Guid.NewGuid());
+
+        Assert.Equal(ModDeleteOutcome.Deleted, outcome);
+    }
+
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus) =>
         new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), new ProgressService(eventBus), eventBus);
 

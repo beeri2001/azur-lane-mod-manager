@@ -166,8 +166,8 @@
             </Grid>
         </DataTemplate>
 
-        <!-- A game file: its path over the row's whole width; under it its badge, Replace and remove; and under those
-             where a new or replaced file comes from. A file dropped on the row replaces it. -->
+        <!-- A game file: its name, with its badge, Replace and remove on the same line; under it its game directory and
+             size, and where a new or replaced file comes from. A file dropped on the row replaces it. -->
         <DataTemplate x:Key="GameFileTemplate"
                       x:DataType="viewModels:GameFileRow">
             <Border Padding="12,8,6,8"
@@ -180,18 +180,23 @@
                     <DropGestureRecognizer DragOver="OnFileDragOver"
                                            Drop="OnFileDrop" />
                 </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="*,Auto,Auto"
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto"
                       RowDefinitions="Auto,Auto,Auto"
                       ColumnSpacing="6"
                       RowSpacing="2">
-                    <Label Grid.ColumnSpan="3"
-                           Text="{Binding Path}"
-                           FontSize="12"
+                    <Label Text="{Binding Name}"
+                           FontSize="13"
                            FontFamily="Consolas"
                            LineBreakMode="CharacterWrap"
+                           VerticalOptions="Center"
+                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                    <Label Grid.Row="1"
+                           Grid.ColumnSpan="4"
+                           Text="{Binding Details}"
+                           FontSize="12"
                            TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
                     <Label Grid.Row="2"
-                           Grid.ColumnSpan="3"
+                           Grid.ColumnSpan="4"
                            Text="{Binding Source}"
                            IsVisible="{Binding HasSource}"
                            FontSize="11"
@@ -199,9 +204,8 @@
                            TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
 
                     <!--#region Badge, Replace and remove -->
-                    <Border Grid.Row="1"
+                    <Border Grid.Column="1"
                             Padding="8,2"
-                            HorizontalOptions="Start"
                             VerticalOptions="Center"
                             StrokeThickness="0"
                             IsVisible="{Binding HasBadge}"
@@ -213,8 +217,7 @@
                                FontSize="11"
                                TextColor="{x:Static theme:AppColors.DetailsChangesDot}" />
                     </Border>
-                    <Border Grid.Row="1"
-                            Grid.Column="1"
+                    <Border Grid.Column="2"
                             Style="{StaticResource BarButton}"
                             HeightRequest="30"
                             Padding="10,0">
@@ -227,8 +230,7 @@
                                VerticalOptions="Center"
                                TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
                     </Border>
-                    <Label Grid.Row="1"
-                           Grid.Column="2"
+                    <Label Grid.Column="3"
                            Text="{x:Static theme:AppIcons.X}"
                            FontFamily="{x:Static theme:AppIcons.FontFamily}"
                            FontSize="16"
@@ -601,14 +603,15 @@
                     <!--#endregion -->
 
                     <!--#region Changes -->
-                    <!-- The last card of the stack while the details differ from the catalog's: what changed (or why the last
-                         save did not get through) over the card's width, and under it Discard and Save. Save is dimmed while
-                         the details cannot be saved. -->
+                    <!-- The card after the details while they differ from the catalog's: what changed (or why the last save
+                         did not get through) over the card's width, and under it Discard, Save as new mod and Save. A save
+                         is dimmed while the details cannot be saved that way; Save as new mod also needs a name of its own,
+                         which the card then says. -->
                     <Border Style="{StaticResource DetailsCard}"
                             Padding="16,12"
                             IsVisible="{Binding HasChanges}"
                             BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
-                        <Grid ColumnDefinitions="Auto,*,Auto,Auto"
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
                               RowDefinitions="Auto,Auto"
                               ColumnSpacing="10"
                               RowSpacing="8">
@@ -624,12 +627,18 @@
                                     </DataTrigger>
                                 </Ellipse.Triggers>
                             </Ellipse>
-                            <Label Grid.Column="1"
-                                   Grid.ColumnSpan="3"
-                                   Text="{Binding ChangesText}"
-                                   FontSize="14"
-                                   VerticalOptions="Center"
-                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Grid.ColumnSpan="4"
+                                                 Spacing="4"
+                                                 VerticalOptions="Center">
+                                <Label Text="{Binding ChangesText}"
+                                       FontSize="14"
+                                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.SaveAsNewNeedsName}"
+                                       IsVisible="{Binding NeedsNameForNewMod}"
+                                       FontSize="13"
+                                       TextColor="{x:Static theme:AppColors.DetailsChangesSecondaryText}" />
+                            </VerticalStackLayout>
                             <Border Grid.Row="1"
                                     Grid.Column="2"
                                     Style="{StaticResource BarButton}">
@@ -651,6 +660,26 @@
                             <Border Grid.Row="1"
                                     Grid.Column="3"
                                     Style="{StaticResource BarButton}"
+                                    Stroke="{x:Static theme:AppColors.AccentAction}"
+                                    StrokeThickness="1">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding CanSaveAsNewMod}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SaveAsNewCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.SaveAsNew}"
+                                       FontSize="14"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                            </Border>
+                            <Border Grid.Row="1"
+                                    Grid.Column="4"
+                                    Style="{StaticResource BarButton}"
                                     BackgroundColor="{x:Static theme:AppColors.AccentAction}">
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border"
@@ -669,6 +698,34 @@
                                        TextColor="{x:Static theme:AppColors.OnAccent}" />
                             </Border>
                         </Grid>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Delete -->
+                    <!-- The last card, tinted red: the button, which asks first. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            Padding="16,12"
+                            IsEnabled="{Binding IsEditable}"
+                            BackgroundColor="{x:Static theme:AppColors.DetailsDeleteCard}">
+                        <Border Style="{StaticResource BarButton}"
+                                HorizontalOptions="End"
+                                BackgroundColor="{x:Static theme:AppColors.StatusProblem}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding IsEditable}"
+                                             Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DeleteCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{x:Static texts:DisplayableText+ModEditing.DeleteMod}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}" />
+                        </Border>
                     </Border>
                     <!--#endregion -->
                 </VerticalStackLayout>

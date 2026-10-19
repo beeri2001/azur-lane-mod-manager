@@ -10,7 +10,8 @@ public sealed class ModEditResult
     public ModEditOutcome Outcome { get; }
 
     /// <summary>
-    /// The edited mod, with its new revision; null unless <see cref="Outcome"/> is <see cref="ModEditOutcome.Saved"/>.
+    /// The edited mod, with its new revision, or the new mod when the edit was saved as one; null unless
+    /// <see cref="Outcome"/> is <see cref="ModEditOutcome.Saved"/>.
     /// </summary>
     public Mod? EditedMod { get; }
 

@@ -78,6 +78,7 @@ public static class AppColors
     public static readonly Color DetailsChangesBar = FromHex(AppPalette.Details.ChangesBar);
     public static readonly Color DetailsChangesDot = FromHex(AppPalette.Details.ChangesDot);
     public static readonly Color DetailsChangesSecondaryText = FromHex(AppPalette.Details.ChangesSecondaryText);
+    public static readonly Color DetailsDeleteCard = FromHex(AppPalette.Details.DeleteCard);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);

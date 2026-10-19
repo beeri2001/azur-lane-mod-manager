@@ -11,7 +11,7 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 /// Edits a mod on the mod server in steps, as an upload does (<see cref="ModDraftClient"/>): start the edit with the mod as
 /// it should be afterwards, send the files that get new content and the new preview, then commit it, which changes the mod
 /// in the catalog; or cancel it, which leaves the mod as it was. The mod server keeps an edit in memory only, so one is
-/// lost when it restarts.
+/// lost when it restarts. It also copies a mod under another name, and deletes one.
 /// </summary>
 public sealed class ModEditClient
 {
@@ -111,5 +111,40 @@ public sealed class ModEditClient
     public async Task CancelAsync(DiscoveredApi api, Guid modId, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _sender.SendAsync(api, new CancelModEditRequest(modId), cancellationToken);
+    }
+
+    /// <summary>
+    /// Copy the mod with <paramref name="modId"/> as a new mod named <paramref name="name"/>: the mod server copies its
+    /// files and preview itself. Returns the copy, a mod of its own with its first revision.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Conflict"/>: another mod or a draft has the name, or the files could not be copied;
+    /// <see cref="ModServerRefusal.NotFound"/>: there is no such mod; <see cref="ModServerRefusal.Invalid"/>: the name is
+    /// empty.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    /// <exception cref="JsonException">The answer was not a mod.</exception>
+    public async Task<Mod> DuplicateAsync(DiscoveredApi api, Guid modId, string name, CancellationToken cancellationToken)
+    {
+        ModDuplicate duplicate = new ModDuplicate { Name = name };
+        using HttpResponseMessage response = await _sender.SendAsync(api, new DuplicateModRequest(modId, duplicate), cancellationToken);
+
+        return await response.Content.ReadFromJsonAsync<Mod>(_jsonOptions, cancellationToken)
+            ?? throw new JsonException("The answer held no mod.");
+    }
+
+    /// <summary>
+    /// Delete the mod with <paramref name="modId"/>: its files, then its catalog entry.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Conflict"/>: a file could not be deleted (in use, for example while a phone downloads
+    /// it), and the mod stays; <see cref="ModServerRefusal.NotFound"/>: there is no such mod.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    public async Task DeleteAsync(DiscoveredApi api, Guid modId, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendAsync(api, new DeleteModRequest(modId), cancellationToken);
     }
 }

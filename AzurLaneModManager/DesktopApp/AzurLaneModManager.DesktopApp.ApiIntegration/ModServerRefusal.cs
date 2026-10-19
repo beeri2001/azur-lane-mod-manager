@@ -1,7 +1,8 @@
 namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 
 /// <summary>
-/// Why the mod server refused a step of an upload or an edit (<see cref="ModDraftClient"/>, <see cref="ModEditClient"/>).
+/// Why the mod server refused a step of an upload or an edit, a copy or a delete (<see cref="ModDraftClient"/>,
+/// <see cref="ModEditClient"/>).
 /// What it means for each step is in that step's documentation.
 /// </summary>
 public enum ModServerRefusal

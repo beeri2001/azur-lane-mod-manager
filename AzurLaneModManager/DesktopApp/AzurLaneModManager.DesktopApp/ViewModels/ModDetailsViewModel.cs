@@ -20,9 +20,10 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// a mod (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
 /// Each game file can be replaced by a file on this PC or removed, files can be added, and the preview replaced or
 /// removed; files and images come from Windows' pickers or are dropped on the page (<see cref="AddFilesAsync"/>,
-/// <see cref="ReplaceFileAsync"/>, <see cref="ReplacePreviewAsync"/>). A card says what changed, with Discard and Save;
-/// Save sends the details to the mod server (<see cref="ModEditService"/>). Leaving with changes asks first
-/// (<see cref="ConfirmLeaveAsync"/>).
+/// <see cref="ReplaceFileAsync"/>, <see cref="ReplacePreviewAsync"/>). A card says what changed, with Discard, Save as
+/// new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
+/// them as a copy of the mod, which the page shows then. Leaving with changes asks first
+/// (<see cref="ConfirmLeaveAsync"/>). The mod can be deleted, after asking.
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
@@ -63,6 +64,21 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModEditOutcome.FileUnreadable] = DisplayableText.ModEditing.SaveFileUnreadable
     };
 
+    private static readonly IReadOnlyDictionary<ModEditOutcome, string> SaveAsNewFailureTexts = new Dictionary<ModEditOutcome, string>
+    {
+        [ModEditOutcome.Refused] = DisplayableText.ModEditing.SaveAsNewRefused,
+        [ModEditOutcome.ModGone] = DisplayableText.ModEditing.SaveModGone,
+        [ModEditOutcome.Failed] = DisplayableText.ModEditing.SaveFailed,
+        [ModEditOutcome.FileUnreadable] = DisplayableText.ModEditing.SaveFileUnreadable,
+        [ModEditOutcome.CopyLeft] = DisplayableText.ModEditing.SaveAsNewCopyLeft
+    };
+
+    private static readonly IReadOnlyDictionary<ModDeleteOutcome, string> DeleteFailureTexts = new Dictionary<ModDeleteOutcome, string>
+    {
+        [ModDeleteOutcome.InUse] = DisplayableText.ModEditing.DeleteInUse,
+        [ModDeleteOutcome.Failed] = DisplayableText.ModEditing.DeleteFailed
+    };
+
     private static readonly IReadOnlyList<(string Value, string Label)> Categories =
     [
         (ModConstants.Categories.Skin, DisplayableText.Import.Skin),
@@ -87,10 +103,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly AddedFileFinder _addedFileFinder;
     private readonly PathPicker _pathPicker;
     private readonly ImageShapeReader _imageShapeReader;
+    private readonly ModSearch _modSearch;
     private readonly IErrorReporter _errorReporter;
     private readonly AsyncRelayCommand _backCommand;
     private readonly AsyncRelayCommand _saveCommand;
+    private readonly AsyncRelayCommand _saveAsNewCommand;
     private readonly RelayCommand _discardCommand;
+    private readonly AsyncRelayCommand _deleteCommand;
     private EditedModDetails? _details;
     private ModCard? _card;
     // Counts the mods the page was given, so a preview or the taken names that arrive after the page moved on are dropped,
@@ -112,6 +131,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private IReadOnlyList<string> _problems = [];
     private IReadOnlyList<ModDetailsField> _changes = [];
     private bool _isSaving;
+    private bool _isDeleting;
     private string? _saveFailure;
     private string _gameFilesTitle = string.Empty;
     private IReadOnlyList<GameFileRow> _gameFiles = [];
@@ -279,19 +299,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
             if (!SetProperty(ref _isSaving, value))
                 return;
 
-            OnPropertyChanged(nameof(IsEditable));
             OnPropertyChanged(nameof(SaveText));
-            OnPropertyChanged(nameof(CanSaveChanges));
-            _backCommand.RaiseCanExecuteChanged();
-            _discardCommand.RaiseCanExecuteChanged();
+            OnEditableChanged();
         }
     }
 
     /// <summary>
-    /// Whether the fields can be changed, discarded or left: not while a save runs, which sends the details they had
-    /// when Save was clicked.
+    /// Whether the fields can be changed, discarded or left, and the mod deleted: not while a save runs, which sends the
+    /// details they had when Save was clicked, nor while the mod is being deleted.
     /// </summary>
-    public bool IsEditable => !_isSaving;
+    public bool IsEditable => !_isSaving && !_isDeleting;
 
     public string SaveText => _isSaving ? DisplayableText.ModEditing.Saving : DisplayableText.ModEditing.Save;
 
@@ -299,6 +316,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// Whether Save would save now: there are changes, they are valid, and no save runs.
     /// </summary>
     public bool CanSaveChanges => CanSave();
+
+    /// <summary>
+    /// Whether Save as new mod would save now: as <see cref="CanSaveChanges"/>, with a name other than the mod's.
+    /// </summary>
+    public bool CanSaveAsNewMod => CanSaveAsNew();
+
+    /// <summary>
+    /// Whether the changes keep the mod's name, so they cannot be saved as a new mod: the card says so.
+    /// </summary>
+    public bool NeedsNameForNewMod => HasChanges && !HasNewName();
 
     /// <summary>
     /// "Game files · 4", as the edit leaves them.
@@ -344,9 +371,20 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public ICommand SaveCommand => _saveCommand;
 
     /// <summary>
+    /// Save the changed details as a new mod, when they are valid and have a name of their own: the mod is copied and
+    /// the copy changed, and the page shows the copy. The mod stays as it was.
+    /// </summary>
+    public ICommand SaveAsNewCommand => _saveAsNewCommand;
+
+    /// <summary>
     /// Undo every change: the details are the catalog's again.
     /// </summary>
     public ICommand DiscardCommand => _discardCommand;
+
+    /// <summary>
+    /// Delete the mod from the mod server, after asking, and go back to the library.
+    /// </summary>
+    public ICommand DeleteCommand => _deleteCommand;
 
     public ICommand AddTagCommand { get; }
 
@@ -388,6 +426,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         AddedFileFinder addedFileFinder,
         PathPicker pathPicker,
         ImageShapeReader imageShapeReader,
+        ModSearch modSearch,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -402,11 +441,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _addedFileFinder = addedFileFinder;
         _pathPicker = pathPicker;
         _imageShapeReader = imageShapeReader;
+        _modSearch = modSearch;
         _errorReporter = errorReporter;
 
         _backCommand = CreateAsyncCommand("Leaving the mod details", GoBackAsync, () => IsEditable);
         _saveCommand = CreateAsyncCommand("Saving the mod's details", SaveAsync, CanSave);
+        _saveAsNewCommand = CreateAsyncCommand("Saving the mod's details as a new mod", SaveAsNewAsync, CanSaveAsNew);
         _discardCommand = CreateCommand("Discarding the changes to a mod", Discard, () => IsEditable);
+        _deleteCommand = CreateAsyncCommand("Deleting a mod", DeleteAsync, () => IsEditable);
         AddTagCommand = CreateCommand("Adding a tag", AddTag);
         RemoveTagCommand = CreateCommand<string>("Removing a tag", RemoveTag);
         ChooseNewFilesCommand = CreateAsyncCommand("Choosing files to add to a mod", ChooseNewFilesAsync);
@@ -447,7 +489,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public async Task<bool> ConfirmLeaveAsync()
     {
-        if (_isSaving)
+        if (!IsEditable)
             return false;
 
         if (!HasChanges)
@@ -471,7 +513,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
         EditedModDetails? details = _details;
-        if (details is null || _isSaving)
+        if (details is null || !IsEditable)
             return;
 
         IReadOnlyList<string> files;
@@ -502,7 +544,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public async Task ReplaceFileAsync(GameFileRow row, IReadOnlyList<string> paths)
     {
         EditedModDetails? details = _details;
-        if (details is null || _isSaving)
+        if (details is null || !IsEditable)
             return;
 
         string? file = await Task.Run(() => paths.FirstOrDefault(File.Exists));
@@ -521,7 +563,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public async Task ReplacePreviewAsync(IReadOnlyList<string> paths)
     {
         EditedModDetails? details = _details;
-        if (details is null || _isSaving)
+        if (details is null || !IsEditable)
             return;
 
         string? imagePath = await Task.Run(() => paths.FirstOrDefault(File.Exists));
@@ -582,11 +624,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
+    // By game directory, then by name, so a row keeps its place when its file is replaced; files without a game directory
+    // yet come first, as they need one.
     private void ShowFiles()
     {
         IEnumerable<GameFileRow> rowQuery =
             from file in _details?.Files ?? []
-            select new GameFileRow(file);
+            orderby file.GameDirectory, file.FileName
+            select new GameFileRow(file, ReadSourceLength(file));
 
         GameFiles = rowQuery.ToList();
         GameFilesTitle = DisplayableText.DesktopLibrary.GameFiles(_gameFiles.Count);
@@ -638,7 +683,23 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPropertyChanged(nameof(ChangesText));
         OnPropertyChanged(nameof(HasSaveFailure));
         OnPropertyChanged(nameof(CanSaveChanges));
+        OnPropertyChanged(nameof(CanSaveAsNewMod));
+        OnPropertyChanged(nameof(NeedsNameForNewMod));
         _saveCommand.RaiseCanExecuteChanged();
+        _saveAsNewCommand.RaiseCanExecuteChanged();
+    }
+
+    // What follows from whether a save or a delete runs.
+    private void OnEditableChanged()
+    {
+        OnPropertyChanged(nameof(IsEditable));
+        OnPropertyChanged(nameof(CanSaveChanges));
+        OnPropertyChanged(nameof(CanSaveAsNewMod));
+        _backCommand.RaiseCanExecuteChanged();
+        _saveCommand.RaiseCanExecuteChanged();
+        _saveAsNewCommand.RaiseCanExecuteChanged();
+        _discardCommand.RaiseCanExecuteChanged();
+        _deleteCommand.RaiseCanExecuteChanged();
     }
 
     // The name's problem first, then the kind's, as the import review has them, then the files'.
@@ -669,12 +730,30 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     private bool CanSave() =>
-        HasChanges && !HasProblems && !IsSaving;
+        HasChanges && !HasProblems && IsEditable;
 
-    private async Task SaveAsync()
+    private bool CanSaveAsNew() =>
+        CanSave() && HasNewName();
+
+    // Whether the details name the mod other than the catalog does, also in letter case or spaces only.
+    private bool HasNewName() =>
+        _details is not null && !_metadataValidator.NameComparer.Equals(_metadataValidator.NormalizeName(_details.Name), _metadataValidator.NormalizeName(_details.Mod.Name));
+
+    private Task SaveAsync() =>
+        SaveWithAsync(_modEditService.SaveAsync, CanSave, SaveFailureTexts);
+
+    private Task SaveAsNewAsync() =>
+        SaveWithAsync(_modEditService.SaveAsNewAsync, CanSaveAsNew, SaveAsNewFailureTexts);
+
+    // Saves the details with saveAsync, the mod server's edit of the mod or the new mod; the page then shows the mod that
+    // was saved.
+    private async Task SaveWithAsync(
+        Func<DiscoveredApi, EditedModDetails, Task<ModEditResult>> saveAsync,
+        Func<bool> canSave,
+        IReadOnlyDictionary<ModEditOutcome, string> failureTexts)
     {
         EditedModDetails? details = _details;
-        if (details is null || !CanSave())
+        if (details is null || !canSave())
             return;
 
         DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
@@ -691,12 +770,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ModEditResult result;
         try
         {
-            result = await _modEditService.SaveAsync(api, details);
+            result = await saveAsync(api, details);
         }
         finally
         {
             IsSaving = false;
-            _saveCommand.RaiseCanExecuteChanged();
         }
 
         if (showNumber != _showNumber)
@@ -704,7 +782,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         if (result.EditedMod is null)
         {
-            ShowSaveFailure(SaveFailureTexts[result.Outcome]);
+            ShowSaveFailure(failureTexts[result.Outcome]);
             return;
         }
 
@@ -715,7 +793,25 @@ public sealed class ModDetailsViewModel : ViewModelBase
             _catalogPreview = details.PreviewChange == ModPreviewChange.Replace ? _newPreview : null;
         }
 
+        if (result.EditedMod.Id != details.Mod.Id)
+        {
+            ShowCopy(result.EditedMod);
+            return;
+        }
+
+        // The library updates its card when it reads the catalog again, but not the card of a copy saved from this page.
+        Card?.Update(result.EditedMod);
         ShowMod(result.EditedMod);
+    }
+
+    // A new mod saved from the page: the page shows it with a card of its own (the library makes its own once it reads
+    // the catalog again), and the original's name is taken now.
+    private void ShowCopy(Mod copy)
+    {
+        int showNumber = ++_showNumber;
+        Card = new ModCard(copy, _modSearch);
+        ShowMod(copy);
+        ReadTakenNames(showNumber, copy.Id);
     }
 
     private void ShowSaveFailure(string failure)
@@ -736,10 +832,55 @@ public sealed class ModDetailsViewModel : ViewModelBase
             await _navigationService.PopAsync();
     }
 
+    // After asking; unsaved changes go with the mod. Once it is deleted, the page goes back to the library.
+    private async Task DeleteAsync()
+    {
+        EditedModDetails? details = _details;
+        if (details is null || !IsEditable)
+            return;
+
+        bool deletes = await _dialogService.ConfirmAsync(
+            DisplayableText.ModEditing.DeleteTitle,
+            DisplayableText.ModEditing.DeleteMessage(details.Mod.Name),
+            DisplayableText.ModEditing.Delete,
+            DisplayableText.ModEditing.DeleteCancel);
+        if (!deletes || !IsStillEditing(details))
+            return;
+
+        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        if (api is null)
+        {
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.NotDeletedTitle, DisplayableText.ModEditing.DeleteNotConnected, DisplayableText.Common.Ok);
+            return;
+        }
+
+        _isDeleting = true;
+        OnEditableChanged();
+        ModDeleteOutcome outcome;
+        try
+        {
+            outcome = await _modEditService.DeleteAsync(api, details.Mod.Id);
+        }
+        finally
+        {
+            _isDeleting = false;
+            OnEditableChanged();
+        }
+
+        if (outcome != ModDeleteOutcome.Deleted)
+        {
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.NotDeletedTitle, DeleteFailureTexts[outcome], DisplayableText.Common.Ok);
+            return;
+        }
+
+        Discard();
+        await _navigationService.PopAsync();
+    }
+
     // Whether the page still edits these details after something was awaited: the same mod, not discarded or saved, and
-    // no save started meanwhile.
+    // no save or delete started meanwhile.
     private bool IsStillEditing(EditedModDetails details) =>
-        ReferenceEquals(_details, details) && !_isSaving;
+        ReferenceEquals(_details, details) && IsEditable;
 
     // A tag the mod has already, in any letter case, is not added again.
     private void AddTag()
@@ -782,7 +923,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private void RemoveFile(GameFileRow row)
     {
-        if (_details is null || _isSaving)
+        if (_details is null || !IsEditable)
             return;
 
         _details.RemoveFile(row.File);
@@ -792,7 +933,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private void SelectGameDirectory(object? parameter)
     {
-        if (_details is null || _isSaving || parameter is not FilterChip chip || chip.Value is not string gameDirectory)
+        if (_details is null || !IsEditable || parameter is not FilterChip chip || chip.Value is not string gameDirectory)
             return;
 
         _details.ChooseGameDirectory(gameDirectory);
@@ -809,7 +950,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private void RemovePreview()
     {
-        if (_details is null || _isSaving)
+        if (_details is null || !IsEditable)
             return;
 
         _details.RemovePreview();
@@ -961,6 +1102,24 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         _catalogPreview = image;
         ShowPreview();
+    }
+
+    // The size of the file on this PC that gives the game file its new content; null when there is none, or it was moved
+    // or cannot be read.
+    private static long? ReadSourceLength(EditedModFile file)
+    {
+        if (file.SourcePath is null)
+            return null;
+
+        try
+        {
+            FileInfo source = new FileInfo(file.SourcePath);
+            return source.Exists ? source.Length : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
     }
 
     private static List<string> SplitAuthors(string authors)

@@ -95,6 +95,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModCopied>(OnModCopied, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModDeleted>(OnModDeleted, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -244,6 +246,14 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     // The edited mod's card shows its new details; the cards are the same, so the details page's card follows too.
     private Task OnModEdited(ModEdited edit) =>
+        LoadAsync();
+
+    // The copy gets a card of its own.
+    private Task OnModCopied(ModCopied copy) =>
+        LoadAsync();
+
+    // The deleted mod's card goes.
+    private Task OnModDeleted(ModDeleted deletion) =>
         LoadAsync();
 
     // While the mod server is searched for again, the cards stay; they change once it is found or not.

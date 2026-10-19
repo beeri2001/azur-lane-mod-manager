@@ -11,8 +11,8 @@ public static partial class DisplayableText
         public const string DropHere = "Drop a directory or a file here";
         public const string DropHint = "A mod's directory, a directory full of mods, or a single bundle";
         public const string DropCaption = "Import";
-        public const string ChooseDirectory = "Choose a directory…";
-        public const string ChooseFile = "Choose a file…";
+        public const string ChooseDirectory = "Choose a directory";
+        public const string ChooseFile = "Choose a file";
         public const string NotFound = "There is nothing at that place any more.";
 
         public const string ReviewTitle = "Check the proposed mods";

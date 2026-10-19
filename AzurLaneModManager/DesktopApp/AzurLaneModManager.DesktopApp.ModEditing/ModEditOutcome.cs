@@ -36,7 +36,13 @@ public enum ModEditOutcome
     /// <summary>
     /// A file or the preview to send could not be read on this PC: moved, deleted or in use.
     /// </summary>
-    FileUnreadable = 31
+    FileUnreadable = 31,
+
+    /// <summary>
+    /// Saving as a new mod made the copy, but editing it did not get through, and the copy could not be deleted again:
+    /// the library holds a copy with only the new name.
+    /// </summary>
+    CopyLeft = 32
 
     #endregion
 }

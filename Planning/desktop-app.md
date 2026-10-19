@@ -371,10 +371,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       preview and notes are left out. `ModEditService` sends the files and the preview with one progress step each
       (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
       be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each
-      game file row says whether it is new or replaced and where from, with Replace… (Windows' picker, or a file
+      game file row says whether it is new or replaced and where from, with Replace (Windows' picker, or a file
       dropped on the row) and remove; under the rows the game directory choice shows for files without one, and a
-      drop area adds files or a directory (or Choose files…). The preview's card has a drop area as the files' one
-      (user, 2026-10-19: so it is clear both take drops), saying what happens to the preview, with Replace…, and Remove
+      drop area adds files or a directory (or Choose files). The preview's card has a drop area as the files' one
+      (user, 2026-10-19: so it is clear both take drops), saying what happens to the preview, with Replace, and Remove
       by its title; an image dropped on it or on the preview on the left replaces it (user, 2026-10-19), and the page
       shows the new image. `DroppedPathReader` takes the drops from the Explorer, for the import page too. Only the
       drop areas take a drop: the text fields refuse drops, and the window refuses every drag no drop area took
@@ -391,9 +391,28 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       area, an image on the preview's card and on the preview, and the window refusing drags elsewhere.
    4. "Save as new mod" (the mod is duplicated, then the copy edited, see "What the Api still needs") and deleting a
       mod, after asking.
+      Done 2026-10-19 (user, 2026-10-19: Save as new mod in the changes card, the page then shows the copy, Delete in
+      a card of its own at the end, a copy whose edit fails deleted again): `ModEditClient` also duplicates and
+      deletes a mod. `ModEditService.SaveAsNewAsync` copies the mod under the details' name and edits the copy to the
+      rest of them (only when more than the name changed); when that edit does not get through, the copy is deleted
+      again, and when even that fails the page says a copy with only the new name was left (`CopyLeft`).
+      `ModEditService.DeleteAsync` deletes a mod (`ModDeleteOutcome`: deleted, also when it was gone already; in use;
+      failed). They publish `ModCopied` and `ModDeleted`, and the library reads the catalog again. On the page, the
+      changes card has Discard, Save as new mod and Save; Save as new mod needs a name other than the mod's, which the
+      card says while it is the same. The last card deletes the mod after asking, and the page goes back to the
+      library; while it is deleted, nothing on the page can be changed. Tested against the real Api in-process.
+      Found while testing and changed (user, 2026-10-19): a game file's row shows its name with the badge, Replace and
+      remove on one line, and under it its game directory and size (a replaced file's old and new size); the rows are
+      sorted by game directory, then name. Buttons say what they do, without an ellipsis ("Replace", "Choose files",
+      "Delete mod"), and the drop areas' hints no longer end in ", or".
+      Checked in the Windows Sandbox against the test Api: a changed description with the mod's own name (Save as new
+      mod dimmed, with the note), then a new name and Save as new mod (the original kept at its revision, the copy with
+      the name and the description, shown on the page), the copy renamed with Save (the name on the left followed),
+      and the copy deleted (gone from the catalog and its directory, the library showing the five mods again).
    5. Selecting several mods in the library (Ctrl+click, Shift+click; the selected card's outline tried in a couple of
       versions), with the bar of the mockup: select all, add a tag, delete. The export comes with step 6.
-5. The preview editor and the small card image.
+5. The preview editor and the small card image. The preview's card on a mod's details page gets a button that opens
+   the preview editor with that mod selected (user, 2026-10-19).
 6. The export.
 7. Maintenance.
 

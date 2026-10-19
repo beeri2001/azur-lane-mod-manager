@@ -193,6 +193,8 @@ public static class AppPalette
         /// <summary>The dot in that bar, and the text of its Discard button.</summary>
         public const string ChangesDot = "#42A5F5";
         public const string ChangesSecondaryText = "#B7C3D3";
+        /// <summary>The card with the button that deletes the mod: tinted red, as the changes bar is tinted blue.</summary>
+        public const string DeleteCard = "#3A1C20";
     }
 
     /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>
