@@ -4,6 +4,7 @@ using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
@@ -24,7 +25,7 @@ public sealed class ModEditServiceTests
         details.Name = "New name";
         details.Tags.Add("edited");
 
-        ModEditResult result = await service.SaveDetailsAsync(CreateApi(host), details);
+        ModEditResult result = await service.SaveAsync(CreateApi(host), details);
         Mod catalogMod = Assert.Single(await host.GetModsAsync());
 
         IEnumerable<(Guid Id, string ContentHash)> uploadedFileQuery =
@@ -50,6 +51,95 @@ public sealed class ModEditServiceTests
     }
 
     [Fact]
+    public async Task SendsTheReplacedAndAddedFilesRemovesTheOthersAndReplacesThePreview()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory sources = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ProgressChanged> progress = [];
+        using IDisposable subscription = eventBus.Subscribe<ProgressChanged>(progress.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Edited files", fileCount: 3).UploadAndCommitAsync(host);
+        byte[] replacement = [1, 2, 3, 4];
+        byte[] addition = [5, 6, 7];
+        EditedModDetails details = new EditedModDetails(mod);
+        string keptPath = details.Files[0].TargetPath!;
+        string replacedPath = details.Files[1].TargetPath!;
+        details.ReplaceFile(details.Files[1], WriteFile(sources, "replacement", replacement));
+        details.RemoveFile(details.Files[2]);
+        details.AddFile(WriteFile(sources, Path.Combine("live2d", "added_bundle"), addition));
+        details.ReplacePreview(WriteFile(sources, "preview.png", TestMod.PngImage));
+
+        ModEditResult result = await service.SaveAsync(CreateApi(host), details);
+        Mod catalogMod = Assert.Single(await host.GetModsAsync());
+        using HttpResponseMessage previewResponse = await host.SendAsync(new GetModPreviewRequest(mod.Id));
+        byte[] preview = await previewResponse.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+
+        IEnumerable<string> pathQuery =
+            from file in catalogMod.Files
+            orderby file.TargetPath
+            select file.TargetPath;
+
+        IEnumerable<string> expectedPathQuery =
+            from path in new[] { "AssetBundles/live2d/added_bundle", keptPath, replacedPath }
+            orderby path
+            select path;
+
+        List<string> paths = pathQuery.ToList();
+        List<string> expectedPaths = expectedPathQuery.ToList();
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.Equal(expectedPaths, paths);
+        Assert.Equal(TestMod.HashOf(replacement), Assert.Single(catalogMod.Files, file => file.TargetPath == replacedPath).ContentHash);
+        Assert.Equal(TestMod.HashOf(addition), Assert.Single(catalogMod.Files, file => file.TargetPath == "AssetBundles/live2d/added_bundle").ContentHash);
+        Assert.True(catalogMod.HasPreviewImage);
+        Assert.Equal(TestMod.PngImage, preview);
+        ProgressSnapshot finalProgress = Assert.Single(progress, change => change.HasEnded).FinalSnapshot!;
+        Assert.Equal(ModEditProgressKind.Save, finalProgress.Kind);
+        Assert.Equal(3, finalProgress.DoneCount);
+        Assert.Equal(3, finalProgress.TotalCount);
+    }
+
+    [Fact]
+    public async Task RemovesThePreview()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
+        Mod mod = await TestMod.Factory.Create("With a preview", preview: TestMod.PngImage).UploadAndCommitAsync(host);
+        EditedModDetails details = new EditedModDetails(mod);
+        details.RemovePreview();
+
+        ModEditResult result = await service.SaveAsync(CreateApi(host), details);
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.False(Assert.Single(await host.GetModsAsync()).HasPreviewImage);
+    }
+
+    [Fact]
+    public async Task AFileThatCannotBeReadLeavesTheModAsItWasAndTheEditCanBeSavedAgain()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory sources = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
+        Mod mod = await TestMod.Factory.Create("Moved file").UploadAndCommitAsync(host);
+        EditedModDetails details = new EditedModDetails(mod);
+        string replacementPath = Path.Combine(sources.Path, "moved away");
+        details.ReplaceFile(details.Files[0], replacementPath);
+
+        ModEditResult unreadable = await service.SaveAsync(CreateApi(host), details);
+        Mod unchangedMod = Assert.Single(await host.GetModsAsync());
+        await File.WriteAllBytesAsync(replacementPath, [9, 9, 9], TestContext.Current.CancellationToken);
+        ModEditResult saved = await service.SaveAsync(CreateApi(host), details);
+
+        Assert.Equal(ModEditOutcome.FileUnreadable, unreadable.Outcome);
+        Assert.Equal(mod.Revision, unchangedMod.Revision);
+        Assert.Equal(ModEditOutcome.Saved, saved.Outcome);
+    }
+
+    [Fact]
     public async Task ATakenNameIsRefusedAndTheModCanBeSavedAgainAfterwards()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
@@ -60,9 +150,9 @@ public sealed class ModEditServiceTests
         EditedModDetails details = new EditedModDetails(mod);
         details.Name = "Other mod";
 
-        ModEditResult refused = await service.SaveDetailsAsync(CreateApi(host), details);
+        ModEditResult refused = await service.SaveAsync(CreateApi(host), details);
         details.Name = "Free name";
-        ModEditResult saved = await service.SaveDetailsAsync(CreateApi(host), details);
+        ModEditResult saved = await service.SaveAsync(CreateApi(host), details);
 
         Assert.Equal(ModEditOutcome.Refused, refused.Outcome);
         Assert.Null(refused.EditedMod);
@@ -82,7 +172,7 @@ public sealed class ModEditServiceTests
         EditedModDetails details = new EditedModDetails(mod);
         details.Description = "Changed";
 
-        ModEditResult result = await service.SaveDetailsAsync(CreateApi(host), details);
+        ModEditResult result = await service.SaveAsync(CreateApi(host), details);
 
         Assert.Equal(ModEditOutcome.Refused, result.Outcome);
         Assert.Equal(mod.Description, Assert.Single(await host.GetModsAsync()).Description);
@@ -99,15 +189,25 @@ public sealed class ModEditServiceTests
         details.Description = "Changed";
         using HttpResponseMessage deleteResponse = await host.SendAsync(new DeleteModRequest(mod.Id));
 
-        ModEditResult result = await service.SaveDetailsAsync(CreateApi(host), details);
+        ModEditResult result = await service.SaveAsync(CreateApi(host), details);
 
         Assert.Equal(ModEditOutcome.ModGone, result.Outcome);
     }
 
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus) =>
-        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), eventBus);
+        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), new ProgressService(eventBus), eventBus);
 
     // The in-process Api, as the discovery would have found it.
     private static DiscoveredApi CreateApi(ApiTestHost host) =>
         new DiscoveredApi("Test Api", host.Client.BaseAddress!);
+
+    // A file on "this PC", in a directory of the test's own.
+    private static string WriteFile(TemporaryDirectory directory, string relativePath, byte[] content)
+    {
+        string filePath = Path.Combine(directory.Path, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+        File.WriteAllBytes(filePath, content);
+
+        return filePath;
+    }
 }

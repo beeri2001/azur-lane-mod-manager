@@ -1,7 +1,8 @@
 namespace AzurLaneModManager.DesktopApp.ModEditing;
 
 /// <summary>
-/// One of the details of a mod that its details page edits (<see cref="EditedModDetails"/>).
+/// One of the details of a mod that its details page edits (<see cref="EditedModDetails"/>), its files and preview among
+/// them.
 /// </summary>
 public enum ModDetailsField
 {
@@ -25,7 +26,15 @@ public enum ModDetailsField
 
     Source = 22,
 
-    Tags = 23
+    Tags = 23,
+
+    #endregion
+
+    #region What the mod holds
+
+    Files = 30,
+
+    Preview = 31
 
     #endregion
 }

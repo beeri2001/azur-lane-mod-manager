@@ -13,10 +13,10 @@ public class App : Application
     private const double StartWidth = 1280;
     private const double StartHeight = 800;
 
-    // The smallest size at which the sidebar, the home page's three status cards and two columns of the library's cards
-    // still fit side by side.
-    private const double MinimumWidth = 960;
-    private const double MinimumHeight = 600;
+    // The smallest size at which a mod's details still read well: the sidebar, the preview with the name, and the fields
+    // at their smallest width (ModDetailsPage) side by side.
+    private const double MinimumWidth = 1100;
+    private const double MinimumHeight = 640;
 
     private readonly IServiceProvider _services;
     private readonly ThemeService _themeService;

@@ -25,8 +25,9 @@ pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `Hom
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
 counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
-build it in"). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
-building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
+build it in"). The window opens at 1280 by 800 and is at least 1100 by 640 (user,
+2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
+details' fields at their smallest width still fit side by side.
 
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
@@ -353,9 +354,41 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       the description and the tags were changed and saved (the mod's revision went up, the library showed the new
       name), a taken name was named as a problem, and each way of leaving asked, Discard going back to the library.
    3. The files and the preview (user, 2026-10-18): per file, each row of the game files can be replaced by choosing a
-      file or by dropping one on the row, and removed; a drop area of its own takes new files. Still open: which game
-      file a new file dropped there is. The preview can be replaced or removed. The upload shows in the progress window,
-      as the import's.
+      file or by dropping one on the row, and removed; a drop area of its own takes new files. Which game file a new
+      file is (user, 2026-10-19: by its name, or by the game directory it comes from): a file from inside a game
+      directory (`live2d/`, letter case ignored, extra words after the name allowed, as the importer has them) goes to
+      that game directory; otherwise to the game directory of the mod's files with its name, when they are all in one
+      (the same name is often in several, `painting/` and `shipyardicon/`); otherwise the user picks the game
+      directory, as for a loose bundle in the import review. A file whose game path the mod has already replaces that
+      file. Telling it from inside the bundle is an idea for later
+      ([backlog](Backlog/game-file-from-bundle-contents.md)). The preview can be replaced or removed. The upload shows
+      in the progress window, as the import's.
+      Done 2026-10-19: `EditedModDetails` holds the mod's files as the edit leaves them (`EditedModFile`: kept, replaced
+      or added, with the file on this PC) and the preview's change, says what keeps them from being saved
+      (`ModFilesProblem`: no files left, an added file without a game directory), and its edit start keeps the
+      unchanged files and announces the sent ones. `AddedFileFinder` turns what was dropped or chosen into files: a
+      directory gives the files in the game directories below it, so a mod's whole directory can be dropped and its
+      preview and notes are left out. `ModEditService` sends the files and the preview with one progress step each
+      (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
+      be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each
+      game file row says whether it is new or replaced and where from, with Replace… (Windows' picker, or a file
+      dropped on the row) and remove; under the rows the game directory choice shows for files without one, and a
+      drop area adds files or a directory (or Choose files…). The preview's card has a drop area as the files' one
+      (user, 2026-10-19: so it is clear both take drops), saying what happens to the preview, with Replace…, and Remove
+      by its title; an image dropped on it or on the preview on the left replaces it (user, 2026-10-19), and the page
+      shows the new image. `DroppedPathReader` takes the drops from the Explorer, for the import page too. Only the
+      drop areas take a drop: the text fields refuse drops, and the window refuses every drag no drop area took
+      (before, once a drag had crossed a drop area, the rest of the window went on offering "Copy").
+      Found while testing and changed: the rows, the preview's card and the changes' card lay out their text over
+      the card's whole width, with the buttons on a line of their own; the page no longer jumps up to the name when
+      a row is removed or a picker closes (Windows gave the name field the focus, so what was typed next changed the
+      name); every field of the details has a line of its own (user, 2026-10-19: the name first); the fields are 45%
+      of the page but at least 440 wide, and the window is at least 1100 by 640 (user, 2026-10-19). Checked in the
+      Windows Sandbox against the test Api with Windows' pickers: a file replaced, two added (one from a game
+      directory, one placed with the game directory choice), a new preview, saved (revision 3, the files and the
+      preview as sent); then a file and the preview removed and saved (revision 4). Drops cannot be tested in the
+      sandbox; the user tried them on this PC: a file on a row, a mod's directory and a loose file on the files' drop
+      area, an image on the preview's card and on the preview, and the window refusing drags elsewhere.
    4. "Save as new mod" (the mod is duplicated, then the copy edited, see "What the Api still needs") and deleting a
       mod, after asking.
    5. Selecting several mods in the library (Ctrl+click, Shift+click; the selected card's outline tried in a couple of
@@ -366,4 +399,4 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 
 ### Open questions
 
-- Which game file a new file dropped on a mod's details page is (step 4, part 3; user, 2026-10-18: not yet sure).
+None at the moment.

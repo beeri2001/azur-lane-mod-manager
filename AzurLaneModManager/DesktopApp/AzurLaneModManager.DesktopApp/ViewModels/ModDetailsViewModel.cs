@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.Services;
@@ -17,8 +18,11 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// The details of one mod, editable: everything the catalog knows about it, its game files and its preview. The fields
 /// edit the page's own copy of the details (<see cref="EditedModDetails"/>), which is checked as the import review checks
 /// a mod (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
-/// A bar says what changed, with Discard and Save; Save sends the details to the mod server
-/// (<see cref="ModEditService"/>). Leaving with changes asks first (<see cref="ConfirmLeaveAsync"/>).
+/// Each game file can be replaced by a file on this PC or removed, files can be added, and the preview replaced or
+/// removed; files and images come from Windows' pickers or are dropped on the page (<see cref="AddFilesAsync"/>,
+/// <see cref="ReplaceFileAsync"/>, <see cref="ReplacePreviewAsync"/>). A card says what changed, with Discard and Save;
+/// Save sends the details to the mod server (<see cref="ModEditService"/>). Leaving with changes asks first
+/// (<see cref="ConfirmLeaveAsync"/>).
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
@@ -31,6 +35,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModMetadataProblem.SubCategoryUnknown] = DisplayableText.ModEditing.ProblemSubCategoryUnknown
     };
 
+    private static readonly IReadOnlyDictionary<ModFilesProblem, string> FileProblemTexts = new Dictionary<ModFilesProblem, string>
+    {
+        [ModFilesProblem.FilesMissing] = DisplayableText.ModEditing.ProblemFilesMissing,
+        [ModFilesProblem.GameDirectoryMissing] = DisplayableText.ModEditing.ProblemGameDirectoryMissing
+    };
+
     private static readonly IReadOnlyDictionary<ModDetailsField, string> FieldNames = new Dictionary<ModDetailsField, string>
     {
         [ModDetailsField.Name] = DisplayableText.ModEditing.FieldName,
@@ -40,14 +50,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModDetailsField.Description] = DisplayableText.ModEditing.FieldDescription,
         [ModDetailsField.Authors] = DisplayableText.ModEditing.FieldAuthors,
         [ModDetailsField.Source] = DisplayableText.ModEditing.FieldSource,
-        [ModDetailsField.Tags] = DisplayableText.ModEditing.FieldTags
+        [ModDetailsField.Tags] = DisplayableText.ModEditing.FieldTags,
+        [ModDetailsField.Files] = DisplayableText.ModEditing.FieldFiles,
+        [ModDetailsField.Preview] = DisplayableText.ModEditing.FieldPreview
     };
 
     private static readonly IReadOnlyDictionary<ModEditOutcome, string> SaveFailureTexts = new Dictionary<ModEditOutcome, string>
     {
         [ModEditOutcome.Refused] = DisplayableText.ModEditing.SaveRefused,
         [ModEditOutcome.ModGone] = DisplayableText.ModEditing.SaveModGone,
-        [ModEditOutcome.Failed] = DisplayableText.ModEditing.SaveFailed
+        [ModEditOutcome.Failed] = DisplayableText.ModEditing.SaveFailed,
+        [ModEditOutcome.FileUnreadable] = DisplayableText.ModEditing.SaveFileUnreadable
     };
 
     private static readonly IReadOnlyList<(string Value, string Label)> Categories =
@@ -71,6 +84,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModMetadataValidator _metadataValidator;
     private readonly ModEditService _modEditService;
+    private readonly AddedFileFinder _addedFileFinder;
+    private readonly PathPicker _pathPicker;
     private readonly ImageShapeReader _imageShapeReader;
     private readonly IErrorReporter _errorReporter;
     private readonly AsyncRelayCommand _backCommand;
@@ -78,12 +93,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly RelayCommand _discardCommand;
     private EditedModDetails? _details;
     private ModCard? _card;
-    private Uri? _previewUri;
     // Counts the mods the page was given, so a preview or the taken names that arrive after the page moved on are dropped,
     // also when the same mod was opened again meanwhile.
     private int _showNumber;
+    // Counts the loads of the mod server's preview, so one that arrives after a save changed the preview is dropped.
+    private int _catalogPreviewNumber;
+    // The mod server's preview of the mod once it is loaded, and the image on this PC that replaces it in the edit.
+    private PreviewImage? _catalogPreview;
+    private PreviewImage? _newPreview;
     private ImageSource? _preview;
     private double? _previewWidthPerHeight;
+    private string _previewText = string.Empty;
     private string _summary = string.Empty;
     private IReadOnlyList<string> _tags = [];
     private string _newTag = string.Empty;
@@ -94,7 +114,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private bool _isSaving;
     private string? _saveFailure;
     private string _gameFilesTitle = string.Empty;
-    private IReadOnlyList<string> _gameFiles = [];
+    private IReadOnlyList<GameFileRow> _gameFiles = [];
 
     /// <summary>
     /// The mod's card, for its name and its placeholder colour.
@@ -106,8 +126,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The mod's whole preview image, or null when it has none or it is still loading. Not the card's picture: a card
-    /// will show the crop saved in the preview editor, the details page the whole image with a zoom of its own.
+    /// The mod's whole preview image as the edit leaves it (the mod server's, or the one replacing it), or null when it
+    /// has none or it is still loading. Not the card's picture: a card will show the crop saved in the preview editor, the
+    /// details page the whole image with a zoom of its own.
     /// </summary>
     public ImageSource? Preview
     {
@@ -125,9 +146,18 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the mod has a preview image, also while it is still loading.
+    /// Whether the mod has a preview image as the edit leaves it, also while it is still loading.
     /// </summary>
-    public bool HasPreview => _previewUri is not null;
+    public bool HasPreview => _details?.HasPreview ?? false;
+
+    /// <summary>
+    /// What happens to the preview: the mod server's is kept, a file replaces it, it is removed, or there is none.
+    /// </summary>
+    public string PreviewText
+    {
+        get => _previewText;
+        private set => SetProperty(ref _previewText, value);
+    }
 
     /// <summary>
     /// The line under the name: "Belfast · skin, live2d · 4 files", as the catalog has the mod.
@@ -227,7 +257,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool HasProblems => _problems.Count > 0;
 
     /// <summary>
-    /// Whether the details differ from the catalog's: the bar with Discard and Save shows.
+    /// Whether the details differ from the catalog's: the card with Discard and Save shows.
     /// </summary>
     public bool HasChanges => _changes.Count > 0;
 
@@ -237,7 +267,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public string ChangesText => _saveFailure ?? DisplayableText.ModEditing.Changes(DescribeChanges());
 
     /// <summary>
-    /// Whether the last save did not get through; the bar then says why.
+    /// Whether the last save did not get through; the card then says why.
     /// </summary>
     public bool HasSaveFailure => _saveFailure is not null;
 
@@ -271,7 +301,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool CanSaveChanges => CanSave();
 
     /// <summary>
-    /// "Game files · 4".
+    /// "Game files · 4", as the edit leaves them.
     /// </summary>
     public string GameFilesTitle
     {
@@ -280,13 +310,27 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The game files the mod replaces, by their path in the game.
+    /// The game files the mod will replace, as the edit leaves them.
     /// </summary>
-    public IReadOnlyList<string> GameFiles
+    public IReadOnlyList<GameFileRow> GameFiles
     {
         get => _gameFiles;
-        private set => SetProperty(ref _gameFiles, value);
+        private set
+        {
+            if (SetProperty(ref _gameFiles, value))
+                OnPropertyChanged(nameof(HasFilesWithoutGameDirectory));
+        }
     }
+
+    /// <summary>
+    /// Whether an added file has no game directory yet: the choice of one shows (<see cref="GameDirectoryChoices"/>).
+    /// </summary>
+    public bool HasFilesWithoutGameDirectory => _gameFiles.Any(row => row.File.TargetPath is null);
+
+    /// <summary>
+    /// The game directories to put the added files without one in, as the import review offers them.
+    /// </summary>
+    public IReadOnlyList<FilterChip> GameDirectoryChoices { get; }
 
     /// <summary>
     /// Back to the library: the design's back button on the preview (Windows' arrow in the title bar does the same).
@@ -311,6 +355,28 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand RemoveTagCommand { get; }
 
+    /// <summary>
+    /// Choose files or a directory's files to add, with Windows' picker.
+    /// </summary>
+    public ICommand ChooseNewFilesCommand { get; }
+
+    /// <summary>
+    /// Choose the file that replaces the <see cref="GameFileRow"/> it is given, with Windows' picker.
+    /// </summary>
+    public ICommand ChooseReplacementFileCommand { get; }
+
+    /// <summary>
+    /// Remove the <see cref="GameFileRow"/> it is given from the mod.
+    /// </summary>
+    public ICommand RemoveFileCommand { get; }
+
+    /// <summary>
+    /// Choose the image that replaces the preview, with Windows' picker.
+    /// </summary>
+    public ICommand ChoosePreviewCommand { get; }
+
+    public ICommand RemovePreviewCommand { get; }
+
     public ModDetailsViewModel(
         INavigationService navigationService,
         IDialogService dialogService,
@@ -319,6 +385,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         ModMetadataValidator metadataValidator,
         ModEditService modEditService,
+        AddedFileFinder addedFileFinder,
+        PathPicker pathPicker,
         ImageShapeReader imageShapeReader,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -331,6 +399,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _discovery = discovery;
         _metadataValidator = metadataValidator;
         _modEditService = modEditService;
+        _addedFileFinder = addedFileFinder;
+        _pathPicker = pathPicker;
         _imageShapeReader = imageShapeReader;
         _errorReporter = errorReporter;
 
@@ -339,10 +409,22 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _discardCommand = CreateCommand("Discarding the changes to a mod", Discard, () => IsEditable);
         AddTagCommand = CreateCommand("Adding a tag", AddTag);
         RemoveTagCommand = CreateCommand<string>("Removing a tag", RemoveTag);
+        ChooseNewFilesCommand = CreateAsyncCommand("Choosing files to add to a mod", ChooseNewFilesAsync);
+        ChooseReplacementFileCommand = CreateAsyncCommand<GameFileRow>("Choosing the file that replaces a mod's file", ChooseReplacementFileAsync);
+        RemoveFileCommand = CreateCommand<GameFileRow>("Removing a mod's file", RemoveFile);
+        ChoosePreviewCommand = CreateAsyncCommand("Choosing a mod's preview", ChoosePreviewAsync);
+        RemovePreviewCommand = CreateCommand("Removing a mod's preview", RemovePreview);
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
         RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
+        RelayCommand selectGameDirectoryCommand = new RelayCommand(SelectGameDirectory, null, errorReporter, "Choosing an added file's game directory");
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
+
+        IEnumerable<(string Value, string Label)> gameDirectoryQuery =
+            from gameDirectory in KnownGameDirectories.Names
+            select (gameDirectory, gameDirectory);
+
+        GameDirectoryChoices = CreateChoices(gameDirectoryQuery, selectGameDirectoryCommand);
     }
 
     /// <summary>
@@ -354,8 +436,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         int showNumber = ++_showNumber;
         Card = card;
-        ShowPreview(showNumber, previewUri);
         ShowMod(card.Mod);
+        LoadCatalogPreview(previewUri);
         ReadTakenNames(showNumber, card.Mod.Id);
     }
 
@@ -382,21 +464,106 @@ public sealed class ModDetailsViewModel : ViewModelBase
         return discards;
     }
 
+    /// <summary>
+    /// Add the files in <paramref name="paths"/> (files, and the files in game directories below a directory), dropped
+    /// on the page or chosen; each gets its game directory as <see cref="EditedModDetails.AddFile"/> says.
+    /// </summary>
+    public async Task AddFilesAsync(IReadOnlyList<string> paths)
+    {
+        EditedModDetails? details = _details;
+        if (details is null || _isSaving)
+            return;
+
+        IReadOnlyList<string> files;
+        try
+        {
+            files = await Task.Run(() => _addedFileFinder.FindFiles(paths));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.FilesNotAddedTitle, DisplayableText.ModEditing.FilesNotAdded, DisplayableText.Common.Ok);
+            return;
+        }
+
+        if (!IsStillEditing(details))
+            return;
+
+        foreach (string file in files)
+            details.AddFile(file);
+
+        ShowFiles();
+        CheckDetails();
+    }
+
+    /// <summary>
+    /// Replace the file of <paramref name="row"/> with the first file in <paramref name="paths"/>, dropped on its row or
+    /// chosen; a directory does not replace it.
+    /// </summary>
+    public async Task ReplaceFileAsync(GameFileRow row, IReadOnlyList<string> paths)
+    {
+        EditedModDetails? details = _details;
+        if (details is null || _isSaving)
+            return;
+
+        string? file = await Task.Run(() => paths.FirstOrDefault(File.Exists));
+        if (file is null || !IsStillEditing(details) || !details.Files.Contains(row.File))
+            return;
+
+        details.ReplaceFile(row.File, file);
+        ShowFiles();
+        CheckDetails();
+    }
+
+    /// <summary>
+    /// The first file in <paramref name="paths"/>, dropped on the preview's card or chosen, becomes the preview, when it
+    /// is an image.
+    /// </summary>
+    public async Task ReplacePreviewAsync(IReadOnlyList<string> paths)
+    {
+        EditedModDetails? details = _details;
+        if (details is null || _isSaving)
+            return;
+
+        string? imagePath = await Task.Run(() => paths.FirstOrDefault(File.Exists));
+        if (imagePath is null)
+            return;
+
+        byte[] imageFile;
+        try
+        {
+            imageFile = await File.ReadAllBytesAsync(imagePath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.PreviewNotUsedTitle, DisplayableText.ModEditing.FilesNotAdded, DisplayableText.Common.Ok);
+            return;
+        }
+
+        double? widthPerHeight = await _imageShapeReader.ReadWidthPerHeightAsync(imageFile);
+        if (widthPerHeight is null)
+        {
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.PreviewNotUsedTitle, DisplayableText.ModEditing.PreviewNotAnImage, DisplayableText.Common.Ok);
+            return;
+        }
+
+        if (!IsStillEditing(details))
+            return;
+
+        details.ReplacePreview(imagePath);
+        _newPreview = new PreviewImage(imageFile, widthPerHeight);
+        ShowPreview();
+        CheckDetails();
+    }
+
     // The catalog's details of the mod, without changes.
     private void ShowMod(Mod mod)
     {
         _details = new EditedModDetails(mod);
+        _newPreview = null;
         _saveFailure = null;
         NewTag = string.Empty;
         string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
         Summary = DisplayableText.ModDetails.Summary(mod.CharacterOrShip, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
-        GameFilesTitle = DisplayableText.DesktopLibrary.GameFiles(mod.Files.Count);
-
-        IEnumerable<string> gameFileQuery =
-            from file in mod.Files
-            select file.TargetPath;
-
-        GameFiles = gameFileQuery.ToList();
         ShowDetails();
     }
 
@@ -410,7 +577,47 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPropertyChanged(nameof(Source));
         Tags = _details?.Tags.ToList() ?? [];
         ShowKind();
+        ShowFiles();
+        ShowPreview();
         CheckDetails();
+    }
+
+    private void ShowFiles()
+    {
+        IEnumerable<GameFileRow> rowQuery =
+            from file in _details?.Files ?? []
+            select new GameFileRow(file);
+
+        GameFiles = rowQuery.ToList();
+        GameFilesTitle = DisplayableText.DesktopLibrary.GameFiles(_gameFiles.Count);
+
+        foreach (FilterChip chip in GameDirectoryChoices)
+            chip.IsSelected = false;
+    }
+
+    // The image as the edit leaves it: the mod server's, the one replacing it, or none.
+    private void ShowPreview()
+    {
+        ModPreviewChange change = _details?.PreviewChange ?? ModPreviewChange.Keep;
+        PreviewImage? image = change switch
+        {
+            ModPreviewChange.Replace => _newPreview,
+            ModPreviewChange.Remove => null,
+            _ => _catalogPreview
+        };
+
+        PreviewWidthPerHeight = image?.WidthPerHeight;
+        Preview = image is null ? null : ImageSource.FromStream(() => new MemoryStream(image.File));
+        OnPropertyChanged(nameof(HasPreview));
+
+        if (_details is null)
+            PreviewText = string.Empty;
+        else if (change == ModPreviewChange.Replace)
+            PreviewText = DisplayableText.ModEditing.From(_details.PreviewSourcePath!);
+        else if (change == ModPreviewChange.Remove)
+            PreviewText = DisplayableText.ModEditing.PreviewRemoved;
+        else
+            PreviewText = _details.Mod.HasPreviewImage ? DisplayableText.ModEditing.PreviewKept : DisplayableText.ModEditing.PreviewNone;
     }
 
     private void EditDetails(Action<EditedModDetails> edit)
@@ -434,7 +641,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _saveCommand.RaiseCanExecuteChanged();
     }
 
-    // The name's problem first, then the kind's, as the import review has them.
+    // The name's problem first, then the kind's, as the import review has them, then the files'.
     private List<string> FindProblems(EditedModDetails details)
     {
         List<string> problems = [];
@@ -449,8 +656,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
             where problem != ModMetadataProblem.NameMissing
             select ProblemTexts[problem];
 
+        IEnumerable<string> fileProblemQuery =
+            from problem in details.FindFileProblems()
+            select FileProblemTexts[problem];
+
         List<string> kindProblems = kindProblemQuery.ToList();
+        List<string> fileProblems = fileProblemQuery.ToList();
         problems.AddRange(kindProblems);
+        problems.AddRange(fileProblems);
 
         return problems;
     }
@@ -478,7 +691,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ModEditResult result;
         try
         {
-            result = await _modEditService.SaveDetailsAsync(api, details);
+            result = await _modEditService.SaveAsync(api, details);
         }
         finally
         {
@@ -489,10 +702,20 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (showNumber != _showNumber)
             return;
 
-        if (result.EditedMod is not null)
-            ShowMod(result.EditedMod);
-        else
+        if (result.EditedMod is null)
+        {
             ShowSaveFailure(SaveFailureTexts[result.Outcome]);
+            return;
+        }
+
+        // The mod server has the preview the edit left, so it is not loaded again, and a load still under way is dropped.
+        if (details.PreviewChange != ModPreviewChange.Keep)
+        {
+            _catalogPreviewNumber++;
+            _catalogPreview = details.PreviewChange == ModPreviewChange.Replace ? _newPreview : null;
+        }
+
+        ShowMod(result.EditedMod);
     }
 
     private void ShowSaveFailure(string failure)
@@ -512,6 +735,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (await ConfirmLeaveAsync())
             await _navigationService.PopAsync();
     }
+
+    // Whether the page still edits these details after something was awaited: the same mod, not discarded or saved, and
+    // no save started meanwhile.
+    private bool IsStillEditing(EditedModDetails details) =>
+        ReferenceEquals(_details, details) && !_isSaving;
 
     // A tag the mod has already, in any letter case, is not added again.
     private void AddTag()
@@ -535,6 +763,58 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         _details.Tags.Remove(tag);
         Tags = _details.Tags.ToList();
+        CheckDetails();
+    }
+
+    private async Task ChooseNewFilesAsync()
+    {
+        IReadOnlyList<string> paths = await _pathPicker.ChooseFilesAsync();
+        if (paths.Count > 0)
+            await AddFilesAsync(paths);
+    }
+
+    private async Task ChooseReplacementFileAsync(GameFileRow row)
+    {
+        string? path = await _pathPicker.ChooseFileAsync();
+        if (path is not null)
+            await ReplaceFileAsync(row, [path]);
+    }
+
+    private void RemoveFile(GameFileRow row)
+    {
+        if (_details is null || _isSaving)
+            return;
+
+        _details.RemoveFile(row.File);
+        ShowFiles();
+        CheckDetails();
+    }
+
+    private void SelectGameDirectory(object? parameter)
+    {
+        if (_details is null || _isSaving || parameter is not FilterChip chip || chip.Value is not string gameDirectory)
+            return;
+
+        _details.ChooseGameDirectory(gameDirectory);
+        ShowFiles();
+        CheckDetails();
+    }
+
+    private async Task ChoosePreviewAsync()
+    {
+        string? path = await _pathPicker.ChooseImageAsync();
+        if (path is not null)
+            await ReplacePreviewAsync([path]);
+    }
+
+    private void RemovePreview()
+    {
+        if (_details is null || _isSaving)
+            return;
+
+        _details.RemovePreview();
+        _newPreview = null;
+        ShowPreview();
         CheckDetails();
     }
 
@@ -645,23 +925,23 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    private void ShowPreview(int showNumber, Uri? previewUri)
+    // The mod server's preview, read in the background; until it arrives, the frame stays empty.
+    private void LoadCatalogPreview(Uri? previewUri)
     {
-        _previewUri = previewUri;
-        Preview = null;
-        PreviewWidthPerHeight = null;
-        OnPropertyChanged(nameof(HasPreview));
+        int previewNumber = ++_catalogPreviewNumber;
+        _catalogPreview = null;
+        ShowPreview();
 
         if (previewUri is not null)
-            Task.Run(LoadPreviewAsync);
+            Task.Run(LoadAsync);
 
-        async Task LoadPreviewAsync()
+        async Task LoadAsync()
         {
             try
             {
                 byte[] imageFile = await _modCatalogClient.GetPreviewAsync(previewUri);
                 double? widthPerHeight = await _imageShapeReader.ReadWidthPerHeightAsync(imageFile);
-                MainThread.BeginInvokeOnMainThread(() => ShowLoadedPreview(showNumber, imageFile, widthPerHeight));
+                MainThread.BeginInvokeOnMainThread(() => ShowCatalogPreview(previewNumber, new PreviewImage(imageFile, widthPerHeight)));
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
             {
@@ -674,13 +954,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         }
     }
 
-    private void ShowLoadedPreview(int showNumber, byte[] imageFile, double? widthPerHeight)
+    private void ShowCatalogPreview(int previewNumber, PreviewImage image)
     {
-        if (showNumber != _showNumber)
+        if (previewNumber != _catalogPreviewNumber)
             return;
 
-        PreviewWidthPerHeight = widthPerHeight;
-        Preview = ImageSource.FromStream(() => new MemoryStream(imageFile));
+        _catalogPreview = image;
+        ShowPreview();
     }
 
     private static List<string> SplitAuthors(string authors)
@@ -701,5 +981,21 @@ public sealed class ModDetailsViewModel : ViewModelBase
             select new FilterChip(choice.Label, choice.Value, AppColors.AccentAction, selectCommand);
 
         return query.ToList();
+    }
+
+    /// <summary>
+    /// A preview image file with its shape, as the page shows it.
+    /// </summary>
+    private sealed class PreviewImage
+    {
+        public byte[] File { get; }
+
+        public double? WidthPerHeight { get; }
+
+        public PreviewImage(byte[] file, double? widthPerHeight)
+        {
+            File = file;
+            WidthPerHeight = widthPerHeight;
+        }
     }
 }

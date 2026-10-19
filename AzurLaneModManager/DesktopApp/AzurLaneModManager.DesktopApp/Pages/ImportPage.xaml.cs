@@ -1,11 +1,6 @@
+using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.DisplayedTexts;
-using AzurLaneModManager.Mvvm;
-using Windows.ApplicationModel.DataTransfer;
-using Windows.Storage;
-// MAUI and Windows both have these names: the operation is MAUI's, the drop's data is Windows'.
-using DataPackageOperation = Microsoft.Maui.Controls.DataPackageOperation;
-using DataPackageView = Windows.ApplicationModel.DataTransfer.DataPackageView;
 
 namespace AzurLaneModManager.DesktopApp.Pages;
 
@@ -15,12 +10,12 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 public partial class ImportPage : ContentPage
 {
     private readonly ImportViewModel _viewModel;
-    private readonly IErrorReporter _errorReporter;
+    private readonly DroppedPathReader _droppedPathReader;
 
-    public ImportPage(ImportViewModel viewModel, IErrorReporter errorReporter)
+    public ImportPage(ImportViewModel viewModel, DroppedPathReader droppedPathReader)
     {
         _viewModel = viewModel;
-        _errorReporter = errorReporter;
+        _droppedPathReader = droppedPathReader;
 
         InitializeComponent();
         BindingContext = _viewModel;
@@ -37,64 +32,10 @@ public partial class ImportPage : ContentPage
         _viewModel.UnfinishedUploads.LoadCommand.Execute(null);
     }
 
-    // Only files and directories from the Explorer can be dropped; the Windows drag tells what it holds. The drop is a
-    // copy, so the Explorer leaves the source alone, but the pointer says it imports instead of "Copy".
-    private void OnDragOver(object? sender, DragEventArgs eventArgs)
-    {
-        Microsoft.UI.Xaml.DragEventArgs? platformArgs = eventArgs.PlatformArgs?.DragEventArgs;
-        if (platformArgs is null || !platformArgs.DataView.Contains(StandardDataFormats.StorageItems))
-        {
-            eventArgs.AcceptedOperation = DataPackageOperation.None;
-            return;
-        }
+    private void OnDragOver(object? sender, DragEventArgs eventArgs) =>
+        _droppedPathReader.AcceptDrag(eventArgs, DisplayableText.Import.DropCaption);
 
-        eventArgs.AcceptedOperation = DataPackageOperation.Copy;
-        platformArgs.DragUIOverride.Caption = DisplayableText.Import.DropCaption;
-        platformArgs.DragUIOverride.IsGlyphVisible = false;
-    }
-
-    // The first of what was dropped is imported. Its path is read after the drop, so the drop waits for that, and not for
-    // the import.
-    private void OnDrop(object? sender, DropEventArgs eventArgs)
-    {
-        Microsoft.UI.Xaml.DragEventArgs? platformArgs = eventArgs.PlatformArgs?.DragEventArgs;
-        if (platformArgs is null || !platformArgs.DataView.Contains(StandardDataFormats.StorageItems))
-            return;
-
-        eventArgs.Handled = true;
-        DataPackageView dataView = platformArgs.DataView;
-        Microsoft.UI.Xaml.DragOperationDeferral deferral = platformArgs.GetDeferral();
-        Task.Run(ImportDroppedAsync);
-
-        async Task ImportDroppedAsync()
-        {
-            try
-            {
-                string? path = await ReadFirstPathAsync();
-                if (path is not null)
-                    await MainThread.InvokeOnMainThreadAsync(() => _viewModel.ImportAsync(path));
-            }
-            catch (Exception exception)
-            {
-                _errorReporter.Report(exception, "Importing what was dropped");
-            }
-        }
-
-        // The drop's data and its deferral belong to the window's thread: the Explorer waits until the deferral is
-        // completed there.
-        async Task<string?> ReadFirstPathAsync()
-        {
-            try
-            {
-                IReadOnlyList<IStorageItem> items = await MainThread.InvokeOnMainThreadAsync(() => dataView.GetStorageItemsAsync().AsTask());
-                // Some things in the Explorer (the recycle bin, a library) are not a place on the disk and have no path.
-                string? path = items.Count > 0 ? items[0].Path : null;
-                return string.IsNullOrEmpty(path) ? null : path;
-            }
-            finally
-            {
-                await MainThread.InvokeOnMainThreadAsync(deferral.Complete);
-            }
-        }
-    }
+    // The first of what was dropped is imported.
+    private void OnDrop(object? sender, DropEventArgs eventArgs) =>
+        _droppedPathReader.ReadDrop(eventArgs, paths => _viewModel.ImportAsync(paths[0]), "Importing what was dropped");
 }

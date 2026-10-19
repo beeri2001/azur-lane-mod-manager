@@ -31,7 +31,12 @@ public enum ModEditOutcome
     /// <summary>
     /// The mod server could not be reached, did not answer in time, or failed otherwise.
     /// </summary>
-    Failed = 30
+    Failed = 30,
+
+    /// <summary>
+    /// A file or the preview to send could not be read on this PC: moved, deleted or in use.
+    /// </summary>
+    FileUnreadable = 31
 
     #endregion
 }
