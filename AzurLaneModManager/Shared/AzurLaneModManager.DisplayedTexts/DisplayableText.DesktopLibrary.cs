@@ -11,6 +11,9 @@ public static partial class DisplayableText
         public const string TileHint = "Browse and search the mods";
 
         public const string NotConnected = "Not connected to the mod server.";
+        public const string NotConnectedTitle = "Not connected to the mod server";
+        public const string NotConnectedHint = "The mods cannot be shown until the app finds the mod server.";
+        public const string SearchAgain = "Search again";
         public const string LoadFailed = "The mod server's library could not be read.";
 
         public const string Ship = "Ship or character";

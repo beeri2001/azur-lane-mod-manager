@@ -403,13 +403,69 @@
                     <BoxView HeightRequest="24"
                              Color="Transparent" />
                 </CollectionView.Footer>
-                <CollectionView.EmptyView>
-                    <Label Text="{Binding EmptyText}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
-                </CollectionView.EmptyView>
             </CollectionView>
+            <!--#endregion -->
+
+            <!--#region Instead of the cards: why there are none, or that it is not connected -->
+            <!-- Over the empty list, not its EmptyView: on Windows the CollectionView did not draw that. -->
+            <Grid Grid.Row="2"
+                  IsVisible="{Binding HasNoCards}">
+                <Label Text="{Binding EmptyText}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsNotConnected}"
+                                     Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <VerticalStackLayout HorizontalOptions="Center"
+                                     VerticalOptions="Center"
+                                     Spacing="10"
+                                     IsVisible="{Binding IsNotConnected}">
+                    <Label Text="{x:Static theme:AppIcons.Server}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="40"
+                           HorizontalOptions="Center"
+                           TextColor="{x:Static theme:AppColors.StatusWarning}" />
+                    <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.NotConnectedTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.NotConnectedHint}"
+                           FontSize="14"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                    <Border HeightRequest="40"
+                            Padding="18,0"
+                            Margin="0,8,0,0"
+                            HorizontalOptions="Center"
+                            StrokeThickness="0"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SearchAgainCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static theme:AppIcons.RefreshCw}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="16"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   VerticalOptions="Center" />
+                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.SearchAgain}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Grid>
             <!--#endregion -->
         </Grid>
 

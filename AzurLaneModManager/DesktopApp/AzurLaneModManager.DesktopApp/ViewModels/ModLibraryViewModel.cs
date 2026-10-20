@@ -38,10 +38,17 @@ public sealed class ModLibraryViewModel : ViewModelBase
     // The preview each card shows, so a reload gives a card a new image only when its preview changed.
     private readonly Dictionary<Guid, Uri> _previewUrisById = [];
     private List<ModCard> _allCards = [];
-    // Why the last load shows no mods although there may be some (still looking for the mod server, not connected,
-    // reading failed), or null when it read the catalog.
-    private string? _unavailableText;
+    private static readonly IReadOnlyDictionary<UnavailableReason, string> UnavailableTexts = new Dictionary<UnavailableReason, string>
+    {
+        [UnavailableReason.Searching] = DisplayableText.ModList.Loading,
+        [UnavailableReason.NotConnected] = DisplayableText.DesktopLibrary.NotConnected,
+        [UnavailableReason.LoadFailed] = DisplayableText.DesktopLibrary.LoadFailed,
+    };
+    // Why the last load shows no mods although there may be some, or null when it read the catalog.
+    private UnavailableReason? _unavailableReason;
     private string _emptyText = DisplayableText.ModList.Loading;
+    private bool _hasNoCards = true;
+    private bool _isNotConnected;
     // The card a Shift+click selects from: the last one clicked to select or deselect.
     private ModCard? _selectionAnchor;
     private int _selectedCount;
@@ -65,6 +72,27 @@ public sealed class ModLibraryViewModel : ViewModelBase
         get => _emptyText;
         private set => SetProperty(ref _emptyText, value);
     }
+
+    /// <summary>
+    /// Whether no card is shown, so the page shows <see cref="EmptyText"/>, or that it is not connected, in their place.
+    /// </summary>
+    public bool HasNoCards
+    {
+        get => _hasNoCards;
+        private set => SetProperty(ref _hasNoCards, value);
+    }
+
+    /// <summary>
+    /// Whether the search for the mod server ended without finding it, so the library cannot be read: the page says so
+    /// with a way to search again (<see cref="SearchAgainCommand"/>), instead of <see cref="EmptyText"/>.
+    /// </summary>
+    public bool IsNotConnected
+    {
+        get => _isNotConnected;
+        private set => SetProperty(ref _isNotConnected, value);
+    }
+
+    public ICommand SearchAgainCommand { get; }
 
     /// <summary>
     /// Read the mod server's catalog and show it, for when the page appears.
@@ -204,6 +232,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         CancelAddingTagCommand = CreateCommand("Cancelling adding a tag", StopAddingTag);
         DeleteSelectedCommand = CreateAsyncCommand("Deleting the selected mods", DeleteSelectedAsync);
         ExportSelectedCommand = CreateCommand("Opening the export of the selected mods", ExportSelected);
+        SearchAgainCommand = CreateAsyncCommand("Searching for the mod server again", _discovery.SearchAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
@@ -303,7 +332,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
             if (isSearching && _allCards.Count > 0)
                 return;
 
-            ShowUnavailable(isSearching ? DisplayableText.ModList.Loading : DisplayableText.DesktopLibrary.NotConnected);
+            ShowUnavailable(isSearching ? UnavailableReason.Searching : UnavailableReason.NotConnected);
             return;
         }
 
@@ -315,7 +344,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
         {
             // Not "no mods": the library is empty because reading failed, and the page must not claim otherwise.
-            ShowUnavailable(DisplayableText.DesktopLibrary.LoadFailed);
+            ShowUnavailable(UnavailableReason.LoadFailed);
             return;
         }
 
@@ -327,7 +356,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     {
         Dictionary<Guid, ModCard> cardsById = _allCards.ToDictionary(card => card.Id);
         _allCards = mods.Select(mod => ShowMod(mod, cardsById, api)).ToList();
-        _unavailableText = null;
+        _unavailableReason = null;
 
         HashSet<Guid> shownIds = _allCards.Select(card => card.Id).ToHashSet();
         IEnumerable<Guid> query =
@@ -345,11 +374,11 @@ public sealed class ModLibraryViewModel : ViewModelBase
     }
 
     // The filters keep their options and what was chosen, for when the mod server can be read again.
-    private void ShowUnavailable(string unavailableText)
+    private void ShowUnavailable(UnavailableReason reason)
     {
         _allCards = [];
         _previewUrisById.Clear();
-        _unavailableText = unavailableText;
+        _unavailableReason = reason;
 
         ApplyFilters();
     }
@@ -404,7 +433,11 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _filteredCards.Show(matches);
 
         Filters.ShowResult(matches.Count, _allCards.Count);
-        EmptyText = _unavailableText ?? (_allCards.Count == 0 ? DisplayableText.ModList.NoMods : DisplayableText.ModList.NoMatches);
+        EmptyText = _unavailableReason is UnavailableReason reason
+            ? UnavailableTexts[reason]
+            : _allCards.Count == 0 ? DisplayableText.ModList.NoMods : DisplayableText.ModList.NoMatches;
+        HasNoCards = matches.Count == 0;
+        IsNotConnected = _unavailableReason == UnavailableReason.NotConnected;
         KeepSelectionToShownCards();
     }
 
@@ -600,10 +633,25 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private Task OnModsDeleted(ModsDeleted deletion) =>
         LoadAsync();
 
-    // While the mod server is searched for again, the cards stay; they change once it is found or not.
-    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
+    // Every change: a search that starts again turns "not connected" into "loading", while cards that show stay until
+    // the mod server is found or not.
+    private Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
+        LoadAsync();
+
+    // Why the library shows no mods although there may be some.
+    private enum UnavailableReason
     {
-        if (discoveryChange.State is ApiDiscoveryState.Found or ApiDiscoveryState.NotFound)
-            await LoadAsync();
+        #region The mod server
+
+        Searching = 10,
+        NotConnected = 11,
+
+        #endregion
+
+        #region Reading the catalog
+
+        LoadFailed = 20,
+
+        #endregion
     }
 }

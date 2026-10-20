@@ -599,6 +599,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    `feature/desktop-export`, each its own commit:
    1. The library says when the mod server is not connected
       ([library-says-when-not-connected.md](Backlog/library-says-when-not-connected.md)).
+      Done 2026-10-20: the `CollectionView` never drew its `EmptyView` on Windows, so the page shows the texts for no
+      cards itself (`HasNoCards`); not connected gets a heading, a line and "Search again" (`SearchAgainCommand`), and
+      the library loads again on every change of the search. Tested in the Windows Sandbox (recorded).
    2. The preview editor's fixes and a zoom of up to 5 ([preview-editor-fixes.md](Backlog/preview-editor-fixes.md)).
    3. Paste a mod's preview from the clipboard ([paste-preview-from-clipboard.md](Backlog/paste-preview-from-clipboard.md)).
    4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).

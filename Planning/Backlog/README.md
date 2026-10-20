@@ -25,7 +25,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [An icon for the apps and the tray program](app-icon.md) | To do: the tray program shows Windows' standard application icon for now |
 | [A black line along the desktop window's edges](desktop-window-edge-line.md) | To do: one pixel along the left, right and bottom edge, on every page |
 | [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | To do: Windows' own arrow is not in the app's style; the pushed pages bring their own way back |
-| [The desktop library says when the mod server is not connected](library-says-when-not-connected.md) | To do: the library stays empty without saying why; its "Not connected" text exists but did not show in the user's test |
 | [The desktop app's screens lag when they open](desktop-screens-lag-when-opened.md) | To do: a noticeable moment before a screen appears; to measure (Release too) and find where the time goes |
 | [Paste a mod's preview from the clipboard](paste-preview-from-clipboard.md) | To do: a "Paste from clipboard" button on the details page's preview card (always shown, enabled while the clipboard holds an image), which makes the clipboard's image the new preview |
 | [Fixes and a larger zoom for the preview editor](preview-editor-fixes.md) | To do: scrolling does not zoom on the details tab, a zoom of up to 5, Reset back to the saved placement, the zoomed image taking clicks over the tabs |
@@ -65,6 +64,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The desktop library says when the mod server is not connected](library-says-when-not-connected.md) | Done (2026-10-20, step 7.1 of the desktop app): the `CollectionView`'s `EmptyView` was never drawn on Windows; the page shows its texts itself, and when not connected a heading, a line and "Search again" |
 | [Image display settings for the previews](preview-image-display-settings.md) | Done (2026-10-20, step 5 of the desktop app): a square card frame with a centre and zoom per mod and a zoom for the details page, set in the desktop app's preview editor; a small card image made from the crop, which both apps' cards show; open: where the placement is stored |
 | [Update MAUI from 10.0.20 (the mod library's scrolling stops by itself)](update-maui-to-10-0-90.md) | Done (2026-10-15): 10.0.110 in all six projects; the scrolling is fixed on the phone; a Debug build needs its old `bin/Debug` and `obj/Debug` deleted once |
 | [The import should take the full-size image as the preview](import-full-size-preview.md) | Done (2026-10-13): the largest image file is the preview, whatever its name; fast enough on MuMu and the phone without resizing (2026-10-15) |
