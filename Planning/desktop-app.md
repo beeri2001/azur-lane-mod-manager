@@ -24,8 +24,8 @@ one shows, and choosing the section that shows already goes back to its first pa
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
-counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
-build it in"). The window opens at 1280 by 800 and is at least 1100 by 640 (user,
+counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import (step 3 of "The order to build it in")
+and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
 details' fields at their smallest width still fit side by side.
 
@@ -98,7 +98,7 @@ as tall as the page in a frame as wide as its shape makes that, within a band of
 edge, coming out of the sidebar with a short fade from the sidebar's colour, to two thirds of the page, where the
 phone's band ends; an upright image shows whole, a wide one fills the band and loses its sides, and a wider window
 shows more. The view model loads the image and reads its shape, and the image fades in once loaded, as the phone's. Selecting
-several mods, editing and deleting come with step 4. Checked in Windows Sandbox on a test catalog of six mods (two with a
+several mods, editing and deleting came with step 4 (see "The order to build it in"). Checked in Windows Sandbox on a test catalog of six mods (two with a
 preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
 back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the
 same way.
@@ -331,7 +331,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       proposal and file; once the name was free one was uploaded and its rows went, the other failed again and kept
       its rows, and once the file was unlocked it was uploaded too.
 4. Editing and deleting mods (with the Api's edit endpoint), and selecting several, in five parts, each its own commit
-   and test round (user, 2026-10-18):
+   and test round (user, 2026-10-18). Done 2026-10-20.
    1. The groundwork. Done 2026-10-18: the rules of a mod's metadata (a name, a known category and, for a skin, a known
       subcategory, and names compared without their surrounding spaces and letter case) moved from the import review
       into `ModMetadataValidator` in Mods (`ModMetadataProblem`), which `ImportReviewValidator` uses and the editing will
