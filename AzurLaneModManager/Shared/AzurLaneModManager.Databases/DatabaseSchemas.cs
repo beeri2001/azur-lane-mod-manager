@@ -12,13 +12,13 @@ public static class DatabaseSchemas
     /// The mod catalog: the Api's (the source of truth) and the phone's copy of it. 1: first version. 2: added the mod's
     /// subcategory. 3: the drafts tables, and the shared metadata as the base of mods and drafts (the mod columns did not
     /// change, but the model did). 4: removed the install state's DesiredInstalled (dead: nothing ever read it once install
-    /// state became phone-only).
+    /// state became phone-only). 5: the preview's placement and the card image on a mod, the card image on a draft.
     /// </summary>
-    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 4);
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 5);
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
-    /// mod server holds the draft it left.
+    /// mod server holds the draft it left. 3: the draft says whether a card image follows.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 2);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 3);
 }

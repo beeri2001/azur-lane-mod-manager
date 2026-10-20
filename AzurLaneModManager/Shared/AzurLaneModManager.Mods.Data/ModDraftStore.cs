@@ -111,6 +111,14 @@ public sealed class ModDraftStore
         await database.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task MarkDraftCardImageReceivedAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        await NoteDraftActivityAsync(database, modId, draft => draft.CardImageReceived = true, cancellationToken);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
     /// <summary>
     /// Remove the draft with this id, with its files. Does nothing when there is no such draft.
     /// </summary>

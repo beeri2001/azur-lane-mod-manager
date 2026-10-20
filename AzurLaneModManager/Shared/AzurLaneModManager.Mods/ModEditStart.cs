@@ -35,4 +35,16 @@ public class ModEditStart
     public List<string> UploadedFilePaths { get; set; } = [];
 
     public ModPreviewChange PreviewChange { get; set; } = ModPreviewChange.Keep;
+
+    /// <summary>
+    /// What the edit does with the card image (see <see cref="Mod.HasCardImage"/>). A card image belongs to its preview:
+    /// one that is kept while the preview is replaced or removed is removed with it, and a new one needs the mod to have a
+    /// preview after the edit.
+    /// </summary>
+    public ModPreviewChange CardImageChange { get; set; } = ModPreviewChange.Keep;
+
+    /// <summary>
+    /// How the preview is placed after the edit; sent changed or not, as the metadata is.
+    /// </summary>
+    public ModPreviewPlacement PreviewPlacement { get; set; } = new ModPreviewPlacement();
 }

@@ -6,12 +6,13 @@ namespace AzurLaneModManager.Mods;
 /// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,
 /// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to the
 /// <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of interest), and the preview
-/// image is next to them:
+/// image and the card image are next to them:
 /// <code>
 /// Amagi - Throne of Fallen Petals [3f9a12bc]/
 ///     live2d/tiancheng_cv_2
 ///     painting/tiancheng_cv_2
 ///     preview.png
+///     card.jpg
 /// </code>
 /// </summary>
 public static class ModDirectoryLayout
@@ -20,6 +21,11 @@ public static class ModDirectoryLayout
     /// The name of the preview image inside a mod's directory, without an extension.
     /// </summary>
     public const string PreviewFileName = "preview";
+
+    /// <summary>
+    /// The name of the card image (see <see cref="Mod.HasCardImage"/>) inside a mod's directory, without an extension.
+    /// </summary>
+    public const string CardImageFileName = "card";
 
     /// <summary>
     /// The directory inside a mod's directory where the Api keeps the files of an edit until it is committed. No game file
@@ -94,7 +100,7 @@ public static class ModDirectoryLayout
         contentType is not null && ExtensionsByContentType.TryGetValue(contentType, out string? extension) ? extension : UnknownImageExtension;
 
     /// <summary>
-    /// The content type of a preview image, from its file name.
+    /// The content type of a preview or card image, from its file name.
     /// </summary>
     public static string GetPreviewContentType(string path) =>
         ContentTypesByExtension.GetValueOrDefault(Path.GetExtension(path), BinaryContentType);
@@ -102,13 +108,24 @@ public static class ModDirectoryLayout
     /// <summary>
     /// The preview image inside a mod's directory, or null when there is none.
     /// </summary>
-    public static string? FindPreview(string modDirectory)
-    {
-        // A download that was not finished ("preview.png.download") is not a preview.
-        return Directory.Exists(modDirectory)
-            ? Directory.EnumerateFiles(modDirectory, $"{PreviewFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
+    public static string? FindPreview(string modDirectory) =>
+        FindImage(modDirectory, PreviewFileName);
+
+    /// <summary>
+    /// The card image inside a mod's directory, or null when there is none.
+    /// </summary>
+    public static string? FindCardImage(string modDirectory) =>
+        FindImage(modDirectory, CardImageFileName);
+
+    /// <summary>
+    /// The image named <paramref name="imageFileName"/> (<see cref="PreviewFileName"/> or <see cref="CardImageFileName"/>)
+    /// inside a directory, with whatever extension it has, or null when there is none. A download that was not finished
+    /// ("preview.png.download") is not the image.
+    /// </summary>
+    public static string? FindImage(string modDirectory, string imageFileName) =>
+        Directory.Exists(modDirectory)
+            ? Directory.EnumerateFiles(modDirectory, $"{imageFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
             : null;
-    }
 
     private static string MakeSafeName(string name)
     {

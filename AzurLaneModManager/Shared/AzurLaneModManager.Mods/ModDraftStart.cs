@@ -32,4 +32,11 @@ public class ModDraftStart
     /// Whether a preview image will be uploaded too.
     /// </summary>
     public bool HasPreviewImage { get; set; }
+
+    /// <summary>
+    /// Whether a card image (see <see cref="Mod.HasCardImage"/>) will be uploaded too; only with a preview. The new mod's
+    /// preview is placed as <see cref="ModPreviewPlacement"/> places it by default, so the card image is the preview's
+    /// middle.
+    /// </summary>
+    public bool HasCardImage { get; set; }
 }

@@ -6,8 +6,8 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.Api.Tests.Support;
 
 /// <summary>
-/// A generated mod: its metadata and a few small files of random bytes, and a preview image when asked for. Never one
-/// of the user's real mods.
+/// A generated mod: its metadata and a few small files of random bytes, and a preview image and a card image when asked
+/// for. Never one of the user's real mods.
 /// </summary>
 public sealed class TestMod
 {
@@ -19,11 +19,12 @@ public sealed class TestMod
         "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////" +
         "////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=");
 
-    private TestMod(ModDraftStart start, IReadOnlyDictionary<string, byte[]> files, byte[]? preview)
+    private TestMod(ModDraftStart start, IReadOnlyDictionary<string, byte[]> files, byte[]? preview, byte[]? cardImage)
     {
         Start = start;
         Files = files;
         Preview = preview;
+        CardImage = cardImage;
     }
 
     public ModDraftStart Start { get; }
@@ -34,6 +35,8 @@ public sealed class TestMod
     public IReadOnlyDictionary<string, byte[]> Files { get; }
 
     public byte[]? Preview { get; }
+
+    public byte[]? CardImage { get; }
 
     /// <summary>
     /// The SHA-256 of some bytes, as lower-case hex: how the Api reports a file's hash.
@@ -60,7 +63,7 @@ public sealed class TestMod
         host.SendAsync(new UploadModDraftFileRequest(modId, targetPath, new MemoryStream(Files[targetPath])));
 
     /// <summary>
-    /// Start a draft, send every file and the preview, and commit. Returns the committed mod.
+    /// Start a draft, send every file, the preview and the card image, and commit. Returns the committed mod.
     /// </summary>
     public async Task<Mod> UploadAndCommitAsync(ApiTestHost host)
     {
@@ -79,6 +82,13 @@ public sealed class TestMod
             Assert.Equal(HttpStatusCode.NoContent, previewResponse.StatusCode);
         }
 
+        if (CardImage is not null)
+        {
+            using HttpResponseMessage cardImageResponse =
+                await host.SendAsync(new UploadModDraftCardImageRequest(modId, new MemoryStream(CardImage)));
+            Assert.Equal(HttpStatusCode.NoContent, cardImageResponse.StatusCode);
+        }
+
         using HttpResponseMessage commitResponse = await host.SendAsync(new CommitModDraftRequest(modId));
         Assert.Equal(HttpStatusCode.Created, commitResponse.StatusCode);
 
@@ -93,7 +103,7 @@ public sealed class TestMod
         /// <summary>
         /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes.
         /// </summary>
-        public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null)
+        public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null, byte[]? cardImage = null)
         {
             string directoryName = name.Replace(' ', '_').ToLowerInvariant();
             Dictionary<string, byte[]> files = [];
@@ -110,10 +120,11 @@ public sealed class TestMod
                 Name = name,
                 Category = "skin",
                 FilePaths = files.Keys.ToList(),
-                HasPreviewImage = preview is not null
+                HasPreviewImage = preview is not null,
+                HasCardImage = cardImage is not null
             };
 
-            return new TestMod(start, files, preview);
+            return new TestMod(start, files, preview, cardImage);
         }
     }
 }

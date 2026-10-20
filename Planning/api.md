@@ -46,7 +46,8 @@ write through it rather than holding their own independent copies of the truth. 
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
-  range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
+  range requests), `GET /mods/{modId}/preview` and `GET /mods/{modId}/card-image` (since 2026-10-20); 404 for unknown
+  ids, and for an image the mod does not have. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
@@ -131,6 +132,19 @@ write through it rather than holding their own independent copies of the truth. 
   with the copy; `404` for an unknown mod, `409` when a mod (the original too) or a draft has the name or the copy's
   directory is in use, `400` for no name. When copying fails, what was copied is deleted and the catalog is not
   touched. The request is `DuplicateModRequest`; tested in `Mods/DuplicateTests`.
+- **The card image and the preview's placement** (built 2026-10-20, for the desktop app's preview editor; see
+  [domain-model.md](domain-model.md), "Preview image"). A mod has `PreviewPlacement` (the card's centre point and zoom,
+  the details page's zoom) and `HasCardImage`, the card's part of the preview as a small image of its own, which the
+  desktop app makes. A draft announces a card image with `ModDraftStart.HasCardImage` (only with a preview, else `400`)
+  and sends it with `PUT /mods/{modId}/draft/card-image`; the commit waits for it as for the preview, and a new mod's
+  placement is the default (centred, a zoom of 1). An edit sends the placement in `ModEditStart.PreviewPlacement`
+  (changed or not, as the metadata; `400` when a value is outside its limits) and what happens to the card image in
+  `CardImageChange` (`ModPreviewChange`), with `PUT /mods/{modId}/edit/card-image` for a new one (`400` when the mod
+  has no preview afterwards). The card image belongs to its preview: one kept while the preview is replaced or removed
+  goes with it. A duplicate copies both. The card image is a PNG or a JPEG, kept as `card.<extension>` next to the
+  preview. The requests are `GetModCardImageRequest`, `UploadModDraftCardImageRequest` and
+  `UploadModEditCardImageRequest`; tested in `Mods/CardImageTests`. The catalog's schema went to version 5 for it: an
+  older catalog is refused, and is deleted and filled again (user, 2026-10-20).
 - Not built: auth (none by decision). Not planned: a desired-state or reconcile
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
@@ -261,6 +275,7 @@ uses exactly the same one:
         painting/tiancheng_cv_2
         shipyardicon/tiancheng_cv_2
         preview.png                                  <- the preview image, named for what it really is
+        card.jpg                                     <- the card image, when the mod has one
 ```
 
 - Inside a mod's directory the files sit at their `TargetPath` **without the `AssetBundles` level** (nothing outside

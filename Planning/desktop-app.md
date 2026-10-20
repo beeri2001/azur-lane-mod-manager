@@ -221,7 +221,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 - ~~**Duplicating a mod**~~ (user, 2026-10-16): so an edited mod can be saved as a new mod; built 2026-10-16
   (`POST /mods/{id}/duplicate`, the files and preview copied on the Api, nothing uploaded again; [api.md](api.md)). The
   desktop app's "save as new mod" duplicates the mod, then edits the copy.
-- **The small card image** (upload and download), once the preview editor makes it.
+- ~~**The small card image**~~ (upload and download): built 2026-10-20 with the preview's placement (step 5, part 1;
+  [api.md](api.md), "The card image and the preview's placement").
 - Later: the version check ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16).
 
 ### The order to build it in (agreed 2026-10-16)
@@ -442,8 +443,37 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       click while selecting adds a card, Shift+click without an earlier card selects only that one, a click with
       nothing selected opens the details, three quick Ctrl+clicks leave a card selected, and a double click opens the
       details once.
-5. The preview editor and the small card image. The preview's card on a mod's details page gets a button that opens
-   the preview editor with that mod selected (user, 2026-10-19).
+5. The preview editor and the small card image
+   ([preview-image-display-settings.md](Backlog/preview-image-display-settings.md)), in four parts, each its own commit
+   and test round. Decided 2026-10-20 (user): the editor opens only from a button on the preview's card on a mod's
+   details page (2026-10-19), as a page for that mod, with a back arrow to it as in the mockup (no section of its own
+   and no list of mods); the editor saves by itself, straight to the mod server, so its button on the details page
+   waits until the page has no unsaved changes; the desktop app makes the small card image, a centred one whenever it
+   sends a preview (an import, a replaced preview), so a mod already on the mod server shows its full preview until it
+   gets one; the phone's side is the last part.
+   1. The Api: a mod's card crop (a centre point across and down, 0 to 1, and a zoom), the details page's zoom (1 to
+      3, 1 = filled) and whether it has a card image, in the catalog and its answers; the card image sent with a draft
+      and an edit, as the preview is, copied with a duplicate, and `GET /mods/{id}/card-image`. A replaced or removed
+      preview takes its card image with it (the mod server), and starts centred again (the app). The clients in
+      `ApiIntegration`.
+      Done 2026-10-20: `ModPreviewPlacement` (in Mods: `CardCenterX`, `CardCenterY`, `CardZoom`, `DetailsZoom`, a zoom
+      from 1 to 3) and `HasCardImage` on a mod, the placement as columns of its row (the catalog's schema 5; an older
+      catalog is deleted and filled again, user, 2026-10-20). A draft announces a card image only with a preview and
+      gets the default placement; an edit sends the placement and `CardImageChange`, and the mod server removes a card
+      image kept while its preview changes; `card.<extension>` sits next to the preview, and a duplicate copies both.
+      `ModDraftClient` and `ModEditClient` send the card image, `ModCatalogClient.GetCardImageUri` finds it, and the
+      details page's edits keep the placement, or start a new preview centred (`EditedModDetails.ToEditStart`). The
+      failed uploads' schema went to 3, as their drafts say whether a card image follows. Tested against the real Api
+      in-process ([api.md](api.md), "The card image and the preview's placement").
+   2. The desktop app's card image: made from the preview at the crop, 512 by 512, and sent with the import's upload
+      and with a preview replaced on the details page; the library's cards show it when the mod has one, and the
+      details page applies the zoom.
+   3. The editor, as in its mockup: the Card tab (drag, the scroll wheel and a
+      slider to zoom, the square always filled, Reset) and the Details page tab (the zoom, with an upright and a
+      sideways preview), the whole image with the card's part marked, the small previews of how the phone shows them,
+      and Save, which edits the mod with the crop, the zoom and a new card image.
+   4. The phone: the sync downloads the card image, the library's cards show it (the full preview when there is
+      none), and the details page applies the zoom. Tested on MuMu.
 6. The export.
 7. Maintenance.
 

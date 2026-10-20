@@ -169,6 +169,25 @@ public sealed class EditedModDetailsTests
     }
 
     [Fact]
+    public void AnEditStartKeepsThePreviewsPlacementUntilThePreviewChanges()
+    {
+        Mod mod = CreateMod();
+        mod.HasPreviewImage = true;
+        mod.PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.2, CardCenterY = 0.7, CardZoom = 2, DetailsZoom = 1.5 };
+        EditedModDetails details = new EditedModDetails(mod);
+        details.Description = "Changed";
+
+        ModPreviewPlacement keptPlacement = details.ToEditStart().PreviewPlacement;
+        details.ReplacePreview(Path.Combine("Mods", "preview.png"));
+        ModEditStart replacingStart = details.ToEditStart();
+
+        Assert.Equal((0.2, 0.7, 2.0, 1.5), (keptPlacement.CardCenterX, keptPlacement.CardCenterY, keptPlacement.CardZoom, keptPlacement.DetailsZoom));
+        ModPreviewPlacement newPlacement = replacingStart.PreviewPlacement;
+        Assert.Equal((0.5, 0.5, 1.0, 1.0), (newPlacement.CardCenterX, newPlacement.CardCenterY, newPlacement.CardZoom, newPlacement.DetailsZoom));
+        Assert.Equal(ModPreviewChange.Keep, replacingStart.CardImageChange);
+    }
+
+    [Fact]
     public void RemovingThePreviewOfAModWithoutOneIsNoChange()
     {
         EditedModDetails details = new EditedModDetails(CreateMod());

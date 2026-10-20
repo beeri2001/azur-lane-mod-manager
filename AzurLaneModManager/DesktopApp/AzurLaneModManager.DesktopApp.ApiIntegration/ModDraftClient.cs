@@ -74,6 +74,21 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
+    /// Send the card image the draft announced.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce a card image, or it is not an image the mod
+    /// server takes; <see cref="ModServerRefusal.Conflict"/>: the draft is being committed;
+    /// <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    public async Task UploadCardImageAsync(DiscoveredApi api, Guid modId, Stream content, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendAsync(api, new UploadModDraftCardImageRequest(modId, content), cancellationToken);
+    }
+
+    /// <summary>
     /// Finish a draft whose files and preview have all arrived: the mod server adds the mod to its catalog. Returns the
     /// new mod.
     /// </summary>
