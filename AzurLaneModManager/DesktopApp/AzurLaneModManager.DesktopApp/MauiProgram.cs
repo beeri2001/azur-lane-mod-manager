@@ -35,6 +35,7 @@ public static class MauiProgram
 {
     private const string SettingsFileName = "appsettings.json";
     private const string LocalSettingsFileName = "appsettings.Local.json";
+    private const string PastedImagesDirectoryName = "PastedImages";
 
     // As wide as the sidebar of the design.
     private const double SidebarWidth = 240;
@@ -119,6 +120,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<DroppedPathReader>();
+        // A pasted picture is a file until its edit is done with it, in MAUI's cache; what an earlier run left goes now.
+        PastedImageStorage pastedImageStorage = new PastedImageStorage(Path.Combine(FileSystem.CacheDirectory, PastedImagesDirectoryName));
+        pastedImageStorage.DeleteAll();
+        builder.Services.AddSingleton(pastedImageStorage);
+        builder.Services.AddSingleton<ClipboardImageReader>();
         builder.Services.AddSingleton<ThumbnailMaker>();
         builder.Services.AddSingleton<DirectoryOpener>();
 

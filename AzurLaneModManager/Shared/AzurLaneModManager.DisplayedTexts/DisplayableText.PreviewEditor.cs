@@ -10,7 +10,7 @@ public static partial class DisplayableText
         /// <summary>
         /// The button on the preview's card of a mod's details page that opens the editor.
         /// </summary>
-        public const string Open = "Edit position";
+        public const string Open = "Change preview display";
 
         public const string Title = "Preview position";
         public const string CardTab = "Card";

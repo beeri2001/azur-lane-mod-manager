@@ -493,7 +493,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       and Save, which edits the mod with the crop, the zoom and a new card image.
       Done 2026-10-20: the crop is worked out in one place for the editor and the card image
       (`ModPreviewCrop.Factory.Covering`, `ModPreviewPlacement.FindCardCrop`). The preview's card on the details page
-      has Edit position, dimmed until the preview has loaded and while the page has unsaved changes; it opens
+      has Edit position ("Change preview display", across the bottom of the card, since step 7.3), dimmed until the preview has loaded and while the page has unsaved changes; it opens
       `PreviewEditorPage` (`PreviewEditorViewModel`) with the mod and its loaded preview. The Card tab shows the square
       (`CroppedImageView`), dragged with the app's own `PointerDragGestureRecognizer` (MAUI's pan follows only touch on
       Windows) and zoomed with `WheelGestureRecognizer` (0.1 a notch) or the slider, a zoom to the hundredth; the centre
@@ -608,6 +608,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       than their frames take no input, so they no longer take the clicks over the tabs. Tested in the Windows Sandbox
       (recorded).
    3. Paste a mod's preview from the clipboard ([paste-preview-from-clipboard.md](Backlog/paste-preview-from-clipboard.md)).
+      Done 2026-10-20: "Paste clipboard" on the preview's card, dimmed while the clipboard holds no picture or
+      image file (`ClipboardImageReader`, following the clipboard's changes); a copied file is used as it is, a picture
+      is written as a PNG to `PastedImageStorage` (MAUI's cache) and deleted once the edit is done with it. No Ctrl+V.
+      The card's buttons were renamed with it (user, 2026-10-20): Replace is "Choose file", and Edit position is
+      "Change preview display", a blue button across the bottom of the card. Tested in the Windows Sandbox (recorded).
    4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).
 8. Maintenance.
 

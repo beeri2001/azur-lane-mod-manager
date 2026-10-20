@@ -5,6 +5,7 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
@@ -21,7 +22,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// a mod (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
 /// Each game file can be replaced by a file on this PC or removed, files can be added, and the preview replaced or
 /// removed; files and images come from Windows' pickers or are dropped on the page (<see cref="AddFilesAsync"/>,
-/// <see cref="ReplaceFileAsync"/>, <see cref="ReplacePreviewAsync"/>). A card says what changed, with Discard, Save as
+/// <see cref="ReplaceFileAsync"/>, <see cref="ReplacePreviewAsync"/>), and the preview can be pasted from the clipboard
+/// (<see cref="PastePreviewCommand"/>). A card says what changed, with Discard, Save as
 /// new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
 /// them as a copy of the mod, which the page shows then. Leaving with changes asks first
 /// (<see cref="ConfirmLeaveAsync"/>). The mod can be deleted, after asking.
@@ -104,10 +106,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly AddedFileFinder _addedFileFinder;
     private readonly PathPicker _pathPicker;
     private readonly ImageShapeReader _imageShapeReader;
+    private readonly ClipboardImageReader _clipboardImageReader;
+    private readonly PastedImageStorage _pastedImageStorage;
     private readonly ModSearch _modSearch;
     private readonly IErrorReporter _errorReporter;
     private readonly PreviewEditorViewModel _previewEditorViewModel;
     private readonly AsyncRelayCommand _openPreviewEditorCommand;
+    private readonly AsyncRelayCommand _pastePreviewCommand;
     private readonly AsyncRelayCommand _backCommand;
     private readonly AsyncRelayCommand _saveCommand;
     private readonly AsyncRelayCommand _saveAsNewCommand;
@@ -127,6 +132,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private double? _previewWidthPerHeight;
     private double _previewZoom = ModPreviewPlacement.MinimumZoom;
     private string _previewText = string.Empty;
+    private bool _canPastePreview;
+    // Counts the checks of the clipboard, so an earlier one that ends later is dropped.
+    private int _clipboardCheckNumber;
     private string _summary = string.Empty;
     private IReadOnlyList<string> _tags = [];
     private string _newTag = string.Empty;
@@ -430,6 +438,25 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public ICommand RemovePreviewCommand { get; }
 
     /// <summary>
+    /// Make the clipboard's image the preview: a picture that was copied, or an image file copied in the Explorer. It can
+    /// run while the clipboard holds one (<see cref="CanPastePreview"/>).
+    /// </summary>
+    public ICommand PastePreviewCommand => _pastePreviewCommand;
+
+    /// <summary>
+    /// Whether the clipboard holds an image to paste as the preview; it follows the clipboard.
+    /// </summary>
+    public bool CanPastePreview
+    {
+        get => _canPastePreview;
+        private set
+        {
+            if (SetProperty(ref _canPastePreview, value))
+                _pastePreviewCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    /// <summary>
     /// Opens the preview editor for the mod: when its preview has loaded, and the page has no unsaved changes, as the
     /// editor saves the mod by itself.
     /// </summary>
@@ -448,6 +475,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         AddedFileFinder addedFileFinder,
         PathPicker pathPicker,
         ImageShapeReader imageShapeReader,
+        ClipboardImageReader clipboardImageReader,
+        PastedImageStorage pastedImageStorage,
         ModSearch modSearch,
         PreviewEditorViewModel previewEditorViewModel,
         IEventBus eventBus,
@@ -465,11 +494,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _addedFileFinder = addedFileFinder;
         _pathPicker = pathPicker;
         _imageShapeReader = imageShapeReader;
+        _clipboardImageReader = clipboardImageReader;
+        _pastedImageStorage = pastedImageStorage;
         _modSearch = modSearch;
         _previewEditorViewModel = previewEditorViewModel;
         _errorReporter = errorReporter;
 
         _openPreviewEditorCommand = CreateAsyncCommand("Opening the preview editor", OpenPreviewEditorAsync, CanOpenEditor);
+        _pastePreviewCommand = CreateAsyncCommand("Pasting a mod's preview from the clipboard", PastePreviewAsync, () => _canPastePreview);
         _backCommand = CreateAsyncCommand("Leaving the mod details", GoBackAsync, () => IsEditable);
         _saveCommand = CreateAsyncCommand("Saving the mod's details", SaveAsync, CanSave);
         _saveAsNewCommand = CreateAsyncCommand("Saving the mod's details as a new mod", SaveAsNewAsync, CanSaveAsNew);
@@ -494,8 +526,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         GameDirectoryChoices = CreateChoices(gameDirectoryQuery, selectGameDirectoryCommand);
 
-        // The view model lives as long as the app, so the subscription is never removed.
+        // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
+        clipboardImageReader.ContentChanged += OnClipboardChanged;
     }
 
     /// <summary>
@@ -510,6 +543,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowMod(card.Mod);
         LoadCatalogPreview(previewUri);
         ReadTakenNames(showNumber, card.Mod.Id);
+        CheckClipboard();
     }
 
     /// <summary>
@@ -620,6 +654,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (!IsStillEditing(details))
             return;
 
+        DeletePastedPreview(details);
         details.ReplacePreview(imagePath);
         _newPreview = new PreviewImage(imageFile, widthPerHeight);
         ShowPreview();
@@ -629,6 +664,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     // The catalog's details of the mod, without changes.
     private void ShowMod(Mod mod)
     {
+        DeletePastedPreview(_details);
         _details = new EditedModDetails(mod);
         _newPreview = null;
         _saveFailure = null;
@@ -689,7 +725,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null)
             PreviewText = string.Empty;
         else if (change == ModPreviewChange.Replace)
-            PreviewText = DisplayableText.ModEditing.From(_details.PreviewSourcePath!);
+            PreviewText = _pastedImageStorage.Contains(_details.PreviewSourcePath!) ? DisplayableText.ModEditing.PreviewPasted : DisplayableText.ModEditing.From(_details.PreviewSourcePath!);
         else if (change == ModPreviewChange.Remove)
             PreviewText = DisplayableText.ModEditing.PreviewRemoved;
         else
@@ -1010,6 +1046,72 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
+    // The clipboard's image is handed on as a file, as a chosen one is; a pasted picture's file goes again when it was not
+    // used.
+    private async Task PastePreviewAsync()
+    {
+        EditedModDetails? details = _details;
+        if (details is null || !IsEditable)
+            return;
+
+        string? imagePath;
+        try
+        {
+            imagePath = await _clipboardImageReader.SaveImageAsync();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            imagePath = null;
+        }
+
+        if (imagePath is null)
+        {
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.PreviewNotUsedTitle, DisplayableText.ModEditing.PreviewNotPasted, DisplayableText.Common.Ok);
+            return;
+        }
+
+        await ReplacePreviewAsync([imagePath]);
+        if (!ReferenceEquals(_details, details) || details.PreviewSourcePath != imagePath)
+            _pastedImageStorage.Delete(imagePath);
+    }
+
+    // A pasted preview's file goes once the edit no longer uses it; a chosen file is the user's own and stays.
+    private void DeletePastedPreview(EditedModDetails? details)
+    {
+        if (details?.PreviewSourcePath is string previewPath)
+            _pastedImageStorage.Delete(previewPath);
+    }
+
+    private void OnClipboardChanged(object? sender, object eventArgs) =>
+        CheckClipboard();
+
+    // Whether the clipboard holds an image, checked in the background.
+    private void CheckClipboard()
+    {
+        Task.Run(CheckAsync);
+
+        async Task CheckAsync()
+        {
+            try
+            {
+                await MainThread.InvokeOnMainThreadAsync(ShowClipboardAsync);
+            }
+            catch (Exception exception)
+            {
+                _errorReporter.Report(exception, "Checking the clipboard for an image");
+            }
+        }
+    }
+
+    // Only the latest check shows: one started earlier can end later (reading copied files takes longer).
+    private async Task ShowClipboardAsync()
+    {
+        int checkNumber = ++_clipboardCheckNumber;
+        bool containsImage = await _clipboardImageReader.ContainsImageAsync();
+        if (checkNumber == _clipboardCheckNumber)
+            CanPastePreview = containsImage;
+    }
+
     private async Task ChoosePreviewAsync()
     {
         string? path = await _pathPicker.ChooseImageAsync();
@@ -1022,6 +1124,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null || !IsEditable)
             return;
 
+        DeletePastedPreview(_details);
         _details.RemovePreview();
         _newPreview = null;
         ShowPreview();

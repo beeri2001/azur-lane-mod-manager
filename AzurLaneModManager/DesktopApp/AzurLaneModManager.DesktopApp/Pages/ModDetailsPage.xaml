@@ -536,40 +536,19 @@
                     <!--#endregion -->
 
                     <!--#region Preview -->
-                    <!-- The title with Edit position (the preview editor, once the preview has loaded and nothing is
-                         unsaved) and Remove, and a drop area as the game files' one: what happens to the preview, and an
-                         image dropped on it (or chosen) replaces it. -->
+                    <!-- The title with Remove, a drop area as the game files' one: what happens to the preview, and an
+                         image dropped on it (or chosen, or pasted from the clipboard) replaces it; under it, over the
+                         card's width, the way to the preview editor (dimmed until the preview has loaded and while
+                         anything is unsaved). -->
                     <Border Style="{StaticResource DetailsCard}"
                             IsEnabled="{Binding IsEditable}">
                         <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="*,Auto,Auto"
+                            <Grid ColumnDefinitions="*,Auto"
                                   ColumnSpacing="8">
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.PreviewTitle}"
                                        VerticalOptions="Center"
                                        Style="{StaticResource FieldName}" />
                                 <Border Grid.Column="1"
-                                        Style="{StaticResource BarButton}"
-                                        HeightRequest="32"
-                                        Padding="12,0"
-                                        VerticalOptions="Center"
-                                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}"
-                                        IsVisible="{Binding HasPreview}">
-                                    <Border.Triggers>
-                                        <DataTrigger TargetType="Border"
-                                                     Binding="{Binding CanOpenPreviewEditor}"
-                                                     Value="False">
-                                            <Setter Property="Opacity" Value="0.45" />
-                                        </DataTrigger>
-                                    </Border.Triggers>
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding OpenPreviewEditorCommand}" />
-                                    </Border.GestureRecognizers>
-                                    <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Open}"
-                                           FontSize="13"
-                                           VerticalOptions="Center"
-                                           TextColor="{x:Static theme:AppColors.DetailsText}" />
-                                </Border>
-                                <Border Grid.Column="2"
                                         Style="{StaticResource BarButton}"
                                         HeightRequest="32"
                                         Padding="12,0"
@@ -608,21 +587,67 @@
                                                FontSize="13"
                                                TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
                                     </VerticalStackLayout>
-                                    <Border Grid.Column="1"
-                                            Style="{StaticResource BarButton}"
-                                            HeightRequest="32"
-                                            Padding="12,0"
-                                            VerticalOptions="Center"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding ChoosePreviewCommand}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplacePreview}"
-                                               FontSize="13"
-                                               VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
-                                    </Border>
+                                    <!-- Replace with a chosen image, or with the clipboard's (dimmed while it holds
+                                         none). -->
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         VerticalOptions="Center"
+                                                         Spacing="6">
+                                        <Border Style="{StaticResource BarButton}"
+                                                HeightRequest="32"
+                                                Padding="12,0"
+                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ChoosePreviewCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplacePreview}"
+                                                   FontSize="13"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                        </Border>
+                                        <Border Style="{StaticResource BarButton}"
+                                                HeightRequest="32"
+                                                Padding="12,0"
+                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border"
+                                                             Binding="{Binding CanPastePreview}"
+                                                             Value="False">
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding PastePreviewCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static texts:DisplayableText+ModEditing.PastePreview}"
+                                                   FontSize="13"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                        </Border>
+                                    </VerticalStackLayout>
                                 </Grid>
+                            </Border>
+                            <Border Style="{StaticResource BarButton}"
+                                    HeightRequest="36"
+                                    BackgroundColor="{x:Static theme:AppColors.AccentAction}"
+                                    IsVisible="{Binding HasPreview}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding CanOpenPreviewEditor}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenPreviewEditorCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Open}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.OnAccent}" />
                             </Border>
                         </VerticalStackLayout>
                     </Border>
