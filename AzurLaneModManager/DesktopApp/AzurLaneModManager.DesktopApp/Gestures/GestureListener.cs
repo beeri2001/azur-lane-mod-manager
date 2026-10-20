@@ -15,7 +15,8 @@ namespace AzurLaneModManager.DesktopApp.Gestures;
 /// <see cref="LongPressGestureRecognizer"/> a press that stays down for <see cref="HoldDuration"/> without moving more
 /// than a few pixels. Letting go after such a hold is not a click, and while the press is held the window holds the
 /// pointer, so a list the view is in does not start dragging. A press that moves (a drag that scrolls the list) or ends
-/// sooner is a normal press.
+/// sooner is a normal press. <see cref="PointerDragGestureRecognizer"/> gets the moves of a press on the view, which then
+/// holds the pointer until it is let go, and <see cref="WheelGestureRecognizer"/> the mouse wheel's turns over it.
 /// </summary>
 public sealed class GestureListener
 {
@@ -25,6 +26,9 @@ public sealed class GestureListener
     // How far the pointer may move while held, in pixels: less than this, as the mouse must move this far before it
     // drags a list (MouseDragScroller), so a press either drags or holds.
     private const double MoveTolerance = 6;
+
+    // What Windows reports for one notch of the mouse wheel.
+    private const double WheelDeltaPerNotch = 120;
 
     private readonly ConditionalWeakTable<UIElement, ViewGestures> _gesturesByElement = new ConditionalWeakTable<UIElement, ViewGestures>();
 
@@ -37,7 +41,7 @@ public sealed class GestureListener
         if (view is not View mauiView || platformView is not UIElement element)
             return;
 
-        if (!mauiView.GestureRecognizers.Any(recognizer => recognizer is ClickGestureRecognizer or LongPressGestureRecognizer))
+        if (!mauiView.GestureRecognizers.Any(recognizer => recognizer is ClickGestureRecognizer or LongPressGestureRecognizer or PointerDragGestureRecognizer or WheelGestureRecognizer))
             return;
 
         if (_gesturesByElement.TryGetValue(element, out _))
@@ -61,6 +65,9 @@ public sealed class GestureListener
         private bool _isHeld;
         // Windows still taps the element when a held press is let go: that tap is not a click.
         private bool _skipsNextTap;
+        // A drag over the element: the pointer it follows, and where it was last, in the element's own coordinates.
+        private Pointer? _dragPointer;
+        private Windows.Foundation.Point _lastDragPosition;
 
         public ViewGestures(UIElement element, View view)
         {
@@ -79,6 +86,11 @@ public sealed class GestureListener
             _element.AddHandler(UIElement.TappedEvent, new TappedEventHandler(OnTapped), true);
             _element.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(OnDoubleTapped), true);
             _element.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPointerPressed), true);
+            _element.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(OnPointerMoved), true);
+            _element.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnPointerReleased), true);
+            _element.AddHandler(UIElement.PointerCanceledEvent, new PointerEventHandler(OnPointerReleased), true);
+            _element.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler(OnPointerReleased), true);
+            _element.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(OnPointerWheelChanged), true);
         }
 
         private void OnTapped(object sender, TappedRoutedEventArgs eventArgs) =>
@@ -108,11 +120,14 @@ public sealed class GestureListener
         private void OnPointerPressed(object sender, PointerRoutedEventArgs eventArgs)
         {
             _skipsNextTap = false;
-            if (FindRecognizers<LongPressGestureRecognizer>().Count == 0)
-                return;
-
             PointerPoint point = eventArgs.GetCurrentPoint(null);
             if (eventArgs.Pointer.PointerDeviceType == PointerDeviceType.Mouse && !point.Properties.IsLeftButtonPressed)
+                return;
+
+            if (FindRecognizers<PointerDragGestureRecognizer>().Count > 0)
+                StartDrag(eventArgs);
+
+            if (FindRecognizers<LongPressGestureRecognizer>().Count == 0)
                 return;
 
             UIElement? root = _element.XamlRoot?.Content;
@@ -128,6 +143,60 @@ public sealed class GestureListener
             _root.AddHandler(UIElement.PointerCanceledEvent, _rootReleasedHandler, true);
             _root.AddHandler(UIElement.PointerCaptureLostEvent, _rootCaptureLostHandler, true);
             _timer.Start();
+        }
+
+        // The element holds the pointer while it is dragged over it, so the drag goes on outside its bounds.
+        private void StartDrag(PointerRoutedEventArgs eventArgs)
+        {
+            _dragPointer = eventArgs.Pointer;
+            _lastDragPosition = eventArgs.GetCurrentPoint(_element).Position;
+            _element.CapturePointer(eventArgs.Pointer);
+        }
+
+        private void OnPointerMoved(object sender, PointerRoutedEventArgs eventArgs)
+        {
+            if (_dragPointer is null || eventArgs.Pointer.PointerId != _dragPointer.PointerId)
+                return;
+
+            Windows.Foundation.Point position = eventArgs.GetCurrentPoint(_element).Position;
+            double width = _element.ActualSize.X;
+            double height = _element.ActualSize.Y;
+            if (width <= 0 || height <= 0)
+                return;
+
+            PointerDrag drag = new PointerDrag((position.X - _lastDragPosition.X) / width, (position.Y - _lastDragPosition.Y) / height);
+            _lastDragPosition = position;
+            foreach (PointerDragGestureRecognizer recognizer in FindRecognizers<PointerDragGestureRecognizer>())
+                recognizer.SendDragged(drag);
+        }
+
+        private void OnPointerReleased(object sender, PointerRoutedEventArgs eventArgs)
+        {
+            if (_dragPointer is null || eventArgs.Pointer.PointerId != _dragPointer.PointerId)
+                return;
+
+            Pointer pointer = _dragPointer;
+            _dragPointer = null;
+            _element.ReleasePointerCapture(pointer);
+        }
+
+        private void OnPointerWheelChanged(object sender, PointerRoutedEventArgs eventArgs)
+        {
+            List<WheelGestureRecognizer> recognizers = FindRecognizers<WheelGestureRecognizer>();
+            if (recognizers.Count == 0)
+                return;
+
+            // A sideways scroll (a touchpad, a tilted wheel) is not a turn of the wheel.
+            PointerPointProperties properties = eventArgs.GetCurrentPoint(_element).Properties;
+            if (properties.IsHorizontalMouseWheel)
+                return;
+
+            double notches = properties.MouseWheelDelta / WheelDeltaPerNotch;
+            foreach (WheelGestureRecognizer recognizer in recognizers)
+                recognizer.SendTurned(notches);
+
+            // The turn is the view's: what the view is in does not scroll with it.
+            eventArgs.Handled = true;
         }
 
         private void OnRootPointerMoved(object sender, PointerRoutedEventArgs eventArgs)

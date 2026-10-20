@@ -536,17 +536,40 @@
                     <!--#endregion -->
 
                     <!--#region Preview -->
-                    <!-- The title with Remove, and a drop area as the game files' one: what happens to the preview, and an
+                    <!-- The title with Edit position (the preview editor, once the preview has loaded and nothing is
+                         unsaved) and Remove, and a drop area as the game files' one: what happens to the preview, and an
                          image dropped on it (or chosen) replaces it. -->
                     <Border Style="{StaticResource DetailsCard}"
                             IsEnabled="{Binding IsEditable}">
                         <VerticalStackLayout Spacing="8">
-                            <Grid ColumnDefinitions="*,Auto"
+                            <Grid ColumnDefinitions="*,Auto,Auto"
                                   ColumnSpacing="8">
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.PreviewTitle}"
                                        VerticalOptions="Center"
                                        Style="{StaticResource FieldName}" />
                                 <Border Grid.Column="1"
+                                        Style="{StaticResource BarButton}"
+                                        HeightRequest="32"
+                                        Padding="12,0"
+                                        VerticalOptions="Center"
+                                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}"
+                                        IsVisible="{Binding HasPreview}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding CanOpenPreviewEditor}"
+                                                     Value="False">
+                                            <Setter Property="Opacity" Value="0.45" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenPreviewEditorCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Open}"
+                                           FontSize="13"
+                                           VerticalOptions="Center"
+                                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                </Border>
+                                <Border Grid.Column="2"
                                         Style="{StaticResource BarButton}"
                                         HeightRequest="32"
                                         Padding="12,0"

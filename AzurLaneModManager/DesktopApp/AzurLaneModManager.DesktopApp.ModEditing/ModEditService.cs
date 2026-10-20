@@ -50,6 +50,28 @@ public sealed class ModEditService
     }
 
     /// <summary>
+    /// Save how <paramref name="mod"/>'s preview is placed (the preview editor's crop and zoom) on <paramref name="api"/>,
+    /// with a new card image made from <paramref name="preview"/>, the mod's preview image file, at the new crop; the
+    /// rest of the mod stays as it is. When the preview is not an image that can be read, the mod's card image is
+    /// removed, so its cards show the whole preview.
+    /// </summary>
+    public async Task<ModEditResult> SavePlacementAsync(DiscoveredApi api, Mod mod, ModPreviewPlacement placement, byte[] preview)
+    {
+        EditedModDetails details = new EditedModDetails(mod);
+        ModEditStart start = details.ToEditStart();
+        start.PreviewPlacement = placement.Copy();
+
+        byte[]? cardImage = await _cardImageMaker.MakeAsync(preview, placement);
+        start.CardImageChange = cardImage is not null ? ModPreviewChange.Replace : ModPreviewChange.Remove;
+
+        ModEditResult result = await SendEditAsync(api, mod.Id, start, details, null, cardImage);
+        if (result.EditedMod is not null)
+            _eventBus.Publish(new ModEdited(result.EditedMod));
+
+        return result;
+    }
+
+    /// <summary>
     /// Save <paramref name="details"/> on <paramref name="api"/> as a new mod: the mod is copied under the details' name,
     /// which must not be taken, and the copy edited to the rest of the details; the mod itself stays as it was. When
     /// editing the copy does not get through, the copy is deleted again.
@@ -236,6 +258,12 @@ public sealed class ModEditService
         if (cardImage is not null)
             start.CardImageChange = ModPreviewChange.Replace;
 
+        return await SendEditAsync(api, modId, start, details, preview, cardImage);
+    }
+
+    // Edits the mod with modId to start: the files of details that change, the new preview and the new card image.
+    private async Task<ModEditResult> SendEditAsync(DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details, byte[]? preview, byte[]? cardImage)
+    {
         // Nothing cancels a save: a TaskCanceledException from the client means the mod server did not answer in time.
         await CancelLeftEditAsync(api, modId);
 
@@ -289,8 +317,8 @@ public sealed class ModEditService
         }
     }
 
-    // The files with new content, then the new preview with its card image, in one step; an edit that sends nothing
-    // reports no progress.
+    // The files with new content, then the new preview and card image, in one step; an edit that sends nothing reports
+    // no progress.
     private async Task SendFilesAsync(DiscoveredApi api, Guid modId, EditedModDetails details, byte[]? preview, byte[]? cardImage)
     {
         IEnumerable<EditedModFile> sentFileQuery =
@@ -299,7 +327,8 @@ public sealed class ModEditService
             select file;
 
         List<EditedModFile> sentFiles = sentFileQuery.ToList();
-        if (sentFiles.Count == 0 && preview is null)
+        bool sendsImages = preview is not null || cardImage is not null;
+        if (sentFiles.Count == 0 && !sendsImages)
             return;
 
         using ProgressOperation operation = _progressService.StartOperation(ModEditProgressKind.Save, modId);
@@ -307,7 +336,7 @@ public sealed class ModEditService
         foreach (EditedModFile file in sentFiles)
             fileSteps.Add(operation.AddStep(modId, file.TargetPath));
 
-        ProgressStep? previewStep = preview is null ? null : operation.AddStep(modId);
+        ProgressStep? previewStep = sendsImages ? operation.AddStep(modId) : null;
 
         for (int index = 0; index < sentFiles.Count; index++)
         {
@@ -320,11 +349,13 @@ public sealed class ModEditService
             step.Finish();
         }
 
-        if (preview is null || previewStep is null)
+        if (previewStep is null)
             return;
 
         previewStep.Start();
-        await _modEditClient.UploadPreviewAsync(api, modId, new MemoryStream(preview), CancellationToken.None);
+        if (preview is not null)
+            await _modEditClient.UploadPreviewAsync(api, modId, new MemoryStream(preview), CancellationToken.None);
+
         if (cardImage is not null)
             await _modEditClient.UploadCardImageAsync(api, modId, new MemoryStream(cardImage), CancellationToken.None);
 

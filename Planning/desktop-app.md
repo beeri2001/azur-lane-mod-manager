@@ -489,6 +489,24 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       slider to zoom, the square always filled, Reset) and the Details page tab (the zoom, with an upright and a
       sideways preview), the whole image with the card's part marked, the small previews of how the phone shows them,
       and Save, which edits the mod with the crop, the zoom and a new card image.
+      Done 2026-10-20: the crop is worked out in one place for the editor and the card image
+      (`ModPreviewCrop.Factory.Covering`, `ModPreviewPlacement.FindCardCrop`). The preview's card on the details page
+      has Edit position, dimmed until the preview has loaded and while the page has unsaved changes; it opens
+      `PreviewEditorPage` (`PreviewEditorViewModel`) with the mod and its loaded preview. The Card tab shows the square
+      (`CroppedImageView`), dragged with the app's own `PointerDragGestureRecognizer` (MAUI's pan follows only touch on
+      Windows) and zoomed with `WheelGestureRecognizer` (0.1 a notch) or the slider, a zoom to the hundredth; the centre
+      is kept where the square stays filled, so dragging back at an edge works at once. The Details page tab shows an
+      upright page the image covers and a sideways one with the image in a band as wide as its shape makes it, both
+      enlarged by the zoom. The panel shows the whole image with the card's part marked (`CropOverviewView`) and the
+      phone's small card and details. Reset puts the tab's values back to centred at a zoom of 1. Save edits the mod
+      with the placement and a card image made from the preview at the new crop (`ModEditService.SavePlacementAsync`,
+      the rest of the mod kept), goes back to the details page, which shows the saved mod (`ModEdited`), and the
+      library's card shows the new card image. Leaving with a placement not saved asks first (the page's back arrow,
+      Windows' arrow, the sidebar). Checked in the Windows Sandbox (recorded): the wheel zoom, a drag, the Details page
+      tab and its slider, the question on leaving, Save (a new revision, the placement and a new card image on the mod
+      server), the details page's zoom and the library's card; found and fixed while testing: a scaled image is not cut
+      off by a border, only by a grid that clips; the details frames were too wide for the smallest window; a click on
+      the back arrow's icon itself was lost (the icon now lets clicks through).
    4. The phone: the sync downloads the card image, the library's cards show it (the full preview when there is
       none), and the details page applies the zoom. Tested on MuMu.
 6. The export.

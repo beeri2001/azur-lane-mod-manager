@@ -6,6 +6,7 @@ using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
@@ -105,6 +106,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly ImageShapeReader _imageShapeReader;
     private readonly ModSearch _modSearch;
     private readonly IErrorReporter _errorReporter;
+    private readonly PreviewEditorViewModel _previewEditorViewModel;
+    private readonly AsyncRelayCommand _openPreviewEditorCommand;
     private readonly AsyncRelayCommand _backCommand;
     private readonly AsyncRelayCommand _saveCommand;
     private readonly AsyncRelayCommand _saveAsNewCommand;
@@ -426,6 +429,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     public ICommand RemovePreviewCommand { get; }
 
+    /// <summary>
+    /// Opens the preview editor for the mod: when its preview has loaded, and the page has no unsaved changes, as the
+    /// editor saves the mod by itself.
+    /// </summary>
+    public ICommand OpenPreviewEditorCommand => _openPreviewEditorCommand;
+
+    public bool CanOpenPreviewEditor => CanOpenEditor();
+
     public ModDetailsViewModel(
         INavigationService navigationService,
         IDialogService dialogService,
@@ -438,6 +449,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         PathPicker pathPicker,
         ImageShapeReader imageShapeReader,
         ModSearch modSearch,
+        PreviewEditorViewModel previewEditorViewModel,
+        IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -453,8 +466,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _pathPicker = pathPicker;
         _imageShapeReader = imageShapeReader;
         _modSearch = modSearch;
+        _previewEditorViewModel = previewEditorViewModel;
         _errorReporter = errorReporter;
 
+        _openPreviewEditorCommand = CreateAsyncCommand("Opening the preview editor", OpenPreviewEditorAsync, CanOpenEditor);
         _backCommand = CreateAsyncCommand("Leaving the mod details", GoBackAsync, () => IsEditable);
         _saveCommand = CreateAsyncCommand("Saving the mod's details", SaveAsync, CanSave);
         _saveAsNewCommand = CreateAsyncCommand("Saving the mod's details as a new mod", SaveAsNewAsync, CanSaveAsNew);
@@ -478,6 +493,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
             select (gameDirectory, gameDirectory);
 
         GameDirectoryChoices = CreateChoices(gameDirectoryQuery, selectGameDirectoryCommand);
+
+        // The view model lives as long as the app, so the subscription is never removed.
+        eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -666,6 +684,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         PreviewZoom = change == ModPreviewChange.Keep && _details is not null ? _details.Mod.PreviewPlacement.DetailsZoom : ModPreviewPlacement.MinimumZoom;
         Preview = image is null ? null : ImageSource.FromStream(() => new MemoryStream(image.File));
         OnPropertyChanged(nameof(HasPreview));
+        OnPreviewEditorAvailabilityChanged();
 
         if (_details is null)
             PreviewText = string.Empty;
@@ -699,6 +718,39 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPropertyChanged(nameof(NeedsNameForNewMod));
         _saveCommand.RaiseCanExecuteChanged();
         _saveAsNewCommand.RaiseCanExecuteChanged();
+        OnPreviewEditorAvailabilityChanged();
+    }
+
+    private void OnPreviewEditorAvailabilityChanged()
+    {
+        OnPropertyChanged(nameof(CanOpenPreviewEditor));
+        _openPreviewEditorCommand.RaiseCanExecuteChanged();
+    }
+
+    // The editor works on the mod server's preview as it is, and saves the mod itself.
+    private bool CanOpenEditor() =>
+        _details is not null && IsEditable && !HasChanges && _details.Mod.HasPreviewImage && _catalogPreview is not null && _catalogPreview.WidthPerHeight is not null;
+
+    private async Task OpenPreviewEditorAsync()
+    {
+        EditedModDetails? details = _details;
+        PreviewImage? preview = _catalogPreview;
+        if (details is null || preview is null || preview.WidthPerHeight is not double widthPerHeight || !CanOpenEditor())
+            return;
+
+        _previewEditorViewModel.Show(details.Mod, preview.File, widthPerHeight);
+        await _navigationService.PushAsync<PreviewEditorViewModel>();
+    }
+
+    // The preview editor saved the mod: the page shows it as it is now. A save of the page's own has its result already,
+    // and changes on the page stay.
+    private void OnModEdited(ModEdited edited)
+    {
+        if (_details is null || edited.Mod.Id != _details.Mod.Id || _isSaving || HasChanges)
+            return;
+
+        Card?.Update(edited.Mod);
+        ShowMod(edited.Mod);
     }
 
     // What follows from whether a save or a delete runs.
@@ -712,6 +764,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _saveAsNewCommand.RaiseCanExecuteChanged();
         _discardCommand.RaiseCanExecuteChanged();
         _deleteCommand.RaiseCanExecuteChanged();
+        OnPreviewEditorAvailabilityChanged();
     }
 
     // The name's problem first, then the kind's, as the import review has them, then the files'.

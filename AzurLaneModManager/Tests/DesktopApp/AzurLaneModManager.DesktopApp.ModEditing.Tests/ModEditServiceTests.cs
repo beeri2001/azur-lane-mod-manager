@@ -104,6 +104,48 @@ public sealed class ModEditServiceTests
     }
 
     [Fact]
+    public async Task SavesThePlacementWithANewCardImageAndKeepsTheRest()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ModEdited> published = [];
+        using IDisposable subscription = eventBus.Subscribe<ModEdited>(published.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Placed", preview: TestMod.PngImage).UploadAndCommitAsync(host);
+        ModPreviewPlacement placement = new ModPreviewPlacement { CardCenterX = 0.3, CardCenterY = 0.6, CardZoom = 2, DetailsZoom = 1.5 };
+
+        ModEditResult result = await service.SavePlacementAsync(CreateApi(host), mod, placement, TestMod.PngImage);
+        Mod catalogMod = Assert.Single(await host.GetModsAsync());
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.Equal(mod.Revision + 1, catalogMod.Revision);
+        Assert.Equal((0.3, 0.6, 2.0, 1.5), (catalogMod.PreviewPlacement.CardCenterX, catalogMod.PreviewPlacement.CardCenterY, catalogMod.PreviewPlacement.CardZoom, catalogMod.PreviewPlacement.DetailsZoom));
+        Assert.True(catalogMod.HasCardImage);
+        Assert.True(catalogMod.HasPreviewImage);
+        Assert.Equal(mod.Files.Select(file => file.Id).Order(), catalogMod.Files.Select(file => file.Id).Order());
+        Assert.Equal(mod.Id, Assert.Single(published).Mod.Id);
+    }
+
+    [Fact]
+    public async Task SavingThePlacementOfAPreviewThatMakesNoCardImageRemovesTheOldOne()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception), new TestCardImageMaker { MakesNone = true });
+        Mod mod = await TestMod.Factory.Create("Unreadable preview", preview: TestMod.PngImage, cardImage: TestMod.JpegImage).UploadAndCommitAsync(host);
+        ModPreviewPlacement placement = new ModPreviewPlacement { CardZoom = 2 };
+
+        ModEditResult result = await service.SavePlacementAsync(CreateApi(host), mod, placement, TestMod.PngImage);
+        Mod catalogMod = Assert.Single(await host.GetModsAsync());
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.Equal(2, catalogMod.PreviewPlacement.CardZoom);
+        Assert.False(catalogMod.HasCardImage);
+        Assert.True(catalogMod.HasPreviewImage);
+    }
+
+    [Fact]
     public async Task RemovesThePreview()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
@@ -402,7 +444,10 @@ public sealed class ModEditServiceTests
     }
 
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus) =>
-        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), new TestCardImageMaker(), new ProgressService(eventBus), eventBus);
+        CreateService(host, eventBus, new TestCardImageMaker());
+
+    private static ModEditService CreateService(ApiTestHost host, EventBus eventBus, TestCardImageMaker cardImageMaker) =>
+        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), cardImageMaker, new ProgressService(eventBus), eventBus);
 
     // The in-process Api, as the discovery would have found it.
     private static DiscoveredApi CreateApi(ApiTestHost host) =>

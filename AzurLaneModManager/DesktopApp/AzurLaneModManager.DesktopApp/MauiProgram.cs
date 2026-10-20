@@ -130,6 +130,7 @@ public static class MauiProgram
         AddPage<HomePage, HomeViewModel>();
         AddPage<ModLibraryPage, ModLibraryViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
+        AddPage<PreviewEditorPage, PreviewEditorViewModel>();
         AddPage<ImportPage, ImportViewModel>();
         AddPage<ImportReviewPage, ImportReviewViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();

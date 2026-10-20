@@ -7,9 +7,9 @@ using Windows.Storage.Streams;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Makes card images with Windows' own imaging. The card's part of the preview is the largest square the zoom leaves
-/// (the shorter side divided by the zoom), as close to centred on the placement's centre point as fits in the image, as
-/// a card shows it: a card fills its square with the image and crops what does not fit. It is scaled down to at most
+/// Makes card images with Windows' own imaging. The card's part of the preview is the placement's card crop
+/// (<see cref="ModPreviewPlacement.FindCardCrop"/>): the largest square the zoom leaves (the shorter side divided by the
+/// zoom), as close to centred on the placement's centre point as fits in the image, as a card shows it. It is scaled down to at most
 /// <see cref="Size"/> pixels square (a smaller part keeps its size), and saved as a JPEG, or as a PNG when it has
 /// see-through pixels, which a JPEG would turn black.
 /// </summary>
@@ -33,12 +33,14 @@ public sealed class WindowsCardImageMaker : ICardImageMaker
         {
             BitmapDecoder decoder = await BitmapDecoder.CreateAsync(input);
 
-            // The crop is worked out on the image as it is shown (turned the way a photo says), in its own pixels.
+            // The crop is the one the preview editor shows, on the image as it is shown (turned the way a photo says),
+            // in its own pixels.
             double imageWidth = decoder.OrientedPixelWidth;
             double imageHeight = decoder.OrientedPixelHeight;
-            double cropSide = Math.Min(imageWidth, imageHeight) / Math.Clamp(placement.CardZoom, ModPreviewPlacement.MinimumZoom, ModPreviewPlacement.MaximumZoom);
-            double cropLeft = Math.Clamp((placement.CardCenterX * imageWidth) - (cropSide / 2), 0, imageWidth - cropSide);
-            double cropTop = Math.Clamp((placement.CardCenterY * imageHeight) - (cropSide / 2), 0, imageHeight - cropSide);
+            ModPreviewCrop crop = placement.FindCardCrop(imageWidth / imageHeight);
+            double cropSide = crop.Width * imageWidth;
+            double cropLeft = crop.Left * imageWidth;
+            double cropTop = crop.Top * imageHeight;
 
             // The whole image is scaled first, so the crop's side becomes the card image's.
             uint outputSide = Math.Max(1, (uint)Math.Min(Size, Math.Floor(cropSide)));

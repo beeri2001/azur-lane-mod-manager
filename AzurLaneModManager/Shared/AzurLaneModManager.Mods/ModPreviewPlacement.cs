@@ -34,6 +34,13 @@ public class ModPreviewPlacement
     public bool IsWithinLimits() =>
         IsFraction(CardCenterX) && IsFraction(CardCenterY) && IsZoom(CardZoom) && IsZoom(DetailsZoom);
 
+    /// <summary>
+    /// The part of an image <paramref name="imageWidthPerHeight"/> wide per its height that the card's square frame
+    /// shows.
+    /// </summary>
+    public ModPreviewCrop FindCardCrop(double imageWidthPerHeight) =>
+        ModPreviewCrop.Factory.Covering(imageWidthPerHeight, 1, CardCenterX, CardCenterY, CardZoom);
+
     public ModPreviewPlacement Copy() =>
         new ModPreviewPlacement
         {
