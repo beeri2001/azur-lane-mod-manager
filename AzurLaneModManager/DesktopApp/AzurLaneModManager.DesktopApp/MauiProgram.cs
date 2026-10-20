@@ -1,6 +1,7 @@
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
@@ -145,6 +146,9 @@ public static class MauiProgram
         MouseDragScroller mouseDragScroller = new MouseDragScroller();
         ScrollViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
         CollectionViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
+        // The app's own gestures (a click that knows Ctrl and Shift, a long press), for any view that has them.
+        GestureListener gestureListener = new GestureListener();
+        ViewHandler.ViewMapper.AppendToMapping(nameof(GestureListener), (handler, view) => gestureListener.Enable(view, handler.PlatformView));
 
         return builder.Build();
 

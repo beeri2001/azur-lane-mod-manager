@@ -18,8 +18,9 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
-/// A click on a card opens the mod's details. Several mods can be selected (<see cref="ToggleSelection"/>,
-/// <see cref="SelectRange"/>); while some are, a click adds or removes a card, and a bar adds a tag to them or deletes
+/// A click on a card opens the mod's details. Several mods can be selected (<see cref="ToggleCardCommand"/>,
+/// <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds or removes a card
+/// (<see cref="ClickCardCommand"/>), and a bar adds a tag to them or deletes
 /// them. Only cards the search and the filters show stay selected. The library reads the mod server again each time it
 /// shows, and when the search for the mod server ends.
 /// </summary>
@@ -71,9 +72,26 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public ICommand LoadCommand { get; }
 
     /// <summary>
-    /// Open the details of the card it is given.
+    /// A plain click on the card it is given: it opens the mod's details, or, while cards are selected, selects or
+    /// deselects the card.
     /// </summary>
-    public ICommand OpenModCommand { get; }
+    public ICommand ClickCardCommand { get; }
+
+    /// <summary>
+    /// Select the card it is given, or deselect it when it is selected (Ctrl+click).
+    /// </summary>
+    public ICommand ToggleCardCommand { get; }
+
+    /// <summary>
+    /// Select the cards from the last one selected or deselected by a click up to the one it is given, and deselect the
+    /// others (Shift+click, as in Windows' Explorer).
+    /// </summary>
+    public ICommand SelectRangeCommand { get; }
+
+    /// <summary>
+    /// Select the card it is given (holding it down), which starts selecting.
+    /// </summary>
+    public ICommand SelectCardCommand { get; }
 
     public ICommand OpenImportCommand { get; }
 
@@ -162,7 +180,10 @@ public sealed class ModLibraryViewModel : ViewModelBase
         Filters = new ModFilters(modSearch, errorReporter);
         Filters.Changed += OnFiltersChanged;
         LoadCommand = CreateAsyncCommand("Loading the mod library", LoadAsync);
-        OpenModCommand = CreateAsyncCommand<ModCard>("Opening the mod details", OpenModAsync);
+        ClickCardCommand = CreateAsyncCommand<ModCard>("Clicking a mod", ClickCardAsync);
+        ToggleCardCommand = CreateCommand<ModCard>("Selecting or deselecting a mod", ToggleSelection);
+        SelectRangeCommand = CreateCommand<ModCard>("Selecting a range of mods", SelectRange);
+        SelectCardCommand = CreateCommand<ModCard>("Selecting a mod", Select);
         OpenImportCommand = CreateAsyncCommand("Opening the import", () => sectionNavigator.ShowAsync(DesktopSection.Import));
         SelectAllCommand = CreateCommand("Selecting every mod shown", SelectAll);
         ClearSelectionCommand = CreateCommand("Clearing the selected mods", ClearSelection);
@@ -200,11 +221,17 @@ public sealed class ModLibraryViewModel : ViewModelBase
         }
     }
 
-    /// <summary>
-    /// Select <paramref name="card"/>, or deselect it when it is selected (Ctrl+click, or a click while cards are
-    /// selected). A Shift+click selects from it.
-    /// </summary>
-    public void ToggleSelection(ModCard card)
+    // A plain click: while cards are selected it selects or deselects the card, otherwise it opens the mod.
+    private async Task ClickCardAsync(ModCard card)
+    {
+        if (IsSelecting)
+            ToggleSelection(card);
+        else
+            await OpenModAsync(card);
+    }
+
+    // Selects the card, or deselects it when it is selected. A Shift+click selects from it.
+    private void ToggleSelection(ModCard card)
     {
         if (_isBusy)
             return;
@@ -214,12 +241,21 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OnSelectionChanged();
     }
 
-    /// <summary>
-    /// Select the cards from the last one clicked to select or deselect up to <paramref name="card"/>, in the order they
-    /// are shown, and deselect the others (Shift+click, as in Windows' Explorer). Without such a card, only
-    /// <paramref name="card"/> is selected.
-    /// </summary>
-    public void SelectRange(ModCard card)
+    // A long press: selects the card, which starts selecting; a selected card stays selected. A Shift+click selects from
+    // it.
+    private void Select(ModCard card)
+    {
+        if (_isBusy)
+            return;
+
+        card.IsSelected = true;
+        _selectionAnchor = card;
+        OnSelectionChanged();
+    }
+
+    // Selects the cards from the last one clicked to select or deselect up to this one, in the order they are shown, and
+    // deselects the others, as in Windows' Explorer. Without such a card, only this one is selected.
+    private void SelectRange(ModCard card)
     {
         if (_isBusy)
             return;

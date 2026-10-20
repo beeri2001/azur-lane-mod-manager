@@ -429,6 +429,19 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       so its rounded edge shows no light line. Delete has Lucide's `trash-2`, the only bin in the font. Checked in the
       Windows Sandbox against its own Api: Ctrl+click, Shift+click, a click while selecting, a tag added with Add and
       with Enter, and two mods deleted after asking (gone from the catalog and their directories).
+      Added 2026-10-20 (user: hold to start selecting, as on a phone; the gestures bound to the view model's commands,
+      not handled in the page's code-behind): holding a card down for half a second selects it. The app has two
+      gestures of its own, used in XAML like MAUI's (`DesktopApp.Gestures`): `ClickGestureRecognizer` runs `Command`,
+      `ControlCommand` or `ShiftCommand` by the keys held down, and `LongPressGestureRecognizer` runs its command when a
+      press stays down without moving more than the 6 pixels after which the mouse drags a list. `GestureListener`
+      gives them their behaviour on Windows through a mapping on every view's handler; it follows the press at the
+      window's root, so a drag that scrolls the list ends it, and the tap Windows still raises when a held press is let
+      go is not a click. A quick second click, which Windows raises as a double tap, is a click of its own. The
+      library's view model decides what a click does (`ClickCardCommand`: open, or select while selecting). Checked in
+      the Windows Sandbox: a hold selects a card (and a second hold keeps it), a press that moves selects nothing, a
+      click while selecting adds a card, Shift+click without an earlier card selects only that one, a click with
+      nothing selected opens the details, three quick Ctrl+clicks leave a card selected, and a double click opens the
+      details once.
 5. The preview editor and the small card image. The preview's card on a mod's details page gets a button that opens
    the preview editor with that mod selected (user, 2026-10-19).
 6. The export.

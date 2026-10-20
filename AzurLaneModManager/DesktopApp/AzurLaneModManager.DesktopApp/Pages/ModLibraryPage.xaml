@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:gestures="clr-namespace:AzurLaneModManager.DesktopApp.Gestures"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
@@ -16,7 +17,8 @@
                       x:DataType="uiViewModels:ModCard">
             <!-- The card is as wide as its column; its preview has the shape every card's has, in both apps (a saved
                  preview position must look the same everywhere). The text area has a fixed height, so the cards of a row
-                 are equally tall. A click goes to the code-behind, which reads Ctrl and Shift. While cards are selected,
+                 are equally tall. A click, a Ctrl+click and a Shift+click each run their command (the app's own
+                 ClickGestureRecognizer), and holding the card down selects it (LongPressGestureRecognizer). While cards are selected,
                  each card has a check circle, and the ones not selected are dimmed. A selected card has a ring around it:
                  every card lies in a frame a little larger than itself, see-through until the card is selected, so the
                  card keeps its size. The frame's corners are a little tighter than the card's plus the frame, so no page
@@ -28,7 +30,12 @@
                     <RoundRectangle CornerRadius="19" />
                 </Border.StrokeShape>
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnCardTapped" />
+                    <gestures:ClickGestureRecognizer Command="{Binding ClickCardCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                     ControlCommand="{Binding ToggleCardCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                     ShiftCommand="{Binding SelectRangeCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                     CommandParameter="{Binding}" />
+                    <gestures:LongPressGestureRecognizer Command="{Binding SelectCardCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                         CommandParameter="{Binding}" />
                 </Border.GestureRecognizers>
 
                 <!--#region Selected or dimmed -->
