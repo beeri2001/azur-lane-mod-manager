@@ -482,7 +482,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       the Windows Sandbox (recorded): an import of 13 mods, Admiral Hipper's see-through preview getting a PNG card
       image (322 KB, next to its 761 KB preview) shown on its card, a preview chosen for a mod on its details page and
       saved, which made a JPEG card image (25 KB) the library showed, and a zoom of 2 set on the mod server shown on
-      the details page.
+      the details page. Found after the commit: the library gave the details page the address its card showed, which
+      had become the card image, so a mod with one showed its card image as the whole preview; the library now gives
+      the details page the whole preview's address (checked again in the Windows Sandbox, with the zoom).
    3. The editor, as in its mockup: the Card tab (drag, the scroll wheel and a
       slider to zoom, the square always filled, Reset) and the Details page tab (the zoom, with an upright and a
       sideways preview), the whole image with the card's part marked, the small previews of how the phone shows them,

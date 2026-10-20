@@ -544,7 +544,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     private async Task OpenModAsync(ModCard card)
     {
-        Uri? previewUri = _previewUrisById.GetValueOrDefault(card.Id);
+        // The whole preview, not the card's picture, which may be the small card image.
+        DiscoveredApi? api = FindApi();
+        Uri? previewUri = api is not null && card.Mod.HasPreviewImage ? _modCatalogClient.GetPreviewUri(api, card.Mod) : null;
 
         _modDetailsViewModel.Show(card, previewUri);
         await _navigationService.PushAsync<ModDetailsViewModel>();
