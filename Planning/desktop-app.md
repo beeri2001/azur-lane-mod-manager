@@ -395,8 +395,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       a card of its own at the end, a copy whose edit fails deleted again): `ModEditClient` also duplicates and
       deletes a mod. `ModEditService.SaveAsNewAsync` copies the mod under the details' name and edits the copy to the
       rest of them (only when more than the name changed); when that edit does not get through, the copy is deleted
-      again, and when even that fails the page says a copy with only the new name was left (`CopyLeft`).
-      `ModEditService.DeleteAsync` deletes a mod (`ModDeleteOutcome`: deleted, also when it was gone already; in use;
+      again, and when even that fails the page says a copy with only the new name was left (`CopyLeft`), and marks
+      that name as taken at once (2026-10-20). `ModEditService.DeleteAsync` deletes a mod (`ModDeleteOutcome`: deleted, also when it was gone already; in use;
       failed). They publish `ModCopied` and `ModsDeleted` (`ModDeleted` until part 5), and the library reads the
       catalog again. On the page, the
       changes card has Discard, Save as new mod and Save; Save as new mod needs a name other than the mod's, which the

@@ -782,6 +782,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         if (result.EditedMod is null)
         {
+            // The copy left on the mod server has the new name, so it is taken now.
+            if (result.Outcome == ModEditOutcome.CopyLeft)
+                _takenNames.Add(_metadataValidator.NormalizeName(details.Name));
+
             ShowSaveFailure(failureTexts[result.Outcome]);
             return;
         }
