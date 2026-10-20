@@ -1,6 +1,6 @@
 # Image display settings for the previews
 
-- **Status:** Being built (step 5 of the desktop app, [desktop-app.md](../desktop-app.md)): the fixed card frame is built, as a square (2026-10-13, filled and centred, see [mod-card-size-setting.md](mod-card-size-setting.md)); the Api keeps the placement and the card image (2026-10-20); the desktop app's card image, the editor and the phone's side follow
+- **Status:** Being built (step 5 of the desktop app, [desktop-app.md](../desktop-app.md)): the fixed card frame is built, as a square (2026-10-13, filled and centred, see [mod-card-size-setting.md](mod-card-size-setting.md)); the Api keeps the placement and the card image, and the desktop app makes and shows the card image and the details zoom (2026-10-20); the editor and the phone's side follow
 - **Origin:** user, 2026-09-26 ("I would like the cards and the detail page to show the preview in a manner that looks good, instead of the full image like now")
 - **Related:** [mod-card-size-setting.md](mod-card-size-setting.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
 
@@ -95,6 +95,9 @@ use a smaller file?"
 - 2026-10-20, the Api (step 5, part 1): `ModPreviewPlacement` and `HasCardImage` on a mod, the card image uploaded with
   a draft and an edit and copied with a duplicate, `GET /mods/{id}/card-image`; a card image goes with the preview it
   was made from ([api.md](../api.md), "The card image and the preview's placement").
+- 2026-10-20, the desktop app's card image (step 5, part 2): made with Windows' imaging whenever the app sends a
+  preview (an import, a replaced preview), at most 512 by 512, a JPEG or (with see-through pixels) a PNG; the library's
+  cards show it, and the details page applies the details zoom.
 
 ## Open points
 

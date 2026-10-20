@@ -6,13 +6,15 @@ using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
 /// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview
-/// from this PC and is then committed, which adds the mod to the library. Each draft gets its id from the app, before it
+/// from this PC, and a card image made from the preview (centred, as a new mod's placement is), and is then committed,
+/// which adds the mod to the library. Each draft gets its id from the app, before it
 /// starts, so a draft the mod server opened without its answer arriving is known too. A mod that fails does not stop the
 /// others; its draft is dropped when the mod server can still be reached, and is otherwise left as an unfinished upload.
 /// The upload reports one progress step per mod, publishes <see cref="ModsUploaded"/> when it ends, and has the failed
@@ -21,6 +23,7 @@ namespace AzurLaneModManager.DesktopApp.ModUpload;
 public sealed class ModUploadService
 {
     private readonly ModDraftClient _modDraftClient;
+    private readonly ICardImageMaker _cardImageMaker;
     private readonly IProgressService _progressService;
     private readonly IEventBus _eventBus;
     private readonly FailedUploadService _failedUploadService;
@@ -28,9 +31,10 @@ public sealed class ModUploadService
     // The names of the mods being uploaded, by the id their progress step carries, for the progress window.
     private readonly ConcurrentDictionary<Guid, string> _modNamesByStepId = new ConcurrentDictionary<Guid, string>();
 
-    public ModUploadService(ModDraftClient modDraftClient, IProgressService progressService, IEventBus eventBus, FailedUploadService failedUploadService, UnfinishedUploadService unfinishedUploadService)
+    public ModUploadService(ModDraftClient modDraftClient, ICardImageMaker cardImageMaker, IProgressService progressService, IEventBus eventBus, FailedUploadService failedUploadService, UnfinishedUploadService unfinishedUploadService)
     {
         _modDraftClient = modDraftClient;
+        _cardImageMaker = cardImageMaker;
         _progressService = progressService;
         _eventBus = eventBus;
         _failedUploadService = failedUploadService;
@@ -102,6 +106,23 @@ public sealed class ModUploadService
     {
         mod.TrimDraft();
 
+        // The preview is read before the draft starts, as the draft says whether a card image follows: a preview
+        // Windows cannot read as an image gets none.
+        byte[]? preview;
+        byte[]? cardImage;
+        try
+        {
+            string? previewPath = mod.ProposedMod.PreviewImagePath;
+            preview = previewPath is null ? null : await File.ReadAllBytesAsync(previewPath);
+            cardImage = preview is null ? null : await _cardImageMaker.MakeAsync(preview, new ModPreviewPlacement());
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return new ModUploadResult(mod, ModUploadOutcome.FileUnreadable, null);
+        }
+
+        mod.Draft.HasCardImage = cardImage is not null;
+
         try
         {
             await _modDraftClient.StartAsync(api, draftId, mod.Draft, CancellationToken.None);
@@ -118,7 +139,7 @@ public sealed class ModUploadService
 
         try
         {
-            await SendFilesAsync(api, draftId, mod);
+            await SendFilesAsync(api, draftId, mod, preview, cardImage);
             await _modDraftClient.CommitAsync(api, draftId, CancellationToken.None);
             return new ModUploadResult(mod, ModUploadOutcome.Uploaded, null);
         }
@@ -134,7 +155,7 @@ public sealed class ModUploadService
         }
     }
 
-    private async Task SendFilesAsync(DiscoveredApi api, Guid draftId, ReviewedMod mod)
+    private async Task SendFilesAsync(DiscoveredApi api, Guid draftId, ReviewedMod mod, byte[]? preview, byte[]? cardImage)
     {
         foreach (ProposedFile file in mod.Files)
         {
@@ -142,12 +163,11 @@ public sealed class ModUploadService
             await _modDraftClient.UploadFileAsync(api, draftId, file.TargetPath!, content, CancellationToken.None);
         }
 
-        string? previewPath = mod.ProposedMod.PreviewImagePath;
-        if (previewPath is null)
-            return;
+        if (preview is not null)
+            await _modDraftClient.UploadPreviewAsync(api, draftId, new MemoryStream(preview), CancellationToken.None);
 
-        await using FileStream preview = File.OpenRead(previewPath);
-        await _modDraftClient.UploadPreviewAsync(api, draftId, preview, CancellationToken.None);
+        if (cardImage is not null)
+            await _modDraftClient.UploadCardImageAsync(api, draftId, new MemoryStream(cardImage), CancellationToken.None);
     }
 
     // What arrived goes; when the mod server cannot be told, the draft stays as an unfinished upload, to be dropped later.

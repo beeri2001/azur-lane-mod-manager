@@ -262,13 +262,14 @@
              a frame as tall as the page and as wide as the image's shape makes that, so an upright image shows whole; an
              image too wide for the band fills the band and loses its sides. Unlike the phone, the band starts at the
              page's left edge and the frame keeps to it: the image comes out of the sidebar, its left edge fading from the
-             sidebar's colour, and its right edge fades into the page. Not the card's picture: a card will show the crop
+             sidebar's colour, and its right edge fades into the page. Not the card's picture: a card shows the crop
              saved in the preview editor, this page the whole image with its own zoom. Behind a preview sits the card's
              quiet grey; without one, the card's placeholder colour. The image fades in once it is loaded. -->
         <Grid x:Name="PreviewBand"
               HorizontalOptions="Start">
             <Grid x:Name="PreviewFrame"
                   HorizontalOptions="Start"
+                  IsClippedToBounds="True"
                   BackgroundColor="{Binding Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
@@ -277,9 +278,11 @@
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
+                <!-- The saved zoom enlarges the image around its middle; the frame cuts off what it pushes out. -->
                 <Image x:Name="PreviewImage"
                        Source="{Binding Preview}"
                        IsVisible="{Binding HasPreview}"
+                       Scale="{Binding PreviewZoom}"
                        Opacity="0"
                        Aspect="AspectFill" />
 

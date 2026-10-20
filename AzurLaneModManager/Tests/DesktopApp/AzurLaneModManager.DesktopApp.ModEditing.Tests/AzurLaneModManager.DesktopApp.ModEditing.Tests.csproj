@@ -12,6 +12,7 @@
     <!-- The edits go to the real Api, in-process: over a temporary data directory and without advertising itself on the
          network (ApiTestHost). -->
     <ProjectReference Include="..\..\Api\AzurLaneModManager.Api.Tests.Support\AzurLaneModManager.Api.Tests.Support.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Tests.Support\AzurLaneModManager.DesktopApp.Tests.Support.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
   </ItemGroup>
 

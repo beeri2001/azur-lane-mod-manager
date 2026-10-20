@@ -84,15 +84,16 @@ in the smallest window, four in the design's; at 140 the fixed-height text made 
 "Styling"), without the install state; the preview is square in both apps (`ModCard.PreviewHeightPerWidth`), so a preview
 position saved later looks the same everywhere. `ModCatalogClient` (in `ApiIntegration`, not through the system's proxy)
 reads the catalog (`GET /mods`) each time the page shows and when the search for the mod server ends, keeping a card per
-mod as the phone does; a preview is shown straight from the mod server (`GET /mods/{id}/preview`, with the mod's revision in the
-address so a changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
+mod as the phone does; a preview is shown straight from the mod server (the card image, `GET /mods/{id}/card-image`,
+when the mod has one since step 5, otherwise `GET /mods/{id}/preview`; with the mod's revision in the address so a
+changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
 once it was filtered out and shown again). While the mod server is looked for, the cards that show stay (or the library
 says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed
 band was its look, not its layout): a dark page whatever the theme, the whole preview on the left with the name and the
 summary over its darkened bottom, and the ship, type, subtype, authors, description, source, tags and game files in the
-phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card will show the
+phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card shows the
 crop saved in the preview editor and the details the whole image with a zoom of its own. As on the phone, the image is
 as tall as the page in a frame as wide as its shape makes that, within a band of the page's width: here from the left
 edge, coming out of the sidebar with a short fade from the sidebar's colour, to two thirds of the page, where the
@@ -468,6 +469,20 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    2. The desktop app's card image: made from the preview at the crop, 512 by 512, and sent with the import's upload
       and with a preview replaced on the details page; the library's cards show it when the mod has one, and the
       details page applies the zoom.
+      Done 2026-10-20: `ICardImageMaker` (in Mods) makes a card image from a preview file and a placement;
+      `WindowsCardImageMaker` (the desktop app, Windows' imaging) crops the largest square the zoom leaves, as close to
+      centred on the placement's centre as fits, scales it to at most 512 by 512, and saves a JPEG (quality 90), or a
+      PNG when the crop has see-through pixels, which a JPEG would turn black. `ModUploadService` reads the preview
+      before the draft starts and announces a card image only when one was made (a preview Windows cannot read uploads
+      without one); `ModEditService` does the same for a preview replaced on the details page, with the edit's
+      placement (a new preview starts centred), sent in the preview's progress step. The library's cards load the card
+      image when the mod has one (`ModCatalogClient.GetCardImageUri`), the whole preview otherwise; the details page
+      enlarges its preview by the saved zoom around its middle (`ModDetailsViewModel.PreviewZoom`, the image's
+      `Scale` in a frame that clips it). The tests use `TestCardImageMaker` (in `DesktopApp.Tests.Support`). Checked in
+      the Windows Sandbox (recorded): an import of 13 mods, Admiral Hipper's see-through preview getting a PNG card
+      image (322 KB, next to its 761 KB preview) shown on its card, a preview chosen for a mod on its details page and
+      saved, which made a JPEG card image (25 KB) the library showed, and a zoom of 2 set on the mod server shown on
+      the details page.
    3. The editor, as in its mockup: the Card tab (drag, the scroll wheel and a
       slider to zoom, the square always filled, Reset) and the Details page tab (the zoom, with an upright and a
       sideways preview), the whole image with the card's part marked, the small previews of how the phone shows them,

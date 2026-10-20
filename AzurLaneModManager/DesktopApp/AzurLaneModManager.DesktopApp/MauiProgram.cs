@@ -97,6 +97,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<ModEditClient>();
+        builder.Services.AddSingleton<ICardImageMaker, WindowsCardImageMaker>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);

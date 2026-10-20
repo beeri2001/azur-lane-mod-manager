@@ -2,6 +2,7 @@ using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
@@ -95,6 +96,7 @@ public sealed class ModEditServiceTests
         Assert.Equal(TestMod.HashOf(addition), Assert.Single(catalogMod.Files, file => file.TargetPath == "AssetBundles/live2d/added_bundle").ContentHash);
         Assert.True(catalogMod.HasPreviewImage);
         Assert.Equal(TestMod.PngImage, preview);
+        Assert.True(catalogMod.HasCardImage);
         ProgressSnapshot finalProgress = Assert.Single(progress, change => change.HasEnded).FinalSnapshot!;
         Assert.Equal(ModEditProgressKind.Save, finalProgress.Kind);
         Assert.Equal(3, finalProgress.DoneCount);
@@ -400,7 +402,7 @@ public sealed class ModEditServiceTests
     }
 
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus) =>
-        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), new ProgressService(eventBus), eventBus);
+        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), new TestCardImageMaker(), new ProgressService(eventBus), eventBus);
 
     // The in-process Api, as the discovery would have found it.
     private static DiscoveredApi CreateApi(ApiTestHost host) =>

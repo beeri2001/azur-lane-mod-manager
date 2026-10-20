@@ -122,6 +122,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private PreviewImage? _newPreview;
     private ImageSource? _preview;
     private double? _previewWidthPerHeight;
+    private double _previewZoom = ModPreviewPlacement.MinimumZoom;
     private string _previewText = string.Empty;
     private string _summary = string.Empty;
     private IReadOnlyList<string> _tags = [];
@@ -147,8 +148,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     /// <summary>
     /// The mod's whole preview image as the edit leaves it (the mod server's, or the one replacing it), or null when it
-    /// has none or it is still loading. Not the card's picture: a card will show the crop saved in the preview editor, the
-    /// details page the whole image with a zoom of its own.
+    /// has none or it is still loading. Not the card's picture: a card shows the crop saved in the preview editor, the
+    /// details page the whole image with a zoom of its own (<see cref="PreviewZoom"/>).
     /// </summary>
     public ImageSource? Preview
     {
@@ -163,6 +164,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         get => _previewWidthPerHeight;
         private set => SetProperty(ref _previewWidthPerHeight, value);
+    }
+
+    /// <summary>
+    /// How much <see cref="Preview"/> is enlarged around its middle (<see cref="ModPreviewPlacement.DetailsZoom"/>): the
+    /// mod server's zoom for its preview, none for a preview replacing it, which starts centred.
+    /// </summary>
+    public double PreviewZoom
+    {
+        get => _previewZoom;
+        private set => SetProperty(ref _previewZoom, value);
     }
 
     /// <summary>
@@ -652,6 +663,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         };
 
         PreviewWidthPerHeight = image?.WidthPerHeight;
+        PreviewZoom = change == ModPreviewChange.Keep && _details is not null ? _details.Mod.PreviewPlacement.DetailsZoom : ModPreviewPlacement.MinimumZoom;
         Preview = image is null ? null : ImageSource.FromStream(() => new MemoryStream(image.File));
         OnPropertyChanged(nameof(HasPreview));
 

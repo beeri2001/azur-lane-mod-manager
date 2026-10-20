@@ -16,7 +16,7 @@ namespace AzurLaneModManager.DesktopApp.ModUpload.Tests;
 public sealed class ModUploadServiceTests
 {
     [Fact]
-    public async Task UploadsReviewedModsWithTheirFilesAndPreviewAndSaysSo()
+    public async Task UploadsReviewedModsWithTheirFilesPreviewAndCardImageAndSaysSo()
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
@@ -43,8 +43,31 @@ public sealed class ModUploadServiceTests
         Assert.Equal(["Atago - Bunny", "Takao - Bunny"], names);
         Mod takao = catalog.Single(mod => mod.Name == "Takao - Bunny");
         Assert.True(takao.HasPreviewImage);
+        Assert.True(takao.HasCardImage);
+        Assert.False(catalog.Single(mod => mod.Name == "Atago - Bunny").HasCardImage);
+        ModPreviewPlacement placement = Assert.Single(services.CardImageMaker.Placements);
+        Assert.Equal((0.5, 0.5, 1.0), (placement.CardCenterX, placement.CardCenterY, placement.CardZoom));
         Assert.Equal(["AssetBundles/painting/gaoxiong_4"], takao.Files.Select(file => file.TargetPath));
         Assert.Same(results, Assert.Single(published).Results);
+    }
+
+    [Fact]
+    public async Task UploadsAModWhosePreviewMakesNoCardImageWithoutOne()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
+        services.CardImageMaker.MakesNone = true;
+
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), PlanMods(mods.Path));
+
+        Assert.Equal(ModUploadOutcome.Uploaded, Assert.Single(results).Outcome);
+        Mod takao = Assert.Single(await host.GetModsAsync());
+        Assert.True(takao.HasPreviewImage);
+        Assert.False(takao.HasCardImage);
     }
 
     [Fact]
@@ -349,9 +372,10 @@ public sealed class ModUploadServiceTests
         ModDraftClient modDraftClient = new ModDraftClient(new ApiRequestSender(host.Client));
         UnfinishedUploadService unfinished = new UnfinishedUploadService(modDraftClient, eventBus);
         FailedUploadService failedUploads = new FailedUploadService(kept.CreateStore(), unfinished, eventBus);
-        ModUploadService upload = new ModUploadService(modDraftClient, new ProgressService(eventBus), eventBus, failedUploads, unfinished);
+        TestCardImageMaker cardImageMaker = new TestCardImageMaker();
+        ModUploadService upload = new ModUploadService(modDraftClient, cardImageMaker, new ProgressService(eventBus), eventBus, failedUploads, unfinished);
 
-        return new UploadServices(upload, failedUploads, unfinished);
+        return new UploadServices(upload, failedUploads, unfinished, cardImageMaker);
     }
 
     private static DiscoveredApi CreateApi(ApiTestHost host) =>
@@ -365,11 +389,14 @@ public sealed class ModUploadServiceTests
 
         public UnfinishedUploadService Unfinished { get; }
 
-        public UploadServices(ModUploadService upload, FailedUploadService failedUploads, UnfinishedUploadService unfinished)
+        public TestCardImageMaker CardImageMaker { get; }
+
+        public UploadServices(ModUploadService upload, FailedUploadService failedUploads, UnfinishedUploadService unfinished, TestCardImageMaker cardImageMaker)
         {
             Upload = upload;
             FailedUploads = failedUploads;
             Unfinished = unfinished;
+            CardImageMaker = cardImageMaker;
         }
     }
 }

@@ -361,7 +361,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
             return;
         }
 
-        Uri previewUri = _modCatalogClient.GetPreviewUri(api, card.Mod);
+        // The card image is the card's part of the preview, made small; a mod without one yet shows its whole preview,
+        // which the card crops the same way.
+        Uri previewUri = card.Mod.HasCardImage ? _modCatalogClient.GetCardImageUri(api, card.Mod) : _modCatalogClient.GetPreviewUri(api, card.Mod);
         if (_previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri)
             return;
 
