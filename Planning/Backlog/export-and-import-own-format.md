@@ -1,7 +1,7 @@
 # Export and import mods in our own format
 
-- **Status:** Planned; the metadata file is decided (2026-10-16), the export (desktop app) and the import of it are not
-  built
+- **Status:** Being built (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file is built (2026-10-20); the
+  export (desktop app) and the import of it follow
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -25,6 +25,42 @@ file is also the marker by which the importer recognizes the format.
   game files; several are a mod pack, a directory holding one such mod directory per mod.
 - **What is imported** is any file or directory on the user's PC; it may come from our export, but may as well not.
 
+## The metadata file (built 2026-10-20, step 6 part 1 of [desktop-app.md](../desktop-app.md))
+
+`ModMetadataFile` in Mods, written by `ModMetadataFileWriter` and read by `ModMetadataFileReader`. The mod's
+directory holds the mod as `ModDirectoryLayout` lays it out (the game files at their game paths, the preview), with
+this file next to them, JSON with the web's camelCase names, indented:
+
+```json
+{
+  "formatVersion": 1,
+  "name": "Belfast · Maid",
+  "description": "In her maid outfit.",
+  "authors": ["Someone"],
+  "source": "https://example.org/belfast",
+  "category": "skin",
+  "subCategory": "live2d",
+  "characterOrShip": "Belfast",
+  "tags": ["royal navy"],
+  "files": [
+    { "targetPath": "AssetBundles/live2d/beierfasite_2", "contentHash": "<sha-256>", "contentLength": 1452340 }
+  ],
+  "preview": "preview.png",
+  "previewPlacement": { "cardCenterX": 0.5, "cardCenterY": 0.3, "cardZoom": 1.8, "detailsZoom": 1 }
+}
+```
+
+Decided 2026-10-20 (user): the preview's placement is kept, the card image is not (it is made again from the preview
+at the crop), nor the mod server's id or revision. The version is read first, and a file of another version is not
+read; this build writes and reads version 1 only. The reader checks the file against its directory: the placement
+within its limits, the game paths valid and each listed once, each file there with its size and hash, and the named
+preview a plain file name that is there (`ModMetadataFileProblem`, each with the path it is about; a file that is
+there but cannot be read is `FileUnreadable`). The details (a name, a known category) are left to the import review,
+which checks them as any proposed mod's. A null where a list or a text belongs is read as empty, and a null in a list
+is dropped. The game paths come back as the catalog writes them (`AssetBundles/live2d/x`, also when the file says
+`live2d\x`), so one game file written two ways is found as listed twice, and the hashes in lowercase. The property
+names must be written exactly; names and other text in any script are written as they are, not as `\u` escapes.
+
 ## The importer
 
 The importer must account for it: a directory with the metadata file is recognized before any other layout, and the
@@ -46,8 +82,7 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 ## Open
 
 - Whether the files the import does not use are kept (the idea above), and which kinds (images, notes, archives).
-- The metadata file's exact fields, and its versioning.
-- Optional, to be decided when the export is built (user, 2026-10-16): whether the export can also be zipped (the
-  single mod or the mod pack, as one archive).
+- ~~The metadata file's exact fields, and its versioning~~: decided and built 2026-10-20 (above).
+- ~~Whether the export can also be zipped~~: not for now (user, 2026-10-20), only directories.
 - What the import does with a metadata file that fails validation (refuse the mod, or fall back to reading it as an
   ordinary mod directory).

@@ -84,7 +84,8 @@ public static class ModDirectoryLayout
         if (segments.Length > 1 && string.Equals(segments[0], AzurLaneFileConstants.AssetBundlesDirectory, StringComparison.OrdinalIgnoreCase))
             segments = segments[1..];
 
-        if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':')))
+        // A control character (a NUL from a JSON file, say) is no file name on any system.
+        if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':') || segment.Any(char.IsControl)))
             throw new InvalidDataException($"'{targetPath}' is not a valid path for a mod file.");
 
         if (string.Equals(segments[0], EditDirectoryName, StringComparison.OrdinalIgnoreCase))

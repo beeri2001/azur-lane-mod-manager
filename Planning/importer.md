@@ -287,8 +287,9 @@ only need the right extension and a size), and the plan it must give. They are m
 - **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
   by the suite will carry a metadata file, `mod-metadata.almm.json` in the mod's root directory (decided 2026-10-16:
   the game files, the preview and all the catalog's metadata). The importer must recognize such a directory before any
-  other layout, validate the file, and take the metadata from it instead of guessing it from names. Not built yet: the
-  file's exact fields are not designed.
+  other layout, validate the file, and take the metadata from it instead of guessing it from names. The file is built
+  (2026-10-20: `ModMetadataFile`, its fields in the backlog item); the importer's part is step 6, part 4 of
+  [desktop-app.md](desktop-app.md).
 - The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
   `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
   `ImportPlanner` is in `AzurLaneModManager/Shared/AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").

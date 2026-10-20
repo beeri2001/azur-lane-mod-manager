@@ -519,7 +519,37 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       editor's crop, its details at a zoom of 1.55, and after the zoom was set to 1 on the mod server, the new
       revision's images downloaded again and the whole preview shown.
    Step 5 done 2026-10-20.
-6. The export.
+6. The export, and the import of what it writes
+   ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)), in four parts, each its own commit
+   and test round, on `feature/desktop-export` from `feature/desktop-preview-editor` (user, 2026-10-20: neither
+   merged yet). Decided 2026-10-20 (user): the importer's part is the last part of this step; no zip for now, only
+   directories; the metadata file keeps the catalog's details, the game files (game path, hash, size), the preview
+   file and the preview's placement (the card's crop and the details zoom), with a format version, but not the card
+   image (made again from the preview and the crop) nor the mod server's id or revision; an export whose directory
+   exists already is refused, and nothing is overwritten.
+   1. The format: `mod-metadata.almm.json`'s fields and version, written and read by one shared type, and checked when
+      it is read (a known version, every listed file present with its size and hash, the preview present when
+      named). Tested on its own.
+      Done 2026-10-20: `ModMetadataFile` (with `ModMetadataFileEntry` per game file) in Mods, next to
+      `ModDirectoryLayout`, whose layout the directory has; `ModMetadataFileWriter` writes it (indented JSON, the web's
+      camelCase names) and `ModMetadataFileReader` reads and checks it (`ModMetadataFileReading`, with a
+      `ModMetadataFileIssue` per `ModMetadataFileProblem`). The details are left to the import review, which checks
+      them as any proposed mod's, so a file with an unknown category can still be fixed there; the version is read
+      first, and only version 1 is read. The game paths come back as the catalog writes them ("AssetBundles/...",
+      also from "live2d\x"), the hashes in lowercase; text in any script is written as it is. A game path with a
+      control character is no game path anywhere now (`ModDirectoryLayout.GetRelativeFilePath`, the Api's too). The
+      fields are in the backlog item. Tested in `ModMetadataFileTests`.
+   2. The export's service: the selected mods' files and previews are downloaded from the mod server into a directory
+      of their own, one directory per mod (named after the mod), with the metadata file; several mods are a mod pack,
+      a directory of such mod directories. Progress in the progress window, one step per mod; a mod that fails does
+      not stop the others, and what it wrote is deleted. Tested against the real Api in-process.
+   3. The export's dialog, as in the mockup: Export in the library's selection bar opens it over the library, with the
+      mods' names and size, the mod pack's name (for several), where to save (Windows' directory picker), what is
+      written, and Cancel and Export. Tested in the Windows Sandbox (recorded).
+   4. The import of our format: a directory with the metadata file, or a mod pack of them, is recognized before any
+      other layout, its file is checked, and the proposed mod takes its details and placement from it; the upload
+      sends the placement, and the card image is made at that crop. Tested on its own and in the Windows Sandbox: an
+      export imported again on an empty mod server comes back as it was.
 7. Maintenance.
 
 ### Open questions
