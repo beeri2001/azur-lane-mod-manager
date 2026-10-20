@@ -49,6 +49,14 @@ public static class ModDirectoryLayout
     // Not allowed in a file name on Windows; used on every system so a mod directory can be moved between them.
     private static readonly char[] ForbiddenCharacters = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
+    // Device names Windows does not allow as a file name, also with an extension ("CON.txt").
+    private static readonly HashSet<string> ReservedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
     private static readonly Dictionary<string, string> ExtensionsByContentType = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [PngContentType] = PngExtension,
@@ -68,6 +76,21 @@ public static class ModDirectoryLayout
     /// </summary>
     public static string GetDirectoryName(Guid modId, string modName) =>
         $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
+
+    /// <summary>
+    /// <paramref name="name"/> as a directory name that every system takes: the characters Windows does not allow in a
+    /// file name replaced, cut to a readable length, without trailing dots or spaces ("mod" for a name with nothing left),
+    /// and a device name Windows keeps for itself given an underscore ("Con" gives "Con_"). An exported mod's or mod
+    /// pack's directory is named so.
+    /// </summary>
+    public static string GetSafeName(string name)
+    {
+        string safeName = MakeSafeName(name);
+        int dotIndex = safeName.IndexOf('.');
+        int baseLength = dotIndex >= 0 ? dotIndex : safeName.Length;
+
+        return ReservedNames.Contains(safeName[..baseLength].TrimEnd()) ? safeName.Insert(baseLength, ReplacementCharacter.ToString()) : safeName;
+    }
 
     /// <summary>
     /// The path of a mod file inside its mod's directory, from the file's game path ("AssetBundles/live2d/x" gives

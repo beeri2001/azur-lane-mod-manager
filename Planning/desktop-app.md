@@ -32,7 +32,8 @@ details' fields at their smallest width still fit side by side.
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
 here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events) and
-`DesktopApp.ModEditing` (editing a mod already on the mod server); the upload's models are in
+`DesktopApp.ModEditing` (editing a mod already on the mod server) and `DesktopApp.ModExport` (exporting mods into
+directories on this PC, since 2026-10-20); the upload's models are in
 `DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
@@ -543,6 +544,20 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       of their own, one directory per mod (named after the mod), with the metadata file; several mods are a mod pack,
       a directory of such mod directories. Progress in the progress window, one step per mod; a mod that fails does
       not stop the others, and what it wrote is deleted. Tested against the real Api in-process.
+      Done 2026-10-20: `ModExportService` in a project of its own (`DesktopApp.ModExport`). One mod is exported into
+      a directory named after it (`ModDirectoryLayout.GetSafeName`), several into the mod pack's directory, each in a
+      directory named after the mod (names that come out the same get " (2)"); an export whose directory exists, or
+      whose destination does not, does not start (`ModExportStatus`). The export is written into a working directory
+      next to it (`.almm-export-<id>`) and moved into place when done, so a directory that takes its name meanwhile is
+      neither written into nor deleted; device names Windows keeps for itself get an underscore ("Con_"). Each mod's
+      game files are downloaded to their places and checked against the catalog's hashes, the preview is named for
+      what the mod server says it is, and
+      `ModMetadataFileWriter` writes the metadata file; a mod that fails (`ModExportOutcome`: the mod server, or
+      writing on this PC) has its directory deleted, and a mod pack none of whose mods was exported is deleted too. The
+      downloads stream into the files (`ModDownloadClient`, through `ApiRequestSender.SendForDownloadAsync`, which
+      hands back the answer once its headers arrive); a mod server that stops sending for a minute fails the mod. The
+      progress window says "Exporting mods", the count and
+      "Exporting Belfast · Maid". Tested in `ModExportServiceTests`.
    3. The export's dialog, as in the mockup: Export in the library's selection bar opens it over the library, with the
       mods' names and size, the mod pack's name (for several), where to save (Windows' directory picker), what is
       written, and Cancel and Export. Tested in the Windows Sandbox (recorded).

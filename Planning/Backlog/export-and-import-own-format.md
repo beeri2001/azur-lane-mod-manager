@@ -1,7 +1,7 @@
 # Export and import mods in our own format
 
-- **Status:** Being built (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file is built (2026-10-20); the
-  export (desktop app) and the import of it follow
+- **Status:** Being built (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file and the export's service
+  (`ModExportService`) are built (2026-10-20); the export's dialog and the import of it follow
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)

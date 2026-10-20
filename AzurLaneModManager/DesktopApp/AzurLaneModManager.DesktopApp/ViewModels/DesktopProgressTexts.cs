@@ -1,4 +1,5 @@
 using AzurLaneModManager.DesktopApp.ModEditing;
+using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Progress;
@@ -7,9 +8,9 @@ using AzurLaneModManager.Progress.Ui;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods, with how many mods
-/// are done and which one is being uploaded, the save of an edited mod, with how many files are sent and which one, and
-/// adding a tag to or deleting several mods, with how many are done.
+/// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods and the export of
+/// mods, each with how many mods are done and which one it works on, the save of an edited mod, with how many files are
+/// sent and which one, and adding a tag to or deleting several mods, with how many are done.
 /// </summary>
 public sealed class DesktopProgressTexts : IProgressTexts
 {
@@ -18,14 +19,17 @@ public sealed class DesktopProgressTexts : IProgressTexts
         [ModUploadProgressKind.Upload] = DisplayableText.Progress.UploadingMods,
         [ModEditProgressKind.Save] = DisplayableText.Progress.SavingMod,
         [ModEditProgressKind.AddTag] = DisplayableText.Progress.AddingTag,
-        [ModEditProgressKind.Delete] = DisplayableText.Progress.DeletingMods
+        [ModEditProgressKind.Delete] = DisplayableText.Progress.DeletingMods,
+        [ModExportProgressKind.Export] = DisplayableText.Progress.ExportingMods
     };
 
     private readonly ModUploadService _modUploadService;
+    private readonly ModExportService _modExportService;
 
-    public DesktopProgressTexts(ModUploadService modUploadService)
+    public DesktopProgressTexts(ModUploadService modUploadService, ModExportService modExportService)
     {
         _modUploadService = modUploadService;
+        _modExportService = modExportService;
     }
 
     public string DescribeOperation(ProgressSnapshot operation) =>
@@ -41,21 +45,33 @@ public sealed class DesktopProgressTexts : IProgressTexts
             : DisplayableText.Progress.ModCount(operation.DoneCount, operation.TotalCount);
     }
 
-    // The upload's steps carry the id the upload gave each mod, by which it knows the mod's name; a save's steps carry
-    // the game path of the file they send, or none for the preview. Tagging or deleting several mods shows only the count.
+    // The upload's steps carry the id the upload gave each mod, by which it knows the mod's name, and the export's the
+    // mod's own id; a save's steps carry the game path of the file they send, or none for the preview. Tagging or deleting
+    // several mods shows only the count.
     public string? DescribeDetail(ProgressSnapshot operation)
     {
         ProgressStepSnapshot? step = operation.CurrentStep;
-        if (step is null || !Equals(operation.Kind, ModUploadProgressKind.Upload) && !Equals(operation.Kind, ModEditProgressKind.Save))
+        if (step is null)
             return null;
 
         if (Equals(operation.Kind, ModEditProgressKind.Save))
             return step.FilePath is null ? DisplayableText.Progress.UploadingPreview : DisplayableText.Progress.UploadingFile(step.FilePath);
 
-        if (step.ModId is not Guid stepId)
+        if (step.ModId is not Guid modId)
             return null;
 
-        string? modName = _modUploadService.FindModName(stepId);
-        return modName is null ? null : DisplayableText.Progress.Uploading(modName);
+        if (Equals(operation.Kind, ModUploadProgressKind.Upload))
+        {
+            string? uploadedName = _modUploadService.FindModName(modId);
+            return uploadedName is null ? null : DisplayableText.Progress.Uploading(uploadedName);
+        }
+
+        if (Equals(operation.Kind, ModExportProgressKind.Export))
+        {
+            string? exportedName = _modExportService.FindModName(modId);
+            return exportedName is null ? null : DisplayableText.Progress.Exporting(exportedName);
+        }
+
+        return null;
     }
 }
