@@ -24,13 +24,15 @@ one shows, and choosing the section that shows already goes back to its first pa
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
 three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
-counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import is being built (step 3 of "The order to
-build it in"). The window opens at 1280 by 800 and is at least 960 by 600 (decided while
-building, as the user left it open: the sidebar, three status cards and two columns of cards still fit).
+counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import (step 3 of "The order to build it in")
+and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
+2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
+details' fields at their smallest width still fit side by side.
 
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
-here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events); its models are in
+here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events) and
+`DesktopApp.ModEditing` (editing a mod already on the mod server); the upload's models are in
 `DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
@@ -96,7 +98,7 @@ as tall as the page in a frame as wide as its shape makes that, within a band of
 edge, coming out of the sidebar with a short fade from the sidebar's colour, to two thirds of the page, where the
 phone's band ends; an upright image shows whole, a wide one fills the band and loses its sides, and a wider window
 shows more. The view model loads the image and reads its shape, and the image fades in once loaded, as the phone's. Selecting
-several mods, editing and deleting come with step 4. Checked in Windows Sandbox on a test catalog of six mods (two with a
+several mods, editing and deleting came with step 4 (see "The order to build it in"). Checked in Windows Sandbox on a test catalog of six mods (two with a
 preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
 back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the
 same way.
@@ -228,11 +230,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 1. The window, the home page and the sidebar, the connection to the Api (and starting it), and the settings. Done
    2026-10-17.
 2. The library, read only. Done 2026-10-17.
-3. The import review and the upload, in five parts, each its own commit and test round (user, 2026-10-17):
+3. The import review and the upload, in five parts (six in the end), each its own commit and test round (user,
+   2026-10-17). Done 2026-10-18.
    1. The client for the Api's drafts: `ModDraftClient` (in `ApiIntegration`) starts a draft, sends its files and
       preview, commits or cancels it, and lists the drafts never committed; a refusal the Api names comes back as a
-      `ModDraftRefusedException` with a `ModDraftRefusal` (invalid, not found, conflict). Tested against the real Api
-      in-process. Done 2026-10-17.
+      `ModServerRefusedException` with a `ModServerRefusal` (invalid, not found, conflict; named for drafts only until
+      step 4). Tested against the real Api in-process. Done 2026-10-17.
    2. The import's start page: choose a directory or a file, or drop one on the window. Done 2026-10-17:
       `ImportPage` (`ImportViewModel`) with a drop area (a drop from the Explorer; the first of several dropped is
       taken) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
@@ -327,11 +330,123 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       name and a locked file failed, both were kept with their reasons, the database held one row per failed upload,
       proposal and file; once the name was free one was uploaded and its rows went, the other failed again and kept
       its rows, and once the file was unlocked it was uploaded too.
-4. Editing and deleting mods (with the Api's edit endpoint), and selecting several.
-5. The preview editor and the small card image.
+4. Editing and deleting mods (with the Api's edit endpoint), and selecting several, in five parts, each its own commit
+   and test round (user, 2026-10-18). Done 2026-10-20.
+   1. The groundwork. Done 2026-10-18: the rules of a mod's metadata (a name, a known category and, for a skin, a known
+      subcategory, and names compared without their surrounding spaces and letter case) moved from the import review
+      into `ModMetadataValidator` in Mods (`ModMetadataProblem`), which `ImportReviewValidator` uses and the editing will
+      too. `ModEditClient` (in `ApiIntegration`) edits a mod in the same steps as `ModDraftClient` uploads one (start,
+      files, preview, commit or cancel); both send through `ApiRequestSender`, which turns a refusal the mod server
+      names into a `ModServerRefusedException`. Tested against the real Api in-process.
+   2. Editing the details on the details page: its fields editable, as in the mockup, with a bar saying what changed and
+      Discard and Save, and the validation of the import review. The page edits its own copy of the mod, not the
+      catalog's. Leaving the page with changes asks first.
+      Done 2026-10-18: `EditedModDetails` (in `DesktopApp.ModEditing`) is the page's copy of a mod's details and names
+      what changed (`ModDetailsField`; spaces around a value and an empty value are no change); `ModEditService` saves
+      it as an edit that keeps every file and the preview, tells the app (`ModEdited`, the library reloads), and says
+      why a save failed (`ModEditOutcome`: refused, for a taken name or a mod being edited elsewhere; the mod gone;
+      failed), cancelling the edit it started. Tested against the real Api in-process. The page's fields are editable
+      (the tags as chips with an entry to add one); its problems are the import review's, a name taken by another mod
+      or a draft among them. The changes are the last card of the details (user, 2026-10-18: not floating over the
+      fields), with what changed and Discard and Save; Save waits for the problems to be solved, and while it runs the
+      fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar and when the
+      sidebar's library is chosen again. Checked in the Windows Sandbox against the test Api: the name, the authors,
+      the description and the tags were changed and saved (the mod's revision went up, the library showed the new
+      name), a taken name was named as a problem, and each way of leaving asked, Discard going back to the library.
+   3. The files and the preview (user, 2026-10-18): per file, each row of the game files can be replaced by choosing a
+      file or by dropping one on the row, and removed; a drop area of its own takes new files. Which game file a new
+      file is (user, 2026-10-19: by its name, or by the game directory it comes from): a file from inside a game
+      directory (`live2d/`, letter case ignored, extra words after the name allowed, as the importer has them) goes to
+      that game directory; otherwise to the game directory of the mod's files with its name, when they are all in one
+      (the same name is often in several, `painting/` and `shipyardicon/`); otherwise the user picks the game
+      directory, as for a loose bundle in the import review. A file whose game path the mod has already replaces that
+      file. Telling it from inside the bundle is an idea for later
+      ([backlog](Backlog/game-file-from-bundle-contents.md)). The preview can be replaced or removed. The upload shows
+      in the progress window, as the import's.
+      Done 2026-10-19: `EditedModDetails` holds the mod's files as the edit leaves them (`EditedModFile`: kept, replaced
+      or added, with the file on this PC) and the preview's change, says what keeps them from being saved
+      (`ModFilesProblem`: no files left, an added file without a game directory), and its edit start keeps the
+      unchanged files and announces the sent ones. `AddedFileFinder` turns what was dropped or chosen into files: a
+      directory gives the files in the game directories below it, so a mod's whole directory can be dropped and its
+      preview and notes are left out. `ModEditService` sends the files and the preview with one progress step each
+      (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
+      be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each
+      game file row says whether it is new or replaced and where from, with Replace (Windows' picker, or a file
+      dropped on the row) and remove; under the rows the game directory choice shows for files without one, and a
+      drop area adds files or a directory (or Choose files). The preview's card has a drop area as the files' one
+      (user, 2026-10-19: so it is clear both take drops), saying what happens to the preview, with Replace, and Remove
+      by its title; an image dropped on it or on the preview on the left replaces it (user, 2026-10-19), and the page
+      shows the new image. `DroppedPathReader` takes the drops from the Explorer, for the import page too. Only the
+      drop areas take a drop: the text fields refuse drops, and the window refuses every drag no drop area took
+      (before, once a drag had crossed a drop area, the rest of the window went on offering "Copy").
+      Found while testing and changed: the rows, the preview's card and the changes' card lay out their text over
+      the card's whole width, with the buttons on a line of their own; the page no longer jumps up to the name when
+      a row is removed or a picker closes (Windows gave the name field the focus, so what was typed next changed the
+      name); every field of the details has a line of its own (user, 2026-10-19: the name first); the fields are 45%
+      of the page but at least 440 wide, and the window is at least 1100 by 640 (user, 2026-10-19). Checked in the
+      Windows Sandbox against the test Api with Windows' pickers: a file replaced, two added (one from a game
+      directory, one placed with the game directory choice), a new preview, saved (revision 3, the files and the
+      preview as sent); then a file and the preview removed and saved (revision 4). Drops cannot be tested in the
+      sandbox; the user tried them on this PC: a file on a row, a mod's directory and a loose file on the files' drop
+      area, an image on the preview's card and on the preview, and the window refusing drags elsewhere.
+   4. "Save as new mod" (the mod is duplicated, then the copy edited, see "What the Api still needs") and deleting a
+      mod, after asking.
+      Done 2026-10-19 (user, 2026-10-19: Save as new mod in the changes card, the page then shows the copy, Delete in
+      a card of its own at the end, a copy whose edit fails deleted again): `ModEditClient` also duplicates and
+      deletes a mod. `ModEditService.SaveAsNewAsync` copies the mod under the details' name and edits the copy to the
+      rest of them (only when more than the name changed); when that edit does not get through, the copy is deleted
+      again, and when even that fails the page says a copy with only the new name was left (`CopyLeft`), and marks
+      that name as taken at once (2026-10-20). `ModEditService.DeleteAsync` deletes a mod (`ModDeleteOutcome`: deleted, also when it was gone already; in use;
+      failed). They publish `ModCopied` and `ModsDeleted` (`ModDeleted` until part 5), and the library reads the
+      catalog again. On the page, the
+      changes card has Discard, Save as new mod and Save; Save as new mod needs a name other than the mod's, which the
+      card says while it is the same. The last card deletes the mod after asking, and the page goes back to the
+      library; while it is deleted, nothing on the page can be changed. Tested against the real Api in-process.
+      Found while testing and changed (user, 2026-10-19): a game file's row shows its name with the badge, Replace and
+      remove on one line, and under it its game directory and size (a replaced file's old and new size); the rows are
+      sorted by game directory, then name. Buttons say what they do, without an ellipsis ("Replace", "Choose files",
+      "Delete mod"), and the drop areas' hints no longer end in ", or".
+      Checked in the Windows Sandbox against the test Api: a changed description with the mod's own name (Save as new
+      mod dimmed, with the note), then a new name and Save as new mod (the original kept at its revision, the copy with
+      the name and the description, shown on the page), the copy renamed with Save (the name on the left followed),
+      and the copy deleted (gone from the catalog and its directory, the library showing the five mods again).
+   5. Selecting several mods in the library (Ctrl+click, Shift+click; the selected card's outline tried in a couple of
+      versions), with the bar of the mockup: select all, add a tag, delete. The export comes with step 6.
+      Done 2026-10-20 (user, 2026-10-19: while cards are selected a plain click selects or deselects too, as in the
+      mockup; the bar takes the title row's place and the search and filters stay; the tag is typed in a box in the
+      bar): `ModCard.IsSelected` (shared with the phone, which does not select). Ctrl+click selects or deselects a card,
+      Shift+click selects from the last card clicked that way to this one and deselects the others, as in Windows'
+      Explorer; with cards selected, the bar shows how many, Select all (the cards shown), Add tag, Delete and stop
+      selecting, as tall as the title row so the cards do not move. A card the search or the filters hide is
+      deselected, so the bar acts only on what is shown. `ModEditService.AddTagAsync` adds a tag to several mods, one
+      edit each (a mod that has it already, in any letter case, is left alone), and `DeleteAsync` deletes several; both
+      report one progress step per mod ("Adding a tag", "Deleting mods"), go on past a mod that fails, say how many
+      failed (`ModBatchResult`), and publish one event (`ModsEdited`, `ModsDeleted`), so the library reads the catalog
+      once. Tested against the real Api in-process. While cards are selected each card has a check circle and the
+      others are dimmed; a selected card has a 4px ring around it (user, 2026-10-19: the first version, a line on the
+      card's edge, "looks awful"; then thicker, without the page showing in the corners): every card lies in a frame
+      that is see-through until it is selected, so the card keeps its size, and the card's background is on its inside
+      so its rounded edge shows no light line. Delete has Lucide's `trash-2`, the only bin in the font. Checked in the
+      Windows Sandbox against its own Api: Ctrl+click, Shift+click, a click while selecting, a tag added with Add and
+      with Enter, and two mods deleted after asking (gone from the catalog and their directories).
+      Added 2026-10-20 (user: hold to start selecting, as on a phone; the gestures bound to the view model's commands,
+      not handled in the page's code-behind): holding a card down for half a second selects it. The app has two
+      gestures of its own, used in XAML like MAUI's (`DesktopApp.Gestures`): `ClickGestureRecognizer` runs `Command`,
+      `ControlCommand` or `ShiftCommand` by the keys held down, and `LongPressGestureRecognizer` runs its command when a
+      press stays down without moving more than the 6 pixels after which the mouse drags a list. `GestureListener`
+      gives them their behaviour on Windows through a mapping on every view's handler; it follows the press at the
+      window's root, so a drag that scrolls the list ends it, and the tap Windows still raises when a held press is let
+      go is not a click. A quick second click, which Windows raises as a double tap, is a click of its own. The
+      library's view model decides what a click does (`ClickCardCommand`: open, or select while selecting). Checked in
+      the Windows Sandbox: a hold selects a card (and a second hold keeps it), a press that moves selects nothing, a
+      click while selecting adds a card, Shift+click without an earlier card selects only that one, a click with
+      nothing selected opens the details, three quick Ctrl+clicks leave a card selected, and a double click opens the
+      details once.
+5. The preview editor and the small card image. The preview's card on a mod's details page gets a button that opens
+   the preview editor with that mod selected (user, 2026-10-19).
 6. The export.
 7. Maintenance.
 
 ### Open questions
 
-None at the moment (the last ones were answered on 2026-10-16).
+None at the moment.

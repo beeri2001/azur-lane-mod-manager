@@ -22,6 +22,9 @@ public static partial class DisplayableText
         public const string UninstallingMod = "Uninstalling a mod";
         public const string CheckingInstalledMods = "Checking the installed mods";
         public const string UploadingMods = "Uploading mods";
+        public const string SavingMod = "Saving a mod";
+        public const string AddingTag = "Adding a tag";
+        public const string DeletingMods = "Deleting mods";
 
         /// <param name="modName">The mod being installed.</param>
         public static string Installing(string modName) =>
@@ -42,6 +45,12 @@ public static partial class DisplayableText
         /// <param name="modName">The mod whose files and preview are sent to the mod server.</param>
         public static string Uploading(string modName) =>
             $"Uploading {modName}";
+
+        /// <param name="filePath">The game file sent to the mod server, for example "AssetBundles/painting/belfast_tex".</param>
+        public static string UploadingFile(string filePath) =>
+            $"Uploading {filePath}";
+
+        public const string UploadingPreview = "Uploading the preview";
 
         /// <param name="filePath">The file written into the game, for example "painting/belfast_tex".</param>
         public static string Writing(string filePath) =>

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- A mod's details, laid out as the phone's details held sideways: the page is dark whatever the theme, the preview
-     shows on the left with the name in its bottom corner, and the fields lie on the right. -->
+     shows on the left with the name in its bottom corner, and the fields lie on the right, to be edited, with the game
+     files and the preview, which take files dropped from the Explorer. The last card says what changed, with Discard
+     and Save. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
              x:Class="AzurLaneModManager.DesktopApp.Pages.ModDetailsPage"
              x:DataType="viewModels:ModDetailsViewModel"
@@ -36,31 +39,216 @@
             <Setter Property="FontSize" Value="14" />
             <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
         </Style>
+
+        <!-- A text field: the field is the border, the text box inside it has no frame of its own (see MauiProgram). -->
+        <Style x:Key="TextField"
+               TargetType="Border">
+            <Setter Property="MinimumHeightRequest" Value="40" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsField}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="10" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Entry">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
+            <Setter Property="PlaceholderColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="BarButton"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!--#endregion -->
 
-        <!--#region Tag and file templates -->
-        <DataTemplate x:Key="TagTemplate"
-                      x:DataType="x:String">
-            <Border Padding="12,5"
-                    Margin="0,0,8,8"
-                    StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="15" />
-                </Border.StrokeShape>
-                <Label Text="{Binding}"
-                       FontSize="13"
-                       TextColor="{x:Static theme:AppColors.DetailsText}" />
-            </Border>
+        <!--#region Choice, tag, problem and file templates -->
+        <!-- A choice in the page's own colours (the shared ChoiceView follows the theme, and this page is always dark). The
+             choices wrap; the gap to the next one is the padding around it, as for the tags. -->
+        <DataTemplate x:Key="ChoiceTemplate"
+                      x:DataType="uiViewModels:FilterChip">
+            <ContentView Padding="0,0,8,8">
+                <Border StrokeThickness="0"
+                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectCommand}"
+                                              CommandParameter="{Binding}" />
+                    </Border.GestureRecognizers>
+                    <Grid Padding="14,9"
+                          BackgroundColor="{Binding SelectionTint}">
+                        <Label Text="{Binding Label}"
+                               FontSize="14"
+                               MaxLines="1"
+                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}">
+                            <Label.Triggers>
+                                <DataTrigger x:DataType="uiViewModels:FilterChip"
+                                             TargetType="Label"
+                                             Binding="{Binding IsSelected}"
+                                             Value="True">
+                                    <Setter Property="FontAttributes" Value="Bold" />
+                                    <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
+                </Border>
+            </ContentView>
         </DataTemplate>
 
-        <DataTemplate x:Key="GameFileTemplate"
+        <!-- The gap to the next tag is the padding around the chip: a margin was not counted when the tags measured their
+             rows, which cut the chips' bottom off. -->
+        <DataTemplate x:Key="TagTemplate"
                       x:DataType="x:String">
-            <Label Text="{Binding}"
-                   FontSize="12"
-                   FontFamily="Consolas"
-                   LineBreakMode="CharacterWrap"
-                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+            <ContentView Padding="0,0,8,8">
+                <Border Padding="12,0,4,0"
+                        HeightRequest="30"
+                        StrokeThickness="0"
+                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="15" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="{Binding}"
+                               FontSize="13"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                        <Label Text="{x:Static theme:AppIcons.X}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="14"
+                               WidthRequest="22"
+                               HeightRequest="22"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                               SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveTag}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding RemoveTagCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
+                                                      CommandParameter="{Binding}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                </Border>
+            </ContentView>
+        </DataTemplate>
+
+        <!-- The sentence takes the width that is left and wraps in it. -->
+        <DataTemplate x:Key="ProblemTemplate"
+                      x:DataType="x:String">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="10">
+                <Ellipse WidthRequest="8"
+                         HeightRequest="8"
+                         VerticalOptions="Center"
+                         Fill="{x:Static theme:AppColors.StatusProblem}" />
+                <Label Grid.Column="1"
+                       Text="{Binding}"
+                       FontSize="14"
+                       VerticalOptions="Center"
+                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- A game file: its name, with its badge, Replace and remove on the same line; under it its game directory and
+             size, and where a new or replaced file comes from. A file dropped on the row replaces it. -->
+        <DataTemplate x:Key="GameFileTemplate"
+                      x:DataType="viewModels:GameFileRow">
+            <Border Padding="12,8,6,8"
+                    StrokeThickness="0"
+                    BackgroundColor="{x:Static theme:AppColors.DetailsField}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <DropGestureRecognizer DragOver="OnFileDragOver"
+                                           Drop="OnFileDrop" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="6"
+                      RowSpacing="2">
+                    <Label Text="{Binding Name}"
+                           FontSize="13"
+                           FontFamily="Consolas"
+                           LineBreakMode="CharacterWrap"
+                           VerticalOptions="Center"
+                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                    <Label Grid.Row="1"
+                           Grid.ColumnSpan="4"
+                           Text="{Binding Details}"
+                           FontSize="12"
+                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                    <Label Grid.Row="2"
+                           Grid.ColumnSpan="4"
+                           Text="{Binding Source}"
+                           IsVisible="{Binding HasSource}"
+                           FontSize="11"
+                           LineBreakMode="CharacterWrap"
+                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+
+                    <!--#region Badge, Replace and remove -->
+                    <Border Grid.Column="1"
+                            Padding="8,2"
+                            VerticalOptions="Center"
+                            StrokeThickness="0"
+                            IsVisible="{Binding HasBadge}"
+                            BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="8" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding Badge}"
+                               FontSize="11"
+                               TextColor="{x:Static theme:AppColors.DetailsChangesDot}" />
+                    </Border>
+                    <Border Grid.Column="2"
+                            Style="{StaticResource BarButton}"
+                            HeightRequest="30"
+                            Padding="10,0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseReplacementFileCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
+                                                  CommandParameter="{Binding}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplaceFile}"
+                               FontSize="13"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                    </Border>
+                    <Label Grid.Column="3"
+                           Text="{x:Static theme:AppIcons.X}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="16"
+                           WidthRequest="30"
+                           HeightRequest="30"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                           SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveFile}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding RemoveFileCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
+                                                  CommandParameter="{Binding}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <!--#endregion -->
+                </Grid>
+            </Border>
         </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
@@ -122,7 +310,9 @@
         <!--#endregion -->
 
         <!--#region Name on the left, fields on the right -->
-        <Grid ColumnDefinitions="55*,45*"
+        <!-- The fields take a share of the page, but never less than their smallest width (the scroll view's
+             MinimumWidthRequest); the name has the rest. -->
+        <Grid ColumnDefinitions="*,Auto"
               RowDefinitions="52*,48*">
             <!-- Darkens the bottom of the image, behind the name: the lower row. -->
             <BoxView Grid.Row="1"
@@ -135,11 +325,22 @@
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>
+            <!-- The preview's side of the page takes an image dropped on it as the new preview, as the preview's card does.
+                 Transparent rather than without a background, so it is hit by the drop. -->
+            <ContentView Grid.RowSpan="2"
+                         Grid.Column="0"
+                         BackgroundColor="Transparent">
+                <ContentView.GestureRecognizers>
+                    <DropGestureRecognizer DragOver="OnPreviewDragOver"
+                                           Drop="OnPreviewDrop" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
             <VerticalStackLayout Grid.RowSpan="2"
                                  Grid.Column="0"
                                  VerticalOptions="End"
                                  Margin="24,0,16,20"
-                                 Spacing="4">
+                                 Spacing="4"
+                                 InputTransparent="True">
                 <Label Text="{Binding Card.Name}"
                        FontSize="28"
                        FontAttributes="Bold"
@@ -149,91 +350,382 @@
                        TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
             </VerticalStackLayout>
 
-            <ScrollView Grid.RowSpan="2"
+            <ScrollView x:Name="FieldsScrollView"
+                        Grid.RowSpan="2"
                         Grid.Column="1"
-                        Padding="24,20,24,20">
+                        MinimumWidthRequest="440"
+                        Padding="24,20,24,20"
+                        HandlerChanged="OnFieldsScrollViewHandlerChanged">
                 <VerticalStackLayout VerticalOptions="Center"
                                      Spacing="14">
+                    <!--#region Problems -->
+                    <!-- What keeps the details from being saved, and when the names on the mod server are not checked. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            BackgroundColor="{x:Static theme:AppColors.DetailsProblemCard}"
+                            IsVisible="{Binding HasProblems}">
+                        <VerticalStackLayout Spacing="6"
+                                             BindableLayout.ItemsSource="{Binding Problems}"
+                                             BindableLayout.ItemTemplate="{StaticResource ProblemTemplate}" />
+                    </Border>
+                    <Label Text="{Binding TakenNamesNote}"
+                           IsVisible="{Binding HasTakenNamesNote}"
+                           FontSize="13"
+                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                    <!--#endregion -->
+
                     <!--#region Fields -->
-                    <Border Style="{StaticResource DetailsCard}">
-                        <Grid ColumnDefinitions="*,*"
-                              RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                              ColumnSpacing="16"
-                              RowSpacing="14">
-                            <VerticalStackLayout Grid.Row="0"
-                                                 Grid.Column="0"
-                                                 Spacing="4">
+                    <!-- Not editable while a save runs: the save sends what the fields had when Save was clicked. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            IsEnabled="{Binding IsEditable}">
+                        <!-- Every field has a line of its own, over the card's whole width. -->
+                        <VerticalStackLayout Spacing="14">
+                            <!--#region Name and ship -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.Name}"
+                                       Style="{StaticResource FieldName}" />
+                                <Border Style="{StaticResource TextField}">
+                                    <Entry Text="{Binding Name}" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ship}"
                                        Style="{StaticResource FieldName}" />
-                                <Label Text="{Binding Ship}"
-                                       Style="{StaticResource FieldValue}" />
+                                <Border Style="{StaticResource TextField}">
+                                    <Entry Text="{Binding Ship}" />
+                                </Border>
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="0"
-                                                 Grid.Column="1"
-                                                 Spacing="4">
-                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Authors}"
+                            <!--#endregion -->
+
+                            <!--#region Category and how a skin is animated -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.Category}"
                                        Style="{StaticResource FieldName}" />
-                                <Label Text="{Binding Authors}"
-                                       Style="{StaticResource FieldValue}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding CategoryChoices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="1"
-                                                 Grid.Column="0"
-                                                 Spacing="4">
-                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Type}"
+                            <VerticalStackLayout Spacing="6"
+                                                 IsVisible="{Binding IsSkin}">
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.SubCategory}"
                                        Style="{StaticResource FieldName}" />
-                                <Label Text="{Binding Type}"
-                                       Style="{StaticResource FieldValue}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding SubCategoryChoices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="1"
-                                                 Grid.Column="1"
-                                                 Spacing="4">
-                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.SubType}"
-                                       Style="{StaticResource FieldName}" />
-                                <Label Text="{Binding SubType}"
-                                       Style="{StaticResource FieldValue}" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="2"
-                                                 Grid.ColumnSpan="2"
-                                                 Spacing="4">
+                            <!--#endregion -->
+
+                            <!--#region Description, authors and source -->
+                            <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Description}"
                                        Style="{StaticResource FieldName}" />
-                                <Label Text="{Binding Description}"
-                                       Style="{StaticResource FieldValue}" />
+                                <Border Style="{StaticResource TextField}"
+                                        Padding="12,6">
+                                    <Editor Text="{Binding Description}"
+                                            AutoSize="TextChanges"
+                                            MinimumHeightRequest="56"
+                                            FontSize="14"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                </Border>
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="3"
-                                                 Grid.ColumnSpan="2"
-                                                 Spacing="4">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Authors}"
+                                       Style="{StaticResource FieldName}" />
+                                <Border Style="{StaticResource TextField}">
+                                    <Entry Text="{Binding Authors}"
+                                           Placeholder="{x:Static texts:DisplayableText+ModEditing.AuthorsHint}" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Source}"
                                        Style="{StaticResource FieldName}" />
-                                <Label Text="{Binding Source}"
-                                       Style="{StaticResource FieldValue}"
-                                       LineBreakMode="CharacterWrap" />
+                                <Border Style="{StaticResource TextField}">
+                                    <Entry Text="{Binding Source}" />
+                                </Border>
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="4"
-                                                 Grid.ColumnSpan="2"
-                                                 Spacing="6">
+                            <!--#endregion -->
+
+                            <!--#region Tags -->
+                            <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Tags}"
                                        Style="{StaticResource FieldName}" />
-                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.None}"
-                                       IsVisible="{Binding HasNoTags}"
-                                       Style="{StaticResource FieldValue}" />
                                 <FlexLayout Wrap="Wrap"
                                             BindableLayout.ItemsSource="{Binding Tags}"
                                             BindableLayout.ItemTemplate="{StaticResource TagTemplate}" />
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="8">
+                                    <Border Style="{StaticResource TextField}">
+                                        <Entry Text="{Binding NewTag}"
+                                               Placeholder="{x:Static texts:DisplayableText+ModEditing.AddTag}"
+                                               ReturnCommand="{Binding AddTagCommand}" />
+                                    </Border>
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource BarButton}"
+                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding AddTagCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.AddTagButton}"
+                                               FontSize="14"
+                                               VerticalOptions="Center"
+                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                    </Border>
+                                </Grid>
                             </VerticalStackLayout>
-                        </Grid>
+                            <!--#endregion -->
+                        </VerticalStackLayout>
                     </Border>
                     <!--#endregion -->
 
                     <!--#region Game files -->
-                    <Border Style="{StaticResource DetailsCard}">
-                        <VerticalStackLayout Spacing="6">
+                    <!-- Each file can be replaced or removed; files dropped on the area below them, or chosen, are added. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            IsEnabled="{Binding IsEditable}">
+                        <VerticalStackLayout Spacing="8">
                             <Label Text="{Binding GameFilesTitle}"
                                    Style="{StaticResource FieldName}" />
-                            <VerticalStackLayout Spacing="4"
+                            <VerticalStackLayout Spacing="6"
                                                  BindableLayout.ItemsSource="{Binding GameFiles}"
                                                  BindableLayout.ItemTemplate="{StaticResource GameFileTemplate}" />
+                            <VerticalStackLayout Spacing="6"
+                                                 IsVisible="{Binding HasFilesWithoutGameDirectory}">
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.GameDirectory}"
+                                       Style="{StaticResource FieldName}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding GameDirectoryChoices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
+                            </VerticalStackLayout>
+                            <Border Padding="14,12"
+                                    Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                    StrokeThickness="1"
+                                    StrokeDashArray="4,3"
+                                    BackgroundColor="Transparent">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <DropGestureRecognizer DragOver="OnNewFilesDragOver"
+                                                           Drop="OnNewFilesDrop" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="10">
+                                    <Label Text="{x:Static texts:DisplayableText+ModEditing.DropFilesHint}"
+                                           FontSize="13"
+                                           VerticalOptions="Center"
+                                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource BarButton}"
+                                            HeightRequest="32"
+                                            Padding="12,0"
+                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ChooseNewFilesCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
+                                               FontSize="13"
+                                               VerticalOptions="Center"
+                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
                         </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Preview -->
+                    <!-- The title with Remove, and a drop area as the game files' one: what happens to the preview, and an
+                         image dropped on it (or chosen) replaces it. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            IsEnabled="{Binding IsEditable}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="8">
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.PreviewTitle}"
+                                       VerticalOptions="Center"
+                                       Style="{StaticResource FieldName}" />
+                                <Border Grid.Column="1"
+                                        Style="{StaticResource BarButton}"
+                                        HeightRequest="32"
+                                        Padding="12,0"
+                                        VerticalOptions="Center"
+                                        IsVisible="{Binding HasPreview}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding RemovePreviewCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{x:Static texts:DisplayableText+ModEditing.RemovePreview}"
+                                           FontSize="13"
+                                           VerticalOptions="Center"
+                                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                </Border>
+                            </Grid>
+                            <Border Padding="14,12"
+                                    Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                    StrokeThickness="1"
+                                    StrokeDashArray="4,3"
+                                    BackgroundColor="Transparent">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <DropGestureRecognizer DragOver="OnPreviewDragOver"
+                                                           Drop="OnPreviewDrop" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="10">
+                                    <VerticalStackLayout VerticalOptions="Center"
+                                                         Spacing="4">
+                                        <Label Text="{Binding PreviewText}"
+                                               FontSize="13"
+                                               LineBreakMode="CharacterWrap"
+                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.DropPreviewHint}"
+                                               FontSize="13"
+                                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource BarButton}"
+                                            HeightRequest="32"
+                                            Padding="12,0"
+                                            VerticalOptions="Center"
+                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ChoosePreviewCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplacePreview}"
+                                               FontSize="13"
+                                               VerticalOptions="Center"
+                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Changes -->
+                    <!-- The card after the details while they differ from the catalog's: what changed (or why the last save
+                         did not get through) over the card's width, and under it Discard, Save as new mod and Save. A save
+                         is dimmed while the details cannot be saved that way; Save as new mod also needs a name of its own,
+                         which the card then says. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            Padding="16,12"
+                            IsVisible="{Binding HasChanges}"
+                            BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
+                              RowDefinitions="Auto,Auto"
+                              ColumnSpacing="10"
+                              RowSpacing="8">
+                            <Ellipse WidthRequest="8"
+                                     HeightRequest="8"
+                                     VerticalOptions="Center"
+                                     Fill="{x:Static theme:AppColors.DetailsChangesDot}">
+                                <Ellipse.Triggers>
+                                    <DataTrigger TargetType="Ellipse"
+                                                 Binding="{Binding HasSaveFailure}"
+                                                 Value="True">
+                                        <Setter Property="Fill" Value="{x:Static theme:AppColors.StatusProblem}" />
+                                    </DataTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Grid.ColumnSpan="4"
+                                                 Spacing="4"
+                                                 VerticalOptions="Center">
+                                <Label Text="{Binding ChangesText}"
+                                       FontSize="14"
+                                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.SaveAsNewNeedsName}"
+                                       IsVisible="{Binding NeedsNameForNewMod}"
+                                       FontSize="13"
+                                       TextColor="{x:Static theme:AppColors.DetailsChangesSecondaryText}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Row="1"
+                                    Grid.Column="2"
+                                    Style="{StaticResource BarButton}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding IsEditable}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding DiscardCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.Discard}"
+                                       FontSize="14"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.DetailsChangesSecondaryText}" />
+                            </Border>
+                            <Border Grid.Row="1"
+                                    Grid.Column="3"
+                                    Style="{StaticResource BarButton}"
+                                    Stroke="{x:Static theme:AppColors.AccentAction}"
+                                    StrokeThickness="1">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding CanSaveAsNewMod}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SaveAsNewCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static texts:DisplayableText+ModEditing.SaveAsNew}"
+                                       FontSize="14"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                            </Border>
+                            <Border Grid.Row="1"
+                                    Grid.Column="4"
+                                    Style="{StaticResource BarButton}"
+                                    BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding CanSaveChanges}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SaveCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding SaveText}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.OnAccent}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Delete -->
+                    <!-- The last card, tinted red: the button, which asks first. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            Padding="16,12"
+                            IsEnabled="{Binding IsEditable}"
+                            BackgroundColor="{x:Static theme:AppColors.DetailsDeleteCard}">
+                        <Border Style="{StaticResource BarButton}"
+                                HorizontalOptions="End"
+                                BackgroundColor="{x:Static theme:AppColors.StatusProblem}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding IsEditable}"
+                                             Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DeleteCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{x:Static texts:DisplayableText+ModEditing.DeleteMod}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}" />
+                        </Border>
                     </Border>
                     <!--#endregion -->
                 </VerticalStackLayout>

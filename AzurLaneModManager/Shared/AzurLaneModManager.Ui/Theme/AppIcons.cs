@@ -32,6 +32,8 @@ public static class AppIcons
     public const string Server = "\uE153";
     public const string Settings = "\uE154";
     public const string ShieldCheck = "\uE1FF";
+    public const string Tag = "\uE17F";
+    public const string Trash2 = "\uE18D";
     public const string TriangleAlert = "\uE193";
     public const string Wrench = "\uE1B1";
     public const string X = "\uE1B2";

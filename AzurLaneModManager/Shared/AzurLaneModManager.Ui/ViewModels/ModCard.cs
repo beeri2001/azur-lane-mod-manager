@@ -29,6 +29,7 @@ public sealed class ModCard : ObservableObject
     private Color _subTypeTint = Colors.Transparent;
     private string _searchText = string.Empty;
     private ImageSource? _preview;
+    private bool _isSelected;
 
     /// <summary>
     /// The mod this card shows, as of the last <see cref="Update"/>.
@@ -122,6 +123,15 @@ public sealed class ModCard : ObservableObject
     /// Whether the card shows the letter placeholder, which it does until the mod's preview image is available.
     /// </summary>
     public bool HasPlaceholder => _preview is null;
+
+    /// <summary>
+    /// Whether the card is selected, in a library where several mods can be selected at once (the desktop app's).
+    /// </summary>
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetProperty(ref _isSelected, value);
+    }
 
     public ModCard(Mod mod, ModSearch modSearch)
     {

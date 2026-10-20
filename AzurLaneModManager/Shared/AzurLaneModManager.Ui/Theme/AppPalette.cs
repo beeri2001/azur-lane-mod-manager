@@ -185,6 +185,16 @@ public static class AppPalette
         /// <summary>The card that says what stopped an install, and its warning icon.</summary>
         public const string ProblemCard = "#F03A2A1A";
         public const string ProblemIcon = "#FFB74D";
+
+        /// <summary>A text field on a card (the desktop's editing of a mod), darker than the card.</summary>
+        public const string Field = "#1B1E23";
+        /// <summary>The bar along the bottom that says what changed, with Discard and Save.</summary>
+        public const string ChangesBar = "#1A2A44";
+        /// <summary>The dot in that bar, and the text of its Discard button.</summary>
+        public const string ChangesDot = "#42A5F5";
+        public const string ChangesSecondaryText = "#B7C3D3";
+        /// <summary>The card with the button that deletes the mod: tinted red, as the changes bar is tinted blue.</summary>
+        public const string DeleteCard = "#3A1C20";
     }
 
     /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>
@@ -207,6 +217,26 @@ public static class AppPalette
 
         /// <summary>How see-through the accent behind the chosen section is (0 to 1).</summary>
         public const float SelectedTintAlpha = 0.32f;
+    }
+
+    /// <summary>
+    /// Selecting several mods in the desktop app's library: the selected card's ring and check mark, and the bar's Delete.
+    /// The bar itself is tinted as the home page's library tile (<see cref="Accent.TileLight"/>).
+    /// </summary>
+    public static class Selection
+    {
+        public const string RingLight = "#1565C0";
+        public const string RingDark = "#42A5F5";
+        /// <summary>The circle on a card that is not selected, over its preview, with a light edge.</summary>
+        public const string CheckEmpty = "#73121212";
+        public const string CheckEdge = "#F1F3F5";
+        public const string DeleteLight = "#FDE3E3";
+        public const string DeleteDark = "#38C62828";
+        public const string DeleteTextLight = "#B71C1C";
+        public const string DeleteTextDark = "#FFCDD2";
+
+        /// <summary>How visible a card that is not selected is while others are (0 to 1).</summary>
+        public const double UnselectedOpacity = 0.75;
     }
 
     public static class SecondaryButton

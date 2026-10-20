@@ -35,24 +35,31 @@ public sealed class SectionNavigator
     }
 
     /// <summary>
-    /// Show <paramref name="section"/>, or go back to its first page when it shows already.
+    /// Show <paramref name="section"/>, or go back to its first page when it shows already. A page with unsaved changes
+    /// (<see cref="ILeaveConfirmation"/>) is only left for the first page when the user agrees; another section keeps its
+    /// pages, changes and all.
     /// </summary>
     public Task ShowAsync(DesktopSection section) =>
         MainThread.InvokeOnMainThreadAsync(() => SwitchToSectionAsync(section));
 
-    private Task SwitchToSectionAsync(DesktopSection section)
+    private async Task SwitchToSectionAsync(DesktopSection section)
     {
         FlyoutPage shellPage = _shellPage
             ?? throw new InvalidOperationException("The window has no page to show the sections in yet.");
 
         if (section == CurrentSection)
-            return shellPage.Detail.Navigation.PopToRootAsync();
+        {
+            INavigation navigation = shellPage.Detail.Navigation;
+            if (navigation.NavigationStack.LastOrDefault() is ILeaveConfirmation page && !await page.ConfirmLeaveAsync())
+                return;
+
+            await navigation.PopToRootAsync();
+            return;
+        }
 
         CurrentSection = section;
         shellPage.Detail = GetSectionPage(section);
         CurrentSectionChanged?.Invoke(this, EventArgs.Empty);
-
-        return Task.CompletedTask;
     }
 
     private NavigationPage GetSectionPage(DesktopSection section)

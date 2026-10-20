@@ -1,0 +1,62 @@
+using AzurLaneModManager.Mods;
+
+namespace AzurLaneModManager.Mods.Tests;
+
+public sealed class ModMetadataValidatorTests
+{
+    private readonly ModMetadataValidator _validator = new ModMetadataValidator();
+
+    [Theory]
+    [InlineData(ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Static)]
+    [InlineData(ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Dynamic)]
+    [InlineData(ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D)]
+    [InlineData(ModConstants.Categories.LoadingScreen, null)]
+    [InlineData(ModConstants.Categories.LoginScreen, null)]
+    public void AcceptsANamedModOfAKnownKind(string category, string? subCategory)
+    {
+        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems("Belfast · Maid", category, subCategory);
+
+        Assert.Empty(problems);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void RefusesAModWithoutAName(string name)
+    {
+        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems(name, ModConstants.Categories.LoadingScreen, null);
+
+        Assert.Equal([ModMetadataProblem.NameMissing], problems);
+    }
+
+    [Theory]
+    [InlineData("", null, ModMetadataProblem.CategoryMissing)]
+    [InlineData("background", null, ModMetadataProblem.CategoryUnknown)]
+    [InlineData(ModConstants.Categories.Skin, null, ModMetadataProblem.SubCategoryMissing)]
+    [InlineData(ModConstants.Categories.Skin, "animated", ModMetadataProblem.SubCategoryUnknown)]
+    [InlineData(ModConstants.Categories.LoadingScreen, ModConstants.SkinSubCategories.Static, ModMetadataProblem.SubCategoryUnknown)]
+    public void NamesWhatIsWrongWithTheKind(string category, string? subCategory, ModMetadataProblem expectedProblem)
+    {
+        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems("Belfast · Maid", category, subCategory);
+
+        Assert.Equal([expectedProblem], problems);
+    }
+
+    [Fact]
+    public void TellsANameMissingAndAWrongKindBothApart()
+    {
+        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems(" ", ModConstants.Categories.Skin, null);
+
+        Assert.Equal([ModMetadataProblem.NameMissing, ModMetadataProblem.SubCategoryMissing], problems);
+    }
+
+    [Fact]
+    public void ComparesNamesWithoutTheirSpacesAroundAndLetterCase()
+    {
+        string name = _validator.NormalizeName("  Belfast · Maid ");
+
+        Assert.Equal("Belfast · Maid", name);
+        Assert.True(_validator.NameComparer.Equals(name, "BELFAST · MAID"));
+        Assert.False(_validator.NameComparer.Equals(name, "Belfast · Maid 2"));
+    }
+}

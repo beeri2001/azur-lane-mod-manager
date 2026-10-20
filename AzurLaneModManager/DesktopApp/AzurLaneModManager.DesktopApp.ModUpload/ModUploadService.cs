@@ -106,7 +106,7 @@ public sealed class ModUploadService
         {
             await _modDraftClient.StartAsync(api, draftId, mod.Draft, CancellationToken.None);
         }
-        catch (ModDraftRefusedException exception) when (exception.Refusal == ModDraftRefusal.Conflict)
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.Conflict)
         {
             return new ModUploadResult(mod, ModUploadOutcome.NameTaken, null);
         }
@@ -122,14 +122,15 @@ public sealed class ModUploadService
             await _modDraftClient.CommitAsync(api, draftId, CancellationToken.None);
             return new ModUploadResult(mod, ModUploadOutcome.Uploaded, null);
         }
+        // Before the files' catch: a connection lost while an answer is read is an IOException too (HttpIOException).
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return new ModUploadResult(mod, ModUploadOutcome.Failed, await DropDraftAsync(api, draftId));
+        }
         // A path that cannot be opened at all (ArgumentException, NotSupportedException) counts as a file not read too.
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             return new ModUploadResult(mod, ModUploadOutcome.FileUnreadable, await DropDraftAsync(api, draftId));
-        }
-        catch (Exception exception) when (IsServerFailure(exception))
-        {
-            return new ModUploadResult(mod, ModUploadOutcome.Failed, await DropDraftAsync(api, draftId));
         }
     }
 
@@ -155,5 +156,5 @@ public sealed class ModUploadService
         await _unfinishedUploadService.TryDropAsync(api, draftId) ? null : draftId;
 
     private static bool IsServerFailure(Exception exception) =>
-        exception is ModDraftRefusedException or HttpRequestException or TaskCanceledException or JsonException;
+        exception is ModServerRefusedException or HttpRequestException or HttpIOException or TaskCanceledException or JsonException;
 }

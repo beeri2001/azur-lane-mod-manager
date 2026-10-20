@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using AzurLaneModManager.DesktopApp.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.Pages;
@@ -5,6 +6,7 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 /// <summary>
 /// The mod library: the mods on the mod server as a grid of cards, with the search and the filters. The grid has as many
 /// columns as fit cards of at least <see cref="MinimumCardWidth"/>. The library is read again each time the page shows.
+/// The cards' clicks and long presses run the view model's commands (the XAML's gesture recognizers).
 /// </summary>
 public partial class ModLibraryPage : ContentPage
 {
@@ -20,6 +22,9 @@ public partial class ModLibraryPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
+
+        // The page and its view model live as long as the app, so the subscription is never removed.
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     protected override void OnAppearing()
@@ -27,6 +32,13 @@ public partial class ModLibraryPage : ContentPage
         base.OnAppearing();
 
         _viewModel.LoadCommand.Execute(null);
+    }
+
+    // The box for a tag gets the focus when it shows, so the tag can be typed straight away.
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(ModLibraryViewModel.IsAddingTag) && _viewModel.IsAddingTag)
+            Dispatcher.Dispatch(() => TagEntry.Focus());
     }
 
     // As many columns as cards of the minimum width fit, with the spacing between them.

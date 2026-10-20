@@ -74,10 +74,24 @@ public static class AppColors
     public static readonly Color DetailsBackButton = FromHex(AppPalette.Details.BackButton);
     public static readonly Color DetailsProblemCard = FromHex(AppPalette.Details.ProblemCard);
     public static readonly Color DetailsProblemIcon = FromHex(AppPalette.Details.ProblemIcon);
+    public static readonly Color DetailsField = FromHex(AppPalette.Details.Field);
+    public static readonly Color DetailsChangesBar = FromHex(AppPalette.Details.ChangesBar);
+    public static readonly Color DetailsChangesDot = FromHex(AppPalette.Details.ChangesDot);
+    public static readonly Color DetailsChangesSecondaryText = FromHex(AppPalette.Details.ChangesSecondaryText);
+    public static readonly Color DetailsDeleteCard = FromHex(AppPalette.Details.DeleteCard);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
 
+    public static readonly Color SelectionRingLight = FromHex(AppPalette.Selection.RingLight);
+    public static readonly Color SelectionRingDark = FromHex(AppPalette.Selection.RingDark);
+    public static readonly Color SelectionCheckEmpty = FromHex(AppPalette.Selection.CheckEmpty);
+    public static readonly Color SelectionCheckEdge = FromHex(AppPalette.Selection.CheckEdge);
+    public static readonly Color SelectionDeleteLight = FromHex(AppPalette.Selection.DeleteLight);
+    public static readonly Color SelectionDeleteDark = FromHex(AppPalette.Selection.DeleteDark);
+    public static readonly Color SelectionDeleteTextLight = FromHex(AppPalette.Selection.DeleteTextLight);
+    public static readonly Color SelectionDeleteTextDark = FromHex(AppPalette.Selection.DeleteTextDark);
+    public const double SelectionUnselectedOpacity = AppPalette.Selection.UnselectedOpacity;
     public static readonly Color SecondaryButtonBackgroundLight = FromHex(AppPalette.SecondaryButton.BackgroundLight);
     public static readonly Color SecondaryButtonBackgroundDark = FromHex(AppPalette.SecondaryButton.BackgroundDark);
     public static readonly Color SecondaryButtonTextLight = FromHex(AppPalette.SecondaryButton.TextLight);

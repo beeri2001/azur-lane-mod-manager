@@ -1,6 +1,8 @@
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.Gestures;
+using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
@@ -92,7 +94,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ImageShapeReader>();
-        builder.Services.AddSingleton(ModDraftClient.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton<ModDraftClient>();
+        builder.Services.AddSingleton<ModEditClient>();
+        builder.Services.AddSingleton<ModEditService>();
+        builder.Services.AddSingleton<AddedFileFinder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
@@ -104,8 +110,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProgressWindowViewModel>();
 
         builder.Services.AddSingleton<ImportPlanner>();
+        builder.Services.AddSingleton<ModMetadataValidator>();
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();
+        builder.Services.AddSingleton<DroppedPathReader>();
         builder.Services.AddSingleton<ThumbnailMaker>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
@@ -129,11 +137,18 @@ public static class MauiProgram
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
         EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
+        EditorHandler.Mapper.AppendToMapping(nameof(ShowEditorWithoutFrame), ShowEditorWithoutFrame);
+        WindowHandler.Mapper.AppendToMapping(nameof(RefuseDropsOutsideDropAreas), RefuseDropsOutsideDropAreas);
+        EntryHandler.Mapper.AppendToMapping(nameof(RefuseDropsOnEntry), RefuseDropsOnEntry);
+        EditorHandler.Mapper.AppendToMapping(nameof(RefuseDropsOnEditor), RefuseDropsOnEditor);
         CheckBoxHandler.Mapper.AppendToMapping(nameof(ShowCheckBoxAsWideAsItsBox), ShowCheckBoxAsWideAsItsBox);
         // Windows scrolls only with the wheel and the scroll bars; the mouse drags the pages and lists as well.
         MouseDragScroller mouseDragScroller = new MouseDragScroller();
         ScrollViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
         CollectionViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
+        // The app's own gestures (a click that knows Ctrl and Shift, a long press), for any view that has them.
+        GestureListener gestureListener = new GestureListener();
+        ViewHandler.ViewMapper.AppendToMapping(nameof(GestureListener), (handler, view) => gestureListener.Enable(view, handler.PlatformView));
 
         return builder.Build();
 
@@ -156,10 +171,49 @@ public static class MauiProgram
 
         // Windows draws a text field as a box of its own, with a border and a line that lights up; the app's text fields
         // sit in a rounded field of the design instead (the library's search), so only the text shows.
-        static void ShowEntryWithoutFrame(IEntryHandler handler, IEntry view)
+        static void ShowEntryWithoutFrame(IEntryHandler handler, IEntry view) =>
+            RemoveTextFieldFrame(handler.PlatformView.Resources);
+
+        // The same for a text field of several lines (a mod's description).
+        static void ShowEditorWithoutFrame(IEditorHandler handler, IEditor view) =>
+            RemoveTextFieldFrame(handler.PlatformView.Resources);
+
+        // Something beneath the pages (MAUI's or Windows' own) took a file dragged anywhere over the window, as a "Copy"
+        // that did nothing. The window's root refuses every drag that no drop area of the app took (a drop area marks
+        // the drags it takes as handled, DroppedPathReader); its content is there once the window first shows.
+        static void RefuseDropsOutsideDropAreas(IWindowHandler handler, IWindow view)
+        {
+            Microsoft.UI.Xaml.Window window = handler.PlatformView;
+            window.Activated += OnFirstActivated;
+
+            void OnFirstActivated(object sender, Microsoft.UI.Xaml.WindowActivatedEventArgs eventArgs)
+            {
+                window.Activated -= OnFirstActivated;
+                if (window.Content is not Microsoft.UI.Xaml.UIElement root)
+                    return;
+
+                root.AllowDrop = true;
+                root.AddHandler(Microsoft.UI.Xaml.UIElement.DragOverEvent, new Microsoft.UI.Xaml.DragEventHandler(RefuseDrag), false);
+            }
+        }
+
+        static void RefuseDrag(object sender, Microsoft.UI.Xaml.DragEventArgs eventArgs)
+        {
+            eventArgs.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.None;
+            eventArgs.Handled = true;
+        }
+
+        // Windows' text fields take what is dragged onto them, a file from the Explorer too ("Copy"); the app's fields are
+        // typed in only, so only the app's own drop areas take a drop.
+        static void RefuseDropsOnEntry(IEntryHandler handler, IEntry view) =>
+            handler.PlatformView.AllowDrop = false;
+
+        static void RefuseDropsOnEditor(IEditorHandler handler, IEditor view) =>
+            handler.PlatformView.AllowDrop = false;
+
+        static void RemoveTextFieldFrame(Microsoft.UI.Xaml.ResourceDictionary resources)
         {
             Microsoft.UI.Xaml.Media.SolidColorBrush transparent = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
-            Microsoft.UI.Xaml.ResourceDictionary resources = handler.PlatformView.Resources;
             foreach (string brushKey in TextFieldFrameBrushKeys)
                 resources[brushKey] = transparent;
 
