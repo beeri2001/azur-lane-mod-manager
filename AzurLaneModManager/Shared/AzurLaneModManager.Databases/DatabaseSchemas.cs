@@ -13,12 +13,13 @@ public static class DatabaseSchemas
     /// subcategory. 3: the drafts tables, and the shared metadata as the base of mods and drafts (the mod columns did not
     /// change, but the model did). 4: removed the install state's DesiredInstalled (dead: nothing ever read it once install
     /// state became phone-only). 5: the preview's placement and the card image on a mod, the card image on a draft.
+    /// 6: the preview's placement on a draft.
     /// </summary>
-    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 5);
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 6);
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
-    /// mod server holds the draft it left. 3: the draft says whether a card image follows.
+    /// mod server holds the draft it left. 3: the draft says whether a card image follows. 4: the draft's preview placement.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 3);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 4);
 }

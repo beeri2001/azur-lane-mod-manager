@@ -34,9 +34,14 @@ public class ModDraftStart
     public bool HasPreviewImage { get; set; }
 
     /// <summary>
-    /// Whether a card image (see <see cref="Mod.HasCardImage"/>) will be uploaded too; only with a preview. The new mod's
-    /// preview is placed as <see cref="ModPreviewPlacement"/> places it by default, so the card image is the preview's
-    /// middle.
+    /// Whether a card image (see <see cref="Mod.HasCardImage"/>) will be uploaded too; only with a preview. It is the
+    /// preview's part that <see cref="PreviewPlacement"/> puts on the card.
     /// </summary>
     public bool HasCardImage { get; set; }
+
+    /// <summary>
+    /// How the new mod's preview is placed; by default in the middle, as a mod the importer found gets it. A mod imported
+    /// from the suite's own format (<see cref="ModMetadataFile"/>) brings its own.
+    /// </summary>
+    public ModPreviewPlacement PreviewPlacement { get; set; } = new ModPreviewPlacement();
 }

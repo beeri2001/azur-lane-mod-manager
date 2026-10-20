@@ -31,9 +31,9 @@ public sealed class ModDraftService
     /// a draft with this id and name is that start's, and stays as it is. Returns whether the draft was opened now.
     /// </summary>
     /// <exception cref="ModDraftException">
-    /// The id is empty, or the metadata misses a name, a category or files, names a file that is not a game path, or
-    /// announces a card image without a preview (400); the id is another draft's or a mod's, or the name is taken by a mod
-    /// or another draft (409).
+    /// The id is empty, or the metadata misses a name, a category or files, names a file that is not a game path,
+    /// announces a card image without a preview, or places the preview outside its limits (400); the id is another
+    /// draft's or a mod's, or the name is taken by a mod or another draft (409).
     /// </exception>
     public async Task<bool> StartAsync(Guid modId, ModDraftStart start, CancellationToken cancellationToken = default)
     {
@@ -52,6 +52,11 @@ public sealed class ModDraftService
 
         if (start.HasCardImage && !start.HasPreviewImage)
             throw new ModDraftException(StatusCodes.Status400BadRequest, "A card image is made from the preview, so it needs one.");
+
+        // A start sent without a placement gets the middle, as a new mod has.
+        ModPreviewPlacement placement = start.PreviewPlacement ?? new ModPreviewPlacement();
+        if (!placement.IsWithinLimits())
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "The preview's placement is outside its limits.");
 
         List<string> filePaths = CheckFilePaths(start.FilePaths);
 
@@ -85,6 +90,7 @@ public sealed class ModDraftService
             ImportedAt = now,
             ExpectsPreview = start.HasPreviewImage,
             ExpectsCardImage = start.HasCardImage,
+            PreviewPlacement = placement.Copy(),
             LastActivityUtc = now,
             Files = filePaths.Select(path => new ModDraftFile { Id = Guid.NewGuid(), TargetPath = path }).ToList()
         };
@@ -274,6 +280,7 @@ public sealed class ModDraftService
             ImportedAt = draft.ImportedAt,
             HasPreviewImage = draft.PreviewReceived,
             HasCardImage = draft.CardImageReceived,
+            PreviewPlacement = draft.PreviewPlacement.Copy(),
             LastChangedAt = now,
             Revision = 1,
             Files = draft.Files

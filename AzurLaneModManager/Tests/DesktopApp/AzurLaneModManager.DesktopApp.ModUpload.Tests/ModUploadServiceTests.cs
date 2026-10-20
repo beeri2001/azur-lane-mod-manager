@@ -51,6 +51,28 @@ public sealed class ModUploadServiceTests
         Assert.Same(results, Assert.Single(published).Results);
     }
 
+    // A mod imported from the suite's own format brings how its preview is placed.
+    [Fact]
+    public async Task MakesTheCardImageAtTheDraftsPlacementAndTheModKeepsIt()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
+        ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
+        reviewedMod.Draft.PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, CardCenterY = 0.75, CardZoom = 1.5, DetailsZoom = 2 };
+
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), [reviewedMod]);
+
+        Assert.Equal(ModUploadOutcome.Uploaded, Assert.Single(results).Outcome);
+        ModPreviewPlacement cardPlacement = Assert.Single(services.CardImageMaker.Placements);
+        Assert.Equal((0.25, 0.75, 1.5), (cardPlacement.CardCenterX, cardPlacement.CardCenterY, cardPlacement.CardZoom));
+        ModPreviewPlacement modPlacement = Assert.Single(await host.GetModsAsync()).PreviewPlacement;
+        Assert.Equal((0.25, 0.75, 1.5, 2.0), (modPlacement.CardCenterX, modPlacement.CardCenterY, modPlacement.CardZoom, modPlacement.DetailsZoom));
+    }
+
     [Fact]
     public async Task UploadsAModWhosePreviewMakesNoCardImageWithoutOne()
     {
@@ -119,6 +141,7 @@ public sealed class ModUploadServiceTests
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         reviewedMod.Draft.Name = "Takao - Renamed";
         reviewedMod.Draft.CharacterOrShip = "Takao";
+        reviewedMod.Draft.PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, DetailsZoom = 2 };
         File.Delete(bundlePath);
 
         await services.Upload.UploadAsync(CreateApi(host), [reviewedMod]);
@@ -130,6 +153,7 @@ public sealed class ModUploadServiceTests
         Assert.Equal(reviewedMod.ProposedMod.Id, restored.ProposedMod.Id);
         Assert.Equal("Takao - Renamed", restored.Draft.Name);
         Assert.Equal("Takao", restored.Draft.CharacterOrShip);
+        Assert.Equal((0.25, 2.0), (restored.Draft.PreviewPlacement.CardCenterX, restored.Draft.PreviewPlacement.DetailsZoom));
         Assert.Equal(reviewedMod.Draft.FilePaths, restored.Draft.FilePaths);
         Assert.Equal(reviewedMod.ProposedMod.PreviewImagePath, restored.ProposedMod.PreviewImagePath);
         Assert.Equal([bundlePath], restored.Files.Select(file => file.SourcePath));

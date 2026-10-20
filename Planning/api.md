@@ -66,7 +66,8 @@ write through it rather than holding their own independent copies of the truth. 
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
   1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
-     source, the game paths of the files to expect, and whether a preview follows) opens the draft and answers `201`.
+     source, the game paths of the files to expect, whether a preview and a card image follow, and the preview's
+     placement) opens the draft and answers `201`.
      The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering
      with an id the Api chose), so it knows the draft also when the answer never arrived, and can cancel it or send the
      start again: a draft with that id and name is that start's, and the answer is `200`. `409` when a mod with that
@@ -136,8 +137,9 @@ write through it rather than holding their own independent copies of the truth. 
   [domain-model.md](domain-model.md), "Preview image"). A mod has `PreviewPlacement` (the card's centre point and zoom,
   the details page's zoom) and `HasCardImage`, the card's part of the preview as a small image of its own, which the
   desktop app makes. A draft announces a card image with `ModDraftStart.HasCardImage` (only with a preview, else `400`)
-  and sends it with `PUT /mods/{modId}/draft/card-image`; the commit waits for it as for the preview, and a new mod's
-  placement is the default (centred, a zoom of 1). An edit sends the placement in `ModEditStart.PreviewPlacement`
+  and sends it with `PUT /mods/{modId}/draft/card-image`; the commit waits for it as for the preview. A new mod's
+  placement is `ModDraftStart.PreviewPlacement` (since 2026-10-20, for the import of the suite's own format; `400` when
+  a value is outside its limits), by default centred at a zoom of 1; the draft keeps it (the catalog's schema 6). An edit sends the placement in `ModEditStart.PreviewPlacement`
   (changed or not, as the metadata; `400` when a value is outside its limits) and what happens to the card image in
   `CardImageChange` (`ModPreviewChange`), with `PUT /mods/{modId}/edit/card-image` for a new one (`400` when the mod
   has no preview afterwards). The card image belongs to its preview: one kept while the preview is replaced or removed

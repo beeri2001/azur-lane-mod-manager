@@ -89,6 +89,26 @@ public sealed class CommitTests
         Assert.Equal(2, storedMod.Files.Count);
     }
 
+    // A mod imported from the suite's own format brings how its preview is placed.
+    [Fact]
+    public async Task TheModGetsThePreviewPlacementItsDraftWasStartedWith()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        TestMod testMod = TestMod.Factory.Create("Placed mod");
+        testMod.Start.PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, CardCenterY = 0.75, CardZoom = 1.5, DetailsZoom = 2 };
+
+        Mod mod = await testMod.UploadAndCommitAsync(host);
+
+        Mod? storedMod = await host.Services.GetRequiredService<ModCatalogStore>().GetModAsync(mod.Id, cancellationToken);
+        Assert.NotNull(storedMod);
+        Assert.Equal(0.25, storedMod.PreviewPlacement.CardCenterX);
+        Assert.Equal(0.75, storedMod.PreviewPlacement.CardCenterY);
+        Assert.Equal(1.5, storedMod.PreviewPlacement.CardZoom);
+        Assert.Equal(2, storedMod.PreviewPlacement.DetailsZoom);
+    }
+
     [Fact]
     public async Task RefusesToCommitWhileAFileIsStillBeingReceived()
     {

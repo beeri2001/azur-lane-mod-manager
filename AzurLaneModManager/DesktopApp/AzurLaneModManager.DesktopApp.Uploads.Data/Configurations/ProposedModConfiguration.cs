@@ -22,8 +22,14 @@ internal sealed class ProposedModConfiguration : IEntityTypeConfiguration<Propos
         proposedMod.Property(entity => entity.Layout);
         proposedMod.PrimitiveCollection(entity => entity.ManualReviewReasons);
 
-        // The draft has no identity of its own: it is part of the proposal, in the same row.
-        proposedMod.OwnsOne(entity => entity.ModDraft);
+        // The draft has no identity of its own: it is part of the proposal, in the same row, and so is its preview's
+        // placement.
+        proposedMod.OwnsOne(entity => entity.ModDraft, draft =>
+        {
+            draft.OwnsOne(entity => entity.PreviewPlacement);
+            draft.Navigation(entity => entity.PreviewPlacement)
+                .IsRequired();
+        });
         proposedMod.Navigation(entity => entity.ModDraft)
             .IsRequired();
 

@@ -13,7 +13,7 @@ namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
 /// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview
-/// from this PC, and a card image made from the preview (centred, as a new mod's placement is), and is then committed,
+/// from this PC, and a card image made from the preview at the draft's placement, and is then committed,
 /// which adds the mod to the library. Each draft gets its id from the app, before it
 /// starts, so a draft the mod server opened without its answer arriving is known too. A mod that fails does not stop the
 /// others; its draft is dropped when the mod server can still be reached, and is otherwise left as an unfinished upload.
@@ -114,7 +114,7 @@ public sealed class ModUploadService
         {
             string? previewPath = mod.ProposedMod.PreviewImagePath;
             preview = previewPath is null ? null : await File.ReadAllBytesAsync(previewPath);
-            cardImage = preview is null ? null : await _cardImageMaker.MakeAsync(preview, new ModPreviewPlacement());
+            cardImage = preview is null ? null : await _cardImageMaker.MakeAsync(preview, mod.Draft.PreviewPlacement);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

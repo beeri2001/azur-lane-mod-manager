@@ -451,7 +451,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    details page (2026-10-19), as a page for that mod, with a back arrow to it as in the mockup (no section of its own
    and no list of mods); the editor saves by itself, straight to the mod server, so its button on the details page
    waits until the page has no unsaved changes; the desktop app makes the small card image, a centred one whenever it
-   sends a preview (an import, a replaced preview), so a mod already on the mod server shows its full preview until it
+   sends a preview (an import, a replaced preview; since step 6, an import of the suite's own format makes it at the
+   file's placement), so a mod already on the mod server shows its full preview until it
    gets one; the phone's side is the last part.
    1. The Api: a mod's card crop (a centre point across and down, 0 to 1, and a zoom), the details page's zoom (1 to
       3, 1 = filled) and whether it has a card image, in the catalog and its answers; the card image sent with a draft
@@ -576,7 +577,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    4. The import of our format: a directory with the metadata file, or a mod pack of them, is recognized before any
       other layout, its file is checked, and the proposed mod takes its details and placement from it; the upload
       sends the placement, and the card image is made at that crop. Tested on its own and in the Windows Sandbox: an
-      export imported again on an empty mod server comes back as it was.
+      export imported again on an empty mod server comes back as it was. In two commits (2026-10-20):
+      - The placement on upload: `ModDraftStart.PreviewPlacement` (by default centred) goes to the draft and from it
+        to the new mod (the Api refuses one outside its limits; the catalog's schema 6), `ModUploadService` makes the
+        card image at it, and a failed upload keeps it (the failed uploads' schema 4). Tested in `StartDraftTests`,
+        `CommitTests` and `ModUploadServiceTests`.
 7. Maintenance.
 
 ### Open questions

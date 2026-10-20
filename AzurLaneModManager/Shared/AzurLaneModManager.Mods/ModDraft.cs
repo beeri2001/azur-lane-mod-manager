@@ -22,6 +22,11 @@ public class ModDraft : ModMetadata
     public bool CardImageReceived { get; set; }
 
     /// <summary>
+    /// How the mod's preview will be placed (see <see cref="Mod.PreviewPlacement"/>).
+    /// </summary>
+    public ModPreviewPlacement PreviewPlacement { get; set; } = new ModPreviewPlacement();
+
+    /// <summary>
     /// When the draft last received something (UTC).
     /// </summary>
     public DateTime LastActivityUtc { get; set; }
