@@ -397,7 +397,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       rest of them (only when more than the name changed); when that edit does not get through, the copy is deleted
       again, and when even that fails the page says a copy with only the new name was left (`CopyLeft`).
       `ModEditService.DeleteAsync` deletes a mod (`ModDeleteOutcome`: deleted, also when it was gone already; in use;
-      failed). They publish `ModCopied` and `ModDeleted`, and the library reads the catalog again. On the page, the
+      failed). They publish `ModCopied` and `ModsDeleted` (`ModDeleted` until part 5), and the library reads the
+      catalog again. On the page, the
       changes card has Discard, Save as new mod and Save; Save as new mod needs a name other than the mod's, which the
       card says while it is the same. The last card deletes the mod after asking, and the page goes back to the
       library; while it is deleted, nothing on the page can be changed. Tested against the real Api in-process.
@@ -411,6 +412,23 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       and the copy deleted (gone from the catalog and its directory, the library showing the five mods again).
    5. Selecting several mods in the library (Ctrl+click, Shift+click; the selected card's outline tried in a couple of
       versions), with the bar of the mockup: select all, add a tag, delete. The export comes with step 6.
+      Done 2026-10-20 (user, 2026-10-19: while cards are selected a plain click selects or deselects too, as in the
+      mockup; the bar takes the title row's place and the search and filters stay; the tag is typed in a box in the
+      bar): `ModCard.IsSelected` (shared with the phone, which does not select). Ctrl+click selects or deselects a card,
+      Shift+click selects from the last card clicked that way to this one and deselects the others, as in Windows'
+      Explorer; with cards selected, the bar shows how many, Select all (the cards shown), Add tag, Delete and stop
+      selecting, as tall as the title row so the cards do not move. A card the search or the filters hide is
+      deselected, so the bar acts only on what is shown. `ModEditService.AddTagAsync` adds a tag to several mods, one
+      edit each (a mod that has it already, in any letter case, is left alone), and `DeleteAsync` deletes several; both
+      report one progress step per mod ("Adding a tag", "Deleting mods"), go on past a mod that fails, say how many
+      failed (`ModBatchResult`), and publish one event (`ModsEdited`, `ModsDeleted`), so the library reads the catalog
+      once. Tested against the real Api in-process. While cards are selected each card has a check circle and the
+      others are dimmed; a selected card has a 4px ring around it (user, 2026-10-19: the first version, a line on the
+      card's edge, "looks awful"; then thicker, without the page showing in the corners): every card lies in a frame
+      that is see-through until it is selected, so the card keeps its size, and the card's background is on its inside
+      so its rounded edge shows no light line. Delete has Lucide's `trash-2`, the only bin in the font. Checked in the
+      Windows Sandbox against its own Api: Ctrl+click, Shift+click, a click while selecting, a tag added with Add and
+      with Enter, and two mods deleted after asking (gone from the catalog and their directories).
 5. The preview editor and the small card image. The preview's card on a mod's details page gets a button that opens
    the preview editor with that mod selected (user, 2026-10-19).
 6. The export.

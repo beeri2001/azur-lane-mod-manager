@@ -18,8 +18,10 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
-/// A click on a card opens the mod's details. The library reads the mod server again each time it shows, and when the
-/// search for the mod server ends.
+/// A click on a card opens the mod's details. Several mods can be selected (<see cref="ToggleSelection"/>,
+/// <see cref="SelectRange"/>); while some are, a click adds or removes a card, and a bar adds a tag to them or deletes
+/// them. Only cards the search and the filters show stay selected. The library reads the mod server again each time it
+/// shows, and when the search for the mod server ends.
 /// </summary>
 public sealed class ModLibraryViewModel : ViewModelBase
 {
@@ -28,6 +30,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly ModSearch _modSearch;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
+    private readonly ModEditService _modEditService;
+    private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
     private readonly FilteredItems<ModCard> _filteredCards = new FilteredItems<ModCard>();
     // The preview each card shows, so a reload gives a card a new image only when its preview changed.
@@ -37,6 +41,12 @@ public sealed class ModLibraryViewModel : ViewModelBase
     // reading failed), or null when it read the catalog.
     private string? _unavailableText;
     private string _emptyText = DisplayableText.ModList.Loading;
+    // The card a Shift+click selects from: the last one clicked to select or deselect.
+    private ModCard? _selectionAnchor;
+    private int _selectedCount;
+    private bool _isAddingTag;
+    private string _newTag = string.Empty;
+    private bool _isBusy;
 
     /// <summary>
     /// The cards that pass the search and the filters.
@@ -67,12 +77,74 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     public ICommand OpenImportCommand { get; }
 
+    /// <summary>
+    /// Whether any card is selected: the selection bar shows instead of the title, and a click on a card selects or
+    /// deselects it.
+    /// </summary>
+    public bool IsSelecting => _selectedCount > 0;
+
+    /// <summary>
+    /// "3 mods selected".
+    /// </summary>
+    public string SelectedText => DisplayableText.DesktopLibrary.SelectedCount(_selectedCount);
+
+    /// <summary>
+    /// "Select all 218", the number of cards shown.
+    /// </summary>
+    public string SelectAllText => DisplayableText.DesktopLibrary.SelectAll(Cards.Count);
+
+    /// <summary>
+    /// Whether the bar shows the box for the tag to add, instead of its Add tag button.
+    /// </summary>
+    public bool IsAddingTag
+    {
+        get => _isAddingTag;
+        private set => SetProperty(ref _isAddingTag, value);
+    }
+
+    /// <summary>
+    /// The tag being typed in the bar, added with <see cref="AddTagCommand"/>.
+    /// </summary>
+    public string NewTag
+    {
+        get => _newTag;
+        set => SetProperty(ref _newTag, value);
+    }
+
+    /// <summary>
+    /// Whether the bar can be used: not while a tag is added or mods are deleted.
+    /// </summary>
+    public bool IsBarEnabled => !_isBusy;
+
+    public ICommand SelectAllCommand { get; }
+
+    public ICommand ClearSelectionCommand { get; }
+
+    /// <summary>
+    /// Show the box for the tag to add.
+    /// </summary>
+    public ICommand StartAddingTagCommand { get; }
+
+    /// <summary>
+    /// Add <see cref="NewTag"/> to every selected mod.
+    /// </summary>
+    public ICommand AddTagCommand { get; }
+
+    public ICommand CancelAddingTagCommand { get; }
+
+    /// <summary>
+    /// Delete the selected mods, after asking.
+    /// </summary>
+    public ICommand DeleteSelectedCommand { get; }
+
     public ModLibraryViewModel(
         ModCatalogClient modCatalogClient,
         DesktopApiDiscovery discovery,
         ModSearch modSearch,
         INavigationService navigationService,
         ModDetailsViewModel modDetailsViewModel,
+        ModEditService modEditService,
+        IDialogService dialogService,
         SectionNavigator sectionNavigator,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -84,19 +156,28 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _modSearch = modSearch;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
+        _modEditService = modEditService;
+        _dialogService = dialogService;
 
         Filters = new ModFilters(modSearch, errorReporter);
         Filters.Changed += OnFiltersChanged;
         LoadCommand = CreateAsyncCommand("Loading the mod library", LoadAsync);
         OpenModCommand = CreateAsyncCommand<ModCard>("Opening the mod details", OpenModAsync);
         OpenImportCommand = CreateAsyncCommand("Opening the import", () => sectionNavigator.ShowAsync(DesktopSection.Import));
+        SelectAllCommand = CreateCommand("Selecting every mod shown", SelectAll);
+        ClearSelectionCommand = CreateCommand("Clearing the selected mods", ClearSelection);
+        StartAddingTagCommand = CreateCommand("Starting to add a tag to the selected mods", () => IsAddingTag = true);
+        AddTagCommand = CreateAsyncCommand("Adding a tag to the selected mods", AddTagAsync);
+        CancelAddingTagCommand = CreateCommand("Cancelling adding a tag", StopAddingTag);
+        DeleteSelectedCommand = CreateAsyncCommand("Deleting the selected mods", DeleteSelectedAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModCopied>(OnModCopied, EventDelivery.OnMainThread);
-        eventBus.Subscribe<ModDeleted>(OnModDeleted, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModsEdited>(OnModsEdited, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModsDeleted>(OnModsDeleted, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -117,6 +198,49 @@ public sealed class ModLibraryViewModel : ViewModelBase
         {
             _loadLock.Release();
         }
+    }
+
+    /// <summary>
+    /// Select <paramref name="card"/>, or deselect it when it is selected (Ctrl+click, or a click while cards are
+    /// selected). A Shift+click selects from it.
+    /// </summary>
+    public void ToggleSelection(ModCard card)
+    {
+        if (_isBusy)
+            return;
+
+        card.IsSelected = !card.IsSelected;
+        _selectionAnchor = card;
+        OnSelectionChanged();
+    }
+
+    /// <summary>
+    /// Select the cards from the last one clicked to select or deselect up to <paramref name="card"/>, in the order they
+    /// are shown, and deselect the others (Shift+click, as in Windows' Explorer). Without such a card, only
+    /// <paramref name="card"/> is selected.
+    /// </summary>
+    public void SelectRange(ModCard card)
+    {
+        if (_isBusy)
+            return;
+
+        int anchorIndex = _selectionAnchor is null ? -1 : Cards.IndexOf(_selectionAnchor);
+        int cardIndex = Cards.IndexOf(card);
+        if (cardIndex < 0)
+            return;
+
+        if (anchorIndex < 0)
+        {
+            anchorIndex = cardIndex;
+            _selectionAnchor = card;
+        }
+
+        int firstIndex = Math.Min(anchorIndex, cardIndex);
+        int lastIndex = Math.Max(anchorIndex, cardIndex);
+        for (int index = 0; index < Cards.Count; index++)
+            Cards[index].IsSelected = index >= firstIndex && index <= lastIndex;
+
+        OnSelectionChanged();
     }
 
     private async Task ReadAndShowModsAsync()
@@ -230,7 +354,155 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
         Filters.ShowResult(matches.Count, _allCards.Count);
         EmptyText = _unavailableText ?? (_allCards.Count == 0 ? DisplayableText.ModList.NoMods : DisplayableText.ModList.NoMatches);
+        KeepSelectionToShownCards();
     }
+
+    // A card the search or the filters hide, or whose mod is gone, is no longer selected: the bar acts only on what is
+    // shown.
+    private void KeepSelectionToShownCards()
+    {
+        HashSet<ModCard> shownCards = Cards.ToHashSet();
+        IEnumerable<ModCard> hiddenQuery =
+            from card in _allCards
+            where card.IsSelected
+            where !shownCards.Contains(card)
+            select card;
+
+        List<ModCard> hiddenCards = hiddenQuery.ToList();
+        foreach (ModCard card in hiddenCards)
+            card.IsSelected = false;
+
+        if (_selectionAnchor is not null && !shownCards.Contains(_selectionAnchor))
+            _selectionAnchor = null;
+
+        OnSelectionChanged();
+    }
+
+    private void OnSelectionChanged()
+    {
+        _selectedCount = Cards.Count(card => card.IsSelected);
+        if (_selectedCount == 0)
+            StopAddingTag();
+
+        OnPropertyChanged(nameof(IsSelecting));
+        OnPropertyChanged(nameof(SelectedText));
+        OnPropertyChanged(nameof(SelectAllText));
+    }
+
+    private void SelectAll()
+    {
+        if (_isBusy)
+            return;
+
+        foreach (ModCard card in Cards)
+            card.IsSelected = true;
+
+        OnSelectionChanged();
+    }
+
+    private void ClearSelection()
+    {
+        if (_isBusy)
+            return;
+
+        foreach (ModCard card in _allCards)
+            card.IsSelected = false;
+
+        _selectionAnchor = null;
+        OnSelectionChanged();
+    }
+
+    private void StopAddingTag()
+    {
+        IsAddingTag = false;
+        NewTag = string.Empty;
+    }
+
+    private List<ModCard> FindSelectedCards()
+    {
+        IEnumerable<ModCard> query =
+            from card in Cards
+            where card.IsSelected
+            select card;
+
+        return query.ToList();
+    }
+
+    // Each selected mod gets the tag; the selection stays, for what comes next.
+    private async Task AddTagAsync()
+    {
+        string tag = NewTag.Trim();
+        List<ModCard> selectedCards = FindSelectedCards();
+        if (_isBusy || tag.Length == 0 || selectedCards.Count == 0)
+            return;
+
+        DiscoveredApi? api = FindApi();
+        if (api is null)
+        {
+            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);
+            return;
+        }
+
+        IEnumerable<Mod> modQuery =
+            from card in selectedCards
+            select card.Mod;
+
+        List<Mod> mods = modQuery.ToList();
+        ModBatchResult result = await RunBusyAsync(() => _modEditService.AddTagAsync(api, mods, tag));
+        StopAddingTag();
+        if (result.FailedCount > 0)
+            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.TagNotAddedTitle, DisplayableText.DesktopLibrary.TagNotAdded(result.FailedCount), DisplayableText.Common.Ok);
+    }
+
+    // After asking; the deleted mods' cards go with the reload that follows.
+    private async Task DeleteSelectedAsync()
+    {
+        List<ModCard> selectedCards = FindSelectedCards();
+        if (_isBusy || selectedCards.Count == 0)
+            return;
+
+        bool deletes = await _dialogService.ConfirmAsync(
+            DisplayableText.DesktopLibrary.DeleteTitle(selectedCards.Count),
+            DisplayableText.DesktopLibrary.DeleteMessage(selectedCards.Count),
+            DisplayableText.DesktopLibrary.Delete,
+            DisplayableText.DesktopLibrary.DeleteKeep);
+        if (!deletes)
+            return;
+
+        DiscoveredApi? api = FindApi();
+        if (api is null)
+        {
+            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);
+            return;
+        }
+
+        IEnumerable<Guid> idQuery =
+            from card in selectedCards
+            select card.Id;
+
+        List<Guid> modIds = idQuery.ToList();
+        ModBatchResult result = await RunBusyAsync(() => _modEditService.DeleteAsync(api, modIds));
+        if (result.FailedCount > 0)
+            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.NotDeletedTitle, DisplayableText.DesktopLibrary.NotDeleted(result.FailedCount), DisplayableText.Common.Ok);
+    }
+
+    private async Task<ModBatchResult> RunBusyAsync(Func<Task<ModBatchResult>> changeAsync)
+    {
+        _isBusy = true;
+        OnPropertyChanged(nameof(IsBarEnabled));
+        try
+        {
+            return await changeAsync();
+        }
+        finally
+        {
+            _isBusy = false;
+            OnPropertyChanged(nameof(IsBarEnabled));
+        }
+    }
+
+    private DiscoveredApi? FindApi() =>
+        _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
 
     private async Task OpenModAsync(ModCard card)
     {
@@ -252,8 +524,12 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private Task OnModCopied(ModCopied copy) =>
         LoadAsync();
 
-    // The deleted mod's card goes.
-    private Task OnModDeleted(ModDeleted deletion) =>
+    // The changed mods' cards show their new details.
+    private Task OnModsEdited(ModsEdited edit) =>
+        LoadAsync();
+
+    // The deleted mods' cards go.
+    private Task OnModsDeleted(ModsDeleted deletion) =>
         LoadAsync();
 
     // While the mod server is searched for again, the cards stay; they change once it is found or not.

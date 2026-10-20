@@ -23,6 +23,8 @@ public static partial class DisplayableText
         public const string CheckingInstalledMods = "Checking the installed mods";
         public const string UploadingMods = "Uploading mods";
         public const string SavingMod = "Saving a mod";
+        public const string AddingTag = "Adding a tag";
+        public const string DeletingMods = "Deleting mods";
 
         /// <param name="modName">The mod being installed.</param>
         public static string Installing(string modName) =>

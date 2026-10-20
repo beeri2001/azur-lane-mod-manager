@@ -219,6 +219,26 @@ public static class AppPalette
         public const float SelectedTintAlpha = 0.32f;
     }
 
+    /// <summary>
+    /// Selecting several mods in the desktop app's library: the selected card's ring and check mark, and the bar's Delete.
+    /// The bar itself is tinted as the home page's library tile (<see cref="Accent.TileLight"/>).
+    /// </summary>
+    public static class Selection
+    {
+        public const string RingLight = "#1565C0";
+        public const string RingDark = "#42A5F5";
+        /// <summary>The circle on a card that is not selected, over its preview, with a light edge.</summary>
+        public const string CheckEmpty = "#73121212";
+        public const string CheckEdge = "#F1F3F5";
+        public const string DeleteLight = "#FDE3E3";
+        public const string DeleteDark = "#38C62828";
+        public const string DeleteTextLight = "#B71C1C";
+        public const string DeleteTextDark = "#FFCDD2";
+
+        /// <summary>How visible a card that is not selected is while others are (0 to 1).</summary>
+        public const double UnselectedOpacity = 0.75;
+    }
+
     public static class SecondaryButton
     {
         public const string BackgroundLight = "#E6EAF0";

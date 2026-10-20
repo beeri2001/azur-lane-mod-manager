@@ -8,14 +8,17 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods, with how many mods
-/// are done and which one is being uploaded, and the save of an edited mod, with how many files are sent and which one.
+/// are done and which one is being uploaded, the save of an edited mod, with how many files are sent and which one, and
+/// adding a tag to or deleting several mods, with how many are done.
 /// </summary>
 public sealed class DesktopProgressTexts : IProgressTexts
 {
     private static readonly IReadOnlyDictionary<Enum, string> TitlesByKind = new Dictionary<Enum, string>
     {
         [ModUploadProgressKind.Upload] = DisplayableText.Progress.UploadingMods,
-        [ModEditProgressKind.Save] = DisplayableText.Progress.SavingMod
+        [ModEditProgressKind.Save] = DisplayableText.Progress.SavingMod,
+        [ModEditProgressKind.AddTag] = DisplayableText.Progress.AddingTag,
+        [ModEditProgressKind.Delete] = DisplayableText.Progress.DeletingMods
     };
 
     private readonly ModUploadService _modUploadService;
@@ -39,11 +42,11 @@ public sealed class DesktopProgressTexts : IProgressTexts
     }
 
     // The upload's steps carry the id the upload gave each mod, by which it knows the mod's name; a save's steps carry
-    // the game path of the file they send, or none for the preview.
+    // the game path of the file they send, or none for the preview. Tagging or deleting several mods shows only the count.
     public string? DescribeDetail(ProgressSnapshot operation)
     {
         ProgressStepSnapshot? step = operation.CurrentStep;
-        if (step is null)
+        if (step is null || !Equals(operation.Kind, ModUploadProgressKind.Upload) && !Equals(operation.Kind, ModEditProgressKind.Save))
             return null;
 
         if (Equals(operation.Kind, ModEditProgressKind.Save))
