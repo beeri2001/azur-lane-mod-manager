@@ -13,7 +13,8 @@ public sealed class PreferencesSettingsStore : ISettingsStore
     {
         [Setting.Theme] = "AppTheme",
         [Setting.ModCardSize] = "ModCardSize",
-        [Setting.ApiAddress] = "ApiAddress"
+        [Setting.ApiAddress] = "ApiAddress",
+        [Setting.ExportDirectory] = "ExportDirectory"
     };
 
     public string? Read(Setting setting) =>

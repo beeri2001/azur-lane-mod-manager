@@ -7,6 +7,7 @@ using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 
@@ -15,8 +16,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// <summary>
 /// The export's dialog over the library (<see cref="Open"/>): what is exported, the mod pack's name for several mods,
 /// where to save, and what is written there. Export closes it and runs the export (<see cref="ModExportService"/>),
-/// whose progress shows in the progress window; how it ended is said in a message afterwards. The place to save to is
-/// kept for the next export while the app runs.
+/// whose progress shows in the progress window; how it ended is said in a message afterwards. The place an export is
+/// saved to is remembered (<see cref="Setting.ExportDirectory"/>) for the next one, also after a restart.
 /// </summary>
 public sealed class ModExportDialogViewModel : ViewModelBase
 {
@@ -30,6 +31,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
     private readonly PathPicker _pathPicker;
     private readonly DirectoryOpener _directoryOpener;
     private readonly IDialogService _dialogService;
+    private readonly ISettingsStore _settingsStore;
     private readonly AsyncRelayCommand _exportCommand;
     private IReadOnlyList<Mod> _mods = [];
     private bool _isOpen;
@@ -125,6 +127,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
         PathPicker pathPicker,
         DirectoryOpener directoryOpener,
         IDialogService dialogService,
+        ISettingsStore settingsStore,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -134,8 +137,11 @@ public sealed class ModExportDialogViewModel : ViewModelBase
         _pathPicker = pathPicker;
         _directoryOpener = directoryOpener;
         _dialogService = dialogService;
+        _settingsStore = settingsStore;
 
-        _destinationDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), DownloadsDirectoryName);
+        // Before the first export, the user's Downloads directory.
+        _destinationDirectory = _settingsStore.Read(Setting.ExportDirectory)
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), DownloadsDirectoryName);
         BrowseCommand = CreateAsyncCommand("Choosing where to export to", BrowseAsync);
         CancelCommand = CreateCommand("Cancelling an export", () => IsOpen = false);
         _exportCommand = CreateAsyncCommand("Exporting mods", ExportAsync, () => CanExport);
@@ -283,6 +289,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
 
         IReadOnlyList<Mod> mods = _mods;
         string destinationDirectory = _destinationDirectory.Trim();
+        _settingsStore.Write(Setting.ExportDirectory, destinationDirectory);
         IsOpen = false;
         _isExporting = true;
         try

@@ -564,11 +564,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       Done 2026-10-20: `ModExportDialogView` on the library's page, for `ModExportDialogViewModel`, opened by Export in
       the selection bar (the selection stays). Its title says what is exported ("Export Admiral Hipper", "Export 3
       mods as a mod pack"; the mods' names and size under it were left out, user 2026-10-20: not needed); a mod pack
-      needs a name before Export can be used. Where to save is typed or chosen with Windows'
-      directory picker (`PathPicker`); it starts as the user's Downloads directory and is kept for the next export
-      while the app runs. The tree of what is written starts with that place and shows in it each mod's directory
-      with everything in it, as the Explorer lists it (directories first, then files, each by name; Windows' `\`):
-      the game files in their directories, the metadata file and the preview (`ModExportService.GetModDirectoryNames`,
+      needs a name before Export can be used. Where to save is typed or chosen with Windows' directory picker
+      (`PathPicker`); it starts as the user's Downloads directory, and the place an export is saved to is remembered
+      for the next one, also after a restart (`Setting.ExportDirectory`, user 2026-10-20). The tree of what is written
+      starts with that place and shows in it each mod's directory with everything in it, as the Explorer lists it
+      (directories first, then files, each by name; Windows' `\`): the game files in their directories, the metadata file and the preview (`ModExportService.GetModDirectoryNames`,
       the names the export uses). A destination that is not there (or is not a full path), or an export directory
       that exists, is said under the place and Export stays dimmed (`ModExportService.FindRefusal`); so is an export
       still running, until its message is closed. Export closes the dialog; the progress window shows the export, and
