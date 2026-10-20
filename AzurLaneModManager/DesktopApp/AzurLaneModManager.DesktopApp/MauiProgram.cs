@@ -120,6 +120,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<DroppedPathReader>();
         builder.Services.AddSingleton<ThumbnailMaker>();
+        builder.Services.AddSingleton<DirectoryOpener>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();
@@ -133,6 +134,8 @@ public static class MauiProgram
         AddPage<SidebarPage, SidebarViewModel>();
         AddPage<HomePage, HomeViewModel>();
         AddPage<ModLibraryPage, ModLibraryViewModel>();
+        // The library's export dialog lies on the library's page.
+        builder.Services.AddSingleton<ModExportDialogViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
         AddPage<PreviewEditorPage, PreviewEditorViewModel>();
         AddPage<ImportPage, ImportViewModel>();

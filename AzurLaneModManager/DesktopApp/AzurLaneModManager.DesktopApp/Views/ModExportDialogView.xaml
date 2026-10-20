@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The export's dialog: a dimmed backdrop over the whole page and the dialog on a card in its middle, with what is
+     exported as its title, the mod pack's name (several mods only), where to save, what is written there, and Cancel
+     and Export. The page places it last, so it is on top. A click on the backdrop does nothing: only Cancel closes it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
+             x:Class="AzurLaneModManager.DesktopApp.Views.ModExportDialogView"
+             x:DataType="viewModels:ModExportDialogViewModel"
+             IsVisible="{Binding IsOpen}">
+    <ContentView.Resources>
+        <Style x:Key="FieldLabel"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+
+        <Style x:Key="FieldBox"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="42" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="10" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DialogButton"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ContentView.Resources>
+
+    <Grid>
+        <!-- Takes the clicks meant for the library below, which must not change while the dialog is open. -->
+        <BoxView Color="{x:Static theme:AppColors.PopupBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border WidthRequest="620"
+                Padding="24"
+                Margin="24"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.FloatingBackgroundLight}, Dark={x:Static theme:AppColors.FloatingBackgroundDark}}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Brush="{x:Static theme:AppColors.FloatingShadow}"
+                        Opacity="0.6"
+                        Offset="0,20"
+                        Radius="48" />
+            </Border.Shadow>
+            <!-- The tree of what is written gets the height the rest leaves, and scrolls when the window is too low for
+                 it. -->
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto"
+                  RowSpacing="18">
+                <Label Grid.Row="0"
+                       Text="{Binding Title}"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       LineBreakMode="TailTruncation" />
+
+                <!--#region Mod pack name -->
+                <VerticalStackLayout Grid.Row="1"
+                                     Spacing="6"
+                                     IsVisible="{Binding IsModPack}">
+                    <Label Text="{x:Static texts:DisplayableText+Export.ModPackName}"
+                           Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBox}">
+                        <Entry Text="{Binding ModPackName}"
+                               Placeholder="{x:Static texts:DisplayableText+Export.ModPackNamePlaceholder}"
+                               BackgroundColor="Transparent"
+                               FontSize="14"
+                               VerticalOptions="Center" />
+                    </Border>
+                </VerticalStackLayout>
+                <!--#endregion -->
+
+                <!--#region Save to -->
+                <VerticalStackLayout Grid.Row="2"
+                                     Spacing="6">
+                    <Label Text="{x:Static texts:DisplayableText+Export.SaveTo}"
+                           Style="{StaticResource FieldLabel}" />
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="10">
+                        <Border Grid.Column="0"
+                                Style="{StaticResource FieldBox}">
+                            <Entry Text="{Binding DestinationDirectory}"
+                                   BackgroundColor="Transparent"
+                                   FontSize="14"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <Border Grid.Column="1"
+                                Style="{StaticResource FieldBox}"
+                                Padding="16,0"
+                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BrowseCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{x:Static texts:DisplayableText+Export.Browse}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+                <!--#endregion -->
+
+                <!--#region Why it cannot start -->
+                <Grid Grid.Row="3"
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="8"
+                      IsVisible="{Binding HasProblem}">
+                    <Label Grid.Column="0"
+                           Text="{x:Static theme:AppIcons.TriangleAlert}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="16"
+                           TextColor="{x:Static theme:AppColors.StatusWarning}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding ProblemText}"
+                           FontSize="13"
+                           TextColor="{x:Static theme:AppColors.StatusWarning}" />
+                </Grid>
+                <!--#endregion -->
+
+                <!--#region What is written -->
+                <Grid Grid.Row="4"
+                      RowDefinitions="Auto,*"
+                      RowSpacing="8">
+                    <Label Grid.Row="0"
+                           Text="{x:Static texts:DisplayableText+Export.WhatIsWritten}"
+                           Style="{StaticResource FieldLabel}" />
+                    <Border Grid.Row="1"
+                            Padding="14,12"
+                            StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <ScrollView MaximumHeightRequest="240">
+                            <Label Text="{Binding WrittenText}"
+                                   FontFamily="Consolas"
+                                   FontSize="12"
+                                   LineHeight="1.4"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.BodyTextLight}, Dark={x:Static theme:AppColors.BodyTextDark}}" />
+                        </ScrollView>
+                    </Border>
+                </Grid>
+                <!--#endregion -->
+
+                <!--#region Cancel and Export -->
+                <HorizontalStackLayout Grid.Row="5"
+                                       Spacing="10"
+                                       HorizontalOptions="End">
+                    <Border Style="{StaticResource DialogButton}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CancelCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Export.Cancel}"
+                               FontSize="15"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                    </Border>
+                    <Border Style="{StaticResource DialogButton}"
+                            Padding="22,0"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding CanExport}"
+                                         Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ExportCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Export.Start}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.OnAccent}" />
+                    </Border>
+                </HorizontalStackLayout>
+                <!--#endregion -->
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

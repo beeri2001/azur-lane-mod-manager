@@ -20,7 +20,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
 /// A click on a card opens the mod's details. Several mods can be selected (<see cref="ToggleCardCommand"/>,
 /// <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds or removes a card
-/// (<see cref="ClickCardCommand"/>), and a bar adds a tag to them or deletes
+/// (<see cref="ClickCardCommand"/>), and a bar adds a tag to them, exports them (<see cref="ExportDialog"/>) or deletes
 /// them. Only cards the search and the filters show stay selected. The library reads the mod server again each time it
 /// shows, and when the search for the mod server ends.
 /// </summary>
@@ -155,6 +155,16 @@ public sealed class ModLibraryViewModel : ViewModelBase
     /// </summary>
     public ICommand DeleteSelectedCommand { get; }
 
+    /// <summary>
+    /// Open the export's dialog for the selected mods.
+    /// </summary>
+    public ICommand ExportSelectedCommand { get; }
+
+    /// <summary>
+    /// The export's dialog, over the library while it is open.
+    /// </summary>
+    public ModExportDialogViewModel ExportDialog { get; }
+
     public ModLibraryViewModel(
         ModCatalogClient modCatalogClient,
         DesktopApiDiscovery discovery,
@@ -162,6 +172,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         INavigationService navigationService,
         ModDetailsViewModel modDetailsViewModel,
         ModEditService modEditService,
+        ModExportDialogViewModel exportDialog,
         IDialogService dialogService,
         SectionNavigator sectionNavigator,
         IEventBus eventBus,
@@ -175,6 +186,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
         _modEditService = modEditService;
+        ExportDialog = exportDialog;
         _dialogService = dialogService;
 
         Filters = new ModFilters(modSearch, errorReporter);
@@ -191,6 +203,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         AddTagCommand = CreateAsyncCommand("Adding a tag to the selected mods", AddTagAsync);
         CancelAddingTagCommand = CreateCommand("Cancelling adding a tag", StopAddingTag);
         DeleteSelectedCommand = CreateAsyncCommand("Deleting the selected mods", DeleteSelectedAsync);
+        ExportSelectedCommand = CreateCommand("Opening the export of the selected mods", ExportSelected);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
@@ -522,6 +535,21 @@ public sealed class ModLibraryViewModel : ViewModelBase
         ModBatchResult result = await RunBusyAsync(() => _modEditService.DeleteAsync(api, modIds));
         if (result.FailedCount > 0)
             await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.NotDeletedTitle, DisplayableText.DesktopLibrary.NotDeleted(result.FailedCount), DisplayableText.Common.Ok);
+    }
+
+    // The selection stays, for what comes next.
+    private void ExportSelected()
+    {
+        List<ModCard> selectedCards = FindSelectedCards();
+        if (_isBusy || selectedCards.Count == 0)
+            return;
+
+        IEnumerable<Mod> modQuery =
+            from card in selectedCards
+            select card.Mod;
+
+        List<Mod> mods = modQuery.ToList();
+        ExportDialog.Open(mods);
     }
 
     private async Task<ModBatchResult> RunBusyAsync(Func<Task<ModBatchResult>> changeAsync)

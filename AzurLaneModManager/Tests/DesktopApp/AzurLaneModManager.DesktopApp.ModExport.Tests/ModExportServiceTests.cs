@@ -153,6 +153,22 @@ public sealed class ModExportServiceTests
         Assert.Equal(["Con_"], GetDirectoryNames(exports.Path));
     }
 
+    [Fact]
+    public async Task SaysBeforehandWhyAnExportWouldNotStart()
+    {
+        using TemporaryDirectory data = new TemporaryDirectory();
+        using TemporaryDirectory exports = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        ModExportService service = CreateService(host);
+        List<Mod> mods = [new Mod { Name = "Atago" }, new Mod { Name = "Takao" }];
+        Directory.CreateDirectory(Path.Combine(exports.Path, "Taken"));
+
+        Assert.Equal(ModExportStatus.DirectoryUnwritable, service.FindRefusal(mods, Path.Combine(exports.Path, "missing"), "Pack"));
+        Assert.Equal(ModExportStatus.DirectoryUnwritable, service.FindRefusal(mods, ".", "Pack"));
+        Assert.Equal(ModExportStatus.DirectoryExists, service.FindRefusal(mods, exports.Path, "Taken"));
+        Assert.Null(service.FindRefusal(mods, exports.Path, "Free"));
+    }
+
     private static List<string?> GetDirectoryNames(string directory)
     {
         IEnumerable<string?> names =

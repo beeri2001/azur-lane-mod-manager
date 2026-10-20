@@ -41,6 +41,42 @@ public sealed class ModExportService
         Path.Combine(destinationDirectory, ModDirectoryLayout.GetSafeName(mods.Count == 1 ? mods[0].Name : modPackName));
 
     /// <summary>
+    /// Why an export of <paramref name="mods"/> into <paramref name="destinationDirectory"/> would not start
+    /// (<see cref="ModExportStatus.DirectoryUnwritable"/> when the destination is not there, or not a full path,
+    /// <see cref="ModExportStatus.DirectoryExists"/> when the export's directory is), or null when nothing stands in its
+    /// way yet.
+    /// </summary>
+    public ModExportStatus? FindRefusal(IReadOnlyList<Mod> mods, string destinationDirectory, string modPackName)
+    {
+        if (!IsDestination(destinationDirectory))
+            return ModExportStatus.DirectoryUnwritable;
+
+        return Exists(GetExportDirectory(mods, destinationDirectory, modPackName)) ? ModExportStatus.DirectoryExists : null;
+    }
+
+    /// <summary>
+    /// The names of the mods' directories inside a mod pack, in the order of <paramref name="mods"/>: each mod's name made
+    /// safe for a directory, and names that come out the same then ("A:B" and "A_B") numbered, as the Explorer numbers
+    /// copies ("A_B (2)").
+    /// </summary>
+    public IReadOnlyList<string> GetModDirectoryNames(IReadOnlyList<Mod> mods)
+    {
+        HashSet<string> takenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        List<string> names = [];
+        foreach (Mod mod in mods)
+        {
+            string safeName = ModDirectoryLayout.GetSafeName(mod.Name);
+            string name = safeName;
+            for (int number = 2; !takenNames.Add(name); number++)
+                name = string.Format(DuplicateNameFormat, safeName, number);
+
+            names.Add(name);
+        }
+
+        return names;
+    }
+
+    /// <summary>
     /// Export <paramref name="mods"/> from <paramref name="api"/> into <paramref name="destinationDirectory"/>: one mod as
     /// its own directory, several as the mod pack <paramref name="modPackName"/> (not used for one mod).
     /// </summary>
@@ -55,7 +91,7 @@ public sealed class ModExportService
         string workingDirectory = Path.Combine(destinationDirectory, string.Format(WorkingDirectoryNameFormat, Guid.NewGuid().ToString("N")));
         try
         {
-            if (!Directory.Exists(destinationDirectory))
+            if (!IsDestination(destinationDirectory))
                 return new ModExportSummary(ModExportStatus.DirectoryUnwritable, exportDirectory, []);
 
             Directory.CreateDirectory(workingDirectory);
@@ -112,23 +148,13 @@ public sealed class ModExportService
     public string? FindModName(Guid stepId) =>
         _modNamesByStepId.GetValueOrDefault(stepId);
 
-    // Each mod's directory in the mod pack is named after the mod; names that come out the same once made safe for a
-    // directory ("A:B" and "A_B") get a number, as the Explorer numbers copies.
-    private static List<string> NameModDirectories(IReadOnlyList<Mod> mods, string exportDirectory)
+    private List<string> NameModDirectories(IReadOnlyList<Mod> mods, string exportDirectory)
     {
-        HashSet<string> takenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        List<string> directories = [];
-        foreach (Mod mod in mods)
-        {
-            string safeName = ModDirectoryLayout.GetSafeName(mod.Name);
-            string name = safeName;
-            for (int number = 2; !takenNames.Add(name); number++)
-                name = string.Format(DuplicateNameFormat, safeName, number);
+        IEnumerable<string> query =
+            from name in GetModDirectoryNames(mods)
+            select Path.Combine(exportDirectory, name);
 
-            directories.Add(Path.Combine(exportDirectory, name));
-        }
-
-        return directories;
+        return query.ToList();
     }
 
     // The export's directory takes the finished export, unless something has taken its name meanwhile: then what was
@@ -221,6 +247,10 @@ public sealed class ModExportService
 
     private static bool Exists(string path) =>
         Directory.Exists(path) || File.Exists(path);
+
+    // A relative path would be taken from wherever the app runs, not from what the user meant.
+    private static bool IsDestination(string destinationDirectory) =>
+        Path.IsPathFullyQualified(destinationDirectory) && Directory.Exists(destinationDirectory);
 
     private static bool IsServerFailure(Exception exception) =>
         exception is ModServerRefusedException or HttpRequestException or HttpIOException or OperationCanceledException or ModFileChangedException;

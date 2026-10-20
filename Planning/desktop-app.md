@@ -561,6 +561,18 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    3. The export's dialog, as in the mockup: Export in the library's selection bar opens it over the library, with the
       mods' names and size, the mod pack's name (for several), where to save (Windows' directory picker), what is
       written, and Cancel and Export. Tested in the Windows Sandbox (recorded).
+      Done 2026-10-20: `ModExportDialogView` on the library's page, for `ModExportDialogViewModel`, opened by Export in
+      the selection bar (the selection stays). Its title says what is exported ("Export Admiral Hipper", "Export 3
+      mods as a mod pack"; the mods' names and size under it were left out, user 2026-10-20: not needed); a mod pack
+      needs a name before Export can be used. Where to save is typed or chosen with Windows'
+      directory picker (`PathPicker`); it starts as the user's Downloads directory and is kept for the next export
+      while the app runs. The tree of what is written starts with that place and shows in it each mod's directory
+      with everything in it, as the Explorer lists it (directories first, then files, each by name; Windows' `\`):
+      the game files in their directories, the metadata file and the preview (`ModExportService.GetModDirectoryNames`,
+      the names the export uses). A destination that is not there (or is not a full path), or an export directory
+      that exists, is said under the place and Export stays dimmed (`ModExportService.FindRefusal`); so is an export
+      still running, until its message is closed. Export closes the dialog; the progress window shows the export, and
+      a message says how it ended, with "Open directory" (`DirectoryOpener`, in Explorer) when any mod was exported.
    4. The import of our format: a directory with the metadata file, or a mod pack of them, is recognized before any
       other layout, its file is checked, and the proposed mod takes its details and placement from it; the upload
       sends the placement, and the card image is made at that crop. Tested on its own and in the Windows Sandbox: an
