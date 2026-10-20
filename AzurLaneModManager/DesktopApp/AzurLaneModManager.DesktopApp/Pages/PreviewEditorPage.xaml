@@ -150,13 +150,17 @@
                   RowSpacing="12">
 
                 <!--#region The frames -->
+                <!-- The wheel zooms the tab that shows, anywhere over its area. -->
                 <Border StrokeThickness="0"
                         BackgroundColor="{x:Static theme:AppColors.DetailsEditorCanvas}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="18" />
                     </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <gestures:WheelGestureRecognizer Command="{Binding WheelZoomCommand}" />
+                    </Border.GestureRecognizers>
                     <Grid>
-                        <!-- The card: the square the card shows, to drag the image in and zoom with the wheel. -->
+                        <!-- The card: the square the card shows, to drag the image in. -->
                         <Border WidthRequest="360"
                                 HeightRequest="360"
                                 HorizontalOptions="Center"
@@ -171,7 +175,6 @@
                                                     Crop="{Binding CardCrop}">
                                 <views:CroppedImageView.GestureRecognizers>
                                     <gestures:PointerDragGestureRecognizer Command="{Binding MoveCardCommand}" />
-                                    <gestures:WheelGestureRecognizer Command="{Binding WheelZoomCommand}" />
                                 </views:CroppedImageView.GestureRecognizers>
                             </views:CroppedImageView>
                         </Border>
@@ -191,9 +194,11 @@
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="18" />
                                     </Border.StrokeShape>
-                                    <!-- A border does not cut off a scaled image; the grid does. -->
+                                    <!-- A border does not cut off a scaled image; the grid does. The image takes no
+                                         clicks: those still reach it where it is cut off, over the tabs. -->
                                     <Grid IsClippedToBounds="True">
                                         <Image Source="{Binding Preview}"
+                                               InputTransparent="True"
                                                Aspect="AspectFill"
                                                Scale="{Binding DetailsZoom}" />
                                     </Grid>
@@ -224,6 +229,7 @@
                                                   HorizontalOptions="Start"
                                                   IsClippedToBounds="True">
                                                 <Image Source="{Binding Preview}"
+                                                       InputTransparent="True"
                                                        Aspect="AspectFill"
                                                        Scale="{Binding DetailsZoom}" />
                                             </Grid>
@@ -364,6 +370,7 @@
                                 </Border.StrokeShape>
                                 <Grid IsClippedToBounds="True">
                                     <Image Source="{Binding Preview}"
+                                           InputTransparent="True"
                                            Aspect="AspectFill"
                                            Scale="{Binding DetailsZoom}" />
                                 </Grid>

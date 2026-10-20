@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- An image's part (Crop) filling the view: the image is laid out as large as the crop makes it, shifted so the crop
-     lies over the view, and the view cuts off the rest. The crop has the view's shape, so the image keeps its own. -->
+     lies over the view, and the view cuts off the rest. The crop has the view's shape, so the image keeps its own. The
+     image takes no clicks, as they still reach it where it is cut off; the area behind it takes them, over the view only
+     (a background, so a drag on the view still starts). -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AzurLaneModManager.DesktopApp.Views.CroppedImageView"
              IsClippedToBounds="True">
-    <AbsoluteLayout x:Name="ImageArea">
+    <AbsoluteLayout x:Name="ImageArea"
+                    BackgroundColor="Transparent">
         <Image x:Name="CroppedImage"
+               InputTransparent="True"
                Aspect="Fill" />
     </AbsoluteLayout>
 </ContentView>

@@ -153,7 +153,7 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         ShowCardCommand = CreateCommand("Showing the card's preview position", () => ShowTab(true));
         ShowDetailsCommand = CreateCommand("Showing the details page's preview zoom", () => ShowTab(false));
         MoveCardCommand = CreateCommand<PointerDrag>("Moving the card's part of a preview", MoveCard);
-        WheelZoomCommand = CreateCommand<double>("Zooming the card's part of a preview", notches => SetZoom(Zoom + (notches * ZoomPerWheelNotch)));
+        WheelZoomCommand = CreateCommand<double>("Zooming a preview with the mouse wheel", notches => SetZoom(Zoom + (notches * ZoomPerWheelNotch)));
         _resetCommand = CreateCommand("Resetting a preview's position", Reset, () => !_isSaving);
         _saveCommand = CreateAsyncCommand("Saving a preview's position", SaveAsync, () => HasChanges && !_isSaving);
         _backCommand = CreateAsyncCommand("Leaving the preview editor", GoBackAsync, () => !_isSaving);
@@ -253,14 +253,14 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         ShowPlacement(placement);
     }
 
-    // Back to the mod's look until it was first edited: centred, at a zoom of 1, on the tab that shows.
+    // Back to the mod's saved placement, on the tab that shows.
     private void Reset()
     {
-        if (_isSaving)
+        if (_isSaving || _mod is null)
             return;
 
         ModPreviewPlacement placement = _placement.Copy();
-        ModPreviewPlacement start = new ModPreviewPlacement();
+        ModPreviewPlacement start = _mod.PreviewPlacement;
         if (_isCardTab)
         {
             placement.CardCenterX = start.CardCenterX;

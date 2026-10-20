@@ -10,7 +10,7 @@ public class ModPreviewPlacement
 {
     public const double MinimumZoom = 1;
 
-    public const double MaximumZoom = 3;
+    public const double MaximumZoom = 5;
 
     /// <summary>
     /// The middle of the card's part of the image, across, as a fraction of the image's width (0 to 1). As close to it

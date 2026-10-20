@@ -175,7 +175,7 @@ public sealed class CardImageTests
     [InlineData(-0.1, 0.5, 1, 1)]
     [InlineData(0.5, 1.1, 1, 1)]
     [InlineData(0.5, 0.5, 0.9, 1)]
-    [InlineData(0.5, 0.5, 1, 3.1)]
+    [InlineData(0.5, 0.5, 1, ModPreviewPlacement.MaximumZoom + 0.1)]
     public async Task AnEditRefusesAPlacementOutsideItsLimits(double centerX, double centerY, double cardZoom, double detailsZoom)
     {
         using TemporaryDirectory directory = new TemporaryDirectory();

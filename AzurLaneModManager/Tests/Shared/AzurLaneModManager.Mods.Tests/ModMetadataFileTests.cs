@@ -143,7 +143,7 @@ public sealed class ModMetadataFileTests
     public async Task AFileWithoutGameFilesOrWithAPlacementOutOfLimitsIsNotValid()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        ModMetadataFile file = new ModMetadataFile { Name = "Empty", Category = ModConstants.Categories.LoadingScreen, PreviewPlacement = new ModPreviewPlacement { CardZoom = 5 } };
+        ModMetadataFile file = new ModMetadataFile { Name = "Empty", Category = ModConstants.Categories.LoadingScreen, PreviewPlacement = new ModPreviewPlacement { CardZoom = ModPreviewPlacement.MaximumZoom + 1 } };
         await _writer.WriteAsync(directory.Path, file, TestContext.Current.CancellationToken);
 
         ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);

@@ -127,7 +127,7 @@ directory (see [api.md](api.md)'s "Mod file storage" section).
 **Placement and the card image** (2026-10-20, set in the desktop app's preview editor, see
 [Backlog/preview-image-display-settings.md](Backlog/preview-image-display-settings.md)): `ModPreviewPlacement` holds
 the card's centre point (`CardCenterX`, `CardCenterY`, fractions of the image from 0 to 1) and zoom (`CardZoom`), and
-the details page's zoom (`DetailsZoom`); a zoom goes from 1 (the image just fills its frame) to 3. Until the user sets
+the details page's zoom (`DetailsZoom`); a zoom goes from 1 (the image just fills its frame) to 5. Until the user sets
 them, the image is centred at a zoom of 1. The card's frame is the same square everywhere, so its part of the image is
 also kept as a small image of its own, the card image (`card.<extension>` next to the preview), which the cards show
 instead of decoding the full-size preview. The placement and the card image belong to the preview: a new preview starts

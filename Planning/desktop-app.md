@@ -460,7 +460,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       preview takes its card image with it (the mod server), and starts centred again (the app). The clients in
       `ApiIntegration`.
       Done 2026-10-20: `ModPreviewPlacement` (in Mods: `CardCenterX`, `CardCenterY`, `CardZoom`, `DetailsZoom`, a zoom
-      from 1 to 3) and `HasCardImage` on a mod, the placement as columns of its row (the catalog's schema 5; an older
+      from 1 to 3, to 5 since step 7.2) and `HasCardImage` on a mod, the placement as columns of its row (the catalog's schema 5; an older
       catalog is deleted and filled again, user, 2026-10-20). A draft announces a card image only with a preview and
       gets the default placement; an edit sends the placement and `CardImageChange`, and the mod server removes a card
       image kept while its preview changes; `card.<extension>` sits next to the preview, and a duplicate copies both.
@@ -500,7 +500,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       is kept where the square stays filled, so dragging back at an edge works at once. The Details page tab shows an
       upright page the image covers and a sideways one with the image in a band as wide as its shape makes it, both
       enlarged by the zoom. The panel shows the whole image with the card's part marked (`CropOverviewView`) and the
-      phone's small card and details. Reset puts the tab's values back to centred at a zoom of 1. Save edits the mod
+      phone's small card and details. Reset puts the tab's values back to the mod's saved placement (since step 7.2). Save edits the mod
       with the placement and a card image made from the preview at the new crop (`ModEditService.SavePlacementAsync`,
       the rest of the mod kept), goes back to the details page, which shows the saved mod (`ModEdited`), and the
       library's card shows the new card image. Leaving with a placement not saved asks first (the page's back arrow,
@@ -603,6 +603,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       cards itself (`HasNoCards`); not connected gets a heading, a line and "Search again" (`SearchAgainCommand`), and
       the library loads again on every change of the search. Tested in the Windows Sandbox (recorded).
    2. The preview editor's fixes and a zoom of up to 5 ([preview-editor-fixes.md](Backlog/preview-editor-fixes.md)).
+      Done 2026-10-20: the wheel zooms the tab that shows, anywhere over the editor's dark area;
+      `ModPreviewPlacement.MaximumZoom` is 5; Reset goes back to the mod's saved placement; the images laid out larger
+      than their frames take no input, so they no longer take the clicks over the tabs. Tested in the Windows Sandbox
+      (recorded).
    3. Paste a mod's preview from the clipboard ([paste-preview-from-clipboard.md](Backlog/paste-preview-from-clipboard.md)).
    4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).
 8. Maintenance.
