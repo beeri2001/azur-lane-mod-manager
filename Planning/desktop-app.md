@@ -57,7 +57,7 @@ card as the sidebar's), its address (the phone's dialog: checked, remembered and
 typed in, or that there is none) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
 `WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
 greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
-Library > Maintenance from the mockup comes with step 7. The mockup's "stops when the app closes" no longer holds: the
+Library > Maintenance from the mockup comes with step 8. The mockup's "stops when the app closes" no longer holds: the
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
 
@@ -591,7 +591,18 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
         colour (the failed uploads' schema 5). The tick is now called "Approved", also for a mod split from a dump
         (user, 2026-10-20; it was "Checked"). `ModMetadataFileReader` now reads synchronously, as the planner does.
         Tested in `OwnFormatTests`.
-7. Maintenance.
+      The round trip was tried by the user on their PC (2026-10-20): a mod pack of 4 exported mods, imported again on
+      an emptied mod server, came back with its details and placements; files added to an exported mod showed as left
+      out, a changed preview was taken, and a changed bundle asked for the tick.
+   Step 6 done 2026-10-20.
+7. Finishing, before the desktop app is called complete (user, 2026-10-20), on `feature/desktop-finishing` from
+   `feature/desktop-export`, each its own commit:
+   1. The library says when the mod server is not connected
+      ([library-says-when-not-connected.md](Backlog/library-says-when-not-connected.md)).
+   2. The preview editor's fixes and a zoom of up to 5 ([preview-editor-fixes.md](Backlog/preview-editor-fixes.md)).
+   3. Paste a mod's preview from the clipboard ([paste-preview-from-clipboard.md](Backlog/paste-preview-from-clipboard.md)).
+   4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).
+8. Maintenance.
 
 ### Open questions
 

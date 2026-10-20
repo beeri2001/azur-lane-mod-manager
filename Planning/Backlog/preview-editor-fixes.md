@@ -19,9 +19,10 @@ Four things the user found in the desktop app's preview editor:
 4. **The tabs cannot always be clicked.** Editing Duisburg (default), the "Details page" button could not be clicked.
    The user's guess: the zoomed-in image still takes clicks where it is clipped and not shown, over the button.
 
+Decided (user, 2026-10-20): Reset goes back to the saved placement only; there is no separate way back to the centre.
+All four are done before the desktop app is called complete.
+
 ## Open
 
-- For 3: whether Reset should go back to the saved placement only, or there should also be a way to go back to the
-  centre.
 - For 4: confirm the cause (the enlarged image's bounds over the tab bar), and keep the image from taking input outside
   its frame.

@@ -1,8 +1,8 @@
 # Export and import mods in our own format
 
-- **Status:** Being built (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's service
-  (`ModExportService`) and its dialog in the library, and the import of it are built (2026-10-20); an export imported
-  again on an empty mod server is still to be tried
+- **Status:** Done 2026-10-20 (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's
+  service (`ModExportService`) and its dialog in the library, and the import of it; the user tried the round trip on
+  an emptied mod server. The idea below (keep the files the import does not use) is still open
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
