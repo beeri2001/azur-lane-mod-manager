@@ -582,6 +582,15 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
         to the new mod (the Api refuses one outside its limits; the catalog's schema 6), `ModUploadService` makes the
         card image at it, and a failed upload keeps it (the failed uploads' schema 4). Tested in `StartDraftTests`,
         `CommitTests` and `ModUploadServiceTests`.
+      - The import: decided with the user, if the metadata file is there, the mod is what it says and nothing else is
+        looked for; other files in the directory are still shown as left out. `MetadataFileRecognizer` runs first on
+        every directory (a mod pack is a directory of them); a broken metadata file makes an invalid mod, and what
+        changed since the export (a missing or changed file, a missing preview, a placement out of range) needs the
+        user's tick, with one sentence that counts what changed ("Changes compared to metadata file: 1 file changed, no
+        preview. ..."); the mod's file list marks the changed files and lists the missing ones, in the warning's
+        colour (the failed uploads' schema 5). The tick is now called "Approved", also for a mod split from a dump
+        (user, 2026-10-20; it was "Checked"). `ModMetadataFileReader` now reads synchronously, as the planner does.
+        Tested in `OwnFormatTests`.
 7. Maintenance.
 
 ### Open questions

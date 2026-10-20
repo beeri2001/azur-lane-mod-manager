@@ -19,7 +19,8 @@ public static class DatabaseSchemas
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
-    /// mod server holds the draft it left. 3: the draft says whether a card image follows. 4: the draft's preview placement.
+    /// mod server holds the draft it left. 3: the draft says whether a card image follows. 4: the draft's preview placement. 5: a mod in the suite's own format keeps its missing files and which of its
+    /// files changed since the export.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 4);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 5);
 }

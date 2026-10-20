@@ -21,7 +21,7 @@ public sealed class ModMetadataFileTests
         File.WriteAllBytes(Path.Combine(directory.Path, "preview.png"), [9]);
         await _writer.WriteAsync(directory.Path, written, TestContext.Current.CancellationToken);
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.True(_reader.HasMetadataFile(directory.Path));
         Assert.True(reading.IsValid);
@@ -56,7 +56,7 @@ public sealed class ModMetadataFileTests
         File.WriteAllBytes(Path.Combine(directory.Path, ModDirectoryLayout.GetRelativeFilePath(LivePath)), [7, 7]);
         File.WriteAllBytes(Path.Combine(directory.Path, ModDirectoryLayout.GetRelativeFilePath(PaintingPath)), [4]);
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         IEnumerable<(ModMetadataFileProblem, string)> query =
             from issue in reading.Issues
@@ -77,10 +77,10 @@ public sealed class ModMetadataFileTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         Mod mod = WriteMod(directory.Path);
         await _writer.WriteAsync(directory.Path, ModMetadataFile.Factory.ForMod(mod, "preview.png"), TestContext.Current.CancellationToken);
-        ModMetadataFileReading missing = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading missing = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
         await _writer.WriteAsync(directory.Path, ModMetadataFile.Factory.ForMod(mod, "../preview.png"), TestContext.Current.CancellationToken);
 
-        ModMetadataFileReading outside = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading outside = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.Equal(ModMetadataFileProblem.PreviewMissing, Assert.Single(missing.Issues).Problem);
         Assert.Equal(ModMetadataFileProblem.PreviewNameInvalid, Assert.Single(outside.Issues).Problem);
@@ -97,7 +97,7 @@ public sealed class ModMetadataFileTests
         file.Files.Add(new ModMetadataFileEntry { TargetPath = "live2d\\BEIERFASITE_2", ContentHash = "00", ContentLength = 1 });
         await _writer.WriteAsync(directory.Path, file, TestContext.Current.CancellationToken);
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         IEnumerable<ModMetadataFileProblem> query =
             from issue in reading.Issues
@@ -119,7 +119,7 @@ public sealed class ModMetadataFileTests
         file.Files[0].ContentHash = file.Files[0].ContentHash.ToUpperInvariant();
         await _writer.WriteAsync(directory.Path, file, TestContext.Current.CancellationToken);
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.True(reading.IsValid);
         Assert.Equal(LivePath, reading.File!.Files[0].TargetPath);
@@ -146,7 +146,7 @@ public sealed class ModMetadataFileTests
         ModMetadataFile file = new ModMetadataFile { Name = "Empty", Category = ModConstants.Categories.LoadingScreen, PreviewPlacement = new ModPreviewPlacement { CardZoom = 5 } };
         await _writer.WriteAsync(directory.Path, file, TestContext.Current.CancellationToken);
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.Equal([ModMetadataFileProblem.PlacementOutOfLimits, ModMetadataFileProblem.NoFiles], reading.Issues.Select(issue => issue.Problem));
     }
@@ -157,24 +157,24 @@ public sealed class ModMetadataFileTests
     [InlineData("not json", ModMetadataFileProblem.Unreadable)]
     [InlineData("[1, 2]", ModMetadataFileProblem.Unreadable)]
     [InlineData("{ \"FormatVersion\": 1 }", ModMetadataFileProblem.Unreadable)]
-    public async Task AFileOfAnotherVersionOrNotOursIsNotRead(string content, ModMetadataFileProblem problem)
+    public void AFileOfAnotherVersionOrNotOursIsNotRead(string content, ModMetadataFileProblem problem)
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), content);
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.Null(reading.File);
         Assert.Equal(problem, Assert.Single(reading.Issues).Problem);
     }
 
     [Fact]
-    public async Task NullsInTheFileAreReadAsEmpty()
+    public void NullsInTheFileAreReadAsEmpty()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), "{ \"formatVersion\": 1, \"name\": null, \"tags\": null, \"authors\": [\"Someone\", null], \"files\": [null], \"previewPlacement\": null }");
 
-        ModMetadataFileReading reading = await _reader.ReadAsync(directory.Path, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.NotNull(reading.File);
         Assert.Equal(string.Empty, reading.File.Name);

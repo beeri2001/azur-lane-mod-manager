@@ -1,7 +1,8 @@
 # Export and import mods in our own format
 
 - **Status:** Being built (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's service
-  (`ModExportService`) and its dialog in the library are built (2026-10-20); the import of it follows
+  (`ModExportService`) and its dialog in the library, and the import of it are built (2026-10-20); an export imported
+  again on an empty mod server is still to be tried
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -63,10 +64,23 @@ names must be written exactly; names and other text in any script are written as
 
 ## The importer
 
-The importer must account for it: a directory with the metadata file is recognized before any other layout, and the
-proposed mod takes its metadata from the file instead of guessing it from names. Today such a directory would be read as
-an ordinary mod directory: the library's directory name ends in the mod's short id (`Amagi - ... [3f9a12bc]`), which would
-become a tag, and the metadata file would be reported as a file of an unknown kind.
+Built 2026-10-20 (`MetadataFileRecognizer`, decided with the user that day). A directory with the metadata file is
+recognized before any other layout, and is the mod the file describes: its details (also the description, authors and
+source), its listed game files, its preview and the preview's placement, which the upload sends
+(`ModDraftStart.PreviewPlacement`) and makes the card image at. The importer looks for nothing else there: every other
+file in the directory is left out ("Not listed in the mod's metadata file", among those not recognized).
+
+- A metadata file that cannot be read, is of another version, or lists the files wrongly (none, a path that is no game
+  path or listed twice, a preview that is no file name) makes the directory an invalid mod; nothing is guessed from it.
+  So does one none of whose listed files is there.
+- What changed since the export asks for the user's tick ("Approved", as for a mod split from a dump), in one
+  sentence that counts the changes ("Changes compared to metadata file: 1 file changed, 2 files missing, no
+  preview."): a listed file that is missing or cannot be read is left out; one with another size or hash is uploaded
+  as it is now; a missing preview leaves the mod without one; a placement outside its limits is put back in the middle
+  (`ManualReviewReason.ListedFileMissing`, `ListedFileChanged`, `PreviewMissing`, `PlacementOutOfLimits`). The mod's
+  file list shows which (user, 2026-10-20): a changed file with "· changed", and after the files each missing one with
+  "· missing", both in the colour of the "Needs a look" pip (`ProposedFile.IsChangedSinceExport`,
+  `ProposedMod.MissingFilePaths`, kept with a failed upload: the failed uploads' schema 5).
 
 ## Idea: keep the files the import does not use (user, 2026-10-13)
 
@@ -84,5 +98,5 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 - Whether the files the import does not use are kept (the idea above), and which kinds (images, notes, archives).
 - ~~The metadata file's exact fields, and its versioning~~: decided and built 2026-10-20 (above).
 - ~~Whether the export can also be zipped~~: not for now (user, 2026-10-20), only directories.
-- What the import does with a metadata file that fails validation (refuse the mod, or fall back to reading it as an
-  ordinary mod directory).
+- ~~What the import does with a metadata file that fails validation~~: decided 2026-10-20 (user): a broken file makes
+  an invalid mod, a changed mod asks for a check (above).

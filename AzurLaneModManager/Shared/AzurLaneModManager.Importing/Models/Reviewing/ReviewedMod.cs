@@ -9,10 +9,21 @@ namespace AzurLaneModManager.Importing.Models.Reviewing;
 /// A proposed mod as the user reviews it. They change its draft (<see cref="Draft"/>, the proposal's own
 /// <see cref="ProposedMod.ModDraft"/>, which is what is sent to the mod server): its name, ship, category and
 /// subcategory, and the game directory of the files the importer could not place (<see cref="ChooseGameDirectory"/>).
-/// Besides that, whether it is imported at all, and, for a mod split from a dump, whether they checked it.
+/// Besides that, whether it is imported at all, and, for a mod that needs it (<see cref="NeedsCheck"/>), whether they
+/// checked it.
 /// </summary>
 public sealed class ReviewedMod
 {
+    // The manual review reasons the user has to tick Checked for; the others are problems the review finds itself.
+    private static readonly IReadOnlySet<ManualReviewReason> ReasonsToCheck = new HashSet<ManualReviewReason>
+    {
+        ManualReviewReason.SplitFromDump,
+        ManualReviewReason.ListedFileMissing,
+        ManualReviewReason.ListedFileChanged,
+        ManualReviewReason.PreviewMissing,
+        ManualReviewReason.PlacementOutOfLimits
+    };
+
     private IReadOnlyList<ProposedFile> _files;
 
     public ProposedMod ProposedMod { get; }
@@ -28,15 +39,20 @@ public sealed class ReviewedMod
     public bool IsIncluded { get; set; } = true;
 
     /// <summary>
-    /// Whether the user checked the mod; only needed for a mod split from a dump (<see cref="NeedsCheck"/>).
+    /// Whether the user checked the mod; only needed for a mod that needs a check (<see cref="NeedsCheck"/>).
     /// </summary>
     public bool IsChecked { get; set; }
 
     /// <summary>
     /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name is the game's
-    /// code.
+    /// code, or it is in the suite's own format and changed since it was exported (<see cref="CheckReasons"/>).
     /// </summary>
-    public bool NeedsCheck => ProposedMod.ManualReviewReasons.Contains(ManualReviewReason.SplitFromDump);
+    public bool NeedsCheck => CheckReasons.Count > 0;
+
+    /// <summary>
+    /// The reasons the user has to check the mod for, in the order of their values; empty when it needs no check.
+    /// </summary>
+    public IReadOnlyList<ManualReviewReason> CheckReasons { get; }
 
     /// <summary>
     /// Whether some files have no game directory from the importer (a loose bundle): they take
@@ -60,6 +76,13 @@ public sealed class ReviewedMod
 
         _files = proposedMod.Files;
         HasFilesWithoutGameDirectory = proposedMod.Files.Any(file => file.GameDirectory is null);
+
+        IEnumerable<ManualReviewReason> checkReasonQuery =
+            from reason in proposedMod.ManualReviewReasons
+            where ReasonsToCheck.Contains(reason)
+            select reason;
+
+        CheckReasons = checkReasonQuery.ToList();
     }
 
     /// <summary>
@@ -105,7 +128,7 @@ public sealed class ReviewedMod
 
     // A file the importer could not place goes into the chosen game directory; the others stay where they are.
     private static ProposedFile PlaceFile(ProposedFile file, string gameDirectory) =>
-        file.GameDirectory is null ? new ProposedFile(file.SourcePath, file.FileName, gameDirectory) : file;
+        file.GameDirectory is null ? new ProposedFile(file.SourcePath, file.FileName, gameDirectory, file.IsChangedSinceExport) : file;
 
     public static class Factory
     {

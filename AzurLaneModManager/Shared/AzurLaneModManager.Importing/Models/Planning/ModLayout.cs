@@ -38,7 +38,17 @@ public enum ModLayout
     /// <summary>
     /// A single bundle with no game directory around it.
     /// </summary>
-    LooseBundle = 30
+    LooseBundle = 30,
+
+    #endregion
+
+    #region The suite's own format
+
+    /// <summary>
+    /// A mod directory with a metadata file (<see cref="Mods.ModMetadataFile"/>), as the desktop app exports a mod: the
+    /// mod is what the file says.
+    /// </summary>
+    MetadataFile = 40
 
     #endregion
 }

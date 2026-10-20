@@ -29,7 +29,7 @@ public sealed class ModExportServiceTests
         foreach ((string targetPath, byte[] content) in testMod.Files)
             Assert.Equal(content, File.ReadAllBytes(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeFilePath(targetPath))));
         Assert.Equal(TestMod.PngImage, File.ReadAllBytes(Path.Combine(modDirectory, "preview.png")));
-        ModMetadataFileReading reading = await new ModMetadataFileReader().ReadAsync(modDirectory, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = new ModMetadataFileReader().Read(modDirectory, TestContext.Current.CancellationToken);
         Assert.True(reading.IsValid);
         Assert.Equal(mod.Name, reading.File!.Name);
         Assert.Equal("preview.png", reading.File.Preview);
@@ -53,8 +53,8 @@ public sealed class ModExportServiceTests
         Assert.Equal(["Atago", "Takao"], GetDirectoryNames(packDirectory));
         Assert.True(File.Exists(Path.Combine(packDirectory, "Takao", "preview.jpg")));
         ModMetadataFileReader reader = new ModMetadataFileReader();
-        Assert.True((await reader.ReadAsync(Path.Combine(packDirectory, "Atago"), TestContext.Current.CancellationToken)).IsValid);
-        Assert.True((await reader.ReadAsync(Path.Combine(packDirectory, "Takao"), TestContext.Current.CancellationToken)).IsValid);
+        Assert.True(reader.Read(Path.Combine(packDirectory, "Atago"), TestContext.Current.CancellationToken).IsValid);
+        Assert.True(reader.Read(Path.Combine(packDirectory, "Takao"), TestContext.Current.CancellationToken).IsValid);
     }
 
     [Fact]

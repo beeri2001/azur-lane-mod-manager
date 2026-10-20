@@ -65,7 +65,39 @@ public enum ImportIssueReason
     /// A game directory holding a directory with bundles; <see cref="ImportIssue.Detail"/> is that directory's path
     /// within the mod directory.
     /// </summary>
-    DirectoryInGameDirectory = 41
+    DirectoryInGameDirectory = 41,
+
+    #endregion
+
+    #region Mods in the suite's own format
+
+    /// <summary>
+    /// A file in a mod directory with a metadata file (<see cref="Mods.ModMetadataFile"/>) that the metadata file does
+    /// not list.
+    /// </summary>
+    NotInMetadataFile = 50,
+
+    /// <summary>
+    /// A mod directory whose metadata file cannot be read, or is not the metadata file's JSON.
+    /// </summary>
+    MetadataFileUnreadable = 51,
+
+    /// <summary>
+    /// A mod directory whose metadata file has a format version this build does not know.
+    /// </summary>
+    MetadataFileVersionUnknown = 52,
+
+    /// <summary>
+    /// A mod directory whose metadata file lists its files or names its preview wrongly: no files, a path that is no
+    /// game path or is listed twice, a preview that is no file name. <see cref="ImportIssue.Detail"/> is the path or name,
+    /// when there is one.
+    /// </summary>
+    MetadataFileInvalid = 53,
+
+    /// <summary>
+    /// A mod directory none of whose files listed in its metadata file is there to be read.
+    /// </summary>
+    MetadataFileFilesMissing = 54
 
     #endregion
 }

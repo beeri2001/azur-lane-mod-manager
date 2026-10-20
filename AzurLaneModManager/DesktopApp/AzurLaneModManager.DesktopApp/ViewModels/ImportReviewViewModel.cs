@@ -25,7 +25,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 public sealed class ImportReviewViewModel : ViewModelBase
 {
     // The layouts in which a mod is a whole directory, which can hold what the importer left out of that mod.
-    private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant };
+    private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant, ModLayout.MetadataFile };
 
     // What the importer left out, the kinds that need the user's look most first.
     private static readonly IReadOnlyList<ImportIssueKind> LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
@@ -62,7 +62,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.EmptyDirectory] = _ => DisplayableText.Import.LeftOutEmptyDirectory,
         [ImportIssueReason.NoBundles] = _ => DisplayableText.Import.LeftOutNoBundles,
         [ImportIssueReason.UnknownGameDirectory] = detail => DisplayableText.Import.LeftOutUnknownGameDirectory(detail ?? string.Empty),
-        [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty)
+        [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty),
+        [ImportIssueReason.NotInMetadataFile] = _ => DisplayableText.Import.LeftOutNotInMetadataFile,
+        [ImportIssueReason.MetadataFileUnreadable] = _ => DisplayableText.Import.LeftOutMetadataFileUnreadable,
+        [ImportIssueReason.MetadataFileVersionUnknown] = _ => DisplayableText.Import.LeftOutMetadataFileVersionUnknown,
+        [ImportIssueReason.MetadataFileInvalid] = DisplayableText.Import.LeftOutMetadataFileInvalid,
+        [ImportIssueReason.MetadataFileFilesMissing] = _ => DisplayableText.Import.LeftOutMetadataFileFilesMissing
     };
 
     private readonly INavigationService _navigationService;
@@ -324,7 +329,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
         ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
-        MarkAllCheckedCommand = CreateCommand("Marking the split mods as checked", MarkAllChecked);
+        MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", _navigationService.PopAsync);
         MakeThumbnailsCommand = CreateCommand<uint>("Making the previews' small pictures", StartThumbnails);

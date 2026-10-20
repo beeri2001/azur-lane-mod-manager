@@ -22,7 +22,7 @@ internal static class ImportPlanAssert
 
     /// <summary>
     /// Every file in the tree is in exactly one proposed mod (as a bundle, or as a preview, which several variants may
-    /// share) or under exactly one issue's path.
+    /// share, or as the metadata file of a mod in the suite's own format) or under exactly one issue's path.
     /// </summary>
     public static void AssertEveryFileAccountedForOnce(DirectoryTreeBuilder tree, ImportPlan plan)
     {
@@ -40,16 +40,25 @@ internal static class ImportPlanAssert
 
         HashSet<string> previews = previewQuery.ToHashSet();
 
+        // A mod in the suite's own format is read from its metadata file.
+        IEnumerable<string> metadataFileQuery =
+            from mod in plan.Mods
+            where mod.Layout == ModLayout.MetadataFile
+            select tree.GetRelativePath(Path.Combine(mod.SourcePath, ModMetadataFile.FileName));
+
+        HashSet<string> metadataFiles = metadataFileQuery.ToHashSet();
+
         List<string> problems = [];
         foreach (string filePath in tree.GetAllFiles())
         {
             int bundleCount = bundles.Count(bundle => bundle == filePath);
             int previewCount = previews.Contains(filePath) ? 1 : 0;
+            int metadataFileCount = metadataFiles.Contains(filePath) ? 1 : 0;
             int issueCount = plan.Issues.Count(issue => Covers(tree.GetRelativePath(issue.Path), filePath));
-            int count = bundleCount + previewCount + issueCount;
+            int count = bundleCount + previewCount + metadataFileCount + issueCount;
 
             if (count != 1)
-                problems.Add($"{filePath}: in {bundleCount} mods as a bundle, {previewCount} as a preview, under {issueCount} issues");
+                problems.Add($"{filePath}: in {bundleCount} mods as a bundle, {previewCount} as a preview, {metadataFileCount} as a metadata file, under {issueCount} issues");
         }
 
         Assert.Empty(problems);
@@ -71,6 +80,11 @@ internal static class ImportPlanAssert
 
         Assert.Equal(knownTargets, draft.FilePaths);
         Assert.Equal(mod.PreviewImagePath is not null, draft.HasPreviewImage);
+
+        // Only a mod in the suite's own format brings these, from its metadata file.
+        if (mod.Layout == ModLayout.MetadataFile)
+            return;
+
         Assert.Equal(string.Empty, draft.Description);
         Assert.Null(draft.Source);
         Assert.Empty(draft.Authors);

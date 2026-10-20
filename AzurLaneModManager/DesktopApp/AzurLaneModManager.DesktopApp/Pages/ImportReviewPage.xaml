@@ -158,13 +158,22 @@
                                 Margin="0,0,8,8" />
         </DataTemplate>
 
+        <!-- A file that changed since the export, or is missing, in the colour of the mod's "Needs a look" pip. -->
         <DataTemplate x:Key="FileTemplate"
-                      x:DataType="x:String">
-            <Label Text="{Binding}"
+                      x:DataType="viewModels:ReviewedFileLine">
+            <Label Text="{Binding Text}"
                    FontSize="12"
                    FontFamily="Consolas"
                    LineBreakMode="CharacterWrap"
-                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsWarning}"
+                                 Value="True">
+                        <Setter Property="TextColor" Value="{x:Static theme:AppColors.StatusWarning}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
         </DataTemplate>
 
         <DataTemplate x:Key="LeftOutItemTemplate"
@@ -456,7 +465,7 @@
                                 <CheckBox IsChecked="{Binding SelectedMod.IsChecked}"
                                           Color="{x:Static theme:AppColors.AccentAction}"
                                           VerticalOptions="Center" />
-                                <Label Text="{x:Static texts:DisplayableText+Import.Checked}"
+                                <Label Text="{x:Static texts:DisplayableText+Import.Approved}"
                                        FontSize="14"
                                        VerticalOptions="Center" />
                             </HorizontalStackLayout>
@@ -593,7 +602,7 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding MarkAllCheckedCommand}" />
                     </Border.GestureRecognizers>
-                    <Label Text="{x:Static texts:DisplayableText+Import.MarkAllChecked}"
+                    <Label Text="{x:Static texts:DisplayableText+Import.MarkAllApproved}"
                            Style="{StaticResource SecondaryButtonText}" />
                 </Border>
                 <Border Grid.Column="2"

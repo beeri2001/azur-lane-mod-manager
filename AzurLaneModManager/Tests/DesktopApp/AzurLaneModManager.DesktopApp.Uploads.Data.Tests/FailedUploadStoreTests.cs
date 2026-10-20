@@ -82,6 +82,23 @@ public sealed class FailedUploadStoreTests
         Assert.Null(kept.LeftDraftServer);
     }
 
+    [Fact]
+    public async Task KeepsWhatChangedSinceTheExportOfAModInTheSuitesOwnFormat()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        ProposedFile changedFile = new ProposedFile(Path.Combine("C:", "Mods", "Takao", "painting", "gaoxiong_4"), "gaoxiong_4", "painting", isChangedSinceExport: true);
+        ModDraftStart draft = new ModDraftStart { Name = "Takao - Bunny", Category = "skin" };
+        ProposedMod proposedMod = new ProposedMod(draft, [changedFile], null, Path.Combine("C:", "Mods", "Takao"), ModLayout.MetadataFile, [ManualReviewReason.ListedFileMissing, ManualReviewReason.ListedFileChanged], ["AssetBundles/painting/gaoxiong_4_tex"]);
+
+        await fixture.CreateStore().SaveAsync([new FailedUpload(proposedMod, true, null, ModUploadOutcome.Failed, null, null, DateTime.UtcNow)], [], cancellationToken);
+        ProposedMod kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken)).ProposedMod;
+
+        Assert.Equal(ModLayout.MetadataFile, kept.Layout);
+        Assert.True(Assert.Single(kept.Files).IsChangedSinceExport);
+        Assert.Equal(["AssetBundles/painting/gaoxiong_4_tex"], kept.MissingFilePaths);
+    }
+
     private static FailedUpload CreateFailedUpload(string name, IReadOnlyList<string> fileNames) =>
         new FailedUpload(CreateProposedMod(name, fileNames), false, null, ModUploadOutcome.NameTaken, null, null, DateTime.UtcNow);
 

@@ -27,12 +27,14 @@ public sealed class ModMetadataFileReader
     /// lowercase, and no null in its lists.
     /// </summary>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public async Task<ModMetadataFileReading> ReadAsync(string modDirectory, CancellationToken cancellationToken)
+    public ModMetadataFileReading Read(string modDirectory, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         ModMetadataFile? file;
         try
         {
-            file = await ReadFileAsync(Path.Combine(modDirectory, ModMetadataFile.FileName), cancellationToken);
+            file = ReadFile(Path.Combine(modDirectory, ModMetadataFile.FileName));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -46,7 +48,7 @@ public sealed class ModMetadataFileReader
         if (!file.PreviewPlacement.IsWithinLimits())
             issues.Add(new ModMetadataFileIssue(ModMetadataFileProblem.PlacementOutOfLimits, null));
 
-        await CheckFilesAsync(modDirectory, file, issues, cancellationToken);
+        CheckFiles(modDirectory, file, issues, cancellationToken);
         CheckPreview(modDirectory, file, issues);
 
         return new ModMetadataFileReading(file, issues);
@@ -54,10 +56,10 @@ public sealed class ModMetadataFileReader
 
     // The version is read first: a file of another version may have other fields, which would not be read right. Null for
     // a version this build does not know.
-    private static async Task<ModMetadataFile?> ReadFileAsync(string path, CancellationToken cancellationToken)
+    private static ModMetadataFile? ReadFile(string path)
     {
-        await using FileStream stream = File.OpenRead(path);
-        using JsonDocument document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        using FileStream stream = File.OpenRead(path);
+        using JsonDocument document = JsonDocument.Parse(stream);
 
         if (document.RootElement.ValueKind != JsonValueKind.Object
             || !document.RootElement.TryGetProperty(VersionPropertyName, out JsonElement version)
@@ -87,7 +89,7 @@ public sealed class ModMetadataFileReader
 
     // Each game path is given back as the catalog writes it ("AssetBundles/live2d/x"), and each hash in lowercase, so a
     // path written another way ("live2d\x") is the same file, and is found when it is listed twice.
-    private static async Task CheckFilesAsync(string modDirectory, ModMetadataFile file, List<ModMetadataFileIssue> issues, CancellationToken cancellationToken)
+    private static void CheckFiles(string modDirectory, ModMetadataFile file, List<ModMetadataFileIssue> issues, CancellationToken cancellationToken)
     {
         if (file.Files.Count == 0)
         {
@@ -123,7 +125,7 @@ public sealed class ModMetadataFileReader
                 continue;
             }
 
-            ModMetadataFileProblem? problem = await CheckFileAsync(modDirectory, relativePath, entry, cancellationToken);
+            ModMetadataFileProblem? problem = CheckFile(modDirectory, relativePath, entry, cancellationToken);
             if (problem is ModMetadataFileProblem fileProblem)
                 issues.Add(new ModMetadataFileIssue(fileProblem, entry.TargetPath));
         }
@@ -131,7 +133,7 @@ public sealed class ModMetadataFileReader
 
     // What is wrong with one listed file, at its place in the directory, or null when it is there as the metadata file
     // says.
-    private static async Task<ModMetadataFileProblem?> CheckFileAsync(string modDirectory, string relativePath, ModMetadataFileEntry entry, CancellationToken cancellationToken)
+    private static ModMetadataFileProblem? CheckFile(string modDirectory, string relativePath, ModMetadataFileEntry entry, CancellationToken cancellationToken)
     {
         FileInfo fileInfo;
         try
@@ -151,7 +153,7 @@ public sealed class ModMetadataFileReader
 
         try
         {
-            string hash = await HashAsync(fileInfo.FullName, cancellationToken);
+            string hash = Hash(fileInfo.FullName, cancellationToken);
             return hash == entry.ContentHash ? null : ModMetadataFileProblem.FileHashWrong;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -177,11 +179,19 @@ public sealed class ModMetadataFileReader
             issues.Add(new ModMetadataFileIssue(ModMetadataFileProblem.PreviewMissing, preview));
     }
 
-    private static async Task<string> HashAsync(string path, CancellationToken cancellationToken)
+    // Read in pieces, so a cancellation stops it between them.
+    private static string Hash(string path, CancellationToken cancellationToken)
     {
-        await using FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, HashBufferSize, useAsync: true);
-        byte[] hash = await SHA256.HashDataAsync(stream, cancellationToken);
+        using FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, HashBufferSize);
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] buffer = new byte[HashBufferSize];
+        int count;
+        while ((count = stream.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            hash.AppendData(buffer, 0, count);
+        }
 
-        return Convert.ToHexStringLower(hash);
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 }

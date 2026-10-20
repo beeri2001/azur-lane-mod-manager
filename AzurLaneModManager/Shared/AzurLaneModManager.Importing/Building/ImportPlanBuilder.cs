@@ -120,7 +120,12 @@ internal sealed class ImportPlanBuilder
             [ImportIssueReason.EmptyDirectory] = ImportIssueKind.Ignored,
             [ImportIssueReason.NoBundles] = ImportIssueKind.NotRecognized,
             [ImportIssueReason.UnknownGameDirectory] = ImportIssueKind.Invalid,
-            [ImportIssueReason.DirectoryInGameDirectory] = ImportIssueKind.Invalid
+            [ImportIssueReason.DirectoryInGameDirectory] = ImportIssueKind.Invalid,
+            [ImportIssueReason.NotInMetadataFile] = ImportIssueKind.NotRecognized,
+            [ImportIssueReason.MetadataFileUnreadable] = ImportIssueKind.Invalid,
+            [ImportIssueReason.MetadataFileVersionUnknown] = ImportIssueKind.Invalid,
+            [ImportIssueReason.MetadataFileInvalid] = ImportIssueKind.Invalid,
+            [ImportIssueReason.MetadataFileFilesMissing] = ImportIssueKind.Invalid
         };
 
         // A file that is not a bundle, outside a game directory.

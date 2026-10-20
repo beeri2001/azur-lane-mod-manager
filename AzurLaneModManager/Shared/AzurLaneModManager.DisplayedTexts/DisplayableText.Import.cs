@@ -21,14 +21,26 @@ public static partial class DisplayableText
         public const string PickAMod = "Choose a mod on the left to check it.";
 
         public const string ImportThisMod = "Import mod";
-        public const string Checked = "Checked";
-        public const string MarkAllChecked = "Mark all as checked";
+        public const string Approved = "Approved";
+        public const string MarkAllApproved = "Mark all as approved";
         public const string Name = "Name";
         public const string Category = "Category";
         public const string SubCategory = "How it is animated";
         public const string GameDirectory = "Game directory";
         public const string Files = "Files";
         public const string GameDirectoryUnknown = "game directory unknown";
+
+        /// <summary>
+        /// A file of an exported mod that changed since the export: "AssetBundles/painting/x · changed".
+        /// </summary>
+        public static string ChangedFile(string path) =>
+            $"{path} · changed";
+
+        /// <summary>
+        /// A file an exported mod's metadata file lists that is not there: "AssetBundles/painting/x · missing".
+        /// </summary>
+        public static string MissingFile(string path) =>
+            $"{path} · missing";
 
         public const string Skin = "Skin";
         public const string LoadingScreen = "Loading screen";
@@ -102,6 +114,18 @@ public static partial class DisplayableText
         public static string LeftOutDirectoryInGameDirectory(string directoryPath) =>
             $"A game directory holds a directory with bundles: {directoryPath}";
 
+        public const string LeftOutNotInMetadataFile = "Not listed in the mod's metadata file";
+        public const string LeftOutMetadataFileUnreadable = "An exported mod whose metadata file cannot be read";
+        public const string LeftOutMetadataFileVersionUnknown = "An exported mod whose metadata file is from another version of the app";
+        public const string LeftOutMetadataFileFilesMissing = "An exported mod none of whose files are there";
+
+        /// <summary>
+        /// An exported mod whose metadata file lists its files, or names its preview, wrongly.
+        /// </summary>
+        /// <param name="path">The game path or preview name it is about, or null.</param>
+        public static string LeftOutMetadataFileInvalid(string? path) =>
+            path is null ? "An exported mod whose metadata file lists its files wrongly" : $"An exported mod whose metadata file lists its files wrongly: {path}";
+
         /// <summary>
         /// The title of one kind of what the importer left out: "Not recognized · 2".
         /// </summary>
@@ -140,7 +164,29 @@ public static partial class DisplayableText
         public const string ProblemSubCategoryMissing = "Choose how the skin is animated.";
         public const string ProblemSubCategoryUnknown = "Its subcategory does not fit its category; choose again.";
         public const string ProblemGameDirectoryMissing = "A bundle without a game directory: choose the directory it belongs in.";
-        public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick Checked.";
+        public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
+        public const string ChangeNoPreview = "no preview";
+        public const string ChangePlacementReset = "the preview's placement reset to the middle";
+
+        /// <summary>
+        /// A change since the export: "1 file changed", "3 files changed".
+        /// </summary>
+        public static string ChangeFilesChanged(int count) =>
+            count == 1 ? "1 file changed" : $"{count} files changed";
+
+        /// <summary>
+        /// A change since the export: "1 file missing", "3 files missing".
+        /// </summary>
+        public static string ChangeFilesMissing(int count) =>
+            count == 1 ? "1 file missing" : $"{count} files missing";
+
+        /// <summary>
+        /// What an exported mod that changed since the export asks: "Changes compared to metadata file: 1 file changed, no
+        /// preview. Verify ...".
+        /// </summary>
+        /// <param name="changes">The changes, for example <see cref="ChangeFilesChanged"/> and <see cref="ChangeNoPreview"/>.</param>
+        public static string ProblemChangedSinceExport(IReadOnlyList<string> changes) =>
+            $"Changes compared to metadata file: {string.Join(", ", changes)}.\nVerify mod files below, tick '{Approved}' to upload in the current state.";
 
         /// <summary>
         /// The count of mods in one state, on the review's chips: "11 ready".

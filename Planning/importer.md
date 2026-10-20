@@ -54,8 +54,9 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 4. **Misspelled game directories stay invalid**: letter case is ignored (`Painting` is `painting`), anything else that is
    not a known game directory makes that mod invalid; the rest of the mod-pack is still imported (today's rule).
 5. The importer only **proposes**: it returns an import plan (the proposed mods plus findings). Uploading is a separate
-   step, after the user has reviewed the plan (in the desktop app later). It reads names and sizes, never file contents,
-   and never changes anything on disk.
+   step, after the user has reviewed the plan (in the desktop app later). It reads names and sizes, never file contents
+   (except a mod in the suite's own format: its metadata file, and its listed files for their hashes), and never
+   changes anything on disk.
 
 ## How it works
 
@@ -149,7 +150,7 @@ The desktop app's review screen works on a `ReviewedMod` per proposed mod. The u
 ship, category, subcategory), leaves a mod out, picks the game directory of a loose bundle (`ChooseGameDirectory`: the
 files get their game paths, and the draft gets the category, subcategory and tags `ModCategoryRules` gives, so
 `loadingbg` suggests a loading screen, or a login screen for a `login` name, and the user can still change it), and
-ticks a mod split from a dump as checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once).
+ticks a mod split from a dump as checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once; called "Approved" since 2026-10-20).
 
 `ImportReviewValidator` names each problem of a mod that is imported (`ModReviewProblem`): no name, a name used twice
 among the imported mods or taken on the mod server (by a mod in its library or an unfinished upload, which it refuses
@@ -286,10 +287,12 @@ only need the right extension and a size), and the plan it must give. They are m
   the apps' filters, so it is a decision of its own, not part of the importer.
 - **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
   by the suite will carry a metadata file, `mod-metadata.almm.json` in the mod's root directory (decided 2026-10-16:
-  the game files, the preview and all the catalog's metadata). The importer must recognize such a directory before any
-  other layout, validate the file, and take the metadata from it instead of guessing it from names. The file is built
-  (2026-10-20: `ModMetadataFile`, its fields in the backlog item); the importer's part is step 6, part 4 of
-  [desktop-app.md](desktop-app.md).
+  the game files, the preview and all the catalog's metadata). Built 2026-10-20 (step 6, part 4 of
+  [desktop-app.md](desktop-app.md)): `MetadataFileRecognizer` runs on every directory before the other recognizers, and
+  a directory with the file is the mod it describes (`ModLayout.MetadataFile`), with every other file in it left out
+  (`ImportIssueReason.NotInMetadataFile`). It is the one place the planner reads files in full: the listed ones, for
+  their hashes. A broken file makes the directory an invalid mod, and what changed since the export asks for the user's
+  check; the details are in the backlog item. Tested in `OwnFormatTests`.
 - The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
   `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
   `ImportPlanner` is in `AzurLaneModManager/Shared/AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").
