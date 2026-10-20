@@ -38,7 +38,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Api side done (2026-09-26, editing 2026-10-16); the test commands moved to `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client is open |
 | [Show "Installed - outdated" for a mod that changed after its install](installed-outdated-state.md) | To do (mobile app): a mod edited on the Api after it was installed |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
-| [Image display settings for the previews](preview-image-display-settings.md) | Being built (step 5 of the desktop app): a fixed square card frame with a centre and zoom per mod, only a zoom for the details page's background, the editor in the desktop app; the Api keeps the placement and a small card image, which the desktop app makes and its library shows, its details page applies the zoom, and its preview editor sets them (2026-10-20); the phone's side is next |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Planner built (2026-10-04): `ImportPlanner`; old formats removed, the test import uses the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md)) |
@@ -62,6 +61,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Image display settings for the previews](preview-image-display-settings.md) | Done (2026-10-20, step 5 of the desktop app): a square card frame with a centre and zoom per mod and a zoom for the details page, set in the desktop app's preview editor; a small card image made from the crop, which both apps' cards show; open: where the placement is stored |
 | [Update MAUI from 10.0.20 (the mod library's scrolling stops by itself)](update-maui-to-10-0-90.md) | Done (2026-10-15): 10.0.110 in all six projects; the scrolling is fixed on the phone; a Debug build needs its old `bin/Debug` and `obj/Debug` deleted once |
 | [The import should take the full-size image as the preview](import-full-size-preview.md) | Done (2026-10-13): the largest image file is the preview, whatever its name; fast enough on MuMu and the phone without resizing (2026-10-15) |
 | [One place that reads and writes the apps' settings](single-settings-store.md) | Done (2026-10-13): `ISettingsStore` in its own project `AzurLaneModManager.Settings`, with the settings in one list (`Setting`); the theme, the card size and the server address go through it |

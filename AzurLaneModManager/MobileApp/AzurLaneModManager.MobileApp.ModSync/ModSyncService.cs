@@ -215,8 +215,8 @@ public sealed class ModSyncService
         return changes;
     }
 
-    // The mod's directory follows its name, so a renamed mod's directory is renamed too. Its preview may have changed with it,
-    // and a file that changed (different hash or path) or is gone is downloaded again.
+    // The mod's directory follows its name, so a renamed mod's directory is renamed too. Its preview and card image may have
+    // changed with it, and a file that changed (different hash or path) or is gone is downloaded again.
     private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
         string localDirectory = _localModStorage.GetModDirectory(localMod);
@@ -227,6 +227,9 @@ public sealed class ModSyncService
 
         if (_localModStorage.FindPreview(remoteMod) is string preview)
             File.Delete(preview);
+
+        if (_localModStorage.FindCardImage(remoteMod) is string cardImage)
+            File.Delete(cardImage);
 
         foreach (ModFile localFile in localMod.Files)
         {
@@ -242,12 +245,13 @@ public sealed class ModSyncService
             File.Delete(path);
     }
 
-    // Previews and mod files are downloaded the same way: the small previews first so the library looks right early.
-    // Every download is planned as a step in downloadsGroup before the first one starts, so the total is right from then on.
+    // Images and mod files are downloaded the same way: the small card images first, then the previews, so the library
+    // looks right early. Every download is planned as a step in downloadsGroup before the first one starts, so the total is
+    // right from then on.
     private async Task<DownloadResult> DownloadMissingFilesAsync(DiscoveredApi api, List<Mod> remoteMods, ProgressGroup downloadsGroup)
     {
         IEnumerable<FileDownload> query =
-            from download in GetPreviewDownloads(remoteMods).Concat(GetModFileDownloads(remoteMods))
+            from download in GetCardImageDownloads(remoteMods).Concat(GetPreviewDownloads(remoteMods)).Concat(GetModFileDownloads(remoteMods))
             where !download.IsOnPhone()
             select download;
 
@@ -289,6 +293,11 @@ public sealed class ModSyncService
             }
         }
     }
+
+    private IEnumerable<FileDownload> GetCardImageDownloads(List<Mod> mods) =>
+        from mod in mods
+        where mod.HasCardImage
+        select FileDownload.Factory.ForCardImage(mod, _localModStorage);
 
     private IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
         from mod in mods
@@ -382,11 +391,14 @@ public sealed class ModSyncService
         }
     }
 
-    // One file to fetch from the Api: a preview image or a mod's bundle file, both going into the mod's directory.
+    // One file to fetch from the Api: a preview image, a card image or a mod's bundle file, all going into the mod's
+    // directory.
     private sealed class FileDownload
     {
         private readonly string _modDirectory;
         private readonly string? _filePath;
+        // For an image, which has no path of its own: its name without the extension (preview, card).
+        private readonly string _imageFileName;
 
         public ApiRequest Request { get; }
 
@@ -396,21 +408,22 @@ public sealed class ModSyncService
         public Guid ModId { get; }
 
         /// <summary>
-        /// SHA-256 the file must have, or null when the Api does not publish one (previews).
+        /// SHA-256 the file must have, or null when the Api does not publish one (images).
         /// </summary>
         public string? ExpectedHash { get; }
 
         /// <summary>
-        /// The size the file must have, or null when the Api does not publish one (previews).
+        /// The size the file must have, or null when the Api does not publish one (images).
         /// </summary>
         public long? ExpectedLength { get; }
 
-        private FileDownload(ApiRequest request, Guid modId, string modDirectory, string? filePath, string? expectedHash, long? expectedLength)
+        private FileDownload(ApiRequest request, Guid modId, string modDirectory, string? filePath, string imageFileName, string? expectedHash, long? expectedLength)
         {
             Request = request;
             ModId = modId;
             _modDirectory = modDirectory;
             _filePath = filePath;
+            _imageFileName = imageFileName;
             ExpectedHash = expectedHash;
             ExpectedLength = expectedLength;
         }
@@ -421,7 +434,7 @@ public sealed class ModSyncService
         public bool IsOnPhone()
         {
             if (_filePath is null)
-                return ModDirectoryLayout.FindPreview(_modDirectory) is not null;
+                return ModDirectoryLayout.FindImage(_modDirectory, _imageFileName) is not null;
 
             FileInfo file = new(_filePath);
 
@@ -429,22 +442,25 @@ public sealed class ModSyncService
         }
 
         /// <summary>
-        /// Where the file goes; for a preview the extension follows the content type the Api answered with.
+        /// Where the file goes; for an image the extension follows the content type the Api answered with.
         /// </summary>
         public string GetTargetPath(string? contentType) =>
-            _filePath ?? Path.Combine(_modDirectory, ModDirectoryLayout.PreviewFileName + ModDirectoryLayout.GetPreviewExtension(contentType));
+            _filePath ?? Path.Combine(_modDirectory, _imageFileName + ModDirectoryLayout.GetPreviewExtension(contentType));
 
         /// <summary>
-        /// Creates the downloads of a mod's bundle file and of its preview.
+        /// Creates the downloads of a mod's bundle file, its preview and its card image.
         /// </summary>
         public static class Factory
         {
             public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorage localModStorage) =>
-                new FileDownload(new GetModFileRequest(mod.Id, file.Id), mod.Id, localModStorage.GetModDirectory(mod), localModStorage.GetFilePath(mod, file), file.ContentHash, file.ContentLength);
+                new FileDownload(new GetModFileRequest(mod.Id, file.Id), mod.Id, localModStorage.GetModDirectory(mod), localModStorage.GetFilePath(mod, file), string.Empty, file.ContentHash, file.ContentLength);
 
-            // A preview has no path of its own: its extension depends on what the Api sends.
+            // An image has no path of its own: its extension depends on what the Api sends.
             public static FileDownload ForPreview(Mod mod, LocalModStorage localModStorage) =>
-                new FileDownload(new GetModPreviewRequest(mod.Id), mod.Id, localModStorage.GetModDirectory(mod), null, null, null);
+                new FileDownload(new GetModPreviewRequest(mod.Id), mod.Id, localModStorage.GetModDirectory(mod), null, ModDirectoryLayout.PreviewFileName, null, null);
+
+            public static FileDownload ForCardImage(Mod mod, LocalModStorage localModStorage) =>
+                new FileDownload(new GetModCardImageRequest(mod.Id), mod.Id, localModStorage.GetModDirectory(mod), null, ModDirectoryLayout.CardImageFileName, null, null);
         }
     }
 }

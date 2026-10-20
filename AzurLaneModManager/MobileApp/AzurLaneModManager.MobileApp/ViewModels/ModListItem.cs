@@ -30,6 +30,8 @@ public sealed class ModListItem : ObservableObject
     private bool _isStatusVisible = true;
     private ModListStatus _status;
     private string? _previewPath;
+    // The file the card shows: the card image, or the whole preview of a mod that has none yet.
+    private string? _cardPicturePath;
     private bool _isGameInstalled = true;
     private bool _isInstallStateUnknown;
 
@@ -99,16 +101,13 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// The file with the mod's preview image, or null when the mod has none on this phone (yet). The card shows it.
+    /// The file with the mod's whole preview image, or null when the mod has none on this phone (yet). The details page
+    /// shows it; the card shows the mod's card image instead, when it has one.
     /// </summary>
     public string? PreviewPath
     {
         get => _previewPath;
-        private set
-        {
-            if (SetProperty(ref _previewPath, value))
-                Card.ShowPreview(value is null ? null : ImageSource.FromFile(value));
-        }
+        private set => SetProperty(ref _previewPath, value);
     }
 
     /// <summary>
@@ -116,13 +115,13 @@ public sealed class ModListItem : ObservableObject
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
-    public ModListItem(Mod mod, string? previewPath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch)
+    public ModListItem(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch)
     {
         CardTapCommand = cardTapCommand;
         OpenDetailsCommand = openDetailsCommand;
 
         Card = new ModCard(mod, modSearch);
-        Update(mod, previewPath, isFullySynced);
+        Update(mod, previewPath, cardImagePath, isFullySynced);
     }
 
     /// <summary>
@@ -161,15 +160,24 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again), its preview image, which is null when it is not on this phone, and
-    /// whether all of its files are on this phone.
+    /// Show the mod as it is now (the same mod, read again), its preview image and its card image, each null when it is not
+    /// on this phone, and whether all of its files are on this phone.
     /// </summary>
-    public void Update(Mod mod, string? previewPath, bool isFullySynced)
+    public void Update(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced)
     {
         Card.Update(mod);
         IsFullySynced = isFullySynced;
         ShowDescribedStatus();
         PreviewPath = previewPath;
+
+        // The card image is the card's part of the preview already; while there is none, the card shows the whole preview,
+        // filled and centred.
+        string? cardPicturePath = cardImagePath ?? previewPath;
+        if (cardPicturePath == _cardPicturePath)
+            return;
+
+        _cardPicturePath = cardPicturePath;
+        Card.ShowPreview(cardPicturePath is null ? null : ImageSource.FromFile(cardPicturePath));
     }
 
     // The status follows from the mod's install state, unless the last check could not reach the game's files.

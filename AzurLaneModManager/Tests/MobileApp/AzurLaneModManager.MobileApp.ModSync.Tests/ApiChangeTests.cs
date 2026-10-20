@@ -117,6 +117,40 @@ public sealed class ApiChangeTests
         Assert.True(fixture.HasAllFilesOnPhone(mod));
     }
 
+    [Fact]
+    public async Task ACardImageIsDownloadedAndReplacedWithItsMod()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod mod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod", preview: TestMod.PngImage, cardImage: TestMod.JpegImage));
+        await fixture.SyncAsync();
+        string? firstCardImage = fixture.LocalModStorage.FindCardImage(mod);
+        byte[] firstContent = firstCardImage is null ? [] : File.ReadAllBytes(firstCardImage);
+        await fixture.SetCardImageOnApiAsync(mod, TestMod.PngImage);
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        Assert.Equal(TestMod.JpegImage, firstContent);
+        // The changed mod's preview is fetched again with its card image.
+        SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 2, failedFileCount: 0);
+        string? cardImage = fixture.LocalModStorage.FindCardImage(mod);
+        Assert.NotNull(cardImage);
+        Assert.Equal(TestMod.PngImage, File.ReadAllBytes(cardImage));
+    }
+
+    [Fact]
+    public async Task ARemovedCardImageIsGoneFromThePhone()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod mod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod", preview: TestMod.PngImage, cardImage: TestMod.JpegImage));
+        await fixture.SyncAsync();
+        await fixture.SetCardImageOnApiAsync(mod, null);
+
+        await fixture.SyncAsync();
+
+        Assert.Null(fixture.LocalModStorage.FindCardImage(mod));
+        Assert.NotNull(fixture.LocalModStorage.FindPreview(mod));
+    }
+
     // The file and preview requests since the given point; the mod list is asked for on every sync.
     private static List<string> DownloadsSince(ModSyncFixture fixture, int requestCount)
     {

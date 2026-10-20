@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Android.Graphics;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ViewModels;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Animations;
 using AzurLaneModManager.Ui.Theme;
@@ -90,9 +91,12 @@ public partial class ModDetailsPage : ContentPage
         ShowLayoutForSize();
     }
 
-    // A preview that is loaded already shows at once; one that is still loading fades in when it is.
+    // A preview that is loaded already shows at once; one that is still loading fades in when it is. A changed zoom comes
+    // with a new revision of the mod, whose preview is downloaded again, so it is set with the preview.
     private void ShowPreview()
     {
+        PreviewImage.Scale = _viewModel.Item?.Mod.PreviewPlacement.DetailsZoom ?? ModPreviewPlacement.MinimumZoom;
+
         string? previewPath = _viewModel.Item?.PreviewPath;
         if (previewPath == _shownPreviewPath)
             return;

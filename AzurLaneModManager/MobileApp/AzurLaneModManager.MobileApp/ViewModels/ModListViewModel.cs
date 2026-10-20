@@ -227,15 +227,16 @@ public sealed class ModListViewModel : ViewModelBase
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
     private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById, bool isGameInstalled)
     {
-        _localModStorage.StampPreview(mod);
+        _localModStorage.StampImages(mod);
         string? previewPath = _localModStorage.FindPreview(mod);
+        string? cardImagePath = mod.HasCardImage ? _localModStorage.FindCardImage(mod) : null;
 
         bool isFullySynced = _localModStorage.IsFullyPresent(mod);
 
         if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
-            return CreateModListItem(mod, previewPath, isFullySynced, isGameInstalled);
+            return CreateModListItem(mod, previewPath, cardImagePath, isFullySynced, isGameInstalled);
 
-        item.Update(mod, previewPath, isFullySynced);
+        item.Update(mod, previewPath, cardImagePath, isFullySynced);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
@@ -246,11 +247,11 @@ public sealed class ModListViewModel : ViewModelBase
     // card (still an AsyncRelayCommand, so it disables itself while running) without blocking every other card too.
     // The command also will not run while the card shows the game as not installed (the UI's own defence; ModInstaller
     // checks this again itself regardless, since this command is not the only way to reach it - see ModDetailsViewModel).
-    private ModListItem CreateModListItem(Mod mod, string? previewPath, bool isFullySynced, bool isGameInstalled)
+    private ModListItem CreateModListItem(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced, bool isGameInstalled)
     {
         ModListItem item = null!;
         AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item), () => item.IsGameInstalled);
-        item = new ModListItem(mod, previewPath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch);
+        item = new ModListItem(mod, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 

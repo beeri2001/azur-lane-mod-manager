@@ -509,6 +509,16 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       the back arrow's icon itself was lost (the icon now lets clicks through).
    4. The phone: the sync downloads the card image, the library's cards show it (the full preview when there is
       none), and the details page applies the zoom. Tested on MuMu.
+      Done 2026-10-20: `ModSyncService` downloads a mod's card image first (`GetModCardImageRequest`, kept as
+      `card.<extension>`), then its preview and files, and drops both images of a mod with a new revision so they
+      are fetched again; `LocalModStorage` finds the card image and stamps it with the time it was noticed, as the
+      preview (`StampImages`). `ModListItem` keeps the whole preview for the details page and shows the card image on
+      the card (the preview while there is none); the details page enlarges its preview by `DetailsZoom` inside a
+      frame that clips it. Tested in `ApiChangeTests` and `LocalModStorageTests`. Checked on MuMu (recorded) against a
+      test Api with the sandbox's catalog: 13 mods synced with the two card images, Admiral Hipper's card showing the
+      editor's crop, its details at a zoom of 1.55, and after the zoom was set to 1 on the mod server, the new
+      revision's images downloaded again and the whole preview shown.
+   Step 5 done 2026-10-20.
 6. The export.
 7. Maintenance.
 

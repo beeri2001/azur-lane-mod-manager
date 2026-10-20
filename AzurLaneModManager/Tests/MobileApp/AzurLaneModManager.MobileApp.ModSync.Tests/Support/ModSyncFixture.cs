@@ -217,6 +217,29 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
+    /// Give the mod a new card image on the Api, or take it away (<paramref name="image"/> null), with a higher revision.
+    /// Returns the mod as the Api has it now.
+    /// </summary>
+    public async Task<Mod> SetCardImageOnApiAsync(Mod mod, byte[]? image)
+    {
+        Mod apiMod = await GetApiModAsync(mod.Id);
+        if (image is not null)
+        {
+            await ApiStorage.SaveCardImageAsync(apiMod, new MemoryStream(image), TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            string? cardImage = ApiStorage.FindCardImage(apiMod);
+            if (cardImage is not null)
+                File.Delete(cardImage);
+        }
+
+        apiMod.HasCardImage = image is not null;
+
+        return await SaveOnApiAsync(apiMod);
+    }
+
+    /// <summary>
     /// Take the mod's preview image away on the Api, with a higher revision. Returns the mod as the Api has it now.
     /// </summary>
     public async Task<Mod> RemovePreviewOnApiAsync(Mod mod)
