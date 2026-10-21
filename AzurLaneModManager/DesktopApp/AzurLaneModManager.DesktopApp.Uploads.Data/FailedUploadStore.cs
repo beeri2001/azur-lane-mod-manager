@@ -21,6 +21,16 @@ public sealed class FailedUploadStore
     }
 
     /// <summary>
+    /// Get the database ready before a page needs it: create or check it, and read it once, so EF Core has built its
+    /// model and compiled the read by then. The first read of a run took about 0.3 s, most of it before its first await.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The file is another kind of database (see <see cref="FailedUploadDatabase"/>).
+    /// </exception>
+    public Task PrepareAsync(CancellationToken cancellationToken = default) =>
+        GetFailedUploadsAsync(cancellationToken);
+
+    /// <summary>
     /// All failed uploads kept, with their proposals and the proposals' files (in the planner's order), oldest first.
     /// </summary>
     public async Task<IReadOnlyList<FailedUpload>> GetFailedUploadsAsync(CancellationToken cancellationToken = default)

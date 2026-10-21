@@ -25,7 +25,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [An icon for the apps and the tray program](app-icon.md) | To do: the tray program shows Windows' standard application icon for now |
 | [A black line along the desktop window's edges](desktop-window-edge-line.md) | To do: one pixel along the left, right and bottom edge, on every page |
 | [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | To do: Windows' own arrow is not in the app's style; the pushed pages bring their own way back |
-| [The desktop app's screens lag when they open](desktop-screens-lag-when-opened.md) | To do: a noticeable moment before a screen appears; to measure (Release too) and find where the time goes |
 | [Continue an unfinished upload where it stopped](continue-unfinished-uploads.md) | To do: a failed mod is sent again as a whole; sending only the files that did not arrive needs the kept mod's sources |
 | [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
 | [Check that a game file is a Unity bundle](game-file-signature-check.md) | To do: the details page and the import take any file as a game file, a png too; to check for the `UnityFS` signature with one shared service |
@@ -62,6 +61,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The desktop app's screens lag when they open](desktop-screens-lag-when-opened.md) | Done (2026-10-21, step 7.4 of the desktop app): measured; only a screen's first open lags, most of all Import's, from EF Core's first use of the failed uploads' database, which is now prepared when the app starts |
 | [Paste a mod's preview from the clipboard](paste-preview-from-clipboard.md) | Done (2026-10-20, step 7.3 of the desktop app): "Paste clipboard" on the details page's preview card, enabled while the clipboard holds a picture or an image file; a pasted picture is a PNG in the app's cache until its edit is done |
 | [Fixes and a larger zoom for the preview editor](preview-editor-fixes.md) | Done (2026-10-20, step 7.2 of the desktop app): the wheel zooms either tab, a zoom of up to 5, Reset back to the saved placement, and the zoomed images no longer take the clicks over the tabs |
 | [The desktop library says when the mod server is not connected](library-says-when-not-connected.md) | Done (2026-10-20, step 7.1 of the desktop app): the `CollectionView`'s `EmptyView` was never drawn on Windows; the page shows its texts itself, and when not connected a heading, a line and "Search again" |

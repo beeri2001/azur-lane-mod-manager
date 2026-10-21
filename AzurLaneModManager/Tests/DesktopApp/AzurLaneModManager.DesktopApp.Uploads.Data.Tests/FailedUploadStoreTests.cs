@@ -31,6 +31,23 @@ public sealed class FailedUploadStoreTests
     }
 
     [Fact]
+    public async Task PreparesANewDatabaseAndKeepsWhatAnExistingOneHolds()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        await fixture.CreateStore().PrepareAsync(cancellationToken);
+        Assert.True(File.Exists(fixture.DatabasePath));
+
+        FailedUpload failedUpload = CreateFailedUpload("Atago - Bunny", ["aidang_2"]);
+        await fixture.CreateStore().SaveAsync([failedUpload], [], cancellationToken);
+        FailedUploadStore restarted = fixture.CreateStore();
+        await restarted.PrepareAsync(cancellationToken);
+
+        Assert.Equal(failedUpload.ProposedMod.Id, Assert.Single(await restarted.GetFailedUploadsAsync(cancellationToken)).ProposedMod.Id);
+    }
+
+    [Fact]
     public async Task UpdatesTheFailedUploadOfAProposalThatFailsAgainInItsPlace()
     {
         await using FailedUploadFixture fixture = new FailedUploadFixture();

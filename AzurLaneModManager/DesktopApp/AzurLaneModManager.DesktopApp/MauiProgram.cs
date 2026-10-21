@@ -8,6 +8,7 @@ using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.DesktopApp.ViewModels;
@@ -103,6 +104,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
+
+        builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
+        builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
+
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
