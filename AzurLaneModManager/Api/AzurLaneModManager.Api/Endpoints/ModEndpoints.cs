@@ -18,6 +18,7 @@ public static class ModEndpoints
             new GetModCardImageEndpoint(),
             new GetModDraftsEndpoint(),
             new StartModDraftEndpoint(),
+            new UpdateModDraftEndpoint(),
             new UploadModDraftFileEndpoint(),
             new UploadModDraftPreviewEndpoint(),
             new UploadModDraftCardImageEndpoint(),

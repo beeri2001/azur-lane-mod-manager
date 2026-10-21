@@ -80,6 +80,12 @@ write through it rather than holding their own independent copies of the truth. 
      preview (PNG or JPEG only, no size limit either, kept as `preview.<extension>`, no hash, `204`), and only when the
      draft announced one; a preview can be larger than the web server's default limit of 30 MB too (seen 2026-10-18). (The
      routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
+  `PUT /mods/{modId}/draft` with a `ModDraftStart` changes a draft's details after its start (since 2026-10-21, so a
+     client can go on with a draft after the mod changed): checked as a start is, `204`. A file still announced keeps
+     what arrived for it (its path matched ignoring letter case), a new one is missing until it is sent, and one no
+     longer announced goes with what arrived for it; so do a preview and a card image no longer announced. A new name
+     must not be a mod's or another draft's (`409`) and renames the draft's directory. `404` for an unknown draft;
+     `409` while a file of it is being received, or it is being committed or changed (`UpdateModDraftRequest`).
   3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
      to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
@@ -92,7 +98,7 @@ write through it rather than holding their own independent copies of the truth. 
   is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
   `start` (or restarted) finds its draft again by its id, sends the files that are still missing and commits. The requests are
-  `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
+  `StartModDraftRequest`, `UpdateModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
   `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in ApiContract. Like all endpoints they have no login:
   everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
   Checked with a scratch client that read the test library with the importing formats and uploaded it (62 checks: hashes,

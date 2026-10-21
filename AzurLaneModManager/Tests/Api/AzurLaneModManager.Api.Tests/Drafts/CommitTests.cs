@@ -47,6 +47,29 @@ public sealed class CommitTests
         Assert.Contains("preview", problem);
     }
 
+    // A change of the draft's details that failed halfway can leave the library without what the database says arrived.
+    [Fact]
+    public async Task RefusesADraftWhoseReceivedFileIsGoneFromTheLibraryAndNamesTheFile()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        TestMod testMod = TestMod.Factory.Create("Mod losing a file");
+        Guid modId = await testMod.StartDraftAsync(host);
+        string[] targetPaths = testMod.Files.Keys.ToArray();
+        foreach (string targetPath in targetPaths)
+        {
+            using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, targetPath);
+        }
+
+        File.Delete(Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), ModDirectoryLayout.GetRelativeFilePath(targetPaths[1])));
+        using HttpResponseMessage response = await host.SendAsync(new CommitModDraftRequest(modId));
+        string problem = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains(targetPaths[1], problem);
+        Assert.Single(await host.GetDraftsAsync());
+    }
+
     [Fact]
     public async Task CommitsACompleteDraftAfterWhichTheDraftTakesNoMoreRequests()
     {

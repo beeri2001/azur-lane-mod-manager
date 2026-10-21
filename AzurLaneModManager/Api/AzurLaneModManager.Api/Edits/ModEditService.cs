@@ -223,7 +223,7 @@ public sealed class ModEditService
     {
         ModEdit edit = GetEdit(modId);
 
-        if (edit.Activity.IsBusy || edit.Activity.IsCommitting)
+        if (edit.Activity.IsBusy || edit.Activity.IsClaimed)
             throw new ModEditException(StatusCodes.Status409Conflict, "This edit is receiving a file or being committed right now.");
 
         Mod? mod = await _modCatalogStore.GetModAsync(modId, cancellationToken);
@@ -454,7 +454,7 @@ public sealed class ModEditService
 
     private static void RefuseWhenCommitting(ModEdit edit)
     {
-        if (edit.Activity.IsCommitting)
+        if (edit.Activity.IsClaimed)
             throw new ModEditException(StatusCodes.Status409Conflict, "This edit is being committed.");
     }
 }

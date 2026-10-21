@@ -152,6 +152,19 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
+    /// Apply a change of a draft's details to what it received: the files it no longer announces are deleted, a preview
+    /// or card image it no longer announces is removed, and the directory takes the draft's new name. A draft that
+    /// received nothing yet has no directory, and nothing changes. Like an edit, it can be applied again after a failure.
+    /// </summary>
+    /// <exception cref="IOException">A file could not be deleted, or the directory not renamed (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">A file could not be deleted, or the directory not renamed.</exception>
+    public void ChangeDraft(ModMetadata draft, string newName, IEnumerable<string> removedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
+    {
+        if (Directory.Exists(GetModDirectory(draft)))
+            ApplyEdit(draft, newName, [], removedPaths, previewChange, cardImageChange);
+    }
+
+    /// <summary>
     /// Copy a mod's files and preview into the directory of <paramref name="copy"/>, which must not exist yet. An edit in
     /// progress (its <see cref="ModDirectoryLayout.EditDirectoryName"/> directory) is not copied. When copying fails, what
     /// was copied so far is deleted.

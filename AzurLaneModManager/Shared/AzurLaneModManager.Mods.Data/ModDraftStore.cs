@@ -63,6 +63,85 @@ public sealed class ModDraftStore
     }
 
     /// <summary>
+    /// Whether a draft other than the one with <paramref name="modId"/> has this name.
+    /// </summary>
+    public async Task<bool> OtherDraftNameExistsAsync(Guid modId, string name, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModDraft> query =
+            from draft in database.ModDrafts
+            where draft.Name == name
+            where draft.Id != modId
+            select draft;
+
+        return await query.AnyAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Give the draft with <paramref name="changedDraft"/>'s id the details of <paramref name="changedDraft"/>, and note
+    /// the activity. A file it still announces (its path, in any letter case) keeps what arrived for it and its stored
+    /// path; one it no longer announces goes, and a new one is announced as not arrived. A preview or card image it no
+    /// longer announces counts as not received. Returns whether there was such a draft.
+    /// </summary>
+    public async Task<bool> ChangeDraftAsync(ModDraft changedDraft, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModDraft> query =
+            from draft in database.ModDrafts
+                .Include(entity => entity.Files)
+            where draft.Id == changedDraft.Id
+            select draft;
+
+        ModDraft? storedDraft = await query.FirstOrDefaultAsync(cancellationToken);
+        if (storedDraft is null)
+            return false;
+
+        storedDraft.Name = changedDraft.Name;
+        storedDraft.Description = changedDraft.Description;
+        storedDraft.Authors = changedDraft.Authors.ToList();
+        storedDraft.Source = changedDraft.Source;
+        storedDraft.Category = changedDraft.Category;
+        storedDraft.SubCategory = changedDraft.SubCategory;
+        storedDraft.CharacterOrShip = changedDraft.CharacterOrShip;
+        storedDraft.Tags = changedDraft.Tags.ToList();
+        storedDraft.PreviewPlacement = changedDraft.PreviewPlacement.Copy();
+        storedDraft.ExpectsPreview = changedDraft.ExpectsPreview;
+        storedDraft.ExpectsCardImage = changedDraft.ExpectsCardImage;
+        storedDraft.PreviewReceived = storedDraft.PreviewReceived && changedDraft.ExpectsPreview;
+        storedDraft.CardImageReceived = storedDraft.CardImageReceived && changedDraft.ExpectsCardImage;
+        storedDraft.LastActivityUtc = DateTime.UtcNow;
+
+        HashSet<string> announcedPaths = new HashSet<string>(changedDraft.Files.Select(file => file.TargetPath), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> storedPaths = new HashSet<string>(storedDraft.Files.Select(file => file.TargetPath), StringComparer.OrdinalIgnoreCase);
+
+        IEnumerable<ModDraftFile> droppedFileQuery =
+            from file in storedDraft.Files
+            where !announcedPaths.Contains(file.TargetPath)
+            select file;
+
+        IEnumerable<ModDraftFile> newFileQuery =
+            from file in changedDraft.Files
+            where !storedPaths.Contains(file.TargetPath)
+            select new ModDraftFile { Id = Guid.NewGuid(), ModId = storedDraft.Id, TargetPath = file.TargetPath };
+
+        List<ModDraftFile> droppedFiles = droppedFileQuery.ToList();
+        List<ModDraftFile> newFiles = newFileQuery.ToList();
+
+        foreach (ModDraftFile droppedFile in droppedFiles)
+            storedDraft.Files.Remove(droppedFile);
+
+        // Through the set: a file with its id set, found in the draft's collection, would be taken for one stored already.
+        foreach (ModDraftFile newFile in newFiles)
+            database.ModDraftFiles.Add(newFile);
+
+        await database.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
+
+    /// <summary>
     /// Add a draft. Its files get the draft's <see cref="ModMetadata.Id"/>.
     /// </summary>
     public async Task AddDraftAsync(ModDraft newDraft, CancellationToken cancellationToken = default)
