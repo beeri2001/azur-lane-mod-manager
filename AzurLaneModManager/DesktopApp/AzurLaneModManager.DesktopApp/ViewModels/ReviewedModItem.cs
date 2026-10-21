@@ -60,6 +60,7 @@ public sealed class ReviewedModItem : ObservableObject
         (ModConstants.SkinSubCategories.Live2D, DisplayableText.Import.Live2D)
     ];
 
+    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private ModReviewState _state = ModReviewState.Ready;
     private string? _problem;
     private bool _isSelected;
@@ -222,10 +223,11 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool HasThumbnail => _thumbnail is not null;
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, SkinAnimationClassifier skinAnimationClassifier, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
+        _skinAnimationClassifier = skinAnimationClassifier;
         LastFailure = lastFailure;
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
@@ -289,10 +291,12 @@ public sealed class ReviewedModItem : ObservableObject
         if (parameter is not FilterChip chip || chip.Value is not string category)
             return;
 
-        // A skin keeps the subcategory it had; the other categories have none.
+        // A skin keeps the subcategory it had, or gets the one its bundles show; the other categories have none.
         Mod.Draft.Category = category;
         if (category != ModConstants.Categories.Skin)
             Mod.Draft.SubCategory = null;
+        else if (string.IsNullOrEmpty(Mod.Draft.SubCategory))
+            Mod.Draft.SubCategory = _skinAnimationClassifier.Classify(Mod.Files.Select(file => file.GameDirectory));
 
         ShowKind();
         OnChanged();

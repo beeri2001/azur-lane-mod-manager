@@ -630,6 +630,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       Windows Sandbox.
    7. Choosing "Skin" fills in how it is animated from the mod's files, in the import review and on a mod's details
       page ([infer-skin-animation-on-category-change.md](Backlog/infer-skin-animation-on-category-change.md)).
+      Done 2026-10-21: `SkinAnimationClassifier` (in Mods) holds the rule the importer used; the review fills it in when
+      a mod becomes a skin again, the details page when a mod without a subcategory becomes one. Tested in the Windows
+      Sandbox (recorded).
    8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent
       ([continue-unfinished-uploads.md](Backlog/continue-unfinished-uploads.md)).
 8. Maintenance.

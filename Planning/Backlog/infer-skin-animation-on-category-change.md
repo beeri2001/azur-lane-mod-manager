@@ -1,6 +1,6 @@
 # Infer how a skin is animated when "Skin" is chosen
 
-- **Status:** To do
+- **Status:** Done 2026-10-21 (step 7.7 of [../desktop-app.md](../desktop-app.md))
 - **Origin:** user, 2026-10-18, while testing the import review
 - **Related:** [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md)
 
@@ -17,3 +17,13 @@ the guess is wrong.
 Decided (user, 2026-10-21): also on a mod's details page (step 4 of [../desktop-app.md](../desktop-app.md)), which
 shares the metadata rules with the review: there the files are the mod's game paths on the mod server. Step 7.7 of
 [../desktop-app.md](../desktop-app.md).
+
+## Done
+
+- The rule is in one place, `SkinAnimationClassifier` (in Mods): Live2D with a live2d bundle, dynamic with a
+  spinepainting bundle, else static. The importer (`ModCategoryRules.Classify`) and both screens use it.
+- The import review: choosing "Skin" again fills in how it is animated from the mod's files (`ReviewedModItem`).
+- A mod's details page: a skin keeps the subcategory it had, or the one it has on the mod server; only a mod without
+  one (a loading screen made a skin) gets it from its files' game directories (`ModDetailsViewModel`).
+- Tried in the Windows Sandbox (recorded): a Live2D mod of the import review switched to "Loading screen" and back to
+  "Skin" shows Live2D again and stays ready.

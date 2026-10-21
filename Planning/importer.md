@@ -124,7 +124,8 @@ in with the functionality make it hard to read what each part does):
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
   is left over in a mod directory.
 - `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `BundleNameRules` (base names), `ModNameRules` (name, ship, variant
-  names), `ModCategoryRules` (category, subcategory and tags from the bundles).
+  names), `ModCategoryRules` (category, subcategory and tags from the bundles; how a skin is animated is
+  `SkinAnimationClassifier` in Mods, which the desktop app's review and mod details use too when a mod becomes a skin).
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts).
 - `Models/Planning/`: the public shape: `ImportPlan`, `ProposedMod`, `ProposedFile`, `ImportIssue` and the enums.
   `ProposedMod.Factory` (internal) creates the proposed mods and their drafts, also the ones split off a dump or loose

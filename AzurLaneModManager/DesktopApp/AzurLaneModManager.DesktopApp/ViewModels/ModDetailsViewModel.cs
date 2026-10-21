@@ -108,6 +108,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly ImageShapeReader _imageShapeReader;
     private readonly ClipboardImageReader _clipboardImageReader;
     private readonly PastedImageStorage _pastedImageStorage;
+    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
     private readonly IErrorReporter _errorReporter;
     private readonly PreviewEditorViewModel _previewEditorViewModel;
@@ -477,6 +478,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ImageShapeReader imageShapeReader,
         ClipboardImageReader clipboardImageReader,
         PastedImageStorage pastedImageStorage,
+        SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
         PreviewEditorViewModel previewEditorViewModel,
         IEventBus eventBus,
@@ -496,6 +498,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _imageShapeReader = imageShapeReader;
         _clipboardImageReader = clipboardImageReader;
         _pastedImageStorage = pastedImageStorage;
+        _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
         _previewEditorViewModel = previewEditorViewModel;
         _errorReporter = errorReporter;
@@ -1136,12 +1139,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null || parameter is not FilterChip chip || chip.Value is not string category)
             return;
 
-        // A skin keeps the subcategory it had; the other categories have none.
+        // A skin keeps the subcategory it had, or else gets the one its bundles show; the other categories have none.
         _details.Category = category;
         if (category != ModConstants.Categories.Skin)
+        {
             _details.SubCategory = null;
-        else
-            _details.SubCategory ??= _details.Mod.SubCategory;
+        }
+        else if (string.IsNullOrEmpty(_details.SubCategory))
+        {
+            string? serverSubCategory = _details.Mod.SubCategory;
+            _details.SubCategory = string.IsNullOrEmpty(serverSubCategory)
+                ? _skinAnimationClassifier.Classify(_details.Files.Select(file => file.GameDirectory))
+                : serverSubCategory;
+        }
 
         ShowKind();
         CheckDetails();

@@ -27,7 +27,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
 | [Check that a game file is a Unity bundle](game-file-signature-check.md) | To do: the details page and the import take any file as a game file, a png too; to check for the `UnityFS` signature with one shared service |
 | [Tell a file's game file from what is inside the bundle](game-file-from-bundle-contents.md) | Idea, feasibility unknown: a file dropped on a mod's details page gets its game file from its name and directory for now |
-| [Infer how a skin is animated when "Skin" is chosen](infer-skin-animation-on-category-change.md) | Planned (step 7.7 of the desktop app): the import review and the details page leave "How it is animated" empty when the category is switched to Skin; to be filled from the files, as the importer does |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
@@ -57,6 +56,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Infer how a skin is animated when "Skin" is chosen](infer-skin-animation-on-category-change.md) | Done (2026-10-21, step 7.7 of the desktop app): `SkinAnimationClassifier`, the importer's rule, fills it in from the files in the import review and on the details page |
 | [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | Done (2026-10-21, step 7.6 of the desktop app): Windows' own arrow is hidden (the toolbar's `BackButtonVisible` mapping); every pushed page brings its own way back |
 | [A black line along the desktop window's edges](desktop-window-edge-line.md) | Done (2026-10-21, step 7.5 of the desktop app), kept as it is: Windows 10's own one-pixel window border, which an app cannot change there |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Done: the Api side (2026-09-26, editing 2026-10-16), the test commands in `AzurLaneModManager.Api.PrototypingApp` (2026-10-06), and the desktop app imports (2026-10-18), edits and deletes (2026-10-19) through it |

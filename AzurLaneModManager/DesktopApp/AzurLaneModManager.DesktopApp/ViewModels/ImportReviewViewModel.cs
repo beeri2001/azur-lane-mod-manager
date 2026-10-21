@@ -77,6 +77,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModDraftClient _modDraftClient;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
+    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly IErrorReporter _errorReporter;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
@@ -314,6 +315,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModDraftClient modDraftClient,
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
+        SkinAnimationClassifier skinAnimationClassifier,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -325,6 +327,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modDraftClient = modDraftClient;
         _discovery = discovery;
         _modUploadService = modUploadService;
+        _skinAnimationClassifier = skinAnimationClassifier;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
@@ -348,7 +351,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _errorReporter, null);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _skinAnimationClassifier, _errorReporter, null);
 
         List<ReviewedModItem> mods = query.ToList();
 
@@ -366,7 +369,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in mods
-            select new ReviewedModItem(mod.Mod, [], _errorReporter, mod.LastFailure);
+            select new ReviewedModItem(mod.Mod, [], _skinAnimationClassifier, _errorReporter, mod.LastFailure);
 
         List<ReviewedModItem> items = query.ToList();
 
