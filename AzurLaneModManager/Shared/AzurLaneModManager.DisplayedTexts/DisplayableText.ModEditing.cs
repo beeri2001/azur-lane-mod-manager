@@ -41,6 +41,23 @@ public static partial class DisplayableText
         public const string DropReplaceCaption = "Replace this file";
         public const string FilesNotAddedTitle = "Not added";
         public const string FilesNotAdded = "What was dropped or chosen could not be read.";
+        public const string NotGameFilesTitle = "Not game files";
+
+        /// <summary>
+        /// Files that were dropped or chosen but are not Unity bundles: "These are not game files (Unity bundles), so they
+        /// were not added: preview.png, notes.txt."
+        /// </summary>
+        public static string NotGameFilesAdded(IReadOnlyList<string> fileNames) =>
+            fileNames.Count == 1
+                ? $"'{fileNames[0]}' is not a game file (a Unity bundle), so it was not added."
+                : $"These are not game files (Unity bundles), so they were not added: {string.Join(", ", fileNames)}.";
+
+        /// <summary>
+        /// A replacement that is not a Unity bundle: "'preview.png' is not a game file (a Unity bundle), so it does not
+        /// replace the file."
+        /// </summary>
+        public static string NotGameFileReplacing(string fileName) =>
+            $"'{fileName}' is not a game file (a Unity bundle), so it does not replace the file.";
 
         // The preview: replaced (chosen, dropped on its card or pasted) or removed.
         public const string PreviewTitle = "Preview";

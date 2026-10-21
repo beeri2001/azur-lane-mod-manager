@@ -55,6 +55,12 @@ public enum ModReviewProblem
     /// </summary>
     GameDirectoryMissing = 30,
 
+    /// <summary>
+    /// Some files are not Unity bundles (<see cref="ReviewedMod.NotBundlePaths"/>), so not game files: an image or a
+    /// note in a game directory, for example.
+    /// </summary>
+    FileNotBundle = 31,
+
     #endregion
 
     #region What the user still has to look at

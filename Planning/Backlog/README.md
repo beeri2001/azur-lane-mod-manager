@@ -25,7 +25,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [An icon for the apps and the tray program](app-icon.md) | To do: the tray program shows Windows' standard application icon for now |
 | [Continue an unfinished upload where it stopped](continue-unfinished-uploads.md) | Done 2026-10-21 (step 7.8 of the desktop app): a failed mod keeps its draft, and its next upload sends the current details and only the files that did not arrive or changed since |
 | [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
-| [Check that a game file is a Unity bundle](game-file-signature-check.md) | To do: the details page and the import take any file as a game file, a png too; to check for the `UnityFS` signature with one shared service |
+| [Check that a game file is a Unity bundle](game-file-signature-check.md) | Done (2026-10-21): `UnityBundleSignatureChecker` reads a file's first bytes; the details page refuses a file that is not a bundle, and the import review marks the mod |
 | [Tell a file's game file from what is inside the bundle](game-file-from-bundle-contents.md) | Idea, feasibility unknown: a file dropped on a mod's details page gets its game file from its name and directory for now |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |

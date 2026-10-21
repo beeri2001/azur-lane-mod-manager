@@ -70,6 +70,12 @@ public sealed class ReviewedMod
     /// </summary>
     public IReadOnlyList<ProposedFile> Files => _files;
 
+    /// <summary>
+    /// The source paths of the mod's files that turned out not to be Unity bundles (<see cref="MarkNotBundles"/>), so
+    /// not game files; empty until the review checked them.
+    /// </summary>
+    public IReadOnlySet<string> NotBundlePaths { get; private set; } = new HashSet<string>();
+
     public ReviewedMod(ProposedMod proposedMod)
     {
         ProposedMod = proposedMod;
@@ -114,6 +120,13 @@ public sealed class ReviewedMod
         (Draft.Category, Draft.SubCategory) = ModCategoryRules.Classify(Draft.Name, _files);
         Draft.Tags = ModCategoryRules.GetTags(_files);
     }
+
+    /// <summary>
+    /// Note the files (by their <see cref="ProposedFile.SourcePath"/>) that are not Unity bundles; they keep the mod from
+    /// being uploaded.
+    /// </summary>
+    public void MarkNotBundles(IEnumerable<string> sourcePaths) =>
+        NotBundlePaths = new HashSet<string>(sourcePaths, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Leave the leading and trailing spaces out of the draft's name and ship, and an empty ship or subcategory as none:

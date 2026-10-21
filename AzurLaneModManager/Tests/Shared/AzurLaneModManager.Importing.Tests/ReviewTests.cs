@@ -210,6 +210,21 @@ public sealed class ReviewTests
         Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], draft.FilePaths);
     }
 
+    [Fact]
+    public void AModWithAFileThatIsNotABundleIsInvalidAndStaysSoWhenItsGameDirectoryIsChosen()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Small Files/bg_10");
+        ReviewedMod mod = PlanSingleMod(tree);
+
+        mod.MarkNotBundles([mod.Files.Single().SourcePath.ToUpperInvariant()]);
+        mod.ChooseGameDirectory("loadingbg");
+        ModReviewState state = GetState(mod, []);
+
+        Assert.Equal([ModReviewProblem.FileNotBundle], Validate([mod], []).Single());
+        Assert.Equal(ModReviewState.Invalid, state);
+    }
+
     private static IReadOnlyList<ReviewedMod> PlanMods(DirectoryTreeBuilder tree)
     {
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);

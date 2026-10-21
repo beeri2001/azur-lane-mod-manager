@@ -370,7 +370,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       (`ModFilesProblem`: no files left, an added file without a game directory), and its edit start keeps the
       unchanged files and announces the sent ones. `AddedFileFinder` turns what was dropped or chosen into files: a
       directory gives the files in the game directories below it, so a mod's whole directory can be dropped and its
-      preview and notes are left out. `ModEditService` sends the files and the preview with one progress step each
+      preview and notes are left out; since 2026-10-21 a file that is not a Unity bundle is neither added nor taken as
+      a replacement, and the page names it ([game-file-signature-check.md](Backlog/game-file-signature-check.md)).
+      `ModEditService` sends the files and the preview with one progress step each
       (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
       be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each
       game file row says whether it is new or replaced and where from, with Replace (Windows' picker, or a file
