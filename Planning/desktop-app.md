@@ -620,7 +620,14 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       (`FailedUploadStore.PrepareAsync`), and Import's first open takes 0.2 s. What starts with the app is now an
       `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open (0.4 s) and
       the details page's are left as they are (user, 2026-10-21). Measured in the Windows Sandbox.
-   Step 7 done 2026-10-21.
+   Four more, added by the user on 2026-10-21, each its own commit:
+   5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).
+   6. Hide Windows' back arrow in the title bar; every pushed page brings its own way back
+      ([desktop-title-bar-back-button.md](Backlog/desktop-title-bar-back-button.md)).
+   7. Choosing "Skin" fills in how it is animated from the mod's files, in the import review and on a mod's details
+      page ([infer-skin-animation-on-category-change.md](Backlog/infer-skin-animation-on-category-change.md)).
+   8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent
+      ([continue-unfinished-uploads.md](Backlog/continue-unfinished-uploads.md)).
 8. Maintenance.
 
 ### Open questions

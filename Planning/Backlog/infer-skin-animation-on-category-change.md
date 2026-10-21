@@ -14,7 +14,6 @@ files: `live2d` for Live2D, `spinepainting` for dynamic, else static).
 Choosing "Skin" should fill in how it is animated the same way, from the mod's files, so the user only changes it when
 the guess is wrong.
 
-## Open
-
-- The same for the editing of a mod's details (step 4 of [../desktop-app.md](../desktop-app.md)), which shares the
-  metadata rules with the review: there the files are the mod's game paths on the mod server.
+Decided (user, 2026-10-21): also on a mod's details page (step 4 of [../desktop-app.md](../desktop-app.md)), which
+shares the metadata rules with the review: there the files are the mod's game paths on the mod server. Step 7.7 of
+[../desktop-app.md](../desktop-app.md).

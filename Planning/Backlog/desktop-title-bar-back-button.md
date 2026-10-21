@@ -10,7 +10,10 @@ While a page is pushed (a mod's details, the import review, the credits), Window
 title bar. It is not in the style of the rest of the app. The pages that need a way back bring their own (the details
 page's round back button, the review's Cancel), so the title bar's arrow is not needed.
 
+Decided (user, 2026-10-21): the title bar's back arrow is hidden; every pushed page brings its own way back. Step 7.6
+of [../desktop-app.md](../desktop-app.md).
+
 ## Open
 
-- Hide the title bar's back arrow, or give it the app's style; check that every pushed page then still has a way back
-  of its own (the credits page has its own back arrow).
+- Check that every pushed page then still has a way back of its own (the details page's round back button, the
+  review's Cancel, the preview editor's back button, the credits page's own back arrow).

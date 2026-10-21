@@ -1,8 +1,10 @@
 # Importer: recognize formats by itself, and import mixed directories
 
-- **Status:** Planner built (2026-10-04): `ImportPlanner`; the old formats are removed and the test import command uses
-  the planner (2026-10-06); the DesktopApp's import screen is next ([design](../importer.md),
-  [tests](../Tasks/importer-tests.md), [implementation](../Tasks/importer-implementation.md))
+- **Status:** Done: the planner (2026-10-04, `ImportPlanner`); the old formats are removed and the test import command
+  uses the planner (2026-10-06); the desktop app's import screen and review use it (2026-10-18), and it recognizes the
+  suite's own format too (2026-10-20, `MetadataFileRecognizer`) ([design](../importer.md),
+  [tests](../Tasks/importer-tests.md), [implementation](../Tasks/importer-implementation.md),
+  [../desktop-app.md](../desktop-app.md) steps 3 and 6)
 - **Origin:** user, 2026-09-29 (while planning the importer tests): the importer should recognize several formats, and
   even import one directory that holds mods in several formats
 - **Related:** [importer-real-world-problems.md](importer-real-world-problems.md),
@@ -28,4 +30,5 @@ even when one mod-pack mixes several formats (for example skin directories next 
 
 ## Open points
 
-- The design is in [../importer.md](../importer.md); its open points are listed there.
+- The design is in [../importer.md](../importer.md); its open points are listed there. The problems found with real
+  downloaded mods are in [importer-real-world-problems.md](importer-real-world-problems.md).
