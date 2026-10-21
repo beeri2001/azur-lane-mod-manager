@@ -77,6 +77,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModDraftClient _modDraftClient;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
+    private readonly FailedUploadService _failedUploadService;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly IErrorReporter _errorReporter;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
@@ -315,6 +316,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModDraftClient modDraftClient,
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
+        FailedUploadService failedUploadService,
         SkinAnimationClassifier skinAnimationClassifier,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -327,6 +329,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modDraftClient = modDraftClient;
         _discovery = discovery;
         _modUploadService = modUploadService;
+        _failedUploadService = failedUploadService;
         _skinAnimationClassifier = skinAnimationClassifier;
         _errorReporter = errorReporter;
 
@@ -405,7 +408,16 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (api is null)
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
-            Task.Run(() => ReadTakenNamesAsync(api, reviewNumber));
+            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
+    }
+
+    private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedModItem> mods)
+    {
+        IEnumerable<Guid> query =
+            from mod in mods
+            select mod.Mod.ProposedMod.Id;
+
+        return query.ToHashSet();
     }
 
     private void SelectMod(ReviewedModItem? mod)
@@ -590,13 +602,22 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckMods();
     }
 
-    // The names of the mod server's mods and of its unfinished uploads, which it refuses for a new mod.
-    private async Task ReadTakenNamesAsync(DiscoveredApi api, int reviewNumber)
+    // The names of the mod server's mods and of its drafts, which it refuses for a new mod; not those of the drafts the
+    // review's mods left when their upload failed, as their uploads go on with them.
+    private async Task ReadTakenNamesAsync(DiscoveredApi api, HashSet<Guid> proposedModIds, int reviewNumber)
     {
         try
         {
             IReadOnlyList<Mod> libraryMods = await _modCatalogClient.GetModsAsync(api);
             IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
+            IReadOnlyDictionary<Guid, Guid> leftDraftIds = await _failedUploadService.GetLeftDraftsAsync(api);
+
+            IEnumerable<Guid> ownDraftIdQuery =
+                from leftDraft in leftDraftIds
+                where proposedModIds.Contains(leftDraft.Key)
+                select leftDraft.Value;
+
+            HashSet<Guid> ownDraftIds = ownDraftIdQuery.ToHashSet();
 
             IEnumerable<string> libraryNameQuery =
                 from mod in libraryMods
@@ -604,6 +625,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
             IEnumerable<string> draftNameQuery =
                 from draft in drafts
+                where !ownDraftIds.Contains(draft.Id)
                 select draft.Name;
 
             IEnumerable<string> takenNameQuery = libraryNameQuery.Concat(draftNameQuery);

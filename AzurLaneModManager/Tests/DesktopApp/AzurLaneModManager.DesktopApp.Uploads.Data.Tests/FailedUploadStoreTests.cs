@@ -85,21 +85,6 @@ public sealed class FailedUploadStoreTests
     }
 
     [Fact]
-    public async Task ForgetsTheDraftAFailedUploadLeftOnceItWasDropped()
-    {
-        await using FailedUploadFixture fixture = new FailedUploadFixture();
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        FailedUpload failedUpload = new FailedUpload(CreateProposedMod("Takao - Bunny", ["gaoxiong_4"]), false, null, ModUploadOutcome.Failed, Guid.NewGuid(), ModServer, DateTime.UtcNow);
-        await fixture.CreateStore().SaveAsync([failedUpload], [], cancellationToken);
-
-        await fixture.CreateStore().ClearLeftDraftAsync(failedUpload.ProposedMod.Id, cancellationToken);
-        FailedUpload kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
-
-        Assert.Null(kept.LeftDraftId);
-        Assert.Null(kept.LeftDraftServer);
-    }
-
-    [Fact]
     public async Task KeepsWhatChangedSinceTheExportOfAModInTheSuitesOwnFormat()
     {
         await using FailedUploadFixture fixture = new FailedUploadFixture();

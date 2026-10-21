@@ -1,6 +1,6 @@
 # Continue an unfinished upload where it stopped
 
-- **Status:** To do
+- **Status:** Done (2026-10-21)
 - **Origin:** user, 2026-10-18, while building the import's unfinished uploads
 - **Related:** [../desktop-app.md](../desktop-app.md) (step 3, the import, parts 5 and 6), [../importer.md](../importer.md)
 
@@ -30,3 +30,22 @@ files are sent.
    upload finds the draft, sends the current details, then only the files that are missing or whose SHA-256 on this PC
    differs from what arrived, and the preview and card image again. The kept drafts are not listed as unfinished
    uploads, and a mod's own draft does not make its name taken in the review.
+
+## Done
+
+1. The Api: `PUT /mods/{modId}/draft` as planned. A change and a commit claim the draft before they check for a file
+   arriving, and read it under the claim; an upload reads the draft again inside its request, so it never writes into
+   the directory of a name the draft no longer has. A change also deletes what only partly arrived for a file no longer
+   announced, and a commit checks that the library holds everything the draft says arrived.
+2. The desktop app: every failed upload that started a draft keeps it, also when the start's answer never arrived (the
+   app chose the id). The next upload to that mod server sends the details with `ModDraftClient.UpdateAsync`, reads
+   what arrived from the drafts list (when that cannot be read, every file is sent), and skips a file whose SHA-256 on
+   this PC is what arrived; the Api now writes a file under a name of its own until all of it arrived, so what it
+   lists as arrived is never cut off by a later transfer that broke. A draft that is gone (dropped on another PC) is
+   started again under its id; one that was committed, by an upload whose answer never arrived, counts as uploaded.
+   `UnfinishedUploadService` leaves out the kept drafts, and the review leaves the drafts of its own mods out of the
+   taken names. The drafts are no longer dropped when the mods are checked again, so `FailedUploadStore` lost
+   `ClearLeftDraftAsync`. A forgotten failed upload's draft is listed among the unfinished uploads, to drop there.
+   Left as they are: a mod imported again from its directory, instead of checked again, still finds its draft's name
+   taken; a draft is only continued on the mod server at the address it was left at; and a mod in the same review that
+   takes the old name of another mod's kept draft is refused when it is uploaded before that one.

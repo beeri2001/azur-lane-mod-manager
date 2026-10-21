@@ -18,6 +18,7 @@ public sealed class ModLibraryStorage
     private const int CopyBufferSize = 81920;
     private const string UploadedImageTemporaryName = "uploaded-{0}.tmp";
     private const string RenameTemporarySuffix = ".renaming";
+    private const string PartialFileExtension = ".receiving";
 
     private readonly string _libraryDirectory;
 
@@ -315,25 +316,38 @@ public sealed class ModLibraryStorage
     private string GetEditDirectory(ModMetadata mod) =>
         Path.Combine(GetModDirectory(mod), ModDirectoryLayout.EditDirectoryName);
 
-    // Copies the stream to the file while hashing it.
+    // Copies the stream to the file while hashing it. It is written under a name of its own first, so a transfer that
+    // breaks off never leaves part of a file where a whole one was stored (whose hash the database still has).
     private static async Task<(string Hash, long Length)> SaveFileToAsync(string destinationPath, Stream source, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
 
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        string partialPath = destinationPath + PartialFileExtension;
         long length = 0;
 
-        await using (FileStream destination = File.Create(destinationPath))
+        try
         {
-            byte[] buffer = new byte[CopyBufferSize];
-            int readCount;
-
-            while ((readCount = await source.ReadAsync(buffer, cancellationToken)) > 0)
+            await using (FileStream destination = File.Create(partialPath))
             {
-                hash.AppendData(buffer, 0, readCount);
-                await destination.WriteAsync(buffer.AsMemory(0, readCount), cancellationToken);
-                length += readCount;
+                byte[] buffer = new byte[CopyBufferSize];
+                int readCount;
+
+                while ((readCount = await source.ReadAsync(buffer, cancellationToken)) > 0)
+                {
+                    hash.AppendData(buffer, 0, readCount);
+                    await destination.WriteAsync(buffer.AsMemory(0, readCount), cancellationToken);
+                    length += readCount;
+                }
             }
+
+            File.Move(partialPath, destinationPath, overwrite: true);
+        }
+        catch
+        {
+            File.Delete(partialPath);
+
+            throw;
         }
 
         return (Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(), length);

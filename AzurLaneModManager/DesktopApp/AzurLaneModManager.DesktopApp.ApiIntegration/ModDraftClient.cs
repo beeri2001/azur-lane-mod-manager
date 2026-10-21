@@ -8,9 +8,9 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 
 /// <summary>
-/// Uploads mods to the mod server in steps, as drafts: start a draft with a mod's metadata, send its files and its
-/// preview, then commit it, which adds the mod to the catalog; or cancel it. Also lists the drafts that were never
-/// committed. Its steps match those of <see cref="ModEditClient"/>.
+/// Uploads mods to the mod server in steps, as drafts: start a draft with a mod's metadata (or change a draft's), send its
+/// files and its preview, then commit it, which adds the mod to the catalog; or cancel it. Also lists the drafts that were
+/// never committed. Its steps match those of <see cref="ModEditClient"/>.
 /// </summary>
 public sealed class ModDraftClient
 {
@@ -36,6 +36,22 @@ public sealed class ModDraftClient
     public async Task StartAsync(DiscoveredApi api, Guid modId, ModDraftStart start, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _sender.SendAsync(api, new StartModDraftRequest(modId, start), cancellationToken);
+    }
+
+    /// <summary>
+    /// Change the details of a draft that started already to <paramref name="start"/>, so an upload can go on with it after
+    /// the mod changed: what arrived for a file still announced stays, and what is no longer announced goes.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Conflict"/>: a mod with the new name exists or is being drafted, or the draft is busy;
+    /// <see cref="ModServerRefusal.Invalid"/>: the metadata or a file path is not valid;
+    /// <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    public async Task UpdateAsync(DiscoveredApi api, Guid modId, ModDraftStart start, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendAsync(api, new UpdateModDraftRequest(modId, start), cancellationToken);
     }
 
     /// <summary>
@@ -105,6 +121,25 @@ public sealed class ModDraftClient
 
         return await response.Content.ReadFromJsonAsync<Mod>(_jsonOptions, cancellationToken)
             ?? throw new JsonException("The answer held no mod.");
+    }
+
+    /// <summary>
+    /// Whether the draft with <paramref name="modId"/> was committed: the catalog has a mod with its id.
+    /// </summary>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    public async Task<bool> IsCommittedAsync(DiscoveredApi api, Guid modId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using HttpResponseMessage response = await _sender.SendAsync(api, new GetModRequest(modId), cancellationToken);
+
+            return true;
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
+        {
+            return false;
+        }
     }
 
     /// <summary>

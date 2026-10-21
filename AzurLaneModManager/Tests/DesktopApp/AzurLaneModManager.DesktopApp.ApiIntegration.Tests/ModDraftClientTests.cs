@@ -106,6 +106,27 @@ public sealed class ModDraftClientTests
     }
 
     [Fact]
+    public async Task ChangesADraftsDetailsAndReportsAnUnknownOneAsNotFound()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        DiscoveredApi api = CreateApi(host);
+        TestMod testMod = TestMod.Factory.Create("Changed mod");
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid modId = Guid.NewGuid();
+        await client.StartAsync(api, modId, testMod.Start, cancellationToken);
+        testMod.Start.Name = "Changed mod, renamed";
+
+        await client.UpdateAsync(api, modId, testMod.Start, cancellationToken);
+        ModServerRefusedException exception = await Assert.ThrowsAsync<ModServerRefusedException>(
+            () => client.UpdateAsync(api, Guid.NewGuid(), testMod.Start, cancellationToken));
+
+        Assert.Equal("Changed mod, renamed", Assert.Single(await client.GetDraftsAsync(api, cancellationToken)).Name);
+        Assert.Equal(ModServerRefusal.NotFound, exception.Refusal);
+    }
+
+    [Fact]
     public async Task ReportsAnUnknownDraftAsNotFound()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();

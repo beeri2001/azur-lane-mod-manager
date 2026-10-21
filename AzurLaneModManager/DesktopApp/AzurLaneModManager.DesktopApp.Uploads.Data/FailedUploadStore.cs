@@ -97,29 +97,6 @@ public sealed class FailedUploadStore
     public Task RemoveAsync(Guid proposedModId, CancellationToken cancellationToken = default) =>
         SaveAsync([], [proposedModId], cancellationToken);
 
-    /// <summary>
-    /// Forget the draft the failed upload of the proposal with this id left on a mod server, once it was dropped there.
-    /// Does nothing when the proposal has no failed upload.
-    /// </summary>
-    public async Task ClearLeftDraftAsync(Guid proposedModId, CancellationToken cancellationToken = default)
-    {
-        await using FailedUploadDbContext database = await _database.OpenAsync(cancellationToken);
-
-        IQueryable<FailedUpload> query =
-            from failedUpload in database.FailedUploads
-            where EF.Property<Guid>(failedUpload, FailedUploadConfiguration.ProposedModIdProperty) == proposedModId
-            select failedUpload;
-
-        FailedUpload? stored = await query.FirstOrDefaultAsync(cancellationToken);
-        if (stored is null)
-            return;
-
-        EntityEntry<FailedUpload> entry = database.Entry(stored);
-        entry.Property(entity => entity.LeftDraftId).CurrentValue = null;
-        entry.Property(entity => entity.LeftDraftServer).CurrentValue = null;
-        await database.SaveChangesAsync(cancellationToken);
-    }
-
     // The proposal and its files come along, each file with its place among them.
     private static void Add(FailedUploadDbContext database, FailedUpload failedUpload)
     {

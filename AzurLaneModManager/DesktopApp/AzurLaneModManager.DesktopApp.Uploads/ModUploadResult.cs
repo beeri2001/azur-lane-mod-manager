@@ -12,7 +12,7 @@ public sealed class ModUploadResult
     public ModUploadOutcome Outcome { get; }
 
     /// <summary>
-    /// The draft a failed upload left on the mod server, because it could not be cancelled there; null when it left
+    /// The draft a failed upload left on the mod server, which the mod's next upload goes on with; null when it left
     /// none.
     /// </summary>
     public Guid? LeftDraftId { get; }

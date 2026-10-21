@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
@@ -16,9 +17,10 @@ namespace AzurLaneModManager.DesktopApp.ModUpload;
 /// from this PC, and a card image made from the preview at the draft's placement, and is then committed,
 /// which adds the mod to the library. Each draft gets its id from the app, before it
 /// starts, so a draft the mod server opened without its answer arriving is known too. A mod that fails does not stop the
-/// others; its draft is dropped when the mod server can still be reached, and is otherwise left as an unfinished upload.
-/// The upload reports one progress step per mod, publishes <see cref="ModsUploaded"/> when it ends, and has the failed
-/// mods kept to check again (<see cref="FailedUploadService"/>).
+/// others; it is kept with its draft to check again (<see cref="FailedUploadService"/>), and its next upload goes on with
+/// that draft: it gets the mod's details as they are now, and only the files that did not arrive or that differ on this
+/// PC from what arrived (their SHA-256), and the preview and card image again. The upload reports one progress step per
+/// mod, and publishes <see cref="ModsUploaded"/> when it ends.
 /// </summary>
 public sealed class ModUploadService
 {
@@ -61,19 +63,28 @@ public sealed class ModUploadService
                 _modNamesByStepId[stepId] = mod.Draft.Name.Trim();
                 stepIds.Add(stepId);
                 steps.Add(operation.AddStep(stepId));
-
-                Guid draftId = Guid.NewGuid();
-                _unfinishedUploadService.BeginUpload(draftId);
-                draftIds.Add(draftId);
             }
 
-            await _failedUploadService.UploadingAsync(api, mods);
+            await _failedUploadService.UploadingAsync(mods);
+            IReadOnlyDictionary<Guid, Guid> leftDraftIds = await _failedUploadService.GetLeftDraftsAsync(api);
+            List<bool> continuesDraft = [];
+            foreach (ReviewedMod mod in mods)
+            {
+                bool isLeft = leftDraftIds.TryGetValue(mod.ProposedMod.Id, out Guid leftDraftId);
+                Guid draftId = isLeft ? leftDraftId : Guid.NewGuid();
+                _unfinishedUploadService.BeginUpload(draftId);
+                draftIds.Add(draftId);
+                continuesDraft.Add(isLeft);
+            }
+
+            IReadOnlyDictionary<Guid, ModDraft> serverDrafts = continuesDraft.Contains(true) ? await ReadDraftsAsync(api) : new Dictionary<Guid, ModDraft>();
 
             for (int index = 0; index < mods.Count; index++)
             {
                 ProgressStep step = steps[index];
+                Guid draftId = draftIds[index];
                 step.Start();
-                ModUploadResult result = await UploadModAsync(api, mods[index], draftIds[index]);
+                ModUploadResult result = await UploadModAsync(api, mods[index], draftId, continuesDraft[index], serverDrafts.GetValueOrDefault(draftId));
                 step.Finish();
                 results.Add(result);
             }
@@ -83,13 +94,19 @@ public sealed class ModUploadService
             foreach (Guid stepId in stepIds)
                 _modNamesByStepId.TryRemove(stepId, out _);
 
-            foreach (Guid draftId in draftIds)
-                _unfinishedUploadService.EndUpload(draftId);
-
-            // The mods committed so far are in the library, whatever happened after them; the failed ones are kept to
-            // check again.
-            _eventBus.Publish(new ModsUploaded(results));
-            await _failedUploadService.KeepAsync(api, mods, results);
+            try
+            {
+                // The mods committed so far are in the library, whatever happened after them; the failed ones are kept to
+                // check again.
+                _eventBus.Publish(new ModsUploaded(results));
+                await _failedUploadService.KeepAsync(api, mods, results);
+            }
+            finally
+            {
+                // Only now that a failed mod's draft is kept with it: it is not an unfinished upload in between.
+                foreach (Guid draftId in draftIds)
+                    _unfinishedUploadService.EndUpload(draftId);
+            }
         }
 
         return results;
@@ -101,8 +118,11 @@ public sealed class ModUploadService
     public string? FindModName(Guid stepId) =>
         _modNamesByStepId.GetValueOrDefault(stepId);
 
-    // Nothing cancels an upload: a TaskCanceledException from the client means the mod server did not answer in time.
-    private async Task<ModUploadResult> UploadModAsync(DiscoveredApi api, ReviewedMod mod, Guid draftId)
+    // Nothing cancels an upload: a TaskCanceledException from the client means the mod server did not answer in time. A
+    // mod that continues the draft its failed upload left (leftDraft as the mod server listed it, or null when it could
+    // not be read) changes that draft's details; when the draft is gone, a new one starts under its id. A draft that
+    // started is kept when the upload fails.
+    private async Task<ModUploadResult> UploadModAsync(DiscoveredApi api, ReviewedMod mod, Guid draftId, bool continuesDraft, ModDraft? leftDraft)
     {
         mod.TrimDraft();
 
@@ -123,44 +143,95 @@ public sealed class ModUploadService
 
         mod.Draft.HasCardImage = cardImage is not null;
 
+        bool isDraftKept = continuesDraft;
         try
         {
-            await _modDraftClient.StartAsync(api, draftId, mod.Draft, CancellationToken.None);
+            if (continuesDraft)
+                isDraftKept = await TryChangeDraftAsync(api, draftId, mod.Draft);
+
+            if (!isDraftKept)
+            {
+                leftDraft = null;
+                await _modDraftClient.StartAsync(api, draftId, mod.Draft, CancellationToken.None);
+            }
         }
         catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.Conflict)
         {
-            return new ModUploadResult(mod, ModUploadOutcome.NameTaken, null);
+            // A draft that is gone may have been committed by the last upload, whose answer then never arrived.
+            if (continuesDraft && !isDraftKept && await IsCommittedAsync(api, draftId))
+                return new ModUploadResult(mod, ModUploadOutcome.Uploaded, null);
+
+            return new ModUploadResult(mod, ModUploadOutcome.NameTaken, isDraftKept ? draftId : null);
         }
         // The mod server may have opened the draft without its answer arriving.
         catch (Exception exception) when (IsServerFailure(exception))
         {
-            return new ModUploadResult(mod, ModUploadOutcome.Failed, await DropDraftAsync(api, draftId));
+            return new ModUploadResult(mod, ModUploadOutcome.Failed, draftId);
         }
 
         try
         {
-            await SendFilesAsync(api, draftId, mod, preview, cardImage);
+            await SendFilesAsync(api, draftId, mod, leftDraft, preview, cardImage);
             await _modDraftClient.CommitAsync(api, draftId, CancellationToken.None);
             return new ModUploadResult(mod, ModUploadOutcome.Uploaded, null);
         }
         // Before the files' catch: a connection lost while an answer is read is an IOException too (HttpIOException).
         catch (Exception exception) when (IsServerFailure(exception))
         {
-            return new ModUploadResult(mod, ModUploadOutcome.Failed, await DropDraftAsync(api, draftId));
+            return new ModUploadResult(mod, ModUploadOutcome.Failed, draftId);
         }
         // A path that cannot be opened at all (ArgumentException, NotSupportedException) counts as a file not read too.
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            return new ModUploadResult(mod, ModUploadOutcome.FileUnreadable, await DropDraftAsync(api, draftId));
+            return new ModUploadResult(mod, ModUploadOutcome.FileUnreadable, draftId);
         }
     }
 
-    private async Task SendFilesAsync(DiscoveredApi api, Guid draftId, ReviewedMod mod, byte[]? preview, byte[]? cardImage)
+    // Returns false when the draft is gone (committed, or dropped elsewhere).
+    private async Task<bool> TryChangeDraftAsync(DiscoveredApi api, Guid draftId, ModDraftStart start)
     {
+        try
+        {
+            await _modDraftClient.UpdateAsync(api, draftId, start, CancellationToken.None);
+            return true;
+        }
+        catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
+        {
+            return false;
+        }
+    }
+
+    // Not knowing counts as not there: the mod is then kept as not uploaded, to check again.
+    private async Task<bool> IsCommittedAsync(DiscoveredApi api, Guid draftId)
+    {
+        try
+        {
+            return await _modDraftClient.IsCommittedAsync(api, draftId, CancellationToken.None);
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return false;
+        }
+    }
+
+    // A file that arrived for leftDraft is sent again only when it differs on this PC now.
+    private async Task SendFilesAsync(DiscoveredApi api, Guid draftId, ReviewedMod mod, ModDraft? leftDraft, byte[]? preview, byte[]? cardImage)
+    {
+        Dictionary<string, string> arrivedHashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ModDraftFile arrivedFile in leftDraft?.Files ?? [])
+        {
+            if (arrivedFile.ContentHash is not null)
+                arrivedHashes[arrivedFile.TargetPath] = arrivedFile.ContentHash;
+        }
+
         foreach (ProposedFile file in mod.Files)
         {
+            string targetPath = file.TargetPath!;
+            if (arrivedHashes.TryGetValue(targetPath, out string? arrivedHash) && string.Equals(await HashFileAsync(file.SourcePath), arrivedHash, StringComparison.OrdinalIgnoreCase))
+                continue;
+
             await using FileStream content = File.OpenRead(file.SourcePath);
-            await _modDraftClient.UploadFileAsync(api, draftId, file.TargetPath!, content, CancellationToken.None);
+            await _modDraftClient.UploadFileAsync(api, draftId, targetPath, content, CancellationToken.None);
         }
 
         if (preview is not null)
@@ -170,10 +241,27 @@ public sealed class ModUploadService
             await _modDraftClient.UploadCardImageAsync(api, draftId, new MemoryStream(cardImage), CancellationToken.None);
     }
 
-    // What arrived goes; when the mod server cannot be told, the draft stays as an unfinished upload, to be dropped later.
-    // Returns the id of the draft left behind, or null.
-    private async Task<Guid?> DropDraftAsync(DiscoveredApi api, Guid draftId) =>
-        await _unfinishedUploadService.TryDropAsync(api, draftId) ? null : draftId;
+    // Without the list every file is sent again: that only takes longer.
+    private async Task<IReadOnlyDictionary<Guid, ModDraft>> ReadDraftsAsync(DiscoveredApi api)
+    {
+        try
+        {
+            IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
+
+            return drafts.ToDictionary(draft => draft.Id);
+        }
+        catch (Exception exception) when (IsServerFailure(exception))
+        {
+            return new Dictionary<Guid, ModDraft>();
+        }
+    }
+
+    private static async Task<string> HashFileAsync(string path)
+    {
+        await using FileStream content = File.OpenRead(path);
+
+        return Convert.ToHexStringLower(await SHA256.HashDataAsync(content));
+    }
 
     private static bool IsServerFailure(Exception exception) =>
         exception is ModServerRefusedException or HttpRequestException or HttpIOException or TaskCanceledException or JsonException;

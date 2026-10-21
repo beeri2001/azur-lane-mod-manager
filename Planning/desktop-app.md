@@ -297,10 +297,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       directory on this PC. Done 2026-10-18: `UnfinishedUploadService` (in `DesktopApp.ModUpload`) lists a mod server's
       drafts, leaving out those of an upload that runs now (`ModUploadService` chooses each draft's id before the upload
       starts and tells it, so also a draft the mod server is still starting), so a running upload cannot be dropped;
-      it drops them, and publishes `UnfinishedUploadsChanged` when one is dropped, by the user or by the app.
-      `UnfinishedUploadsViewModel` reads the list when the mod server is found, after an upload, when one is dropped
-      and when the import's start shows. The start page lists
-      them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
+      it drops them, and publishes `UnfinishedUploadsChanged` when one is dropped. Since step 7, part 8, it also leaves
+      out the drafts failed uploads keep. `UnfinishedUploadsViewModel` reads the list when the mod server is found,
+      after an upload, when one is dropped, when the failed uploads change and when the import's start shows. The
+      start page lists them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
       cancels the draft, and one the mod server did not drop stays in the list. The home page's card says how many
       are left and opens the import; it tells "not connected" and "could not be read" apart from "none".
    6. Checking failed mods again (user, 2026-10-18, after part 5). Done 2026-10-18: the mods whose upload failed are
@@ -320,9 +320,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
       uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
       review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
-      files again), each mod's details saying why its last upload failed. The drafts they left on the mod server, which
-      hold their names, are dropped first, and again when their upload starts for those the mod server could not be
-      reached for; a draft start whose answer never arrived is dropped too, by the id the app chose for it. A mod
+      files again), each mod's details saying why its last upload failed. The drafts they left on the mod server were
+      dropped first at the time; since step 7, part 8, they are kept and the next upload goes on with them. A mod
       reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
       once uploaded it is no longer kept, and when it fails again it is kept with the new reason; while it is being
       uploaded it is not listed or reviewed again. With mods not uploaded or unfinished uploads to list, the drop area
@@ -636,6 +635,14 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       choosing a category no longer moves the scrolled page under the mouse.
    8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent
       ([continue-unfinished-uploads.md](Backlog/continue-unfinished-uploads.md)).
+      Done 2026-10-21: the Api changes a draft's details (`PUT /mods/{modId}/draft`, see [api.md](api.md)). A failed
+      mod keeps the draft it started, by the id the app chose for it (also when the start's answer never arrived), with
+      its failed upload (`FailedUploadService.GetLeftDraftsAsync`). Its next upload to that mod server
+      (`ModUploadService`) sends the details as they are now; reads what arrived from the drafts list and sends only
+      the files that did not arrive, or whose SHA-256 on this PC differs, then the preview and the card image again.
+      When the draft is gone, a new one starts under its id. Kept drafts are not listed as unfinished uploads, and in
+      the review they do not make their own mods' names taken. A forgotten failed upload's draft becomes an unfinished
+      upload, to drop.
 8. Maintenance.
 
 ### Open questions
