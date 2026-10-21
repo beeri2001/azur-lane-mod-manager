@@ -23,4 +23,18 @@ public sealed class StartupTests
         Assert.StartsWith(directory.Path, Path.GetFullPath(storageLocations.ModLibraryDirectory));
         Assert.Equal(AppIdentity.Name, identity);
     }
+
+    // The tests and the Api are one build, so it is the same commit.
+    [Fact]
+    public async Task AnswersWithTheCommitItWasBuiltFrom()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+
+        using HttpResponseMessage response = await host.SendAsync(new GetVersionRequest());
+        ApiVersion version = await ApiTestHost.ReadJsonAsync<ApiVersion>(response);
+
+        Assert.NotNull(version.BuildCommit);
+        Assert.Equal(new AppBuild().Commit, version.BuildCommit);
+    }
 }

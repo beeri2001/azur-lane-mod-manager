@@ -24,6 +24,8 @@ public static partial class DisplayableText
         public const string ApiSearchingHint = "Looking on this network";
         public const string ApiNotFound = "Not found";
         public const string ApiNotFoundHint = "Tap to search again";
+        public const string ApiOtherVersion = "Other version";
+        public const string ApiOtherVersionHint = "Not this app's version: update the older one";
 
         public const string SyncTitle = "Library sync";
         public const string SyncNotSynced = "Not synced yet";

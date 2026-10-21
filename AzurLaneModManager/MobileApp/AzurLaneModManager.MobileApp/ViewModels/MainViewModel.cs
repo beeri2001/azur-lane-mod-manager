@@ -220,6 +220,9 @@ public sealed class MainViewModel : ViewModelBase
             case ApiDiscoveryState.NotFound:
                 ApiCard.Show(DisplayableText.Home.ApiNotFound, DisplayableText.Home.ApiNotFoundHint, AppColors.StatusWarning, needsAttention: true);
                 break;
+            case ApiDiscoveryState.OtherVersion:
+                ApiCard.Show(DisplayableText.Home.ApiOtherVersion, DisplayableText.Home.ApiOtherVersionHint, AppColors.StatusProblem, needsAttention: true);
+                break;
             default:
                 ApiCard.Show(DisplayableText.Home.ApiSearching, DisplayableText.Home.ApiSearchingHint, AppColors.StatusPending, needsAttention: false);
                 break;

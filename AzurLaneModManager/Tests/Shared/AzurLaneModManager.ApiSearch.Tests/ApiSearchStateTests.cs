@@ -34,6 +34,19 @@ public sealed class ApiSearchStateTests
     }
 
     [Fact]
+    public void ASearchThatFoundOnlyAnotherBuildEndsWithoutAnApi()
+    {
+        int searchId = _searchState.BeginSearch();
+
+        Assert.True(_searchState.TryReportOtherVersion(searchId));
+        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:5050/")));
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, _searchState.State);
+        Assert.Null(_searchState.Api);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.OtherVersion], GetPublishedStates());
+    }
+
+    [Fact]
     public void ATypedAddressOvertakesTheSearch()
     {
         DiscoveredApi typed = CreateApi("http://raspberrypi.local:5050/");

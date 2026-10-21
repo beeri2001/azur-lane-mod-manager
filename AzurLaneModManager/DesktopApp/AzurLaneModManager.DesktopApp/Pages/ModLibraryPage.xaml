@@ -431,11 +431,11 @@
                            FontSize="40"
                            HorizontalOptions="Center"
                            TextColor="{x:Static theme:AppColors.StatusWarning}" />
-                    <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.NotConnectedTitle}"
+                    <Label Text="{Binding NotConnectedTitle}"
                            FontSize="18"
                            FontAttributes="Bold"
                            HorizontalOptions="Center" />
-                    <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.NotConnectedHint}"
+                    <Label Text="{Binding NotConnectedHint}"
                            FontSize="14"
                            HorizontalOptions="Center"
                            TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />

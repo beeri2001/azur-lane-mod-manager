@@ -11,7 +11,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The mod server's status, shown both in the sidebar and on the home page. A click searches again when it was not
-/// found, otherwise opens the settings.
+/// found or was of another version (once the app is updated, it is used), otherwise opens the settings.
 /// </summary>
 public sealed class ModServerCardViewModel : ViewModelBase
 {
@@ -38,7 +38,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
     }
 
     private Task OpenAsync() =>
-        _discovery.State == ApiDiscoveryState.NotFound
+        _discovery.State is ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion
             ? _discovery.SearchAsync()
             : _sectionNavigator.ShowAsync(DesktopSection.Settings);
 
@@ -57,6 +57,9 @@ public sealed class ModServerCardViewModel : ViewModelBase
                 break;
             case ApiDiscoveryState.NotFound:
                 Card.Show(DisplayableText.Desktop.ModServerNotFound, DisplayableText.Desktop.ModServerNotFoundHint, AppColors.StatusWarning, needsAttention: true);
+                break;
+            case ApiDiscoveryState.OtherVersion:
+                Card.Show(DisplayableText.Desktop.ModServerOtherVersion, DisplayableText.Desktop.ModServerOtherVersionHint, AppColors.StatusProblem, needsAttention: true);
                 break;
             default:
                 Card.Show(DisplayableText.Desktop.ModServerSearching, DisplayableText.Desktop.ModServerSearchingHint, AppColors.StatusPending, needsAttention: false);

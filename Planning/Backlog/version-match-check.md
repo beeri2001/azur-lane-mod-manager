@@ -1,6 +1,6 @@
 # Version match check (apps and Api)
 
-- **Status:** Idea, for later
+- **Status:** Done (2026-10-21)
 - **Origin:** user, 2026-09-25
 - **Related:** [update-check.md](update-check.md)
 
@@ -16,8 +16,32 @@ together.
 - There is no way to update an app yet (see [update-check.md](update-check.md)), so for now the message only says so.
 - The Api does not have to enforce the match on every call for now.
 
-## Open points
+Decided (user, 2026-10-21): the exact build commit has to match, not a contract version raised by hand: every version
+of the apps only talks to an Api of its own version. The app checks when it finds the Api. Nothing updates by itself;
+the Api leads the updates ([update-check.md](update-check.md)): it tells the apps that a newer version is available,
+and an update would be the app asking the Api to update itself, and updating itself. As the two sides are updated
+together, the message on a mismatch says to update the older one, not always this app.
 
-- The Api reports its version (the build commit, and maybe a separate contract version) from a small endpoint.
-- Exact match versus a compatible contract version.
-- When the app checks: when it finds the Api, or before each sync.
+For that, the routes an update needs (the identity `GET /`, `GET /version`, and the update check's routes) must stay
+the same in every version, and stay usable while the versions differ; the update check makes them that contract.
+
+## Done
+
+- **The build commit:** the .NET SDK writes the commit a build was made from after the "+" of each assembly's
+  informational version (`1.0.0+7e522c1…`). `AppBuild` (in `ApiContract`, a registered service) reads it from there;
+  a build made outside a git repository has none. A build with uncommitted changes has the commit it was made on.
+- **The Api:** `GET /version` (`GetVersionRequest`) answers an `ApiVersion` with its `AppBuild.Commit`.
+- **The apps:** `ApiBuildChecker` (in `ApiSearch`) asks an Api that was found which build it is. The same commit, or
+  either side not knowing its commit, is the same build; another commit, or an Api without the route (from before the
+  check), is another build; no answer is no Api. `DesktopApiDiscovery` and `MobileApiDiscovery` check before they report
+  an Api as found. An Api of another build is passed over and the search goes on, so an old Api on another device, or
+  an old tray program still running, does not keep the app from its own; the desktop app does not start the shipped
+  Api while another answers on this PC (it holds the port). Only when no Api of the app's own build answered does the
+  search end as `ApiDiscoveryState.OtherVersion` (the phone when its search gives up, after 20 seconds), with no Api to
+  use, so nothing (the library, the sync, an upload) uses it. A typed address of another build is the user's choice:
+  it is remembered, and ends as the other version at once.
+- **What the user sees:** the mod server's card says "Other version" with "Not this app's version: update the older
+  one" (desktop: clicking it searches again, for after the update), the desktop library says so in place of "not
+  connected", and the phone's settings say "Another version: update the older one".
+
+During development, the phone app and the Api must be built from the same commit, or the phone does not use that Api.

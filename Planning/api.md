@@ -49,6 +49,9 @@ write through it rather than holding their own independent copies of the truth. 
   range requests), `GET /mods/{modId}/preview` and `GET /mods/{modId}/card-image` (since 2026-10-20); 404 for unknown
   ids, and for an image the mod does not have. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
+  `GET /version` (`GetVersionRequest`, since 2026-10-21) returns an `ApiVersion` with the commit the Api was built from
+  (`AppBuild.Commit`, which the build writes after the "+" of the informational version); an app only uses an Api of
+  its own commit ([Backlog/version-match-check.md](Backlog/version-match-check.md)).
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a

@@ -41,7 +41,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Idea, needed before other people use the apps |
-| [Version match check (apps and Api)](version-match-check.md) | Decided (2026-10-16): on a mismatch the app tells the user to update it (no update mechanism yet); the Api need not enforce it on every call |
+| [Version match check (apps and Api)](version-match-check.md) | Done (2026-10-21): an app only uses an Api built from its own commit (`GET /version`); otherwise it says "Other version", update this app |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
 | [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |
 | [Phone storage limits and sync optimization](phone-storage-limits.md) | Deferred |

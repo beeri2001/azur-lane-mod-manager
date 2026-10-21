@@ -1,3 +1,4 @@
+using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
@@ -65,6 +66,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<AppBuild>();
+        builder.Services.AddSingleton<ApiBuildChecker>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<MobileApiDiscovery>();

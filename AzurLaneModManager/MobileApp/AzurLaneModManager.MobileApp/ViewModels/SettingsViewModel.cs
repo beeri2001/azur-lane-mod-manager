@@ -174,6 +174,8 @@ public sealed class SettingsViewModel : ViewModelBase
             ServerAddressDetail = DescribeFoundServer(api.BaseUri);
         else if (state == ApiDiscoveryState.NotFound)
             ServerAddressDetail = DisplayableText.Settings.ServerNotFound;
+        else if (state == ApiDiscoveryState.OtherVersion)
+            ServerAddressDetail = DisplayableText.Settings.ServerOtherVersion;
         else
             ServerAddressDetail = DisplayableText.Settings.ServerSearching;
     }

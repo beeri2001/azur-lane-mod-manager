@@ -107,9 +107,11 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ModDraftService>();
             builder.Services.AddSingleton<ModEditService>();
             builder.Services.AddHostedService<ApiAdvertiser>();
+            builder.Services.AddSingleton<AppBuild>();
 
             WebApplication application = builder.Build();
             application.MapGet(GetIdentityRequest.Route, () => AppIdentity.Name);
+            application.MapGet(GetVersionRequest.Route, (AppBuild build) => new ApiVersion { BuildCommit = build.Commit });
             application.MapModEndpoints();
 
             return new ApiServer(application, networkSettings, storageLocations);

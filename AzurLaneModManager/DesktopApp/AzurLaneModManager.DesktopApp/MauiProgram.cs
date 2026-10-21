@@ -1,3 +1,4 @@
+using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Bundles;
@@ -82,6 +83,8 @@ public static class MauiProgram
         // The mod server: found like the phone finds it, or started from the "Api" directory next to the app.
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<AppBuild>();
+        builder.Services.AddSingleton<ApiBuildChecker>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<IApiNetworkBrowser, MulticastApiBrowser>();

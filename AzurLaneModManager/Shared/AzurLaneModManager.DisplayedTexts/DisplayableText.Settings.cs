@@ -26,6 +26,7 @@ public static partial class DisplayableText
         public const string ServerAddress = "Mod server address";
         public const string ServerSearching = "Searching…";
         public const string ServerNotFound = "Not found";
+        public const string ServerOtherVersion = "Another version: update the older one";
         public const string ServerAddressTitle = "Mod server";
         public const string ServerAddressMessage = "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)";
         public const string Connect = "Connect";

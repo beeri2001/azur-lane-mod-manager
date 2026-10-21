@@ -49,7 +49,11 @@ the settings page that asks for it is the next part), overtakes a search that ru
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
 (`ModServerCardViewModel`): searching, starting, connected (with the address) or not found; clicking it searches again
 when it was not found, and otherwise opens the settings. The mDNS browser only takes answers for the Api's service type,
-and finds nothing when mDNS cannot be used.
+and finds nothing when mDNS cannot be used. Since 2026-10-21 the Api that was found is only used when it was built from
+the app's own commit (`ApiBuildChecker`, `GET /version`); otherwise the search ends as `ApiDiscoveryState.OtherVersion`,
+the card says "Other version" (update the older one), and the library says so in place of "not connected". An Api of
+another build is passed over, so an old one on another device, or an old tray program still running, does not keep
+the app from finding its own; the shipped Api is not started while another answers on this PC.
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
@@ -225,7 +229,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
   desktop app's "save as new mod" duplicates the mod, then edits the copy.
 - ~~**The small card image**~~ (upload and download): built 2026-10-20 with the preview's placement (step 5, part 1;
   [api.md](api.md), "The card image and the preview's placement").
-- Later: the version check ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16).
+- ~~**The version check**~~ ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16): built
+  2026-10-21, `GET /version` and the discovery's `OtherVersion` (see "The connection to the mod server").
 
 ### The order to build it in (agreed 2026-10-16)
 

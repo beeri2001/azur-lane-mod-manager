@@ -23,6 +23,8 @@ public static partial class DisplayableText
         public const string ModServerConnected = "Connected";
         public const string ModServerNotFound = "Not found";
         public const string ModServerNotFoundHint = "Click to search again";
+        public const string ModServerOtherVersion = "Other version";
+        public const string ModServerOtherVersionHint = "Not this app's version: update the older one";
 
         public const string UnfinishedUploads = "Unfinished uploads";
         public const string UnfinishedUploadsNone = "None";

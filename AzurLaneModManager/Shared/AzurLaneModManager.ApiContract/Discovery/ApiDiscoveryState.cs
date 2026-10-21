@@ -25,7 +25,13 @@ public enum ApiDiscoveryState
     #region Finished
 
     Found = 30,
-    NotFound = 31
+    NotFound = 31,
+
+    /// <summary>
+    /// The Api answered, but it was built from another commit than the app (<see cref="AppBuild.Commit"/>), so
+    /// the app does not use it: the older of the two is to be updated.
+    /// </summary>
+    OtherVersion = 32
 
     #endregion
 }

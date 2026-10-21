@@ -1,3 +1,4 @@
+using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
@@ -21,11 +22,15 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
     private readonly Lock _statesLock = new Lock();
     private readonly List<ApiDiscoveryState> _publishedStates = [];
     private readonly List<ApiIdentityChecker> _identityCheckers = [];
+    private readonly List<ApiBuildChecker> _buildCheckers = [];
 
     public void Dispose()
     {
         foreach (ApiIdentityChecker identityChecker in _identityCheckers)
             identityChecker.Dispose();
+
+        foreach (ApiBuildChecker buildChecker in _buildCheckers)
+            buildChecker.Dispose();
     }
 
     [Fact]
@@ -183,6 +188,56 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
         Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.Found], GetPublishedStates());
     }
 
+    // An old tray program still running holds the port, so the shipped Api is not started either.
+    [Fact]
+    public async Task DoesNotUseAnApiOfAnotherBuild()
+    {
+        int port = _localPorts.FindFree();
+        await using IdentityServer api = await IdentityServer.Factory.StartOtherBuildAsync(port);
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.NeverAnswering();
+        DesktopApiDiscovery discovery = CreateDiscovery(port, new FakeNetworkBrowser(), launcher, StartTimeout);
+
+        await discovery.SearchAsync();
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, discovery.State);
+        Assert.Null(discovery.Api);
+        Assert.Equal(0, launcher.StartCount);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.OtherVersion], GetPublishedStates());
+    }
+
+    // An old Api on another device, at the saved address, does not keep the app from its own.
+    [Fact]
+    public async Task PassesOverAnApiOfAnotherBuildForOneOfItsOwn()
+    {
+        int localPort = _localPorts.FindFree();
+        await using IdentityServer localApi = await IdentityServer.Factory.StartApiAsync(localPort);
+        await using IdentityServer oldApi = await IdentityServer.Factory.StartOtherBuildAsync(_localPorts.FindFree());
+        _settingsStore.Write(Setting.ApiAddress, oldApi.BaseUri.ToString());
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.Missing();
+        DesktopApiDiscovery discovery = CreateDiscovery(localPort, new FakeNetworkBrowser(), launcher, StartTimeout);
+
+        await discovery.SearchAsync();
+
+        Assert.Equal(ApiDiscoveryState.Found, discovery.State);
+        Assert.Equal(localApi.BaseUri, discovery.Api?.BaseUri);
+    }
+
+    [Fact]
+    public async Task RemembersATypedAddressOfAnotherBuildButDoesNotUseIt()
+    {
+        int port = _localPorts.FindFree();
+        await using IdentityServer api = await IdentityServer.Factory.StartOtherBuildAsync(port);
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.Missing();
+        DesktopApiDiscovery discovery = CreateDiscovery(_localPorts.FindFree(), new FakeNetworkBrowser(), launcher, StartTimeout);
+
+        bool used = await discovery.UseAddressAsync($"127.0.0.1:{port}");
+
+        Assert.True(used);
+        Assert.Equal(ApiDiscoveryState.OtherVersion, discovery.State);
+        Assert.Null(discovery.Api);
+        Assert.Equal(api.BaseUri.ToString(), _settingsStore.Read(Setting.ApiAddress));
+    }
+
     private DesktopApiDiscovery CreateDiscovery(int localPort, IApiNetworkBrowser network, FakeShippedApiLauncher launcher, TimeSpan startTimeout)
     {
         EventBus eventBus = new EventBus(null, exception => throw exception);
@@ -191,8 +246,10 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
         ApiIdentityChecker identityChecker = new ApiIdentityChecker();
         _identityCheckers.Add(identityChecker);
         SavedApiAddress savedAddress = new SavedApiAddress(_settingsStore, new ApiAddressParser(), identityChecker);
+        ApiBuildChecker buildChecker = new ApiBuildChecker(new AppBuild());
+        _buildCheckers.Add(buildChecker);
 
-        return new DesktopApiDiscovery(new ApiSearchState(eventBus), savedAddress, identityChecker, network, launcher, searchSettings);
+        return new DesktopApiDiscovery(new ApiSearchState(eventBus), savedAddress, identityChecker, buildChecker, network, launcher, searchSettings);
     }
 
     private void RecordState(ApiDiscoveryStateChanged change)
