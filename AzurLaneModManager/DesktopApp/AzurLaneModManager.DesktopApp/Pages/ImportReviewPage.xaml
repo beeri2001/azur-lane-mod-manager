@@ -520,8 +520,17 @@
                                             BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
                             </VerticalStackLayout>
 
+                            <!-- Only a skin is animated; the row stays for the other kinds, dimmed, so choosing one does
+                                 not move what is below it (or the scrolled page) under the mouse. -->
                             <VerticalStackLayout Spacing="6"
-                                                 IsVisible="{Binding SelectedMod.IsSkin}">
+                                                 IsEnabled="{Binding SelectedMod.IsSkin}">
+                                <VerticalStackLayout.Triggers>
+                                    <DataTrigger TargetType="VerticalStackLayout"
+                                                 Binding="{Binding SelectedMod.IsSkin}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </VerticalStackLayout.Triggers>
                                 <Label Text="{x:Static texts:DisplayableText+Import.SubCategory}"
                                        Style="{StaticResource SecondaryLabel}" />
                                 <FlexLayout Wrap="Wrap"

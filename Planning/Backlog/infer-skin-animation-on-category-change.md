@@ -27,3 +27,6 @@ shares the metadata rules with the review: there the files are the mod's game pa
   one (a loading screen made a skin) gets it from its files' game directories (`ModDetailsViewModel`).
 - Tried in the Windows Sandbox (recorded): a Live2D mod of the import review switched to "Loading screen" and back to
   "Skin" shows Live2D again and stays ready.
+- Found then (user, 2026-10-21): the "How it is animated" row was hidden for the other kinds, so choosing one made the
+  scrolled page shorter and moved it under the mouse; the next click landed elsewhere. On both screens the row now
+  stays, dimmed and not clickable, for a loading or login screen (user's choice over keeping an empty gap).

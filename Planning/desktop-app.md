@@ -632,7 +632,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       page ([infer-skin-animation-on-category-change.md](Backlog/infer-skin-animation-on-category-change.md)).
       Done 2026-10-21: `SkinAnimationClassifier` (in Mods) holds the rule the importer used; the review fills it in when
       a mod becomes a skin again, the details page when a mod without a subcategory becomes one. Tested in the Windows
-      Sandbox (recorded).
+      Sandbox (recorded). With it, the "How it is animated" row stays on both screens for the other kinds, dimmed, so
+      choosing a category no longer moves the scrolled page under the mouse.
    8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent
       ([continue-unfinished-uploads.md](Backlog/continue-unfinished-uploads.md)).
 8. Maintenance.

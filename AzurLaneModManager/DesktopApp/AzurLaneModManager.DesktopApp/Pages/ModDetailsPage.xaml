@@ -407,8 +407,17 @@
                                             BindableLayout.ItemsSource="{Binding CategoryChoices}"
                                             BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
                             </VerticalStackLayout>
+                            <!-- Only a skin is animated; the row stays for the other kinds, dimmed, so choosing one does
+                                 not move what is below it (or the scrolled fields) under the mouse. -->
                             <VerticalStackLayout Spacing="6"
-                                                 IsVisible="{Binding IsSkin}">
+                                                 IsEnabled="{Binding IsSkin}">
+                                <VerticalStackLayout.Triggers>
+                                    <DataTrigger TargetType="VerticalStackLayout"
+                                                 Binding="{Binding IsSkin}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </VerticalStackLayout.Triggers>
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.SubCategory}"
                                        Style="{StaticResource FieldName}" />
                                 <FlexLayout Wrap="Wrap"
