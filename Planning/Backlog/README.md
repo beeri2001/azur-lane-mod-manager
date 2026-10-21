@@ -23,8 +23,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Credit the third-party work the apps use](credit-third-party-licences.md) | Done (2026-10-16 phone, 2026-10-17 desktop): a credits screen in each app (Settings > About > Credits), with the works that app uses, and `Docs/Credits/`; the NuGet packages not for now |
 | [Go through the solution for design rule mistakes](design-rule-review.md) | Done (2026-10-17): three utilities now instance services, switch lookups as dictionaries, a naming rule in `CLAUDE.md` with the names made consistent; what stays static and why is in the item |
 | [An icon for the apps and the tray program](app-icon.md) | To do: the tray program shows Windows' standard application icon for now |
-| [A black line along the desktop window's edges](desktop-window-edge-line.md) | Planned (step 7.5 of the desktop app): one pixel along the left, right and bottom edge, on every page |
-| [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | Planned (step 7.6 of the desktop app): Windows' own arrow is not in the app's style; it is hidden, as the pushed pages bring their own way back |
 | [Continue an unfinished upload where it stopped](continue-unfinished-uploads.md) | Planned (step 7.8 of the desktop app): a failed mod is sent again as a whole; only the files that did not arrive or changed since are to be sent, from the kept mod's sources |
 | [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
 | [Check that a game file is a Unity bundle](game-file-signature-check.md) | To do: the details page and the import take any file as a game file, a png too; to check for the `UnityFS` signature with one shared service |
@@ -59,6 +57,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The back button in the desktop window's title bar](desktop-title-bar-back-button.md) | Done (2026-10-21, step 7.6 of the desktop app): Windows' own arrow is hidden (the toolbar's `BackButtonVisible` mapping); every pushed page brings its own way back |
+| [A black line along the desktop window's edges](desktop-window-edge-line.md) | Done (2026-10-21, step 7.5 of the desktop app), kept as it is: Windows 10's own one-pixel window border, which an app cannot change there |
 | [Import and remove through the Api (retire the command-line commands)](import-and-remove-through-the-api.md) | Done: the Api side (2026-09-26, editing 2026-10-16), the test commands in `AzurLaneModManager.Api.PrototypingApp` (2026-10-06), and the desktop app imports (2026-10-18), edits and deletes (2026-10-19) through it |
 | [Importer: recognize formats by itself, and import mixed directories](importer-format-detection.md) | Done: `ImportPlanner` (2026-10-04), used by the test import (2026-10-06) and the desktop app's import (2026-10-18), and the suite's own format (2026-10-20) |
 | [The desktop app's screens lag when they open](desktop-screens-lag-when-opened.md) | Done (2026-10-21, step 7.4 of the desktop app): measured; only a screen's first open lags, most of all Import's, from EF Core's first use of the failed uploads' database, which is now prepared when the app starts |

@@ -102,8 +102,8 @@ phone's band ends; an upright image shows whole, a wide one fills the band and l
 shows more. The view model loads the image and reads its shape, and the image fades in once loaded, as the phone's. Selecting
 several mods, editing and deleting came with step 4 (see "The order to build it in"). Checked in Windows Sandbox on a test catalog of six mods (two with a
 preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
-back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the
-same way.
+back. Windows' own back arrow in the title bar, which showed while a page was pushed, is hidden since step 7.6: every
+pushed page brings its own way back.
 
 What both apps' searches share is in `AzurLaneModManager.ApiSearch` (2026-10-16): reading a typed address
 (`ApiAddressParser`), asking an address whether it is the Api (`ApiIdentityChecker`, not through the system's proxy),
@@ -352,7 +352,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       (the tags as chips with an entry to add one); its problems are the import review's, a name taken by another mod
       or a draft among them. The changes are the last card of the details (user, 2026-10-18: not floating over the
       fields), with what changed and Discard and Save; Save waits for the problems to be solved, and while it runs the
-      fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar and when the
+      fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar (hidden since step 7.6) and when the
       sidebar's library is chosen again. Checked in the Windows Sandbox against the test Api: the name, the authors,
       the description and the tags were changed and saved (the mod's revision went up, the library showed the new
       name), a taken name was named as a problem, and each way of leaving asked, Discard going back to the library.
@@ -504,7 +504,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       with the placement and a card image made from the preview at the new crop (`ModEditService.SavePlacementAsync`,
       the rest of the mod kept), goes back to the details page, which shows the saved mod (`ModEdited`), and the
       library's card shows the new card image. Leaving with a placement not saved asks first (the page's back arrow,
-      Windows' arrow, the sidebar). Checked in the Windows Sandbox (recorded): the wheel zoom, a drag, the Details page
+      Windows' arrow until step 7.6, the sidebar). Checked in the Windows Sandbox (recorded): the wheel zoom, a drag, the Details page
       tab and its slider, the question on leaving, Save (a new revision, the placement and a new card image on the mod
       server), the details page's zoom and the library's card; found and fixed while testing: a scaled image is not cut
       off by a border, only by a grid that clips; the details frames were too wide for the smallest window; a click on
@@ -622,8 +622,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       the details page's are left as they are (user, 2026-10-21). Measured in the Windows Sandbox.
    Four more, added by the user on 2026-10-21, each its own commit:
    5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).
+      Done 2026-10-21, kept as it is: it is Windows 10's own one-pixel window border (Notepad has it too), which an app
+      cannot change there.
    6. Hide Windows' back arrow in the title bar; every pushed page brings its own way back
       ([desktop-title-bar-back-button.md](Backlog/desktop-title-bar-back-button.md)).
+      Done 2026-10-21: the toolbar's `BackButtonVisible` mapping keeps the arrow hidden (`MauiProgram`). Tested in the
+      Windows Sandbox.
    7. Choosing "Skin" fills in how it is animated from the mod's files, in the import review and on a mod's details
       page ([infer-skin-animation-on-category-change.md](Backlog/infer-skin-animation-on-category-change.md)).
    8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent

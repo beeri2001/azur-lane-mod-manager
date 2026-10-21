@@ -6,8 +6,7 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 
 /// <summary>
 /// The preview editor, opened from a mod's details page. Left with a placement not saved, it asks first: by its back
-/// button, by Windows' arrow in the title bar, and when the sidebar's library is chosen again
-/// (<see cref="ILeaveConfirmation"/>).
+/// button, and when the sidebar's library is chosen again (<see cref="ILeaveConfirmation"/>).
 /// </summary>
 public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
 {
@@ -26,15 +25,6 @@ public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
 
     public Task<bool> ConfirmLeaveAsync() =>
         _viewModel.ConfirmLeaveAsync();
-
-    // Windows' arrow in the title bar goes back the way the page's own back button does, asking first with changes.
-    protected override bool OnBackButtonPressed()
-    {
-        if (_viewModel.BackCommand.CanExecute(null))
-            _viewModel.BackCommand.Execute(null);
-
-        return true;
-    }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {

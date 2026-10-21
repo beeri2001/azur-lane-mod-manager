@@ -785,7 +785,7 @@
         <!--#endregion -->
 
         <!--#region Back button -->
-        <!-- The design's back button; Windows' arrow in the title bar does the same, but is easy to miss. -->
+        <!-- The design's back button, the page's way back (Windows' own arrow in the title bar is hidden). -->
         <Border WidthRequest="44"
                 HeightRequest="44"
                 Margin="12"

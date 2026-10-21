@@ -156,6 +156,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShellPage>();
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
+        ToolbarHandler.Mapper.ModifyMapping(nameof(IToolbar.BackButtonVisible), HideTitleBarBackButton);
         EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
         EditorHandler.Mapper.AppendToMapping(nameof(ShowEditorWithoutFrame), ShowEditorWithoutFrame);
         WindowHandler.Mapper.AppendToMapping(nameof(RefuseDropsOutsideDropAreas), RefuseDropsOutsideDropAreas);
@@ -222,6 +223,11 @@ public static class MauiProgram
             eventArgs.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.None;
             eventArgs.Handled = true;
         }
+
+        // Windows shows a back arrow of its own in the title bar while a page is pushed, not in the app's style; every
+        // pushed page brings its own way back, so the arrow never shows.
+        static void HideTitleBarBackButton(IToolbarHandler handler, IToolbar toolbar, Action<IElementHandler, IElement>? mauiMapping) =>
+            handler.PlatformView.IsBackButtonVisible = Microsoft.UI.Xaml.Controls.NavigationViewBackButtonVisible.Collapsed;
 
         // Windows' text fields take what is dragged onto them, a file from the Explorer too ("Copy"); the app's fields are
         // typed in only, so only the app's own drop areas take a drop.

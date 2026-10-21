@@ -382,7 +382,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public IReadOnlyList<FilterChip> GameDirectoryChoices { get; }
 
     /// <summary>
-    /// Back to the library: the design's back button on the preview (Windows' arrow in the title bar does the same).
+    /// Back to the library: the design's back button on the preview.
     /// With unsaved changes, it asks first.
     /// </summary>
     public ICommand BackCommand => _backCommand;

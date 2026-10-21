@@ -12,8 +12,7 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 /// A mod's details, opened from the library: the preview with the name on the left, what the catalog knows (to edit),
 /// the game files and the preview on the right. Files dropped from the Explorer on a game file replace it, on the area
 /// below the files are added, and on the preview (the image on the left, or its card) replace the preview. Left with
-/// unsaved changes, it asks first: by
-/// its back button, by Windows' arrow in the title bar, and when the sidebar's library is chosen again
+/// unsaved changes, it asks first: by its back button, and when the sidebar's library is chosen again
 /// (<see cref="ILeaveConfirmation"/>).
 /// </summary>
 public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
@@ -53,15 +52,6 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 
     public Task<bool> ConfirmLeaveAsync() =>
         _viewModel.ConfirmLeaveAsync();
-
-    // Windows' arrow in the title bar goes back the way the page's own back button does, asking first with changes.
-    protected override bool OnBackButtonPressed()
-    {
-        if (_viewModel.BackCommand.CanExecute(null))
-            _viewModel.BackCommand.Execute(null);
-
-        return true;
-    }
 
     private void OnRootGridSizeChanged(object? sender, EventArgs eventArgs) =>
         ShowBandForSize();
