@@ -3,7 +3,7 @@
 - **Status:** The reading is built (2026-10-22, `UnityBundleIdentityReader` in the `Bundles` project): every bundle names
   its game path inside it, and mods keep it; the details page and the importer do not use it yet
 - **Origin:** user, 2026-10-19, while planning the files of the desktop app's mod editing
-- **Related:** [../desktop-app.md](../desktop-app.md), [determine-ship-from-files.md](determine-ship-from-files.md),
+- **Related:** [bundle-contents-research.md](bundle-contents-research.md), [../desktop-app.md](../desktop-app.md), [determine-ship-from-files.md](determine-ship-from-files.md),
   [importer-format-detection.md](importer-format-detection.md)
 
 ## What
