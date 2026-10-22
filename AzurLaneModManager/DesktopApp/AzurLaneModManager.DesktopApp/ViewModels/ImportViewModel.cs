@@ -41,6 +41,7 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly FailedUploadService _failedUploadService;
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
+    private string? _readingProgressText;
     private string? _problem;
     // A review that was ready while another section showed; it opens when the import shows again.
     private bool _isReviewWaiting;
@@ -62,6 +63,22 @@ public sealed class ImportViewModel : ViewModelBase
     }
 
     public bool IsReading => _readingText is not null;
+
+    /// <summary>
+    /// How many of the bundles the importer has read, while it reads them ("Reading the bundles: 120 of
+    /// 480"); null before that, and when it is not reading.
+    /// </summary>
+    public string? ReadingProgressText
+    {
+        get => _readingProgressText;
+        private set
+        {
+            if (SetProperty(ref _readingProgressText, value))
+                OnPropertyChanged(nameof(HasReadingProgress));
+        }
+    }
+
+    public bool HasReadingProgress => _readingProgressText is not null;
 
     /// <summary>
     /// Why the last choice could not be read, or null.
@@ -210,9 +227,10 @@ public sealed class ImportViewModel : ViewModelBase
 
         ReadingText = DisplayableText.Import.Reading(path);
         Problem = null;
+        Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
         try
         {
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path, progress));
 
             _importReviewViewModel.Show(path, plan);
             _isReviewWaiting = true;
@@ -230,6 +248,7 @@ public sealed class ImportViewModel : ViewModelBase
         finally
         {
             ReadingText = null;
+            ReadingProgressText = null;
         }
     }
 
@@ -246,6 +265,13 @@ public sealed class ImportViewModel : ViewModelBase
 
         _isReviewWaiting = false;
         await _navigationService.PushAsync<ImportReviewViewModel>();
+    }
+
+    // A report handed on after the reading ended is dropped, and so is one for a choice without bundles.
+    private void ShowReadingProgress(ImportPlanningProgress progress)
+    {
+        if (IsReading && progress.BundleCount > 0)
+            ReadingProgressText = DisplayableText.Import.ReadingBundles(progress.ReadBundleCount, progress.BundleCount);
     }
 
     // Which mods were not uploaded, and why, the kept failed uploads show (FailedUploadsChanged follows).

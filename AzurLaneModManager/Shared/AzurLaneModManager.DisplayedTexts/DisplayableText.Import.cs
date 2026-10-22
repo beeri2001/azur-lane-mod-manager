@@ -26,9 +26,7 @@ public static partial class DisplayableText
         public const string Name = "Name";
         public const string Category = "Category";
         public const string SubCategory = "How it is animated";
-        public const string GameDirectory = "Game directory";
         public const string Files = "Files";
-        public const string GameDirectoryUnknown = "game directory unknown";
 
         /// <summary>
         /// A file of an exported mod that changed since the export: "AssetBundles/painting/x · changed".
@@ -43,10 +41,13 @@ public static partial class DisplayableText
             $"{path} · missing";
 
         /// <summary>
-        /// A file that is not a Unity bundle: "AssetBundles/painting/x · not a game file".
+        /// A file whose name or directory says another game path than its bundle, which it gets:
+        /// "AssetBundles/painting/x · named 'live2d/x' on this PC".
         /// </summary>
-        public static string NotBundleFile(string path) =>
-            $"{path} · not a game file";
+        /// <param name="path">The game path its bundle gives it.</param>
+        /// <param name="sourceDirectoryAndName">The directory it is in and its name, on this PC.</param>
+        public static string NamedOtherwiseFile(string path, string sourceDirectoryAndName) =>
+            $"{path} · named '{sourceDirectoryAndName}' on this PC";
 
         public const string Skin = "Skin";
         public const string LoadingScreen = "Loading screen";
@@ -124,6 +125,17 @@ public static partial class DisplayableText
         public const string LeftOutMetadataFileUnreadable = "An exported mod whose metadata file cannot be read";
         public const string LeftOutMetadataFileVersionUnknown = "An exported mod whose metadata file is from another version of the app";
         public const string LeftOutMetadataFileFilesMissing = "An exported mod none of whose files are there";
+        public const string LeftOutNotUnityBundle = "Not a game file (a Unity bundle)";
+        public const string LeftOutDamagedBundle = "A damaged game file: its Unity bundle cannot be read";
+        public const string LeftOutUnreadableFile = "Could not be read: it may be in use";
+        public const string LeftOutPreviewWithoutMod = "The preview of a mod none of whose files are usable game files";
+
+        /// <summary>
+        /// A file whose bundle is the same game file as another file of its mod, which the mod keeps.
+        /// </summary>
+        /// <param name="gamePath">The game path both bundles name.</param>
+        public static string LeftOutSameGamePath(string gamePath) =>
+            $"The same game file as another file of the mod: {gamePath}";
 
         /// <summary>
         /// An exported mod whose metadata file lists its files, or names its preview, wrongly.
@@ -169,11 +181,18 @@ public static partial class DisplayableText
         public const string ProblemCategoryUnknown = "Its category is not one the app knows; choose one.";
         public const string ProblemSubCategoryMissing = "Choose how the skin is animated.";
         public const string ProblemSubCategoryUnknown = "Its subcategory does not fit its category; choose again.";
-        public const string ProblemGameDirectoryMissing = "A bundle without a game directory: choose the directory it belongs in.";
-        public const string ProblemFileNotBundle = "Some of its files are not game files (Unity bundles), such as an image in a game directory. Take them out of the mod's directory and import it again, or leave the mod out.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "the preview's placement reset to the middle";
+
+        /// <summary>
+        /// What a mod with files that cannot be among its game files asks: "1 of its files is not a usable game file and
+        /// is left out (see below). Tick 'Approved' to upload it without."
+        /// </summary>
+        public static string ProblemFilesLeftOut(int count) =>
+            count == 1
+                ? $"1 of its files is not a usable game file and is left out (see below). Tick '{Approved}' to upload it without."
+                : $"{count} of its files are not usable game files and are left out (see below). Tick '{Approved}' to upload it without them.";
 
         /// <summary>
         /// A change since the export: "1 file changed", "3 files changed".
@@ -232,6 +251,12 @@ public static partial class DisplayableText
         /// <param name="path">The chosen directory or file.</param>
         public static string Reading(string path) =>
             $"Reading {path}…";
+
+        /// <summary>
+        /// While the bundles of what is imported are read, under <see cref="Reading"/>: "Reading the bundles: 120 of 480".
+        /// </summary>
+        public static string ReadingBundles(int readCount, int count) =>
+            $"Reading the bundles: {readCount} of {count}";
 
         /// <summary>
         /// The chosen directory or file could not be read.

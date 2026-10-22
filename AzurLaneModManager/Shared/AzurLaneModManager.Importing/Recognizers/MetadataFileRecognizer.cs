@@ -87,11 +87,13 @@ internal sealed class MetadataFileRecognizer
             select issue.Path;
 
         HashSet<string?> changedPaths = new HashSet<string?>(changedPathQuery, StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, ScannedFile> scannedFiles = new Dictionary<string, ScannedFile>(StringComparer.OrdinalIgnoreCase);
+        AddScannedFiles(directory, scannedFiles);
 
         IEnumerable<ProposedFile> fileQuery =
             from entry in file.Files
             where !leftOutPaths.Contains(entry.TargetPath)
-            select CreateFile(directory.Path, entry.TargetPath, changedPaths.Contains(entry.TargetPath));
+            select CreateFile(directory.Path, entry.TargetPath, changedPaths.Contains(entry.TargetPath), scannedFiles);
 
         IEnumerable<string> missingPathQuery =
             from entry in file.Files
@@ -116,25 +118,35 @@ internal sealed class MetadataFileRecognizer
             select ReviewReasonsByProblem[issue.Problem];
 
         SortedSet<ManualReviewReason> reasons = new SortedSet<ManualReviewReason>(reasonQuery);
-        if (files.Any(proposedFile => proposedFile.GameDirectory is null))
-            reasons.Add(ManualReviewReason.GameDirectoryUnknown);
-
         plan.AddMod(ProposedMod.Factory.CreateFromMetadataFile(file, files, previewPath, directory.Path, [.. reasons], missingPaths));
         ReportUnlistedFiles(directory, metadataFile, files, previewPath, plan);
     }
 
-    // The listed game path's file at its place in the mod's directory ("AssetBundles/painting/x" is "painting/x"). Its
-    // game directory is known only when it is one of the game's, as in any other layout; otherwise the review asks for
-    // it (a file right in AssetBundles, or in a directory the game does not have).
-    private static ProposedFile CreateFile(string modDirectory, string targetPath, bool isChangedSinceExport)
+    // The listed game path's file at its place in the mod's directory ("AssetBundles/painting/x" is "painting/x"). As in
+    // any other layout, it goes where its bundle says; the directory it is in only names a game directory when it is one
+    // of the game's (not for a file right in AssetBundles, or in a directory the game does not have). A listed file the
+    // scan did not find as a bundle (one with an extension) is in no game directory, for the planner to leave out.
+    private static ProposedFile CreateFile(string modDirectory, string targetPath, bool isChangedSinceExport, Dictionary<string, ScannedFile> scannedFiles)
     {
         string relativePath = ModDirectoryLayout.GetRelativeFilePath(targetPath);
         string sourcePath = Path.GetFullPath(Path.Combine(modDirectory, relativePath));
         int separatorIndex = relativePath.LastIndexOf('/');
-        string fileName = relativePath[(separatorIndex + 1)..];
-        string? gameDirectory = separatorIndex < 0 ? null : KnownGameDirectories.FindExactMatch(relativePath[..separatorIndex]);
+        string? directoryGameDirectory = separatorIndex < 0 ? null : KnownGameDirectories.FindExactMatch(relativePath[..separatorIndex]);
 
-        return new ProposedFile(sourcePath, fileName, gameDirectory, isChangedSinceExport);
+        if (scannedFiles.TryGetValue(sourcePath, out ScannedFile? scannedFile))
+            return ProposedFile.Factory.FromScannedFile(scannedFile, directoryGameDirectory, isChangedSinceExport);
+
+        return new ProposedFile(sourcePath, relativePath[(separatorIndex + 1)..], null, isChangedSinceExport);
+    }
+
+    // Every file in the directory, at any depth, by its full path.
+    private static void AddScannedFiles(ScannedDirectory directory, Dictionary<string, ScannedFile> scannedFiles)
+    {
+        foreach (ScannedFile file in directory.Files)
+            scannedFiles[Path.GetFullPath(file.Path)] = file;
+
+        foreach (ScannedDirectory subdirectory in directory.Directories)
+            AddScannedFiles(subdirectory, scannedFiles);
     }
 
     // Everything in the directory, at any depth, that is neither the metadata file, nor a file of the mod, nor its preview.

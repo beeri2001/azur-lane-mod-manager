@@ -1,5 +1,4 @@
 using System.Windows.Input;
-using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
@@ -11,8 +10,8 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// One mod of the import review, as the page lists and edits it: its name and ship, its kind as choices, the game
-/// directory of a loose bundle, whether it is imported and checked, and where it stands. An edit raises
+/// One mod of the import review, as the page lists and edits it: its name and ship, its kind as choices, whether it is
+/// imported and checked, and where it stands. An edit raises
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can
 /// clash with another mod's.
 /// </summary>
@@ -26,9 +25,7 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewProblem.CategoryMissing] = DisplayableText.Import.ProblemCategoryMissing,
         [ModReviewProblem.CategoryUnknown] = DisplayableText.Import.ProblemCategoryUnknown,
         [ModReviewProblem.SubCategoryMissing] = DisplayableText.Import.ProblemSubCategoryMissing,
-        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown,
-        [ModReviewProblem.GameDirectoryMissing] = DisplayableText.Import.ProblemGameDirectoryMissing,
-        [ModReviewProblem.FileNotBundle] = DisplayableText.Import.ProblemFileNotBundle
+        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown
     };
 
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
@@ -131,8 +128,6 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool NeedsCheck => Mod.NeedsCheck;
 
-    public bool HasFilesWithoutGameDirectory => Mod.HasFilesWithoutGameDirectory;
-
     public bool IsSkin => Mod.Draft.Category == ModConstants.Categories.Skin;
 
     /// <summary>
@@ -143,8 +138,6 @@ public sealed class ReviewedModItem : ObservableObject
     public IReadOnlyList<FilterChip> CategoryChoices { get; }
 
     public IReadOnlyList<FilterChip> SubCategoryChoices { get; }
-
-    public IReadOnlyList<FilterChip> GameDirectoryChoices { get; }
 
     /// <summary>
     /// The directory or file the mod was read from.
@@ -158,12 +151,11 @@ public sealed class ReviewedModItem : ObservableObject
         DescribeKind(Mod);
 
     /// <summary>
-    /// The mod's files by the game path they get, or by their name while their game directory is unknown; those that
-    /// are not game files, and for an exported mod those that changed since the export and, after them, those that are
-    /// missing, as warnings.
+    /// The mod's files by the game path they get; those named otherwise than their bundles, and for an exported mod
+    /// those that changed since the export and, after them, those that are missing, as warnings.
     /// </summary>
     public IReadOnlyList<ReviewedFileLine> FileLines =>
-        DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths, Mod.NotBundlePaths);
+        DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths);
 
     /// <summary>
     /// What the importer left out of the mod's own directory (notes, other images), by path within it.
@@ -234,25 +226,10 @@ public sealed class ReviewedModItem : ObservableObject
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
         RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
-        RelayCommand selectGameDirectoryCommand = new RelayCommand(SelectGameDirectory, null, errorReporter, "Choosing a bundle's game directory");
-
-        IEnumerable<(string Value, string Label)> gameDirectoryQuery =
-            from gameDirectory in KnownGameDirectories.Names
-            select (gameDirectory, gameDirectory);
 
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
-        GameDirectoryChoices = CreateChoices(gameDirectoryQuery, selectGameDirectoryCommand);
         ShowKind();
-    }
-
-    /// <summary>
-    /// Note the files that are not Unity bundles (<see cref="ReviewedMod.MarkNotBundles"/>); the file lines show them.
-    /// </summary>
-    public void MarkNotBundles(IEnumerable<string> sourcePaths)
-    {
-        Mod.MarkNotBundles(sourcePaths);
-        OnPropertyChanged(nameof(FileLines));
     }
 
     /// <summary>
@@ -271,16 +248,30 @@ public sealed class ReviewedModItem : ObservableObject
         OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
-    // A check says what the mod is checked for: a mod split from a dump its game-code name, an exported mod what changed
-    // since the export, in one line.
+    // A check says what the mod is checked for: a mod split from a dump its game-code name, files left out how many, an
+    // exported mod what changed since the export, in one line.
     private string DescribeProblem(ModReviewProblem problem)
     {
         if (problem != ModReviewProblem.NotChecked)
             return ProblemTexts[problem];
 
-        if (Mod.ProposedMod.Layout != ModLayout.MetadataFile)
-            return DisplayableText.Import.ProblemNotChecked;
+        List<string> reasons = [];
+        if (Mod.CheckReasons.Contains(ManualReviewReason.SplitFromDump))
+            reasons.Add(DisplayableText.Import.ProblemNotChecked);
 
+        if (Mod.CheckReasons.Contains(ManualReviewReason.FilesLeftOut))
+            reasons.Add(DisplayableText.Import.ProblemFilesLeftOut(Mod.ProposedMod.LeftOutFilePaths.Count));
+
+        List<string> changes = ListChangesSinceExport();
+        if (changes.Count > 0)
+            reasons.Add(DisplayableText.Import.ProblemChangedSinceExport(changes));
+
+        return string.Join(" ", reasons);
+    }
+
+    // What changed in an exported mod since the export; nothing for any other mod.
+    private List<string> ListChangesSinceExport()
+    {
         List<string> changes = [];
         if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileChanged))
             changes.Add(DisplayableText.Import.ChangeFilesChanged(Mod.Files.Count(file => file.IsChangedSinceExport)));
@@ -294,7 +285,7 @@ public sealed class ReviewedModItem : ObservableObject
         if (Mod.CheckReasons.Contains(ManualReviewReason.PlacementOutOfLimits))
             changes.Add(DisplayableText.Import.ChangePlacementReset);
 
-        return DisplayableText.Import.ProblemChangedSinceExport(changes);
+        return changes;
     }
 
     private void SelectCategory(object? parameter)
@@ -323,17 +314,6 @@ public sealed class ReviewedModItem : ObservableObject
         OnChanged();
     }
 
-    private void SelectGameDirectory(object? parameter)
-    {
-        if (parameter is not FilterChip chip || chip.Value is not string gameDirectory)
-            return;
-
-        Mod.ChooseGameDirectory(gameDirectory);
-        OnPropertyChanged(nameof(FileLines));
-        ShowKind();
-        OnChanged();
-    }
-
     // The chosen chips, and what follows from the kind.
     private void ShowKind()
     {
@@ -342,9 +322,6 @@ public sealed class ReviewedModItem : ObservableObject
 
         foreach (FilterChip chip in SubCategoryChoices)
             chip.IsSelected = Equals(chip.Value, Mod.Draft.SubCategory);
-
-        foreach (FilterChip chip in GameDirectoryChoices)
-            chip.IsSelected = Equals(chip.Value, Mod.ChosenGameDirectory);
 
         OnPropertyChanged(nameof(IsSkin));
         OnPropertyChanged(nameof(SubTypeTint));
@@ -373,12 +350,11 @@ public sealed class ReviewedModItem : ObservableObject
         return DisplayableText.Import.ProposedModDetails(kind, mod.Files.Count);
     }
 
-    private static IReadOnlyList<ReviewedFileLine> DescribeFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> missingFilePaths, IReadOnlySet<string> notBundlePaths)
+    private static IReadOnlyList<ReviewedFileLine> DescribeFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> missingFilePaths)
     {
         IEnumerable<ReviewedFileLine> fileQuery =
             from file in files
-            let isNotBundle = notBundlePaths.Contains(file.SourcePath)
-            select new ReviewedFileLine(DescribeFile(file, isNotBundle), file.IsChangedSinceExport || isNotBundle);
+            select new ReviewedFileLine(DescribeFile(file), file.IsChangedSinceExport || file.IsNamedOtherwise);
 
         IEnumerable<ReviewedFileLine> missingQuery =
             from path in missingFilePaths
@@ -387,12 +363,16 @@ public sealed class ReviewedModItem : ObservableObject
         return [.. fileQuery, .. missingQuery];
     }
 
-    private static string DescribeFile(ProposedFile file, bool isNotBundle)
+    // The planner placed every file of a planned mod, so each has its game path.
+    private static string DescribeFile(ProposedFile file)
     {
-        string text = file.TargetPath ?? $"{file.FileName} · {DisplayableText.Import.GameDirectoryUnknown}";
+        string text = file.TargetPath!;
 
-        if (isNotBundle)
-            return DisplayableText.Import.NotBundleFile(text);
+        if (file.IsNamedOtherwise)
+        {
+            string directoryName = Path.GetFileName(Path.GetDirectoryName(file.SourcePath)) ?? string.Empty;
+            text = DisplayableText.Import.NamedOtherwiseFile(text, $"{directoryName}/{Path.GetFileName(file.SourcePath)}");
+        }
 
         return file.IsChangedSinceExport ? DisplayableText.Import.ChangedFile(text) : text;
     }

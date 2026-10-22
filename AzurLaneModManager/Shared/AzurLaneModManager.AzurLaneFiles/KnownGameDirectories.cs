@@ -6,8 +6,8 @@ namespace AzurLaneModManager.AzurLaneFiles;
 /// </summary>
 public static class KnownGameDirectories
 {
-    private static readonly string[] OrderedNames =
-    [
+    private static readonly HashSet<string> KnownNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
         AzurLaneFileConstants.BundleDirectories.Live2D,
         AzurLaneFileConstants.BundleDirectories.Painting,
         AzurLaneFileConstants.BundleDirectories.PaintingFace,
@@ -18,15 +18,7 @@ public static class KnownGameDirectories
         AzurLaneFileConstants.BundleDirectories.HeroHorizontalIcon,
         AzurLaneFileConstants.BundleDirectories.SquareIcon,
         AzurLaneFileConstants.BundleDirectories.StoryIcon
-    ];
-
-    private static readonly HashSet<string> KnownNames = new HashSet<string>(OrderedNames, StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// Every known game directory, in lower case, for a choice of one (the import review's game directory of a loose
-    /// bundle).
-    /// </summary>
-    public static IReadOnlyList<string> Names => OrderedNames;
+    };
 
     /// <summary>
     /// The game directory a directory with exactly this name is (letter case ignored), in lower case; null when it is

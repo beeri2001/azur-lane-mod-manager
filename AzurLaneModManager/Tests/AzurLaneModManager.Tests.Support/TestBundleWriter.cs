@@ -2,14 +2,14 @@ using System.Buffers.Binary;
 using System.Text;
 using AssetsTools.NET;
 
-namespace AzurLaneModManager.Bundles.Tests;
+namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
 /// Writes a small Unity bundle for the tests, with no game files involved: the UnityFS container (format 8) holding one
-/// Unity file (version 22, with type trees) with one object, by default an AssetBundle object with the fields the reader
-/// uses. The bundle is written uncompressed, or packed by the library as LZ4 or LZMA.
+/// Unity file (version 22, with type trees) with one object, by default an AssetBundle object with the fields the
+/// bundle reader uses. The bundle is written uncompressed, or packed by the library as LZ4 or LZMA.
 /// </summary>
-internal sealed class TestBundleWriter
+public sealed class TestBundleWriter
 {
     private const int AssetBundleClassId = 142;
     private const int AlignAfter = 0x4000;

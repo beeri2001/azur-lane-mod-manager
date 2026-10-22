@@ -32,7 +32,8 @@ internal sealed class ModDirectoryShape
     internal IReadOnlyList<ScannedDirectory> OtherDirectories { get; }
 
     /// <summary>
-    /// The bundles directly in the game directories, in their fixed order.
+    /// The bundles directly in the game directories, each where it names, in their fixed order; also the files without
+    /// an extension that are not usable bundles, which the planner leaves out of the mod (<see cref="BundlePlacer"/>).
     /// </summary>
     internal IReadOnlyList<ProposedFile> Bundles { get; }
 
@@ -52,7 +53,7 @@ internal sealed class ModDirectoryShape
             from gameDirectory in gameDirectories
             from file in gameDirectory.Files
             where file.Kind == FileKind.Bundle
-            select new ProposedFile(file.Path, file.Name, KnownGameDirectories.FindExactMatch(gameDirectory.Name));
+            select ProposedFile.Factory.FromScannedFile(file, KnownGameDirectories.FindExactMatch(gameDirectory.Name));
 
         IEnumerable<ScannedFile> otherFileQuery =
             from gameDirectory in gameDirectories

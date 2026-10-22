@@ -184,8 +184,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    authors, source), its game files and its preview, editable, with the same validation as the import review (a unique
    name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists).
 5. **Import** ([importer.md](importer.md)): pick a directory or a file (or drop it on the window), the `ImportPlanner` proposes
-   mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the game
-   directory of a loose bundle, the category, a name that is not unique) and only valid mods can be accepted. Then the
+   mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the category,
+   a name that is not unique, or approves a mod with files left out) and only valid mods can be accepted. Then the
    upload: a draft per mod (`POST /mods/{modId}/draft`, the files and the preview, then the commit), with its progress in the
    progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to drop; resuming one is
    for later (user, 2026-10-17).
@@ -271,6 +271,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       not decode every full-size preview. Windows' minimum width of a check box (120) is taken off in `MauiProgram`,
       as the app's check boxes have their label beside them. Checked in Windows Sandbox: the states and counts,
       choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
+      Changed 2026-10-22 (user): the planner reads every bundle while the start page shows a count under "Reading …"
+      ("Reading the bundles: 120 of 480"), and each file goes to the game path its bundle names, so the game directory
+      choice is gone. A file line says "named '…' on this PC" in the warning colour when its name or directory says
+      another game path. A file that is not a usable bundle is left out of its mod and listed under what was left out,
+      with the reason; the mod needs "Approved" first, and its problem box says how many files were left out
+      ([game-file-from-bundle-contents.md](Backlog/game-file-from-bundle-contents.md)).
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
       Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the
@@ -314,7 +320,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    6. Checking failed mods again (user, 2026-10-18, after part 5). Done 2026-10-18: the mods whose upload failed are
       kept on this PC, so they are still there after a restart: `FailedUpload` (with `ModUploadOutcome` and
       `ModUploadResult` in `AzurLaneModManager.DesktopApp.Uploads`) holds the review's own `ProposedMod` with the edits
-      in its draft, the ticks, the chosen game directory, why it failed, and the draft it left with the mod server that
+      in its draft, the ticks, the chosen game directory (until 2026-10-22; since then the files named otherwise and
+      the paths left out instead), why it failed, and the draft it left with the mod server that
       holds it (a draft on another mod server is only dropped once that one is found again). A proposal has one failed
       upload at most, which goes by the proposal's id.
       `AzurLaneModManager.DesktopApp.Uploads.Data` stores them the way `Mods.Data` stores the catalog, in a SQLite

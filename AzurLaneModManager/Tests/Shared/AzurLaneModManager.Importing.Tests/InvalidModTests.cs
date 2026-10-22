@@ -24,7 +24,7 @@ public sealed class InvalidModTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Jean Bart Party Dress/painting/rangbaer_3")
-            .Bundle("Jean Bart Party Dress/shipyardicom/rangbaer_3")
+            .Bundle("Jean Bart Party Dress/shipyardicom/rangbaer_3", "shipyardicon/rangbaer_3")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);

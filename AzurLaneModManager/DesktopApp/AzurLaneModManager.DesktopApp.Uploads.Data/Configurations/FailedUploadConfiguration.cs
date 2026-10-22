@@ -24,7 +24,6 @@ internal sealed class FailedUploadConfiguration : IEntityTypeConfiguration<Faile
         failedUpload.HasKey(ProposedModIdProperty);
 
         failedUpload.Property(entity => entity.IsChecked);
-        failedUpload.Property(entity => entity.ChosenGameDirectory);
         failedUpload.Property(entity => entity.Outcome);
         failedUpload.Property(entity => entity.LeftDraftId);
         failedUpload.Property(entity => entity.LeftDraftServer);

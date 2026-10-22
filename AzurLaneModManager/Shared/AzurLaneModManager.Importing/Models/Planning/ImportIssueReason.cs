@@ -97,7 +97,39 @@ public enum ImportIssueReason
     /// <summary>
     /// A mod directory none of whose files listed in its metadata file is there to be read.
     /// </summary>
-    MetadataFileFilesMissing = 54
+    MetadataFileFilesMissing = 54,
+
+    #endregion
+
+    #region Files of a mod that cannot be one of its game files
+
+    /// <summary>
+    /// A file of a mod that is not a Unity bundle; the mod is proposed without it.
+    /// </summary>
+    NotUnityBundle = 60,
+
+    /// <summary>
+    /// A file of a mod that starts as a Unity bundle, but cannot be read as one (cut short, or changed by hand), or does
+    /// not name its game path; the mod is proposed without it.
+    /// </summary>
+    DamagedBundle = 61,
+
+    /// <summary>
+    /// A file of a mod that could not be opened; the mod is proposed without it.
+    /// </summary>
+    UnreadableFile = 62,
+
+    /// <summary>
+    /// A file of a mod whose bundle names the same game path as another file of the mod, which comes first by its path;
+    /// the mod is proposed without it. <see cref="ImportIssue.Detail"/> is the game directory and file name both name
+    /// ("painting/beierfasite_2").
+    /// </summary>
+    SameGamePath = 63,
+
+    /// <summary>
+    /// The preview of a mod whose files were all left out, so it is not proposed.
+    /// </summary>
+    PreviewWithoutMod = 64
 
     #endregion
 }

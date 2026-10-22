@@ -191,8 +191,7 @@ public sealed class ModUploadServiceTests
         using TemporaryDirectory mods = new TemporaryDirectory();
         using TemporaryDirectory data = new TemporaryDirectory();
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
-        string textureBundlePath = Path.Combine(Path.GetDirectoryName(bundlePath)!, "gaoxiong_4_tex");
-        File.WriteAllBytes(textureBundlePath, [5, 6, 7, 8]);
+        string textureBundlePath = WriteBundle(Path.GetDirectoryName(bundlePath)!, "gaoxiong_4_tex");
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
         UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
@@ -304,10 +303,8 @@ public sealed class ModUploadServiceTests
         using TemporaryDirectory data = new TemporaryDirectory();
         string bundlePath = WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
         string paintingDirectory = Path.GetDirectoryName(bundlePath)!;
-        string changedPath = Path.Combine(paintingDirectory, "gaoxiong_4_n");
-        string missingPath = Path.Combine(paintingDirectory, "gaoxiong_4_tex");
-        File.WriteAllBytes(changedPath, [5, 6, 7, 8]);
-        File.WriteAllBytes(missingPath, [9, 10, 11, 12]);
+        string changedPath = WriteBundle(paintingDirectory, "gaoxiong_4_n");
+        string missingPath = WriteBundle(paintingDirectory, "gaoxiong_4_tex");
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         await using FailedUploadFixture kept = new FailedUploadFixture();
         RequestRecordingHandler recorder = new RequestRecordingHandler();
@@ -435,14 +432,18 @@ public sealed class ModUploadServiceTests
     {
         string paintingDirectory = Path.Combine(root, name, "painting");
         Directory.CreateDirectory(paintingDirectory);
-        string bundlePath = Path.Combine(paintingDirectory, bundleName);
-        File.WriteAllBytes(bundlePath, [1, 2, 3, 4]);
+        string bundlePath = WriteBundle(paintingDirectory, bundleName);
 
         if (withPreview)
             File.WriteAllBytes(Path.Combine(root, name, "preview.png"), TestMod.PngImage);
 
         return bundlePath;
     }
+
+    // A painting bundle in the painting directory, naming its own game path inside it as the game's bundles do. Returns
+    // its path.
+    private static string WriteBundle(string paintingDirectory, string bundleName) =>
+        new TestBundleWriter { GamePath = $"painting/{bundleName}" }.Write(Path.Combine(paintingDirectory, bundleName));
 
     private static IReadOnlyList<ReviewedMod> PlanMods(string root)
     {
@@ -465,7 +466,7 @@ public sealed class ModUploadServiceTests
     }
 
     private static FailedUpload CreateFailedUpload(ReviewedMod reviewedMod, Guid? leftDraftId, Uri? leftDraftServer) =>
-        new FailedUpload(reviewedMod.ProposedMod, false, null, ModUploadOutcome.Failed, leftDraftId, leftDraftServer, DateTime.UtcNow);
+        new FailedUpload(reviewedMod.ProposedMod, false, ModUploadOutcome.Failed, leftDraftId, leftDraftServer, DateTime.UtcNow);
 
     // A draft as an upload that failed would have left it. Returns its id.
     private static async Task<Guid> StartDraftAsync(ApiTestHost host, ReviewedMod reviewedMod)

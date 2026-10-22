@@ -14,7 +14,7 @@ public sealed class FailedUploadStoreTests
         await using FailedUploadFixture fixture = new FailedUploadFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid leftDraftId = Guid.NewGuid();
-        FailedUpload failedUpload = new FailedUpload(CreateProposedMod("Takao - Bunny", ["gaoxiong_4_tex", "gaoxiong_4"]), false, null, ModUploadOutcome.NameTaken, leftDraftId, ModServer, DateTime.UtcNow);
+        FailedUpload failedUpload = new FailedUpload(CreateProposedMod("Takao - Bunny", ["gaoxiong_4_tex", "gaoxiong_4"]), false, ModUploadOutcome.NameTaken, leftDraftId, ModServer, DateTime.UtcNow);
 
         await fixture.CreateStore().SaveAsync([failedUpload], [], cancellationToken);
         FailedUpload kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
@@ -56,7 +56,7 @@ public sealed class FailedUploadStoreTests
         await fixture.CreateStore().SaveAsync([failedUpload], [], cancellationToken);
         FailedUpload stored = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
         stored.ProposedMod.ModDraft.Name = "Takao - Renamed";
-        FailedUpload failedAgain = new FailedUpload(stored.ProposedMod, isChecked: true, null, ModUploadOutcome.FileUnreadable, null, null, DateTime.UtcNow);
+        FailedUpload failedAgain = new FailedUpload(stored.ProposedMod, isChecked: true, ModUploadOutcome.FileUnreadable, null, null, DateTime.UtcNow);
 
         await fixture.CreateStore().SaveAsync([failedAgain], [], cancellationToken);
         FailedUpload kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
@@ -93,7 +93,7 @@ public sealed class FailedUploadStoreTests
         ModDraftStart draft = new ModDraftStart { Name = "Takao - Bunny", Category = "skin" };
         ProposedMod proposedMod = new ProposedMod(draft, [changedFile], null, Path.Combine("C:", "Mods", "Takao"), ModLayout.MetadataFile, [ManualReviewReason.ListedFileMissing, ManualReviewReason.ListedFileChanged], ["AssetBundles/painting/gaoxiong_4_tex"]);
 
-        await fixture.CreateStore().SaveAsync([new FailedUpload(proposedMod, true, null, ModUploadOutcome.Failed, null, null, DateTime.UtcNow)], [], cancellationToken);
+        await fixture.CreateStore().SaveAsync([new FailedUpload(proposedMod, true, ModUploadOutcome.Failed, null, null, DateTime.UtcNow)], [], cancellationToken);
         ProposedMod kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken)).ProposedMod;
 
         Assert.Equal(ModLayout.MetadataFile, kept.Layout);
@@ -101,8 +101,27 @@ public sealed class FailedUploadStoreTests
         Assert.Equal(["AssetBundles/painting/gaoxiong_4_tex"], kept.MissingFilePaths);
     }
 
+    [Fact]
+    public async Task KeepsTheFilesNamedOtherwiseThanTheirBundlesAndTheFilesLeftOut()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        string renamedPath = Path.Combine("C:", "Mods", "Takao", "painting", "renamed");
+        string leftOutPath = Path.Combine("C:", "Mods", "Takao", "painting", "notes_tex");
+        ProposedFile renamedFile = new ProposedFile(renamedPath, "gaoxiong_4", "painting", isNamedOtherwise: true);
+        ModDraftStart draft = new ModDraftStart { Name = "Takao - Bunny", Category = "skin" };
+        ProposedMod proposedMod = new ProposedMod(draft, [renamedFile], null, Path.Combine("C:", "Mods", "Takao"), ModLayout.ModDirectory, [ManualReviewReason.FilesLeftOut], leftOutFilePaths: [leftOutPath]);
+
+        await fixture.CreateStore().SaveAsync([new FailedUpload(proposedMod, true, ModUploadOutcome.Failed, null, null, DateTime.UtcNow)], [], cancellationToken);
+        ProposedMod kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken)).ProposedMod;
+
+        Assert.True(Assert.Single(kept.Files).IsNamedOtherwise);
+        Assert.Equal([leftOutPath], kept.LeftOutFilePaths);
+        Assert.Equal([ManualReviewReason.FilesLeftOut], kept.ManualReviewReasons);
+    }
+
     private static FailedUpload CreateFailedUpload(string name, IReadOnlyList<string> fileNames) =>
-        new FailedUpload(CreateProposedMod(name, fileNames), false, null, ModUploadOutcome.NameTaken, null, null, DateTime.UtcNow);
+        new FailedUpload(CreateProposedMod(name, fileNames), false, ModUploadOutcome.NameTaken, null, null, DateTime.UtcNow);
 
     // The files in the order given, which the store keeps.
     private static ProposedMod CreateProposedMod(string name, IReadOnlyList<string> fileNames)

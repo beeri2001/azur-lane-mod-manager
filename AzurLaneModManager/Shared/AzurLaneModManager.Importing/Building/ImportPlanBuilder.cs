@@ -12,8 +12,16 @@ internal sealed class ImportPlanBuilder
     private readonly List<ProposedMod> _mods = [];
     private readonly List<ImportIssue> _issues = [];
 
+    /// <summary>
+    /// The mods proposed so far, in the order they were found.
+    /// </summary>
+    internal IReadOnlyList<ProposedMod> Mods => _mods;
+
     internal void AddMod(ProposedMod mod) =>
         _mods.Add(mod);
+
+    internal void RemoveMod(ProposedMod mod) =>
+        _mods.Remove(mod);
 
     internal void AddIssue(string path, ImportIssueReason reason, string? detail = null) =>
         _issues.Add(new ImportIssue(path, IssueLookups.KindsByReason[reason], reason, detail));
@@ -69,6 +77,12 @@ internal sealed class ImportPlanBuilder
         }
     }
 
+    /// <summary>
+    /// The path with / as the separator, so paths compared by it are in the same order on every system.
+    /// </summary>
+    internal static string GetSortKey(string path) =>
+        path.Replace(Path.DirectorySeparatorChar, '/');
+
     private void AddDirectoryNamesToClashingLooseBundles()
     {
         IEnumerable<ProposedMod> query =
@@ -101,10 +115,6 @@ internal sealed class ImportPlanBuilder
             mod.AddManualReviewReason(ManualReviewReason.NameNotUnique);
     }
 
-    // Paths are compared with / as the separator, so the order is the same on every system.
-    private static string GetSortKey(string path) =>
-        path.Replace(Path.DirectorySeparatorChar, '/');
-
     /// <summary>
     /// Which kind each issue reason is, and which reason a file that is not a bundle gets.
     /// </summary>
@@ -125,7 +135,12 @@ internal sealed class ImportPlanBuilder
             [ImportIssueReason.MetadataFileUnreadable] = ImportIssueKind.Invalid,
             [ImportIssueReason.MetadataFileVersionUnknown] = ImportIssueKind.Invalid,
             [ImportIssueReason.MetadataFileInvalid] = ImportIssueKind.Invalid,
-            [ImportIssueReason.MetadataFileFilesMissing] = ImportIssueKind.Invalid
+            [ImportIssueReason.MetadataFileFilesMissing] = ImportIssueKind.Invalid,
+            [ImportIssueReason.NotUnityBundle] = ImportIssueKind.NotRecognized,
+            [ImportIssueReason.DamagedBundle] = ImportIssueKind.NotRecognized,
+            [ImportIssueReason.UnreadableFile] = ImportIssueKind.NotRecognized,
+            [ImportIssueReason.SameGamePath] = ImportIssueKind.NotRecognized,
+            [ImportIssueReason.PreviewWithoutMod] = ImportIssueKind.Ignored
         };
 
         // A file that is not a bundle, outside a game directory.

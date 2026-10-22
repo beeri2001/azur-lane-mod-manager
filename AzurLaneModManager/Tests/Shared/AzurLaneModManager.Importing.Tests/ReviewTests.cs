@@ -29,69 +29,37 @@ public sealed class ReviewTests
         Assert.Equal(ModReviewState.Ready, state);
     }
 
+    // Its bundle names its game path, which gives its category, so there is nothing to choose.
     [Fact]
-    public void ALooseBundleIsInvalidUntilItsGameDirectoryIsChosenWhichSuggestsItsCategory()
+    public void ALooseBundleIsReadyAsItsBundlePlacesIt()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/bg_10");
+            .Bundle("Small Files/bg_10", "loadingbg/bg_10");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        IReadOnlyList<ModReviewProblem> problemsBefore = Validate([mod], []).Single();
-        mod.ChooseGameDirectory("LoadingBG");
-        IReadOnlyList<ModReviewProblem> problemsAfter = Validate([mod], []).Single();
-        ModDraftStart draft = mod.Draft;
+        ModReviewState state = GetState(mod, []);
 
-        Assert.Equal([ModReviewProblem.CategoryMissing, ModReviewProblem.GameDirectoryMissing], problemsBefore);
-        Assert.Empty(problemsAfter);
-        Assert.Equal("loadingbg", mod.ChosenGameDirectory);
-        Assert.Equal(ModConstants.Categories.LoadingScreen, draft.Category);
-        Assert.Null(draft.SubCategory);
-        Assert.Equal(["AssetBundles/loadingbg/bg_10"], draft.FilePaths);
+        Assert.Equal(ModReviewState.Ready, state);
+        Assert.Equal(ModConstants.Categories.LoadingScreen, mod.Draft.Category);
+        Assert.Equal(["AssetBundles/loadingbg/bg_10"], mod.Draft.FilePaths);
     }
 
     [Fact]
-    public void ALooseLoginBundleIsSuggestedAsALoginScreen()
+    public void AModWithFilesLeftOutIsToCheckUntilTheUserApprovesIt()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/login_260924");
+            .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2")
+            .File($"{AmagiDirectory}/live2d/tiancheng_cv_2_backup");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        mod.ChooseGameDirectory("loadingbg");
+        ModReviewState stateBefore = GetState(mod, []);
+        mod.IsChecked = true;
+        ModReviewState stateAfter = GetState(mod, []);
 
-        Assert.Equal(ModConstants.Categories.LoginScreen, mod.Draft.Category);
-    }
-
-    [Fact]
-    public void ALooseBundleInAPaintingDirectoryIsSuggestedAsAStaticSkin()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/beianpudunii_2");
-        ReviewedMod mod = PlanSingleMod(tree);
-
-        mod.ChooseGameDirectory("painting");
-
-        Assert.Equal(ModConstants.Categories.Skin, mod.Draft.Category);
-        Assert.Equal(ModConstants.SkinSubCategories.Static, mod.Draft.SubCategory);
-    }
-
-    [Fact]
-    public void ChoosingAnUnknownGameDirectoryIsRefused()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/bg_10");
-        ReviewedMod mod = PlanSingleMod(tree);
-
-        Assert.Throws<ArgumentException>(() => mod.ChooseGameDirectory("shipyardicom"));
-    }
-
-    [Fact]
-    public void ChoosingAGameDirectoryForAModWhoseFilesAreAllPlacedIsRefused()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
-        ReviewedMod mod = PlanSingleMod(tree);
-
-        Assert.Throws<InvalidOperationException>(() => mod.ChooseGameDirectory("painting"));
+        Assert.Equal([ManualReviewReason.FilesLeftOut], mod.CheckReasons);
+        Assert.Equal(ModReviewState.ToCheck, stateBefore);
+        Assert.Equal(ModReviewState.Ready, stateAfter);
+        Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], mod.Draft.FilePaths);
     }
 
     [Fact]
@@ -182,7 +150,7 @@ public sealed class ReviewTests
     public void AModLeftOutHasNoProblems()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/bg_10");
+            .Bundle("Small Files/bg_10", "loadingbg/bg_10");
         ReviewedMod mod = PlanSingleMod(tree);
         mod.IsIncluded = false;
 
@@ -208,21 +176,6 @@ public sealed class ReviewTests
         Assert.Null(draft.CharacterOrShip);
         Assert.Equal(["live2d"], draft.Tags);
         Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], draft.FilePaths);
-    }
-
-    [Fact]
-    public void AModWithAFileThatIsNotABundleIsInvalidAndStaysSoWhenItsGameDirectoryIsChosen()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/bg_10");
-        ReviewedMod mod = PlanSingleMod(tree);
-
-        mod.MarkNotBundles([mod.Files.Single().SourcePath.ToUpperInvariant()]);
-        mod.ChooseGameDirectory("loadingbg");
-        ModReviewState state = GetState(mod, []);
-
-        Assert.Equal([ModReviewProblem.FileNotBundle], Validate([mod], []).Single());
-        Assert.Equal(ModReviewState.Invalid, state);
     }
 
     private static IReadOnlyList<ReviewedMod> PlanMods(DirectoryTreeBuilder tree)

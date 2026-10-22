@@ -42,7 +42,9 @@ reading the game's bundles, which the research into their contents builds on.
   file's line says "not a game file". The result is kept on the `ReviewedMod` (`NotBundlePaths`), not in the proposal,
   so the failed uploads' database is unchanged, and the files of a mod reviewed again after a failed upload are checked
   again. A file that cannot be read is
-  left to the upload, which reports it as unreadable.
+  left to the upload, which reports it as unreadable. Changed 2026-10-22: the importer's planner reads every bundle
+  itself, and leaves a file that is not a usable bundle out of its mod, with the reason, before the review opens; the
+  review's own check is gone ([game-file-from-bundle-contents.md](game-file-from-bundle-contents.md)).
 
 ## Open
 

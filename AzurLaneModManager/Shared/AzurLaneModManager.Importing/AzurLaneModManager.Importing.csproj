@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Bundles\AzurLaneModManager.Bundles.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
   </ItemGroup>
 

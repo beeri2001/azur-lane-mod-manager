@@ -1,6 +1,6 @@
 # Tell a file's game file from what is inside the bundle
 
-- **Status:** The details page uses it (2026-10-22); the importer does not yet. The reading is
+- **Status:** Done (2026-10-22): the details page and the importer use it. The reading is
   `UnityBundleIdentityReader` in the `Bundles` project: every bundle names its game path inside it, and mods keep it
 - **Origin:** user, 2026-10-19, while planning the files of the desktop app's mod editing
 - **Related:** [bundle-contents-research.md](bundle-contents-research.md), [../desktop-app.md](../desktop-app.md), [determine-ship-from-files.md](determine-ship-from-files.md),
@@ -9,9 +9,9 @@
 ## What
 
 When a file is dropped on a mod's details page as a new file (step 4, part 3 of [../desktop-app.md](../desktop-app.md)),
-the app has to know which game file it is. For now that comes from the file's name (a name the mod already has replaces
-that file) and from the directory it was dropped from (a game directory such as `live2d/` gives its game directory);
-otherwise the user picks the game directory.
+or imported, the app has to know which game file it is. Before this item that came from the file's name and from the
+directory it was in (a game directory such as `live2d/` gave its game directory); otherwise the user picked the game
+directory.
 
 Once the apps inspect the bundles themselves, the game file could perhaps be told from what is inside the bundle (its
 asset names or paths), also for a file that was renamed or dropped without its game directory.
@@ -30,10 +30,15 @@ asset names or paths), also for a file that was renamed or dropped without its g
   rows' Replace (and drop) and the game directory choice are gone. A file that is not a bundle, is damaged or cannot be
   opened is a row of its own with the problem in red, and the mod cannot be saved until it is removed; no dialog. Rows
   show the whole game path and the size on one line. See step 4, part 3 of [../desktop-app.md](../desktop-app.md).
+- The importer (2026-10-22, decided by the user): the planner reads every bundle before it recognizes the layouts, with
+  a count on the import screen ("Reading the bundles: 120 of 480"). A bundle goes to the game path it names, and
+  belongs to the skin its own name says, so a renamed file, a file in another game directory and a loose bundle all go
+  where they belong; the review notes a file named otherwise. A file that is not a bundle, is damaged, cannot be opened
+  or names the same game path as another file of its mod is left out of the mod and listed with the reason, and the
+  mod waits for the user's approval; a mod left without files is not proposed. The review's game directory choice is
+  gone, with the failed uploads' chosen directory. See "How it works" in [../importer.md](../importer.md).
 
 ## Open
 
-- The importer, for every file (user, 2026-10-22): the bundle's game path decides, with a note on a mismatch; a file
-  that is not a bundle or is damaged is left out.
 - The same inspection could tell the ship ([determine-ship-from-files.md](determine-ship-from-files.md)) and how a skin is
   animated.
