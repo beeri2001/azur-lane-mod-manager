@@ -166,8 +166,9 @@
             </Grid>
         </DataTemplate>
 
-        <!-- A game file: its name, with its badge, Replace and remove on the same line; under it its game directory and
-             size, and where a new or replaced file comes from. A file dropped on the row replaces it. -->
+        <!-- A game file: its game path and size, with its badge and remove on the same line; under it where a new or
+             replaced file comes from, when its name there says another game path than its bundle, and what is wrong with
+             a file that cannot be a game file. -->
         <DataTemplate x:Key="GameFileTemplate"
                       x:DataType="viewModels:GameFileRow">
             <Border Padding="12,8,6,8"
@@ -176,34 +177,49 @@
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
-                <Border.GestureRecognizers>
-                    <DropGestureRecognizer DragOver="OnFileDragOver"
-                                           Drop="OnFileDrop" />
-                </Border.GestureRecognizers>
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto"
-                      RowDefinitions="Auto,Auto,Auto"
+                <Grid ColumnDefinitions="*,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto,Auto"
                       ColumnSpacing="6"
                       RowSpacing="2">
-                    <Label Text="{Binding Name}"
-                           FontSize="13"
-                           FontFamily="Consolas"
-                           LineBreakMode="CharacterWrap"
-                           VerticalOptions="Center"
-                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                    <Label LineBreakMode="WordWrap"
+                           VerticalOptions="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding Name}"
+                                      FontSize="13"
+                                      FontFamily="Consolas"
+                                      TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                <Span Text="   "
+                                      FontSize="13" />
+                                <Span Text="{Binding Details}"
+                                      FontSize="12"
+                                      TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
                     <Label Grid.Row="1"
-                           Grid.ColumnSpan="4"
-                           Text="{Binding Details}"
-                           FontSize="12"
-                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
-                    <Label Grid.Row="2"
-                           Grid.ColumnSpan="4"
+                           Grid.ColumnSpan="3"
                            Text="{Binding Source}"
                            IsVisible="{Binding HasSource}"
                            FontSize="11"
                            LineBreakMode="CharacterWrap"
                            TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                    <Label Grid.Row="2"
+                           Grid.ColumnSpan="3"
+                           Text="{Binding NameNote}"
+                           IsVisible="{Binding HasNameNote}"
+                           FontSize="11"
+                           LineBreakMode="CharacterWrap"
+                           TextColor="{x:Static theme:AppColors.StatusWarning}" />
+                    <Label Grid.Row="3"
+                           Grid.ColumnSpan="3"
+                           Text="{Binding Problem}"
+                           IsVisible="{Binding HasProblem}"
+                           FontSize="11"
+                           LineBreakMode="WordWrap"
+                           TextColor="{x:Static theme:AppColors.StatusProblem}" />
 
-                    <!--#region Badge, Replace and remove -->
+                    <!--#region Badge and remove -->
                     <Border Grid.Column="1"
                             Padding="8,2"
                             VerticalOptions="Center"
@@ -217,20 +233,7 @@
                                FontSize="11"
                                TextColor="{x:Static theme:AppColors.DetailsChangesDot}" />
                     </Border>
-                    <Border Grid.Column="2"
-                            Style="{StaticResource BarButton}"
-                            HeightRequest="30"
-                            Padding="10,0">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ChooseReplacementFileCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
-                                                  CommandParameter="{Binding}" />
-                        </Border.GestureRecognizers>
-                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplaceFile}"
-                               FontSize="13"
-                               VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
-                    </Border>
-                    <Label Grid.Column="3"
+                    <Label Grid.Column="2"
                            Text="{x:Static theme:AppIcons.X}"
                            FontFamily="{x:Static theme:AppIcons.FontFamily}"
                            FontSize="16"
@@ -490,7 +493,8 @@
                     <!--#endregion -->
 
                     <!--#region Game files -->
-                    <!-- Each file can be replaced or removed; files dropped on the area below them, or chosen, are added. -->
+                    <!-- Each file can be removed; files dropped on the area below them, or chosen, are added, each to the game
+                         path its bundle names. -->
                     <Border Style="{StaticResource DetailsCard}"
                             IsEnabled="{Binding IsEditable}">
                         <VerticalStackLayout Spacing="8">
@@ -499,14 +503,6 @@
                             <VerticalStackLayout Spacing="6"
                                                  BindableLayout.ItemsSource="{Binding GameFiles}"
                                                  BindableLayout.ItemTemplate="{StaticResource GameFileTemplate}" />
-                            <VerticalStackLayout Spacing="6"
-                                                 IsVisible="{Binding HasFilesWithoutGameDirectory}">
-                                <Label Text="{x:Static texts:DisplayableText+ModEditing.GameDirectory}"
-                                       Style="{StaticResource FieldName}" />
-                                <FlexLayout Wrap="Wrap"
-                                            BindableLayout.ItemsSource="{Binding GameDirectoryChoices}"
-                                            BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
-                            </VerticalStackLayout>
                             <Border Padding="14,12"
                                     Stroke="{x:Static theme:AppColors.DetailsLabelText}"
                                     StrokeThickness="1"

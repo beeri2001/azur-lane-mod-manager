@@ -1,4 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.Importing.Building;
+using AzurLaneModManager.Importing.Models.Scanning;
 
 namespace AzurLaneModManager.Importing.Models.Planning;
 
@@ -17,7 +19,8 @@ public sealed class ProposedFile
     public string FileName { get; }
 
     /// <summary>
-    /// The game directory in lower case, or null when it is not known yet.
+    /// The game directory in lower case, from the game path its bundle names. Null only while the planner works, for a
+    /// file that is not a usable bundle, which it leaves out of its mod; every file of a planned mod has one.
     /// </summary>
     public string? GameDirectory { get; }
 
@@ -33,14 +36,44 @@ public sealed class ProposedFile
     /// </summary>
     public bool IsChangedSinceExport { get; }
 
-    public ProposedFile(string sourcePath, string fileName, string? gameDirectory, bool isChangedSinceExport = false)
+    /// <summary>
+    /// Whether the file goes to another game path than its name or the game directory it is in says: its bundle names
+    /// another one (the file was renamed, or put in another game directory).
+    /// </summary>
+    public bool IsNamedOtherwise { get; }
+
+    public ProposedFile(string sourcePath, string fileName, string? gameDirectory, bool isChangedSinceExport = false, bool isNamedOtherwise = false)
     {
         SourcePath = sourcePath;
         FileName = fileName;
         GameDirectory = gameDirectory;
         IsChangedSinceExport = isChangedSinceExport;
+        IsNamedOtherwise = isNamedOtherwise;
 
         Id = Guid.NewGuid();
         TargetPath = gameDirectory is null ? null : $"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{fileName}";
+    }
+
+    internal static class Factory
+    {
+        /// <summary>
+        /// The mod's file for the scanned <paramref name="file"/>, found in a directory that names
+        /// <paramref name="directoryGameDirectory"/> (null when it names none): where its bundle says it goes, when it is a
+        /// usable bundle; otherwise in no game directory, for the planner to leave out (<see cref="BundlePlacer"/>).
+        /// </summary>
+        internal static ProposedFile FromScannedFile(ScannedFile file, string? directoryGameDirectory, bool isChangedSinceExport = false)
+        {
+            if (!file.IsUsableBundle)
+                return new ProposedFile(file.Path, file.Name, null, isChangedSinceExport);
+
+            string fileName = file.GameFileName!;
+            string gameDirectory = file.GameDirectory!;
+
+            // Its name says another file, or the game directory it was found in says another one.
+            bool isNamedOtherwise = !string.Equals(fileName, file.Name, StringComparison.OrdinalIgnoreCase)
+                || (directoryGameDirectory is not null && directoryGameDirectory != gameDirectory);
+
+            return new ProposedFile(file.Path, fileName, gameDirectory, isChangedSinceExport, isNamedOtherwise);
+        }
     }
 }

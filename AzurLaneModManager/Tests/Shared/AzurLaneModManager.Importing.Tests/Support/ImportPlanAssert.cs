@@ -95,7 +95,7 @@ internal static class ImportPlanAssert
         List<string> lines = [];
 
         foreach (ExpectedMod mod in mods)
-            AddModLines(lines, mod.Name, mod.Category, mod.SubCategory, mod.Tags, mod.Ship, mod.Layout, mod.Source, mod.Preview, mod.ManualReviewReasons, mod.Files);
+            AddModLines(lines, mod.Name, mod.Category, mod.SubCategory, mod.Tags, mod.Ship, mod.Layout, mod.Source, mod.Preview, mod.ManualReviewReasons, mod.Files, mod.NamedOtherwise, mod.LeftOut);
 
         foreach (ExpectedIssue issue in issues)
             AddIssueLine(lines, issue.Path, issue.Kind, issue.Reason, issue.Detail);
@@ -116,9 +116,20 @@ internal static class ImportPlanAssert
                 from file in mod.Files
                 select (tree.GetRelativePath(file.SourcePath), file.TargetPath);
 
-            List<(string Source, string? Target)> files = fileQuery.ToList();
+            IEnumerable<string> namedOtherwiseQuery =
+                from file in mod.Files
+                where file.IsNamedOtherwise
+                select tree.GetRelativePath(file.SourcePath);
 
-            AddModLines(lines, draft.Name, draft.Category, draft.SubCategory, draft.Tags, draft.CharacterOrShip, mod.Layout, tree.GetRelativePath(mod.SourcePath), preview, mod.ManualReviewReasons, files);
+            IEnumerable<string> leftOutQuery =
+                from path in mod.LeftOutFilePaths
+                select tree.GetRelativePath(path);
+
+            List<(string Source, string? Target)> files = fileQuery.ToList();
+            List<string> namedOtherwise = namedOtherwiseQuery.ToList();
+            List<string> leftOut = leftOutQuery.ToList();
+
+            AddModLines(lines, draft.Name, draft.Category, draft.SubCategory, draft.Tags, draft.CharacterOrShip, mod.Layout, tree.GetRelativePath(mod.SourcePath), preview, mod.ManualReviewReasons, files, namedOtherwise, leftOut);
         }
 
         foreach (ImportIssue issue in plan.Issues)
@@ -127,7 +138,7 @@ internal static class ImportPlanAssert
         return string.Join("\n", lines);
     }
 
-    private static void AddModLines(List<string> lines, string name, string category, string? subCategory, IReadOnlyList<string> tags, string? ship, ModLayout layout, string source, string? preview, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<(string Source, string? Target)> files)
+    private static void AddModLines(List<string> lines, string name, string category, string? subCategory, IReadOnlyList<string> tags, string? ship, ModLayout layout, string source, string? preview, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<(string Source, string? Target)> files, IReadOnlyList<string> namedOtherwise, IReadOnlyList<string> leftOut)
     {
         lines.Add($"Mod: {name}");
         lines.Add($"  Category: {category} / {subCategory ?? "-"}");
@@ -140,6 +151,9 @@ internal static class ImportPlanAssert
 
         foreach ((string fileSource, string? target) in files)
             lines.Add($"  File: {fileSource} -> {target ?? "?"}");
+
+        lines.Add($"  Named otherwise: {string.Join(", ", namedOtherwise)}");
+        lines.Add($"  Left out: {string.Join(", ", leftOut)}");
     }
 
     private static void AddIssueLine(List<string> lines, string path, ImportIssueKind kind, ImportIssueReason reason, string? detail) =>

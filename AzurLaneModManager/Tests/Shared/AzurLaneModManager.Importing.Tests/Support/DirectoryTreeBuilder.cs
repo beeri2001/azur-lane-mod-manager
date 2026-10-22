@@ -1,4 +1,5 @@
 using System.Text;
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests.Support;
@@ -14,10 +15,35 @@ internal sealed class DirectoryTreeBuilder : IDisposable
     public string RootPath => _directory.Path;
 
     /// <summary>
-    /// A bundle: a file without an extension, holding its own path, so no two bundles have the same contents.
+    /// A bundle: a small Unity bundle without an extension, naming <paramref name="gamePath"/> inside it
+    /// ("painting/beierfasite_2"). Without one, it names the game directory it is in (the nearest directory above it
+    /// whose name starts with one, as "spinepainting -New5" does) and its own name. Its assets name its path, so no two
+    /// bundles have the same contents.
     /// </summary>
-    public DirectoryTreeBuilder Bundle(string relativePath) =>
-        WriteFile(relativePath, Encoding.UTF8.GetBytes(relativePath));
+    /// <exception cref="ArgumentException">No <paramref name="gamePath"/> is given, and the bundle is in no game directory.</exception>
+    public DirectoryTreeBuilder Bundle(string relativePath, string? gamePath = null)
+    {
+        string fullPath = GetFullPath(relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        TestBundleWriter bundle = new TestBundleWriter
+        {
+            GamePath = gamePath ?? FindGamePath(relativePath),
+            ContainerPaths = [$"assets/tests/{relativePath.ToLowerInvariant()}"]
+        };
+        bundle.Write(fullPath);
+        return this;
+    }
+
+    /// <summary>
+    /// A damaged bundle: the first half of a bundle naming <paramref name="gamePath"/>, as a copy cut short leaves it.
+    /// </summary>
+    public DirectoryTreeBuilder DamagedBundle(string relativePath, string gamePath)
+    {
+        Bundle(relativePath, gamePath);
+        string fullPath = GetFullPath(relativePath);
+        byte[] contents = System.IO.File.ReadAllBytes(fullPath);
+        return WriteFile(relativePath, contents[..(contents.Length / 2)]);
+    }
 
     public DirectoryTreeBuilder Image(string relativePath, int size = 100) =>
         WriteFile(relativePath, new byte[size]);
@@ -62,6 +88,20 @@ internal sealed class DirectoryTreeBuilder : IDisposable
 
     public void Dispose() =>
         _directory.Dispose();
+
+    /// <exception cref="ArgumentException">The bundle is in no game directory.</exception>
+    private static string FindGamePath(string relativePath)
+    {
+        string[] parts = relativePath.Split('/');
+        for (int index = parts.Length - 2; index >= 0; index--)
+        {
+            string? gameDirectory = KnownGameDirectories.FindGameDirectoryPrefix(parts[index]);
+            if (gameDirectory is not null)
+                return $"{gameDirectory}/{parts[^1]}";
+        }
+
+        throw new ArgumentException($"'{relativePath}' is in no game directory: give the game path its bundle names.", nameof(relativePath));
+    }
 
     private DirectoryTreeBuilder WriteFile(string relativePath, byte[] contents)
     {

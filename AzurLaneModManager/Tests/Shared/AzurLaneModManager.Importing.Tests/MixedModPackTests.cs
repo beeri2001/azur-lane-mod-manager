@@ -21,11 +21,11 @@ public sealed class MixedModPackTests
             new ExpectedMod
             {
                 Name = "beianpudunii_2",
-                Category = "",
+                Category = "skin",
+                SubCategory = "static",
                 Layout = ModLayout.LooseBundle,
                 Source = ".",
-                ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
-                Files = [("beianpudunii_2", null)]
+                Files = [("beianpudunii_2", "AssetBundles/painting/beianpudunii_2")]
             },
             new ExpectedMod
             {
@@ -103,7 +103,7 @@ public sealed class MixedModPackTests
             .Bundle("Massachusetts Party Dress/v2/painting/masazhusai_3")
             .Bundle("live2d/tiancheng_cv_2")
             .Bundle("live2d/shi_2")
-            .Bundle("beianpudunii_2")
+            .Bundle("beianpudunii_2", "painting/beianpudunii_2")
             .Bundle("More/Cheshire Party/painting/chaijun_3")
             .Text("Read me.txt");
 }

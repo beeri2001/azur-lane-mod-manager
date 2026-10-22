@@ -38,7 +38,7 @@ public sealed class ModEditService
     /// Save <paramref name="details"/> on <paramref name="api"/>: the mod gets them with a new revision, its files as
     /// <paramref name="details"/> has them, and its preview kept, replaced or removed.
     /// </summary>
-    /// <exception cref="InvalidOperationException">A gained file has no game directory yet (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
+    /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
     public async Task<ModEditResult> SaveAsync(DiscoveredApi api, EditedModDetails details)
     {
         ModEditStart start = details.ToEditStart();
@@ -76,7 +76,7 @@ public sealed class ModEditService
     /// which must not be taken, and the copy edited to the rest of the details; the mod itself stays as it was. When
     /// editing the copy does not get through, the copy is deleted again.
     /// </summary>
-    /// <exception cref="InvalidOperationException">A gained file has no game directory yet (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
+    /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
     public async Task<ModEditResult> SaveAsNewAsync(DiscoveredApi api, EditedModDetails details)
     {
         ModEditStart start = details.ToEditStart();

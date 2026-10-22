@@ -1,6 +1,7 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Events;
@@ -67,9 +68,9 @@ public sealed class ModEditServiceTests
         EditedModDetails details = new EditedModDetails(mod);
         string keptPath = details.Files[0].TargetPath!;
         string replacedPath = details.Files[1].TargetPath!;
-        details.ReplaceFile(details.Files[1], WriteFile(sources, "replacement", replacement));
+        details.AddFile(WriteFile(sources, "replacement", replacement), GamePathOf(details.Files[1]));
         details.RemoveFile(details.Files[2]);
-        details.AddFile(WriteFile(sources, Path.Combine("live2d", "added_bundle"), addition));
+        details.AddFile(WriteFile(sources, Path.Combine("live2d", "added_bundle"), addition), "live2d/added_bundle");
         details.ReplacePreview(WriteFile(sources, "preview.png", TestMod.PngImage));
 
         ModEditResult result = await service.SaveAsync(CreateApi(host), details);
@@ -171,7 +172,7 @@ public sealed class ModEditServiceTests
         Mod mod = await TestMod.Factory.Create("Moved file").UploadAndCommitAsync(host);
         EditedModDetails details = new EditedModDetails(mod);
         string replacementPath = Path.Combine(sources.Path, "moved away");
-        details.ReplaceFile(details.Files[0], replacementPath);
+        details.AddFile(replacementPath, GamePathOf(details.Files[0]));
 
         ModEditResult unreadable = await service.SaveAsync(CreateApi(host), details);
         Mod unchangedMod = Assert.Single(await host.GetModsAsync());
@@ -254,7 +255,7 @@ public sealed class ModEditServiceTests
         string replacedPath = details.Files[0].TargetPath!;
         details.Name = "Copy";
         details.Description = "Changed in the copy";
-        details.ReplaceFile(details.Files[0], WriteFile(sources, "replacement", replacement));
+        details.AddFile(WriteFile(sources, "replacement", replacement), GamePathOf(details.Files[0]));
 
         ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
         IReadOnlyList<Mod> catalogMods = await host.GetModsAsync();
@@ -323,7 +324,7 @@ public sealed class ModEditServiceTests
         Mod mod = await TestMod.Factory.Create("Original").UploadAndCommitAsync(host);
         EditedModDetails details = new EditedModDetails(mod);
         details.Name = "Copy";
-        details.ReplaceFile(details.Files[0], Path.Combine(sources.Path, "moved away"));
+        details.AddFile(Path.Combine(sources.Path, "moved away"), GamePathOf(details.Files[0]));
 
         ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
 
@@ -452,6 +453,10 @@ public sealed class ModEditServiceTests
     // The in-process Api, as the discovery would have found it.
     private static DiscoveredApi CreateApi(ApiTestHost host) =>
         new DiscoveredApi("Test Api", host.Client.BaseAddress!);
+
+    // The game path the bundle of a file replacing this one names inside it: its path in the game without AssetBundles.
+    private static string GamePathOf(EditedModFile file) =>
+        file.TargetPath![(AzurLaneFileConstants.AssetBundlesDirectory.Length + 1)..];
 
     // A file on "this PC", in a directory of the test's own.
     private static string WriteFile(TemporaryDirectory directory, string relativePath, byte[] content)

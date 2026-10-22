@@ -22,9 +22,10 @@ public enum ManualReviewReason
     #region The files
 
     /// <summary>
-    /// At least one file has no known game directory, so its target path is still open.
+    /// At least one of its files cannot be one of its game files (<see cref="ProposedMod.LeftOutFilePaths"/>); the mod is
+    /// proposed without them.
     /// </summary>
-    GameDirectoryUnknown = 20,
+    FilesLeftOut = 21,
 
     #endregion
 

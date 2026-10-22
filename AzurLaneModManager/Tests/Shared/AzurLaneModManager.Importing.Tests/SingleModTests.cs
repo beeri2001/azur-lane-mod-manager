@@ -178,27 +178,27 @@ public sealed class SingleModTests
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }
 
-    // A loose bundle's name does not decide its game directory, not even a name like a background's (user, 2026-10-04):
-    // the user picks it when reviewing the plan.
+    // A loose bundle goes where its bundle says it belongs (user, 2026-10-22), which gives its category as for any mod;
+    // its name alone never decided it (user, 2026-10-04).
     [Theory]
-    [InlineData("bg_10")]
-    [InlineData("login")]
-    [InlineData("beianpudunii_2")]
-    public void ALooseBundleHasNoGameDirectoryOrCategoryAndNeedsAManualReview(string bundleName)
+    [InlineData("bg_10", "loadingbg/bg_10", "loading-screen", null)]
+    [InlineData("login", "loadingbg/login", "login-screen", null)]
+    [InlineData("beianpudunii_2", "painting/beianpudunii_2", "skin", "static")]
+    public void ALooseBundleGoesToTheGamePathItsBundleNamesAndGetsItsKindFromThat(string bundleName, string gamePath, string category, string? subCategory)
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle(bundleName);
+            .Bundle(bundleName, gamePath);
 
         ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(bundleName), TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = bundleName,
-            Category = "",
+            Category = category,
+            SubCategory = subCategory,
             Layout = ModLayout.LooseBundle,
             Source = ".",
-            ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
-            Files = [(bundleName, null)]
+            Files = [(bundleName, $"AssetBundles/{gamePath}")]
         };
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }

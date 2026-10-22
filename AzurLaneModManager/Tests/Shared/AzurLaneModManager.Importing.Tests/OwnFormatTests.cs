@@ -94,7 +94,7 @@ public sealed class OwnFormatTests
         file.PreviewPlacement.CardZoom = ModPreviewPlacement.MaximumZoom + 1;
         await WriteAsync(tree, BelfastDirectory, file);
         File.Delete(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_n"));
-        File.WriteAllText(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_tex"), "changed since the export");
+        File.AppendAllText(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_tex"), "changed since the export");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
@@ -110,14 +110,13 @@ public sealed class OwnFormatTests
         Assert.Empty(plan.Issues);
     }
 
-    // As in any other layout, a file's game directory is the game's own, in lower case; a directory the game does not have
-    // is asked for in the review.
+    // As in any other layout, a file goes to the game path its bundle names, also from a directory the game does not have.
     [Fact]
-    public async Task AListedFileOutsideTheGamesDirectoriesHasItsGameDirectoryAskedFor()
+    public async Task AListedFileOutsideTheGamesDirectoriesGoesWhereItsBundleSays()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/Painting/beierfasite_2")
-            .Bundle($"{BelfastDirectory}/unknown/beierfasite_2_tex")
+            .Bundle($"{BelfastDirectory}/unknown/beierfasite_2_tex", "painting/beierfasite_2_tex")
             .Image($"{BelfastDirectory}/preview.png");
         await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "Painting/beierfasite_2", "unknown/beierfasite_2_tex"));
 
@@ -125,9 +124,10 @@ public sealed class OwnFormatTests
 
         ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
         ProposedMod mod = Assert.Single(plan.Mods);
-        Assert.Equal([null, "AssetBundles/painting/beierfasite_2"], mod.Files.Select(file => file.TargetPath));
-        Assert.Equal(["AssetBundles/painting/beierfasite_2"], mod.ModDraft.FilePaths);
-        Assert.Equal([ManualReviewReason.GameDirectoryUnknown], mod.ManualReviewReasons);
+        Assert.Equal(["AssetBundles/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2_tex"], mod.Files.Select(file => file.TargetPath));
+        Assert.Equal(["AssetBundles/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2_tex"], mod.ModDraft.FilePaths);
+        Assert.Empty(mod.ManualReviewReasons);
+        Assert.DoesNotContain(mod.Files, file => file.IsNamedOtherwise);
     }
 
     [Fact]

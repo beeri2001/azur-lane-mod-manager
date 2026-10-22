@@ -12,6 +12,7 @@ public sealed class ProposedMod
     private readonly List<ProposedFile> _files;
     private readonly List<ManualReviewReason> _manualReviewReasons;
     private readonly List<string> _missingFilePaths;
+    private readonly List<string> _leftOutFilePaths;
 
     /// <summary>
     /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod
@@ -54,7 +55,14 @@ public sealed class ProposedMod
     /// </summary>
     public IReadOnlyList<string> MissingFilePaths => _missingFilePaths;
 
-    public ProposedMod(ModDraftStart modDraft, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string>? missingFilePaths = null)
+    /// <summary>
+    /// The paths on disk of the mod's files that cannot be one of its game files (<see cref="ManualReviewReason.FilesLeftOut"/>):
+    /// not a bundle, a damaged one, one that could not be opened, or one naming the same game path as another file of the
+    /// mod. Each has an issue of its own in the plan; the mod is proposed without them.
+    /// </summary>
+    public IReadOnlyList<string> LeftOutFilePaths => _leftOutFilePaths;
+
+    public ProposedMod(ModDraftStart modDraft, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string>? missingFilePaths = null, IReadOnlyList<string>? leftOutFilePaths = null)
     {
         ModDraft = modDraft;
         PreviewImagePath = previewImagePath;
@@ -65,6 +73,7 @@ public sealed class ProposedMod
         _files = files.ToList();
         _manualReviewReasons = manualReviewReasons.ToList();
         _missingFilePaths = missingFilePaths?.ToList() ?? [];
+        _leftOutFilePaths = leftOutFilePaths?.ToList() ?? [];
     }
 
     // For EF Core, which reads a kept proposal into the properties itself.
@@ -76,6 +85,7 @@ public sealed class ProposedMod
         _files = [];
         _manualReviewReasons = [];
         _missingFilePaths = [];
+        _leftOutFilePaths = [];
     }
 
     /// <summary>
@@ -89,6 +99,44 @@ public sealed class ProposedMod
 
         _manualReviewReasons.Add(reason);
         _manualReviewReasons.Sort();
+    }
+
+    /// <summary>
+    /// Gives the mod the <paramref name="files"/> placed where their bundles say they go, in their fixed order (see
+    /// <see cref="ImportPlanBuilder.SortFiles"/>), and leaves out the files at <paramref name="leftOutFilePaths"/>, marking
+    /// the mod for a manual review when there are any. The draft's target paths follow, and so do its kind and tags, which
+    /// the files decide, except for a mod in the suite's own format, whose metadata file decides them.
+    /// </summary>
+    internal void PlaceFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> leftOutFilePaths)
+    {
+        _files.Clear();
+        _files.AddRange(files);
+        _leftOutFilePaths.Clear();
+        _leftOutFilePaths.AddRange(leftOutFilePaths);
+
+        if (_leftOutFilePaths.Count > 0)
+            AddManualReviewReason(ManualReviewReason.FilesLeftOut);
+
+        ModDraft.FilePaths = GetKnownTargetPaths(files);
+        if (Layout == ModLayout.MetadataFile)
+            return;
+
+        (string category, string? subCategory) = ModCategoryRules.Classify(ModDraft.Name, files);
+        ModDraft.Category = category;
+        ModDraft.SubCategory = subCategory;
+        ModDraft.Tags = ModCategoryRules.GetTags(files);
+    }
+
+    // The target paths of the files the planner placed; one it has not placed yet has none, and is left out of the mod
+    // once the recognizers are done (BundlePlacer).
+    private static List<string> GetKnownTargetPaths(IReadOnlyList<ProposedFile> files)
+    {
+        IEnumerable<string> query =
+            from file in files
+            where file.TargetPath is not null
+            select file.TargetPath!;
+
+        return query.ToList();
     }
 
     /// <summary>
@@ -106,14 +154,6 @@ public sealed class ProposedMod
         {
             (string category, string? subCategory) = ModCategoryRules.Classify(name, files);
 
-            // A file whose game directory is still unknown gets its target path once the user has chosen the directory.
-            IEnumerable<string> knownTargetPathQuery =
-                from file in files
-                where file.TargetPath is not null
-                select file.TargetPath!;
-
-            List<string> knownTargetPaths = knownTargetPathQuery.ToList();
-
             ModDraftStart draft = new ModDraftStart
             {
                 Name = name,
@@ -121,7 +161,7 @@ public sealed class ProposedMod
                 SubCategory = subCategory,
                 CharacterOrShip = ship,
                 Tags = ModCategoryRules.GetTags(files),
-                FilePaths = knownTargetPaths,
+                FilePaths = GetKnownTargetPaths(files),
                 HasPreviewImage = previewImagePath is not null
             };
 
@@ -137,14 +177,6 @@ public sealed class ProposedMod
         /// </summary>
         internal static ProposedMod CreateFromMetadataFile(ModMetadataFile metadataFile, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string> missingFilePaths)
         {
-            // A file without a game directory gets its target path once the user has chosen the directory.
-            IEnumerable<string> targetPathQuery =
-                from file in files
-                where file.TargetPath is not null
-                select file.TargetPath!;
-
-            List<string> targetPaths = targetPathQuery.ToList();
-
             ModDraftStart draft = new ModDraftStart
             {
                 Name = metadataFile.Name,
@@ -155,7 +187,7 @@ public sealed class ProposedMod
                 SubCategory = metadataFile.SubCategory,
                 CharacterOrShip = metadataFile.CharacterOrShip,
                 Tags = metadataFile.Tags.ToList(),
-                FilePaths = targetPaths,
+                FilePaths = GetKnownTargetPaths(files),
                 HasPreviewImage = previewImagePath is not null,
                 PreviewPlacement = metadataFile.PreviewPlacement.IsWithinLimits() ? metadataFile.PreviewPlacement.Copy() : new ModPreviewPlacement()
             };

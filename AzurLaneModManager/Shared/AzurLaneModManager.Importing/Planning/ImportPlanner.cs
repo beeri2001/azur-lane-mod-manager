@@ -1,3 +1,4 @@
+using AzurLaneModManager.Bundles;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
@@ -11,12 +12,16 @@ namespace AzurLaneModManager.Importing.Planning;
 
 /// <summary>
 /// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an
-/// <see cref="ImportPlan"/>. It reads names and sizes only, except for a mod in the suite's own format, whose metadata
-/// file and listed files it reads in full (<see cref="MetadataFileRecognizer"/>); it never changes anything on disk.
+/// <see cref="ImportPlan"/>. It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>),
+/// then finds the mods by the directories' names and the bundles' own names, each bundle where it names; what cannot be a
+/// game file is left out of its mod (<see cref="BundlePlacer"/>). A mod in the suite's own format has its metadata file
+/// and listed files read in full (<see cref="MetadataFileRecognizer"/>). It never changes anything on disk.
 /// </summary>
 public sealed class ImportPlanner
 {
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
+    private readonly ScannedBundleReader _scannedBundleReader;
+    private readonly BundlePlacer _bundlePlacer;
 
     // Before any other layout: a directory with a metadata file is the mod it describes, and nothing else.
     private readonly MetadataFileRecognizer _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader());
@@ -32,8 +37,12 @@ public sealed class ImportPlanner
 
     public ImportPlanner()
     {
+        UnityBundleIdentityReader bundleReader = new UnityBundleIdentityReader(new UnityBundleSignatureChecker());
         ModDirectoryReader modDirectoryReader = new ModDirectoryReader();
         LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer();
+
+        _scannedBundleReader = new ScannedBundleReader(bundleReader);
+        _bundlePlacer = new BundlePlacer(bundleReader);
 
         _rootRecognizers =
         [
@@ -53,7 +62,17 @@ public sealed class ImportPlanner
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(string path, CancellationToken cancellationToken = default)
+    public ImportPlan Plan(string path, CancellationToken cancellationToken = default) =>
+        Plan(path, null, cancellationToken);
+
+    /// <summary>
+    /// Plans the import of the directory or file at <paramref name="path"/>, reporting to <paramref name="progress"/> how
+    /// many of its bundles it has read: now and then while it reads them, and always once all are read.
+    /// </summary>
+    /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
+    /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public ImportPlan Plan(string path, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -61,13 +80,16 @@ public sealed class ImportPlanner
         ImportPlanBuilder plan = new ImportPlanBuilder();
 
         // A single chosen file is planned as if it were the only file in the directory that holds it.
+        ScannedDirectory directory;
         if (File.Exists(fullPath))
-            PlanDirectory(_directoryScanner.ScanSingleFile(new FileInfo(fullPath)), _rootRecognizers, plan, cancellationToken);
+            directory = _directoryScanner.ScanSingleFile(new FileInfo(fullPath));
         else if (Directory.Exists(fullPath))
-            PlanDirectory(_directoryScanner.Scan(fullPath, cancellationToken), _rootRecognizers, plan, cancellationToken);
+            directory = _directoryScanner.Scan(fullPath, cancellationToken);
         else
             throw CreateNotFoundException(fullPath);
 
+        PlanDirectory(_scannedBundleReader.ReadBundles(directory, progress, cancellationToken), _rootRecognizers, plan, cancellationToken);
+        _bundlePlacer.Place(plan, cancellationToken);
         return plan.Build();
     }
 

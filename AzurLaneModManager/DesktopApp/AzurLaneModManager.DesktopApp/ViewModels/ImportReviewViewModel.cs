@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.Bundles;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
@@ -21,7 +20,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// The review of an import: the mods the importer proposes for the chosen directory or file, each checked by the rules of
 /// the review (<see cref="ImportReviewValidator"/>) again after every edit, with how many are ready, need a look or cannot
 /// be uploaded yet. The names already taken on the mod server and the previews' small pictures are read in the background
-/// once the review shows, and the files are checked for being Unity bundles (until that is done, nothing is uploaded).
+/// once the review shows.
 /// </summary>
 public sealed class ImportReviewViewModel : ViewModelBase
 {
@@ -68,7 +67,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.MetadataFileUnreadable] = _ => DisplayableText.Import.LeftOutMetadataFileUnreadable,
         [ImportIssueReason.MetadataFileVersionUnknown] = _ => DisplayableText.Import.LeftOutMetadataFileVersionUnknown,
         [ImportIssueReason.MetadataFileInvalid] = DisplayableText.Import.LeftOutMetadataFileInvalid,
-        [ImportIssueReason.MetadataFileFilesMissing] = _ => DisplayableText.Import.LeftOutMetadataFileFilesMissing
+        [ImportIssueReason.MetadataFileFilesMissing] = _ => DisplayableText.Import.LeftOutMetadataFileFilesMissing,
+        [ImportIssueReason.NotUnityBundle] = _ => DisplayableText.Import.LeftOutNotUnityBundle,
+        [ImportIssueReason.DamagedBundle] = _ => DisplayableText.Import.LeftOutDamagedBundle,
+        [ImportIssueReason.UnreadableFile] = _ => DisplayableText.Import.LeftOutUnreadableFile,
+        [ImportIssueReason.SameGamePath] = detail => DisplayableText.Import.LeftOutSameGamePath(detail ?? string.Empty),
+        [ImportIssueReason.PreviewWithoutMod] = _ => DisplayableText.Import.LeftOutPreviewWithoutMod
     };
 
     private readonly INavigationService _navigationService;
@@ -80,14 +84,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
-    private readonly UnityBundleSignatureChecker _unityBundleSignatureChecker;
     private readonly IErrorReporter _errorReporter;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
     // Whether the review's mods are on their way, so a second click does not send them again.
     private bool _isUploadStarted;
-    // Whether the review's files are still being checked for being Unity bundles; nothing is uploaded meanwhile.
-    private bool _isCheckingFiles;
     private IReadOnlyCollection<string> _takenNames = [];
     // Counts the reviews shown, so what is read in the background for an earlier one is dropped.
     private int _reviewNumber;
@@ -322,7 +323,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
         SkinAnimationClassifier skinAnimationClassifier,
-        UnityBundleSignatureChecker unityBundleSignatureChecker,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -336,7 +336,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
         _skinAnimationClassifier = skinAnimationClassifier;
-        _unityBundleSignatureChecker = unityBundleSignatureChecker;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
@@ -406,7 +405,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
             SelectMod(mods.FirstOrDefault());
         _takenNames = [];
         _isUploadStarted = false;
-        _isCheckingFiles = true;
         TakenNamesNote = null;
 
         DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
@@ -416,64 +414,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
             Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
-
-        List<(ReviewedModItem Mod, List<string> SourcePaths)> filesToCheck = ListSourcePaths(mods);
-        Task.Run(() => FindNotBundles(filesToCheck, reviewNumber));
-    }
-
-    private static List<(ReviewedModItem Mod, List<string> SourcePaths)> ListSourcePaths(IReadOnlyList<ReviewedModItem> mods)
-    {
-        IEnumerable<(ReviewedModItem Mod, List<string> SourcePaths)> query =
-            from mod in mods
-            select (mod, SourcePathsOf(mod));
-
-        return query.ToList();
-    }
-
-    private static List<string> SourcePathsOf(ReviewedModItem mod)
-    {
-        IEnumerable<string> query =
-            from file in mod.Mod.Files
-            select file.SourcePath;
-
-        return query.ToList();
-    }
-
-    // Only each file's first bytes are read. A file that cannot be read is left to the upload, which says so. Each mod
-    // is checked on its own, so an unexpected failure leaves only that mod unchecked.
-    private void FindNotBundles(List<(ReviewedModItem Mod, List<string> SourcePaths)> filesToCheck, int reviewNumber)
-    {
-        List<(ReviewedModItem Mod, List<string> NotBundlePaths)> found = [];
-        foreach ((ReviewedModItem mod, List<string> sourcePaths) in filesToCheck)
-        {
-            try
-            {
-                IEnumerable<string> notBundleQuery =
-                    from sourcePath in sourcePaths
-                    where _unityBundleSignatureChecker.Check(sourcePath) == UnityBundleCheck.NotBundle
-                    select sourcePath;
-
-                found.Add((mod, notBundleQuery.ToList()));
-            }
-            catch (Exception exception)
-            {
-                _errorReporter.Report(exception, "Checking that a reviewed mod's files are game files");
-            }
-        }
-
-        MainThread.BeginInvokeOnMainThread(() => ShowNotBundles(reviewNumber, found));
-    }
-
-    private void ShowNotBundles(int reviewNumber, List<(ReviewedModItem Mod, List<string> NotBundlePaths)> found)
-    {
-        if (reviewNumber != _reviewNumber)
-            return;
-
-        foreach ((ReviewedModItem mod, List<string> notBundlePaths) in found)
-            mod.MarkNotBundles(notBundlePaths);
-
-        _isCheckingFiles = false;
-        CheckMods();
     }
 
     private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedModItem> mods)
@@ -516,12 +456,14 @@ public sealed class ImportReviewViewModel : ViewModelBase
         return groups;
     }
 
-    // A file or directory the importer left out belongs to the mod found in the nearest directory above it, when that
-    // directory is the mod's own: not when several mods were found there (the skins of a dump), nor when it only holds
-    // the mod (a loose bundle's directory, which may hold anything else).
+    // A file of a mod that cannot be one of its game files belongs to that mod. Any other file or directory the importer
+    // left out belongs to the mod found in the nearest directory above it, when that directory is the mod's own: not when
+    // several mods were found there (the skins of a dump), nor when it only holds the mod (a loose bundle's directory,
+    // which may hold anything else).
     private static Dictionary<ProposedMod, List<LeftOutItem>> FindLeftOutFilesByMod(ImportPlan plan)
     {
         Dictionary<string, List<ProposedMod>> modsByDirectory = new Dictionary<string, List<ProposedMod>>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, ProposedMod> modsByLeftOutFile = new Dictionary<string, ProposedMod>(StringComparer.OrdinalIgnoreCase);
         foreach (ProposedMod mod in plan.Mods)
         {
             if (!modsByDirectory.TryGetValue(mod.SourcePath, out List<ProposedMod>? directoryMods))
@@ -531,12 +473,14 @@ public sealed class ImportReviewViewModel : ViewModelBase
             }
 
             directoryMods.Add(mod);
+            foreach (string leftOutFilePath in mod.LeftOutFilePaths)
+                modsByLeftOutFile[leftOutFilePath] = mod;
         }
 
         Dictionary<ProposedMod, List<LeftOutItem>> leftOutFilesByMod = [];
         foreach (ImportIssue issue in plan.Issues)
         {
-            ProposedMod? mod = FindOwningMod(modsByDirectory, issue.Path);
+            ProposedMod? mod = modsByLeftOutFile.GetValueOrDefault(issue.Path) ?? FindOwningMod(modsByDirectory, issue.Path);
             if (mod is null)
                 continue;
 
@@ -606,7 +550,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         InvalidText = DisplayableText.Import.InvalidCount(invalidCount);
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
         UploadText = DisplayableText.Import.Upload(readyCount);
-        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted && !_isCheckingFiles;
+        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted;
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
     }
 

@@ -33,13 +33,18 @@ reading the game's bundles, which the research into their contents builds on.
 
 - **The details page:** Choose files and a drop add only the bundles among the files, and say which files were not
   added because they are not game files; Replace refuses a file that is not one, with a message naming it. A file
-  that cannot be read is left to the save, which reports it as unreadable.
+  that cannot be read is left to the save, which reports it as unreadable. Changed 2026-10-22: the page reads the
+  bundle itself now; a file that is not a bundle, is damaged or cannot be opened is listed as a row of its own with the
+  problem, without a message, and keeps the mod from being saved until it is removed; Replace is gone
+  ([game-file-from-bundle-contents.md](game-file-from-bundle-contents.md)).
 - **The import review:** when the review opens, its files are checked in the background, and the Upload button waits
   until that is done. A mod with a file that is not a bundle gets the problem `ModReviewProblem.FileNotBundle`, and the
   file's line says "not a game file". The result is kept on the `ReviewedMod` (`NotBundlePaths`), not in the proposal,
   so the failed uploads' database is unchanged, and the files of a mod reviewed again after a failed upload are checked
   again. A file that cannot be read is
-  left to the upload, which reports it as unreadable.
+  left to the upload, which reports it as unreadable. Changed 2026-10-22: the importer's planner reads every bundle
+  itself, and leaves a file that is not a usable bundle out of its mod, with the reason, before the review opens; the
+  review's own check is gone ([game-file-from-bundle-contents.md](game-file-from-bundle-contents.md)).
 
 ## Open
 

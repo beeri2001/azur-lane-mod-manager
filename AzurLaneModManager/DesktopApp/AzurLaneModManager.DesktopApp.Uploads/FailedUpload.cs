@@ -18,8 +18,6 @@ public sealed class FailedUpload
 
     public bool IsChecked { get; }
 
-    public string? ChosenGameDirectory { get; }
-
     public ModUploadOutcome Outcome { get; }
 
     /// <summary>
@@ -35,11 +33,10 @@ public sealed class FailedUpload
 
     public DateTime FailedAtUtc { get; }
 
-    public FailedUpload(ProposedMod proposedMod, bool isChecked, string? chosenGameDirectory, ModUploadOutcome outcome, Guid? leftDraftId, Uri? leftDraftServer, DateTime failedAtUtc)
+    public FailedUpload(ProposedMod proposedMod, bool isChecked, ModUploadOutcome outcome, Guid? leftDraftId, Uri? leftDraftServer, DateTime failedAtUtc)
     {
         ProposedMod = proposedMod;
         IsChecked = isChecked;
-        ChosenGameDirectory = chosenGameDirectory;
         Outcome = outcome;
         LeftDraftId = leftDraftId;
         LeftDraftServer = leftDraftServer;
@@ -55,10 +52,8 @@ public sealed class FailedUpload
     /// <summary>
     /// The mod as the review had it, to review again.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The kept game directory does not fit the mod's files.</exception>
-    /// <exception cref="ArgumentException">The kept game directory is not a known game directory.</exception>
     public ReviewedMod Restore() =>
-        ReviewedMod.Factory.Restore(ProposedMod, isIncluded: true, IsChecked, ChosenGameDirectory);
+        ReviewedMod.Factory.Restore(ProposedMod, isIncluded: true, IsChecked);
 
     public static class Factory
     {
@@ -71,9 +66,9 @@ public sealed class FailedUpload
         {
             ReviewedMod mod = result.Mod;
             if (result.LeftDraftId is not null)
-                return new FailedUpload(mod.ProposedMod, mod.IsChecked, mod.ChosenGameDirectory, result.Outcome, result.LeftDraftId, modServer, DateTime.UtcNow);
+                return new FailedUpload(mod.ProposedMod, mod.IsChecked, result.Outcome, result.LeftDraftId, modServer, DateTime.UtcNow);
 
-            return new FailedUpload(mod.ProposedMod, mod.IsChecked, mod.ChosenGameDirectory, result.Outcome, earlierFailedUpload?.LeftDraftId, earlierFailedUpload?.LeftDraftServer, DateTime.UtcNow);
+            return new FailedUpload(mod.ProposedMod, mod.IsChecked, result.Outcome, earlierFailedUpload?.LeftDraftId, earlierFailedUpload?.LeftDraftServer, DateTime.UtcNow);
         }
     }
 }

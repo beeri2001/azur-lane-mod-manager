@@ -9,7 +9,7 @@ This repository contains a single `.NET 10` solution, `AzurLaneModManager/AzurLa
 - `Shared/`
   - `AzurLaneModManager.ApiContract` - what the Api and the apps agree on: the requests (one route definition each), the JSON settings, the app identity and finding the Api on the network
   - `AzurLaneModManager.AzurLaneFiles` - information about the game's files: its paths and known directories, the reader and writer interfaces, the path guard and their exceptions
-  - `AzurLaneModManager.Bundles` - reading the game's Unity asset bundles; for now only whether a file is one (`UnityBundleSignatureChecker`, by its first bytes)
+  - `AzurLaneModManager.Bundles` - reading the game's Unity asset bundles, through AssetsTools.NET: whether a file is one (`UnityBundleSignatureChecker`, by its first bytes) and what a bundle says about itself, such as its game path and the bundles it depends on (`UnityBundleIdentityReader`)
   - `AzurLaneModManager.Events` - the typed event bus
   - `AzurLaneModManager.Mods` - the mod model (mods, files, drafts, install state, characters, search) and the event for a changed catalog
   - `AzurLaneModManager.Mods.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app

@@ -1,0 +1,167 @@
+using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Tests.Support;
+
+namespace AzurLaneModManager.Importing.Tests;
+
+/// <summary>
+/// Every file goes to the game path its bundle names inside it, whatever it is called and wherever it is (user,
+/// 2026-10-22); a file that cannot be one of the mod's game files is left out, and the mod waits for the user's approval.
+/// </summary>
+public sealed class BundlePlacementTests
+{
+    private const string BelfastDirectory = "Belfast Maid";
+
+    [Fact]
+    public void ARenamedBundleGoesToTheGamePathItsBundleNames()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/renamed", "painting/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/painting/renamed", "AssetBundles/painting/beierfasite_2")],
+            namedOtherwise: [$"{BelfastDirectory}/painting/renamed"]);
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
+    }
+
+    // The kind follows from where the bundle goes, not from the directory it was in.
+    [Fact]
+    public void ABundleInAnotherGameDirectoryGoesWhereItsBundleSaysWhichDecidesTheKind()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/live2d/beierfasite_2", "painting/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/live2d/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
+            namedOtherwise: [$"{BelfastDirectory}/live2d/beierfasite_2"]);
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
+    }
+
+    [Fact]
+    public void AFileThatIsNotABundleIsLeftOutAndTheModWaitsForApproval()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .File($"{BelfastDirectory}/painting/beierfasite_2_tex");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
+            manualReviewReasons: [ManualReviewReason.FilesLeftOut],
+            leftOut: [$"{BelfastDirectory}/painting/beierfasite_2_tex"]);
+        ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2_tex", ImportIssueKind.NotRecognized, ImportIssueReason.NotUnityBundle);
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
+    }
+
+    [Fact]
+    public void ADamagedBundleIsLeftOut()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .DamagedBundle($"{BelfastDirectory}/painting/beierfasite_2_tex", "painting/beierfasite_2_tex");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
+            manualReviewReasons: [ManualReviewReason.FilesLeftOut],
+            leftOut: [$"{BelfastDirectory}/painting/beierfasite_2_tex"]);
+        ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2_tex", ImportIssueKind.NotRecognized, ImportIssueReason.DamagedBundle);
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
+    }
+
+    // A file another program holds open without sharing it; only Windows refuses to open such a file.
+    [Fact]
+    public void AFileThatCannotBeOpenedIsLeftOut()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows keeps a file that another program holds from being opened.");
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_tex");
+        using FileStream heldFile = new FileStream(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_tex"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
+            manualReviewReasons: [ManualReviewReason.FilesLeftOut],
+            leftOut: [$"{BelfastDirectory}/painting/beierfasite_2_tex"]);
+        ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2_tex", ImportIssueKind.NotRecognized, ImportIssueReason.UnreadableFile);
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
+    }
+
+    // A mod has each game file once: of two files naming the same game path, the one first by its path stays.
+    [Fact]
+    public void OfTwoFilesNamingOneGamePathTheSecondIsLeftOut()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_copy", "painting/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
+            manualReviewReasons: [ManualReviewReason.FilesLeftOut],
+            leftOut: [$"{BelfastDirectory}/painting/beierfasite_2_copy"]);
+        ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2_copy", ImportIssueKind.NotRecognized, ImportIssueReason.SameGamePath, "painting/beierfasite_2");
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
+    }
+
+    [Fact]
+    public void AModWhoseFilesAreAllLeftOutIsNotProposed()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .File($"{BelfastDirectory}/painting/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2", ImportIssueKind.NotRecognized, ImportIssueReason.NotUnityBundle);
+        ImportPlanAssert.Matches(tree, plan, [], [expectedIssue]);
+    }
+
+    [Fact]
+    public void ReportsHowManyOfTheBundlesItHasRead()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_tex")
+            .Bundle($"{BelfastDirectory}/paintingface/beierfasite_2");
+        RecordingProgress progress = new RecordingProgress();
+
+        new ImportPlanner().Plan(tree.RootPath, progress, TestContext.Current.CancellationToken);
+
+        ImportPlanningProgress last = progress.Reports[^1];
+        Assert.Equal((3, 3), (last.ReadBundleCount, last.BundleCount));
+        Assert.All(progress.Reports, report => Assert.Equal(3, report.BundleCount));
+        Assert.Equal(progress.Reports.Select(report => report.ReadBundleCount).Order(), progress.Reports.Select(report => report.ReadBundleCount));
+    }
+
+    private static ExpectedMod CreateBelfast(IReadOnlyList<(string Source, string? Target)> files, IReadOnlyList<ManualReviewReason>? manualReviewReasons = null, IReadOnlyList<string>? namedOtherwise = null, IReadOnlyList<string>? leftOut = null) =>
+        new ExpectedMod
+        {
+            Name = BelfastDirectory,
+            Category = "skin",
+            SubCategory = "static",
+            Layout = ModLayout.ModDirectory,
+            Source = BelfastDirectory,
+            ManualReviewReasons = manualReviewReasons ?? [],
+            Files = files,
+            NamedOtherwise = namedOtherwise ?? [],
+            LeftOut = leftOut ?? []
+        };
+
+    // Keeps every report as it is made, on the planner's own thread (Progress<T> would hand them on later).
+    private sealed class RecordingProgress : IProgress<ImportPlanningProgress>
+    {
+        public List<ImportPlanningProgress> Reports { get; } = [];
+
+        public void Report(ImportPlanningProgress value) =>
+            Reports.Add(value);
+    }
+}

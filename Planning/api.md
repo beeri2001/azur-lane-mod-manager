@@ -216,12 +216,8 @@ directly, so the Api should not be running on the same catalog at the time:
   skips mods whose name is already in the catalog. Mods the planner marks for a manual review are listed as
   `NEEDS REVIEW (not imported)`, and the planner's issues as `INVALID (not imported)` or `not recognized`; the rest of
   the directory still imports, and anything invalid, needing review or failed ends with exit code 1.
-- `--game-directory=<directory> --category=<category>` (always together) stand in for the review for files whose game
-  directory the planner cannot know: loose loading backgrounds (`bg_10` exists in `loadingbg` and in `gallerypic`).
-  Those files go to that directory and their mods get that category, but only mods whose sole review reason is the
-  unknown game directory. Loading and login screens therefore need separate runs, for example
-  `import "<...>/bg_10" --game-directory=loadingbg --category=loading-screen` and
-  `import "<...>/login" --game-directory=loadingbg --category=login-screen`.
+- Every bundle goes to the game path it names inside it, also a loose loading background (since 2026-10-22; until then
+  `--game-directory=<directory> --category=<category>` stood in for the review of those).
 - `remove "<mod name>"` deletes a mod's stored files, then takes it out of the catalog.
 - It reads the Api's settings files (the project reference copies them into its output), so by default it uses the
   same catalog as the Api; `--Storage:DataDirectory=<directory>` (or the other `Storage` settings) points it at a test

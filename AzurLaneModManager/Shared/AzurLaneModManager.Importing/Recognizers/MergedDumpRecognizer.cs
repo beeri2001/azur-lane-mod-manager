@@ -8,8 +8,9 @@ namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
 /// A mod directory whose bundles have more than one base name holds several skins (layout D): it is split into a mod per
-/// base name, each named after its base name and marked for a manual review. The split mods get no preview from the
-/// directory, since that shows the whole dump; their tags come from their own bundles, like every mod's.
+/// base name, each named after its base name and marked for a manual review. A bundle's base name comes from the name it
+/// gives itself, not from the file's name. The split mods get no preview from the directory, since that shows the whole
+/// dump; their tags come from their own bundles, like every mod's.
 /// </summary>
 internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
 {
@@ -31,8 +32,9 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
             group file by BundleNameRules.GetBaseName(file.FileName) into skin
             select skin;
 
+        // A file that is not a usable bundle makes no skin of its own: a stray copy in a mod directory does not split it.
         List<IGrouping<string, ProposedFile>> skins = skinQuery.ToList();
-        if (skins.Count < 2)
+        if (skins.Count(skin => skin.Any(file => file.GameDirectory is not null)) < 2)
             return;
 
         foreach (IGrouping<string, ProposedFile> skin in skins)

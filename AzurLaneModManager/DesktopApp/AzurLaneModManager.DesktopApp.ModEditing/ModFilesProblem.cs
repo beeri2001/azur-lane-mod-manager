@@ -13,9 +13,9 @@ public enum ModFilesProblem
     FilesMissing = 10,
 
     /// <summary>
-    /// A file the mod gains has no game directory yet.
+    /// An added file is not a usable game file (<see cref="EditedModFile.Problem"/>): it has to be removed.
     /// </summary>
-    GameDirectoryMissing = 11
+    UnusableFiles = 12
 
     #endregion
 }

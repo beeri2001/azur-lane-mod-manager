@@ -42,7 +42,7 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
             from gameDirectory in validGameDirectories
             from file in gameDirectory.GameDirectory.Files
             where file.Kind == FileKind.Bundle
-            select new ProposedFile(file.Path, file.Name, gameDirectory.GameDirectoryName);
+            select ProposedFile.Factory.FromScannedFile(file, gameDirectory.GameDirectoryName);
 
         IEnumerable<ScannedFile> otherFileQuery =
             from gameDirectory in validGameDirectories

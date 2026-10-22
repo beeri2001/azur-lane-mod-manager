@@ -48,26 +48,11 @@ public enum ModReviewProblem
 
     #endregion
 
-    #region The files
-
-    /// <summary>
-    /// Some files have no game directory yet: one has to be chosen for them.
-    /// </summary>
-    GameDirectoryMissing = 30,
-
-    /// <summary>
-    /// Some files are not Unity bundles (<see cref="ReviewedMod.NotBundlePaths"/>), so not game files: an image or a
-    /// note in a game directory, for example.
-    /// </summary>
-    FileNotBundle = 31,
-
-    #endregion
-
     #region What the user still has to look at
 
     /// <summary>
     /// The mod needs the user's check (<see cref="ReviewedMod.CheckReasons"/>: split from a dump, so its name is the
-    /// game's code, or changed since it was exported), and they have not checked it yet.
+    /// game's code, some of its files were left out, or changed since it was exported), and they have not checked it yet.
     /// </summary>
     NotChecked = 40
 

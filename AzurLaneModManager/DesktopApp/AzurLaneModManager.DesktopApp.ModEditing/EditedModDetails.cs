@@ -74,59 +74,45 @@ public sealed class EditedModDetails
     }
 
     /// <summary>
-    /// Add the file at <paramref name="sourcePath"/> on this PC. Its game directory is the directory it is in, when that
-    /// is one (letter case ignored, extra words after the name allowed, as the importer has them: "spinepainting -New5");
-    /// otherwise that of the mod's files with the same name, when they are all in one; otherwise it is not known yet
-    /// (<see cref="ChooseGameDirectory"/>). A file whose game path the mod has already replaces that file.
+    /// Add the bundle at <paramref name="sourcePath"/> on this PC. Its game path is <paramref name="bundleGamePath"/>, the
+    /// one the bundle names inside it ("painting/duyisibao"), whatever the file is called and wherever it is
+    /// (<see cref="EditedModFile.IsNamedOtherwise"/> says when that differs). A bundle whose game path the mod has already
+    /// replaces that file. A bundle that names no game directory is damaged (<see cref="AddUnusableFile"/>).
     /// </summary>
-    public void AddFile(string sourcePath)
+    public void AddFile(string sourcePath, string bundleGamePath)
     {
-        string fileName = Path.GetFileName(sourcePath);
+        int separatorIndex = bundleGamePath.LastIndexOf('/');
+        if (separatorIndex <= 0 || separatorIndex == bundleGamePath.Length - 1)
+        {
+            AddUnusableFile(sourcePath, EditedModFileProblem.Damaged);
+            return;
+        }
+
+        string fileName = bundleGamePath[(separatorIndex + 1)..];
+        string gameDirectory = bundleGamePath[..separatorIndex].ToLowerInvariant();
         string parentDirectoryName = Path.GetFileName(Path.GetDirectoryName(sourcePath)) ?? string.Empty;
-        string? gameDirectory = KnownGameDirectories.FindGameDirectoryPrefix(parentDirectoryName) ?? FindOnlyGameDirectoryOf(fileName);
-        EditedModFile? existingFile = gameDirectory is null ? null : FindFile($"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{fileName}");
+        string? directoryGameDirectory = KnownGameDirectories.FindGameDirectoryPrefix(parentDirectoryName);
+        // Its name says another file, or the game directory it is in says another one.
+        bool isNamedOtherwise = !string.Equals(fileName, Path.GetFileName(sourcePath), StringComparison.OrdinalIgnoreCase)
+            || (directoryGameDirectory is not null && directoryGameDirectory != gameDirectory);
+        EditedModFile? existingFile = FindFile($"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{fileName}");
 
         if (existingFile is not null)
-            existingFile.Replace(sourcePath);
+            existingFile.Replace(sourcePath, isNamedOtherwise);
         else
-            _files.Add(EditedModFile.Factory.ForSource(sourcePath, gameDirectory));
+            _files.Add(EditedModFile.Factory.ForSource(sourcePath, fileName, gameDirectory, isNamedOtherwise));
     }
 
     /// <summary>
-    /// Send the file at <paramref name="sourcePath"/> on this PC as the new content of <paramref name="file"/>, keeping
-    /// its game path.
+    /// Add the file at <paramref name="sourcePath"/> on this PC that cannot be one of the mod's game files, so the page
+    /// shows why; the files are not saved until it is removed (<see cref="ModFilesProblem.UnusableFiles"/>). It replaces
+    /// no file.
     /// </summary>
-    public void ReplaceFile(EditedModFile file, string sourcePath) =>
-        file.Replace(sourcePath);
+    public void AddUnusableFile(string sourcePath, EditedModFileProblem problem) =>
+        _files.Add(EditedModFile.Factory.ForUnusableSource(sourcePath, problem));
 
     public void RemoveFile(EditedModFile file) =>
         _files.Remove(file);
-
-    /// <summary>
-    /// Put the gained files without a game directory in <paramref name="gameDirectory"/>; one whose game path the mod has
-    /// already replaces that file.
-    /// </summary>
-    public void ChooseGameDirectory(string gameDirectory)
-    {
-        IEnumerable<EditedModFile> unplacedQuery =
-            from file in _files
-            where file.TargetPath is null
-            select file;
-
-        List<EditedModFile> unplacedFiles = unplacedQuery.ToList();
-        foreach (EditedModFile file in unplacedFiles)
-        {
-            EditedModFile? existingFile = FindFile($"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{file.FileName}");
-            if (existingFile is null)
-            {
-                file.PlaceIn(gameDirectory);
-                continue;
-            }
-
-            existingFile.Replace(file.SourcePath!);
-            _files.Remove(file);
-        }
-    }
 
     /// <summary>
     /// The image at <paramref name="sourcePath"/> on this PC becomes the preview.
@@ -155,8 +141,8 @@ public sealed class EditedModDetails
         if (_files.Count == 0)
             problems.Add(ModFilesProblem.FilesMissing);
 
-        if (_files.Any(file => file.TargetPath is null))
-            problems.Add(ModFilesProblem.GameDirectoryMissing);
+        if (_files.Any(file => file.Problem is not null))
+            problems.Add(ModFilesProblem.UnusableFiles);
 
         return problems;
     }
@@ -204,7 +190,7 @@ public sealed class EditedModDetails
     /// The start of an edit that saves these details: the files kept as they are, those sent from this PC (a removed file
     /// is in neither), and what happens to the preview and its placement.
     /// </summary>
-    /// <exception cref="InvalidOperationException">A gained file has no game directory yet (<see cref="FindFileProblems"/>).</exception>
+    /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="FindFileProblems"/>).</exception>
     public ModEditStart ToEditStart()
     {
         IEnumerable<string> keptPathQuery =
@@ -216,7 +202,7 @@ public sealed class EditedModDetails
         IEnumerable<string> uploadedPathQuery =
             from file in _files
             where file.SourcePath is not null
-            select file.TargetPath ?? throw new InvalidOperationException($"'{file.FileName}' has no game directory yet.");
+            select file.TargetPath ?? throw new InvalidOperationException($"'{file.FileName}' is no usable game file.");
 
         List<string> keptPaths = keptPathQuery.ToList();
         List<string> uploadedPaths = uploadedPathQuery.ToList();
@@ -243,22 +229,6 @@ public sealed class EditedModDetails
     // The file with this game path, letter case ignored as the mod server does; null when there is none.
     private EditedModFile? FindFile(string targetPath) =>
         _files.FirstOrDefault(file => string.Equals(file.TargetPath, targetPath, StringComparison.OrdinalIgnoreCase));
-
-    // The one game directory the files named so are in; null when there are none, or they are in several.
-    private string? FindOnlyGameDirectoryOf(string fileName)
-    {
-        IEnumerable<string?> query =
-            from file in _files
-            where string.Equals(file.FileName, fileName, StringComparison.OrdinalIgnoreCase)
-            where file.GameDirectory is not null
-            select file.GameDirectory;
-
-        List<string?> gameDirectories = query
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        return gameDirectories.Count == 1 ? gameDirectories[0] : null;
-    }
 
     private static string? OrNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
