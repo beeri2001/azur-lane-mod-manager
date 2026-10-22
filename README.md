@@ -9,12 +9,14 @@ This repository contains a single `.NET 10` solution, `AzurLaneModManager/AzurLa
 - `Shared/`
   - `AzurLaneModManager.ApiContract` - what the Api and the apps agree on: the requests (one route definition each), the JSON settings, the app identity and finding the Api on the network
   - `AzurLaneModManager.AzurLaneFiles` - information about the game's files: its paths and known directories, the reader and writer interfaces, the path guard and their exceptions
+  - `AzurLaneModManager.Bundles` - reading the game's Unity asset bundles; for now only whether a file is one (`UnityBundleSignatureChecker`, by its first bytes)
   - `AzurLaneModManager.Events` - the typed event bus
   - `AzurLaneModManager.Mods` - the mod model (mods, files, drafts, install state, characters, search) and the event for a changed catalog
   - `AzurLaneModManager.Mods.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app
   - `AzurLaneModManager.Progress` - the central progress service: operations report their progress to it, and any UI reads it
   - `AzurLaneModManager.Progress.Ui` - the floating progress window the MAUI apps lay over every page, showing what the progress service reports
   - `AzurLaneModManager.Settings` - what the apps remember on the device between runs: the list of settings (`Setting`) and the store that reads and writes them (`ISettingsStore`); no UI framework dependency
+  - `AzurLaneModManager.Updates` - the apps' side of the update check: asking the mod server (the only part that asks GitHub) whether a newer release is available
   - `AzurLaneModManager.Importing` - the importer: `ImportPlanner` works out which mods a directory holds, whatever its layout, and proposes them for review (no storage, no database); the desktop app will use it to read a directory on the user's PC and send the mods to the Api, and the test `import` command uses it too
   - `AzurLaneModManager.DisplayedTexts` - every text the apps show, in English: one `DisplayableText` class with a nested class per screen
   - `AzurLaneModManager.Mvvm` - the MVVM building blocks for the apps with a UI (commands, `ViewModelBase`, the error reporter); no UI framework dependency, and the Api does not use it

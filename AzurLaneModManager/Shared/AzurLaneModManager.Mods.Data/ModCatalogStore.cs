@@ -26,7 +26,8 @@ public sealed class ModCatalogStore
         IQueryable<Mod> query =
             from mod in database.Mods
                 .Include(entity => entity.Files)
-                .Include(entity => entity.InstallState)
+                .Include(entity => entity.InstallState!)
+                    .ThenInclude(state => state.Files)
                 .AsNoTracking()
             orderby mod.Name
             select mod;
@@ -51,7 +52,8 @@ public sealed class ModCatalogStore
         IQueryable<Mod> query =
             from mod in database.Mods
                 .Include(entity => entity.Files)
-                .Include(entity => entity.InstallState)
+                .Include(entity => entity.InstallState!)
+                    .ThenInclude(state => state.Files)
                 .AsNoTracking()
             where mod.Id == modId
             select mod;
@@ -160,26 +162,50 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Record what is really installed for a mod. The phone alone decides this.
+    /// Record what is really installed for a mod. The phone alone decides this. A mod that is not installed has no
+    /// written files any more; any other status keeps the files the last install wrote, as they may still be in the game.
     /// </summary>
     /// <exception cref="DbUpdateException">There is no mod with that id.</exception>
     public async Task SetInstallStateAsync(Guid modId, ModInstallStatus status, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
 
-        IQueryable<ModInstallState> query =
-            from state in database.ModInstallStates
-            where state.ModId == modId
-            select state;
-
-        ModInstallState? installState = await query.FirstOrDefaultAsync(cancellationToken);
-        if (installState is null)
-        {
-            installState = new ModInstallState { ModId = modId };
-            database.ModInstallStates.Add(installState);
-        }
-
+        ModInstallState installState = await FindOrAddInstallStateAsync(database, modId, cancellationToken);
         installState.Status = status;
+        if (status == ModInstallStatus.NotInstalled)
+            installState.Files.Clear();
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Record what is really installed for a mod, with the files of it that are (or, during an install, may be) in the
+    /// game, in place of the ones recorded before.
+    /// </summary>
+    /// <exception cref="DbUpdateException">There is no mod with that id.</exception>
+    public async Task SetInstallStateAsync(Guid modId, ModInstallStatus status, IReadOnlyList<InstalledModFile> filesInGame, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        ModInstallState installState = await FindOrAddInstallStateAsync(database, modId, cancellationToken);
+        installState.Status = status;
+
+        Dictionary<string, InstalledModFile> filesByPath = filesInGame.DistinctBy(file => file.TargetPath).ToDictionary(file => file.TargetPath);
+        installState.Files.RemoveAll(file => !filesByPath.ContainsKey(file.TargetPath));
+
+        // A path recorded before keeps its row, with the new content; the key of a row never changes.
+        foreach (InstalledModFile fileInGame in filesByPath.Values)
+        {
+            InstalledModFile? recordedFile = installState.Files.Find(file => file.TargetPath == fileInGame.TargetPath);
+            if (recordedFile is null)
+            {
+                recordedFile = new InstalledModFile { ModId = modId, TargetPath = fileInGame.TargetPath };
+                installState.Files.Add(recordedFile);
+            }
+
+            recordedFile.ContentHash = fileInGame.ContentHash;
+            recordedFile.ContentLength = fileInGame.ContentLength;
+        }
 
         await database.SaveChangesAsync(cancellationToken);
     }
@@ -195,6 +221,23 @@ public sealed class ModCatalogStore
         newMod.InstallState.ModId = newMod.Id;
 
         database.Mods.Add(newMod);
+    }
+
+    private static async Task<ModInstallState> FindOrAddInstallStateAsync(ModCatalogDbContext database, Guid modId, CancellationToken cancellationToken)
+    {
+        IQueryable<ModInstallState> query =
+            from state in database.ModInstallStates.Include(entity => entity.Files)
+            where state.ModId == modId
+            select state;
+
+        ModInstallState? installState = await query.FirstOrDefaultAsync(cancellationToken);
+        if (installState is not null)
+            return installState;
+
+        installState = new ModInstallState { ModId = modId };
+        database.ModInstallStates.Add(installState);
+
+        return installState;
     }
 
     // Copies the metadata and the files of the new version onto the stored mod; its install state is not touched.

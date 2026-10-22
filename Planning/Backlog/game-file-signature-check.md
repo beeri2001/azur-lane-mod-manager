@@ -1,6 +1,6 @@
 # Check that a game file is a Unity bundle
 
-- **Status:** To do
+- **Status:** Done (2026-10-21)
 - **Origin:** user, 2026-10-19, while testing the desktop app's mod editing (a png was taken as a game file's
   replacement)
 - **Related:** [../desktop-app.md](../desktop-app.md), [../importer.md](../importer.md),
@@ -24,6 +24,22 @@ service)"). The user expects the check to read the bundle itself in the end, onc
 ([game-file-from-bundle-contents.md](game-file-from-bundle-contents.md)); the signature is the first step. The mod
 server keeps only a file's content under its game file's name, not the name or extension of the file it came from, so
 once a replacement is saved nothing shows what it was (a png replacing a bundle was found that way, 2026-10-19).
+
+## Done
+
+`UnityBundleSignatureChecker` reads a file's first seven bytes and tells whether they are `UnityFS`; nothing else of
+the bundle is read. It is the first code of `AzurLaneModManager.Bundles` (user, 2026-10-21), the shared project for
+reading the game's bundles, which the research into their contents builds on.
+
+- **The details page:** Choose files and a drop add only the bundles among the files, and say which files were not
+  added because they are not game files; Replace refuses a file that is not one, with a message naming it. A file
+  that cannot be read is left to the save, which reports it as unreadable.
+- **The import review:** when the review opens, its files are checked in the background, and the Upload button waits
+  until that is done. A mod with a file that is not a bundle gets the problem `ModReviewProblem.FileNotBundle`, and the
+  file's line says "not a game file". The result is kept on the `ReviewedMod` (`NotBundlePaths`), not in the proposal,
+  so the failed uploads' database is unchanged, and the files of a mod reviewed again after a failed upload are checked
+  again. A file that cannot be read is
+  left to the upload, which reports it as unreadable.
 
 ## Open
 

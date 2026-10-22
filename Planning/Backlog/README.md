@@ -25,14 +25,14 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [An icon for the apps and the tray program](app-icon.md) | To do: the tray program shows Windows' standard application icon for now |
 | [Continue an unfinished upload where it stopped](continue-unfinished-uploads.md) | Done 2026-10-21 (step 7.8 of the desktop app): a failed mod keeps its draft, and its next upload sends the current details and only the files that did not arrive or changed since |
 | [Determine a mod's ship from its files](determine-ship-from-files.md) | To do: the import review's ship is a text field with a guess from the name for now; to come from the bundles, or a choice of known ships |
-| [Check that a game file is a Unity bundle](game-file-signature-check.md) | To do: the details page and the import take any file as a game file, a png too; to check for the `UnityFS` signature with one shared service |
+| [Check that a game file is a Unity bundle](game-file-signature-check.md) | Done (2026-10-21): `UnityBundleSignatureChecker` reads a file's first bytes; the details page refuses a file that is not a bundle, and the import review marks the mod |
 | [Tell a file's game file from what is inside the bundle](game-file-from-bundle-contents.md) | Idea, feasibility unknown: a file dropped on a mod's details page gets its game file from its name and directory for now |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Show "Installed - outdated" for a mod that changed after its install](installed-outdated-state.md) | To do (mobile app): a mod edited on the Api after it was installed |
+| [Show "Installed - outdated" for a mod that changed after its install](installed-outdated-state.md) | Done (2026-10-22): the install state keeps the files it wrote (catalog schema 7); a mod whose files changed since shows "Installed - outdated", and installing it again updates it |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |
@@ -40,8 +40,9 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
-| [Update check](update-check.md) | Idea, needed before other people use the apps |
-| [Version match check (apps and Api)](version-match-check.md) | Decided (2026-10-16): on a mismatch the app tells the user to update it (no update mechanism yet); the Api need not enforce it on every call |
+| [Update check](update-check.md) | Done (2026-10-21): the Api reads the latest GitHub release (`GET /latest-version`, cached), the apps say when a newer version is available and link to it; updating itself is still open |
+| [Skip a newer version](skip-newer-version.md) | To do: a setting to stop the "Newer version available" notice for one version, until the next one |
+| [Version match check (apps and Api)](version-match-check.md) | Done (2026-10-21): an app only uses an Api built from its own commit (`GET /version`); otherwise its card says "Version mismatch" |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
 | [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |
 | [Phone storage limits and sync optimization](phone-storage-limits.md) | Deferred |

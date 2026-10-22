@@ -95,14 +95,31 @@ public sealed class ApiSearchState
         TryReport(searchId, ApiDiscoveryState.NotFound, null, finishes: true);
 
     /// <summary>
+    /// The search <paramref name="searchId"/> found an Api of another build (<see cref="ApiDiscoveryState.OtherVersion"/>),
+    /// which finishes it; there is no Api to use. Returns false when the search was no longer current, so nothing changed.
+    /// </summary>
+    public bool TryReportOtherVersion(int searchId) =>
+        TryReport(searchId, ApiDiscoveryState.OtherVersion, null, finishes: true);
+
+    /// <summary>
+    /// An Api of another build was found outside a search (an address the user typed in); a search that runs is
+    /// overtaken.
+    /// </summary>
+    public void ReportOtherVersion() =>
+        ReportOutsideSearch(ApiDiscoveryState.OtherVersion, null);
+
+    /// <summary>
     /// <paramref name="api"/> was found outside a search (an address the user typed in); a search that runs is overtaken.
     /// </summary>
-    public void ReportFound(DiscoveredApi api)
+    public void ReportFound(DiscoveredApi api) =>
+        ReportOutsideSearch(ApiDiscoveryState.Found, api);
+
+    private void ReportOutsideSearch(ApiDiscoveryState state, DiscoveredApi? api)
     {
         lock (_lock)
         {
             _searchId++;
-            Change(ApiDiscoveryState.Found, api);
+            Change(state, api);
         }
 
         PublishChanges();

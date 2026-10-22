@@ -42,6 +42,12 @@ public static partial class DisplayableText
         public static string MissingFile(string path) =>
             $"{path} · missing";
 
+        /// <summary>
+        /// A file that is not a Unity bundle: "AssetBundles/painting/x · not a game file".
+        /// </summary>
+        public static string NotBundleFile(string path) =>
+            $"{path} · not a game file";
+
         public const string Skin = "Skin";
         public const string LoadingScreen = "Loading screen";
         public const string LoginScreen = "Login screen";
@@ -164,6 +170,7 @@ public static partial class DisplayableText
         public const string ProblemSubCategoryMissing = "Choose how the skin is animated.";
         public const string ProblemSubCategoryUnknown = "Its subcategory does not fit its category; choose again.";
         public const string ProblemGameDirectoryMissing = "A bundle without a game directory: choose the directory it belongs in.";
+        public const string ProblemFileNotBundle = "Some of its files are not game files (Unity bundles), such as an image in a game directory. Take them out of the mod's directory and import it again, or leave the mod out.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "the preview's placement reset to the middle";

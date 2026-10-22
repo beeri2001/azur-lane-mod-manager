@@ -8,7 +8,8 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 /// <summary>
 /// Finds the Api for the desktop app: the address the user typed in last time, then this PC, then the Apis that
 /// advertise themselves on the network. When none answers, it starts the Api that ships with the desktop app and waits
-/// for it; an Api on another device is never started.
+/// for it; an Api on another device is never started. An Api built from another commit is not used
+/// (<see cref="ApiDiscoveryState.OtherVersion"/>).
 /// </summary>
 public sealed class DesktopApiDiscovery : IApiDiscovery
 {
@@ -17,6 +18,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     private readonly ApiSearchState _searchState;
     private readonly SavedApiAddress _savedAddress;
     private readonly ApiIdentityChecker _identityChecker;
+    private readonly ApiBuildChecker _buildChecker;
     private readonly IApiNetworkBrowser _networkBrowser;
     private readonly IShippedApiLauncher _shippedApiLauncher;
     private readonly ApiSearchSettings _searchSettings;
@@ -39,6 +41,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         ApiSearchState searchState,
         SavedApiAddress savedAddress,
         ApiIdentityChecker identityChecker,
+        ApiBuildChecker buildChecker,
         IApiNetworkBrowser networkBrowser,
         IShippedApiLauncher shippedApiLauncher,
         ApiSearchSettings searchSettings)
@@ -46,14 +49,16 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         _searchState = searchState;
         _savedAddress = savedAddress;
         _identityChecker = identityChecker;
+        _buildChecker = buildChecker;
         _networkBrowser = networkBrowser;
         _shippedApiLauncher = shippedApiLauncher;
         _searchSettings = searchSettings;
     }
 
     /// <summary>
-    /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>
-    /// or <see cref="ApiDiscoveryState.NotFound"/>. A search that still runs is overtaken and stops reporting.
+    /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>,
+    /// <see cref="ApiDiscoveryState.OtherVersion"/> (only Apis of another build answered) or
+    /// <see cref="ApiDiscoveryState.NotFound"/>. A search that still runs is overtaken and stops reporting.
     /// </summary>
     /// <exception cref="Exception">A step failed unexpectedly; the search ended as not found first.</exception>
     public Task SearchAsync() =>
@@ -61,7 +66,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
 
     /// <summary>
     /// Use an address typed in by the user (for example "192.168.1.20" or "raspberrypi.local:5050"); a search that runs
-    /// is overtaken. The address is remembered when it answers like the Api. Returns whether it did.
+    /// is overtaken. The address is remembered when it answers like the Api. Returns whether it did; an Api of another
+    /// build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
     /// </summary>
     public async Task<bool> UseAddressAsync(string address)
     {
@@ -69,69 +75,123 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         if (baseUri is null)
             return false;
 
-        _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
+        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, _searchSettings.VerifyTimeout);
+        if (buildMatch == ApiBuildMatch.NoAnswer)
+            return false;
+
+        if (buildMatch == ApiBuildMatch.OtherBuild)
+            _searchState.ReportOtherVersion();
+        else
+            _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
+
         return true;
     }
 
     private async Task RunSearchAsync()
     {
         int searchId = _searchState.BeginSearch();
-        DiscoveredApi? api = null;
+        SearchFindings findings = new SearchFindings();
 
         try
         {
-            api = await FindRunningApiAsync(searchId) ?? await StartShippedApiAsync(searchId);
+            // Another Api on this PC holds the port the shipped one would take.
+            if (!await FindRunningApiAsync(searchId, findings) && !findings.IsLocalPortTaken)
+                await StartShippedApiAsync(searchId, findings);
         }
         finally
         {
             // Also when a step failed, so the search never stays on "searching".
-            if (api is null)
-                _searchState.TryReportNotFound(searchId);
+            if (findings.SameBuildUri is Uri baseUri)
+                _searchState.TryReportFound(searchId, new DiscoveredApi(AppIdentity.Name, baseUri));
+            else if (findings.HasOtherBuild)
+                _searchState.TryReportOtherVersion(searchId);
             else
-                _searchState.TryReportFound(searchId, api);
+                _searchState.TryReportNotFound(searchId);
         }
     }
 
-    private async Task<DiscoveredApi?> FindRunningApiAsync(int searchId)
+    // Returns whether an Api of the app's own build answered. One of another build is passed over, so an old Api on
+    // another device, or an old tray program still running, does not keep the app from finding its own.
+    private async Task<bool> FindRunningApiAsync(int searchId, SearchFindings findings)
     {
-        if (await _savedAddress.FindSavedApiAsync(_searchSettings.VerifyTimeout) is Uri savedUri)
-            return new DiscoveredApi(AppIdentity.Name, savedUri);
+        if (await _savedAddress.FindSavedApiAsync(_searchSettings.VerifyTimeout) is Uri savedUri && await IsSameBuildAsync(savedUri, findings))
+            return true;
 
         if (_searchState.IsCurrent(searchId) && await AnswersLikeApiAsync(_searchSettings.LocalBaseUri))
-            return new DiscoveredApi(AppIdentity.Name, _searchSettings.LocalBaseUri);
+        {
+            if (await IsSameBuildAsync(_searchSettings.LocalBaseUri, findings))
+                return true;
+
+            findings.IsLocalPortTaken = true;
+        }
 
         if (!_searchState.IsCurrent(searchId))
-            return null;
+            return false;
 
         // A computer can advertise several addresses (a virtual adapter's among them), so each is tried.
         IReadOnlyList<Uri> advertisedUris = await _networkBrowser.BrowseAsync(_searchSettings.NetworkSearchTime, CancellationToken.None);
         foreach (Uri advertisedUri in advertisedUris)
         {
-            if (_searchState.IsCurrent(searchId) && await AnswersLikeApiAsync(advertisedUri))
-                return new DiscoveredApi(AppIdentity.Name, advertisedUri);
+            if (_searchState.IsCurrent(searchId) && await AnswersLikeApiAsync(advertisedUri) && await IsSameBuildAsync(advertisedUri, findings))
+                return true;
         }
 
-        return null;
+        return false;
     }
 
     // Not when the search was overtaken: the user chose another Api.
-    private async Task<DiscoveredApi?> StartShippedApiAsync(int searchId)
+    private async Task StartShippedApiAsync(int searchId, SearchFindings findings)
     {
         if (!_searchState.IsCurrent(searchId) || !_shippedApiLauncher.TryStart() || !_searchState.TryReportStarting(searchId))
-            return null;
+            return;
 
         Stopwatch waited = Stopwatch.StartNew();
         while (waited.Elapsed < _searchSettings.StartTimeout && _searchState.IsCurrent(searchId))
         {
             if (await AnswersLikeApiAsync(_searchSettings.LocalBaseUri))
-                return new DiscoveredApi(AppIdentity.Name, _searchSettings.LocalBaseUri);
+            {
+                await IsSameBuildAsync(_searchSettings.LocalBaseUri, findings);
+                return;
+            }
 
             await Task.Delay(StartedApiPollInterval);
         }
+    }
 
-        return null;
+    // Notes what the Api at baseUri is in findings; returns whether it is of the app's own build.
+    private async Task<bool> IsSameBuildAsync(Uri baseUri, SearchFindings findings)
+    {
+        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, _searchSettings.VerifyTimeout);
+        if (buildMatch == ApiBuildMatch.OtherBuild)
+            findings.HasOtherBuild = true;
+
+        if (buildMatch != ApiBuildMatch.SameBuild)
+            return false;
+
+        findings.SameBuildUri = baseUri;
+        return true;
     }
 
     private Task<bool> AnswersLikeApiAsync(Uri baseUri) =>
         _identityChecker.IsApiAsync(baseUri, _searchSettings.VerifyTimeout);
+
+    // What one search came across on its way.
+    private sealed class SearchFindings
+    {
+        /// <summary>
+        /// The Api of the app's own build that answered, which ends the search; null while none did.
+        /// </summary>
+        public Uri? SameBuildUri { get; set; }
+
+        /// <summary>
+        /// Whether an Api of another build answered somewhere.
+        /// </summary>
+        public bool HasOtherBuild { get; set; }
+
+        /// <summary>
+        /// Whether an Api of another build (or one whose build is unknown) answered on this PC, so the shipped one
+        /// cannot take its port.
+        /// </summary>
+        public bool IsLocalPortTaken { get; set; }
+    }
 }

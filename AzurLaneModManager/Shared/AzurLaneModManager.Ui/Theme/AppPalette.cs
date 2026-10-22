@@ -34,6 +34,9 @@ public static class AppPalette
         public const string Warning = "#EF6C00";
         public const string Problem = "#C62828";
         public const string NotInstalled = "#616161";
+
+        /// <summary>Something new the user may take or leave, such as a newer version: no problem, so not a warning colour.</summary>
+        public const string Available = "#0288D1";
     }
 
     /// <summary>Shizuku states.</summary>

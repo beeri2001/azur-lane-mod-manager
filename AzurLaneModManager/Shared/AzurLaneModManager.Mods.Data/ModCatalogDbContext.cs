@@ -21,6 +21,8 @@ public class ModCatalogDbContext : DbContext
 
     public DbSet<ModInstallState> ModInstallStates => Set<ModInstallState>();
 
+    public DbSet<InstalledModFile> InstalledModFiles => Set<InstalledModFile>();
+
     public DbSet<Character> Characters => Set<Character>();
 
     public DbSet<CharacterSkin> CharacterSkins => Set<CharacterSkin>();

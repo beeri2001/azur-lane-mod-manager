@@ -8,9 +8,9 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// The home page: status cards for the mod server, unfinished uploads and the library's storage, the mod library tile, and
-/// the import and maintenance actions. The mod server's card follows the search for it, the unfinished uploads' card the
-/// mod server's drafts; the storage's card comes later.
+/// The home page: status cards for the mod server, unfinished uploads, the library's storage and updates, the mod library
+/// tile, and the import and maintenance actions. The mod server's card follows the search for it, the unfinished uploads'
+/// card the mod server's drafts, the updates' card the update check; the storage's card comes later.
 /// </summary>
 public sealed class HomeViewModel : ViewModelBase
 {
@@ -28,6 +28,11 @@ public sealed class HomeViewModel : ViewModelBase
 
     public StatusCard StorageCard { get; }
 
+    /// <summary>
+    /// Whether a newer version is available; the same card the settings show.
+    /// </summary>
+    public StatusCard UpdatesCard { get; }
+
     public ICommand OpenLibraryCommand { get; }
 
     public ICommand OpenImportCommand { get; }
@@ -41,6 +46,7 @@ public sealed class HomeViewModel : ViewModelBase
         SectionNavigator sectionNavigator,
         ModServerCardViewModel modServerCard,
         UnfinishedUploadsViewModel unfinishedUploads,
+        UpdateCardViewModel updateCard,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -49,6 +55,7 @@ public sealed class HomeViewModel : ViewModelBase
 
         ModServerCard = modServerCard.Card;
         UploadsCard = unfinishedUploads.Card;
+        UpdatesCard = updateCard.Card;
         OpenLibraryCommand = CreateSectionCommand("Opening the mod library", DesktopSection.ModLibrary);
         OpenImportCommand = CreateSectionCommand("Opening the import", DesktopSection.Import);
         OpenMaintenanceCommand = CreateSectionCommand("Opening the maintenance", DesktopSection.Settings);

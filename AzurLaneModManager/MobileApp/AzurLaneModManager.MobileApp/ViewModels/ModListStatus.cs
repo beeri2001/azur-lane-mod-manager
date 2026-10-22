@@ -12,6 +12,9 @@ public enum ModListStatus
     BrokenInstall = 12,
     NoLongerApplied = 13,
 
+    /// <summary>The mod is installed, but its files changed since (an edit on the Api): the game has the earlier version.</summary>
+    InstalledOutdated = 14,
+
     #endregion
 
     #region Not installable yet

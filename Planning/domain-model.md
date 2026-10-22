@@ -27,9 +27,10 @@ both work through `ModCatalogDatabase`, which creates the database on first use 
 root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
 cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choices made while building it:
 - The install state is a separate class, referenced from `Mod.InstallState` (one per mod). It stores a `Status`
-  of `NotInstalled` / `Installed` / `Installing` / `Uninstalling` / `BrokenInstall` / `NoLongerApplied` - nothing
-  else (an earlier `DesiredInstalled` field and a derived "Pending" status were removed 2026-09-27: nothing ever
-  read them once the install state became phone-only and atomic, see decision 1 below).
+  of `NotInstalled` / `Installed` / `Installing` / `Uninstalling` / `BrokenInstall` / `NoLongerApplied` (an earlier
+  `DesiredInstalled` field and a derived "Pending" status were removed 2026-09-27: nothing ever read them once the
+  install state became phone-only and atomic, see decision 1 below), and since 2026-10-22 the files the last install
+  wrote into the game (`InstalledModFile`: path, hash, length; schema version 7).
 - Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
   for the Api's conflict counter.
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
@@ -237,9 +238,14 @@ progress instead of a stale value):
   the files that did get written). A single boolean can't express this.
 - **No longer applied** - the game updated and replaced a bundle the mod had written. Detected by a cheap
   check (see below), not a full hash scan.
+- **Installed - outdated** (built 2026-10-22; not a stored status but worked out by the phone) - the mod is installed,
+  but its files changed since (an edit on the Api, brought over by a sync), so the game still has the version that was
+  installed. The install state's record of the written files differs from the mod's files by path or hash; an edit of
+  only the details does not count. Installing it again takes out the files the edit removed and writes the new version.
 
 **Detecting a game update (built 2026-09-27, on the phone only):** the size and hash of the mod's file(s) on disk are
-compared against what the mod says it wrote; a mismatch (or a missing file) means "no longer applied". Run once for
+compared against what its install wrote (since 2026-10-22 the recorded files, so an edit since does not count as a
+game update); a mismatch (or a missing file) means "no longer applied". Run once for
 every installed mod whenever the library page opens. (The `mod-detection-via-ownership` memory's idea - telling a
 modded file from a genuine one by which uid wrote it - was considered but this is what got built; ownership is still a
 useful signal for other purposes, and Azur Lane's own `hashes*.csv` manifest files, found 2026-09-27, are a further

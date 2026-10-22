@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.AppStorage\AzurLaneModManager.AppStorage.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Bundles\AzurLaneModManager.Bundles.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />

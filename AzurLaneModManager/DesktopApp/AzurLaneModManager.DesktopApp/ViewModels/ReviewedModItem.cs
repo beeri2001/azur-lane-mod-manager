@@ -27,7 +27,8 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewProblem.CategoryUnknown] = DisplayableText.Import.ProblemCategoryUnknown,
         [ModReviewProblem.SubCategoryMissing] = DisplayableText.Import.ProblemSubCategoryMissing,
         [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown,
-        [ModReviewProblem.GameDirectoryMissing] = DisplayableText.Import.ProblemGameDirectoryMissing
+        [ModReviewProblem.GameDirectoryMissing] = DisplayableText.Import.ProblemGameDirectoryMissing,
+        [ModReviewProblem.FileNotBundle] = DisplayableText.Import.ProblemFileNotBundle
     };
 
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
@@ -157,11 +158,12 @@ public sealed class ReviewedModItem : ObservableObject
         DescribeKind(Mod);
 
     /// <summary>
-    /// The mod's files by the game path they get, or by their name while their game directory is unknown; for an
-    /// exported mod, those that changed since the export and, after them, those that are missing, as warnings.
+    /// The mod's files by the game path they get, or by their name while their game directory is unknown; those that
+    /// are not game files, and for an exported mod those that changed since the export and, after them, those that are
+    /// missing, as warnings.
     /// </summary>
     public IReadOnlyList<ReviewedFileLine> FileLines =>
-        DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths);
+        DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths, Mod.NotBundlePaths);
 
     /// <summary>
     /// What the importer left out of the mod's own directory (notes, other images), by path within it.
@@ -242,6 +244,15 @@ public sealed class ReviewedModItem : ObservableObject
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
         GameDirectoryChoices = CreateChoices(gameDirectoryQuery, selectGameDirectoryCommand);
         ShowKind();
+    }
+
+    /// <summary>
+    /// Note the files that are not Unity bundles (<see cref="ReviewedMod.MarkNotBundles"/>); the file lines show them.
+    /// </summary>
+    public void MarkNotBundles(IEnumerable<string> sourcePaths)
+    {
+        Mod.MarkNotBundles(sourcePaths);
+        OnPropertyChanged(nameof(FileLines));
     }
 
     /// <summary>
@@ -362,11 +373,12 @@ public sealed class ReviewedModItem : ObservableObject
         return DisplayableText.Import.ProposedModDetails(kind, mod.Files.Count);
     }
 
-    private static IReadOnlyList<ReviewedFileLine> DescribeFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> missingFilePaths)
+    private static IReadOnlyList<ReviewedFileLine> DescribeFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> missingFilePaths, IReadOnlySet<string> notBundlePaths)
     {
         IEnumerable<ReviewedFileLine> fileQuery =
             from file in files
-            select new ReviewedFileLine(DescribeFile(file), file.IsChangedSinceExport);
+            let isNotBundle = notBundlePaths.Contains(file.SourcePath)
+            select new ReviewedFileLine(DescribeFile(file, isNotBundle), file.IsChangedSinceExport || isNotBundle);
 
         IEnumerable<ReviewedFileLine> missingQuery =
             from path in missingFilePaths
@@ -375,9 +387,12 @@ public sealed class ReviewedModItem : ObservableObject
         return [.. fileQuery, .. missingQuery];
     }
 
-    private static string DescribeFile(ProposedFile file)
+    private static string DescribeFile(ProposedFile file, bool isNotBundle)
     {
         string text = file.TargetPath ?? $"{file.FileName} · {DisplayableText.Import.GameDirectoryUnknown}";
+
+        if (isNotBundle)
+            return DisplayableText.Import.NotBundleFile(text);
 
         return file.IsChangedSinceExport ? DisplayableText.Import.ChangedFile(text) : text;
     }

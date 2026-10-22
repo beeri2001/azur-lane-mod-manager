@@ -13,6 +13,9 @@ public static partial class DisplayableText
         public const string NotConnected = "Not connected to the mod server.";
         public const string NotConnectedTitle = "Not connected to the mod server";
         public const string NotConnectedHint = "The mods cannot be shown until the app finds the mod server.";
+        public const string VersionMismatch = "The app and the mod server are different versions.";
+        public const string VersionMismatchTitle = "Version mismatch";
+        public const string VersionMismatchHint = "This app only works with a mod server of its own version. Install the same release of both, then search again.";
         public const string SearchAgain = "Search again";
         public const string LoadFailed = "The mod server's library could not be read.";
 

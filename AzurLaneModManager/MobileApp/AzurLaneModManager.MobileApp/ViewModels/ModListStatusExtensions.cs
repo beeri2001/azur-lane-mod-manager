@@ -11,6 +11,7 @@ public static class ModListStatusExtensions
         [ModListStatus.Installed] = DisplayableText.Mod.StatusInstalled,
         [ModListStatus.BrokenInstall] = DisplayableText.Mod.StatusBrokenInstall,
         [ModListStatus.NoLongerApplied] = DisplayableText.Mod.StatusNoLongerApplied,
+        [ModListStatus.InstalledOutdated] = DisplayableText.Mod.StatusInstalledOutdated,
         [ModListStatus.NotFullySynced] = DisplayableText.Mod.StatusNotFullySynced,
         [ModListStatus.Installing] = DisplayableText.Mod.StatusInstalling,
         [ModListStatus.Uninstalling] = DisplayableText.Mod.StatusUninstalling,
@@ -23,6 +24,8 @@ public static class ModListStatusExtensions
         [ModListStatus.Installed] = AppColors.StatusInstalled,
         [ModListStatus.BrokenInstall] = AppColors.StatusProblem,
         [ModListStatus.NoLongerApplied] = AppColors.StatusWarning,
+        // A newer version of the mod is news, not a problem: the earlier one still works.
+        [ModListStatus.InstalledOutdated] = AppColors.StatusAvailable,
         [ModListStatus.NotFullySynced] = AppColors.StatusPending,
         [ModListStatus.Installing] = AppColors.StatusPending,
         [ModListStatus.Uninstalling] = AppColors.StatusPending,

@@ -151,7 +151,7 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
 
     private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
     {
-        if (discoveryChange.State is ApiDiscoveryState.Found or ApiDiscoveryState.NotFound)
+        if (discoveryChange.State is ApiDiscoveryState.Found or ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion)
             await LoadAsync();
     }
 }

@@ -10,7 +10,8 @@ namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
 /// <summary>
 /// Finds the Api on the local network by itself: the Api advertises an mDNS/DNS-SD service and Android's
-/// <see cref="NsdManager"/> browses for it. A found service is only accepted after the address answered like the Api.
+/// <see cref="NsdManager"/> browses for it. A found service is only accepted after the address answered like the Api, and
+/// an Api built from another commit is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
 /// </summary>
 public sealed class MobileApiDiscovery : IApiDiscovery
 {
@@ -27,18 +28,23 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     private readonly ApiSearchState _searchState;
     private readonly SavedApiAddress _savedAddress;
     private readonly ApiIdentityChecker _identityChecker;
+    private readonly ApiBuildChecker _buildChecker;
     private readonly NsdManager _nsdManager;
     // Guards Android's discovery and the queue of services to resolve; the search's own state is in the ApiSearchState.
     private readonly Lock _lock = new();
     private readonly Queue<NsdServiceInfo> _servicesToResolve = new();
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
+    // The search in which an Api of another build answered; it ends as the other version when no Api of the app's own
+    // build answers before it gives up.
+    private int _otherBuildSearchId = -1;
 
-    public MobileApiDiscovery(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker)
+    public MobileApiDiscovery(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker, ApiBuildChecker buildChecker)
     {
         _searchState = searchState;
         _savedAddress = savedAddress;
         _identityChecker = identityChecker;
+        _buildChecker = buildChecker;
 
         _nsdManager = (NsdManager)(Android.App.Application.Context.GetSystemService(Context.NsdService)
             ?? throw new InvalidOperationException("Android has no network service discovery."));
@@ -49,7 +55,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     public DiscoveredApi? Api => _searchState.Api;
 
     /// <summary>
-    /// Start (or restart) looking for the Api. Gives up with <see cref="ApiDiscoveryState.NotFound"/> after a while.
+    /// Start (or restart) looking for the Api. Gives up after a while: with <see cref="ApiDiscoveryState.OtherVersion"/>
+    /// when only Apis of another build answered, otherwise with <see cref="ApiDiscoveryState.NotFound"/>.
     /// </summary>
     public void Start()
     {
@@ -101,7 +108,12 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     {
         await Task.Delay(SearchTimeout);
 
-        if (!_searchState.TryReportNotFound(searchId))
+        bool hasOtherBuild;
+        lock (_lock)
+            hasOtherBuild = _otherBuildSearchId == searchId;
+
+        bool isReported = hasOtherBuild ? _searchState.TryReportOtherVersion(searchId) : _searchState.TryReportNotFound(searchId);
+        if (!isReported)
             return;
 
         lock (_lock)
@@ -187,7 +199,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
     /// <summary>
     /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:5050"), for networks where the
-    /// automatic search cannot work. The address is remembered when it answers like the Api. Returns whether it did.
+    /// automatic search cannot work. The address is remembered when it answers like the Api. Returns whether it did; an
+    /// Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
     /// </summary>
     public async Task<bool> UseAddressAsync(string address)
     {
@@ -199,8 +212,16 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             return false;
         }
 
-        _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
-        OnFound(AppIdentity.Name, baseUri, "typed address");
+        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, ApiIdentityChecker.DefaultTimeout);
+        if (buildMatch == ApiBuildMatch.NoAnswer)
+            return false;
+
+        if (buildMatch == ApiBuildMatch.OtherBuild)
+            _searchState.ReportOtherVersion();
+        else
+            _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
+
+        OnFound(AppIdentity.Name, baseUri, $"typed address, {buildMatch}");
         return true;
     }
 
@@ -218,15 +239,29 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     private async Task TrySavedAddressAsync(int searchId)
     {
         if (await _savedAddress.FindSavedApiAsync(ApiIdentityChecker.DefaultTimeout) is Uri baseUri)
-            SetFound(searchId, AppIdentity.Name, baseUri, "saved address");
+            await SetFoundAsync(searchId, AppIdentity.Name, baseUri, "saved address");
     }
 
     // Only counts while the search is still the current one; the first answer that counts finishes it, so the others that
-    // arrive after it are ignored.
-    private void SetFound(int searchId, string name, Uri baseUri, string route)
+    // arrive after it are ignored. An Api of another build does not finish it: an old one (on another device) must not
+    // keep the app from its own, so it is only noted, for when the search gives up. One that stopped answering since it
+    // was found does not count.
+    private async Task SetFoundAsync(int searchId, string name, Uri baseUri, string route)
     {
-        if (_searchState.TryReportFound(searchId, new DiscoveredApi(name, baseUri)))
+        if (!_searchState.IsCurrent(searchId))
+            return;
+
+        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, ApiIdentityChecker.DefaultTimeout);
+        if (buildMatch == ApiBuildMatch.OtherBuild)
+        {
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"{baseUri} is the Api, but of another build ({route}).");
+            lock (_lock)
+                _otherBuildSearchId = searchId;
+        }
+        else if (buildMatch == ApiBuildMatch.SameBuild && _searchState.TryReportFound(searchId, new DiscoveredApi(name, baseUri)))
+        {
             OnFound(name, baseUri, route);
+        }
     }
 
     // The search that ended with this Api (or was overtaken by it) no longer needs its discovery.
@@ -275,7 +310,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
                 // A plain connect first: only an address with the port open gets the (much heavier) HTTP request.
                 if (await IsPortOpenAsync(candidate) && await AnswersLikeApiAsync(candidate, ScanAnswerTimeout, logFailure: false))
-                    SetFound(searchId, AppIdentity.Name, candidate, route);
+                    await SetFoundAsync(searchId, AppIdentity.Name, candidate, route);
             }
             finally
             {
@@ -381,7 +416,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
                 Uri baseUri = new($"http://{address}:{serviceInfo.Port}");
                 if (await AnswersLikeApiAsync(baseUri))
                 {
-                    SetFound(searchId, serviceInfo.ServiceName ?? AppIdentity.Name, baseUri, "mDNS");
+                    await SetFoundAsync(searchId, serviceInfo.ServiceName ?? AppIdentity.Name, baseUri, "mDNS");
                     return;
                 }
             }

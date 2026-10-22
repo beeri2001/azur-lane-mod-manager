@@ -42,13 +42,22 @@ public sealed class ModLibraryViewModel : ViewModelBase
     {
         [UnavailableReason.Searching] = DisplayableText.ModList.Loading,
         [UnavailableReason.NotConnected] = DisplayableText.DesktopLibrary.NotConnected,
+        [UnavailableReason.OtherVersion] = DisplayableText.DesktopLibrary.VersionMismatch,
         [UnavailableReason.LoadFailed] = DisplayableText.DesktopLibrary.LoadFailed,
+    };
+    // The heading and the line of the panel that says the library cannot be read from the mod server.
+    private static readonly IReadOnlyDictionary<UnavailableReason, (string Title, string Hint)> NotConnectedTexts = new Dictionary<UnavailableReason, (string Title, string Hint)>
+    {
+        [UnavailableReason.NotConnected] = (DisplayableText.DesktopLibrary.NotConnectedTitle, DisplayableText.DesktopLibrary.NotConnectedHint),
+        [UnavailableReason.OtherVersion] = (DisplayableText.DesktopLibrary.VersionMismatchTitle, DisplayableText.DesktopLibrary.VersionMismatchHint)
     };
     // Why the last load shows no mods although there may be some, or null when it read the catalog.
     private UnavailableReason? _unavailableReason;
     private string _emptyText = DisplayableText.ModList.Loading;
     private bool _hasNoCards = true;
     private bool _isNotConnected;
+    private string _notConnectedTitle = DisplayableText.DesktopLibrary.NotConnectedTitle;
+    private string _notConnectedHint = DisplayableText.DesktopLibrary.NotConnectedHint;
     // The card a Shift+click selects from: the last one clicked to select or deselect.
     private ModCard? _selectionAnchor;
     private int _selectedCount;
@@ -83,13 +92,32 @@ public sealed class ModLibraryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the search for the mod server ended without finding it, so the library cannot be read: the page says so
-    /// with a way to search again (<see cref="SearchAgainCommand"/>), instead of <see cref="EmptyText"/>.
+    /// Whether the search for the mod server ended without finding it, or found one of another version, so the library
+    /// cannot be read: the page says so (<see cref="NotConnectedTitle"/>, <see cref="NotConnectedHint"/>) with a way to
+    /// search again (<see cref="SearchAgainCommand"/>), instead of <see cref="EmptyText"/>.
     /// </summary>
     public bool IsNotConnected
     {
         get => _isNotConnected;
         private set => SetProperty(ref _isNotConnected, value);
+    }
+
+    /// <summary>
+    /// The heading of the panel <see cref="IsNotConnected"/> shows: not connected, or the mod server is another version.
+    /// </summary>
+    public string NotConnectedTitle
+    {
+        get => _notConnectedTitle;
+        private set => SetProperty(ref _notConnectedTitle, value);
+    }
+
+    /// <summary>
+    /// The line under <see cref="NotConnectedTitle"/>, saying what to do.
+    /// </summary>
+    public string NotConnectedHint
+    {
+        get => _notConnectedHint;
+        private set => SetProperty(ref _notConnectedHint, value);
     }
 
     public ICommand SearchAgainCommand { get; }
@@ -328,11 +356,15 @@ public sealed class ModLibraryViewModel : ViewModelBase
         {
             // While the mod server is looked for, the search's end loads the library again: until then the cards that
             // show stay, or the library says it is still loading.
-            bool isSearching = _discovery.State != ApiDiscoveryState.NotFound;
+            ApiDiscoveryState state = _discovery.State;
+            bool isSearching = state is not (ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion);
             if (isSearching && _allCards.Count > 0)
                 return;
 
-            ShowUnavailable(isSearching ? UnavailableReason.Searching : UnavailableReason.NotConnected);
+            if (isSearching)
+                ShowUnavailable(UnavailableReason.Searching);
+            else
+                ShowUnavailable(state == ApiDiscoveryState.OtherVersion ? UnavailableReason.OtherVersion : UnavailableReason.NotConnected);
             return;
         }
 
@@ -437,7 +469,16 @@ public sealed class ModLibraryViewModel : ViewModelBase
             ? UnavailableTexts[reason]
             : _allCards.Count == 0 ? DisplayableText.ModList.NoMods : DisplayableText.ModList.NoMatches;
         HasNoCards = matches.Count == 0;
-        IsNotConnected = _unavailableReason == UnavailableReason.NotConnected;
+        if (_unavailableReason is UnavailableReason notConnectedReason && NotConnectedTexts.TryGetValue(notConnectedReason, out (string Title, string Hint) notConnectedTexts))
+        {
+            NotConnectedTitle = notConnectedTexts.Title;
+            NotConnectedHint = notConnectedTexts.Hint;
+            IsNotConnected = true;
+        }
+        else
+        {
+            IsNotConnected = false;
+        }
         KeepSelectionToShownCards();
     }
 
@@ -645,6 +686,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
         Searching = 10,
         NotConnected = 11,
+        OtherVersion = 12,
 
         #endregion
 

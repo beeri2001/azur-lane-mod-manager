@@ -22,7 +22,8 @@ sidebar (`SidebarPage`) as a fixed 240-wide pane on the left (Windows' fold-away
 Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so a section keeps its pages while another
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
-three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
+four status cards (mod server, unfinished uploads, library storage, and since 2026-10-21 updates, whose
+`UpdateCardViewModel` the settings show too; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
 counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
@@ -47,9 +48,15 @@ and the search waits up to 20 seconds for it (`ApiDiscoveryState.Starting`); wit
 step fails, the search ends as not found. A new search, or a typed address (`UseAddressAsync`, checked and remembered;
 the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
-(`ModServerCardViewModel`): searching, starting, connected (with the address) or not found; clicking it searches again
-when it was not found, and otherwise opens the settings. The mDNS browser only takes answers for the Api's service type,
-and finds nothing when mDNS cannot be used.
+(`ModServerCardViewModel`): searching, starting, connected (with the address, or light blue with "Newer version
+available" when the update check found one: no warning, as staying on a version is the user's choice) or not found;
+clicking it searches again when it was not found or is another version, and otherwise opens the settings. The mDNS
+browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
+the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);
+otherwise the search ends as `ApiDiscoveryState.OtherVersion`, the card is red with "Version mismatch" (app and mod
+server differ), and the library says so in place of "not connected". An Api of another build is passed over, so an old
+one on another device, or an old tray program still running, does not keep the app from finding its own; the shipped
+Api is not started while another answers on this PC.
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
@@ -225,7 +232,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
   desktop app's "save as new mod" duplicates the mod, then edits the copy.
 - ~~**The small card image**~~ (upload and download): built 2026-10-20 with the preview's placement (step 5, part 1;
   [api.md](api.md), "The card image and the preview's placement").
-- Later: the version check ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16).
+- ~~**The version check**~~ ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16): built
+  2026-10-21, `GET /version` and the discovery's `OtherVersion` (see "The connection to the mod server").
 
 ### The order to build it in (agreed 2026-10-16)
 
@@ -370,7 +378,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       (`ModFilesProblem`: no files left, an added file without a game directory), and its edit start keeps the
       unchanged files and announces the sent ones. `AddedFileFinder` turns what was dropped or chosen into files: a
       directory gives the files in the game directories below it, so a mod's whole directory can be dropped and its
-      preview and notes are left out. `ModEditService` sends the files and the preview with one progress step each
+      preview and notes are left out; since 2026-10-21 a file that is not a Unity bundle is neither added nor taken as
+      a replacement, and the page names it ([game-file-signature-check.md](Backlog/game-file-signature-check.md)).
+      `ModEditService` sends the files and the preview with one progress step each
       (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
       be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each
       game file row says whether it is new or replaced and where from, with Replace (Windows' picker, or a file

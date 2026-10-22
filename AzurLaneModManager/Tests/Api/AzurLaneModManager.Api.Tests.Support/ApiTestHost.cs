@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
@@ -148,14 +149,16 @@ public sealed class ApiTestHost : IAsyncDisposable
     }
 
     private static void ConfigureHost(IWebHostBuilder builder) =>
-        builder.ConfigureTestServices(RemoveAdvertiser);
+        builder.ConfigureTestServices(KeepOffTheNetwork);
 
-    // No mDNS announcements from tests.
-    private static void RemoveAdvertiser(IServiceCollection services)
+    // No mDNS announcements from tests, and no questions to GitHub: its client answers as if GitHub could not be reached.
+    private static void KeepOffTheNetwork(IServiceCollection services)
     {
         ServiceDescriptor? advertiser = services.FirstOrDefault(IsAdvertiser);
         if (advertiser is not null)
             services.Remove(advertiser);
+
+        services.AddSingleton(new GitHubReleaseClient(new HttpClient(new UnreachableHandler())));
 
         static bool IsAdvertiser(ServiceDescriptor descriptor) =>
             descriptor.ImplementationType == typeof(ApiAdvertiser);
@@ -168,5 +171,11 @@ public sealed class ApiTestHost : IAsyncDisposable
 
         if (!fullPath.StartsWith(directoryWithSeparator, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"The Api stores data at '{fullPath}', outside the test's '{dataDirectory}'.");
+    }
+
+    private sealed class UnreachableHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new HttpRequestException("The tests do not reach GitHub.");
     }
 }

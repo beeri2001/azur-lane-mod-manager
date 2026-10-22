@@ -9,7 +9,7 @@ public sealed class ReviewedFileLine
     public string Text { get; }
 
     /// <summary>
-    /// Whether the line is in the warning's colour: the file changed since the export, or is missing.
+    /// Whether the line is in the warning's colour: the file changed since the export, is missing, or is not a game file.
     /// </summary>
     public bool IsWarning { get; }
 
