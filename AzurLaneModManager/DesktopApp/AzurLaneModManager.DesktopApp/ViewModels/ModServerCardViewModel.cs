@@ -20,6 +20,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
     private readonly DesktopApiDiscovery _discovery;
     private readonly SectionNavigator _sectionNavigator;
     private readonly UpdateCheckService _updateCheckService;
+    private readonly UpdateCardViewModel _updateCard;
 
     public StatusCard Card { get; }
 
@@ -27,6 +28,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         SectionNavigator sectionNavigator,
         UpdateCheckService updateCheckService,
+        UpdateCardViewModel updateCard,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -35,6 +37,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
         _discovery = discovery;
         _sectionNavigator = sectionNavigator;
         _updateCheckService = updateCheckService;
+        _updateCard = updateCard;
 
         Card = new StatusCard(DisplayableText.Desktop.ModServer, CreateAsyncCommand("Clicking the mod server's status", OpenAsync));
 
@@ -43,10 +46,17 @@ public sealed class ModServerCardViewModel : ViewModelBase
         Show(_discovery.State, _discovery.Api);
     }
 
-    private Task OpenAsync() =>
-        _discovery.State is ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion
-            ? _discovery.SearchAsync()
-            : _sectionNavigator.ShowAsync(DesktopSection.Settings);
+    // With a newer version available, the settings open scrolled to the update row.
+    private Task OpenAsync()
+    {
+        if (_discovery.State is ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion)
+            return _discovery.SearchAsync();
+
+        if (_discovery.State == ApiDiscoveryState.Found && _updateCheckService.Status.State == UpdateState.NewerVersion)
+            _updateCard.RequestShow();
+
+        return _sectionNavigator.ShowAsync(DesktopSection.Settings);
+    }
 
     private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         Show(discoveryChange.State, discoveryChange.Api);

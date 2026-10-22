@@ -31,7 +31,8 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   both on their mod server card; with a link to the release's page.
 - A newer version is not a problem (2026-10-22): the user may stay on the older one. So it is light blue (the palette's
   `Status.Available`), never orange or red: the mod server card says "Connected" with "Newer version available", and a
-  tap or click on it opens the settings. A setting to skip one version is
+  tap or click on it opens the settings, scrolled to the Updates row (`UpdateCardViewModel.RequestShow`, which the
+  settings page takes when it appears, or at once when it shows already). A setting to skip one version is
   [skip-newer-version.md](skip-newer-version.md).
 
 ## Done

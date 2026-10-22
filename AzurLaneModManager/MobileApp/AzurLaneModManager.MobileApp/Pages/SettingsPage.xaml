@@ -103,7 +103,7 @@
         <!--#endregion -->
     </ContentPage.Resources>
 
-    <ScrollView>
+    <ScrollView x:Name="SettingsScroll">
         <VerticalStackLayout Padding="16,20"
                              Spacing="10"
                              MaximumWidthRequest="520"
@@ -220,7 +220,8 @@
                     Padding="0">
                 <VerticalStackLayout Spacing="0">
                     <!--#region Updates -->
-                    <Grid ColumnDefinitions="Auto,*"
+                    <Grid x:Name="UpdatesRow"
+                          ColumnDefinitions="Auto,*"
                           ColumnSpacing="14"
                           Padding="14">
                         <Grid.GestureRecognizers>

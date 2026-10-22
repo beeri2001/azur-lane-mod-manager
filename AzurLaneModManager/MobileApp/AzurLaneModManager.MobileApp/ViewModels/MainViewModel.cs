@@ -52,6 +52,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
     private readonly UpdateCheckService _updateCheckService;
+    private readonly UpdateCardViewModel _updateCard;
     private readonly RelayCommand _openGameCommand;
     private bool _startupDone;
     private bool _isGameInstalled;
@@ -125,6 +126,7 @@ public sealed class MainViewModel : ViewModelBase
         INavigationService navigationService,
         IGameLauncher gameLauncher,
         UpdateCheckService updateCheckService,
+        UpdateCardViewModel updateCard,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
@@ -137,6 +139,7 @@ public sealed class MainViewModel : ViewModelBase
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
         _updateCheckService = updateCheckService;
+        _updateCard = updateCard;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
         AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
@@ -179,11 +182,13 @@ public sealed class MainViewModel : ViewModelBase
         await RefreshLibraryCountsAsync();
     }
 
-    // With a newer version available the settings show it; otherwise the mod server is searched for again.
+    // With a newer version available the settings show it, scrolled to the update row; otherwise the mod server is
+    // searched for again.
     private async Task TapApiCardAsync()
     {
         if (_apiDiscovery.State == ApiDiscoveryState.Found && IsNewerVersionAvailable())
         {
+            _updateCard.RequestShow();
             await _navigationService.PushAsync<SettingsViewModel>();
             return;
         }

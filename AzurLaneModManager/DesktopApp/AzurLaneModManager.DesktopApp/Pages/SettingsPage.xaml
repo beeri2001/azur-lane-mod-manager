@@ -64,7 +64,7 @@
         <!--#endregion -->
     </ContentPage.Resources>
 
-    <ScrollView>
+    <ScrollView x:Name="SettingsScroll">
         <VerticalStackLayout Padding="40,32"
                              Spacing="10">
             <Label Text="{x:Static texts:DisplayableText+Desktop.Settings}"
@@ -178,7 +178,8 @@
                 <Border Style="{StaticResource SettingsCard}">
                     <VerticalStackLayout Spacing="0">
                         <!--#region Updates -->
-                        <Grid ColumnDefinitions="Auto,*"
+                        <Grid x:Name="UpdatesRow"
+                              ColumnDefinitions="Auto,*"
                               ColumnSpacing="14"
                               Padding="14">
                             <Grid.GestureRecognizers>

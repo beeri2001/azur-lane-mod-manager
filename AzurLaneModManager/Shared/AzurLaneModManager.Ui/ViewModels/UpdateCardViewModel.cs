@@ -17,8 +17,14 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private readonly UpdateCheckService _updateCheckService;
     private readonly IApiDiscovery _discovery;
     private readonly ILauncher _launcher;
+    private bool _isShowRequested;
 
     public StatusCard Card { get; }
+
+    /// <summary>
+    /// The settings were asked to bring the update row into view (<see cref="RequestShow"/>).
+    /// </summary>
+    public event EventHandler? ShowRequested;
 
     // A click on the desktop, a tap on the phone.
     private static string OpenReleaseHint =>
@@ -58,6 +64,28 @@ public sealed class UpdateCardViewModel : ViewModelBase
                 errorReporter.Report(exception, "Checking for a newer version");
             }
         }
+    }
+
+    /// <summary>
+    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's "Newer version
+    /// available" just before the settings open: the page takes the request when it appears (<see cref="TryTakeShowRequest"/>),
+    /// or at once when it shows already (<see cref="ShowRequested"/>).
+    /// </summary>
+    public void RequestShow()
+    {
+        _isShowRequested = true;
+        ShowRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Whether the update row was asked to come into view; a request is taken once.
+    /// </summary>
+    public bool TryTakeShowRequest()
+    {
+        bool isShowRequested = _isShowRequested;
+        _isShowRequested = false;
+
+        return isShowRequested;
     }
 
     private DiscoveredApi? FindApi() =>
