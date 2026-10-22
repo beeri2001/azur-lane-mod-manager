@@ -401,6 +401,18 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       preview as sent); then a file and the preview removed and saved (revision 4). Drops cannot be tested in the
       sandbox; the user tried them on this PC: a file on a row, a mod's directory and a loose file on the files' drop
       area, an image on the preview's card and on the preview, and the window refusing drags elsewhere.
+      Changed 2026-10-22 (user), now that every bundle names its game path inside it
+      ([game-file-from-bundle-contents.md](Backlog/game-file-from-bundle-contents.md)): an added file goes to the game
+      path its bundle names (`UnityBundleIdentityReader`), whatever it is called and wherever it comes from, and
+      replaces the mod's file with that path; when its name or game directory says otherwise, its row says so in
+      orange ("Named 'Downloads\duisburg_rigging' on this PC, but the bundle is painting/duyisibao_tex"). So the rows
+      no longer take a drop and have no Replace, and the game directory choice is gone, as is the guess from the
+      directory or the mod's files with the same name. A file that is not a bundle, a damaged bundle or a file that
+      cannot be opened is listed as a row of its own with what is wrong in red, without a dialog, and the mod cannot
+      be saved until it is removed (`EditedModFileProblem`, `ModFilesProblem.UnusableFiles`). Each row shows the whole
+      game path with the size after it on one line. Checked in the Windows Sandbox with Windows' picker: a renamed
+      bundle and one from the wrong game directory replaced the right files with the note, a new one was added, a PNG
+      and a cut-short bundle blocked Save until removed.
    4. "Save as new mod" (the mod is duplicated, then the copy edited, see "What the Api still needs") and deleting a
       mod, after asking.
       Done 2026-10-19 (user, 2026-10-19: Save as new mod in the changes card, the page then shows the copy, Delete in

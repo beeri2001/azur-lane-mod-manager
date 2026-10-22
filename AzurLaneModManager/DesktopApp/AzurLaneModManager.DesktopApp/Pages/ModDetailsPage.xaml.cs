@@ -10,10 +10,10 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 
 /// <summary>
 /// A mod's details, opened from the library: the preview with the name on the left, what the catalog knows (to edit),
-/// the game files and the preview on the right. Files dropped from the Explorer on a game file replace it, on the area
-/// below the files are added, and on the preview (the image on the left, or its card) replace the preview. Left with
-/// unsaved changes, it asks first: by its back button, and when the sidebar's library is chosen again
-/// (<see cref="ILeaveConfirmation"/>).
+/// the game files and the preview on the right. Files dropped from the Explorer on the area below the files are added
+/// (replacing a game file with the same game path), and on the preview (the image on the left, or its card) replace the
+/// preview. Left with unsaved changes, it asks first: by its back button, and when the sidebar's library is chosen
+/// again (<see cref="ILeaveConfirmation"/>).
 /// </summary>
 public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 {
@@ -66,16 +66,6 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 
         scrollViewer.IsTabStop = true;
         scrollViewer.UseSystemFocusVisuals = false;
-    }
-
-    private void OnFileDragOver(object? sender, DragEventArgs eventArgs) =>
-        _droppedPathReader.AcceptDrag(eventArgs, DisplayableText.ModEditing.DropReplaceCaption);
-
-    // The row's binding context is the game file it shows.
-    private void OnFileDrop(object? sender, DropEventArgs eventArgs)
-    {
-        if (sender is BindableObject recognizer && recognizer.BindingContext is GameFileRow row)
-            _droppedPathReader.ReadDrop(eventArgs, paths => _viewModel.ReplaceFileAsync(row, paths), "Replacing a mod's file with what was dropped");
     }
 
     private void OnNewFilesDragOver(object? sender, DragEventArgs eventArgs) =>

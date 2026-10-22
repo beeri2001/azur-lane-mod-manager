@@ -23,41 +23,31 @@ public static partial class DisplayableText
         public const string ProblemSubCategoryMissing = Import.ProblemSubCategoryMissing;
         public const string ProblemSubCategoryUnknown = Import.ProblemSubCategoryUnknown;
         public const string ProblemFilesMissing = "A mod needs at least one game file.";
-        public const string ProblemGameDirectoryMissing = Import.ProblemGameDirectoryMissing;
         public const string NotConnected = Import.NotConnected;
         public const string TakenNamesFailed = Import.TakenNamesFailed;
 
-        // The game files: each can be replaced (chosen or dropped on it) or removed, and files are added below them.
-        public const string GameDirectory = Import.GameDirectory;
-        public const string GameDirectoryUnknown = Import.GameDirectoryUnknown;
+        // The game files: each can be removed, and files are added below them; an added file with a game path the mod has
+        // replaces that file.
         public const string FileAdded = "New";
         public const string FileReplaced = "Replaced";
-        public const string ReplaceFile = "Replace";
         public const string RemoveFile = "Remove the file";
         public const string SizeUnknown = "size unknown";
         public const string DropFilesHint = "Drop files or a mod's directory here to add them";
         public const string ChooseFiles = "Choose files";
         public const string DropAddCaption = "Add to the mod";
-        public const string DropReplaceCaption = "Replace this file";
         public const string FilesNotAddedTitle = "Not added";
         public const string FilesNotAdded = "What was dropped or chosen could not be read.";
-        public const string NotGameFilesTitle = "Not game files";
+        public const string FileNotBundle = "Not a game file (a Unity bundle): remove it";
+        public const string FileDamaged = "A damaged game file: its Unity bundle cannot be read; remove it";
+        public const string FileUnreadable = "Could not be read: it may be in use or gone; remove it and add it again";
+        public const string ProblemUnusableFiles = "A file is not a usable game file: remove it to save.";
 
         /// <summary>
-        /// Files that were dropped or chosen but are not Unity bundles: "These are not game files (Unity bundles), so they
-        /// were not added: preview.png, notes.txt."
+        /// "Named 'Downloads\renamed_icon' on this PC, but the bundle is shipyardicon/duyisibao": a file whose name or
+        /// directory says another game path than its bundle, which it gets.
         /// </summary>
-        public static string NotGameFilesAdded(IReadOnlyList<string> fileNames) =>
-            fileNames.Count == 1
-                ? $"'{fileNames[0]}' is not a game file (a Unity bundle), so it was not added."
-                : $"These are not game files (Unity bundles), so they were not added: {string.Join(", ", fileNames)}.";
-
-        /// <summary>
-        /// A replacement that is not a Unity bundle: "'preview.png' is not a game file (a Unity bundle), so it does not
-        /// replace the file."
-        /// </summary>
-        public static string NotGameFileReplacing(string fileName) =>
-            $"'{fileName}' is not a game file (a Unity bundle), so it does not replace the file.";
+        public static string NamedOtherwise(string sourceDirectoryAndName, string gamePath) =>
+            $"Named '{sourceDirectoryAndName}' on this PC, but the bundle is {gamePath}";
 
         // The preview: replaced (chosen, dropped on its card or pasted) or removed.
         public const string PreviewTitle = "Preview";
@@ -112,12 +102,6 @@ public static partial class DisplayableText
         public const string DeleteNotConnected = "Not connected to the mod server.";
         public const string DeleteInUse = "A file of the mod is in use, perhaps by a phone downloading it. Try again in a moment.";
         public const string DeleteFailed = "The mod server could not be reached, or failed. Try again.";
-
-        /// <summary>
-        /// "live2d · 1.4 MB": a game file's game directory and size.
-        /// </summary>
-        public static string FileDetails(string gameDirectory, string size) =>
-            $"{gameDirectory} · {size}";
 
         /// <summary>
         /// "1.4 MB", "820 KB" or "512 bytes": a file's size.

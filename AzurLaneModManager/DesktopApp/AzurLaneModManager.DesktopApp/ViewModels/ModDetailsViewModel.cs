@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModEditing;
@@ -21,9 +20,9 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// The details of one mod, editable: everything the catalog knows about it, its game files and its preview. The fields
 /// edit the page's own copy of the details (<see cref="EditedModDetails"/>), which is checked as the import review checks
 /// a mod (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
-/// Each game file can be replaced by a file on this PC or removed, files can be added, and the preview replaced or
-/// removed; files and images come from Windows' pickers or are dropped on the page (<see cref="AddFilesAsync"/>,
-/// <see cref="ReplaceFileAsync"/>, <see cref="ReplacePreviewAsync"/>), and the preview can be pasted from the clipboard
+/// Files can be added, each to the game path its bundle names (replacing the mod's file with that path), game files
+/// removed, and the preview replaced or removed; files and images come from Windows' pickers or are dropped on the page
+/// (<see cref="AddFilesAsync"/>, <see cref="ReplacePreviewAsync"/>), and the preview can be pasted from the clipboard
 /// (<see cref="PastePreviewCommand"/>). A card says what changed, with Discard, Save as
 /// new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
 /// them as a copy of the mod, which the page shows then. Leaving with changes asks first
@@ -43,7 +42,15 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private static readonly IReadOnlyDictionary<ModFilesProblem, string> FileProblemTexts = new Dictionary<ModFilesProblem, string>
     {
         [ModFilesProblem.FilesMissing] = DisplayableText.ModEditing.ProblemFilesMissing,
-        [ModFilesProblem.GameDirectoryMissing] = DisplayableText.ModEditing.ProblemGameDirectoryMissing
+        [ModFilesProblem.UnusableFiles] = DisplayableText.ModEditing.ProblemUnusableFiles
+    };
+
+    // What an added file's bundle reading makes it, when it cannot be one of the mod's game files.
+    private static readonly IReadOnlyDictionary<UnityBundleRead, EditedModFileProblem> UnusableFileProblems = new Dictionary<UnityBundleRead, EditedModFileProblem>
+    {
+        [UnityBundleRead.NotBundle] = EditedModFileProblem.NotBundle,
+        [UnityBundleRead.Damaged] = EditedModFileProblem.Damaged,
+        [UnityBundleRead.Unreadable] = EditedModFileProblem.Unreadable
     };
 
     private static readonly IReadOnlyDictionary<ModDetailsField, string> FieldNames = new Dictionary<ModDetailsField, string>
@@ -105,7 +112,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly ModMetadataValidator _metadataValidator;
     private readonly ModEditService _modEditService;
     private readonly AddedFileFinder _addedFileFinder;
-    private readonly UnityBundleSignatureChecker _unityBundleSignatureChecker;
+    private readonly UnityBundleIdentityReader _unityBundleIdentityReader;
     private readonly PathPicker _pathPicker;
     private readonly ImageShapeReader _imageShapeReader;
     private readonly ClipboardImageReader _clipboardImageReader;
@@ -367,22 +374,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public IReadOnlyList<GameFileRow> GameFiles
     {
         get => _gameFiles;
-        private set
-        {
-            if (SetProperty(ref _gameFiles, value))
-                OnPropertyChanged(nameof(HasFilesWithoutGameDirectory));
-        }
+        private set => SetProperty(ref _gameFiles, value);
     }
-
-    /// <summary>
-    /// Whether an added file has no game directory yet: the choice of one shows (<see cref="GameDirectoryChoices"/>).
-    /// </summary>
-    public bool HasFilesWithoutGameDirectory => _gameFiles.Any(row => row.File.TargetPath is null);
-
-    /// <summary>
-    /// The game directories to put the added files without one in, as the import review offers them.
-    /// </summary>
-    public IReadOnlyList<FilterChip> GameDirectoryChoices { get; }
 
     /// <summary>
     /// Back to the library: the design's back button on the preview.
@@ -422,11 +415,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// Choose files or a directory's files to add, with Windows' picker.
     /// </summary>
     public ICommand ChooseNewFilesCommand { get; }
-
-    /// <summary>
-    /// Choose the file that replaces the <see cref="GameFileRow"/> it is given, with Windows' picker.
-    /// </summary>
-    public ICommand ChooseReplacementFileCommand { get; }
 
     /// <summary>
     /// Remove the <see cref="GameFileRow"/> it is given from the mod.
@@ -476,7 +464,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ModMetadataValidator metadataValidator,
         ModEditService modEditService,
         AddedFileFinder addedFileFinder,
-        UnityBundleSignatureChecker unityBundleSignatureChecker,
+        UnityBundleIdentityReader unityBundleIdentityReader,
         PathPicker pathPicker,
         ImageShapeReader imageShapeReader,
         ClipboardImageReader clipboardImageReader,
@@ -497,7 +485,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _metadataValidator = metadataValidator;
         _modEditService = modEditService;
         _addedFileFinder = addedFileFinder;
-        _unityBundleSignatureChecker = unityBundleSignatureChecker;
+        _unityBundleIdentityReader = unityBundleIdentityReader;
         _pathPicker = pathPicker;
         _imageShapeReader = imageShapeReader;
         _clipboardImageReader = clipboardImageReader;
@@ -517,21 +505,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         AddTagCommand = CreateCommand("Adding a tag", AddTag);
         RemoveTagCommand = CreateCommand<string>("Removing a tag", RemoveTag);
         ChooseNewFilesCommand = CreateAsyncCommand("Choosing files to add to a mod", ChooseNewFilesAsync);
-        ChooseReplacementFileCommand = CreateAsyncCommand<GameFileRow>("Choosing the file that replaces a mod's file", ChooseReplacementFileAsync);
         RemoveFileCommand = CreateCommand<GameFileRow>("Removing a mod's file", RemoveFile);
         ChoosePreviewCommand = CreateAsyncCommand("Choosing a mod's preview", ChoosePreviewAsync);
         RemovePreviewCommand = CreateCommand("Removing a mod's preview", RemovePreview);
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
         RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
-        RelayCommand selectGameDirectoryCommand = new RelayCommand(SelectGameDirectory, null, errorReporter, "Choosing an added file's game directory");
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
-
-        IEnumerable<(string Value, string Label)> gameDirectoryQuery =
-            from gameDirectory in KnownGameDirectories.Names
-            select (gameDirectory, gameDirectory);
-
-        GameDirectoryChoices = CreateChoices(gameDirectoryQuery, selectGameDirectoryCommand);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
@@ -578,8 +558,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     /// <summary>
     /// Add the files in <paramref name="paths"/> (files, and the files in game directories below a directory), dropped
-    /// on the page or chosen; each gets its game directory as <see cref="EditedModDetails.AddFile"/> says. A file that is
-    /// not a Unity bundle is not added, and the user is told which.
+    /// on the page or chosen; each gets the game path its bundle names, as <see cref="EditedModDetails.AddFile"/> says. A
+    /// file that is not a Unity bundle, or a damaged one, is listed with what is wrong with it, and keeps the mod from
+    /// being saved until it is removed (<see cref="EditedModDetails.AddUnusableFile"/>).
     /// </summary>
     public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
@@ -598,49 +579,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
         }
 
-        HashSet<string> notBundles = await Task.Run(() => FindNotBundles(files));
+        Dictionary<string, UnityBundleReading> readings = await Task.Run(() => ReadBundles(files));
         if (!IsStillEditing(details))
             return;
 
         foreach (string file in files)
         {
-            if (!notBundles.Contains(file))
-                details.AddFile(file);
+            UnityBundleReading reading = readings[file];
+            if (reading.Identity is not null)
+                details.AddFile(file, reading.Identity.GamePath);
+            else
+                details.AddUnusableFile(file, UnusableFileProblems[reading.Result]);
         }
 
-        ShowFiles();
-        CheckDetails();
-
-        if (notBundles.Count > 0)
-            await _dialogService.AlertAsync(DisplayableText.ModEditing.NotGameFilesTitle, DisplayableText.ModEditing.NotGameFilesAdded(FileNamesOf(files, notBundles)), DisplayableText.Common.Ok);
-    }
-
-    /// <summary>
-    /// Replace the file of <paramref name="row"/> with the first file in <paramref name="paths"/>, dropped on its row or
-    /// chosen; a directory does not replace it, nor does a file that is not a Unity bundle (the user is told).
-    /// </summary>
-    public async Task ReplaceFileAsync(GameFileRow row, IReadOnlyList<string> paths)
-    {
-        EditedModDetails? details = _details;
-        if (details is null || !IsEditable)
-            return;
-
-        string? file = await Task.Run(() => paths.FirstOrDefault(File.Exists));
-        if (file is null)
-            return;
-
-        // A file that cannot be read is left to the save, which says so.
-        bool isNotBundle = await Task.Run(() => _unityBundleSignatureChecker.Check(file) == UnityBundleCheck.NotBundle);
-        if (!IsStillEditing(details) || !details.Files.Contains(row.File))
-            return;
-
-        if (isNotBundle)
-        {
-            await _dialogService.AlertAsync(DisplayableText.ModEditing.NotGameFilesTitle, DisplayableText.ModEditing.NotGameFileReplacing(Path.GetFileName(file)), DisplayableText.Common.Ok);
-            return;
-        }
-
-        details.ReplaceFile(row.File, file);
         ShowFiles();
         CheckDetails();
     }
@@ -715,8 +666,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    // By game directory, then by name, so a row keeps its place when its file is replaced; files without a game directory
-    // yet come first, as they need one.
+    // By game directory, then by name, so a row keeps its place when its file is replaced; unusable files, which have no
+    // game directory, come first, as they need removing.
     private void ShowFiles()
     {
         IEnumerable<GameFileRow> rowQuery =
@@ -726,9 +677,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         GameFiles = rowQuery.ToList();
         GameFilesTitle = DisplayableText.DesktopLibrary.GameFiles(_gameFiles.Count);
-
-        foreach (FilterChip chip in GameDirectoryChoices)
-            chip.IsSelected = false;
     }
 
     // The image as the edit leaves it: the mod server's, the one replacing it, or none.
@@ -1013,26 +961,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private bool IsStillEditing(EditedModDetails details) =>
         ReferenceEquals(_details, details) && IsEditable;
 
-    // Only each file's first bytes are read. A file that cannot be read is left to the save, which says so.
-    private HashSet<string> FindNotBundles(IReadOnlyList<string> files)
+    // What each file's bundle says about itself; a large LZMA-compressed bundle takes a moment.
+    private Dictionary<string, UnityBundleReading> ReadBundles(IReadOnlyList<string> files)
     {
-        IEnumerable<string> query =
-            from file in files
-            where _unityBundleSignatureChecker.Check(file) == UnityBundleCheck.NotBundle
-            select file;
+        Dictionary<string, UnityBundleReading> readings = [];
+        foreach (string file in files)
+            readings[file] = _unityBundleIdentityReader.Read(file);
 
-        return query.ToHashSet();
-    }
-
-    // In the order they were dropped or chosen.
-    private static List<string> FileNamesOf(IReadOnlyList<string> files, HashSet<string> chosen)
-    {
-        IEnumerable<string> query =
-            from file in files
-            where chosen.Contains(file)
-            select Path.GetFileName(file);
-
-        return query.ToList();
+        return readings;
     }
 
     // A tag the mod has already, in any letter case, is not added again.
@@ -1067,29 +1003,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
             await AddFilesAsync(paths);
     }
 
-    private async Task ChooseReplacementFileAsync(GameFileRow row)
-    {
-        string? path = await _pathPicker.ChooseFileAsync();
-        if (path is not null)
-            await ReplaceFileAsync(row, [path]);
-    }
-
     private void RemoveFile(GameFileRow row)
     {
         if (_details is null || !IsEditable)
             return;
 
         _details.RemoveFile(row.File);
-        ShowFiles();
-        CheckDetails();
-    }
-
-    private void SelectGameDirectory(object? parameter)
-    {
-        if (_details is null || !IsEditable || parameter is not FilterChip chip || chip.Value is not string gameDirectory)
-            return;
-
-        _details.ChooseGameDirectory(gameDirectory);
         ShowFiles();
         CheckDetails();
     }

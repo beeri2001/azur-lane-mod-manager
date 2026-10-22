@@ -1,4 +1,3 @@
-using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
@@ -75,63 +74,114 @@ public sealed class EditedModDetailsTests
     }
 
     [Fact]
-    public void AFileFromAGameDirectoryReplacesTheModsFileWithItsPath()
+    public void ABundleGoesToTheGamePathItNamesWhateverItIsCalled()
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
-        string sourcePath = Path.Combine("Mods", "Belfast", "Live2D", "beierfasite_2");
+        string sourcePath = Path.Combine("Downloads", "renamed_icon");
 
-        details.AddFile(sourcePath);
-
-        EditedModFile file = Assert.Single(details.Files, file => file.FileName == "beierfasite_2");
-        Assert.True(file.IsReplaced);
-        Assert.Equal(sourcePath, file.SourcePath);
-        Assert.Equal(2, details.Files.Count);
-        Assert.Equal([ModDetailsField.Files], details.FindChanges());
-    }
-
-    [Fact]
-    public void AFileFromAGameDirectoryWithExtraWordsIsAddedToThatGameDirectory()
-    {
-        EditedModDetails details = new EditedModDetails(CreateMod());
-
-        details.AddFile(Path.Combine("Mods", "shipyardicon (new)", "beierfasite_2"));
+        details.AddFile(sourcePath, "shipyardicon/beierfasite_2");
 
         EditedModFile file = details.Files[^1];
         Assert.True(file.IsAdded);
         Assert.Equal("AssetBundles/shipyardicon/beierfasite_2", file.TargetPath);
-        Assert.Empty(details.FindFileProblems());
+        Assert.Equal(sourcePath, file.SourcePath);
+        Assert.True(file.IsNamedOtherwise);
     }
 
     [Fact]
-    public void AFileFromElsewhereGoesWhereTheOnlyFileWithItsNameIs()
+    public void ABundleNamingTheGamePathOfAModsFileReplacesIt()
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Downloads", "beierfasite_2_tex"));
+        details.AddFile(Path.Combine("Mods", "live2d", "beierfasite_2"), "live2d/beierfasite_2");
+
+        EditedModFile file = Assert.Single(details.Files, file => file.FileName == "beierfasite_2");
+        Assert.True(file.IsReplaced);
+        Assert.False(file.IsNamedOtherwise);
+        Assert.Equal(2, details.Files.Count);
+        Assert.Equal([ModDetailsField.Files], details.FindChanges());
+    }
+
+    // The mod server ignores letter case in game paths, so the bundle's own spelling finds the mod's file.
+    [Fact]
+    public void ABundleNamingTheGamePathInOtherLetterCaseReplacesTheModsFile()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod());
+
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "Live2D/beierfasite_2");
 
         Assert.Equal(2, details.Files.Count);
-        Assert.True(Assert.Single(details.Files, file => file.FileName == "beierfasite_2_tex").IsReplaced);
+        Assert.True(Assert.Single(details.Files, file => file.FileName == "beierfasite_2").IsReplaced);
     }
 
     [Fact]
-    public void AFileWhoseGameDirectoryIsNotKnownWaitsForTheUserToChooseOne()
+    public void TheBundlesGamePathCountsOverTheGameDirectoryTheFileIsIn()
     {
-        Mod mod = CreateMod();
-        mod.Files.Add(new ModFile { Id = Guid.NewGuid(), TargetPath = "AssetBundles/shipyardicon/beierfasite_2" });
-        EditedModDetails details = new EditedModDetails(mod);
+        EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Downloads", "beierfasite_2"));
-        details.AddFile(Path.Combine("Downloads", "beierfasite_2_n"));
+        details.AddFile(Path.Combine("Mods", "painting", "beierfasite_2"), "live2d/beierfasite_2");
 
-        Assert.Equal([ModFilesProblem.GameDirectoryMissing], details.FindFileProblems());
+        EditedModFile file = Assert.Single(details.Files, file => file.FileName == "beierfasite_2");
+        Assert.Equal("AssetBundles/live2d/beierfasite_2", file.TargetPath);
+        Assert.True(file.IsReplaced);
+        Assert.True(file.IsNamedOtherwise);
+    }
+
+    // Outside a game directory the name is all the file says, and here it agrees with the bundle.
+    [Fact]
+    public void ABundleWithItsOwnNameOutsideAGameDirectoryIsNotNamedOtherwise()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod());
+
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2_n"), "painting/beierfasite_2_n");
+
+        EditedModFile file = details.Files[^1];
+        Assert.Equal("AssetBundles/painting/beierfasite_2_n", file.TargetPath);
+        Assert.False(file.IsNamedOtherwise);
+    }
+
+    // Extra words after a game directory's name, as the importer allows them: "shipyardicon (new)" is shipyardicon.
+    [Fact]
+    public void ABundleInItsGameDirectoryWithExtraWordsIsNotNamedOtherwise()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod());
+
+        details.AddFile(Path.Combine("Mods", "shipyardicon (new)", "beierfasite_2"), "shipyardicon/beierfasite_2");
+
+        EditedModFile file = details.Files[^1];
+        Assert.Equal("AssetBundles/shipyardicon/beierfasite_2", file.TargetPath);
+        Assert.False(file.IsNamedOtherwise);
+        Assert.Empty(details.FindFileProblems());
+    }
+
+    [Fact]
+    public void ABundleThatNamesNoGameDirectoryIsDamaged()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod());
+
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "beierfasite_2");
+
+        Assert.Equal(EditedModFileProblem.Damaged, details.Files[^1].Problem);
+        Assert.Equal([ModFilesProblem.UnusableFiles], details.FindFileProblems());
+    }
+
+    [Fact]
+    public void AnUnusableFileIsListedAndKeepsTheFilesFromBeingSavedUntilItIsRemoved()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod());
+
+        details.AddUnusableFile(Path.Combine("Mods", "live2d", "beierfasite_2"), EditedModFileProblem.Damaged);
+
+        EditedModFile file = details.Files[^1];
+        Assert.Equal(3, details.Files.Count);
+        Assert.Equal(EditedModFileProblem.Damaged, file.Problem);
+        Assert.False(Assert.Single(details.Files, file => file.TargetPath == "AssetBundles/live2d/beierfasite_2").IsReplaced);
+        Assert.Equal([ModFilesProblem.UnusableFiles], details.FindFileProblems());
         Assert.Throws<InvalidOperationException>(details.ToEditStart);
 
-        details.ChooseGameDirectory(AzurLaneFileConstants.BundleDirectories.Live2D);
+        details.RemoveFile(file);
 
         Assert.Empty(details.FindFileProblems());
-        Assert.Equal(4, details.Files.Count);
-        Assert.True(Assert.Single(details.Files, file => file.TargetPath == "AssetBundles/live2d/beierfasite_2").IsReplaced);
-        Assert.True(Assert.Single(details.Files, file => file.TargetPath == "AssetBundles/live2d/beierfasite_2_n").IsAdded);
     }
 
     [Fact]
@@ -155,8 +205,8 @@ public sealed class EditedModDetailsTests
         string previewPath = Path.Combine("Mods", "preview.png");
 
         details.RemoveFile(details.Files[1]);
-        details.ReplaceFile(details.Files[0], Path.Combine("Mods", "new_live2d"));
-        details.AddFile(Path.Combine("Mods", "paintingface", "beierfasite_2"));
+        details.AddFile(Path.Combine("Mods", "new_live2d"), "live2d/beierfasite_2");
+        details.AddFile(Path.Combine("Mods", "paintingface", "beierfasite_2"), "paintingface/beierfasite_2");
         details.ReplacePreview(previewPath);
 
         ModEditStart start = details.ToEditStart();
