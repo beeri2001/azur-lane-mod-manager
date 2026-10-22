@@ -1,10 +1,231 @@
+using System.Security.Cryptography;
+using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Models.Reviewing;
+using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Reviewing;
+using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Mods;
+
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
 /// Mods exported in the suite's own format, a directory with the metadata file mod-metadata.almm.json in its root, which
-/// the importer recognizes and validates before any other layout. Empty until the file's fields are designed: see
-/// Planning/Backlog/export-and-import-own-format.md.
+/// the importer recognizes and checks before any other layout: the mod is what the file says, and every other file in
+/// the directory is left out.
 /// </summary>
 public sealed class OwnFormatTests
 {
+    private const string BelfastDirectory = "Belfast · Maid";
+    private const string BelfastName = "Belfast · Maid (exported)";
+
+    private readonly ModMetadataFileWriter _writer = new ModMetadataFileWriter();
+
+    [Fact]
+    public async Task AnExportedModIsProposedAsItsMetadataFileDescribesIt()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_tex")
+            .Image($"{BelfastDirectory}/preview.png")
+            .Bundle($"{BelfastDirectory}/painting/added_later")
+            .Text($"{BelfastDirectory}/readme.txt");
+        ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2", "painting/beierfasite_2_tex");
+        await WriteAsync(tree, BelfastDirectory, file);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ImportPlanAssert.Matches(tree, plan,
+        [
+            new ExpectedMod
+            {
+                Name = BelfastName,
+                Category = ModConstants.Categories.Skin,
+                SubCategory = ModConstants.SkinSubCategories.Static,
+                Tags = ["maid"],
+                Ship = "Belfast",
+                Layout = ModLayout.MetadataFile,
+                Source = BelfastDirectory,
+                Preview = $"{BelfastDirectory}/preview.png",
+                Files =
+                [
+                    ($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2"),
+                    ($"{BelfastDirectory}/painting/beierfasite_2_tex", "AssetBundles/painting/beierfasite_2_tex")
+                ]
+            }
+        ],
+        [
+            new ExpectedIssue($"{BelfastDirectory}/painting/added_later", ImportIssueKind.NotRecognized, ImportIssueReason.NotInMetadataFile),
+            new ExpectedIssue($"{BelfastDirectory}/readme.txt", ImportIssueKind.NotRecognized, ImportIssueReason.NotInMetadataFile)
+        ]);
+        ModDraftStart draft = Assert.Single(plan.Mods).ModDraft;
+        Assert.Equal("Served tea.", draft.Description);
+        Assert.Equal(["Someone"], draft.Authors);
+        Assert.Equal("https://example.org/belfast", draft.Source);
+        Assert.Equal((0.25, 0.75, 1.5, 2.0), (draft.PreviewPlacement.CardCenterX, draft.PreviewPlacement.CardCenterY, draft.PreviewPlacement.CardZoom, draft.PreviewPlacement.DetailsZoom));
+    }
+
+    [Fact]
+    public async Task AModPackOfExportedModsGivesEachOfItsMods()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Pack/Belfast/painting/beierfasite_2")
+            .Bundle("Pack/Takao/painting/gaoxiong_4");
+        await WriteAsync(tree, "Pack/Belfast", CreateFileWithoutPreview(tree, "Pack/Belfast", "painting/beierfasite_2", "Belfast"));
+        await WriteAsync(tree, "Pack/Takao", CreateFileWithoutPreview(tree, "Pack/Takao", "painting/gaoxiong_4", "Takao"));
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Pack"), TestContext.Current.CancellationToken);
+
+        ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
+        Assert.Equal(["Belfast", "Takao"], plan.Mods.Select(mod => mod.ModDraft.Name));
+        Assert.All(plan.Mods, mod => Assert.Equal(ModLayout.MetadataFile, mod.Layout));
+        Assert.Empty(plan.Issues);
+    }
+
+    // The user decided (2026-10-20): a listed file that is missing is left out, one that changed is uploaded as it is now,
+    // and either asks for the user's check.
+    [Fact]
+    public async Task WhatChangedSinceTheExportIsAReasonForACheck()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_tex")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_n");
+        ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2", "painting/beierfasite_2_tex", "painting/beierfasite_2_n");
+        file.PreviewPlacement.CardZoom = ModPreviewPlacement.MaximumZoom + 1;
+        await WriteAsync(tree, BelfastDirectory, file);
+        File.Delete(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_n"));
+        File.WriteAllText(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_tex"), "changed since the export");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal([ManualReviewReason.ListedFileMissing, ManualReviewReason.ListedFileChanged, ManualReviewReason.PreviewMissing, ManualReviewReason.PlacementOutOfLimits], mod.ManualReviewReasons);
+        Assert.Equal(["AssetBundles/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2_tex"], mod.ModDraft.FilePaths);
+        Assert.Equal([false, true], mod.Files.Select(proposedFile => proposedFile.IsChangedSinceExport));
+        Assert.Equal(["AssetBundles/painting/beierfasite_2_n"], mod.MissingFilePaths);
+        Assert.Null(mod.PreviewImagePath);
+        Assert.False(mod.ModDraft.HasPreviewImage);
+        Assert.Equal(ModPreviewPlacement.MinimumZoom, mod.ModDraft.PreviewPlacement.CardZoom);
+        Assert.Empty(plan.Issues);
+    }
+
+    // As in any other layout, a file's game directory is the game's own, in lower case; a directory the game does not have
+    // is asked for in the review.
+    [Fact]
+    public async Task AListedFileOutsideTheGamesDirectoriesHasItsGameDirectoryAskedFor()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/Painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/unknown/beierfasite_2_tex")
+            .Image($"{BelfastDirectory}/preview.png");
+        await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "Painting/beierfasite_2", "unknown/beierfasite_2_tex"));
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal([null, "AssetBundles/painting/beierfasite_2"], mod.Files.Select(file => file.TargetPath));
+        Assert.Equal(["AssetBundles/painting/beierfasite_2"], mod.ModDraft.FilePaths);
+        Assert.Equal([ManualReviewReason.GameDirectoryUnknown], mod.ManualReviewReasons);
+    }
+
+    [Fact]
+    public async Task AModThatChangedSinceTheExportIsUploadedOnlyOnceChecked()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2");
+        await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "painting/beierfasite_2"));
+        ImportReviewValidator validator = new ImportReviewValidator(new ModMetadataValidator());
+
+        ReviewedMod mod = new ReviewedMod(Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken).Mods));
+        ModReviewState stateBefore = validator.GetState(mod, validator.Validate([mod], []).Single());
+        mod.IsChecked = true;
+        ModReviewState stateAfter = validator.GetState(mod, validator.Validate([mod], []).Single());
+
+        Assert.True(mod.NeedsCheck);
+        Assert.Equal([ManualReviewReason.PreviewMissing], mod.CheckReasons);
+        Assert.Equal(ModReviewState.ToCheck, stateBefore);
+        Assert.Equal(ModReviewState.Ready, stateAfter);
+    }
+
+    // Nothing is taken from a metadata file that cannot be read or lists the files wrongly, and the importer does not
+    // look for a mod in the directory another way.
+    [Fact]
+    public async Task ABrokenMetadataFileMakesItsDirectoryAnInvalidMod()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Unreadable/painting/beierfasite_2")
+            .Bundle("Later version/painting/beierfasite_2")
+            .Bundle("No files/painting/beierfasite_2")
+            .Bundle("Listed twice/painting/beierfasite_2")
+            .Bundle("All missing/painting/beierfasite_2");
+        File.WriteAllText(tree.GetFullPath($"Unreadable/{ModMetadataFile.FileName}"), "not json");
+        File.WriteAllText(tree.GetFullPath($"Later version/{ModMetadataFile.FileName}"), "{ \"formatVersion\": 2 }");
+        ModMetadataFile noFiles = CreateFile(tree, "No files");
+        await WriteAsync(tree, "No files", noFiles);
+        ModMetadataFile listedTwice = CreateFile(tree, "Listed twice", "painting/beierfasite_2", "painting/beierfasite_2");
+        await WriteAsync(tree, "Listed twice", listedTwice);
+        ModMetadataFile allMissing = CreateFile(tree, "All missing", "painting/beierfasite_2");
+        allMissing.Files[0].TargetPath = "AssetBundles/painting/gone";
+        await WriteAsync(tree, "All missing", allMissing);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ImportPlanAssert.Matches(tree, plan, [],
+        [
+            new ExpectedIssue("All missing", ImportIssueKind.Invalid, ImportIssueReason.MetadataFileFilesMissing),
+            new ExpectedIssue("Later version", ImportIssueKind.Invalid, ImportIssueReason.MetadataFileVersionUnknown),
+            new ExpectedIssue("Listed twice", ImportIssueKind.Invalid, ImportIssueReason.MetadataFileInvalid, "AssetBundles/painting/beierfasite_2"),
+            new ExpectedIssue("No files", ImportIssueKind.Invalid, ImportIssueReason.MetadataFileInvalid),
+            new ExpectedIssue("Unreadable", ImportIssueKind.Invalid, ImportIssueReason.MetadataFileUnreadable)
+        ]);
+    }
+
+    // A metadata file whose game files are the listed files, at their places under modDirectory, as they are now.
+    private static ModMetadataFile CreateFile(DirectoryTreeBuilder tree, string modDirectory, params string[] relativePaths) =>
+        CreateFile(tree, modDirectory, relativePaths, BelfastName, "preview.png");
+
+    // A mod without a preview, with one game file.
+    private static ModMetadataFile CreateFileWithoutPreview(DirectoryTreeBuilder tree, string modDirectory, string relativePath, string name) =>
+        CreateFile(tree, modDirectory, [relativePath], name, null);
+
+    private static ModMetadataFile CreateFile(DirectoryTreeBuilder tree, string modDirectory, IReadOnlyList<string> relativePaths, string name, string? preview)
+    {
+        IEnumerable<ModMetadataFileEntry> entryQuery =
+            from relativePath in relativePaths
+            select CreateEntry(tree, modDirectory, relativePath);
+
+        List<ModMetadataFileEntry> entries = entryQuery.ToList();
+
+        return new ModMetadataFile
+        {
+            Name = name,
+            Description = "Served tea.",
+            Authors = ["Someone"],
+            Source = "https://example.org/belfast",
+            Category = ModConstants.Categories.Skin,
+            SubCategory = ModConstants.SkinSubCategories.Static,
+            CharacterOrShip = "Belfast",
+            Tags = ["maid"],
+            Files = entries,
+            Preview = preview,
+            PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, CardCenterY = 0.75, CardZoom = 1.5, DetailsZoom = 2 }
+        };
+    }
+
+    private static ModMetadataFileEntry CreateEntry(DirectoryTreeBuilder tree, string modDirectory, string relativePath)
+    {
+        byte[] content = File.ReadAllBytes(tree.GetFullPath($"{modDirectory}/{relativePath}"));
+
+        return new ModMetadataFileEntry
+        {
+            TargetPath = $"AssetBundles/{relativePath}",
+            ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)),
+            ContentLength = content.Length
+        };
+    }
+
+    private Task WriteAsync(DirectoryTreeBuilder tree, string modDirectory, ModMetadataFile file) =>
+        _writer.WriteAsync(tree.GetFullPath(modDirectory), file, TestContext.Current.CancellationToken);
 }

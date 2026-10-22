@@ -7,9 +7,10 @@ namespace AzurLaneModManager.Api.Edits;
 
 /// <summary>
 /// Changes a mod in steps, like a draft adds one: start an edit (the mod as it should be afterwards), one request per new
-/// file (and one for a new preview), then commit. Until the commit the mod stays as it is, so phones can keep downloading it;
-/// the new files wait in the mod's <see cref="ModDirectoryLayout.EditDirectoryName"/> directory. An edit is kept in memory
-/// only (an edit lost to a restart leaves the mod as it was), and a mod has one edit at a time.
+/// file (and one each for a new preview and a new card image), then commit. Until the commit the mod stays as it is, so
+/// phones can keep downloading it; the new files wait in the mod's <see cref="ModDirectoryLayout.EditDirectoryName"/>
+/// directory. An edit is kept in memory only (an edit lost to a restart leaves the mod as it was), and a mod has one edit
+/// at a time.
 /// </summary>
 public sealed class ModEditService
 {
@@ -38,7 +39,7 @@ public sealed class ModEditService
         if (_edits.ContainsKey(modId))
             throw new ModEditException(StatusCodes.Status409Conflict, $"'{mod.Name}' is already being edited.");
 
-        ModEditStart checkedStart = CheckStart(start);
+        ModEditStart checkedStart = CheckStart(start, mod);
         List<string> keptFilePaths = FindKeptFilePaths(mod, checkedStart.KeptFilePaths);
         List<string> removedFilePaths = FindRemovedFilePaths(mod, keptFilePaths, checkedStart.UploadedFilePaths);
 
@@ -127,9 +128,43 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Finish the edit: every announced file (and the new preview) must have arrived. The mod's files and its catalog entry
-    /// are changed, and its <see cref="Mod.Revision"/> goes up, so the phones fetch it again. When a file cannot be changed
-    /// (in use), the edit stays open and the commit can be tried again.
+    /// Store the new card image, when the edit replaces the card image.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is not being edited (404), the edit does not replace the card image or the image is not a PNG or a JPEG
+    /// (400), or it is being committed (409).
+    /// </exception>
+    public async Task SaveCardImageAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModEdit edit = GetEdit(modId);
+
+        if (edit.Start.CardImageChange != ModPreviewChange.Replace)
+            throw new ModEditException(StatusCodes.Status400BadRequest, "This edit does not replace the card image.");
+
+        Mod mod = await GetModAsync(modId, cancellationToken);
+
+        edit.Activity.EnterRequest();
+        try
+        {
+            RefuseWhenCommitting(edit);
+
+            await _modLibraryStorage.SaveEditCardImageAsync(mod, content, cancellationToken);
+            edit.MarkCardImageReceived();
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new ModEditException(StatusCodes.Status400BadRequest, exception.Message);
+        }
+        finally
+        {
+            edit.Activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Finish the edit: every announced file (and the new preview and card image) must have arrived. The mod's files and
+    /// its catalog entry are changed, and its <see cref="Mod.Revision"/> goes up, so the phones fetch it again. When a file
+    /// cannot be changed (in use), the edit stays open and the commit can be tried again.
     /// </summary>
     /// <exception cref="ModEditException">
     /// The mod is not being edited or is gone (404), or something is missing, the name was taken in the meantime, or a
@@ -188,7 +223,7 @@ public sealed class ModEditService
     {
         ModEdit edit = GetEdit(modId);
 
-        if (edit.Activity.IsBusy || edit.Activity.IsCommitting)
+        if (edit.Activity.IsBusy || edit.Activity.IsClaimed)
             throw new ModEditException(StatusCodes.Status409Conflict, "This edit is receiving a file or being committed right now.");
 
         Mod? mod = await _modCatalogStore.GetModAsync(modId, cancellationToken);
@@ -228,7 +263,7 @@ public sealed class ModEditService
     {
         try
         {
-            _modLibraryStorage.ApplyEdit(mod, edit.Start.Name, edit.Start.UploadedFilePaths, edit.RemovedFilePaths, edit.Start.PreviewChange);
+            _modLibraryStorage.ApplyEdit(mod, edit.Start.Name, edit.Start.UploadedFilePaths, edit.RemovedFilePaths, edit.Start.PreviewChange, edit.Start.CardImageChange);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -236,8 +271,9 @@ public sealed class ModEditService
         }
     }
 
-    // The metadata is checked as a draft's is; the files must be one or more, and none of them twice.
-    private static ModEditStart CheckStart(ModEditStart start)
+    // The metadata is checked as a draft's is; the files must be one or more, and none of them twice. A card image is
+    // made from the preview, so a new one needs a preview, and one kept while its preview changes goes with it.
+    private static ModEditStart CheckStart(ModEditStart start, Mod mod)
     {
         string name = start.Name.Trim();
         if (name.Length == 0)
@@ -248,6 +284,20 @@ public sealed class ModEditService
 
         if (!Enum.IsDefined(start.PreviewChange))
             throw new ModEditException(StatusCodes.Status400BadRequest, "The preview change is not known.");
+
+        if (!Enum.IsDefined(start.CardImageChange))
+            throw new ModEditException(StatusCodes.Status400BadRequest, "The card image change is not known.");
+
+        if (start.PreviewPlacement is null || !start.PreviewPlacement.IsWithinLimits())
+            throw new ModEditException(StatusCodes.Status400BadRequest, "The preview's placement is outside its limits.");
+
+        bool hasPreviewAfterwards = start.PreviewChange == ModPreviewChange.Replace || (start.PreviewChange == ModPreviewChange.Keep && mod.HasPreviewImage);
+        if (start.CardImageChange == ModPreviewChange.Replace && !hasPreviewAfterwards)
+            throw new ModEditException(StatusCodes.Status400BadRequest, "A card image is made from the preview, so the mod needs one.");
+
+        ModPreviewChange cardImageChange = start.PreviewChange != ModPreviewChange.Keep && start.CardImageChange == ModPreviewChange.Keep
+            ? ModPreviewChange.Remove
+            : start.CardImageChange;
 
         if (start.KeptFilePaths.Count + start.UploadedFilePaths.Count == 0)
             throw new ModEditException(StatusCodes.Status400BadRequest, "A mod needs at least one file.");
@@ -272,7 +322,9 @@ public sealed class ModEditService
             Tags = start.Tags.ToList(),
             KeptFilePaths = start.KeptFilePaths.ToList(),
             UploadedFilePaths = uploadedFilePaths,
-            PreviewChange = start.PreviewChange
+            PreviewChange = start.PreviewChange,
+            CardImageChange = cardImageChange,
+            PreviewPlacement = start.PreviewPlacement.Copy()
         };
     }
 
@@ -344,6 +396,9 @@ public sealed class ModEditService
         if (edit.Start.PreviewChange == ModPreviewChange.Replace && !edit.IsPreviewReceived)
             missing.Add("the preview image");
 
+        if (edit.Start.CardImageChange == ModPreviewChange.Replace && !edit.IsCardImageReceived)
+            missing.Add("the card image");
+
         if (missing.Count > 0)
             throw new ModEditException(StatusCodes.Status409Conflict, $"The edit is not complete, still missing: {string.Join(", ", missing)}.");
     }
@@ -384,6 +439,13 @@ public sealed class ModEditService
                 ModPreviewChange.Remove => false,
                 _ => mod.HasPreviewImage
             },
+            HasCardImage = edit.Start.CardImageChange switch
+            {
+                ModPreviewChange.Replace => true,
+                ModPreviewChange.Remove => false,
+                _ => mod.HasCardImage
+            },
+            PreviewPlacement = edit.Start.PreviewPlacement.Copy(),
             LastChangedAt = DateTime.UtcNow,
             Revision = mod.Revision + 1,
             Files = files
@@ -392,7 +454,7 @@ public sealed class ModEditService
 
     private static void RefuseWhenCommitting(ModEdit edit)
     {
-        if (edit.Activity.IsCommitting)
+        if (edit.Activity.IsClaimed)
             throw new ModEditException(StatusCodes.Status409Conflict, "This edit is being committed.");
     }
 }

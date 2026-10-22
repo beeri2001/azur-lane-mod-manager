@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Helpers that more than one of the desktop app's test projects needs: a failed uploads' database per test. Not a
-       test project itself. -->
+  <!-- Helpers that more than one of the desktop app's test projects needs: a failed uploads' database per test, and a
+       card image maker that needs no Windows imaging. Not a test project itself. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>

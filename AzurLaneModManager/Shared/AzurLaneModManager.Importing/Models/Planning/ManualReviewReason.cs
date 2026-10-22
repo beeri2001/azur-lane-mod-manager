@@ -24,7 +24,31 @@ public enum ManualReviewReason
     /// <summary>
     /// At least one file has no known game directory, so its target path is still open.
     /// </summary>
-    GameDirectoryUnknown = 20
+    GameDirectoryUnknown = 20,
+
+    #endregion
+
+    #region A mod in the suite's own format that changed since it was exported
+
+    /// <summary>
+    /// A file its metadata file lists is missing, or cannot be read; the mod is proposed without it.
+    /// </summary>
+    ListedFileMissing = 30,
+
+    /// <summary>
+    /// A file its metadata file lists has another size or hash: it changed, and is proposed as it is now.
+    /// </summary>
+    ListedFileChanged = 31,
+
+    /// <summary>
+    /// The preview its metadata file names is missing; the mod is proposed without one.
+    /// </summary>
+    PreviewMissing = 32,
+
+    /// <summary>
+    /// The preview's placement in its metadata file is outside its limits; the mod's preview is placed in the middle.
+    /// </summary>
+    PlacementOutOfLimits = 33
 
     #endregion
 }

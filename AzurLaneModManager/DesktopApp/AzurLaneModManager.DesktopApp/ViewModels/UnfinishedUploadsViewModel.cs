@@ -18,8 +18,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// The uploads the mod server holds as drafts that were never committed (<see cref="UnfinishedUploadService"/>): listed
 /// on the import's start, where each can be dropped, and counted on the home page's card, which opens the import.
 /// Finishing one means importing its directory again. The list is read again when the mod server is found, after an
-/// upload, when one is dropped (by the user, or by the app when a mod is checked again), and when the import's start
-/// shows; an upload that runs now is left out.
+/// upload, when one is dropped, when the failed uploads kept on this PC change (their drafts are left out, as are those
+/// of an upload that runs now), and when the import's start shows.
 /// </summary>
 public sealed class UnfinishedUploadsViewModel : ViewModelBase
 {
@@ -76,6 +76,7 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsUploaded>(_ => LoadAsync(), EventDelivery.OnMainThread);
         eventBus.Subscribe<UnfinishedUploadsChanged>(_ => LoadAsync(), EventDelivery.OnMainThread);
+        eventBus.Subscribe<FailedUploadsChanged>(_ => LoadAsync(), EventDelivery.OnMainThread);
     }
 
     /// <summary>

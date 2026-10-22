@@ -262,13 +262,14 @@
              a frame as tall as the page and as wide as the image's shape makes that, so an upright image shows whole; an
              image too wide for the band fills the band and loses its sides. Unlike the phone, the band starts at the
              page's left edge and the frame keeps to it: the image comes out of the sidebar, its left edge fading from the
-             sidebar's colour, and its right edge fades into the page. Not the card's picture: a card will show the crop
+             sidebar's colour, and its right edge fades into the page. Not the card's picture: a card shows the crop
              saved in the preview editor, this page the whole image with its own zoom. Behind a preview sits the card's
              quiet grey; without one, the card's placeholder colour. The image fades in once it is loaded. -->
         <Grid x:Name="PreviewBand"
               HorizontalOptions="Start">
             <Grid x:Name="PreviewFrame"
                   HorizontalOptions="Start"
+                  IsClippedToBounds="True"
                   BackgroundColor="{Binding Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
@@ -277,9 +278,11 @@
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
+                <!-- The saved zoom enlarges the image around its middle; the frame cuts off what it pushes out. -->
                 <Image x:Name="PreviewImage"
                        Source="{Binding Preview}"
                        IsVisible="{Binding HasPreview}"
+                       Scale="{Binding PreviewZoom}"
                        Opacity="0"
                        Aspect="AspectFill" />
 
@@ -404,8 +407,17 @@
                                             BindableLayout.ItemsSource="{Binding CategoryChoices}"
                                             BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" />
                             </VerticalStackLayout>
+                            <!-- Only a skin is animated; the row stays for the other kinds, dimmed, so choosing one does
+                                 not move what is below it (or the scrolled fields) under the mouse. -->
                             <VerticalStackLayout Spacing="6"
-                                                 IsVisible="{Binding IsSkin}">
+                                                 IsEnabled="{Binding IsSkin}">
+                                <VerticalStackLayout.Triggers>
+                                    <DataTrigger TargetType="VerticalStackLayout"
+                                                 Binding="{Binding IsSkin}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </VerticalStackLayout.Triggers>
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.SubCategory}"
                                        Style="{StaticResource FieldName}" />
                                 <FlexLayout Wrap="Wrap"
@@ -533,8 +545,10 @@
                     <!--#endregion -->
 
                     <!--#region Preview -->
-                    <!-- The title with Remove, and a drop area as the game files' one: what happens to the preview, and an
-                         image dropped on it (or chosen) replaces it. -->
+                    <!-- The title with Remove, a drop area as the game files' one: what happens to the preview, and an
+                         image dropped on it (or chosen, or pasted from the clipboard) replaces it; under it, over the
+                         card's width, the way to the preview editor (dimmed until the preview has loaded and while
+                         anything is unsaved). -->
                     <Border Style="{StaticResource DetailsCard}"
                             IsEnabled="{Binding IsEditable}">
                         <VerticalStackLayout Spacing="8">
@@ -582,21 +596,67 @@
                                                FontSize="13"
                                                TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
                                     </VerticalStackLayout>
-                                    <Border Grid.Column="1"
-                                            Style="{StaticResource BarButton}"
-                                            HeightRequest="32"
-                                            Padding="12,0"
-                                            VerticalOptions="Center"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding ChoosePreviewCommand}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplacePreview}"
-                                               FontSize="13"
-                                               VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
-                                    </Border>
+                                    <!-- Replace with a chosen image, or with the clipboard's (dimmed while it holds
+                                         none). -->
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         VerticalOptions="Center"
+                                                         Spacing="6">
+                                        <Border Style="{StaticResource BarButton}"
+                                                HeightRequest="32"
+                                                Padding="12,0"
+                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ChoosePreviewCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplacePreview}"
+                                                   FontSize="13"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                        </Border>
+                                        <Border Style="{StaticResource BarButton}"
+                                                HeightRequest="32"
+                                                Padding="12,0"
+                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border"
+                                                             Binding="{Binding CanPastePreview}"
+                                                             Value="False">
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding PastePreviewCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static texts:DisplayableText+ModEditing.PastePreview}"
+                                                   FontSize="13"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                        </Border>
+                                    </VerticalStackLayout>
                                 </Grid>
+                            </Border>
+                            <Border Style="{StaticResource BarButton}"
+                                    HeightRequest="36"
+                                    BackgroundColor="{x:Static theme:AppColors.AccentAction}"
+                                    IsVisible="{Binding HasPreview}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding CanOpenPreviewEditor}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenPreviewEditorCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Open}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.OnAccent}" />
                             </Border>
                         </VerticalStackLayout>
                     </Border>
@@ -734,7 +794,7 @@
         <!--#endregion -->
 
         <!--#region Back button -->
-        <!-- The design's back button; Windows' arrow in the title bar does the same, but is easy to miss. -->
+        <!-- The design's back button, the page's way back (Windows' own arrow in the title bar is hidden). -->
         <Border WidthRequest="44"
                 HeightRequest="44"
                 Margin="12"

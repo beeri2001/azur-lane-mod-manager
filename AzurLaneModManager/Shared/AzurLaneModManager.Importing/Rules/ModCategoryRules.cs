@@ -11,11 +11,13 @@ namespace AzurLaneModManager.Importing.Rules;
 /// </summary>
 internal static class ModCategoryRules
 {
+    // The same rule as the review's and the mod details' when a mod becomes a skin.
+    private static readonly SkinAnimationClassifier SkinAnimations = new SkinAnimationClassifier();
+
     /// <summary>
     /// The category and subcategory of a mod with these files. A file whose game directory is unknown leaves the category
     /// open. All files in the loading backgrounds directory make a loading screen, or a login screen when the name or a
-    /// file starts with "login". Otherwise it is a skin: live2d with a live2d bundle, dynamic with a spinepainting bundle,
-    /// else static.
+    /// file starts with "login". Otherwise it is a skin, animated as <see cref="SkinAnimationClassifier"/> judges.
     /// </summary>
     internal static (string Category, string? SubCategory) Classify(string name, IReadOnlyList<ProposedFile> files)
     {
@@ -25,13 +27,7 @@ internal static class ModCategoryRules
         if (files.All(file => file.GameDirectory == AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds))
             return (IsLogin(name, files) ? ModConstants.Categories.LoginScreen : ModConstants.Categories.LoadingScreen, null);
 
-        if (HasBundleIn(files, AzurLaneFileConstants.BundleDirectories.Live2D))
-            return (ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D);
-
-        if (HasBundleIn(files, AzurLaneFileConstants.BundleDirectories.SpinePainting))
-            return (ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Dynamic);
-
-        return (ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Static);
+        return (ModConstants.Categories.Skin, SkinAnimations.Classify(files.Select(file => file.GameDirectory)));
     }
 
     /// <summary>

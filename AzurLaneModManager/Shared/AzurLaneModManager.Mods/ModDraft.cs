@@ -15,6 +15,18 @@ public class ModDraft : ModMetadata
     public bool PreviewReceived { get; set; }
 
     /// <summary>
+    /// Whether a card image (see <see cref="Mod.HasCardImage"/>) will be uploaded too.
+    /// </summary>
+    public bool ExpectsCardImage { get; set; }
+
+    public bool CardImageReceived { get; set; }
+
+    /// <summary>
+    /// How the mod's preview will be placed (see <see cref="Mod.PreviewPlacement"/>).
+    /// </summary>
+    public ModPreviewPlacement PreviewPlacement { get; set; } = new ModPreviewPlacement();
+
+    /// <summary>
     /// When the draft last received something (UTC).
     /// </summary>
     public DateTime LastActivityUtc { get; set; }

@@ -1,5 +1,5 @@
-using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Progress.Ui;
@@ -20,14 +20,12 @@ public class App : Application
 
     private readonly IServiceProvider _services;
     private readonly ThemeService _themeService;
-    private readonly DesktopApiDiscovery _apiDiscovery;
     private readonly IErrorReporter _errorReporter;
 
-    public App(IServiceProvider services, ThemeService themeService, DesktopApiDiscovery apiDiscovery, IErrorReporter errorReporter)
+    public App(IServiceProvider services, ThemeService themeService, IErrorReporter errorReporter)
     {
         _services = services;
         _themeService = themeService;
-        _apiDiscovery = apiDiscovery;
         _errorReporter = errorReporter;
 
         Resources.MergedDictionaries.Add(new Styles());
@@ -35,9 +33,12 @@ public class App : Application
         Resources.MergedDictionaries.Add(new ProgressWindowResources());
     }
 
-    // The mod server is looked for (and started) as soon as the app runs, while the window shows that it searches.
-    protected override void OnStart() =>
-        Task.Run(SearchForModServerAsync);
+    // The work registered to start with the app runs in the background, each piece on its own, while the window shows.
+    protected override void OnStart()
+    {
+        foreach (IStartupWork work in _services.GetServices<IStartupWork>())
+            Task.Run(() => RunAsync(work));
+    }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
@@ -58,15 +59,15 @@ public class App : Application
         };
     }
 
-    private async Task SearchForModServerAsync()
+    private async Task RunAsync(IStartupWork work)
     {
         try
         {
-            await _apiDiscovery.SearchAsync();
+            await work.RunAsync();
         }
         catch (Exception exception)
         {
-            _errorReporter.Report(exception, "Searching for the mod server");
+            _errorReporter.Report(exception, work.Description);
         }
     }
 }

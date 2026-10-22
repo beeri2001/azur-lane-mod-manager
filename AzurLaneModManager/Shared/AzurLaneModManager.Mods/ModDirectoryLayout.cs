@@ -6,12 +6,13 @@ namespace AzurLaneModManager.Mods;
 /// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,
 /// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to the
 /// <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of interest), and the preview
-/// image is next to them:
+/// image and the card image are next to them:
 /// <code>
 /// Amagi - Throne of Fallen Petals [3f9a12bc]/
 ///     live2d/tiancheng_cv_2
 ///     painting/tiancheng_cv_2
 ///     preview.png
+///     card.jpg
 /// </code>
 /// </summary>
 public static class ModDirectoryLayout
@@ -20,6 +21,11 @@ public static class ModDirectoryLayout
     /// The name of the preview image inside a mod's directory, without an extension.
     /// </summary>
     public const string PreviewFileName = "preview";
+
+    /// <summary>
+    /// The name of the card image (see <see cref="Mod.HasCardImage"/>) inside a mod's directory, without an extension.
+    /// </summary>
+    public const string CardImageFileName = "card";
 
     /// <summary>
     /// The directory inside a mod's directory where the Api keeps the files of an edit until it is committed. No game file
@@ -43,6 +49,14 @@ public static class ModDirectoryLayout
     // Not allowed in a file name on Windows; used on every system so a mod directory can be moved between them.
     private static readonly char[] ForbiddenCharacters = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
+    // Device names Windows does not allow as a file name, also with an extension ("CON.txt").
+    private static readonly HashSet<string> ReservedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+    };
+
     private static readonly Dictionary<string, string> ExtensionsByContentType = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [PngContentType] = PngExtension,
@@ -64,6 +78,21 @@ public static class ModDirectoryLayout
         $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
+    /// <paramref name="name"/> as a directory name that every system takes: the characters Windows does not allow in a
+    /// file name replaced, cut to a readable length, without trailing dots or spaces ("mod" for a name with nothing left),
+    /// and a device name Windows keeps for itself given an underscore ("Con" gives "Con_"). An exported mod's or mod
+    /// pack's directory is named so.
+    /// </summary>
+    public static string GetSafeName(string name)
+    {
+        string safeName = MakeSafeName(name);
+        int dotIndex = safeName.IndexOf('.');
+        int baseLength = dotIndex >= 0 ? dotIndex : safeName.Length;
+
+        return ReservedNames.Contains(safeName[..baseLength].TrimEnd()) ? safeName.Insert(baseLength, ReplacementCharacter.ToString()) : safeName;
+    }
+
+    /// <summary>
     /// The path of a mod file inside its mod's directory, from the file's game path ("AssetBundles/live2d/x" gives
     /// "live2d/x").
     /// </summary>
@@ -78,7 +107,8 @@ public static class ModDirectoryLayout
         if (segments.Length > 1 && string.Equals(segments[0], AzurLaneFileConstants.AssetBundlesDirectory, StringComparison.OrdinalIgnoreCase))
             segments = segments[1..];
 
-        if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':')))
+        // A control character (a NUL from a JSON file, say) is no file name on any system.
+        if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':') || segment.Any(char.IsControl)))
             throw new InvalidDataException($"'{targetPath}' is not a valid path for a mod file.");
 
         if (string.Equals(segments[0], EditDirectoryName, StringComparison.OrdinalIgnoreCase))
@@ -94,7 +124,7 @@ public static class ModDirectoryLayout
         contentType is not null && ExtensionsByContentType.TryGetValue(contentType, out string? extension) ? extension : UnknownImageExtension;
 
     /// <summary>
-    /// The content type of a preview image, from its file name.
+    /// The content type of a preview or card image, from its file name.
     /// </summary>
     public static string GetPreviewContentType(string path) =>
         ContentTypesByExtension.GetValueOrDefault(Path.GetExtension(path), BinaryContentType);
@@ -102,13 +132,24 @@ public static class ModDirectoryLayout
     /// <summary>
     /// The preview image inside a mod's directory, or null when there is none.
     /// </summary>
-    public static string? FindPreview(string modDirectory)
-    {
-        // A download that was not finished ("preview.png.download") is not a preview.
-        return Directory.Exists(modDirectory)
-            ? Directory.EnumerateFiles(modDirectory, $"{PreviewFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
+    public static string? FindPreview(string modDirectory) =>
+        FindImage(modDirectory, PreviewFileName);
+
+    /// <summary>
+    /// The card image inside a mod's directory, or null when there is none.
+    /// </summary>
+    public static string? FindCardImage(string modDirectory) =>
+        FindImage(modDirectory, CardImageFileName);
+
+    /// <summary>
+    /// The image named <paramref name="imageFileName"/> (<see cref="PreviewFileName"/> or <see cref="CardImageFileName"/>)
+    /// inside a directory, with whatever extension it has, or null when there is none. A download that was not finished
+    /// ("preview.png.download") is not the image.
+    /// </summary>
+    public static string? FindImage(string modDirectory, string imageFileName) =>
+        Directory.Exists(modDirectory)
+            ? Directory.EnumerateFiles(modDirectory, $"{imageFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
             : null;
-    }
 
     private static string MakeSafeName(string name)
     {

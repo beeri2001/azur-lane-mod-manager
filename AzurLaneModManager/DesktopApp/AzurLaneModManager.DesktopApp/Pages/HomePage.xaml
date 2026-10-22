@@ -93,7 +93,7 @@
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="8"
                                          VerticalOptions="End">
-                        <Label Text="{x:Static theme:AppIcons.Import}"
+                        <Label Text="{x:Static theme:AppIcons.FolderInput}"
                                FontFamily="{x:Static theme:AppIcons.FontFamily}"
                                FontSize="32"
                                TextColor="{x:Static theme:AppColors.OnAccent}" />

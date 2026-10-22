@@ -5,7 +5,7 @@ namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
 /// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModDirectoryLayout"/>): the files at
-/// their game paths relative to the game's AssetBundles directory, and the preview image next to them. Nothing here
+/// their game paths relative to the game's AssetBundles directory, and the preview and the card image next to them. Nothing here
 /// depends on where a file goes in the game, and a mod's directory can be moved as a whole.
 /// </summary>
 public sealed class ModLibraryStorage
@@ -16,8 +16,9 @@ public sealed class ModLibraryStorage
     public static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(10);
 
     private const int CopyBufferSize = 81920;
-    private const string UploadedPreviewTemporaryName = "uploaded-image.tmp";
+    private const string UploadedImageTemporaryName = "uploaded-{0}.tmp";
     private const string RenameTemporarySuffix = ".renaming";
+    private const string PartialFileExtension = ".receiving";
 
     private readonly string _libraryDirectory;
 
@@ -63,7 +64,7 @@ public sealed class ModLibraryStorage
     /// extension that matches what the image really is (the picture's own file name can say anything).
     /// </summary>
     public void SavePreview(ModMetadata mod, string sourcePath) =>
-        CopyPreviewInto(GetModDirectory(mod), sourcePath);
+        CopyImageInto(GetModDirectory(mod), ModDirectoryLayout.PreviewFileName, sourcePath);
 
     /// <summary>
     /// The same, reading the image from a stream (an upload). Only PNG and JPEG images are accepted (the phone's cards and the
@@ -71,7 +72,7 @@ public sealed class ModLibraryStorage
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public Task SavePreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
-        SavePreviewIntoAsync(GetModDirectory(mod), source, cancellationToken);
+        SaveImageIntoAsync(GetModDirectory(mod), ModDirectoryLayout.PreviewFileName, source, cancellationToken);
 
     /// <summary>
     /// Store the new preview image for an edit of the mod, apart from its own preview until <see cref="ApplyEdit"/>. Only
@@ -79,21 +80,39 @@ public sealed class ModLibraryStorage
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public Task SaveEditPreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
-        SavePreviewIntoAsync(GetEditDirectory(mod), source, cancellationToken);
+        SaveImageIntoAsync(GetEditDirectory(mod), ModDirectoryLayout.PreviewFileName, source, cancellationToken);
+
+    /// <summary>
+    /// Store the mod's card image (an upload) in its directory, named <see cref="ModDirectoryLayout.CardImageFileName"/>
+    /// with the right extension. Only PNG and JPEG images are accepted.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
+    public Task SaveCardImageAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
+        SaveImageIntoAsync(GetModDirectory(mod), ModDirectoryLayout.CardImageFileName, source, cancellationToken);
+
+    /// <summary>
+    /// Store the new card image for an edit of the mod, apart from its own card image until <see cref="ApplyEdit"/>. Only
+    /// PNG and JPEG images are accepted.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
+    public Task SaveEditCardImageAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
+        SaveImageIntoAsync(GetEditDirectory(mod), ModDirectoryLayout.CardImageFileName, source, cancellationToken);
 
     /// <summary>
     /// Apply an edit to the mod's directory: the files stored for the edit replace or join the mod's files, the removed
-    /// files are deleted, the preview is replaced or removed, and the directory takes the mod's new name. Every step
-    /// checks whether it was done already, so after a failure (a file in use) the same edit can be applied again.
+    /// files are deleted, the preview and the card image are replaced or removed, and the directory takes the mod's new
+    /// name. Every step checks whether it was done already, so after a failure (a file in use) the same edit can be
+    /// applied again.
     /// </summary>
     /// <param name="mod">The mod as it is before the edit.</param>
     /// <param name="newName">The mod's name after the edit.</param>
     /// <param name="uploadedPaths">The game paths of the files stored for the edit.</param>
     /// <param name="removedPaths">The game paths of the mod's files the edit removes.</param>
     /// <param name="previewChange">What the edit does with the preview.</param>
+    /// <param name="cardImageChange">What the edit does with the card image.</param>
     /// <exception cref="IOException">A file could not be moved or deleted (in use, for example).</exception>
     /// <exception cref="UnauthorizedAccessException">A file could not be moved or deleted.</exception>
-    public void ApplyEdit(ModMetadata mod, string newName, IEnumerable<string> uploadedPaths, IEnumerable<string> removedPaths, ModPreviewChange previewChange)
+    public void ApplyEdit(ModMetadata mod, string newName, IEnumerable<string> uploadedPaths, IEnumerable<string> removedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
     {
         string modDirectory = GetModDirectory(mod);
         string renamedDirectory = Path.Combine(_libraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, newName));
@@ -124,12 +143,26 @@ public sealed class ModLibraryStorage
             File.Move(storedPath, destinationPath, overwrite: true);
         }
 
-        ApplyPreviewChange(mod, previewChange);
+        ApplyImageChange(mod, ModDirectoryLayout.PreviewFileName, previewChange);
+        ApplyImageChange(mod, ModDirectoryLayout.CardImageFileName, cardImageChange);
         DeleteEdit(mod);
         DeleteEmptyDirectories(modDirectory);
 
         if (isRenamed)
             RenameDirectory(modDirectory, renamedDirectory);
+    }
+
+    /// <summary>
+    /// Apply a change of a draft's details to what it received: the files it no longer announces are deleted, a preview
+    /// or card image it no longer announces is removed, and the directory takes the draft's new name. A draft that
+    /// received nothing yet has no directory, and nothing changes. Like an edit, it can be applied again after a failure.
+    /// </summary>
+    /// <exception cref="IOException">A file could not be deleted, or the directory not renamed (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">A file could not be deleted, or the directory not renamed.</exception>
+    public void ChangeDraft(ModMetadata draft, string newName, IEnumerable<string> removedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
+    {
+        if (Directory.Exists(GetModDirectory(draft)))
+            ApplyEdit(draft, newName, [], removedPaths, previewChange, cardImageChange);
     }
 
     /// <summary>
@@ -216,6 +249,9 @@ public sealed class ModLibraryStorage
     public string? FindPreview(ModMetadata mod) =>
         ModDirectoryLayout.FindPreview(GetModDirectory(mod));
 
+    public string? FindCardImage(ModMetadata mod) =>
+        ModDirectoryLayout.FindCardImage(GetModDirectory(mod));
+
     /// <summary>
     /// Delete the mod's whole directory: its files and its preview.
     /// </summary>
@@ -280,46 +316,59 @@ public sealed class ModLibraryStorage
     private string GetEditDirectory(ModMetadata mod) =>
         Path.Combine(GetModDirectory(mod), ModDirectoryLayout.EditDirectoryName);
 
-    // Copies the stream to the file while hashing it.
+    // Copies the stream to the file while hashing it. It is written under a name of its own first, so a transfer that
+    // breaks off never leaves part of a file where a whole one was stored (whose hash the database still has).
     private static async Task<(string Hash, long Length)> SaveFileToAsync(string destinationPath, Stream source, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
 
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        string partialPath = destinationPath + PartialFileExtension;
         long length = 0;
 
-        await using (FileStream destination = File.Create(destinationPath))
+        try
         {
-            byte[] buffer = new byte[CopyBufferSize];
-            int readCount;
-
-            while ((readCount = await source.ReadAsync(buffer, cancellationToken)) > 0)
+            await using (FileStream destination = File.Create(partialPath))
             {
-                hash.AppendData(buffer, 0, readCount);
-                await destination.WriteAsync(buffer.AsMemory(0, readCount), cancellationToken);
-                length += readCount;
+                byte[] buffer = new byte[CopyBufferSize];
+                int readCount;
+
+                while ((readCount = await source.ReadAsync(buffer, cancellationToken)) > 0)
+                {
+                    hash.AppendData(buffer, 0, readCount);
+                    await destination.WriteAsync(buffer.AsMemory(0, readCount), cancellationToken);
+                    length += readCount;
+                }
             }
+
+            File.Move(partialPath, destinationPath, overwrite: true);
+        }
+        catch
+        {
+            File.Delete(partialPath);
+
+            throw;
         }
 
         return (Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(), length);
     }
 
-    private void ApplyPreviewChange(ModMetadata mod, ModPreviewChange previewChange)
+    private void ApplyImageChange(ModMetadata mod, string imageFileName, ModPreviewChange change)
     {
-        if (previewChange == ModPreviewChange.Remove)
+        if (change == ModPreviewChange.Remove)
         {
-            DeletePreview(GetModDirectory(mod));
+            DeleteImage(GetModDirectory(mod), imageFileName);
 
             return;
         }
 
-        string? storedPreview = previewChange == ModPreviewChange.Replace ? ModDirectoryLayout.FindPreview(GetEditDirectory(mod)) : null;
-        if (storedPreview is null)
+        string? storedImage = change == ModPreviewChange.Replace ? ModDirectoryLayout.FindImage(GetEditDirectory(mod), imageFileName) : null;
+        if (storedImage is null)
             return;
 
         string modDirectory = GetModDirectory(mod);
-        DeletePreview(modDirectory);
-        File.Move(storedPreview, Path.Combine(modDirectory, Path.GetFileName(storedPreview)));
+        DeleteImage(modDirectory, imageFileName);
+        File.Move(storedImage, Path.Combine(modDirectory, Path.GetFileName(storedImage)));
     }
 
     // Removing a mod's files can leave the directories they were in empty; those go too.
@@ -354,12 +403,13 @@ public sealed class ModLibraryStorage
         Directory.Move(temporaryDirectory, renamedDirectory);
     }
 
-    private static async Task SavePreviewIntoAsync(string directory, Stream source, CancellationToken cancellationToken)
+    private static async Task SaveImageIntoAsync(string directory, string imageFileName, Stream source, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(directory);
 
-        // Not named "preview.*", so that it is never taken for a stored preview while it is being written.
-        string temporaryPath = Path.Combine(directory, UploadedPreviewTemporaryName);
+        // Not named "preview.*" (or "card.*"), so that it is never taken for a stored image while it is being written; a
+        // name per image, as the preview and the card image may arrive at the same time.
+        string temporaryPath = Path.Combine(directory, string.Format(UploadedImageTemporaryName, imageFileName));
 
         try
         {
@@ -367,9 +417,9 @@ public sealed class ModLibraryStorage
                 await source.CopyToAsync(destination, cancellationToken);
 
             if (DetectKnownExtension(temporaryPath) is null)
-                throw new InvalidDataException("The preview must be a PNG or a JPEG image.");
+                throw new InvalidDataException($"The {imageFileName} image must be a PNG or a JPEG image.");
 
-            CopyPreviewInto(directory, temporaryPath);
+            CopyImageInto(directory, imageFileName, temporaryPath);
         }
         finally
         {
@@ -377,20 +427,20 @@ public sealed class ModLibraryStorage
         }
     }
 
-    private static void CopyPreviewInto(string directory, string sourcePath)
+    private static void CopyImageInto(string directory, string imageFileName, string sourcePath)
     {
         Directory.CreateDirectory(directory);
 
-        DeletePreview(directory);
-        File.Copy(sourcePath, Path.Combine(directory, ModDirectoryLayout.PreviewFileName + DetectExtension(sourcePath)), overwrite: true);
+        DeleteImage(directory, imageFileName);
+        File.Copy(sourcePath, Path.Combine(directory, imageFileName + DetectExtension(sourcePath)), overwrite: true);
     }
 
-    private static void DeletePreview(string directory)
+    private static void DeleteImage(string directory, string imageFileName)
     {
-        string? existingPreview = ModDirectoryLayout.FindPreview(directory);
+        string? existingImage = ModDirectoryLayout.FindImage(directory, imageFileName);
 
-        if (existingPreview is not null)
-            File.Delete(existingPreview);
+        if (existingImage is not null)
+            File.Delete(existingImage);
     }
 
     // A path that would leave the mod's directory is refused (ModDirectoryLayout throws InvalidDataException).

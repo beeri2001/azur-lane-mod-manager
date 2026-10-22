@@ -32,7 +32,8 @@ details' fields at their smallest width still fit side by side.
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
 here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, their events) and
-`DesktopApp.ModEditing` (editing a mod already on the mod server); the upload's models are in
+`DesktopApp.ModEditing` (editing a mod already on the mod server) and `DesktopApp.ModExport` (exporting mods into
+directories on this PC, since 2026-10-20); the upload's models are in
 `DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
@@ -56,7 +57,7 @@ card as the sidebar's), its address (the phone's dialog: checked, remembered and
 typed in, or that there is none) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
 `WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
 greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
-Library > Maintenance from the mockup comes with step 7. The mockup's "stops when the app closes" no longer holds: the
+Library > Maintenance from the mockup comes with step 8. The mockup's "stops when the app closes" no longer holds: the
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
 
@@ -84,15 +85,16 @@ in the smallest window, four in the design's; at 140 the fixed-height text made 
 "Styling"), without the install state; the preview is square in both apps (`ModCard.PreviewHeightPerWidth`), so a preview
 position saved later looks the same everywhere. `ModCatalogClient` (in `ApiIntegration`, not through the system's proxy)
 reads the catalog (`GET /mods`) each time the page shows and when the search for the mod server ends, keeping a card per
-mod as the phone does; a preview is shown straight from the mod server (`GET /mods/{id}/preview`, with the mod's revision in the
-address so a changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
+mod as the phone does; a preview is shown straight from the mod server (the card image, `GET /mods/{id}/card-image`,
+when the mod has one since step 5, otherwise `GET /mods/{id}/preview`; with the mod's revision in the address so a
+changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
 once it was filtered out and shown again). While the mod server is looked for, the cards that show stay (or the library
 says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed
 band was its look, not its layout): a dark page whatever the theme, the whole preview on the left with the name and the
 summary over its darkened bottom, and the ship, type, subtype, authors, description, source, tags and game files in the
-phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card will show the
+phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card shows the
 crop saved in the preview editor and the details the whole image with a zoom of its own. As on the phone, the image is
 as tall as the page in a frame as wide as its shape makes that, within a band of the page's width: here from the left
 edge, coming out of the sidebar with a short fade from the sidebar's colour, to two thirds of the page, where the
@@ -100,8 +102,8 @@ phone's band ends; an upright image shows whole, a wide one fills the band and l
 shows more. The view model loads the image and reads its shape, and the image fades in once loaded, as the phone's. Selecting
 several mods, editing and deleting came with step 4 (see "The order to build it in"). Checked in Windows Sandbox on a test catalog of six mods (two with a
 preview): the grid at 960 and 1240 wide, the filters, the search, a card shown again after a search, the details and
-back. Windows shows a back arrow of its own in the title bar while a page is pushed (the credits too); it goes back the
-same way.
+back. Windows' own back arrow in the title bar, which showed while a page was pushed, is hidden since step 7.6: every
+pushed page brings its own way back.
 
 What both apps' searches share is in `AzurLaneModManager.ApiSearch` (2026-10-16): reading a typed address
 (`ApiAddressParser`), asking an address whether it is the Api (`ApiIdentityChecker`, not through the system's proxy),
@@ -221,7 +223,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 - ~~**Duplicating a mod**~~ (user, 2026-10-16): so an edited mod can be saved as a new mod; built 2026-10-16
   (`POST /mods/{id}/duplicate`, the files and preview copied on the Api, nothing uploaded again; [api.md](api.md)). The
   desktop app's "save as new mod" duplicates the mod, then edits the copy.
-- **The small card image** (upload and download), once the preview editor makes it.
+- ~~**The small card image**~~ (upload and download): built 2026-10-20 with the preview's placement (step 5, part 1;
+  [api.md](api.md), "The card image and the preview's placement").
 - Later: the version check ([version-match-check.md](Backlog/version-match-check.md), postponed 2026-10-16).
 
 ### The order to build it in (agreed 2026-10-16)
@@ -294,10 +297,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       directory on this PC. Done 2026-10-18: `UnfinishedUploadService` (in `DesktopApp.ModUpload`) lists a mod server's
       drafts, leaving out those of an upload that runs now (`ModUploadService` chooses each draft's id before the upload
       starts and tells it, so also a draft the mod server is still starting), so a running upload cannot be dropped;
-      it drops them, and publishes `UnfinishedUploadsChanged` when one is dropped, by the user or by the app.
-      `UnfinishedUploadsViewModel` reads the list when the mod server is found, after an upload, when one is dropped
-      and when the import's start shows. The start page lists
-      them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
+      it drops them, and publishes `UnfinishedUploadsChanged` when one is dropped. Since step 7, part 8, it also leaves
+      out the drafts failed uploads keep. `UnfinishedUploadsViewModel` reads the list when the mod server is found,
+      after an upload, when one is dropped, when the failed uploads change and when the import's start shows. The
+      start page lists them under the drop area (name, how many files arrived, the last change) with a Drop button each; dropping
       cancels the draft, and one the mod server did not drop stays in the list. The home page's card says how many
       are left and opens the import; it tells "not connected" and "could not be read" apart from "none".
    6. Checking failed mods again (user, 2026-10-18, after part 5). Done 2026-10-18: the mods whose upload failed are
@@ -317,9 +320,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
       uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
       review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
-      files again), each mod's details saying why its last upload failed. The drafts they left on the mod server, which
-      hold their names, are dropped first, and again when their upload starts for those the mod server could not be
-      reached for; a draft start whose answer never arrived is dropped too, by the id the app chose for it. A mod
+      files again), each mod's details saying why its last upload failed. The drafts they left on the mod server were
+      dropped first at the time; since step 7, part 8, they are kept and the next upload goes on with them. A mod
       reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
       once uploaded it is no longer kept, and when it fails again it is kept with the new reason; while it is being
       uploaded it is not listed or reviewed again. With mods not uploaded or unfinished uploads to list, the drop area
@@ -349,7 +351,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       (the tags as chips with an entry to add one); its problems are the import review's, a name taken by another mod
       or a draft among them. The changes are the last card of the details (user, 2026-10-18: not floating over the
       fields), with what changed and Discard and Save; Save waits for the problems to be solved, and while it runs the
-      fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar and when the
+      fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar (hidden since step 7.6) and when the
       sidebar's library is chosen again. Checked in the Windows Sandbox against the test Api: the name, the authors,
       the description and the tags were changed and saved (the mod's revision went up, the library showed the new
       name), a taken name was named as a problem, and each way of leaving asked, Discard going back to the library.
@@ -442,10 +444,206 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       click while selecting adds a card, Shift+click without an earlier card selects only that one, a click with
       nothing selected opens the details, three quick Ctrl+clicks leave a card selected, and a double click opens the
       details once.
-5. The preview editor and the small card image. The preview's card on a mod's details page gets a button that opens
-   the preview editor with that mod selected (user, 2026-10-19).
-6. The export.
-7. Maintenance.
+5. The preview editor and the small card image
+   ([preview-image-display-settings.md](Backlog/preview-image-display-settings.md)), in four parts, each its own commit
+   and test round. Decided 2026-10-20 (user): the editor opens only from a button on the preview's card on a mod's
+   details page (2026-10-19), as a page for that mod, with a back arrow to it as in the mockup (no section of its own
+   and no list of mods); the editor saves by itself, straight to the mod server, so its button on the details page
+   waits until the page has no unsaved changes; the desktop app makes the small card image, a centred one whenever it
+   sends a preview (an import, a replaced preview; since step 6, an import of the suite's own format makes it at the
+   file's placement), so a mod already on the mod server shows its full preview until it
+   gets one; the phone's side is the last part.
+   1. The Api: a mod's card crop (a centre point across and down, 0 to 1, and a zoom), the details page's zoom (1 to
+      3, 1 = filled) and whether it has a card image, in the catalog and its answers; the card image sent with a draft
+      and an edit, as the preview is, copied with a duplicate, and `GET /mods/{id}/card-image`. A replaced or removed
+      preview takes its card image with it (the mod server), and starts centred again (the app). The clients in
+      `ApiIntegration`.
+      Done 2026-10-20: `ModPreviewPlacement` (in Mods: `CardCenterX`, `CardCenterY`, `CardZoom`, `DetailsZoom`, a zoom
+      from 1 to 3, to 5 since step 7.2) and `HasCardImage` on a mod, the placement as columns of its row (the catalog's schema 5; an older
+      catalog is deleted and filled again, user, 2026-10-20). A draft announces a card image only with a preview and
+      gets the default placement; an edit sends the placement and `CardImageChange`, and the mod server removes a card
+      image kept while its preview changes; `card.<extension>` sits next to the preview, and a duplicate copies both.
+      `ModDraftClient` and `ModEditClient` send the card image, `ModCatalogClient.GetCardImageUri` finds it, and the
+      details page's edits keep the placement, or start a new preview centred (`EditedModDetails.ToEditStart`). The
+      failed uploads' schema went to 3, as their drafts say whether a card image follows. Tested against the real Api
+      in-process ([api.md](api.md), "The card image and the preview's placement").
+   2. The desktop app's card image: made from the preview at the crop, 512 by 512, and sent with the import's upload
+      and with a preview replaced on the details page; the library's cards show it when the mod has one, and the
+      details page applies the zoom.
+      Done 2026-10-20: `ICardImageMaker` (in Mods) makes a card image from a preview file and a placement;
+      `WindowsCardImageMaker` (the desktop app, Windows' imaging) crops the largest square the zoom leaves, as close to
+      centred on the placement's centre as fits, scales it to at most 512 by 512, and saves a JPEG (quality 90), or a
+      PNG when the crop has see-through pixels, which a JPEG would turn black. `ModUploadService` reads the preview
+      before the draft starts and announces a card image only when one was made (a preview Windows cannot read uploads
+      without one); `ModEditService` does the same for a preview replaced on the details page, with the edit's
+      placement (a new preview starts centred), sent in the preview's progress step. The library's cards load the card
+      image when the mod has one (`ModCatalogClient.GetCardImageUri`), the whole preview otherwise; the details page
+      enlarges its preview by the saved zoom around its middle (`ModDetailsViewModel.PreviewZoom`, the image's
+      `Scale` in a frame that clips it). The tests use `TestCardImageMaker` (in `DesktopApp.Tests.Support`). Checked in
+      the Windows Sandbox (recorded): an import of 13 mods, Admiral Hipper's see-through preview getting a PNG card
+      image (322 KB, next to its 761 KB preview) shown on its card, a preview chosen for a mod on its details page and
+      saved, which made a JPEG card image (25 KB) the library showed, and a zoom of 2 set on the mod server shown on
+      the details page. Found after the commit: the library gave the details page the address its card showed, which
+      had become the card image, so a mod with one showed its card image as the whole preview; the library now gives
+      the details page the whole preview's address (checked again in the Windows Sandbox, with the zoom).
+   3. The editor, as in its mockup: the Card tab (drag, the scroll wheel and a
+      slider to zoom, the square always filled, Reset) and the Details page tab (the zoom, with an upright and a
+      sideways preview), the whole image with the card's part marked, the small previews of how the phone shows them,
+      and Save, which edits the mod with the crop, the zoom and a new card image.
+      Done 2026-10-20: the crop is worked out in one place for the editor and the card image
+      (`ModPreviewCrop.Factory.Covering`, `ModPreviewPlacement.FindCardCrop`). The preview's card on the details page
+      has Edit position ("Change preview display", across the bottom of the card, since step 7.3), dimmed until the preview has loaded and while the page has unsaved changes; it opens
+      `PreviewEditorPage` (`PreviewEditorViewModel`) with the mod and its loaded preview. The Card tab shows the square
+      (`CroppedImageView`), dragged with the app's own `PointerDragGestureRecognizer` (MAUI's pan follows only touch on
+      Windows) and zoomed with `WheelGestureRecognizer` (0.1 a notch) or the slider, a zoom to the hundredth; the centre
+      is kept where the square stays filled, so dragging back at an edge works at once. The Details page tab shows an
+      upright page the image covers and a sideways one with the image in a band as wide as its shape makes it, both
+      enlarged by the zoom. The panel shows the whole image with the card's part marked (`CropOverviewView`) and the
+      phone's small card and details. Reset puts the tab's values back to the mod's saved placement (since step 7.2). Save edits the mod
+      with the placement and a card image made from the preview at the new crop (`ModEditService.SavePlacementAsync`,
+      the rest of the mod kept), goes back to the details page, which shows the saved mod (`ModEdited`), and the
+      library's card shows the new card image. Leaving with a placement not saved asks first (the page's back arrow,
+      Windows' arrow until step 7.6, the sidebar). Checked in the Windows Sandbox (recorded): the wheel zoom, a drag, the Details page
+      tab and its slider, the question on leaving, Save (a new revision, the placement and a new card image on the mod
+      server), the details page's zoom and the library's card; found and fixed while testing: a scaled image is not cut
+      off by a border, only by a grid that clips; the details frames were too wide for the smallest window; a click on
+      the back arrow's icon itself was lost (the icon now lets clicks through).
+   4. The phone: the sync downloads the card image, the library's cards show it (the full preview when there is
+      none), and the details page applies the zoom. Tested on MuMu.
+      Done 2026-10-20: `ModSyncService` downloads a mod's card image first (`GetModCardImageRequest`, kept as
+      `card.<extension>`), then its preview and files, and drops both images of a mod with a new revision so they
+      are fetched again; `LocalModStorage` finds the card image and stamps it with the time it was noticed, as the
+      preview (`StampImages`). `ModListItem` keeps the whole preview for the details page and shows the card image on
+      the card (the preview while there is none); the details page enlarges its preview by `DetailsZoom` inside a
+      frame that clips it. Tested in `ApiChangeTests` and `LocalModStorageTests`. Checked on MuMu (recorded) against a
+      test Api with the sandbox's catalog: 13 mods synced with the two card images, Admiral Hipper's card showing the
+      editor's crop, its details at a zoom of 1.55, and after the zoom was set to 1 on the mod server, the new
+      revision's images downloaded again and the whole preview shown.
+   Step 5 done 2026-10-20.
+6. The export, and the import of what it writes
+   ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)), in four parts, each its own commit
+   and test round, on `feature/desktop-export` from `feature/desktop-preview-editor` (user, 2026-10-20: neither
+   merged yet). Decided 2026-10-20 (user): the importer's part is the last part of this step; no zip for now, only
+   directories; the metadata file keeps the catalog's details, the game files (game path, hash, size), the preview
+   file and the preview's placement (the card's crop and the details zoom), with a format version, but not the card
+   image (made again from the preview and the crop) nor the mod server's id or revision; an export whose directory
+   exists already is refused, and nothing is overwritten.
+   1. The format: `mod-metadata.almm.json`'s fields and version, written and read by one shared type, and checked when
+      it is read (a known version, every listed file present with its size and hash, the preview present when
+      named). Tested on its own.
+      Done 2026-10-20: `ModMetadataFile` (with `ModMetadataFileEntry` per game file) in Mods, next to
+      `ModDirectoryLayout`, whose layout the directory has; `ModMetadataFileWriter` writes it (indented JSON, the web's
+      camelCase names) and `ModMetadataFileReader` reads and checks it (`ModMetadataFileReading`, with a
+      `ModMetadataFileIssue` per `ModMetadataFileProblem`). The details are left to the import review, which checks
+      them as any proposed mod's, so a file with an unknown category can still be fixed there; the version is read
+      first, and only version 1 is read. The game paths come back as the catalog writes them ("AssetBundles/...",
+      also from "live2d\x"), the hashes in lowercase; text in any script is written as it is. A game path with a
+      control character is no game path anywhere now (`ModDirectoryLayout.GetRelativeFilePath`, the Api's too). The
+      fields are in the backlog item. Tested in `ModMetadataFileTests`.
+   2. The export's service: the selected mods' files and previews are downloaded from the mod server into a directory
+      of their own, one directory per mod (named after the mod), with the metadata file; several mods are a mod pack,
+      a directory of such mod directories. Progress in the progress window, one step per mod; a mod that fails does
+      not stop the others, and what it wrote is deleted. Tested against the real Api in-process.
+      Done 2026-10-20: `ModExportService` in a project of its own (`DesktopApp.ModExport`). One mod is exported into
+      a directory named after it (`ModDirectoryLayout.GetSafeName`), several into the mod pack's directory, each in a
+      directory named after the mod (names that come out the same get " (2)"); an export whose directory exists, or
+      whose destination does not, does not start (`ModExportStatus`). The export is written into a working directory
+      next to it (`.almm-export-<id>`) and moved into place when done, so a directory that takes its name meanwhile is
+      neither written into nor deleted; device names Windows keeps for itself get an underscore ("Con_"). Each mod's
+      game files are downloaded to their places and checked against the catalog's hashes, the preview is named for
+      what the mod server says it is, and
+      `ModMetadataFileWriter` writes the metadata file; a mod that fails (`ModExportOutcome`: the mod server, or
+      writing on this PC) has its directory deleted, and a mod pack none of whose mods was exported is deleted too. The
+      downloads stream into the files (`ModDownloadClient`, through `ApiRequestSender.SendForDownloadAsync`, which
+      hands back the answer once its headers arrive); a mod server that stops sending for a minute fails the mod. The
+      progress window says "Exporting mods", the count and
+      "Exporting Belfast · Maid". Tested in `ModExportServiceTests`.
+   3. The export's dialog, as in the mockup: Export in the library's selection bar opens it over the library, with the
+      mods' names and size, the mod pack's name (for several), where to save (Windows' directory picker), what is
+      written, and Cancel and Export. Tested in the Windows Sandbox (recorded).
+      Done 2026-10-20: `ModExportDialogView` on the library's page, for `ModExportDialogViewModel`, opened by Export in
+      the selection bar (the selection stays). Its title says what is exported ("Export Admiral Hipper", "Export 3
+      mods as a mod pack"; the mods' names and size under it were left out, user 2026-10-20: not needed); a mod pack
+      needs a name before Export can be used. Where to save is typed or chosen with Windows' directory picker
+      (`PathPicker`); it starts as the user's Downloads directory, and the place an export is saved to is remembered
+      for the next one, also after a restart (`Setting.ExportDirectory`, user 2026-10-20). The tree of what is written
+      starts with that place and shows in it each mod's directory with everything in it, as the Explorer lists it
+      (directories first, then files, each by name; Windows' `\`): the game files in their directories, the metadata file and the preview (`ModExportService.GetModDirectoryNames`,
+      the names the export uses). A destination that is not there (or is not a full path), or an export directory
+      that exists, is said under the place and Export stays dimmed (`ModExportService.FindRefusal`); so is an export
+      still running, until its message is closed. Export closes the dialog; the progress window shows the export, and
+      a message says how it ended, with "Open directory" (`DirectoryOpener`, in Explorer) when any mod was exported.
+   4. The import of our format: a directory with the metadata file, or a mod pack of them, is recognized before any
+      other layout, its file is checked, and the proposed mod takes its details and placement from it; the upload
+      sends the placement, and the card image is made at that crop. Tested on its own and in the Windows Sandbox: an
+      export imported again on an empty mod server comes back as it was. In two commits (2026-10-20):
+      - The placement on upload: `ModDraftStart.PreviewPlacement` (by default centred) goes to the draft and from it
+        to the new mod (the Api refuses one outside its limits; the catalog's schema 6), `ModUploadService` makes the
+        card image at it, and a failed upload keeps it (the failed uploads' schema 4). Tested in `StartDraftTests`,
+        `CommitTests` and `ModUploadServiceTests`.
+      - The import: decided with the user, if the metadata file is there, the mod is what it says and nothing else is
+        looked for; other files in the directory are still shown as left out. `MetadataFileRecognizer` runs first on
+        every directory (a mod pack is a directory of them); a broken metadata file makes an invalid mod, and what
+        changed since the export (a missing or changed file, a missing preview, a placement out of range) needs the
+        user's tick, with one sentence that counts what changed ("Changes compared to metadata file: 1 file changed, no
+        preview. ..."); the mod's file list marks the changed files and lists the missing ones, in the warning's
+        colour (the failed uploads' schema 5). The tick is now called "Approved", also for a mod split from a dump
+        (user, 2026-10-20; it was "Checked"). `ModMetadataFileReader` now reads synchronously, as the planner does.
+        Tested in `OwnFormatTests`.
+      The round trip was tried by the user on their PC (2026-10-20): a mod pack of 4 exported mods, imported again on
+      an emptied mod server, came back with its details and placements; files added to an exported mod showed as left
+      out, a changed preview was taken, and a changed bundle asked for the tick.
+   Step 6 done 2026-10-20.
+7. Finishing, before the desktop app is called complete (user, 2026-10-20), on `feature/desktop-finishing` from
+   `feature/desktop-export`, each its own commit:
+   1. The library says when the mod server is not connected
+      ([library-says-when-not-connected.md](Backlog/library-says-when-not-connected.md)).
+      Done 2026-10-20: the `CollectionView` never drew its `EmptyView` on Windows, so the page shows the texts for no
+      cards itself (`HasNoCards`); not connected gets a heading, a line and "Search again" (`SearchAgainCommand`), and
+      the library loads again on every change of the search. Tested in the Windows Sandbox (recorded).
+   2. The preview editor's fixes and a zoom of up to 5 ([preview-editor-fixes.md](Backlog/preview-editor-fixes.md)).
+      Done 2026-10-20: the wheel zooms the tab that shows, anywhere over the editor's dark area;
+      `ModPreviewPlacement.MaximumZoom` is 5; Reset goes back to the mod's saved placement; the images laid out larger
+      than their frames take no input, so they no longer take the clicks over the tabs. Tested in the Windows Sandbox
+      (recorded).
+   3. Paste a mod's preview from the clipboard ([paste-preview-from-clipboard.md](Backlog/paste-preview-from-clipboard.md)).
+      Done 2026-10-20: "Paste clipboard" on the preview's card, dimmed while the clipboard holds no picture or
+      image file (`ClipboardImageReader`, following the clipboard's changes); a copied file is used as it is, a picture
+      is written as a PNG to `PastedImageStorage` (MAUI's cache) and deleted once the edit is done with it. No Ctrl+V.
+      The card's buttons were renamed with it (user, 2026-10-20): Replace is "Choose file", and Edit position is
+      "Change preview display", a blue button across the bottom of the card. Tested in the Windows Sandbox (recorded).
+   4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).
+      Done 2026-10-21: only a screen's first open in a run lags, and a Debug build is one and a half to two times
+      slower. The worst, Import's (0.44 to 0.71 s in Release), was mostly EF Core's first use of the failed uploads'
+      database on the window's thread; the database is now prepared in the background when the app starts
+      (`FailedUploadStore.PrepareAsync`), and Import's first open takes 0.2 s. What starts with the app is now an
+      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open (0.4 s) and
+      the details page's are left as they are (user, 2026-10-21). Measured in the Windows Sandbox.
+   Four more, added by the user on 2026-10-21, each its own commit:
+   5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).
+      Done 2026-10-21, kept as it is: it is Windows 10's own one-pixel window border (Notepad has it too), which an app
+      cannot change there.
+   6. Hide Windows' back arrow in the title bar; every pushed page brings its own way back
+      ([desktop-title-bar-back-button.md](Backlog/desktop-title-bar-back-button.md)).
+      Done 2026-10-21: the toolbar's `BackButtonVisible` mapping keeps the arrow hidden (`MauiProgram`). Tested in the
+      Windows Sandbox.
+   7. Choosing "Skin" fills in how it is animated from the mod's files, in the import review and on a mod's details
+      page ([infer-skin-animation-on-category-change.md](Backlog/infer-skin-animation-on-category-change.md)).
+      Done 2026-10-21: `SkinAnimationClassifier` (in Mods) holds the rule the importer used; the review fills it in when
+      a mod becomes a skin again, the details page when a mod without a subcategory becomes one. Tested in the Windows
+      Sandbox (recorded). With it, the "How it is animated" row stays on both screens for the other kinds, dimmed, so
+      choosing a category no longer moves the scrolled page under the mouse.
+   8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent
+      ([continue-unfinished-uploads.md](Backlog/continue-unfinished-uploads.md)).
+      Done 2026-10-21: the Api changes a draft's details (`PUT /mods/{modId}/draft`, see [api.md](api.md)). A failed
+      mod keeps the draft it started, by the id the app chose for it (also when the start's answer never arrived), with
+      its failed upload (`FailedUploadService.GetLeftDraftsAsync`). Its next upload to that mod server
+      (`ModUploadService`) sends the details as they are now; reads what arrived from the drafts list and sends only
+      the files that did not arrive, or whose SHA-256 on this PC differs, then the preview and the card image again.
+      When the draft is gone, a new one starts under its id. Kept drafts are not listed as unfinished uploads, and in
+      the review they do not make their own mods' names taken. A forgotten failed upload's draft becomes an unfinished
+      upload, to drop.
+8. Maintenance.
 
 ### Open questions
 

@@ -5,9 +5,9 @@ namespace AzurLaneModManager.MobileApp.ModInstall;
 /// <summary>
 /// Where the synced mods are kept on the phone, in the app's own storage: the same layout as the Api's library (see
 /// <see cref="ModDirectoryLayout"/>), one directory per mod with its files at their game paths relative to AssetBundles and
-/// its preview image next to them. The one difference is the preview's name: once shown, it carries the time it was
-/// noticed (preview.638...png, see <see cref="StampPreview"/>), so a replaced preview is a different file to the image
-/// cache.
+/// its preview image and card image next to them. The one difference is the images' names: once shown, they carry the
+/// time they were noticed (preview.638...png, card.638...jpg, see <see cref="StampImages"/>), so a replaced image is a
+/// different file to the image cache.
 /// </summary>
 public sealed class LocalModStorage
 {
@@ -55,18 +55,20 @@ public sealed class LocalModStorage
         ModDirectoryLayout.FindPreview(GetModDirectory(mod));
 
     /// <summary>
-    /// Give a preview that was just downloaded (preview.png) a name with the time it was noticed, preview.(UTC ticks).png.
-    /// The phone's image cache is keyed by the file path, so a replaced preview needs a new path, or the old picture keeps
-    /// showing. A preview that has such a name already is left alone.
+    /// The mod's card image (see <see cref="Mod.HasCardImage"/>), or null when it is not on the phone (yet).
     /// </summary>
-    public void StampPreview(Mod mod)
+    public string? FindCardImage(Mod mod) =>
+        ModDirectoryLayout.FindCardImage(GetModDirectory(mod));
+
+    /// <summary>
+    /// Give a preview or a card image that was just downloaded (preview.png, card.jpg) a name with the time it was
+    /// noticed, preview.(UTC ticks).png. The phone's image cache is keyed by the file path, so a replaced image needs a
+    /// new path, or the old picture keeps showing. An image that has such a name already is left alone.
+    /// </summary>
+    public void StampImages(Mod mod)
     {
-        string? preview = FindPreview(mod);
-
-        if (preview is null || Path.GetFileNameWithoutExtension(preview) != ModDirectoryLayout.PreviewFileName)
-            return;
-
-        File.Move(preview, Path.Combine(GetModDirectory(mod), $"{ModDirectoryLayout.PreviewFileName}.{DateTime.UtcNow.Ticks}{Path.GetExtension(preview)}"));
+        StampImage(mod, ModDirectoryLayout.PreviewFileName);
+        StampImage(mod, ModDirectoryLayout.CardImageFileName);
     }
 
     public void DeleteModDirectory(Mod mod)
@@ -75,6 +77,17 @@ public sealed class LocalModStorage
 
         if (Directory.Exists(modDirectory))
             Directory.Delete(modDirectory, recursive: true);
+    }
+
+    private void StampImage(Mod mod, string imageFileName)
+    {
+        string modDirectory = GetModDirectory(mod);
+        string? image = ModDirectoryLayout.FindImage(modDirectory, imageFileName);
+
+        if (image is null || Path.GetFileNameWithoutExtension(image) != imageFileName)
+            return;
+
+        File.Move(image, Path.Combine(modDirectory, $"{imageFileName}.{DateTime.UtcNow.Ticks}{Path.GetExtension(image)}"));
     }
 
     private bool IsPresent(Mod mod, ModFile file)

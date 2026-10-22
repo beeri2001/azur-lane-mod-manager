@@ -29,6 +29,7 @@ internal sealed class ProposedFileConfiguration : IEntityTypeConfiguration<Propo
         proposedFile.Property(entity => entity.SourcePath);
         proposedFile.Property(entity => entity.FileName);
         proposedFile.Property(entity => entity.GameDirectory);
+        proposedFile.Property(entity => entity.IsChangedSinceExport);
         proposedFile.Ignore(entity => entity.TargetPath);
         proposedFile.Property<int>(PositionProperty);
     }

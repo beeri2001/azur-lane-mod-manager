@@ -39,7 +39,6 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly ImportReviewViewModel _importReviewViewModel;
     private readonly SectionNavigator _sectionNavigator;
     private readonly FailedUploadService _failedUploadService;
-    private readonly DesktopApiDiscovery _discovery;
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _problem;
@@ -170,7 +169,6 @@ public sealed class ImportViewModel : ViewModelBase
         SectionNavigator sectionNavigator,
         UnfinishedUploadsViewModel unfinishedUploads,
         FailedUploadService failedUploadService,
-        DesktopApiDiscovery discovery,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -183,7 +181,6 @@ public sealed class ImportViewModel : ViewModelBase
         _sectionNavigator = sectionNavigator;
         UnfinishedUploads = unfinishedUploads;
         _failedUploadService = failedUploadService;
-        _discovery = discovery;
 
         ChooseDirectoryCommand = CreateAsyncCommand("Choosing a directory to import", () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
         ChooseFileCommand = CreateAsyncCommand("Choosing a file to import", () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
@@ -292,8 +289,7 @@ public sealed class ImportViewModel : ViewModelBase
     // what an importer left out.
     private async Task CheckAgainAsync()
     {
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
-        IReadOnlyList<FailedUpload> failedUploads = await _failedUploadService.CheckAgainAsync(api);
+        IReadOnlyList<FailedUpload> failedUploads = await _failedUploadService.CheckAgainAsync();
         if (failedUploads.Count == 0)
             return;
 

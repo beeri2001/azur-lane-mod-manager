@@ -11,6 +11,18 @@ public class Mod : ModMetadata
     public bool HasPreviewImage { get; set; }
 
     /// <summary>
+    /// Whether a card image exists: the card's part of the preview (see <see cref="PreviewPlacement"/>) as a small square
+    /// image of its own, which the library's cards show instead of the whole preview. Fetched separately, like the
+    /// preview. Only a mod with a preview has one.
+    /// </summary>
+    public bool HasCardImage { get; set; }
+
+    /// <summary>
+    /// How the preview is placed on the card and the details page.
+    /// </summary>
+    public ModPreviewPlacement PreviewPlacement { get; set; } = new ModPreviewPlacement();
+
+    /// <summary>
     /// When the mod's metadata or files last changed (UTC). For display and ordering only, never compared across devices.
     /// </summary>
     public DateTime LastChangedAt { get; set; }

@@ -13,9 +13,11 @@ public sealed class ModEdit
 {
     private readonly ConcurrentDictionary<string, ModEditFile> _receivedFiles = new ConcurrentDictionary<string, ModEditFile>(StringComparer.OrdinalIgnoreCase);
     private int _isPreviewReceived;
+    private int _isCardImageReceived;
 
     /// <summary>
-    /// The mod as it should be afterwards, with its name and category trimmed.
+    /// The mod as it should be afterwards, with its name and category trimmed, and its card image removed when the
+    /// preview it was made from changes.
     /// </summary>
     public ModEditStart Start { get; }
 
@@ -36,6 +38,8 @@ public sealed class ModEdit
 
     public bool IsPreviewReceived => Volatile.Read(ref _isPreviewReceived) == 1;
 
+    public bool IsCardImageReceived => Volatile.Read(ref _isCardImageReceived) == 1;
+
     public ModEdit(ModEditStart start, IReadOnlyList<string> keptFilePaths, IReadOnlyList<string> removedFilePaths)
     {
         Start = start;
@@ -54,6 +58,9 @@ public sealed class ModEdit
 
     public void MarkPreviewReceived() =>
         Interlocked.Exchange(ref _isPreviewReceived, 1);
+
+    public void MarkCardImageReceived() =>
+        Interlocked.Exchange(ref _isCardImageReceived, 1);
 
     /// <summary>
     /// The file received for this announced path, or null when it has not arrived.

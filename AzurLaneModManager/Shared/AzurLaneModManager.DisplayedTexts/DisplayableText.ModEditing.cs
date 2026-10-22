@@ -42,12 +42,15 @@ public static partial class DisplayableText
         public const string FilesNotAddedTitle = "Not added";
         public const string FilesNotAdded = "What was dropped or chosen could not be read.";
 
-        // The preview: replaced (chosen or dropped on its card) or removed.
+        // The preview: replaced (chosen, dropped on its card or pasted) or removed.
         public const string PreviewTitle = "Preview";
         public const string PreviewKept = "The mod server's image.";
         public const string PreviewNone = "No preview.";
         public const string PreviewRemoved = "Removed when the changes are saved.";
-        public const string ReplacePreview = "Replace";
+        public const string PreviewPasted = "From the clipboard.";
+        public const string ReplacePreview = "Choose file";
+        public const string PastePreview = "Paste clipboard";
+        public const string PreviewNotPasted = "The clipboard's image could not be read.";
         public const string RemovePreview = "Remove";
         public const string DropPreviewHint = "Drop an image here to replace it";
         public const string DropPreviewCaption = "Use as the preview";

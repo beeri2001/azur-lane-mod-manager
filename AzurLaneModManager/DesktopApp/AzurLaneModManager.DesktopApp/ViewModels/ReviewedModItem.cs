@@ -27,8 +27,7 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewProblem.CategoryUnknown] = DisplayableText.Import.ProblemCategoryUnknown,
         [ModReviewProblem.SubCategoryMissing] = DisplayableText.Import.ProblemSubCategoryMissing,
         [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown,
-        [ModReviewProblem.GameDirectoryMissing] = DisplayableText.Import.ProblemGameDirectoryMissing,
-        [ModReviewProblem.NotChecked] = DisplayableText.Import.ProblemNotChecked
+        [ModReviewProblem.GameDirectoryMissing] = DisplayableText.Import.ProblemGameDirectoryMissing
     };
 
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
@@ -61,6 +60,7 @@ public sealed class ReviewedModItem : ObservableObject
         (ModConstants.SkinSubCategories.Live2D, DisplayableText.Import.Live2D)
     ];
 
+    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private ModReviewState _state = ModReviewState.Ready;
     private string? _problem;
     private bool _isSelected;
@@ -157,10 +157,11 @@ public sealed class ReviewedModItem : ObservableObject
         DescribeKind(Mod);
 
     /// <summary>
-    /// The mod's files by the game path they get, or by their name while their game directory is unknown.
+    /// The mod's files by the game path they get, or by their name while their game directory is unknown; for an
+    /// exported mod, those that changed since the export and, after them, those that are missing, as warnings.
     /// </summary>
-    public IReadOnlyList<string> FileLines =>
-        DescribeFiles(Mod.Files);
+    public IReadOnlyList<ReviewedFileLine> FileLines =>
+        DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths);
 
     /// <summary>
     /// What the importer left out of the mod's own directory (notes, other images), by path within it.
@@ -222,10 +223,11 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool HasThumbnail => _thumbnail is not null;
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, SkinAnimationClassifier skinAnimationClassifier, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
+        _skinAnimationClassifier = skinAnimationClassifier;
         LastFailure = lastFailure;
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
@@ -248,7 +250,7 @@ public sealed class ReviewedModItem : ObservableObject
     public void ShowProblems(IReadOnlyList<ModReviewProblem> problems, ModReviewState state)
     {
         _state = state;
-        _problem = problems.Count == 0 ? null : string.Join(" ", problems.Select(problem => ProblemTexts[problem]));
+        _problem = problems.Count == 0 ? null : string.Join(" ", problems.Select(DescribeProblem));
 
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(StateText));
@@ -258,15 +260,43 @@ public sealed class ReviewedModItem : ObservableObject
         OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
+    // A check says what the mod is checked for: a mod split from a dump its game-code name, an exported mod what changed
+    // since the export, in one line.
+    private string DescribeProblem(ModReviewProblem problem)
+    {
+        if (problem != ModReviewProblem.NotChecked)
+            return ProblemTexts[problem];
+
+        if (Mod.ProposedMod.Layout != ModLayout.MetadataFile)
+            return DisplayableText.Import.ProblemNotChecked;
+
+        List<string> changes = [];
+        if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileChanged))
+            changes.Add(DisplayableText.Import.ChangeFilesChanged(Mod.Files.Count(file => file.IsChangedSinceExport)));
+
+        if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileMissing))
+            changes.Add(DisplayableText.Import.ChangeFilesMissing(Mod.ProposedMod.MissingFilePaths.Count));
+
+        if (Mod.CheckReasons.Contains(ManualReviewReason.PreviewMissing))
+            changes.Add(DisplayableText.Import.ChangeNoPreview);
+
+        if (Mod.CheckReasons.Contains(ManualReviewReason.PlacementOutOfLimits))
+            changes.Add(DisplayableText.Import.ChangePlacementReset);
+
+        return DisplayableText.Import.ProblemChangedSinceExport(changes);
+    }
+
     private void SelectCategory(object? parameter)
     {
         if (parameter is not FilterChip chip || chip.Value is not string category)
             return;
 
-        // A skin keeps the subcategory it had; the other categories have none.
+        // A skin keeps the subcategory it had, or gets the one its bundles show; the other categories have none.
         Mod.Draft.Category = category;
         if (category != ModConstants.Categories.Skin)
             Mod.Draft.SubCategory = null;
+        else if (string.IsNullOrEmpty(Mod.Draft.SubCategory))
+            Mod.Draft.SubCategory = _skinAnimationClassifier.Classify(Mod.Files.Select(file => file.GameDirectory));
 
         ShowKind();
         OnChanged();
@@ -332,15 +362,23 @@ public sealed class ReviewedModItem : ObservableObject
         return DisplayableText.Import.ProposedModDetails(kind, mod.Files.Count);
     }
 
-    private static IReadOnlyList<string> DescribeFiles(IReadOnlyList<ProposedFile> files)
+    private static IReadOnlyList<ReviewedFileLine> DescribeFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> missingFilePaths)
     {
-        IEnumerable<string> query =
+        IEnumerable<ReviewedFileLine> fileQuery =
             from file in files
-            select DescribeFile(file);
+            select new ReviewedFileLine(DescribeFile(file), file.IsChangedSinceExport);
 
-        return query.ToList();
+        IEnumerable<ReviewedFileLine> missingQuery =
+            from path in missingFilePaths
+            select new ReviewedFileLine(DisplayableText.Import.MissingFile(path), true);
+
+        return [.. fileQuery, .. missingQuery];
     }
 
-    private static string DescribeFile(ProposedFile file) =>
-        file.TargetPath ?? $"{file.FileName} · {DisplayableText.Import.GameDirectoryUnknown}";
+    private static string DescribeFile(ProposedFile file)
+    {
+        string text = file.TargetPath ?? $"{file.FileName} · {DisplayableText.Import.GameDirectoryUnknown}";
+
+        return file.IsChangedSinceExport ? DisplayableText.Import.ChangedFile(text) : text;
+    }
 }

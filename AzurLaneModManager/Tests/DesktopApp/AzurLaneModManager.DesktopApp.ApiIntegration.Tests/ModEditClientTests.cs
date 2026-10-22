@@ -8,7 +8,7 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;
 public sealed class ModEditClientTests
 {
     [Fact]
-    public async Task EditsTheDetailsAFileAndThePreviewAndCommitsIt()
+    public async Task EditsTheDetailsAFileThePreviewAndTheCardImageAndCommitsIt()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
@@ -24,11 +24,14 @@ public sealed class ModEditClientTests
         start.KeptFilePaths = [keptPath];
         start.UploadedFilePaths = [replacedPath];
         start.PreviewChange = ModPreviewChange.Replace;
+        start.CardImageChange = ModPreviewChange.Replace;
+        start.PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.3, CardZoom = 2 };
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
         await client.StartAsync(api, mod.Id, start, cancellationToken);
         ModEditFile uploadedFile = await client.UploadFileAsync(api, mod.Id, replacedPath, new MemoryStream(newContent), cancellationToken);
         await client.UploadPreviewAsync(api, mod.Id, new MemoryStream(TestMod.PngImage), cancellationToken);
+        await client.UploadCardImageAsync(api, mod.Id, new MemoryStream(TestMod.JpegImage), cancellationToken);
         Mod editedMod = await client.CommitAsync(api, mod.Id, cancellationToken);
         Mod catalogMod = Assert.Single(await host.GetModsAsync());
 
@@ -37,6 +40,9 @@ public sealed class ModEditClientTests
         Assert.Equal(mod.Revision + 1, editedMod.Revision);
         Assert.Equal("New name", catalogMod.Name);
         Assert.True(catalogMod.HasPreviewImage);
+        Assert.True(catalogMod.HasCardImage);
+        Assert.Equal(0.3, catalogMod.PreviewPlacement.CardCenterX);
+        Assert.Equal(2, catalogMod.PreviewPlacement.CardZoom);
         Assert.Equal(TestMod.HashOf(newContent), catalogMod.Files.Single(file => file.TargetPath == replacedPath).ContentHash);
         Assert.Equal(mod.Files[0].ContentHash, catalogMod.Files.Single(file => file.TargetPath == keptPath).ContentHash);
     }

@@ -195,6 +195,15 @@ public static class AppPalette
         public const string ChangesSecondaryText = "#B7C3D3";
         /// <summary>The card with the button that deletes the mod: tinted red, as the changes bar is tinted blue.</summary>
         public const string DeleteCard = "#3A1C20";
+
+        /// <summary>The preview editor (desktop, a page of the details' look): the area its frames lie on.</summary>
+        public const string EditorCanvas = "#0B0C0E";
+        /// <summary>The panel beside it with the whole image and the phone's views.</summary>
+        public const string EditorPanel = "#181A1F";
+        /// <summary>The line around a frame, and the part of the whole image the card shows.</summary>
+        public const string EditorFrame = ChangesDot;
+        /// <summary>The tabs' track.</summary>
+        public const string EditorTabs = "#23272E";
     }
 
     /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>

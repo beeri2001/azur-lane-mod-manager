@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The whole image, as large as fits in the view and centred in it, dimmed, with the part the card shows (Crop) at full
+     brightness inside a line of the editor's frame colour. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:views="clr-namespace:AzurLaneModManager.DesktopApp.Views"
+             x:Class="AzurLaneModManager.DesktopApp.Views.CropOverviewView">
+    <AbsoluteLayout x:Name="OverviewArea">
+        <Image x:Name="WholeImage"
+               Aspect="Fill"
+               Opacity="0.45" />
+        <views:CroppedImageView x:Name="CroppedPart" />
+        <Border x:Name="CropLine"
+                Stroke="{x:Static theme:AppColors.DetailsEditorFrame}"
+                StrokeThickness="2"
+                BackgroundColor="Transparent" />
+    </AbsoluteLayout>
+</ContentView>

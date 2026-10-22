@@ -42,7 +42,15 @@ public sealed class ModCatalogClient
         new Uri(api.BaseUri, $"{new GetModPreviewRequest(mod.Id).Path}?revision={mod.Revision}");
 
     /// <summary>
-    /// The image file at <paramref name="previewUri"/>, an address from <see cref="GetPreviewUri"/>.
+    /// Where <paramref name="mod"/>'s card image is on <paramref name="api"/>, with the mod's revision in the address as
+    /// <see cref="GetPreviewUri"/> has it.
+    /// </summary>
+    public Uri GetCardImageUri(DiscoveredApi api, Mod mod) =>
+        new Uri(api.BaseUri, $"{new GetModCardImageRequest(mod.Id).Path}?revision={mod.Revision}");
+
+    /// <summary>
+    /// The image file at <paramref name="previewUri"/>, an address from <see cref="GetPreviewUri"/> or
+    /// <see cref="GetCardImageUri"/>.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>

@@ -73,6 +73,8 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
             Tags = mod.Tags.ToList(),
             ImportedAt = now,
             HasPreviewImage = mod.HasPreviewImage,
+            HasCardImage = mod.HasCardImage,
+            PreviewPlacement = mod.PreviewPlacement.Copy(),
             LastChangedAt = now,
             Revision = 1,
             Files = query.ToList()

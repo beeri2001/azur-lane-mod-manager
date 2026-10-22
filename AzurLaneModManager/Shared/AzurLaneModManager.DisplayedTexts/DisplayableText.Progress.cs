@@ -25,6 +25,7 @@ public static partial class DisplayableText
         public const string SavingMod = "Saving a mod";
         public const string AddingTag = "Adding a tag";
         public const string DeletingMods = "Deleting mods";
+        public const string ExportingMods = "Exporting mods";
 
         /// <param name="modName">The mod being installed.</param>
         public static string Installing(string modName) =>
@@ -51,6 +52,10 @@ public static partial class DisplayableText
             $"Uploading {filePath}";
 
         public const string UploadingPreview = "Uploading the preview";
+
+        /// <param name="modName">The mod whose files and preview are written into the export's directory.</param>
+        public static string Exporting(string modName) =>
+            $"Exporting {modName}";
 
         /// <param name="filePath">The file written into the game, for example "painting/belfast_tex".</param>
         public static string Writing(string filePath) =>

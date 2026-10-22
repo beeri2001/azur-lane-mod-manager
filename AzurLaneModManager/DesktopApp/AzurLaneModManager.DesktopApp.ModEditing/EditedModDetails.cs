@@ -202,7 +202,7 @@ public sealed class EditedModDetails
 
     /// <summary>
     /// The start of an edit that saves these details: the files kept as they are, those sent from this PC (a removed file
-    /// is in neither), and what happens to the preview.
+    /// is in neither), and what happens to the preview and its placement.
     /// </summary>
     /// <exception cref="InvalidOperationException">A gained file has no game directory yet (<see cref="FindFileProblems"/>).</exception>
     public ModEditStart ToEditStart()
@@ -233,7 +233,10 @@ public sealed class EditedModDetails
             Tags = Tags.ToList(),
             KeptFilePaths = keptPaths,
             UploadedFilePaths = uploadedPaths,
-            PreviewChange = PreviewChange
+            PreviewChange = PreviewChange,
+            // The placement belongs to the preview: a new one starts filled and centred. The mod server removes the card
+            // image with the preview it was made from.
+            PreviewPlacement = PreviewChange == ModPreviewChange.Keep ? Mod.PreviewPlacement.Copy() : new ModPreviewPlacement()
         };
     }
 

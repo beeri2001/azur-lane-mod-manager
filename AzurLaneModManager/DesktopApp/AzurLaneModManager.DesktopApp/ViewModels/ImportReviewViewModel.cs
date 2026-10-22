@@ -25,7 +25,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 public sealed class ImportReviewViewModel : ViewModelBase
 {
     // The layouts in which a mod is a whole directory, which can hold what the importer left out of that mod.
-    private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant };
+    private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant, ModLayout.MetadataFile };
 
     // What the importer left out, the kinds that need the user's look most first.
     private static readonly IReadOnlyList<ImportIssueKind> LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
@@ -62,7 +62,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.EmptyDirectory] = _ => DisplayableText.Import.LeftOutEmptyDirectory,
         [ImportIssueReason.NoBundles] = _ => DisplayableText.Import.LeftOutNoBundles,
         [ImportIssueReason.UnknownGameDirectory] = detail => DisplayableText.Import.LeftOutUnknownGameDirectory(detail ?? string.Empty),
-        [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty)
+        [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty),
+        [ImportIssueReason.NotInMetadataFile] = _ => DisplayableText.Import.LeftOutNotInMetadataFile,
+        [ImportIssueReason.MetadataFileUnreadable] = _ => DisplayableText.Import.LeftOutMetadataFileUnreadable,
+        [ImportIssueReason.MetadataFileVersionUnknown] = _ => DisplayableText.Import.LeftOutMetadataFileVersionUnknown,
+        [ImportIssueReason.MetadataFileInvalid] = DisplayableText.Import.LeftOutMetadataFileInvalid,
+        [ImportIssueReason.MetadataFileFilesMissing] = _ => DisplayableText.Import.LeftOutMetadataFileFilesMissing
     };
 
     private readonly INavigationService _navigationService;
@@ -72,6 +77,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModDraftClient _modDraftClient;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
+    private readonly FailedUploadService _failedUploadService;
+    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly IErrorReporter _errorReporter;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
@@ -309,6 +316,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModDraftClient modDraftClient,
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
+        FailedUploadService failedUploadService,
+        SkinAnimationClassifier skinAnimationClassifier,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -320,11 +329,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modDraftClient = modDraftClient;
         _discovery = discovery;
         _modUploadService = modUploadService;
+        _failedUploadService = failedUploadService;
+        _skinAnimationClassifier = skinAnimationClassifier;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
         ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
-        MarkAllCheckedCommand = CreateCommand("Marking the split mods as checked", MarkAllChecked);
+        MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", _navigationService.PopAsync);
         MakeThumbnailsCommand = CreateCommand<uint>("Making the previews' small pictures", StartThumbnails);
@@ -343,7 +354,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _errorReporter, null);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _skinAnimationClassifier, _errorReporter, null);
 
         List<ReviewedModItem> mods = query.ToList();
 
@@ -361,7 +372,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in mods
-            select new ReviewedModItem(mod.Mod, [], _errorReporter, mod.LastFailure);
+            select new ReviewedModItem(mod.Mod, [], _skinAnimationClassifier, _errorReporter, mod.LastFailure);
 
         List<ReviewedModItem> items = query.ToList();
 
@@ -397,7 +408,16 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (api is null)
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
-            Task.Run(() => ReadTakenNamesAsync(api, reviewNumber));
+            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
+    }
+
+    private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedModItem> mods)
+    {
+        IEnumerable<Guid> query =
+            from mod in mods
+            select mod.Mod.ProposedMod.Id;
+
+        return query.ToHashSet();
     }
 
     private void SelectMod(ReviewedModItem? mod)
@@ -582,13 +602,22 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckMods();
     }
 
-    // The names of the mod server's mods and of its unfinished uploads, which it refuses for a new mod.
-    private async Task ReadTakenNamesAsync(DiscoveredApi api, int reviewNumber)
+    // The names of the mod server's mods and of its drafts, which it refuses for a new mod; not those of the drafts the
+    // review's mods left when their upload failed, as their uploads go on with them.
+    private async Task ReadTakenNamesAsync(DiscoveredApi api, HashSet<Guid> proposedModIds, int reviewNumber)
     {
         try
         {
             IReadOnlyList<Mod> libraryMods = await _modCatalogClient.GetModsAsync(api);
             IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
+            IReadOnlyDictionary<Guid, Guid> leftDraftIds = await _failedUploadService.GetLeftDraftsAsync(api);
+
+            IEnumerable<Guid> ownDraftIdQuery =
+                from leftDraft in leftDraftIds
+                where proposedModIds.Contains(leftDraft.Key)
+                select leftDraft.Value;
+
+            HashSet<Guid> ownDraftIds = ownDraftIdQuery.ToHashSet();
 
             IEnumerable<string> libraryNameQuery =
                 from mod in libraryMods
@@ -596,6 +625,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
             IEnumerable<string> draftNameQuery =
                 from draft in drafts
+                where !ownDraftIds.Contains(draft.Id)
                 select draft.Name;
 
             IEnumerable<string> takenNameQuery = libraryNameQuery.Concat(draftNameQuery);

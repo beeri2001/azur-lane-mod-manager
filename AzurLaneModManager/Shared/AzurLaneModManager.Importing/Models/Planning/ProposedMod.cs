@@ -11,6 +11,7 @@ public sealed class ProposedMod
 {
     private readonly List<ProposedFile> _files;
     private readonly List<ManualReviewReason> _manualReviewReasons;
+    private readonly List<string> _missingFilePaths;
 
     /// <summary>
     /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod
@@ -20,8 +21,9 @@ public sealed class ProposedMod
 
     /// <summary>
     /// What is sent to start the mod's draft. <see cref="ModDraftStart.FilePaths"/> holds the target paths of the files
-    /// whose game directory is known; <see cref="ModDraftStart.Description"/>, <see cref="ModDraftStart.Source"/> and
-    /// <see cref="ModDraftStart.Authors"/> stay empty.
+    /// whose game directory is known. <see cref="ModDraftStart.Description"/>, <see cref="ModDraftStart.Source"/> and
+    /// <see cref="ModDraftStart.Authors"/> stay empty, and the preview is placed in the middle, except for a mod in the
+    /// suite's own format (<see cref="ModLayout.MetadataFile"/>), which takes them from its metadata file.
     /// </summary>
     public ModDraftStart ModDraft { get; }
 
@@ -45,7 +47,14 @@ public sealed class ProposedMod
     /// </summary>
     public IReadOnlyList<ManualReviewReason> ManualReviewReasons => _manualReviewReasons;
 
-    public ProposedMod(ModDraftStart modDraft, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, IReadOnlyList<ManualReviewReason> manualReviewReasons)
+    /// <summary>
+    /// The game paths its metadata file lists that are missing or cannot be read (a mod in the suite's own format,
+    /// <see cref="ManualReviewReason.ListedFileMissing"/>), in the file's order; the mod is proposed without them. Empty for any
+    /// other mod.
+    /// </summary>
+    public IReadOnlyList<string> MissingFilePaths => _missingFilePaths;
+
+    public ProposedMod(ModDraftStart modDraft, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string>? missingFilePaths = null)
     {
         ModDraft = modDraft;
         PreviewImagePath = previewImagePath;
@@ -55,6 +64,7 @@ public sealed class ProposedMod
         Id = Guid.NewGuid();
         _files = files.ToList();
         _manualReviewReasons = manualReviewReasons.ToList();
+        _missingFilePaths = missingFilePaths?.ToList() ?? [];
     }
 
     // For EF Core, which reads a kept proposal into the properties itself.
@@ -65,6 +75,7 @@ public sealed class ProposedMod
 
         _files = [];
         _manualReviewReasons = [];
+        _missingFilePaths = [];
     }
 
     /// <summary>
@@ -82,7 +93,8 @@ public sealed class ProposedMod
 
     /// <summary>
     /// Creates the proposed mods, filling in what the planner fills in the draft: the category and the tags from the
-    /// files, and the target paths of the files whose game directory is known.
+    /// files (or from the metadata file of a mod in the suite's own format), and the target paths of the files whose
+    /// game directory is known.
     /// </summary>
     internal static class Factory
     {
@@ -114,6 +126,41 @@ public sealed class ProposedMod
             };
 
             return new ProposedMod(draft, files, previewImagePath, sourcePath, layout, []);
+        }
+
+        /// <summary>
+        /// A mod in the suite's own format: its details, its preview's placement and its tags as its metadata file
+        /// (<paramref name="metadataFile"/>) has them, with these <paramref name="files"/> (those of its listed files that
+        /// are there, in their fixed order), marked for a manual review for each of <paramref name="manualReviewReasons"/>,
+        /// and without the listed files at <paramref name="missingFilePaths"/>. A placement outside its limits is left for
+        /// the middle.
+        /// </summary>
+        internal static ProposedMod CreateFromMetadataFile(ModMetadataFile metadataFile, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string> missingFilePaths)
+        {
+            // A file without a game directory gets its target path once the user has chosen the directory.
+            IEnumerable<string> targetPathQuery =
+                from file in files
+                where file.TargetPath is not null
+                select file.TargetPath!;
+
+            List<string> targetPaths = targetPathQuery.ToList();
+
+            ModDraftStart draft = new ModDraftStart
+            {
+                Name = metadataFile.Name,
+                Description = metadataFile.Description,
+                Authors = metadataFile.Authors.ToList(),
+                Source = metadataFile.Source,
+                Category = metadataFile.Category,
+                SubCategory = metadataFile.SubCategory,
+                CharacterOrShip = metadataFile.CharacterOrShip,
+                Tags = metadataFile.Tags.ToList(),
+                FilePaths = targetPaths,
+                HasPreviewImage = previewImagePath is not null,
+                PreviewPlacement = metadataFile.PreviewPlacement.IsWithinLimits() ? metadataFile.PreviewPlacement.Copy() : new ModPreviewPlacement()
+            };
+
+            return new ProposedMod(draft, files, previewImagePath, sourcePath, ModLayout.MetadataFile, manualReviewReasons, missingFilePaths);
         }
 
         /// <summary>

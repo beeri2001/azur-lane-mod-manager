@@ -46,7 +46,8 @@ write through it rather than holding their own independent copies of the truth. 
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
-  range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
+  range requests), `GET /mods/{modId}/preview` and `GET /mods/{modId}/card-image` (since 2026-10-20); 404 for unknown
+  ids, and for an image the mod does not have. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
@@ -65,7 +66,8 @@ write through it rather than holding their own independent copies of the truth. 
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
   1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
-     source, the game paths of the files to expect, and whether a preview follows) opens the draft and answers `201`.
+     source, the game paths of the files to expect, whether a preview and a card image follow, and the preview's
+     placement) opens the draft and answers `201`.
      The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering
      with an id the Api chose), so it knows the draft also when the answer never arrived, and can cancel it or send the
      start again: a draft with that id and name is that start's, and the answer is `200`. `409` when a mod with that
@@ -78,6 +80,12 @@ write through it rather than holding their own independent copies of the truth. 
      preview (PNG or JPEG only, no size limit either, kept as `preview.<extension>`, no hash, `204`), and only when the
      draft announced one; a preview can be larger than the web server's default limit of 30 MB too (seen 2026-10-18). (The
      routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
+  `PUT /mods/{modId}/draft` with a `ModDraftStart` changes a draft's details after its start (since 2026-10-21, so a
+     client can go on with a draft after the mod changed): checked as a start is, `204`. A file still announced keeps
+     what arrived for it (its path matched ignoring letter case), a new one is missing until it is sent, and one no
+     longer announced goes with what arrived for it; so do a preview and a card image no longer announced. A new name
+     must not be a mod's or another draft's (`409`) and renames the draft's directory. `404` for an unknown draft;
+     `409` while a file of it is being received, or it is being committed or changed (`UpdateModDraftRequest`).
   3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
      to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
@@ -90,7 +98,7 @@ write through it rather than holding their own independent copies of the truth. 
   is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
   `start` (or restarted) finds its draft again by its id, sends the files that are still missing and commits. The requests are
-  `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
+  `StartModDraftRequest`, `UpdateModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
   `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in ApiContract. Like all endpoints they have no login:
   everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
   Checked with a scratch client that read the test library with the importing formats and uploaded it (62 checks: hashes,
@@ -131,6 +139,20 @@ write through it rather than holding their own independent copies of the truth. 
   with the copy; `404` for an unknown mod, `409` when a mod (the original too) or a draft has the name or the copy's
   directory is in use, `400` for no name. When copying fails, what was copied is deleted and the catalog is not
   touched. The request is `DuplicateModRequest`; tested in `Mods/DuplicateTests`.
+- **The card image and the preview's placement** (built 2026-10-20, for the desktop app's preview editor; see
+  [domain-model.md](domain-model.md), "Preview image"). A mod has `PreviewPlacement` (the card's centre point and zoom,
+  the details page's zoom) and `HasCardImage`, the card's part of the preview as a small image of its own, which the
+  desktop app makes. A draft announces a card image with `ModDraftStart.HasCardImage` (only with a preview, else `400`)
+  and sends it with `PUT /mods/{modId}/draft/card-image`; the commit waits for it as for the preview. A new mod's
+  placement is `ModDraftStart.PreviewPlacement` (since 2026-10-20, for the import of the suite's own format; `400` when
+  a value is outside its limits), by default centred at a zoom of 1; the draft keeps it (the catalog's schema 6). An edit sends the placement in `ModEditStart.PreviewPlacement`
+  (changed or not, as the metadata; `400` when a value is outside its limits) and what happens to the card image in
+  `CardImageChange` (`ModPreviewChange`), with `PUT /mods/{modId}/edit/card-image` for a new one (`400` when the mod
+  has no preview afterwards). The card image belongs to its preview: one kept while the preview is replaced or removed
+  goes with it. A duplicate copies both. The card image is a PNG or a JPEG, kept as `card.<extension>` next to the
+  preview. The requests are `GetModCardImageRequest`, `UploadModDraftCardImageRequest` and
+  `UploadModEditCardImageRequest`; tested in `Mods/CardImageTests`. The catalog's schema went to version 5 for it: an
+  older catalog is refused, and is deleted and filled again (user, 2026-10-20).
 - Not built: auth (none by decision). Not planned: a desired-state or reconcile
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
@@ -261,6 +283,7 @@ uses exactly the same one:
         painting/tiancheng_cv_2
         shipyardicon/tiancheng_cv_2
         preview.png                                  <- the preview image, named for what it really is
+        card.jpg                                     <- the card image, when the mod has one
 ```
 
 - Inside a mod's directory the files sit at their `TargetPath` **without the `AssetBundles` level** (nothing outside

@@ -88,6 +88,7 @@ public sealed class ModImporter
             SubCategory = gameDirectoryChoice is null ? draft.SubCategory : null,
             CharacterOrShip = draft.CharacterOrShip,
             Tags = draft.Tags.ToList(),
+            PreviewPlacement = draft.PreviewPlacement.Copy(),
             ImportedAt = now,
             LastChangedAt = now,
             Revision = 1

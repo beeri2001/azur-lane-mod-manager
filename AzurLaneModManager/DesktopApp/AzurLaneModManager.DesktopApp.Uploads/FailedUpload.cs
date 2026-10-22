@@ -23,13 +23,13 @@ public sealed class FailedUpload
     public ModUploadOutcome Outcome { get; }
 
     /// <summary>
-    /// The draft the upload left on <see cref="LeftDraftServer"/>, which holds the mod's name there; null when it left
-    /// none, or once it was dropped.
+    /// The draft the upload left on <see cref="LeftDraftServer"/>, which the mod's next upload there goes on with; null
+    /// when it left none.
     /// </summary>
     public Guid? LeftDraftId { get; }
 
     /// <summary>
-    /// The address of the mod server that holds <see cref="LeftDraftId"/>; only there can the draft be dropped.
+    /// The address of the mod server that holds <see cref="LeftDraftId"/>; only an upload there goes on with it.
     /// </summary>
     public Uri? LeftDraftServer { get; }
 
@@ -65,7 +65,7 @@ public sealed class FailedUpload
         /// <summary>
         /// The failed upload of <paramref name="result"/>, an upload to <paramref name="modServer"/> that failed now. When
         /// it left no draft there, the draft <paramref name="earlierFailedUpload"/> (the mod's failed upload before, if
-        /// any) left and that was not dropped yet is kept.
+        /// any) left is kept.
         /// </summary>
         public static FailedUpload Create(ModUploadResult result, Uri modServer, FailedUpload? earlierFailedUpload)
         {

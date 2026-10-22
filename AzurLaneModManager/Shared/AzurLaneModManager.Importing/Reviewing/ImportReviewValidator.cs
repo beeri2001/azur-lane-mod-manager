@@ -7,7 +7,7 @@ namespace AzurLaneModManager.Importing.Reviewing;
 /// Checks the mods of an import review before anything is uploaded: every imported mod needs valid metadata (a name, a
 /// known category and, for a skin, a known subcategory; <see cref="ModMetadataValidator"/>), a name that is used once in
 /// the import and is not taken on the mod server yet (the mod server refuses a taken name), a game directory for every
-/// file, and, when it was split from a dump, the user's check. Names are compared as
+/// file, and, when it needs one (<see cref="ReviewedMod.NeedsCheck"/>), the user's check. Names are compared as
 /// <see cref="ModMetadataValidator.NameComparer"/> compares them.
 /// </summary>
 public sealed class ImportReviewValidator

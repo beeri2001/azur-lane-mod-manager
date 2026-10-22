@@ -59,14 +59,34 @@ public sealed class LocalModStorageTests
         Directory.CreateDirectory(storage.GetModDirectory(mod));
         File.WriteAllBytes(Path.Combine(storage.GetModDirectory(mod), "preview.png"), [1]);
 
-        storage.StampPreview(mod);
+        storage.StampImages(mod);
         string? stamped = storage.FindPreview(mod);
-        storage.StampPreview(mod);
+        storage.StampImages(mod);
         string? stampedAgain = storage.FindPreview(mod);
 
         Assert.NotNull(stamped);
         Assert.Matches(@"^preview\.\d+\.png$", Path.GetFileName(stamped));
         Assert.Equal(stamped, stampedAgain);
+    }
+
+    [Fact]
+    public void StampsADownloadedCardImageApartFromThePreview()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        LocalModStorage storage = new LocalModStorage(directory.Path);
+        Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
+        Directory.CreateDirectory(storage.GetModDirectory(mod));
+        File.WriteAllBytes(Path.Combine(storage.GetModDirectory(mod), "preview.png"), [1]);
+        File.WriteAllBytes(Path.Combine(storage.GetModDirectory(mod), "card.jpg"), [2]);
+
+        storage.StampImages(mod);
+        string? cardImage = storage.FindCardImage(mod);
+        string? preview = storage.FindPreview(mod);
+
+        Assert.NotNull(cardImage);
+        Assert.Matches(@"^card\.\d+\.jpg$", Path.GetFileName(cardImage));
+        Assert.Equal([2], File.ReadAllBytes(cardImage));
+        Assert.Matches(@"^preview\.\d+\.png$", Path.GetFileName(preview!));
     }
 
     [Fact]
@@ -76,9 +96,10 @@ public sealed class LocalModStorageTests
         LocalModStorage storage = new LocalModStorage(directory.Path);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
 
-        storage.StampPreview(mod);
+        storage.StampImages(mod);
 
         Assert.Null(storage.FindPreview(mod));
+        Assert.Null(storage.FindCardImage(mod));
     }
 
     [Fact]

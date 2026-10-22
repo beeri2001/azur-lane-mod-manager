@@ -8,13 +8,13 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;
 public sealed class ModDraftClientTests
 {
     [Fact]
-    public async Task UploadsAModWithItsPreviewAndCommitsIt()
+    public async Task UploadsAModWithItsPreviewAndCardImageAndCommitsIt()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
         DiscoveredApi api = CreateApi(host);
-        TestMod testMod = TestMod.Factory.Create("Uploaded mod", preview: TestMod.PngImage);
+        TestMod testMod = TestMod.Factory.Create("Uploaded mod", preview: TestMod.PngImage, cardImage: TestMod.JpegImage);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
         Guid modId = Guid.NewGuid();
@@ -25,6 +25,7 @@ public sealed class ModDraftClientTests
             uploadedFiles.Add(await client.UploadFileAsync(api, modId, targetPath, new MemoryStream(content), cancellationToken));
 
         await client.UploadPreviewAsync(api, modId, new MemoryStream(testMod.Preview!), cancellationToken);
+        await client.UploadCardImageAsync(api, modId, new MemoryStream(testMod.CardImage!), cancellationToken);
         Mod committedMod = await client.CommitAsync(api, modId, cancellationToken);
         List<Mod> catalog = await host.GetModsAsync();
 
@@ -33,6 +34,7 @@ public sealed class ModDraftClientTests
         Mod catalogMod = Assert.Single(catalog);
         Assert.Equal("Uploaded mod", catalogMod.Name);
         Assert.True(catalogMod.HasPreviewImage);
+        Assert.True(catalogMod.HasCardImage);
         Assert.Equal(testMod.Files.Keys.Order(), catalogMod.Files.Select(file => file.TargetPath).Order());
     }
 
@@ -101,6 +103,27 @@ public sealed class ModDraftClientTests
 
         Assert.Equal(modId, Assert.Single(draftsBefore).Id);
         Assert.Empty(draftsAfter);
+    }
+
+    [Fact]
+    public async Task ChangesADraftsDetailsAndReportsAnUnknownOneAsNotFound()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        DiscoveredApi api = CreateApi(host);
+        TestMod testMod = TestMod.Factory.Create("Changed mod");
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid modId = Guid.NewGuid();
+        await client.StartAsync(api, modId, testMod.Start, cancellationToken);
+        testMod.Start.Name = "Changed mod, renamed";
+
+        await client.UpdateAsync(api, modId, testMod.Start, cancellationToken);
+        ModServerRefusedException exception = await Assert.ThrowsAsync<ModServerRefusedException>(
+            () => client.UpdateAsync(api, Guid.NewGuid(), testMod.Start, cancellationToken));
+
+        Assert.Equal("Changed mod, renamed", Assert.Single(await client.GetDraftsAsync(api, cancellationToken)).Name);
+        Assert.Equal(ModServerRefusal.NotFound, exception.Refusal);
     }
 
     [Fact]

@@ -27,11 +27,18 @@ public sealed class ProposedFile
     /// </summary>
     public string? TargetPath { get; }
 
-    public ProposedFile(string sourcePath, string fileName, string? gameDirectory)
+    /// <summary>
+    /// Whether the file has another size or hash than the metadata file of its mod says (a mod in the suite's own
+    /// format, <see cref="ManualReviewReason.ListedFileChanged"/>); it is uploaded as it is now.
+    /// </summary>
+    public bool IsChangedSinceExport { get; }
+
+    public ProposedFile(string sourcePath, string fileName, string? gameDirectory, bool isChangedSinceExport = false)
     {
         SourcePath = sourcePath;
         FileName = fileName;
         GameDirectory = gameDirectory;
+        IsChangedSinceExport = isChangedSinceExport;
 
         Id = Guid.NewGuid();
         TargetPath = gameDirectory is null ? null : $"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{fileName}";

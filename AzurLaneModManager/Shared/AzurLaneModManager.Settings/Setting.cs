@@ -25,7 +25,16 @@ public enum Setting
     /// <summary>
     /// The address of the mod server the user typed in.
     /// </summary>
-    ApiAddress = 20
+    ApiAddress = 20,
+
+    #endregion
+
+    #region Exporting
+
+    /// <summary>
+    /// The directory the last export was saved to.
+    /// </summary>
+    ExportDirectory = 30
 
     #endregion
 }

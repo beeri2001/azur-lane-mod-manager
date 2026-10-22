@@ -113,8 +113,8 @@ Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is me
   App-specific UI (the mod cards with their install state, the colour of each Shizuku state) stays in each app.
 - **Settings go through one store: `ISettingsStore`** (`AzurLaneModManager/Shared/AzurLaneModManager.Settings`, since
   2026-10-13). `Setting` lists everything the apps remember on the device (the theme, the mod card size, the typed
-  server address); the store reads and writes a text value per setting, and `ReadChoice` / `WriteChoice` do that for
-  an enum, with a fallback when nothing valid is saved. The service that owns a setting decides its type and its
+  server address, the desktop app's last export directory); the store reads and writes a text value per setting, and
+  `ReadChoice` / `WriteChoice` do that for an enum, with a fallback when nothing valid is saved. The service that owns a setting decides its type and its
   fallback (`ThemeService`, `ModCardSizeService`, `MobileApiDiscovery`). `PreferencesSettingsStore` in
   `AzurLaneModManager.Ui` is the only class that touches MAUI's `Preferences`, and holds the stored key of each
   setting. Settings stay on the device: they are not in the mod catalog and not synced with the Api.

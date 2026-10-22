@@ -13,7 +13,7 @@
         <VerticalStackLayout Padding="40,24"
                              Spacing="14">
             <!--#region Back and title -->
-            <!-- The sidebar hides Windows' own back button, so the page has one. -->
+            <!-- Windows' own back arrow is hidden (MauiProgram), so the page has one. -->
             <HorizontalStackLayout Spacing="8">
                 <Border WidthRequest="44"
                         HeightRequest="44"

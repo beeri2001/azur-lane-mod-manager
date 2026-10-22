@@ -60,7 +60,8 @@ public enum ModReviewProblem
     #region What the user still has to look at
 
     /// <summary>
-    /// The mod was split from a dump, so its name is the game's code; the user has not checked it yet.
+    /// The mod needs the user's check (<see cref="ReviewedMod.CheckReasons"/>: split from a dump, so its name is the
+    /// game's code, or changed since it was exported), and they have not checked it yet.
     /// </summary>
     NotChecked = 40
 

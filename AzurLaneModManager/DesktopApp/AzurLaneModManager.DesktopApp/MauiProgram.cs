@@ -3,10 +3,12 @@ using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
+using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.DesktopApp.ViewModels;
@@ -34,6 +36,7 @@ public static class MauiProgram
 {
     private const string SettingsFileName = "appsettings.json";
     private const string LocalSettingsFileName = "appsettings.Local.json";
+    private const string PastedImagesDirectoryName = "PastedImages";
 
     // As wide as the sidebar of the design.
     private const double SidebarWidth = 240;
@@ -97,12 +100,20 @@ public static class MauiProgram
         builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<ModEditClient>();
+        builder.Services.AddSingleton<ICardImageMaker, WindowsCardImageMaker>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
+
+        builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
+        builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
+
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
+        builder.Services.AddSingleton<ModDownloadClient>();
+        builder.Services.AddSingleton<ModMetadataFileWriter>();
+        builder.Services.AddSingleton<ModExportService>();
 
         // The jobs' progress, shown by the floating progress window on every page (see App).
         builder.Services.AddSingleton<IProgressService, ProgressService>();
@@ -111,10 +122,17 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ModMetadataValidator>();
+        builder.Services.AddSingleton<SkinAnimationClassifier>();
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<DroppedPathReader>();
+        // A pasted picture is a file until its edit is done with it, in MAUI's cache; what an earlier run left goes now.
+        PastedImageStorage pastedImageStorage = new PastedImageStorage(Path.Combine(FileSystem.CacheDirectory, PastedImagesDirectoryName));
+        pastedImageStorage.DeleteAll();
+        builder.Services.AddSingleton(pastedImageStorage);
+        builder.Services.AddSingleton<ClipboardImageReader>();
         builder.Services.AddSingleton<ThumbnailMaker>();
+        builder.Services.AddSingleton<DirectoryOpener>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.
         PageRegistry pageRegistry = new PageRegistry();
@@ -128,7 +146,10 @@ public static class MauiProgram
         AddPage<SidebarPage, SidebarViewModel>();
         AddPage<HomePage, HomeViewModel>();
         AddPage<ModLibraryPage, ModLibraryViewModel>();
+        // The library's export dialog lies on the library's page.
+        builder.Services.AddSingleton<ModExportDialogViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
+        AddPage<PreviewEditorPage, PreviewEditorViewModel>();
         AddPage<ImportPage, ImportViewModel>();
         AddPage<ImportReviewPage, ImportReviewViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
@@ -136,6 +157,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShellPage>();
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);
+        ToolbarHandler.Mapper.ModifyMapping(nameof(IToolbar.BackButtonVisible), HideTitleBarBackButton);
         EntryHandler.Mapper.AppendToMapping(nameof(ShowEntryWithoutFrame), ShowEntryWithoutFrame);
         EditorHandler.Mapper.AppendToMapping(nameof(ShowEditorWithoutFrame), ShowEditorWithoutFrame);
         WindowHandler.Mapper.AppendToMapping(nameof(RefuseDropsOutsideDropAreas), RefuseDropsOutsideDropAreas);
@@ -202,6 +224,11 @@ public static class MauiProgram
             eventArgs.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.None;
             eventArgs.Handled = true;
         }
+
+        // Windows shows a back arrow of its own in the title bar while a page is pushed, not in the app's style; every
+        // pushed page brings its own way back, so the arrow never shows.
+        static void HideTitleBarBackButton(IToolbarHandler handler, IToolbar toolbar, Action<IElementHandler, IElement>? mauiMapping) =>
+            handler.PlatformView.IsBackButtonVisible = Microsoft.UI.Xaml.Controls.NavigationViewBackButtonVisible.Collapsed;
 
         // Windows' text fields take what is dragged onto them, a file from the Explorer too ("Copy"); the app's fields are
         // typed in only, so only the app's own drop areas take a drop.

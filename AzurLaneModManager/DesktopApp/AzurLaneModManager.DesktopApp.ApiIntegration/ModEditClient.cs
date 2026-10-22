@@ -78,6 +78,22 @@ public sealed class ModEditClient
     }
 
     /// <summary>
+    /// Send the new card image of an edit that replaces the card image (<see cref="ModEditStart.CardImageChange"/> is
+    /// <see cref="ModPreviewChange.Replace"/>).
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Invalid"/>: the edit does not replace the card image, or it is not an image the mod
+    /// server takes; <see cref="ModServerRefusal.Conflict"/>: the edit is being committed;
+    /// <see cref="ModServerRefusal.NotFound"/>: the mod is not being edited, or it was deleted.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    public async Task UploadCardImageAsync(DiscoveredApi api, Guid modId, Stream content, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendAsync(api, new UploadModEditCardImageRequest(modId, content), cancellationToken);
+    }
+
+    /// <summary>
     /// Finish an edit whose files and preview have all arrived: the mod server changes the mod's files and its catalog
     /// entry, with a new revision. Returns the changed mod. When the commit is refused as a conflict the edit stays open,
     /// and it can be sent again.

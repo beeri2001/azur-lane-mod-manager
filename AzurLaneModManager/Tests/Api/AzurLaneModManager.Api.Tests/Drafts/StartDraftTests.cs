@@ -79,6 +79,19 @@ public sealed class StartDraftTests
         }
     }
 
+    [Fact]
+    public async Task RefusesAPreviewPlacementOutsideItsLimits()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModDraftStart start = TestMod.Factory.Create("Mod placed too far").Start;
+        start.PreviewPlacement = new ModPreviewPlacement { CardZoom = ModPreviewPlacement.MaximumZoom + 1 };
+
+        using HttpResponseMessage response = await host.SendAsync(new StartModDraftRequest(Guid.NewGuid(), start));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Theory]
     [InlineData("AssetBundles/../../outside", "AssetBundles/painting/x")]
     [InlineData("AssetBundles/painting/x", "AssetBundles/painting/x")]

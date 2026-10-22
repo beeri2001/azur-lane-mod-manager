@@ -1,7 +1,8 @@
 # Import and remove through the Api (retire the command-line commands)
 
-- **Status:** Api side done (2026-09-26, editing 2026-10-16); the test commands moved out of the Api into
-  `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client that uses the endpoints is still to do
+- **Status:** Done: the Api side (2026-09-26, editing 2026-10-16); the test commands moved out of the Api into
+  `AzurLaneModManager.Api.PrototypingApp` (2026-10-06); the desktop client imports (2026-10-18), and edits and deletes
+  (2026-10-19) through the endpoints ([../desktop-app.md](../desktop-app.md), steps 3 and 4)
 - **Origin:** user, 2026-09-26 ("the import functionality is part of the intended behaviour of the suite, so it should also happen through an API")
 - **Related:** [importing-into-own-project.md](importing-into-own-project.md), [delete-dangling-files-on-remove.md](delete-dangling-files-on-remove.md), [api.md](../api.md), [mobile-api-contract.md](../mobile-api-contract.md), the core use case in [../use-cases-and-epics.md](../use-cases-and-epics.md)
 
@@ -46,10 +47,10 @@ Api's own disk, and `remove "<mod name>"`), built as a stopgap to fill the real 
 
 ## Still open
 
-- **The desktop client:** the DesktopApp now runs on Windows (2026-10-06) but has no screens yet. It has to pick a directory or a file, read it with the
-  new importer ([../importer.md](../importer.md), `ImportPlanner`), show the plan for review, and upload the accepted mods
-  with the request classes. The review screen must validate thoroughly
-  before the user can accept (user, 2026-09-29; the rules are in the design, "Where it runs").
+- ~~**The desktop client**~~: built in the desktop app's steps 3 and 4 ([../desktop-app.md](../desktop-app.md)): the
+  import screen reads a directory or a file with `ImportPlanner`, the review validates every mod before it can be
+  uploaded (`ImportReviewValidator`), and `ModUploadService` uploads the accepted ones as drafts (2026-10-18); a mod's
+  details page edits it (`ModEditService`) and deletes it (2026-10-19).
 - ~~**Editing a mod**~~: built 2026-10-16 as an edit in steps like a draft (its details, files and preview), see
   [api.md](../api.md) ("Editing a mod").
 - **Safety:** these endpoints change data and the Api has no login; the network is the trust ([auth-and-pairing.md](auth-and-pairing.md)).
