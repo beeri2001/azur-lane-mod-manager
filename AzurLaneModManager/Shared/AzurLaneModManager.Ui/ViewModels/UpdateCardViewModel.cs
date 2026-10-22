@@ -83,7 +83,8 @@ public sealed class UpdateCardViewModel : ViewModelBase
         switch (status.State)
         {
             case UpdateState.NewerVersion when releaseName is not null:
-                Card.Show(DisplayableText.Updates.NewerVersion(releaseName), OpenReleaseHint, AppColors.StatusWarning, needsAttention: true);
+                // Whether to update is the user's choice, so not a warning.
+                Card.Show(DisplayableText.Updates.NewerVersion(releaseName), OpenReleaseHint, AppColors.StatusAvailable, needsAttention: true);
                 break;
             case UpdateState.UpToDate when releaseName is not null:
                 Card.Show(DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);

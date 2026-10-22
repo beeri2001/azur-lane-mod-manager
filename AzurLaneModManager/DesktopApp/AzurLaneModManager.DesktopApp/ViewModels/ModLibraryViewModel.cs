@@ -42,14 +42,14 @@ public sealed class ModLibraryViewModel : ViewModelBase
     {
         [UnavailableReason.Searching] = DisplayableText.ModList.Loading,
         [UnavailableReason.NotConnected] = DisplayableText.DesktopLibrary.NotConnected,
-        [UnavailableReason.OtherVersion] = DisplayableText.DesktopLibrary.OtherVersion,
+        [UnavailableReason.OtherVersion] = DisplayableText.DesktopLibrary.VersionMismatch,
         [UnavailableReason.LoadFailed] = DisplayableText.DesktopLibrary.LoadFailed,
     };
     // The heading and the line of the panel that says the library cannot be read from the mod server.
     private static readonly IReadOnlyDictionary<UnavailableReason, (string Title, string Hint)> NotConnectedTexts = new Dictionary<UnavailableReason, (string Title, string Hint)>
     {
         [UnavailableReason.NotConnected] = (DisplayableText.DesktopLibrary.NotConnectedTitle, DisplayableText.DesktopLibrary.NotConnectedHint),
-        [UnavailableReason.OtherVersion] = (DisplayableText.DesktopLibrary.OtherVersionTitle, DisplayableText.DesktopLibrary.OtherVersionHint)
+        [UnavailableReason.OtherVersion] = (DisplayableText.DesktopLibrary.VersionMismatchTitle, DisplayableText.DesktopLibrary.VersionMismatchHint)
     };
     // Why the last load shows no mods although there may be some, or null when it read the catalog.
     private UnavailableReason? _unavailableReason;

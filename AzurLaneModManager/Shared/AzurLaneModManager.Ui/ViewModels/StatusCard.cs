@@ -61,7 +61,7 @@ public sealed class StatusCard : ObservableObject
     /// <param name="state">Where it stands, in a word or two.</param>
     /// <param name="hint">One line under it: a detail, or what a tap does.</param>
     /// <param name="color">The colour of the state.</param>
-    /// <param name="needsAttention">Whether the user has something to do, which tints the card.</param>
+    /// <param name="needsAttention">Whether the card stands out (something to do, or something new to look at), which tints it.</param>
     public void Show(string state, string hint, Color color, bool needsAttention)
     {
         State = state;

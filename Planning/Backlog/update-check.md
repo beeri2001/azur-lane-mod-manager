@@ -27,8 +27,12 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   and nothing updates by itself. Later, an update would be: the app asks the Api to update itself, and updates itself.
   So the routes an update needs stay the same in every version.
 - The repository is private for now: no token, so the check says it could not read the releases until it is public.
-- The apps show it: the desktop app on a fourth home card and in Settings > About, the phone in Settings > About and on
-  its mod server card; with a link to the release's page.
+- The apps show it: the desktop app on a fourth home card and in Settings > About, the phone in Settings > About, and
+  both on their mod server card; with a link to the release's page.
+- A newer version is not a problem (2026-10-22): the user may stay on the older one. So it is light blue (the palette's
+  `Status.Available`), never orange or red: the mod server card says "Connected" with "Newer version available", and a
+  tap or click on it opens the settings. A setting to skip one version is
+  [skip-newer-version.md](skip-newer-version.md).
 
 ## Done
 

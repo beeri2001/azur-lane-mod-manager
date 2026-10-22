@@ -183,7 +183,7 @@ public sealed class SettingsViewModel : ViewModelBase
         else if (state == ApiDiscoveryState.NotFound)
             ServerAddressDetail = DisplayableText.Settings.ServerNotFound;
         else if (state == ApiDiscoveryState.OtherVersion)
-            ServerAddressDetail = DisplayableText.Settings.ServerOtherVersion;
+            ServerAddressDetail = DisplayableText.Settings.ServerVersionMismatch;
         else
             ServerAddressDetail = DisplayableText.Settings.ServerSearching;
     }

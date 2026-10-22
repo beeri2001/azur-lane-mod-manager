@@ -20,7 +20,8 @@ Decided (user, 2026-10-21): the exact build commit has to match, not a contract 
 of the apps only talks to an Api of its own version. The app checks when it finds the Api. Nothing updates by itself;
 the Api leads the updates ([update-check.md](update-check.md)): it tells the apps that a newer version is available,
 and an update would be the app asking the Api to update itself, and updating itself. As the two sides are updated
-together, the message on a mismatch says to update the older one, not always this app.
+together, the message on a mismatch does not say which one is older: "Version mismatch" (user, 2026-10-22; "update
+the older one" left the user guessing which one that was).
 
 For that, the routes an update needs (the identity `GET /`, `GET /version`, and the update check's routes) must stay
 the same in every version, and stay usable while the versions differ; the update check makes them that contract.
@@ -40,8 +41,9 @@ the same in every version, and stay usable while the versions differ; the update
   search end as `ApiDiscoveryState.OtherVersion` (the phone when its search gives up, after 20 seconds), with no Api to
   use, so nothing (the library, the sync, an upload) uses it. A typed address of another build is the user's choice:
   it is remembered, and ends as the other version at once.
-- **What the user sees:** the mod server's card says "Other version" with "Not this app's version: update the older
-  one" (desktop: clicking it searches again, for after the update), the desktop library says so in place of "not
-  connected", and the phone's settings say "Another version: update the older one".
+- **What the user sees:** the mod server's card is red and says "Version mismatch" with "App and mod server differ"
+  (a tap or click searches again, for after the update), the desktop library says so in place of "not connected", the
+  phone's settings say "Version mismatch: app and mod server differ", and a sync the phone tries meanwhile fails with
+  "App and mod server versions differ". Checked on MuMu (2026-10-22) against a mod server of the commit before.
 
 During development, the phone app and the Api must be built from the same commit, or the phone does not use that Api.

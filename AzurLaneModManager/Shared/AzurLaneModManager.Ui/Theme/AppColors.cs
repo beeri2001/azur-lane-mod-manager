@@ -16,6 +16,7 @@ public static class AppColors
     public static readonly Color StatusWarning = FromHex(AppPalette.Status.Warning);
     public static readonly Color StatusProblem = FromHex(AppPalette.Status.Problem);
     public static readonly Color StatusNotInstalled = FromHex(AppPalette.Status.NotInstalled);
+    public static readonly Color StatusAvailable = FromHex(AppPalette.Status.Available);
 
     public static readonly Color ShizukuReady = FromHex(AppPalette.Shizuku.Ready);
     public static readonly Color ShizukuNeedsAttention = FromHex(AppPalette.Shizuku.NeedsAttention);

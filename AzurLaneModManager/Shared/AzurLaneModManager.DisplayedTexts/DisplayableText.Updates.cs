@@ -24,7 +24,7 @@ public static partial class DisplayableText
         public const string DetailSeparator = " · ";
         public const string OpenRelease = "Click to open its page";
         public const string TapToOpenRelease = "Tap to open its page";
-        public const string ApiCardNewVersion = "New version available";
+        public const string ApiCardNewVersion = "Newer version available";
 
         /// <summary>
         /// A newer release is available: "v1.2 available".

@@ -24,8 +24,8 @@ public static partial class DisplayableText
         public const string ApiSearchingHint = "Looking on this network";
         public const string ApiNotFound = "Not found";
         public const string ApiNotFoundHint = "Tap to search again";
-        public const string ApiOtherVersion = "Other version";
-        public const string ApiOtherVersionHint = "Not this app's version: update the older one";
+        public const string ApiVersionMismatch = "Version mismatch";
+        public const string ApiVersionMismatchHint = "App and mod server differ";
 
         public const string SyncTitle = "Library sync";
         public const string SyncNotSynced = "Not synced yet";
@@ -37,6 +37,7 @@ public static partial class DisplayableText
         public const string SyncFailed = "Sync failed";
 
         public const string SyncNoApiFound = "No mod server found";
+        public const string SyncApiVersionMismatch = "App and mod server versions differ";
         public const string SyncApiUnreachable = "The mod server did not answer";
         public const string SyncApiError = "The mod server reported an error";
         public const string SyncInvalidAnswer = "The mod server's answer could not be read";

@@ -63,7 +63,8 @@ public sealed class MainViewModel : ViewModelBase
     public StatusCard ShizukuCard { get; }
 
     /// <summary>
-    /// Whether the mod server (the Api) was found; a tap searches for it again.
+    /// Whether the mod server (the Api) was found, and whether a newer version is available; a tap searches for it again,
+    /// or with a newer version available opens the settings.
     /// </summary>
     public StatusCard ApiCard { get; }
 
@@ -148,7 +149,7 @@ public sealed class MainViewModel : ViewModelBase
             CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync));
         ApiCard = new StatusCard(
             DisplayableText.Home.ApiTitle,
-            CreateCommand("Searching for the mod server", _apiDiscovery.Start));
+            CreateAsyncCommand("Tapping the mod server's status", TapApiCardAsync));
         SyncCard = new StatusCard(
             DisplayableText.Home.SyncTitle,
             CreateAsyncCommand("Syncing the library", SyncAsync));
@@ -177,6 +178,21 @@ public sealed class MainViewModel : ViewModelBase
 
         await RefreshLibraryCountsAsync();
     }
+
+    // With a newer version available the settings show it; otherwise the mod server is searched for again.
+    private async Task TapApiCardAsync()
+    {
+        if (_apiDiscovery.State == ApiDiscoveryState.Found && IsNewerVersionAvailable())
+        {
+            await _navigationService.PushAsync<SettingsViewModel>();
+            return;
+        }
+
+        _apiDiscovery.Start();
+    }
+
+    private bool IsNewerVersionAvailable() =>
+        _updateCheckService.Status.State == UpdateState.NewerVersion;
 
     // The sync hashes and copies files, which must not happen on the main thread. It reports its own failures.
     private Task SyncAsync() =>
@@ -219,9 +235,10 @@ public sealed class MainViewModel : ViewModelBase
     {
         switch (state)
         {
-            // The settings say which version, and open its page.
-            case ApiDiscoveryState.Found when api is not null && _updateCheckService.Status.State == UpdateState.NewerVersion:
-                ApiCard.Show(DisplayableText.Home.ApiConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusInstalled, needsAttention: false);
+            // Whether to update is the user's choice, so the card is not a warning; a tap opens the settings, which say
+            // which version and open its page.
+            case ApiDiscoveryState.Found when api is not null && IsNewerVersionAvailable():
+                ApiCard.Show(DisplayableText.Home.ApiConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusAvailable, needsAttention: true);
                 break;
             case ApiDiscoveryState.Found when api is not null:
                 ApiCard.Show(DisplayableText.Home.ApiConnected, api.BaseUri.Authority, AppColors.StatusInstalled, needsAttention: false);
@@ -230,7 +247,7 @@ public sealed class MainViewModel : ViewModelBase
                 ApiCard.Show(DisplayableText.Home.ApiNotFound, DisplayableText.Home.ApiNotFoundHint, AppColors.StatusWarning, needsAttention: true);
                 break;
             case ApiDiscoveryState.OtherVersion:
-                ApiCard.Show(DisplayableText.Home.ApiOtherVersion, DisplayableText.Home.ApiOtherVersionHint, AppColors.StatusProblem, needsAttention: true);
+                ApiCard.Show(DisplayableText.Home.ApiVersionMismatch, DisplayableText.Home.ApiVersionMismatchHint, AppColors.StatusProblem, needsAttention: true);
                 break;
             default:
                 ApiCard.Show(DisplayableText.Home.ApiSearching, DisplayableText.Home.ApiSearchingHint, AppColors.StatusPending, needsAttention: false);
@@ -264,8 +281,14 @@ public sealed class MainViewModel : ViewModelBase
     private static string DescribeResult(ModSyncResult result) =>
         DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount + result.ChangedModCount + result.RemovedModCount, result.DownloadedFileCount);
 
-    private static string DescribeFailure(ModSyncFailure? failure) =>
-        failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? text)
+    // A sync finds no mod server when only one of another version answered; it says so then.
+    private string DescribeFailure(ModSyncFailure? failure)
+    {
+        if (failure == ModSyncFailure.NoApiFound && _apiDiscovery.State == ApiDiscoveryState.OtherVersion)
+            return DisplayableText.Home.SyncApiVersionMismatch;
+
+        return failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? text)
             ? text
             : DisplayableText.Home.SyncUnexpected;
+    }
 }
