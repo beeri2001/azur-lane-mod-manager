@@ -15,7 +15,8 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
 /// The settings. Appearance: the theme and the size of the mod cards, each offered as choices with the current one
-/// selected. Connections: the mod server's address and Shizuku, each with where it stands now under it.
+/// selected. Connections: the mod server's address and Shizuku, each with where it stands now under it. About: whether a
+/// newer version is available, and the credits.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -91,6 +92,11 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand OpenShizukuFormCommand { get; }
 
     /// <summary>
+    /// Whether a newer version is available; a tap opens the release's page.
+    /// </summary>
+    public StatusCard UpdatesCard { get; }
+
+    /// <summary>
     /// Show the works of others the app uses, with their licences.
     /// </summary>
     public ICommand OpenCreditsCommand { get; }
@@ -101,6 +107,7 @@ public sealed class SettingsViewModel : ViewModelBase
         MobileApiDiscovery apiDiscovery,
         ShizukuService shizukuService,
         IShizukuFormLauncher shizukuFormLauncher,
+        UpdateCardViewModel updateCard,
         IDialogService dialogService,
         INavigationService navigationService,
         IEventBus eventBus,
@@ -115,6 +122,7 @@ public sealed class SettingsViewModel : ViewModelBase
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
         OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
+        UpdatesCard = updateCard.Card;
         ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
         RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>("Choosing the mod card size", SelectCardSize);
         CardSizeChips =

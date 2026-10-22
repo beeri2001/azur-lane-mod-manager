@@ -3,10 +3,13 @@ using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Mods.Data;
 using Microsoft.AspNetCore.Http.Json;
+using FromQueryAttribute = Microsoft.AspNetCore.Mvc.FromQueryAttribute;
 
 namespace AzurLaneModManager.Api;
 
@@ -17,6 +20,7 @@ namespace AzurLaneModManager.Api;
 public sealed class ApiServer : IAsyncDisposable
 {
     private const string LocalSettingsFileName = "appsettings.Local.json";
+    private static readonly TimeSpan GitHubTimeout = TimeSpan.FromSeconds(10);
 
     private readonly WebApplication _application;
 
@@ -108,14 +112,23 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ModEditService>();
             builder.Services.AddHostedService<ApiAdvertiser>();
             builder.Services.AddSingleton<AppBuild>();
+            builder.Services.AddSingleton(UpdateSettings.Factory.FromConfiguration(builder.Configuration));
+            builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout }));
+            builder.Services.AddSingleton(TimeProvider.System);
+            builder.Services.AddSingleton<LatestVersionService>();
 
             WebApplication application = builder.Build();
+            // These three stay the same in every version, so an app can ask them of an Api of another version too.
             application.MapGet(GetIdentityRequest.Route, () => AppIdentity.Name);
             application.MapGet(GetVersionRequest.Route, (AppBuild build) => new ApiVersion { BuildCommit = build.Commit });
+            application.MapGet(GetLatestVersionRequest.Route, GetLatestVersionAsync);
             application.MapModEndpoints();
 
             return new ApiServer(application, networkSettings, storageLocations);
         }
+
+        private static Task<LatestVersion> GetLatestVersionAsync(LatestVersionService latestVersions, [FromQuery(Name = GetLatestVersionRequest.CommitParameter)] string? commit, CancellationToken cancellationToken) =>
+            latestVersions.GetAsync(commit, cancellationToken);
 
         private static void ConfigureJson(JsonOptions options) =>
             ApiJson.Configure(options.SerializerOptions);

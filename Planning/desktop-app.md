@@ -22,7 +22,8 @@ sidebar (`SidebarPage`) as a fixed 240-wide pane on the left (Windows' fold-away
 Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so a section keeps its pages while another
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
-three status cards (mod server, unfinished uploads, library storage; `StatusCardView` from `Ui`), the mod library tile,
+four status cards (mod server, unfinished uploads, library storage, and since 2026-10-21 updates, whose
+`UpdateCardViewModel` the settings show too; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
 counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,

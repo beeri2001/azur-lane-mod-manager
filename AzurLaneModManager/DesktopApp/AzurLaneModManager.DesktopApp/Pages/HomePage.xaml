@@ -29,7 +29,7 @@
 
         <!--#region Status cards -->
         <Grid Grid.Row="1"
-              ColumnDefinitions="*,*,*"
+              ColumnDefinitions="*,*,*,*"
               ColumnSpacing="16">
             <uiViews:StatusCardView Grid.Column="0"
                                     BindingContext="{Binding ModServerCard}" />
@@ -37,6 +37,8 @@
                                     BindingContext="{Binding UploadsCard}" />
             <uiViews:StatusCardView Grid.Column="2"
                                     BindingContext="{Binding StorageCard}" />
+            <uiViews:StatusCardView Grid.Column="3"
+                                    BindingContext="{Binding UpdatesCard}" />
         </Grid>
         <!--#endregion-->
 

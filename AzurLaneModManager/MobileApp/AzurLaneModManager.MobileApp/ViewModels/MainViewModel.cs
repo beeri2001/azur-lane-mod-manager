@@ -13,6 +13,7 @@ using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
@@ -50,6 +51,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ModCatalogStore _modCatalogStore;
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
+    private readonly UpdateCheckService _updateCheckService;
     private readonly RelayCommand _openGameCommand;
     private bool _startupDone;
     private bool _isGameInstalled;
@@ -121,6 +123,7 @@ public sealed class MainViewModel : ViewModelBase
         ModCatalogStore modCatalogStore,
         INavigationService navigationService,
         IGameLauncher gameLauncher,
+        UpdateCheckService updateCheckService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
@@ -132,6 +135,7 @@ public sealed class MainViewModel : ViewModelBase
         _modCatalogStore = modCatalogStore;
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
+        _updateCheckService = updateCheckService;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
         AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
@@ -157,6 +161,7 @@ public sealed class MainViewModel : ViewModelBase
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModInstallStateChanged>(OnModInstallStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<UpdateStatusChanged>(_ => ShowApiState(_apiDiscovery.State, _apiDiscovery.Api), EventDelivery.OnMainThread);
     }
 
     private async Task AppearAsync()
@@ -214,6 +219,10 @@ public sealed class MainViewModel : ViewModelBase
     {
         switch (state)
         {
+            // The settings say which version, and open its page.
+            case ApiDiscoveryState.Found when api is not null && _updateCheckService.Status.State == UpdateState.NewerVersion:
+                ApiCard.Show(DisplayableText.Home.ApiConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusInstalled, needsAttention: false);
+                break;
             case ApiDiscoveryState.Found when api is not null:
                 ApiCard.Show(DisplayableText.Home.ApiConnected, api.BaseUri.Authority, AppColors.StatusInstalled, needsAttention: false);
                 break;

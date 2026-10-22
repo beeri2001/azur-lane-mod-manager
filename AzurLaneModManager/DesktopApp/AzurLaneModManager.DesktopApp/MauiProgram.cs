@@ -26,6 +26,7 @@ using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 using AzurLaneModManager.WindowsStartup;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Maui.Controls.Handlers.Items;
@@ -97,6 +98,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<DesktopApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
         builder.Services.AddSingleton<ModServerCardViewModel>();
+        builder.Services.AddSingleton<UpdateCheckService>();
+        builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
         builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton<ModSearch>();

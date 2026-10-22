@@ -176,22 +176,57 @@
                        Style="{StaticResource SectionHeader}" />
 
                 <Border Style="{StaticResource SettingsCard}">
-                    <Grid ColumnDefinitions="*,Auto"
-                          ColumnSpacing="12"
-                          Padding="14">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenCreditsCommand}" />
-                        </Grid.GestureRecognizers>
-                        <VerticalStackLayout Grid.Column="0"
-                                             Spacing="2">
-                            <Label Text="{x:Static texts:DisplayableText+Settings.Credits}"
-                                   Style="{StaticResource EntryTitle}" />
-                            <Label Text="{x:Static texts:DisplayableText+Settings.CreditsDetail}"
-                                   Style="{StaticResource EntryDetail}" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1"
-                               Style="{StaticResource EntryChevron}" />
-                    </Grid>
+                    <VerticalStackLayout Spacing="0">
+                        <!--#region Updates -->
+                        <Grid ColumnDefinitions="Auto,*"
+                              ColumnSpacing="14"
+                              Padding="14">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding UpdatesCard.TapCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Ellipse Grid.Column="0"
+                                     WidthRequest="10"
+                                     HeightRequest="10"
+                                     VerticalOptions="Center"
+                                     Fill="{Binding UpdatesCard.Color}" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="2">
+                                <Label Text="{x:Static texts:DisplayableText+Updates.Title}"
+                                       Style="{StaticResource EntryTitle}" />
+                                <Label Style="{StaticResource EntryDetail}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding UpdatesCard.State}" />
+                                            <Span Text="{x:Static texts:DisplayableText+Updates.DetailSeparator}" />
+                                            <Span Text="{Binding UpdatesCard.Hint}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+                        <!--#endregion -->
+
+                        <BoxView Style="{StaticResource RowDivider}" />
+
+                        <!--#region Credits -->
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              Padding="14">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenCreditsCommand}" />
+                            </Grid.GestureRecognizers>
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="2">
+                                <Label Text="{x:Static texts:DisplayableText+Settings.Credits}"
+                                       Style="{StaticResource EntryTitle}" />
+                                <Label Text="{x:Static texts:DisplayableText+Settings.CreditsDetail}"
+                                       Style="{StaticResource EntryDetail}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1"
+                                   Style="{StaticResource EntryChevron}" />
+                        </Grid>
+                        <!--#endregion -->
+                    </VerticalStackLayout>
                 </Border>
                 <!--#endregion -->
             </VerticalStackLayout>

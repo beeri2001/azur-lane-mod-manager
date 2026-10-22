@@ -1,6 +1,6 @@
 # Update check ("a newer version is available")
 
-- **Status:** Idea, needed before other people use the apps
+- **Status:** Done (2026-10-21): the notice and a link to the release; updating itself is still open
 - **Origin:** user, 2026-09-25
 - **Related:** [version-match-check.md](version-match-check.md)
 
@@ -17,9 +17,48 @@ on GitHub; if they differ, they notify (or update).
 **Only the Api talks to GitHub** (decided 2026-09-25): it checks periodically and remembers the answer, and the
 DesktopApp and MobileApp ask the Api and compare with their own build commit.
 
+## Decided (user, 2026-10-21)
+
+- The Api leads: it gets a `latest-version` route, which asks GitHub for the latest release, or takes it from its
+  cache. The Api and the apps each compare their own build with it, and the apps tell the user.
+- A build is outdated when GitHub has a newer release than it, by the commits: GitHub's own comparison of the build's
+  commit with the release's commit, so a development build newer than the release is not called outdated.
+- Every version of the apps only talks to an Api of its own version ([version-match-check.md](version-match-check.md)),
+  and nothing updates by itself. Later, an update would be: the app asks the Api to update itself, and updates itself.
+  So the routes an update needs stay the same in every version.
+- The repository is private for now: no token, so the check says it could not read the releases until it is public.
+- The apps show it: the desktop app on a fourth home card and in Settings > About, the phone in Settings > About and on
+  its mod server card; with a link to the release's page.
+
+## Done
+
+- **The contract** (`ApiContract.Updates`): `GET /latest-version?commit=…` (`GetLatestVersionRequest`) answers a
+  `LatestVersion`: how the look for the release went (`ReleaseLookup`: found, no release, unreachable), the release
+  (`ReleaseInfo`: tag, name, commit, page, when it was published), and how the Api's build and the asked commit compare
+  with it (`BuildFreshness`: up to date, outdated, unknown). With `GET /` and `GET /version` it is the part that stays
+  the same in every version: it is only ever added to.
+- **The Api** (`Api/Updates`): `GitHubReleaseClient` asks GitHub's REST API without a token for the latest release,
+  the commit its tag points at, and the comparison of a build's commit with it ("ahead" is outdated, "identical" and
+  "behind" up to date, "diverged" unknown). `LatestVersionService` keeps the release for six hours (an answer GitHub
+  could not give, a quarter of an hour) and each comparison GitHub gave for as long as the Api runs (a refused one, a
+  rate limit or a commit not pushed yet, is asked again); it only asks while someone
+  asks it, and only sends a plain hexadecimal commit on to GitHub. The "Updates" settings set the repository ("none"
+  checks nothing) and the interval. The tests never reach GitHub: `ApiTestHost` gives the Api a GitHub client that
+  cannot.
+- **The apps** (`AzurLaneModManager.Updates`, a shared project): `UpdateCheckService` asks the mod server each time it
+  is found, with the app's own commit, and publishes `UpdateStatusChanged` (`UpdateState`: not checked, checking, up to
+  date, newer version, no release, could not check, not comparable). `UpdateCardViewModel` (in `Ui`) shows it as a
+  status card; a click or tap opens the release's page with the system's browser, or asks again when there is none.
+- Checked against GitHub itself (2026-10-21): the private repository answers 404 (so "could not check"), and a public
+  repository's release, tag commit and comparison read as expected.
+
 ## Open points
 
-- Embed the commit id at build time.
-- How an installed app gets the new build: GitHub Releases artifacts for the Api per OS, and the Android APK.
-- Android cannot update itself silently: the user has to confirm the install (unless Shizuku installs it).
-- Who moves the tag, and when.
+- How an installed app gets the new build: GitHub Releases artifacts for the Api per OS, and the Android APK. The phone
+  cannot reach GitHub itself, so the Api would download the APK and serve it.
+- Updating itself: the app asks the Api to update itself and updates itself; the Api needs a restart (the tray program
+  on Windows, a service on a Pi). Android cannot update itself silently: the user has to confirm the install (unless
+  Shizuku installs it).
+- An app that finds only an Api of another version cannot ask it yet: the search ends without an Api
+  (`ApiDiscoveryState.OtherVersion`), so the update check needs that Api's address once updating is built.
+- Who moves the release, and when.

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The apps' side of the update check: asking the mod server (the only part of the suite that asks GitHub) for the
+       latest release and how this build compares with it. No UI framework dependency. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+  </ItemGroup>
+
+</Project>

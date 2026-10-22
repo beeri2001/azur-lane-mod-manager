@@ -16,6 +16,7 @@ This repository contains a single `.NET 10` solution, `AzurLaneModManager/AzurLa
   - `AzurLaneModManager.Progress` - the central progress service: operations report their progress to it, and any UI reads it
   - `AzurLaneModManager.Progress.Ui` - the floating progress window the MAUI apps lay over every page, showing what the progress service reports
   - `AzurLaneModManager.Settings` - what the apps remember on the device between runs: the list of settings (`Setting`) and the store that reads and writes them (`ISettingsStore`); no UI framework dependency
+  - `AzurLaneModManager.Updates` - the apps' side of the update check: asking the mod server (the only part that asks GitHub) whether a newer release is available
   - `AzurLaneModManager.Importing` - the importer: `ImportPlanner` works out which mods a directory holds, whatever its layout, and proposes them for review (no storage, no database); the desktop app will use it to read a directory on the user's PC and send the mods to the Api, and the test `import` command uses it too
   - `AzurLaneModManager.DisplayedTexts` - every text the apps show, in English: one `DisplayableText` class with a nested class per screen
   - `AzurLaneModManager.Mvvm` - the MVVM building blocks for the apps with a UI (commands, `ViewModelBase`, the error reporter); no UI framework dependency, and the Api does not use it
