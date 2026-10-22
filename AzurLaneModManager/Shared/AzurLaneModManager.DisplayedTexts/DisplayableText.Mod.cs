@@ -11,6 +11,7 @@ public static partial class DisplayableText
         public const string StatusInstalled = "Installed";
         public const string StatusBrokenInstall = "Broken install";
         public const string StatusNoLongerApplied = "No longer applied";
+        public const string StatusInstalledOutdated = "Installed - outdated";
         public const string StatusNotFullySynced = "Not fully synced";
         public const string StatusInstalling = "Installing";
         public const string StatusUninstalling = "Uninstalling";

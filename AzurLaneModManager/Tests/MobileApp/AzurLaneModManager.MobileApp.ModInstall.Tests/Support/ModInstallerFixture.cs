@@ -158,6 +158,50 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     }
 
     /// <summary>
+    /// Brings an edited version of the mod, as a sync would: its files become one per target path, with content of
+    /// <paramref name="version"/> (<see cref="ContentOf"/> with that name), and they are put on the phone. A path the mod
+    /// had keeps its file's id. Returns the mod as the catalog has it now.
+    /// </summary>
+    public async Task<Mod> EditModAsync(Mod mod, string version, IReadOnlyList<string> targetPaths)
+    {
+        Mod current = await GetModAsync(mod.Id);
+        Mod edited = new Mod
+        {
+            Id = current.Id,
+            Name = current.Name,
+            Category = current.Category,
+            Revision = current.Revision + 1,
+            Files = targetPaths.Select(BuildFile).ToList()
+        };
+
+        await ModCatalogStore.UpsertModAsync(edited, TestContext.Current.CancellationToken);
+
+        foreach (ModFile file in edited.Files)
+        {
+            string path = LocalModStorage.GetFilePath(edited, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, ContentOf(version, file.TargetPath));
+        }
+
+        return await GetModAsync(mod.Id);
+
+        ModFile BuildFile(string targetPath)
+        {
+            byte[] content = ContentOf(version, targetPath);
+            ModFile? earlierFile = current.Files.FirstOrDefault(file => file.TargetPath == targetPath);
+
+            return new ModFile
+            {
+                Id = earlierFile?.Id ?? Guid.NewGuid(),
+                ModId = current.Id,
+                TargetPath = targetPath,
+                ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)),
+                ContentLength = content.Length
+            };
+        }
+    }
+
+    /// <summary>
     /// The mod as the catalog has it now.
     /// </summary>
     public async Task<Mod> GetModAsync(Guid modId)

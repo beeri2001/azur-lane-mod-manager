@@ -12,6 +12,7 @@ public static partial class DisplayableText
 
         public const string Install = "Install";
         public const string Uninstall = "Uninstall";
+        public const string Update = "Update";
 
         public const string About = "About";
         public const string Authors = "Authors";

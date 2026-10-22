@@ -32,7 +32,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Show "Installed - outdated" for a mod that changed after its install](installed-outdated-state.md) | To do (mobile app): a mod edited on the Api after it was installed |
+| [Show "Installed - outdated" for a mod that changed after its install](installed-outdated-state.md) | Done (2026-10-22): the install state keeps the files it wrote (catalog schema 7); a mod whose files changed since shows "Installed - outdated", and installing it again updates it |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open notes, goal is out-of-the-box import |

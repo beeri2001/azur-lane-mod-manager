@@ -185,7 +185,7 @@ public sealed class ModListItem : ObservableObject
     {
         (ModListStatus status, string statusText) = _isInstallStateUnknown
             ? (ModListStatus.Unknown, ModListStatus.Unknown.ToLabel())
-            : DescribeStatus(Mod.InstallState, IsFullySynced);
+            : DescribeStatus(Mod, IsFullySynced);
 
         Status = status;
         _describedStatusText = statusText;
@@ -204,8 +204,10 @@ public sealed class ModListItem : ObservableObject
         StatusColor = activityText is null ? _describedStatusColor : AppColors.StatusPending;
     }
 
-    private static (ModListStatus Status, string Text) DescribeStatus(ModInstallState? installState, bool isFullySynced)
+    private static (ModListStatus Status, string Text) DescribeStatus(Mod mod, bool isFullySynced)
     {
+        ModInstallState? installState = mod.InstallState;
+
         // A mod that is not installed and cannot be yet is a sync matter, not an install one. An installed mod stays installed
         // whatever the phone's own copy looks like.
         bool isInstalled = installState is not null && installState.Status != ModInstallStatus.NotInstalled;
@@ -227,6 +229,9 @@ public sealed class ModListItem : ObservableObject
 
         if (installState.Status == ModInstallStatus.NoLongerApplied)
             return (ModListStatus.NoLongerApplied, ModListStatus.NoLongerApplied.ToLabel());
+
+        if (installState.IsOutdatedFor(mod.Files))
+            return (ModListStatus.InstalledOutdated, ModListStatus.InstalledOutdated.ToLabel());
 
         return installState.Status == ModInstallStatus.Installed
             ? (ModListStatus.Installed, ModListStatus.Installed.ToLabel())

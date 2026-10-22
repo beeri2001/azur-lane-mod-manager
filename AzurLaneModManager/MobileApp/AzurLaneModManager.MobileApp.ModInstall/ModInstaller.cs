@@ -47,7 +47,8 @@ public sealed class ModInstaller
 
     /// <summary>
     /// The mods whose files may be in the game (installed, broken, or being installed or uninstalled right now) that
-    /// replace a game file this mod replaces too. Installing the mod takes these out.
+    /// replace a game file this mod replaces too. Installing the mod takes these out. An installed mod is compared by
+    /// the files its install wrote, which an edit since does not change.
     /// </summary>
     public async Task<IReadOnlyList<Mod>> FindConflictsAsync(Mod mod, CancellationToken cancellationToken = default)
     {
@@ -58,7 +59,7 @@ public sealed class ModInstaller
             from other in mods
             where other.Id != mod.Id
             where MayHaveGameFiles(other)
-            where other.Files.Any(file => paths.Contains(file.TargetPath))
+            where GetFilesInGame(other).Any(file => paths.Contains(file.TargetPath))
             select other;
 
         return query.ToList();
@@ -241,7 +242,7 @@ public sealed class ModInstaller
         }
 
         await WriteFilesAsync(mod, operation, cancellationToken);
-        await SetStateAsync(mod.Id, ModInstallStatus.Installed);
+        await SetStateAsync(mod.Id, ModInstallStatus.Installed, ToInstalledFiles(mod));
     }
 
     // The actual uninstall: no awareness of any gate at all, so it is safe to call directly (never through UninstallAsync)
@@ -270,7 +271,7 @@ public sealed class ModInstaller
         await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
     }
 
-    // An installed mod is compared against the game's files. A mod mid-install/removal is skipped when that is actually still
+    // An installed mod is compared against the files its install wrote. A mod mid-install/removal is skipped when that is actually still
     // running (its gate is held); when it is not, the mod was cut short and becomes a broken install. Anything else (not
     // installed, or not fully synced) has nothing to check.
     private async Task CheckOneAsync(Mod mod, CancellationToken cancellationToken)
@@ -313,12 +314,42 @@ public sealed class ModInstaller
     private static bool IsLookedAtByCheck(Mod mod) =>
         mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
 
-    // A step per file of mod in progressGroup, in the order of its files, each with mod's id and the file's path in the game.
-    private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Mod mod)
+    // A step per path in progressGroup, in their order, each with mod's id and the path in the game.
+    private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Guid modId, IEnumerable<string> targetPaths)
     {
         IEnumerable<ProgressStep> query =
+            from targetPath in targetPaths
+            select progressGroup.AddStep(modId, targetPath);
+
+        return query.ToList();
+    }
+
+    // The files of mod that may be in the game: what its last install wrote. A mod with no such record (one that is
+    // being installed for the first time, or a broken first install) may have any of its own files there.
+    private static IReadOnlyList<InstalledModFile> GetFilesInGame(Mod mod) =>
+        mod.InstallState is not null && mod.InstallState.Files.Count > 0 ? mod.InstallState.Files : ToInstalledFiles(mod);
+
+    private static IReadOnlyList<InstalledModFile> ToInstalledFiles(Mod mod)
+    {
+        IEnumerable<InstalledModFile> query =
             from file in mod.Files
-            select progressGroup.AddStep(mod.Id, file.TargetPath);
+            select new InstalledModFile { ModId = mod.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
+
+        return query.ToList();
+    }
+
+    // The files an earlier install of mod wrote, at paths its current version no longer has.
+    private static IReadOnlyList<InstalledModFile> GetFilesRemovedSinceInstall(Mod mod)
+    {
+        if (mod.InstallState is null)
+            return [];
+
+        HashSet<string> currentPaths = mod.Files.Select(file => file.TargetPath).ToHashSet();
+
+        IEnumerable<InstalledModFile> query =
+            from installedFile in mod.InstallState.Files
+            where !currentPaths.Contains(installedFile.TargetPath)
+            select installedFile;
 
         return query.ToList();
     }
@@ -396,14 +427,23 @@ public sealed class ModInstaller
     }
 
     // Every file is planned as a step in progressGroup before the first one is written; a file's step finishes once its hash
-    // was checked. The clean-up after a failure reports no progress of its own.
+    // was checked. The clean-up after a failure reports no progress of its own. Installed again over an earlier version
+    // (an edit since), the files that version wrote and this one no longer has are taken out first, and the game repairs
+    // them. Until the install is done, the record holds what may be in the game: the earlier version's files and this
+    // one's, so a failure or a closed app leaves nothing an uninstall would not find.
     private async Task WriteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod);
+        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, mod.Files.Select(file => file.TargetPath));
+        IReadOnlyList<InstalledModFile> earlierFiles = mod.InstallState?.Files ?? [];
         List<string> writtenPaths = [];
+
+        await SetStateAsync(mod.Id, ModInstallStatus.Installing, [.. ToInstalledFiles(mod), .. GetFilesRemovedSinceInstall(mod)]);
 
         try
         {
+            foreach (InstalledModFile removedFile in GetFilesRemovedSinceInstall(mod))
+                await _fileWriter.DeleteAsync(GetGamePath(removedFile.TargetPath), cancellationToken: cancellationToken);
+
             foreach (string directory in mod.Files.Select(file => GetParentDirectory(GetGamePath(file))).Distinct())
                 await _fileWriter.CreateDirectoryAsync(directory, cancellationToken);
 
@@ -424,7 +464,7 @@ public sealed class ModInstaller
         }
         catch (Exception exception) when (exception is AzurLaneFileAccessException or IOException or ModInstallFailedException or OperationCanceledException)
         {
-            await CleanUpAfterFailedInstallAsync(mod, writtenPaths);
+            await CleanUpAfterFailedInstallAsync(mod, [.. writtenPaths, .. earlierFiles.Select(file => file.TargetPath)]);
 
             // The app asks for Shizuku on an unreachable game, so that one passes as it is too.
             if (exception is OperationCanceledException or ModInstallFailedException or AzurLaneFileAccessUnavailableException)
@@ -434,15 +474,16 @@ public sealed class ModInstaller
         }
     }
 
-    // What the failed attempt wrote is deleted again (the game repairs what it replaced). When even that fails, some files of the
-    // mod may still be in the game.
-    private async Task CleanUpAfterFailedInstallAsync(Mod mod, List<string> writtenPaths)
+    // What the failed attempt wrote is deleted again (the game repairs what it replaced), and so is what an earlier version
+    // of the mod wrote: that version is no longer on the phone to put back. When even that fails, some files of the mod may
+    // still be in the game.
+    private async Task CleanUpAfterFailedInstallAsync(Mod mod, IReadOnlyList<string> pathsToDelete)
     {
         Report(mod.Id, ModInstallActivity.CleaningUp);
 
         try
         {
-            foreach (string targetPath in writtenPaths)
+            foreach (string targetPath in pathsToDelete.Distinct())
                 await _fileWriter.DeleteAsync(GetGamePath(targetPath));
 
             await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
@@ -453,28 +494,30 @@ public sealed class ModInstaller
         }
     }
 
-    // Every file is planned as a step in progressGroup before the first one is deleted.
+    // The files the mod's install wrote are deleted, also those an edit since took out of the mod. Every file is planned as
+    // a step in progressGroup before the first one is deleted.
     private async Task DeleteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod);
+        IReadOnlyList<InstalledModFile> filesInGame = GetFilesInGame(mod);
+        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, filesInGame.Select(file => file.TargetPath));
 
-        foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))
+        foreach ((InstalledModFile file, ProgressStep step) in filesInGame.Zip(fileSteps))
         {
             step.Start();
-            await _fileWriter.DeleteAsync(GetGamePath(file), cancellationToken: cancellationToken);
+            await _fileWriter.DeleteAsync(GetGamePath(file.TargetPath), cancellationToken: cancellationToken);
             step.Finish();
         }
     }
 
-    // A file counts as intact when it has the mod's size and hash. The size comes from the directory listing, so most changed
-    // files are found without reading them.
+    // A file counts as intact when it has the size and hash the install wrote. The size comes from the directory listing, so
+    // most changed files are found without reading them.
     private async Task<bool> IsIntactAsync(Mod mod, CancellationToken cancellationToken)
     {
         Dictionary<string, IReadOnlyList<AzurLaneFileEntry>> listings = [];
 
-        foreach (ModFile file in mod.Files)
+        foreach (InstalledModFile file in GetFilesInGame(mod))
         {
-            string gamePath = GetGamePath(file);
+            string gamePath = GetGamePath(file.TargetPath);
             string directory = GetParentDirectory(gamePath);
 
             if (!listings.TryGetValue(directory, out IReadOnlyList<AzurLaneFileEntry>? entries))
@@ -526,6 +569,13 @@ public sealed class ModInstaller
     private async Task SetStateAsync(Guid modId, ModInstallStatus status)
     {
         await _modCatalogStore.SetInstallStateAsync(modId, status);
+        _eventBus.Publish(new ModInstallStateChanged(modId));
+    }
+
+    // filesInGame replaces the record of what may be in the game.
+    private async Task SetStateAsync(Guid modId, ModInstallStatus status, IReadOnlyList<InstalledModFile> filesInGame)
+    {
+        await _modCatalogStore.SetInstallStateAsync(modId, status, filesInGame);
         _eventBus.Publish(new ModInstallStateChanged(modId));
     }
 

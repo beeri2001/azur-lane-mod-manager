@@ -14,9 +14,17 @@ namespace AzurLaneModManager.MobileApp.ViewModels;
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
+    // What the install button does in a status, when it is not to install.
+    private static readonly Dictionary<ModListStatus, string> InstallButtonTextsByStatus = new Dictionary<ModListStatus, string>
+    {
+        [ModListStatus.Installed] = DisplayableText.ModDetails.Uninstall,
+        [ModListStatus.InstalledOutdated] = DisplayableText.ModDetails.Update
+    };
+
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
     private readonly AsyncRelayCommand _toggleInstallCommand;
+    private readonly AsyncRelayCommand _uninstallCommand;
     private ModListItem? _item;
     private string? _problem;
     private IReadOnlyList<Mod> _conflicts = [];
@@ -138,11 +146,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool IsInstallButtonVisible => _conflicts.Count == 0;
 
     /// <summary>
-    /// "Uninstall" for an installed mod, "Install" for every other state.
+    /// "Uninstall" for an installed mod, "Update" for one that changed since it was installed, "Install" for every other
+    /// state.
     /// </summary>
-    public string InstallButtonText => _item is not null && _item.Status == ModListStatus.Installed
-        ? DisplayableText.ModDetails.Uninstall
-        : DisplayableText.ModDetails.Install;
+    public string InstallButtonText => _item is null
+        ? DisplayableText.ModDetails.Install
+        : InstallButtonTextsByStatus.GetValueOrDefault(_item.Status, DisplayableText.ModDetails.Install);
+
+    /// <summary>
+    /// Whether the page has a separate uninstall button: only for a mod that changed since it was installed, whose install
+    /// button updates it. It stays while the page offers to replace other mods, as an update that is in their way can
+    /// still be taken out.
+    /// </summary>
+    public bool IsUninstallButtonVisible => _item is not null && _item.Status == ModListStatus.InstalledOutdated;
 
     public string ReplaceText
     {
@@ -155,6 +171,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// uninstalled, or while Azur Lane is not installed.
     /// </summary>
     public ICommand ToggleInstallCommand => _toggleInstallCommand;
+
+    /// <summary>
+    /// Uninstall the mod, next to the update of a mod that changed since it was installed. Cannot run while the mod is
+    /// being installed or uninstalled, or while Azur Lane is not installed.
+    /// </summary>
+    public ICommand UninstallCommand => _uninstallCommand;
 
     /// <summary>
     /// Remove the installed mods that are in the way and install this one.
@@ -177,6 +199,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _navigationService = navigationService;
 
         _toggleInstallCommand = CreateAsyncCommand("Installing or removing a mod", ToggleInstallAsync, CanToggleInstall);
+        _uninstallCommand = CreateAsyncCommand("Removing a mod", UninstallAsync, CanToggleInstall);
         ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
         ToggleFileListCommand = CreateCommand("Showing the game files", ToggleFileList);
         BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.CloseModalAsync<ModDetailsViewModel>);
@@ -218,7 +241,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowInstallButton()
     {
         OnPropertyChanged(nameof(InstallButtonText));
+        OnPropertyChanged(nameof(IsUninstallButtonVisible));
         _toggleInstallCommand.RaiseCanExecuteChanged();
+        _uninstallCommand.RaiseCanExecuteChanged();
     }
 
     private void ShowProblem(ModInstallProblem? problem)
@@ -228,6 +253,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ReplaceText = _conflicts.Count == 0 ? string.Empty : DisplayableText.ModDetails.ReplaceAndInstall(DisplayableText.Common.QuotedNames(_conflicts.Select(conflict => conflict.Name)));
         OnPropertyChanged(nameof(CanReplace));
         OnPropertyChanged(nameof(IsInstallButtonVisible));
+        OnPropertyChanged(nameof(IsUninstallButtonVisible));
     }
 
     private bool CanToggleInstall() =>
@@ -240,6 +266,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
 
         ModInstallResult result = await _modInstallActions.ToggleAsync(_item);
+
+        if (result.IsDone || result.Problem is not null)
+            ShowProblem(result.Problem);
+    }
+
+    private async Task UninstallAsync()
+    {
+        if (_item is null)
+            return;
+
+        ModInstallResult result = await _modInstallActions.UninstallAsync(_item);
 
         if (result.IsDone || result.Problem is not null)
             ShowProblem(result.Problem);
