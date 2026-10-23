@@ -33,7 +33,13 @@ public sealed class ProposedMod
     /// </summary>
     public IReadOnlyList<ProposedFile> Files => _files;
 
-    public string? PreviewImagePath { get; }
+    public string? PreviewImagePath { get; private set; }
+
+    /// <summary>
+    /// Whether the preview was created from the mod's bundles (<see cref="UseCreatedPreview"/>) rather than found with the
+    /// mod.
+    /// </summary>
+    public bool IsPreviewCreated { get; private set; }
 
     /// <summary>
     /// The directory the mod was found in; for a loose bundle, the directory that holds it. Several mods can share it (the
@@ -86,6 +92,21 @@ public sealed class ProposedMod
         _manualReviewReasons = [];
         _missingFilePaths = [];
         _leftOutFilePaths = [];
+    }
+
+    /// <summary>
+    /// Give the mod, which has no preview of its own, the preview created from its bundles at <paramref name="path"/>; it
+    /// is uploaded with the mod as any preview.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The mod has a preview already.</exception>
+    public void UseCreatedPreview(string path)
+    {
+        if (PreviewImagePath is not null)
+            throw new InvalidOperationException("The mod has a preview already.");
+
+        PreviewImagePath = path;
+        IsPreviewCreated = true;
+        ModDraft.HasPreviewImage = true;
     }
 
     /// <summary>

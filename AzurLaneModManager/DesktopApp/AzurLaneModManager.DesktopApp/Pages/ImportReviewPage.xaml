@@ -108,9 +108,17 @@
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="10" />
                         </Border.StrokeShape>
-                        <Image Source="{Binding Thumbnail}"
-                               IsVisible="{Binding HasThumbnail}"
-                               Aspect="AspectFill" />
+                        <Grid>
+                            <Image Source="{Binding Thumbnail}"
+                                   IsVisible="{Binding HasThumbnail}"
+                                   Aspect="AspectFill" />
+                            <!-- While its preview is created from the bundles. -->
+                            <ActivityIndicator IsRunning="{Binding IsCreatingPreview}"
+                                               IsVisible="{Binding IsCreatingPreview}"
+                                               WidthRequest="22"
+                                               HeightRequest="22"
+                                               Color="{x:Static theme:AppColors.AccentAction}" />
+                        </Grid>
                     </Border>
                     <!--#endregion -->
 
@@ -383,9 +391,16 @@
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="14" />
                             </Border.StrokeShape>
-                            <Image Source="{Binding SelectedMod.Thumbnail}"
-                                   IsVisible="{Binding SelectedMod.HasThumbnail}"
-                                   Aspect="AspectFill" />
+                            <Grid>
+                                <Image Source="{Binding SelectedMod.Thumbnail}"
+                                       IsVisible="{Binding SelectedMod.HasThumbnail}"
+                                       Aspect="AspectFill" />
+                                <ActivityIndicator IsRunning="{Binding SelectedMod.IsCreatingPreview}"
+                                                   IsVisible="{Binding SelectedMod.IsCreatingPreview}"
+                                                   WidthRequest="32"
+                                                   HeightRequest="32"
+                                                   Color="{x:Static theme:AppColors.AccentAction}" />
+                            </Grid>
                         </Border>
                         <VerticalStackLayout Grid.Column="1"
                                              Spacing="2"
@@ -398,6 +413,9 @@
                             <Label Text="{Binding SelectedMod.SourcePath}"
                                    Style="{StaticResource SecondaryLabel}"
                                    LineBreakMode="CharacterWrap" />
+                            <Label Text="{x:Static texts:DisplayableText+Import.PreviewExtracted}"
+                                   Style="{StaticResource SecondaryLabel}"
+                                   IsVisible="{Binding SelectedMod.IsPreviewCreated}" />
                         </VerticalStackLayout>
                     </Grid>
                     <!--#endregion -->
@@ -592,10 +610,16 @@
             </Border.StrokeShape>
             <Grid ColumnDefinitions="*,Auto,Auto,Auto"
                   ColumnSpacing="10">
-                <Label Grid.Column="0"
-                       Text="{Binding UploadSummary}"
-                       FontSize="14"
-                       VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="0"
+                                     Spacing="2"
+                                     VerticalOptions="Center">
+                    <Label Text="{Binding UploadSummary}"
+                           FontSize="14" />
+                    <!-- Import waits until the previews are created. -->
+                    <Label Text="{Binding CreatingPreviewsText}"
+                           Style="{StaticResource SecondaryLabel}"
+                           IsVisible="{Binding IsCreatingPreviews}" />
+                </VerticalStackLayout>
                 <Border Grid.Column="1"
                         Style="{StaticResource SecondaryButton}"
                         IsVisible="{Binding CanMarkAllChecked}">
@@ -618,7 +642,14 @@
                 <Border Grid.Column="3"
                         Style="{StaticResource SecondaryButton}"
                         BackgroundColor="{x:Static theme:AppColors.AccentAction}"
-                        IsVisible="{Binding CanUpload}">
+                        IsEnabled="{Binding CanUpload}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding CanUpload}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding UploadCommand}" />
                     </Border.GestureRecognizers>

@@ -4,9 +4,12 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Models.Previews;
 using AzurLaneModManager.Importing.Models.Reviewing;
+using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
@@ -51,6 +54,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueKind.Ignored] = AppColors.StatusNotInstalled
     };
 
+    // Creating previews is processor-bound: one per two logical processors (about one per core). Each one at once holds a
+    // decoded painting (about 150 MB); eight gave four times the speed of one at about 1.7 GB.
+    private static readonly int PreviewsCreatedAtOnce = Math.Max(1, Environment.ProcessorCount / 2);
+
     // The detail is the fact the reason names (a directory's name or path); the planner gives it for those reasons.
     private static readonly IReadOnlyDictionary<ImportIssueReason, Func<string?, string>> LeftOutReasons = new Dictionary<ImportIssueReason, Func<string?, string>>
     {
@@ -84,16 +91,27 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
+    private readonly BundlePreviewCreator _bundlePreviewCreator;
+    private readonly CreatedPreviewStorage _createdPreviewStorage;
     private readonly IErrorReporter _errorReporter;
+    // The previews created from the bundles in the shown review, which go when it is left without uploading them.
+    private readonly List<string> _createdPreviewPaths = [];
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
     // Whether the review's mods are on their way, so a second click does not send them again.
     private bool _isUploadStarted;
+    // Whether previews are still being created from the bundles; nothing is uploaded meanwhile.
+    private bool _isCreatingPreviews;
+    // How many of the shown review's mods without a preview are done, counted as their results arrive.
+    private int _createdPreviewCount;
     private IReadOnlyCollection<string> _takenNames = [];
     // Counts the reviews shown, so what is read in the background for an earlier one is dropped.
     private int _reviewNumber;
     // The review whose small pictures are being made, so showing the page again does not start them twice.
     private int _thumbnailReviewNumber;
+    // How large the page shows the small pictures (in pixels), once it has said; 0 before.
+    private uint _thumbnailSize;
+    private string? _creatingPreviewsText;
     // While several mods change at once, they are checked once at the end instead of after each.
     private bool _isChangingSeveral;
     private string _sourcePath = string.Empty;
@@ -282,6 +300,22 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public bool HasTakenNamesNote => _takenNamesNote is not null;
 
     /// <summary>
+    /// How far the previews created from the bundles are ("Extracting previews: 3 of 10"), while they are created; null
+    /// otherwise.
+    /// </summary>
+    public string? CreatingPreviewsText
+    {
+        get => _creatingPreviewsText;
+        private set
+        {
+            if (SetProperty(ref _creatingPreviewsText, value))
+                OnPropertyChanged(nameof(IsCreatingPreviews));
+        }
+    }
+
+    public bool IsCreatingPreviews => _creatingPreviewsText is not null;
+
+    /// <summary>
     /// Show the details of the mod it is given.
     /// </summary>
     public ICommand SelectModCommand { get; }
@@ -303,7 +337,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand UploadCommand { get; }
 
     /// <summary>
-    /// Back to the import's start, uploading nothing.
+    /// Back to the import's start, uploading nothing; the previews created in the review go.
     /// </summary>
     public ICommand CancelCommand { get; }
 
@@ -323,6 +357,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
         SkinAnimationClassifier skinAnimationClassifier,
+        BundlePreviewCreator bundlePreviewCreator,
+        CreatedPreviewStorage createdPreviewStorage,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -336,13 +372,15 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
         _skinAnimationClassifier = skinAnimationClassifier;
+        _bundlePreviewCreator = bundlePreviewCreator;
+        _createdPreviewStorage = createdPreviewStorage;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
         ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
         MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
-        CancelCommand = CreateAsyncCommand("Leaving the import review", _navigationService.PopAsync);
+        CancelCommand = CreateAsyncCommand("Leaving the import review", CancelAsync);
         MakeThumbnailsCommand = CreateCommand<uint>("Making the previews' small pictures", StartThumbnails);
     }
 
@@ -387,6 +425,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void ShowMods(string sourcePath, IReadOnlyList<ReviewedModItem> mods, string summary, IReadOnlyList<LeftOutGroup> leftOutGroups)
     {
         int reviewNumber = ++_reviewNumber;
+        DeleteUnuploadedCreatedPreviews();
 
         foreach (ReviewedModItem mod in _mods)
             mod.Changed -= OnModChanged;
@@ -407,6 +446,19 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _isUploadStarted = false;
         TakenNamesNote = null;
 
+        IEnumerable<ReviewedModItem> withoutPreviewQuery =
+            from mod in mods
+            where mod.Mod.ProposedMod.PreviewImagePath is null
+            select mod;
+
+        List<ReviewedModItem> modsWithoutPreview = withoutPreviewQuery.ToList();
+        foreach (ReviewedModItem mod in modsWithoutPreview)
+            mod.IsCreatingPreview = true;
+
+        _isCreatingPreviews = modsWithoutPreview.Count > 0;
+        _createdPreviewCount = 0;
+        CreatingPreviewsText = _isCreatingPreviews ? DisplayableText.Import.ExtractingPreviews(0, modsWithoutPreview.Count) : null;
+
         DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
         _api = api;
         CheckMods();
@@ -414,6 +466,122 @@ public sealed class ImportReviewViewModel : ViewModelBase
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
             Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
+
+        if (_isCreatingPreviews)
+            Task.Run(() => CreatePreviews(modsWithoutPreview, reviewNumber));
+    }
+
+    // A few at a time (PreviewsCreatedAtOnce). A mod whose files give no picture, or cannot be read, stays without one.
+    // The results are counted as they arrive, in the order they arrive.
+    private void CreatePreviews(IReadOnlyList<ReviewedModItem> mods, int reviewNumber)
+    {
+        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = PreviewsCreatedAtOnce };
+        try
+        {
+            Parallel.ForEach(mods, options, CreateModPreview);
+        }
+        catch (Exception exception)
+        {
+            _errorReporter.Report(exception, "Creating previews from the mods' bundles");
+            MainThread.BeginInvokeOnMainThread(() => FinishCreatingPreviews(reviewNumber));
+        }
+
+        void CreateModPreview(ReviewedModItem mod, ParallelLoopState loopState)
+        {
+            if (reviewNumber != _reviewNumber)
+            {
+                loopState.Stop();
+                return;
+            }
+
+            string? path = CreatePreview(mod.Mod.ProposedMod);
+            MainThread.BeginInvokeOnMainThread(() => ShowCreatedPreview(reviewNumber, mod, path, mods.Count));
+        }
+    }
+
+    // The path of the preview created and written for the mod, or null when its files give none. The files come from the
+    // user: whatever drawing one mod's painting runs into (a texture without pixels, a size too large to hold) leaves
+    // only that mod without a preview.
+    private string? CreatePreview(ProposedMod proposedMod)
+    {
+        try
+        {
+            BundlePreview? preview = _bundlePreviewCreator.Create(proposedMod.Files, CancellationToken.None);
+            return preview is null ? null : _createdPreviewStorage.Write(proposedMod.Id, preview.Picture);
+        }
+        catch (Exception exception)
+        {
+            _errorReporter.Report(exception, "Creating a preview from a mod's bundles");
+            return null;
+        }
+    }
+
+    // The mod takes its created preview, and the count moves on; once the last is created, the review may be uploaded.
+    private void ShowCreatedPreview(int reviewNumber, ReviewedModItem mod, string? path, int count)
+    {
+        if (reviewNumber != _reviewNumber || !_isCreatingPreviews)
+        {
+            if (path is not null)
+                _createdPreviewStorage.Delete(path);
+
+            return;
+        }
+
+        if (path is null)
+        {
+            mod.IsCreatingPreview = false;
+        }
+        else
+        {
+            // It shows as loading until its small picture is there.
+            mod.UseCreatedPreview(path);
+            _createdPreviewPaths.Add(path);
+            if (_thumbnailSize > 0)
+                Task.Run(() => MakeThumbnailsAsync([mod], reviewNumber, _thumbnailSize));
+        }
+
+        _createdPreviewCount++;
+        if (_createdPreviewCount < count)
+            CreatingPreviewsText = DisplayableText.Import.ExtractingPreviews(_createdPreviewCount, count);
+        else
+            FinishCreatingPreviews(reviewNumber);
+    }
+
+    // Once every mod is done, or something unexpected stopped the rest: the mods not reached stay without a preview.
+    private void FinishCreatingPreviews(int reviewNumber)
+    {
+        if (reviewNumber != _reviewNumber)
+            return;
+
+        foreach (ReviewedModItem reviewedMod in _mods)
+        {
+            if (reviewedMod.Mod.ProposedMod.PreviewImagePath is null)
+                reviewedMod.IsCreatingPreview = false;
+        }
+
+        _isCreatingPreviews = false;
+        CreatingPreviewsText = null;
+        CheckMods();
+    }
+
+    // The previews created in the shown review go with it, unless its mods were sent: those go once uploaded, and a
+    // failed upload keeps its own.
+    private void DeleteUnuploadedCreatedPreviews()
+    {
+        if (!_isUploadStarted)
+        {
+            foreach (string path in _createdPreviewPaths)
+                _createdPreviewStorage.Delete(path);
+        }
+
+        _createdPreviewPaths.Clear();
+    }
+
+    private async Task CancelAsync()
+    {
+        _reviewNumber++;
+        DeleteUnuploadedCreatedPreviews();
+        await _navigationService.PopAsync();
     }
 
     private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedModItem> mods)
@@ -550,7 +718,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         InvalidText = DisplayableText.Import.InvalidCount(invalidCount);
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
         UploadText = DisplayableText.Import.Upload(readyCount);
-        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted;
+        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted && !_isCreatingPreviews;
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
     }
 
@@ -670,6 +838,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         int reviewNumber = _reviewNumber;
         IReadOnlyList<ReviewedModItem> mods = _mods;
         _thumbnailReviewNumber = reviewNumber;
+        _thumbnailSize = size;
         Task.Run(() => MakeThumbnailsAsync(mods, reviewNumber, size));
     }
 
@@ -686,14 +855,33 @@ public sealed class ImportReviewViewModel : ViewModelBase
                     continue;
 
                 byte[]? thumbnail = await MakeThumbnailAsync(previewPath, size);
-                if (thumbnail is not null)
-                    MainThread.BeginInvokeOnMainThread(() => mod.Thumbnail = ImageSource.FromStream(() => new MemoryStream(thumbnail)));
+                MainThread.BeginInvokeOnMainThread(() => ShowThumbnail(mod, thumbnail));
             }
         }
         catch (Exception exception)
         {
             _errorReporter.Report(exception, "Making the previews' small pictures");
+            MainThread.BeginInvokeOnMainThread(StopLoadingPictures);
         }
+
+        // Only those with a preview by now: the others are still waiting for theirs to be created.
+        void StopLoadingPictures()
+        {
+            foreach (ReviewedModItem mod in mods)
+            {
+                if (mod.Mod.ProposedMod.PreviewImagePath is not null)
+                    mod.IsCreatingPreview = false;
+            }
+        }
+    }
+
+    // A created preview stops showing as loading once its small picture is there, or turns out to be unreadable.
+    private static void ShowThumbnail(ReviewedModItem mod, byte[]? thumbnail)
+    {
+        if (thumbnail is not null)
+            mod.Thumbnail = ImageSource.FromStream(() => new MemoryStream(thumbnail));
+
+        mod.IsCreatingPreview = false;
     }
 
     private async Task<byte[]?> MakeThumbnailAsync(string previewPath, uint size)

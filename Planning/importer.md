@@ -2,7 +2,8 @@
 
 Design for the new importer ([backlog item](Backlog/importer-format-detection.md)). Status: **built: `ImportPlanner`
 (2026-10-04); the old formats are gone and the test import command uses the planner (2026-10-06); the DesktopApp's
-import screen and review (2026-10-17); every bundle is read for its game path (2026-10-22)** ([the tests](Tasks/importer-tests.md), [the implementation](Tasks/importer-implementation.md)).
+import screen and review (2026-10-17); every bundle is read for its game path (2026-10-22); a mod without a preview gets
+one created from its bundles (2026-10-23)** ([the tests](Tasks/importer-tests.md), [the implementation](Tasks/importer-implementation.md)).
 It replaced choosing one format per directory (`IModFolderFormat`, `import <format> <directory>`) with an importer that
 works out by itself what a directory holds.
 
@@ -121,7 +122,10 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
   that an image named `p`, `preview` or `*-pic` won, otherwise the smallest). Many mods come with a small `p.png` next
   to the full-size artwork, and the mod details page wants the full one
   ([import-full-size-preview.md](Backlog/import-full-size-preview.md)). A variant without an image of its own uses
-  the mod directory's. Other images are ignored (finding: not the preview).
+  the mod directory's. Other images are ignored (finding: not the preview). A mod without any image gets a preview
+  created from its bundles, after the plan, in the desktop app's review (`BundlePreviewCreator`, since 2026-10-23): the
+  whole plain painting, else its largest layer, the dock card or a screen's background
+  ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `herohrzicon`, `squareicon`, `storyicon`),
   compared ignoring case.
@@ -151,6 +155,8 @@ in with the functionality make it hard to read what each part does):
   a mod directory) and `ModDirectoryProblem`.
 - `Reviewing/` (2026-10-17): `ImportReviewValidator`, the checks of the review screen before anything is uploaded
   (see "The review" below).
+- `Previews/` (2026-10-23): `BundlePreviewCreator`, a preview from a mod's bundles for a mod without one; its models
+  (`BundlePreview`, `BundlePreviewSource`) in `Models/Previews/`.
 - `Models/Reviewing/`: `ReviewedMod` (a proposed mod as the user reviews it: it edits the proposal's own
   `ModDraftStart`, no copy of its fields), `ModReviewProblem` and `ModReviewState`.
 - `ImportingConstants`: the importer's own names (file extensions, preview names, the login screen prefix). The game's names

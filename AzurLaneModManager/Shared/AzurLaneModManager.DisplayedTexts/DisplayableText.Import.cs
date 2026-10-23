@@ -21,6 +21,14 @@ public static partial class DisplayableText
         public const string PickAMod = "Choose a mod on the left to check it.";
 
         public const string ImportThisMod = "Import mod";
+        public const string PreviewExtracted = "Preview extracted from the game files";
+
+        /// <summary>
+        /// While the previews of the mods without one are created from their bundles: "Extracting previews: 3 of 10".
+        /// </summary>
+        public static string ExtractingPreviews(int createdCount, int count) =>
+            $"Extracting previews: {createdCount} of {count}";
+
         public const string Approved = "Approved";
         public const string MarkAllApproved = "Mark all as approved";
         public const string Name = "Name";

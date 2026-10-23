@@ -22,7 +22,7 @@ public static class DatabaseSchemas
     /// mod server holds the draft it left. 3: the draft says whether a card image follows. 4: the draft's preview
     /// placement. 5: a mod in the suite's own format keeps its missing files and which of its files changed since the
     /// export. 6: a mod keeps which files were named otherwise than their bundles and which were left out, and no longer a
-    /// chosen game directory.
+    /// chosen game directory. 7: whether a mod's preview was created from its bundles.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 6);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 7);
 }

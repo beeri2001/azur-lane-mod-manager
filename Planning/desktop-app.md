@@ -72,7 +72,8 @@ a restart.
 own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `MobileApp`). The Api and the desktop app
 build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
 `%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
-has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`; a name the Api's
+has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`, and
+`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles; names the Api's
 settings do not use). The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
 `Storage` directory, as the Api's is in its own): `appsettings.json` and the git-ignored `appsettings.Local.json` next
 to the program, environment variables (`Storage__DataDirectory`) and `--key=value` arguments. The environment variables
@@ -277,6 +278,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       another game path. A file that is not a usable bundle is left out of its mod and listed under what was left out,
       with the reason; the mod needs "Approved" first, and its problem box says how many files were left out
       ([game-file-from-bundle-contents.md](Backlog/game-file-from-bundle-contents.md)).
+      Added 2026-10-23 (user): a mod without a preview gets one created from its bundles in the background when the
+      review shows, one per two logical processors at once (`BundlePreviewCreator`, `CreatedPreviewStorage`). The
+      bar says "Extracting previews: 3 of 10", Import stays greyed out until they are done (Import is now greyed out
+      rather than hidden whenever it cannot be used), the mod's picture shows a loading spinner until its small
+      picture is there, and the details say "Preview extracted from the game files"
+      ([previews-from-bundles.md](Backlog/previews-from-bundles.md)). Tried by the user in the app on the PC.
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
       Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the

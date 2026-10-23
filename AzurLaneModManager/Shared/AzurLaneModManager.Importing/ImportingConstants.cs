@@ -33,4 +33,13 @@ internal static class ImportingConstants
     {
         internal const string Login = "login";
     }
+
+    /// <summary>
+    /// How the bundles in the paintings directory end that hold a painting's pictures (its layers: "duyisibao_rw_tex");
+    /// the painting itself ("duyisibao") lays them out.
+    /// </summary>
+    internal static class PaintingBundleSuffixes
+    {
+        internal const string Layer = "_tex";
+    }
 }

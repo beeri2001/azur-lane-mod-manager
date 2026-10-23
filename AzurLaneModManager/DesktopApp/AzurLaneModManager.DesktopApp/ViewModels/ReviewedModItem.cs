@@ -63,6 +63,7 @@ public sealed class ReviewedModItem : ObservableObject
     private string? _problem;
     private bool _isSelected;
     private ImageSource? _thumbnail;
+    private bool _isCreatingPreview;
 
     public ReviewedMod Mod { get; }
 
@@ -217,6 +218,21 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool HasThumbnail => _thumbnail is not null;
 
+    /// <summary>
+    /// Whether the mod's preview was created from its bundles, which the details say under its picture.
+    /// </summary>
+    public bool IsPreviewCreated => Mod.ProposedMod.IsPreviewCreated;
+
+    /// <summary>
+    /// Whether a preview is being created from the mod's bundles, until its small picture is there; its picture shows as
+    /// loading meanwhile.
+    /// </summary>
+    public bool IsCreatingPreview
+    {
+        get => _isCreatingPreview;
+        set => SetProperty(ref _isCreatingPreview, value);
+    }
+
     public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, SkinAnimationClassifier skinAnimationClassifier, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
@@ -230,6 +246,17 @@ public sealed class ReviewedModItem : ObservableObject
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
         ShowKind();
+    }
+
+    /// <summary>
+    /// Give the mod the preview created from its bundles at <paramref name="path"/>
+    /// (<see cref="ProposedMod.UseCreatedPreview"/>); its small picture follows.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The mod has a preview already.</exception>
+    public void UseCreatedPreview(string path)
+    {
+        Mod.ProposedMod.UseCreatedPreview(path);
+        OnPropertyChanged(nameof(IsPreviewCreated));
     }
 
     /// <summary>
