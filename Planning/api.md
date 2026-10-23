@@ -299,7 +299,14 @@ is built into the Api (user, 2026-10-23):
 - `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy only
   when that is another version, and refuses a copy that is not ship data. Before the first fetch that succeeds,
   `GET /ships` answers no ships and an empty version.
-- Not built yet: the apps using the ships (the import review's ship, see
+- The apps get the ships from `GET /ships` (built 2026-10-23, `feature/ship-selection`). Both hold them in a
+  `ShipService` (`AzurLaneModManager.Ships`), whose `ShipIndex` finds a ship by id, a skin by painting key and ships by
+  English or Japanese name; a new version publishes `ShipsChanged`. The desktop app reads them with `ShipCatalogClient`
+  each time it finds the mod server (`ShipCatalogLoading`). The phone keeps a copy in a ship catalog of its own
+  (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at start, and each time the Api is found copies
+  the Api's ships when they are another version; an Api without ships, or one that cannot be reached, leaves the phone's
+  copy as it is. This is apart from the mods' sync, with no part in its status or progress.
+- Not built yet: the mods referring to ships, and the import review's ship (see
   [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
 
 ## Fetchable resources

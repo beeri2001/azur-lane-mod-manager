@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Helpers that more than one test project needs: temporary directories, a catalog database per test, settings
+  <!-- Helpers that more than one test project needs: temporary directories, a mod or ship catalog database per test, settings
        kept in memory, and small Unity bundles. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Bundles\AzurLaneModManager.Bundles.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships.Data\AzurLaneModManager.Ships.Data.csproj" />
   </ItemGroup>
 
 </Project>

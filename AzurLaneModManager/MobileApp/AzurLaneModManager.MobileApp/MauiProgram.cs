@@ -19,6 +19,8 @@ using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -47,6 +49,7 @@ public static class MauiProgram
         // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
         // the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
+        builder.Services.AddShipCatalog(Path.Combine(FileSystem.AppDataDirectory, "ships.db"));
         AndroidErrorReporter errorReporter = new();
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
         builder.Services.AddSingleton<ICommandFailureHandler, GameFileAccessFailureHandler>();
@@ -78,6 +81,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
+        builder.Services.AddSingleton<ShipService>();
+        builder.Services.AddSingleton<ShipSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<ThemeService>();
@@ -100,6 +105,7 @@ public static class MauiProgram
 
         MauiApp app = builder.Build();
         WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
+        LoadShips(app.Services.GetRequiredService<ShipSyncService>());
 
         return app;
 
@@ -127,6 +133,25 @@ public static class MauiProgram
                 catch (Exception exception)
                 {
                     errorReporter.Report(exception, "Warming up the mod catalog");
+                }
+            }
+        }
+
+        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the
+        // first time the Api is found.
+        void LoadShips(ShipSyncService shipSyncService)
+        {
+            Task.Run(LoadAsync);
+
+            async Task LoadAsync()
+            {
+                try
+                {
+                    await shipSyncService.LoadAsync();
+                }
+                catch (Exception exception)
+                {
+                    errorReporter.Report(exception, "Loading the ships");
                 }
             }
         }

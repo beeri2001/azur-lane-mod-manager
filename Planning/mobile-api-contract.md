@@ -40,7 +40,10 @@ This also answers the "does MobileApp cache a local copy" open question from
    sync and cached on the phone. **Card image** (2026-10-20) - `GET /mods/{modId}/card-image`: the card's part of the
    preview as a small image of its own, when `HasCardImage` is true; the phone's cards show it instead of the whole
    preview, which only its details page shows (enlarged by `PreviewPlacement.DetailsZoom`).
-4. **Discovery** - not HTTP; mDNS/DNS-SD as decided in [architecture-overview.md](architecture-overview.md).
+4. **Ships** (2026-10-23) - `GET /ships`: the game's ships with their skins and the data's version. Fetched each time
+   the Api is found, apart from the mods' sync, and kept in a ship catalog of the phone's own when it is another version,
+   so the ships' names show without the Api (see [api.md](api.md), "Ship catalog").
+5. **Discovery** - not HTTP; mDNS/DNS-SD as decided in [architecture-overview.md](architecture-overview.md).
 
 ## What Api needs from MobileApp
 

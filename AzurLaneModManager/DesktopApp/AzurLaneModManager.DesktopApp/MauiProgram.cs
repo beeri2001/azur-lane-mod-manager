@@ -23,6 +23,7 @@ using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -108,6 +109,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<ModEditClient>();
+        builder.Services.AddSingleton<ShipCatalogClient>();
+        builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ICardImageMaker, WindowsCardImageMaker>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();
@@ -116,6 +119,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
         builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
         builder.Services.AddSingleton<IStartupWork, CreatedPreviewCleanup>();
+        builder.Services.AddSingleton<IStartupWork, ShipCatalogLoading>();
 
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
