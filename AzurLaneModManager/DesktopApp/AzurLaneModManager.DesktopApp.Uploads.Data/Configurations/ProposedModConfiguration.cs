@@ -18,6 +18,7 @@ internal sealed class ProposedModConfiguration : IEntityTypeConfiguration<Propos
             .ValueGeneratedNever();
 
         proposedMod.Property(entity => entity.PreviewImagePath);
+        proposedMod.Property(entity => entity.IsPreviewCreated);
         proposedMod.Property(entity => entity.SourcePath);
         proposedMod.Property(entity => entity.Layout);
         proposedMod.PrimitiveCollection(entity => entity.ManualReviewReasons);

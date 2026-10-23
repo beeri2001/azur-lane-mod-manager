@@ -5,6 +5,7 @@ using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;
+using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -39,6 +40,7 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly ImportReviewViewModel _importReviewViewModel;
     private readonly SectionNavigator _sectionNavigator;
     private readonly FailedUploadService _failedUploadService;
+    private readonly CreatedPreviewStorage _createdPreviewStorage;
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _readingProgressText;
@@ -186,6 +188,7 @@ public sealed class ImportViewModel : ViewModelBase
         SectionNavigator sectionNavigator,
         UnfinishedUploadsViewModel unfinishedUploads,
         FailedUploadService failedUploadService,
+        CreatedPreviewStorage createdPreviewStorage,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -198,6 +201,7 @@ public sealed class ImportViewModel : ViewModelBase
         _sectionNavigator = sectionNavigator;
         UnfinishedUploads = unfinishedUploads;
         _failedUploadService = failedUploadService;
+        _createdPreviewStorage = createdPreviewStorage;
 
         ChooseDirectoryCommand = CreateAsyncCommand("Choosing a directory to import", () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
         ChooseFileCommand = CreateAsyncCommand("Choosing a file to import", () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
@@ -274,13 +278,24 @@ public sealed class ImportViewModel : ViewModelBase
             ReadingProgressText = DisplayableText.Import.ReadingBundles(progress.ReadBundleCount, progress.BundleCount);
     }
 
-    // Which mods were not uploaded, and why, the kept failed uploads show (FailedUploadsChanged follows).
+    // Which mods were not uploaded, and why, the kept failed uploads show (FailedUploadsChanged follows). The previews
+    // created for the uploaded mods are on the mod server now; a failed upload keeps its own.
     private void ShowUploadResult(ModsUploaded upload)
     {
         int uploadedCount = upload.Results.Count(result => result.Outcome == ModUploadOutcome.Uploaded);
 
         UploadResult = DisplayableText.Import.Uploaded(uploadedCount, upload.Results.Count);
         IsUploadComplete = uploadedCount == upload.Results.Count;
+
+        IEnumerable<string> createdPreviewQuery =
+            from result in upload.Results
+            where result.Outcome == ModUploadOutcome.Uploaded
+            where result.Mod.ProposedMod.IsPreviewCreated
+            select result.Mod.ProposedMod.PreviewImagePath!;
+
+        List<string> createdPreviewPaths = createdPreviewQuery.ToList();
+        foreach (string path in createdPreviewPaths)
+            _createdPreviewStorage.Delete(path);
     }
 
     // Reads can follow each other closely (an upload starts, and its first mod fails); one after the other, the last
@@ -335,8 +350,15 @@ public sealed class ImportViewModel : ViewModelBase
             OnPropertyChanged(nameof(HasLists));
     }
 
-    private Task ForgetAsync(FailedUploadItem failedUpload) =>
-        _failedUploadService.ForgetAsync(failedUpload.FailedUpload.ProposedMod.Id);
+    // A preview created for the mod goes with it.
+    private async Task ForgetAsync(FailedUploadItem failedUpload)
+    {
+        ProposedMod proposedMod = failedUpload.FailedUpload.ProposedMod;
+        await _failedUploadService.ForgetAsync(proposedMod.Id);
+
+        if (proposedMod.IsPreviewCreated)
+            _createdPreviewStorage.Delete(proposedMod.PreviewImagePath!);
+    }
 
     private async Task ImportChosenAsync(Func<Task<string?>> choosePathAsync)
     {

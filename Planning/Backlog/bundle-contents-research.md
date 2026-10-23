@@ -168,8 +168,9 @@ and in the Api on Linux is not tried yet.
 
 **Maintenance (checked 2026-10-22):** AssetsTools.NET (MIT, NuGet 3.0.5) had commits in August and September 2026, mostly
 by its one maintainer with outside contributions. The texture decoder it uses (AssetRipper's TextureDecoder, MIT,
-2.6.3 of August 2026) is maintained as part of a larger project. The texture package asks for decoder 1.3.0 or newer, so
-the current decoder can be referenced directly.
+2.6.3 of August 2026) is maintained as part of a larger project. The texture package asks for decoder 1.3.0 or newer,
+but it does not work with the current one: the decoder's 2.x changed its types, and the texture package then fails to
+load them (found 2026-10-22, while building previews from the bundles). The package's own 1.3.0 is used.
 
 **Found on the way:** the Unity file's header (version 22) ends with an 8-byte field, not a 4-byte one; and the game's own
 `painting` directory holds a stray PNG, so a game directory can hold files that are not bundles.

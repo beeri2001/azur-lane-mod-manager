@@ -6,13 +6,16 @@ namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
 /// Writes a small Unity bundle for the tests, with no game files involved: the UnityFS container (format 8) holding one
-/// Unity file (version 22, with type trees) with one object, by default an AssetBundle object with the fields the
-/// bundle reader uses. The bundle is written uncompressed, or packed by the library as LZ4 or LZMA.
+/// Unity file (version 22, with type trees). The file holds an AssetBundle object (id 1) with the fields the bundle
+/// reader uses, any further <see cref="Objects"/>, and refers to the <see cref="Externals"/>; with
+/// <see cref="StreamedData"/>, the bundle also holds the file's resource part (".resS"), as Unity stores large textures.
+/// The bundle is written uncompressed, or packed by the library as LZ4 or LZMA.
 /// </summary>
 public sealed class TestBundleWriter
 {
     private const int AssetBundleClassId = 142;
-    private const int AlignAfter = 0x4000;
+    private const int MonoBehaviourClassId = 114;
+    private const int SerializedFileFlags = 4;
 
     public string GamePath { get; init; } = "painting/test_ship";
 
@@ -28,9 +31,29 @@ public sealed class TestBundleWriter
     public IReadOnlyList<string> ContainerPaths { get; init; } = ["assets/prefab/painting/test_ship.prefab"];
 
     /// <summary>
-    /// The class of the one object; anything but 142 is a bundle without an AssetBundle object.
+    /// The class of the object with id 1; anything but 142 is a bundle without an AssetBundle object.
     /// </summary>
     public int ClassId { get; init; } = AssetBundleClassId;
+
+    /// <summary>
+    /// The objects after the AssetBundle object, with ids other than 1.
+    /// </summary>
+    public IReadOnlyList<TestObject> Objects { get; init; } = [];
+
+    /// <summary>
+    /// The CAB names of the files the objects point into; a pointer's file id is its place here, from 1.
+    /// </summary>
+    public IReadOnlyList<string> Externals { get; init; } = [];
+
+    /// <summary>
+    /// The contents of the file's resource part ("CAB-....resS"), or null for a bundle without one.
+    /// </summary>
+    public byte[]? StreamedData { get; init; }
+
+    /// <summary>
+    /// The path a texture's streamed data names to point into <see cref="StreamedData"/>.
+    /// </summary>
+    public string StreamedDataPath => $"archive:/{CabName}/{CabName}.resS";
 
     public string Write(string path, AssetBundleCompressionType compression = AssetBundleCompressionType.None)
     {
@@ -52,20 +75,32 @@ public sealed class TestBundleWriter
         return path;
     }
 
-    // The container: header, the block and directory information (uncompressed, right after the header), one block.
+    // The container: header, the block and directory information (uncompressed, right after the header), one block that
+    // holds the Unity file and the resource part after it.
     private byte[] BuildBundle(byte[] unityFile)
     {
+        byte[] streamedData = StreamedData ?? [];
+        int blockSize = unityFile.Length + streamedData.Length;
+
         BigEndianWriter info = new BigEndianWriter();
         info.Bytes(new byte[16]);
         info.Int32(1);
-        info.UInt32((uint)unityFile.Length);
-        info.UInt32((uint)unityFile.Length);
+        info.UInt32((uint)blockSize);
+        info.UInt32((uint)blockSize);
         info.UInt16(0);
-        info.Int32(1);
+        info.Int32(StreamedData is null ? 1 : 2);
         info.Int64(0);
         info.Int64(unityFile.Length);
-        info.UInt32(4);
+        info.UInt32(SerializedFileFlags);
         info.CString(CabName);
+        if (StreamedData is not null)
+        {
+            info.Int64(unityFile.Length);
+            info.Int64(streamedData.Length);
+            info.UInt32(0);
+            info.CString($"{CabName}.resS");
+        }
+
         byte[] infoBytes = info.ToArray();
 
         BigEndianWriter header = new BigEndianWriter();
@@ -81,43 +116,65 @@ public sealed class TestBundleWriter
         header.Align(16);
         header.Bytes(infoBytes);
         header.Bytes(unityFile);
+        header.Bytes(streamedData);
 
         byte[] bundle = header.ToArray();
         BinaryPrimitives.WriteInt64BigEndian(bundle.AsSpan(sizePosition), bundle.Length);
         return bundle;
     }
 
-    // A Unity file of version 22: the header (big-endian), then the metadata and the object (little-endian).
+    // A Unity file of version 22: the header (big-endian), then the metadata and the objects (little-endian). Each object
+    // has a type of its own.
     private byte[] BuildUnityFile()
     {
-        byte[] objectData = BuildObject();
+        List<TestObject> objects = [new TestObject(ClassId, 1, BuildAssetBundle()), .. Objects];
+        objects.Sort((first, second) => first.PathId.CompareTo(second.PathId));
 
-        LittleEndianWriter metadata = new LittleEndianWriter();
+        TestDataWriter data = new TestDataWriter();
+        List<(int Offset, int Size)> placements = [];
+        foreach (TestObject testObject in objects)
+        {
+            data.Align(8);
+            int offset = data.Length;
+            testObject.Fields.Write(data);
+            placements.Add((offset, data.Length - offset));
+        }
+
+        TestDataWriter metadata = new TestDataWriter();
         metadata.CString(EngineVersion);
         metadata.Int32(13);
         metadata.Byte(1);
-        metadata.Int32(1);
-        metadata.Int32(ClassId);
-        metadata.Byte(0);
-        metadata.Int16(-1);
-        metadata.Bytes(new byte[16]);
-        WriteTypeTree(metadata);
+        metadata.Int32(objects.Count);
+        foreach (TestObject testObject in objects)
+            WriteType(metadata, testObject);
+
+        metadata.Int32(objects.Count);
+        for (int index = 0; index < objects.Count; index++)
+        {
+            metadata.Align(4);
+            metadata.Int64(objects[index].PathId);
+            metadata.Int64(placements[index].Offset);
+            metadata.UInt32((uint)placements[index].Size);
+            metadata.Int32(index);
+        }
+
         metadata.Int32(0);
-        metadata.Int32(1);
-        metadata.Align(4);
-        metadata.Int64(1);
-        metadata.Int64(0);
-        metadata.UInt32((uint)objectData.Length);
-        metadata.Int32(0);
-        metadata.Int32(0);
-        metadata.Int32(0);
+        metadata.Int32(Externals.Count);
+        foreach (string external in Externals)
+        {
+            metadata.CString("");
+            metadata.Bytes(new byte[16]);
+            metadata.Int32(0);
+            metadata.CString($"archive:/{external}/{external}");
+        }
+
         metadata.Int32(0);
         metadata.CString("");
 
         const int headerSize = 48;
         int metadataSize = metadata.Length;
         int dataOffset = (headerSize + metadataSize + 15) / 16 * 16;
-        int fileSize = dataOffset + objectData.Length;
+        int fileSize = dataOffset + data.Length;
 
         BigEndianWriter file = new BigEndianWriter();
         file.UInt32(0);
@@ -132,49 +189,55 @@ public sealed class TestBundleWriter
         file.Int64(0);
         file.Bytes(metadata.ToArray());
         file.Bytes(new byte[dataOffset - file.Length]);
-        file.Bytes(objectData);
+        file.Bytes(data.ToArray());
 
         return file.ToArray();
     }
 
-    // The object, in the order of the type tree's fields.
-    private byte[] BuildObject()
+    // The fields the identity reader uses: m_Name, m_Container (string to AssetInfo), m_AssetBundleName and
+    // m_Dependencies.
+    private TestField BuildAssetBundle()
     {
-        LittleEndianWriter data = new LittleEndianWriter();
-        data.UnityString(GamePath);
-        data.Int32(ContainerPaths.Count);
-        for (int index = 0; index < ContainerPaths.Count; index++)
-        {
-            data.UnityString(ContainerPaths[index]);
-            data.Int32(index);
-        }
+        IEnumerable<TestField> containerQuery =
+            from index in Enumerable.Range(0, ContainerPaths.Count)
+            select ContainerEntry(ContainerPaths[index], index);
 
-        data.UnityString(GamePath);
-        data.Int32(Dependencies.Count);
-        foreach (string dependency in Dependencies)
-            data.UnityString(dependency);
+        IEnumerable<TestField> dependencyQuery =
+            from dependency in Dependencies
+            select TestField.Factory.Text("data", dependency);
 
-        return data.ToArray();
+        List<TestField> container = containerQuery.ToList();
+        List<TestField> dependencies = dependencyQuery.ToList();
+
+        return TestField.Factory.Structure(
+            "AssetBundle",
+            "Base",
+            TestField.Factory.Text("m_Name", GamePath),
+            TestField.Factory.Vector("map", "m_Container", ContainerEntry("", 0), container),
+            TestField.Factory.Text("m_AssetBundleName", GamePath),
+            TestField.Factory.Vector("vector", "m_Dependencies", TestField.Factory.Text("data", ""), dependencies));
+
+        static TestField ContainerEntry(string assetPath, int preloadIndex) =>
+            TestField.Factory.Structure(
+                "pair",
+                "data",
+                TestField.Factory.Text("first", assetPath),
+                TestField.Factory.Structure("AssetInfo", "second", TestField.Factory.Int("preloadIndex", preloadIndex)));
     }
 
-    // The fields the reader uses, as Unity describes them: m_Name, m_Container (string to AssetInfo), m_AssetBundleName
-    // and m_Dependencies. Every string is an array of chars, aligned after.
-    private static void WriteTypeTree(LittleEndianWriter writer)
+    // A type: its class, the script hash a MonoBehaviour has, the type hash, and its type tree.
+    private static void WriteType(TestDataWriter writer, TestObject testObject)
     {
-        List<(int Level, string Type, string Name, int Size, int Meta, bool IsArray)> nodes = [(0, "AssetBundle", "Base", -1, 0, false)];
-        AddString(1, "m_Name");
-        nodes.Add((1, "map", "m_Container", -1, 0, false));
-        nodes.Add((2, "Array", "Array", -1, AlignAfter, true));
-        nodes.Add((3, "int", "size", 4, 0, false));
-        nodes.Add((3, "pair", "data", -1, 0, false));
-        AddString(4, "first");
-        nodes.Add((4, "AssetInfo", "second", -1, 0, false));
-        nodes.Add((5, "int", "preloadIndex", 4, 0, false));
-        AddString(1, "m_AssetBundleName");
-        nodes.Add((1, "vector", "m_Dependencies", -1, 0, false));
-        nodes.Add((2, "Array", "Array", -1, AlignAfter, true));
-        nodes.Add((3, "int", "size", 4, 0, false));
-        AddString(3, "data");
+        writer.Int32(testObject.ClassId);
+        writer.Byte(0);
+        writer.Int16(-1);
+        if (testObject.ClassId == MonoBehaviourClassId)
+            writer.Bytes(new byte[16]);
+
+        writer.Bytes(new byte[16]);
+
+        List<TestTypeTreeNode> nodes = [];
+        testObject.Fields.AddNodes(nodes, 0);
 
         // Every type and field name once, each ending in a zero byte; a node points at its names by their offsets.
         IEnumerable<string> nameQuery =
@@ -193,30 +256,23 @@ public sealed class TestBundleWriter
         writer.Int32(Encoding.ASCII.GetByteCount(buffer));
         for (int index = 0; index < nodes.Count; index++)
         {
-            (int level, string type, string name, int size, int meta, bool isArray) = nodes[index];
+            TestTypeTreeNode node = nodes[index];
             writer.UInt16(1);
-            writer.Byte((byte)level);
-            writer.Byte((byte)(isArray ? 1 : 0));
-            writer.UInt32((uint)OffsetOf(type));
-            writer.UInt32((uint)OffsetOf(name));
-            writer.Int32(size);
+            writer.Byte((byte)node.Level);
+            writer.Byte((byte)(node.IsArray ? 1 : 0));
+            writer.UInt32((uint)OffsetOf(node.Type));
+            writer.UInt32((uint)OffsetOf(node.Name));
+            writer.Int32(node.Size);
             writer.Int32(index);
-            writer.Int32(meta);
+            writer.Int32(node.Meta);
             writer.Int64(0);
         }
 
         writer.Bytes(Encoding.ASCII.GetBytes(buffer));
-
-        void AddString(int level, string name)
-        {
-            nodes.Add((level, "string", name, -1, 0, false));
-            nodes.Add((level + 1, "Array", "Array", -1, AlignAfter, true));
-            nodes.Add((level + 2, "int", "size", 4, 0, false));
-            nodes.Add((level + 2, "char", "data", 1, 0, false));
-        }
+        writer.Int32(0);
     }
 
-    private class EndianWriter
+    private sealed class BigEndianWriter
     {
         private readonly MemoryStream _stream = new MemoryStream();
 
@@ -242,10 +298,7 @@ public sealed class TestBundleWriter
             while (_stream.Length % size != 0)
                 Byte(0);
         }
-    }
 
-    private sealed class BigEndianWriter : EndianWriter
-    {
         public void UInt16(ushort value) =>
             Write(2, span => BinaryPrimitives.WriteUInt16BigEndian(span, value));
 
@@ -263,33 +316,6 @@ public sealed class TestBundleWriter
             byte[] bytes = new byte[size];
             write(bytes);
             Bytes(bytes);
-        }
-    }
-
-    private sealed class LittleEndianWriter : EndianWriter
-    {
-        public void Int16(short value) =>
-            Bytes(BitConverter.GetBytes(value));
-
-        public void UInt16(ushort value) =>
-            Bytes(BitConverter.GetBytes(value));
-
-        public void Int32(int value) =>
-            Bytes(BitConverter.GetBytes(value));
-
-        public void UInt32(uint value) =>
-            Bytes(BitConverter.GetBytes(value));
-
-        public void Int64(long value) =>
-            Bytes(BitConverter.GetBytes(value));
-
-        // A Unity string: its length, its bytes, aligned to 4.
-        public void UnityString(string value)
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(value);
-            Int32(bytes.Length);
-            Bytes(bytes);
-            Align(4);
         }
     }
 

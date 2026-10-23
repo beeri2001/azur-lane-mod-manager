@@ -16,6 +16,7 @@ using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
@@ -114,6 +115,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
         builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
+        builder.Services.AddSingleton<IStartupWork, CreatedPreviewCleanup>();
 
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
@@ -132,6 +134,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<SkinAnimationClassifier>();
         builder.Services.AddSingleton<UnityBundleSignatureChecker>();
         builder.Services.AddSingleton<UnityBundleIdentityReader>();
+        builder.Services.AddSingleton<UnityPaintingReader>();
+        builder.Services.AddSingleton<UnityPaintingComposer>();
+        builder.Services.AddSingleton<UnityTextureReader>();
+        builder.Services.AddSingleton<BundlePreviewCreator>();
+        builder.Services.AddSingleton(new CreatedPreviewStorage(storageLocations.CreatedPreviewsDirectory, new PngWriter()));
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<DroppedPathReader>();

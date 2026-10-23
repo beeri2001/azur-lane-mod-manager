@@ -120,6 +120,24 @@ public sealed class FailedUploadStoreTests
         Assert.Equal([ManualReviewReason.FilesLeftOut], kept.ManualReviewReasons);
     }
 
+    // A preview created from the mod's bundles is kept as the mod's preview, so its next upload sends it too.
+    [Fact]
+    public async Task KeepsAPreviewCreatedFromTheBundles()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        string previewPath = Path.Combine("C:", "Data", "created-previews", "takao.png");
+        ProposedMod proposedMod = CreateProposedMod("Takao - Bunny", ["gaoxiong_4"]);
+        proposedMod.UseCreatedPreview(previewPath);
+
+        await fixture.CreateStore().SaveAsync([new FailedUpload(proposedMod, false, ModUploadOutcome.Failed, null, null, DateTime.UtcNow)], [], cancellationToken);
+        ProposedMod kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken)).ProposedMod;
+
+        Assert.Equal(previewPath, kept.PreviewImagePath);
+        Assert.True(kept.IsPreviewCreated);
+        Assert.True(kept.ModDraft.HasPreviewImage);
+    }
+
     private static FailedUpload CreateFailedUpload(string name, IReadOnlyList<string> fileNames) =>
         new FailedUpload(CreateProposedMod(name, fileNames), false, ModUploadOutcome.NameTaken, null, null, DateTime.UtcNow);
 
