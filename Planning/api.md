@@ -233,7 +233,8 @@ planner, see [importer.md](importer.md).
 different packs are never merged at import. Later the application should be able to *recognize* that two mods belong
 to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/skin; both are left for later (see the
 epics table). Candidate hook for the recognition, not decided: their `ModFile` target paths name the same skin's
-bundles (`tiancheng_cv_2` in both), which ties in with `SkinFileId` and the character/skin catalog.
+bundles (`tiancheng_cv_2` in both), which ties in with the ships and their skins (see [domain-model.md](domain-model.md),
+"Ships").
 
 Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a directory
 path would let anyone on the network make the Api read arbitrary directories and serve them back. Uploading mod

@@ -1,5 +1,4 @@
 using AzurLaneModManager.Mods;
-using AzurLaneModManager.Mods.Characters;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Mods.Data;
@@ -22,12 +21,6 @@ public class ModCatalogDbContext : DbContext
     public DbSet<ModInstallState> ModInstallStates => Set<ModInstallState>();
 
     public DbSet<InstalledModFile> InstalledModFiles => Set<InstalledModFile>();
-
-    public DbSet<Character> Characters => Set<Character>();
-
-    public DbSet<CharacterSkin> CharacterSkins => Set<CharacterSkin>();
-
-    public DbSet<SkinFile> SkinFiles => Set<SkinFile>();
 
     public ModCatalogDbContext(DbContextOptions<ModCatalogDbContext> options)
         : base(options)

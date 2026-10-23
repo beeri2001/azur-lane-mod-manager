@@ -13,9 +13,11 @@ public static class DatabaseSchemas
     /// subcategory. 3: the drafts tables, and the shared metadata as the base of mods and drafts (the mod columns did not
     /// change, but the model did). 4: removed the install state's DesiredInstalled (dead: nothing ever read it once install
     /// state became phone-only). 5: the preview's placement and the card image on a mod, the card image on a draft.
-    /// 6: the preview's placement on a draft. 7: the files an install wrote, with the install state.
+    /// 6: the preview's placement on a draft. 7: the files an install wrote, with the install state. 8: removed the
+    /// character, skin and skin file tables and the mod file's link to a skin file (never filled; the ships get a
+    /// database of their own).
     /// </summary>
-    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 7);
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 8);
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which

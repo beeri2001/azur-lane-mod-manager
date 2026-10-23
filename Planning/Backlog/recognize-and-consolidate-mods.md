@@ -2,7 +2,8 @@
 
 - **Status:** Idea
 - **Origin:** user, 2026-09-25
-- **Related:** [api.md](../api.md) (import formats), [domain-model.md](../domain-model.md) (`SkinFileId`, character catalog)
+- **Related:** [api.md](../api.md) (import formats), [domain-model.md](../domain-model.md) ("Ships"),
+  [ships-reference-data.md](ships-reference-data.md)
 
 ## What
 
@@ -13,6 +14,6 @@ Later: recognize that mods belong to the same skin, and consolidate mods when a 
 
 ## Notes
 
-Needs the character/skin reference catalog to be filled (see the epic "Character/skin reference catalog" in
-[../use-cases-and-epics.md](../use-cases-and-epics.md)), because the recognition would compare a mod's files with the skin's
-known files.
+Needs the ships and their skins as reference data (see the epic "Ship/skin reference catalog" in
+[../use-cases-and-epics.md](../use-cases-and-epics.md)), because the recognition would match the skins named by a mod's
+files.
