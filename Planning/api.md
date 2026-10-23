@@ -282,9 +282,8 @@ a handful of clients at most). Holds `Mod`/`ModFile` metadata only - never the f
 
 Built 2026-10-23 ([Backlog/ships-reference-data.md](Backlog/ships-reference-data.md)). The game's ships and their skins
 are reference data of our own, in `FetchableResources/ships.json` at the repository's root, which the Api fetches from
-the public repository while it runs; nothing of it is built into the Api (user, 2026-10-23). `FetchableResources/` holds
-every file the Api fetches this way (its README lists them), published together by moving the `fetchable-resources` tag
-to the newest commit:
+the public repository while it runs, as one of its fetchable resources (see "Fetchable resources" below); nothing of it
+is built into the Api (user, 2026-10-23):
 
 - The file holds a `version` (the date the data was built, kept as long as the data does not change) and the `ships`,
   each with its game id (the ship group, such as 30311), English and Japanese name, and its `skins`: the game id (such
@@ -297,15 +296,31 @@ to the newest commit:
   database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
   ids, which stay the same across versions of the data. That database is only a copy, so a database of another schema
   version is started anew.
-- `ShipDataRefresher` (a background service) has `ShipCatalogService` fetch the file when the Api starts and every six
-  hours after (`ShipDataClient`, from the address in `ShipDataSettings`: the "ShipData" section's `Address`, default
-  `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/ships.json`, and
-  `RefreshInterval`). Raw files are not GitHub's REST API, so they do not count against its limit of 60 questions an hour.
-  The fetched data replaces the database's only when its version is another one. When the address cannot be reached,
-  answers with an error or does not hold ship data, the database keeps what it has (`ShipDataRefreshOutcome`, logged);
-  before the first fetch that succeeds, `GET /ships` answers no ships and an empty version.
+- `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy only
+  when that is another version, and refuses a copy that is not ship data. Before the first fetch that succeeds,
+  `GET /ships` answers no ships and an empty version.
 - Not built yet: the apps using the ships (the import review's ship, see
   [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
+
+## Fetchable resources
+
+Built 2026-10-23, in a project of its own, `AzurLaneModManager.Api.FetchableResources` (user's choice). Data the Api keeps
+current while it runs, without a new release of the suite, is a file in the repository's `FetchableResources/`
+directory (its README lists them). They are published together by moving the `fetchable-resources` tag to the newest
+commit; a file changed on a branch reaches nobody until the tag is moved.
+
+- A feature takes part by registering an `IFetchableResource`: the file's name, and `ApplyAsync`, which reads a fetched
+  copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`).
+- `FetchableResourceRefresher` (a background service, registered by `AddFetchableResources`) fetches every resource when
+  the Api starts and every six hours after, through `FetchableResourceClient`. One resource failing does not keep the
+  others from being fetched, and nothing that fails stops the Api; each fetch is logged with its
+  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`). When a file cannot be fetched or
+  is not valid, its resource keeps what it holds.
+- `FetchableResourceSettings`: the "FetchableResources" section's `BaseAddress` (default
+  `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/`, the repository being
+  `AppIdentity.Repository`) and `RefreshInterval`. Raw files are not GitHub's REST API, so they do not count against its
+  limit of 60 questions an hour.
+- The Api's tests never fetch: their host leaves the refresher out, and the project's own tests use a stand-in server.
 
 ## Mod file storage
 

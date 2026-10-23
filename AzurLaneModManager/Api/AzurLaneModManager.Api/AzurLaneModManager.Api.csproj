@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.Api.FetchableResources\AzurLaneModManager.Api.FetchableResources.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.AppStorage\AzurLaneModManager.AppStorage.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />

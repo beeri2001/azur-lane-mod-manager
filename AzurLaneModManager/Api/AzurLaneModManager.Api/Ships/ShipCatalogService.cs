@@ -1,25 +1,25 @@
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 
 namespace AzurLaneModManager.Api.Ships;
 
 /// <summary>
-/// The ships the Api serves, from its ship catalog, and fetching the ship data again (<see cref="ShipDataRefresher"/> does
-/// that regularly). The catalog keeps the last data fetched, so the Api still serves it while the address cannot be
-/// reached; before the first fetch it is empty.
+/// The ships the Api serves, from its ship catalog, which holds the last ship data fetched: the fetchable resource
+/// "ships.json". While the data cannot be fetched the catalog keeps what it holds; before the first fetch it is empty.
 /// </summary>
-public sealed class ShipCatalogService
+public sealed class ShipCatalogService : IFetchableResource
 {
     private readonly ShipCatalogStore _shipCatalogStore;
-    private readonly ShipDataClient _shipDataClient;
-    private readonly ShipDataSettings _settings;
+    private readonly ShipDataReader _shipDataReader;
 
-    public ShipCatalogService(ShipCatalogStore shipCatalogStore, ShipDataClient shipDataClient, ShipDataSettings settings)
+    public ShipCatalogService(ShipCatalogStore shipCatalogStore, ShipDataReader shipDataReader)
     {
         _shipCatalogStore = shipCatalogStore;
-        _shipDataClient = shipDataClient;
-        _settings = settings;
+        _shipDataReader = shipDataReader;
     }
+
+    public string FileName => "ships.json";
 
     /// <summary>
     /// The ship data the catalog holds: its version (empty before the first fetch), and every ship with its skins.
@@ -33,36 +33,20 @@ public sealed class ShipCatalogService
     }
 
     /// <summary>
-    /// Fetch the ship data from <see cref="ShipDataSettings.Address"/>, and replace what the catalog holds when it is
-    /// another version.
+    /// Replace what the catalog holds with the fetched ship data in <paramref name="content"/>, when it is another version.
     /// </summary>
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public async Task<ShipDataRefreshOutcome> RefreshAsync(CancellationToken cancellationToken)
+    /// <returns>Whether the data was another version and is now stored.</returns>
+    /// <exception cref="InvalidDataException">The content is not ship data.</exception>
+    public async Task<bool> ApplyAsync(Stream content, CancellationToken cancellationToken)
     {
-        ShipData data;
-        try
-        {
-            data = await _shipDataClient.FetchAsync(_settings.Address, cancellationToken);
-        }
-        catch (HttpRequestException)
-        {
-            return ShipDataRefreshOutcome.Unreachable;
-        }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return ShipDataRefreshOutcome.Unreachable;
-        }
-        catch (InvalidDataException)
-        {
-            return ShipDataRefreshOutcome.NotShipData;
-        }
+        ShipData data = await _shipDataReader.ReadAsync(content, cancellationToken);
 
         string? storedVersion = await _shipCatalogStore.GetDataVersionAsync(cancellationToken);
         if (storedVersion == data.Version)
-            return ShipDataRefreshOutcome.AlreadyCurrent;
+            return false;
 
         await _shipCatalogStore.ReplaceAsync(data, cancellationToken);
 
-        return ShipDataRefreshOutcome.Replaced;
+        return true;
     }
 }

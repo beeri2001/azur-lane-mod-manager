@@ -1,6 +1,6 @@
 using System.Net.Http.Json;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Networking;
-using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
@@ -168,7 +168,7 @@ public sealed class ApiTestHost : IAsyncDisposable
         services.AddSingleton(new GitHubReleaseClient(new HttpClient(new UnreachableHandler())));
 
         static bool IsNetworkService(ServiceDescriptor descriptor) =>
-            descriptor.ImplementationType == typeof(ApiAdvertiser) || descriptor.ImplementationType == typeof(ShipDataRefresher);
+            descriptor.ImplementationType == typeof(ApiAdvertiser) || descriptor.ImplementationType == typeof(FetchableResourceRefresher);
     }
 
     private static void EnsureInside(string dataDirectory, string path)

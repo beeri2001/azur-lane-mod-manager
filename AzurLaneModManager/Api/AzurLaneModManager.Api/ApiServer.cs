@@ -1,5 +1,6 @@
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Edits;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Ships;
@@ -24,7 +25,6 @@ public sealed class ApiServer : IAsyncDisposable
 {
     private const string LocalSettingsFileName = "appsettings.Local.json";
     private static readonly TimeSpan GitHubTimeout = TimeSpan.FromSeconds(10);
-    private static readonly TimeSpan ShipDataTimeout = TimeSpan.FromSeconds(60);
 
     private readonly WebApplication _application;
 
@@ -111,10 +111,10 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.ConfigureHttpJsonOptions(ConfigureJson);
             builder.Services.AddModCatalog(storageLocations.DatabasePath);
             builder.Services.AddShipCatalog(storageLocations.ShipDatabasePath);
-            builder.Services.AddSingleton(ShipDataSettings.Factory.FromConfiguration(builder.Configuration));
-            builder.Services.AddSingleton(new ShipDataClient(new HttpClient { Timeout = ShipDataTimeout }, new ShipDataReader()));
+            builder.Services.AddSingleton<ShipDataReader>();
             builder.Services.AddSingleton<ShipCatalogService>();
-            builder.Services.AddHostedService<ShipDataRefresher>();
+            builder.Services.AddSingleton<IFetchableResource>(services => services.GetRequiredService<ShipCatalogService>());
+            builder.Services.AddFetchableResources(builder.Configuration);
             builder.Services.AddSingleton(storageLocations);
             builder.Services.AddSingleton<ModLibraryStorage>();
             builder.Services.AddSingleton<ModDraftService>();
