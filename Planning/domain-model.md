@@ -145,6 +145,15 @@ The first draft (`Character`, `CharacterSkin` and `SkinFile` with Guid ids, in t
 that is replaced as a whole when the game adds ships, so they get a database of their own, keyed by the game's own ids
 ([Backlog/ships-reference-data.md](Backlog/ships-reference-data.md)).
 
+Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalog"):
+
+- `Ship`: the game's id (its ship group, such as 30311 for Takao), `EnglishName`, `JapaneseName` (either may be missing
+  for a ship not on that server) and `Skins`. A variant such as Amagi (CV) is a ship of its own.
+- `ShipSkin`: the game's id (such as 303114), `ShipId`, `PaintingKey` (the name the game's bundles use, such as
+  `gaoxiong_4`; unique), `Kind` (`ShipSkinKind`: `Default`, `Skin`, `Oath`, `Retrofit`), `EnglishName`, `JapaneseName`.
+  The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
+  kind.
+
 **Open, not decided:** `Mod.CharacterOrShip` is free text (typos, `"Amagi"` vs `"amagi"` not matching, etc.); it may be
 replaced by a reference to a ship or skin by id. (User, 2026-10-04: `CharacterOrShip` may well be unnecessary: ships can
 be added to the database later and a mod would reference them by id. Today the importer fills `CharacterOrShip` only

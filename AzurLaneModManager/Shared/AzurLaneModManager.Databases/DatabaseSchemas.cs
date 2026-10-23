@@ -27,4 +27,10 @@ public static class DatabaseSchemas
     /// chosen game directory. 7: whether a mod's preview was created from its bundles.
     /// </summary>
     public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 7);
+
+    /// <summary>
+    /// The Api's copy of the game's ships and their skins, always filled again from the ship data it carries. 1: first
+    /// version.
+    /// </summary>
+    public static readonly DatabaseSchema ShipCatalog = new DatabaseSchema("ship catalog", 0x414C5348, 1);
 }

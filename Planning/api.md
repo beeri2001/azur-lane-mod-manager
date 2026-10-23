@@ -15,8 +15,9 @@ write through it rather than holding their own independent copies of the truth. 
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
   `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
   `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
-  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
-  `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
+  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory` and `ShipDatabasePath` (since
+  2026-10-23), which default to `catalog.db`, `ModLibrary` and `ships.db` inside the data directory but can each point
+  anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
   Environment variables inside a path, such as `%LocalAppData%`, are expanded. On the development PC the data
@@ -57,6 +58,8 @@ write through it rather than holding their own independent copies of the truth. 
   the suite that asks GitHub, and keeps the answer for six hours ([Backlog/update-check.md](Backlog/update-check.md)).
   These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
+- **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
+  ships with their skins and the version of that data; see "Ship catalog" below.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
@@ -274,6 +277,35 @@ imported; the modpack also has structures the format rejects on purpose (typo'd 
 
 SQLite, single file. Decided 2026-09-23 (user): easy to manage, fast enough at this scale (one catalog,
 a handful of clients at most). Holds `Mod`/`ModFile` metadata only - never the file bytes themselves.
+
+## Ship catalog
+
+Built 2026-10-23 ([Backlog/ships-reference-data.md](Backlog/ships-reference-data.md)). The game's ships and their skins
+are reference data of our own, in `FetchableResources/ships.json` at the repository's root, which the Api fetches from
+the public repository while it runs; nothing of it is built into the Api (user, 2026-10-23). `FetchableResources/` holds
+every file the Api fetches this way (its README lists them), published together by moving the `fetchable-resources` tag
+to the newest commit:
+
+- The file holds a `version` (the date the data was built, kept as long as the data does not change) and the `ships`,
+  each with its game id (the ship group, such as 30311), English and Japanese name, and its `skins`: the game id (such
+  as 303114), the painting key the bundles use (`gaoxiong_4`, unique over all skins), the kind (`Default`, `Skin`,
+  `Oath`, `Retrofit`) and the English and Japanese name. A name is missing when the ship or skin is not on that server.
+  A variant such as Amagi (CV) is a ship of its own; a retrofit is a skin of its ship, as in the game's own data.
+  Enemy and story copies of ships are left out.
+- `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipData`) and `ShipDataReader`,
+  which refuses a file that is not ship data (`InvalidDataException`). `AzurLaneModManager.Ships.Data` stores it in a
+  database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
+  ids, which stay the same across versions of the data. That database is only a copy, so a database of another schema
+  version is started anew.
+- `ShipDataRefresher` (a background service) has `ShipCatalogService` fetch the file when the Api starts and every six
+  hours after (`ShipDataClient`, from the address in `ShipDataSettings`: the "ShipData" section's `Address`, default
+  `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/ships.json`, and
+  `RefreshInterval`). Raw files are not GitHub's REST API, so they do not count against its limit of 60 questions an hour.
+  The fetched data replaces the database's only when its version is another one. When the address cannot be reached,
+  answers with an error or does not hold ship data, the database keeps what it has (`ShipDataRefreshOutcome`, logged);
+  before the first fetch that succeeds, `GET /ships` answers no ships and an empty version.
+- Not built yet: the apps using the ships (the import review's ship, see
+  [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
 
 ## Mod file storage
 
