@@ -1,3 +1,5 @@
+using AzurLaneModManager.ApiContract;
+
 namespace AzurLaneModManager.Api.Updates;
 
 /// <summary>
@@ -8,7 +10,7 @@ namespace AzurLaneModManager.Api.Updates;
 /// </summary>
 public sealed class UpdateSettings
 {
-    public const string DefaultRepository = "beeri2001/azur-lane-mod-manager";
+    public const string DefaultRepository = AppIdentity.Repository;
 
     private const string SectionName = "Updates";
     private const string RepositoryKey = "Repository";

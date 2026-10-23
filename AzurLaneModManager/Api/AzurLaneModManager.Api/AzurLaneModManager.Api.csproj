@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.Api.FetchableResources\AzurLaneModManager.Api.FetchableResources.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.AppStorage\AzurLaneModManager.AppStorage.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships\AzurLaneModManager.Ships.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships.Data\AzurLaneModManager.Ships.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>

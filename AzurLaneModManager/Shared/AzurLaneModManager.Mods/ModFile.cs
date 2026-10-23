@@ -21,9 +21,4 @@ public class ModFile
     public string ContentHash { get; set; } = string.Empty;
 
     public long ContentLength { get; set; }
-
-    /// <summary>
-    /// The known skin file this replaces, when this is a skin mod.
-    /// </summary>
-    public Guid? SkinFileId { get; set; }
 }

@@ -14,3 +14,6 @@
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/*.code-snippets
+
+# Private tools, kept out of the repository
+Private/

@@ -306,8 +306,8 @@ only need the right extension and a size), and the plan it must give. They are m
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
 - **The ship (`CharacterOrShip`)** comes only from a mod directory's name ("Amagi(CV) - ..." gives "Amagi(CV)"); split
-  mods and loose bundles never get one. The field may be replaced by a reference to a character or ship in the database
-  (by id), see the open point in [domain-model.md](domain-model.md), "Character catalog" (user, 2026-10-04). Not now.
+  mods and loose bundles never get one. The field may be replaced by a reference to a ship in the database (by id), see the
+  open point in [domain-model.md](domain-model.md), "Ships" (user, 2026-10-04). Not now.
 - **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): the `live2d` and `dynamic` tags now say the same
   as the subcategory, so they might replace it for skins. That touches Mods (`SkinSubType`), the catalog, the Api and
   the apps' filters, so it is a decision of its own, not part of the importer.

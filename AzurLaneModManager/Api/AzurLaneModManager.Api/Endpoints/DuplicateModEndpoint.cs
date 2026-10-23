@@ -58,7 +58,7 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
 
         IEnumerable<ModFile> query =
             from file in mod.Files
-            select new ModFile { Id = Guid.NewGuid(), ModId = copyId, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength, SkinFileId = file.SkinFileId };
+            select new ModFile { Id = Guid.NewGuid(), ModId = copyId, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
 
         return new Mod
         {

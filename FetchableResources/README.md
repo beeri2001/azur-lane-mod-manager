@@ -1,0 +1,10 @@
+# Fetchable resources
+
+Data the Api fetches from this public repository while it runs, so it stays current without a new release of the
+suite. The Api reads each file at the `fetchable-resources` tag, which is moved to the newest commit whenever a file here
+changes; a file changed on a branch reaches nobody until the tag is moved. The Api fetches them all when it starts and
+every six hours after (`AzurLaneModManager.Api.FetchableResources`; see `Planning/api.md`, "Fetchable resources").
+
+| File | What it is | Taken in by |
+|---|---|---|
+| `ships.json` | The game's ships and their skins: ids, names (English, Japanese), the skins' painting keys and kinds; see `Planning/api.md`, "Ship catalog" | `ShipCatalogService` |

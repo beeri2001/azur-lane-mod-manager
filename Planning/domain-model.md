@@ -20,7 +20,7 @@ not in Mods. Same separation already used for the Shizuku file-access interfaces
 shape, the app-specific project wires it to real storage.
 
 **Built 2026-09-25:** the models are in `AzurLaneModManager.Mods` (`Mod`, `ModFile`, `ModInstallState`,
-`ModInstallStatus`; `Characters/`: `Character`, `CharacterSkin`, `SkinFile`; in Core until 2026-10-07). The phone's persistence is its own
+`ModInstallStatus`; in Core until 2026-10-07). The phone's persistence is its own
 project, `AzurLaneModManager.Mods.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
 Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-09-26) `ModDraftStore` those of the drafts;
 both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
@@ -134,50 +134,30 @@ also kept as a small image of its own, the card image (`card.<extension>` next t
 instead of decoding the full-size preview. The placement and the card image belong to the preview: a new preview starts
 centred, and its old card image goes.
 
-## Character catalog (for skin mods)
+## Ships (for skin mods)
 
-For skin mods - whether they rework a character's default appearance or an alternate skin - the app should
-*know* the character/skin -> bundle-file mapping itself, not just infer it after the fact from whatever
-`TargetPath` a particular imported mod happens to declare. Decided 2026-09-23 (user): this needs to be real
-reference data.
+For skin mods - whether they rework a ship's default appearance or an alternate skin - the app should *know* the
+game's ships and skins itself, not just infer them from whatever `TargetPath` an imported mod happens to declare.
+Decided 2026-09-23 (user): this needs to be real reference data.
 
-### Character
+The first draft (`Character`, `CharacterSkin` and `SkinFile` with Guid ids, in the mod catalog, and an optional
+`ModFile.SkinFileId`) was never filled, and was removed on 2026-10-23 (catalog schema 8): the ships are reference data
+that is replaced as a whole when the game adds ships, so they get a database of their own, keyed by the game's own ids
+([Backlog/ships-reference-data.md](Backlog/ships-reference-data.md)).
 
-- `Id` (Guid)
-- `Name` - e.g. "Amagi"
-- `Skins` - list of `CharacterSkin`
+Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalog"):
 
-### CharacterSkin
+- `Ship`: the game's id (its ship group, such as 30311 for Takao), `EnglishName`, `JapaneseName` (either may be missing
+  for a ship not on that server) and `Skins`. A variant such as Amagi (CV) is a ship of its own.
+- `ShipSkin`: the game's id (such as 303114), `ShipId`, `PaintingKey` (the name the game's bundles use, such as
+  `gaoxiong_4`; unique), `Kind` (`ShipSkinKind`: `Default`, `Skin`, `Oath`, `Retrofit`), `EnglishName`, `JapaneseName`.
+  The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
+  kind.
 
-- `Id` (Guid)
-- `CharacterId`
-- `Name` - e.g. `"Default"`, `"Throne of Fallen Petals (CV)"`. The base/vanilla appearance is modeled as a
-  skin too, not a special case - a mod reworking a character's default look is still "a skin mod for this
-  `CharacterSkin`", same shape as an alternate-skin mod.
-- `Files` - list of `SkinFile`, the game's own canonical bundle files that make up this skin.
-
-### SkinFile
-
-- `Id` (Guid)
-- `TargetPath` - relative to the game's files root, same shape as `ModFile.TargetPath` (e.g.
-  `AssetBundles/live2d/tiancheng_cv_2`). This is the reference mapping itself: "this path is Amagi's CV
-  skin's live2d bundle", true independent of whether any mod currently touches it.
-
-### The link: `ModFile.SkinFileId`
-
-`ModFile` gains an optional `SkinFileId` (Guid?) - set when that file replaces a known character skin
-bundle, null for mods that aren't skins (loading screens, etc.). This is what makes the mapping something
-the app *knows*: a skin mod's files point at real `SkinFile` entries, rather than the relationship only
-existing implicitly because a mod's own declared `TargetPath` happens to match.
-
-**Open, not decided:** now that `Character` is a real entity, `Mod.CharacterOrShip` as free text sits
-oddly next to it (typos, `"Amagi"` vs `"amagi"` not matching, etc.). Natural follow-on is
-`Mod.CharacterId: Guid?` instead - resolvable even before every one of a mod's files has a precise
-`SkinFileId` link, since populating the skin catalog itself is a separate effort (see
-[use-cases-and-epics.md](use-cases-and-epics.md)). Not decided yet, just falls out of this change.
-(User, 2026-10-04: `CharacterOrShip` may well be unnecessary: characters and ships can be added to the database later
-and a mod would reference them by id. Not needed now. Today the importer fills `CharacterOrShip` only from the part of
-a mod directory's name before " - ", see [importer.md](importer.md).)
+**Open, not decided:** `Mod.CharacterOrShip` is free text (typos, `"Amagi"` vs `"amagi"` not matching, etc.); it may be
+replaced by a reference to a ship or skin by id. (User, 2026-10-04: `CharacterOrShip` may well be unnecessary: ships can
+be added to the database later and a mod would reference them by id. Today the importer fills `CharacterOrShip` only
+from the part of a mod directory's name before " - ", see [importer.md](importer.md).)
 
 ## Change tracking and conflicts
 

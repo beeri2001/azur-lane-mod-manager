@@ -1,13 +1,17 @@
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Edits;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Networking;
+using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Data;
 using Microsoft.AspNetCore.Http.Json;
 using FromQueryAttribute = Microsoft.AspNetCore.Mvc.FromQueryAttribute;
 
@@ -30,7 +34,7 @@ public sealed class ApiServer : IAsyncDisposable
     public ApiNetworkSettings NetworkSettings { get; }
 
     /// <summary>
-    /// Where the Api keeps its database and its mod library.
+    /// Where the Api keeps its databases and its mod library.
     /// </summary>
     public StorageLocations StorageLocations { get; }
 
@@ -106,6 +110,11 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
             builder.Services.ConfigureHttpJsonOptions(ConfigureJson);
             builder.Services.AddModCatalog(storageLocations.DatabasePath);
+            builder.Services.AddShipCatalog(storageLocations.ShipDatabasePath);
+            builder.Services.AddSingleton<ShipDataReader>();
+            builder.Services.AddSingleton<ShipCatalogService>();
+            builder.Services.AddSingleton<IFetchableResource>(services => services.GetRequiredService<ShipCatalogService>());
+            builder.Services.AddFetchableResources(builder.Configuration);
             builder.Services.AddSingleton(storageLocations);
             builder.Services.AddSingleton<ModLibraryStorage>();
             builder.Services.AddSingleton<ModDraftService>();
@@ -123,6 +132,7 @@ public sealed class ApiServer : IAsyncDisposable
             application.MapGet(GetVersionRequest.Route, (AppBuild build) => new ApiVersion { BuildCommit = build.Commit });
             application.MapGet(GetLatestVersionRequest.Route, GetLatestVersionAsync);
             application.MapModEndpoints();
+            new GetShipsEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }
