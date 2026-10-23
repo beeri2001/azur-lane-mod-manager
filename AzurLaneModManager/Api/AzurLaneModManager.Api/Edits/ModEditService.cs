@@ -318,7 +318,7 @@ public sealed class ModEditService
             Source = start.Source,
             Category = start.Category.Trim(),
             SubCategory = start.SubCategory,
-            CharacterOrShip = start.CharacterOrShip,
+            ShipIds = start.ShipIds.Distinct().ToList(),
             Tags = start.Tags.ToList(),
             KeptFilePaths = start.KeptFilePaths.ToList(),
             UploadedFilePaths = uploadedFilePaths,
@@ -430,7 +430,7 @@ public sealed class ModEditService
             Source = edit.Start.Source,
             Category = edit.Start.Category,
             SubCategory = edit.Start.SubCategory,
-            CharacterOrShip = edit.Start.CharacterOrShip,
+            ShipIds = edit.Start.ShipIds.ToList(),
             Tags = edit.Start.Tags.ToList(),
             ImportedAt = mod.ImportedAt,
             HasPreviewImage = edit.Start.PreviewChange switch

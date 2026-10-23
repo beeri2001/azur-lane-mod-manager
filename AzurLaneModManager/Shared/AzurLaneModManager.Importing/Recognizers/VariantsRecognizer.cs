@@ -31,13 +31,12 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
 
         ScannedDirectory modDirectory = shape.Directory;
         string name = ModNameRules.RemoveTags(modDirectory.Name);
-        string? ship = ModNameRules.ReadShip(name);
         ScannedFile? modDirectoryPreview = _modDirectoryReader.ChoosePreview(modDirectory);
         bool isModDirectoryPreviewUsed = false;
 
         if (shape.Bundles.Count > 0)
         {
-            plan.AddMod(CreateVariant(name, ship, shape, modDirectoryPreview));
+            plan.AddMod(CreateVariant(name, shape, modDirectoryPreview));
             isModDirectoryPreviewUsed = true;
         }
 
@@ -54,7 +53,7 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
             if (variantPreview is null)
                 isModDirectoryPreviewUsed = true;
 
-            plan.AddMod(CreateVariant($"{name} ({variantDirectory.Name})", ship, variant, variantPreview ?? modDirectoryPreview));
+            plan.AddMod(CreateVariant($"{name} ({variantDirectory.Name})", variant, variantPreview ?? modDirectoryPreview));
             _modDirectoryReader.ReportUnusedImages(variantDirectory, variantPreview, plan);
             _modDirectoryReader.ReportLeftovers(variant, plan);
             ProposeBundlesDirectlyIn(variantDirectory, plan);
@@ -65,8 +64,8 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
         directory.ClaimAllButBundles();
     }
 
-    private static ProposedMod CreateVariant(string name, string? ship, ModDirectoryShape shape, ScannedFile? preview) =>
-        ProposedMod.Factory.Create(name, ship, shape.Bundles, preview?.Path, shape.Directory.Path, ModLayout.Variant);
+    private static ProposedMod CreateVariant(string name, ModDirectoryShape shape, ScannedFile? preview) =>
+        ProposedMod.Factory.Create(name, shape.Bundles, preview?.Path, shape.Directory.Path, ModLayout.Variant);
 
     // A bundle directly in a variant directory is in no game directory: a loose bundle, like one directly in the mod
     // directory. The variant directory is claimed as a whole, so the loose bundle recognizer never sees it by itself.

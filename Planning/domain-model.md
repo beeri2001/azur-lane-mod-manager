@@ -76,7 +76,9 @@ A single importable mod, made of one or more target files.
   file gets written.
 - `SubCategory` (optional, free-form string) - narrows the category; for skins it is how the skin is animated:
   `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
-- `CharacterOrShip` (optional, free text - e.g. "Amagi")
+- `ShipIds` (list of the game's ship ids, see "Ships" below) - the ships the mod is for, each once: exactly one for a
+  skin (the import review insists on it), any number for other mods (the ships a loading screen shows). Its names come
+  from the ships of the app that shows it: English, else Japanese, else "Ship 30311".
 - `Tags` (list of strings)
 - `ImportedAt`
 - `LastChangedAt` (UTC timestamp) - when the mod's metadata or files last changed, on whichever side made the
@@ -154,10 +156,9 @@ Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalo
   The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
   kind.
 
-**Open, not decided:** `Mod.CharacterOrShip` is free text (typos, `"Amagi"` vs `"amagi"` not matching, etc.); it may be
-replaced by a reference to a ship or skin by id. (User, 2026-10-04: `CharacterOrShip` may well be unnecessary: ships can
-be added to the database later and a mod would reference them by id. Today the importer fills `CharacterOrShip` only
-from the part of a mod directory's name before " - ", see [importer.md](importer.md).)
+Decided 2026-10-23 (user): a mod refers to its ships by id only (`Mod.ShipIds`), in place of the free-text
+`CharacterOrShip` it had until then (mod catalog schema 9). The importer finds a skin's ship from its bundles' names (see
+[importer.md](importer.md)); a mod refers to a ship, not to one of its skins.
 
 ## Change tracking and conflicts
 

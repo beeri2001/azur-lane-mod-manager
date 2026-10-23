@@ -189,6 +189,8 @@ public static partial class DisplayableText
         public const string ProblemCategoryUnknown = "Its category is not one the app knows; choose one.";
         public const string ProblemSubCategoryMissing = "Choose how the skin is animated.";
         public const string ProblemSubCategoryUnknown = "Its subcategory does not fit its category; choose again.";
+        public const string ProblemShipMissing = "Its ship could not be found from its files; choose the ship this skin is for.";
+        public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "the preview's placement reset to the middle";

@@ -3,7 +3,9 @@ using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Services;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
@@ -23,6 +25,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
+    private readonly ShipService _shipService;
+    private readonly ShipNameFormatter _shipNameFormatter;
     private readonly AsyncRelayCommand _toggleInstallCommand;
     private readonly AsyncRelayCommand _uninstallCommand;
     private ModListItem? _item;
@@ -63,7 +67,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool HasProblem => _problem is not null;
 
     /// <summary>
-    /// The line under the name: the ship or character, the kind of mod and the number of files.
+    /// The line under the name: the ships, the kind of mod and the number of files.
     /// </summary>
     public string Summary
     {
@@ -193,10 +197,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
+        _shipService = shipService;
+        _shipNameFormatter = shipNameFormatter;
 
         _toggleInstallCommand = CreateAsyncCommand("Installing or removing a mod", ToggleInstallAsync, CanToggleInstall);
         _uninstallCommand = CreateAsyncCommand("Removing a mod", UninstallAsync, CanToggleInstall);
@@ -221,7 +227,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowInstallButton();
 
         string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
-        Summary = DisplayableText.ModDetails.Summary(mod.CharacterOrShip, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+        string ships = _shipNameFormatter.FormatNames(mod.ShipIds, _shipService.Index);
+        Summary = DisplayableText.ModDetails.Summary(ships, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
         HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);

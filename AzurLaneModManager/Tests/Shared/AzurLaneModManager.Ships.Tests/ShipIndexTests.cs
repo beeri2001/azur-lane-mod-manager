@@ -31,6 +31,14 @@ public sealed class ShipIndexTests
     }
 
     [Fact]
+    public void FindsTheEnglishNameOfAShipOrElseItsJapaneseName()
+    {
+        Assert.Equal("Takao", _index.FindName(30311));
+        Assert.Equal("大和", _index.FindName(99901));
+        Assert.Null(_index.FindName(1));
+    }
+
+    [Fact]
     public void SearchesTheEnglishAndTheJapaneseNames()
     {
         Assert.Equal(new[] { 30311 }, Search("takao"));

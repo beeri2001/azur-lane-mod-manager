@@ -7,6 +7,7 @@ using AzurLaneModManager.Importing.Readers;
 using AzurLaneModManager.Importing.Recognizers;
 using AzurLaneModManager.Importing.Scanning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Planning;
 
@@ -14,12 +15,16 @@ namespace AzurLaneModManager.Importing.Planning;
 /// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an
 /// <see cref="ImportPlan"/>. It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>),
 /// then finds the mods by the directories' names and the bundles' own names, each bundle where it names; what cannot be a
-/// game file is left out of its mod (<see cref="BundlePlacer"/>). A mod in the suite's own format has its metadata file
-/// and listed files read in full (<see cref="MetadataFileRecognizer"/>). It never changes anything on disk.
+/// game file is left out of its mod (<see cref="BundlePlacer"/>), and each skin gets the ship its bundles name
+/// (<see cref="SkinShipFinder"/>). A mod in the suite's own format has its metadata file and listed files read in full
+/// (<see cref="MetadataFileRecognizer"/>). It never changes anything on disk.
 /// </summary>
 public sealed class ImportPlanner
 {
+    private static readonly ShipIndex NoShips = new ShipIndex([]);
+
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
+    private readonly SkinShipFinder _skinShipFinder = new SkinShipFinder();
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly BundlePlacer _bundlePlacer;
 
@@ -57,22 +62,34 @@ public sealed class ImportPlanner
     }
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/>.
+    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod
+    /// gets a ship.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public ImportPlan Plan(string path, CancellationToken cancellationToken = default) =>
-        Plan(path, null, cancellationToken);
+        Plan(path, NoShips, null, cancellationToken);
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/>, reporting to <paramref name="progress"/> how
+    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod
+    /// gets a ship, reporting to <paramref name="progress"/> how many of its bundles it has read.
+    /// </summary>
+    /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
+    /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public ImportPlan Plan(string path, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default) =>
+        Plan(path, NoShips, progress, cancellationToken);
+
+    /// <summary>
+    /// Plans the import of the directory or file at <paramref name="path"/>, giving each skin its ship as
+    /// <paramref name="ships"/> knows it (<see cref="SkinShipFinder"/>), and reporting to <paramref name="progress"/> how
     /// many of its bundles it has read: now and then while it reads them, and always once all are read.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(string path, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
+    public ImportPlan Plan(string path, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -90,6 +107,7 @@ public sealed class ImportPlanner
 
         PlanDirectory(_scannedBundleReader.ReadBundles(directory, progress, cancellationToken), _rootRecognizers, plan, cancellationToken);
         _bundlePlacer.Place(plan, cancellationToken);
+        _skinShipFinder.FindShips(plan, ships);
         return plan.Build();
     }
 

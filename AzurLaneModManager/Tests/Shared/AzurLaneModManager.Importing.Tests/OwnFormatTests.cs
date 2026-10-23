@@ -5,6 +5,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -42,7 +43,7 @@ public sealed class OwnFormatTests
                 Category = ModConstants.Categories.Skin,
                 SubCategory = ModConstants.SkinSubCategories.Static,
                 Tags = ["maid"],
-                Ship = "Belfast",
+                ShipIds = [TestShips.Belfast],
                 Layout = ModLayout.MetadataFile,
                 Source = BelfastDirectory,
                 Preview = $"{BelfastDirectory}/preview.png",
@@ -206,7 +207,7 @@ public sealed class OwnFormatTests
             Source = "https://example.org/belfast",
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Static,
-            CharacterOrShip = "Belfast",
+            ShipIds = [TestShips.Belfast],
             Tags = ["maid"],
             Files = entries,
             Preview = preview,

@@ -306,7 +306,11 @@ is built into the Api (user, 2026-10-23):
   (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at start, and each time the Api is found copies
   the Api's ships when they are another version; an Api without ships, or one that cannot be reached, leaves the phone's
   copy as it is. This is apart from the mods' sync, with no part in its status or progress.
-- Not built yet: the mods referring to ships, and the import review's ship (see
+- A mod refers to its ships by id (`Mod.ShipIds`, since 2026-10-23; mod catalog schema 9), and the apps show their
+  names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is
+  the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
+  catalog, as the desktop app's import does.
+- Not built yet: choosing the ships in the import review and on the details page (see
   [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
 
 ## Fetchable resources

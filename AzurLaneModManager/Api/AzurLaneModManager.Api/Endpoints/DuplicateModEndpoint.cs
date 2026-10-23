@@ -69,7 +69,7 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
             Source = mod.Source,
             Category = mod.Category,
             SubCategory = mod.SubCategory,
-            CharacterOrShip = mod.CharacterOrShip,
+            ShipIds = mod.ShipIds.ToList(),
             Tags = mod.Tags.ToList(),
             ImportedAt = now,
             HasPreviewImage = mod.HasPreviewImage,

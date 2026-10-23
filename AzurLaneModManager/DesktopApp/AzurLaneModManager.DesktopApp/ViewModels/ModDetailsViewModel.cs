@@ -10,6 +10,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
@@ -56,7 +57,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private static readonly IReadOnlyDictionary<ModDetailsField, string> FieldNames = new Dictionary<ModDetailsField, string>
     {
         [ModDetailsField.Name] = DisplayableText.ModEditing.FieldName,
-        [ModDetailsField.CharacterOrShip] = DisplayableText.ModEditing.FieldShip,
+        [ModDetailsField.Ships] = DisplayableText.ModEditing.FieldShips,
         [ModDetailsField.Category] = DisplayableText.ModEditing.FieldCategory,
         [ModDetailsField.SubCategory] = DisplayableText.ModEditing.FieldSubCategory,
         [ModDetailsField.Description] = DisplayableText.ModEditing.FieldDescription,
@@ -119,6 +120,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly PastedImageStorage _pastedImageStorage;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
+    private readonly ShipService _shipService;
+    private readonly ShipNameFormatter _shipNameFormatter;
     private readonly IErrorReporter _errorReporter;
     private readonly PreviewEditorViewModel _previewEditorViewModel;
     private readonly AsyncRelayCommand _openPreviewEditorCommand;
@@ -226,11 +229,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         set => EditDetails(details => details.Name = value);
     }
 
-    public string Ship
-    {
-        get => _details?.CharacterOrShip ?? string.Empty;
-        set => EditDetails(details => details.CharacterOrShip = value);
-    }
+    /// <summary>
+    /// The names of the mod's ships, or that it has none.
+    /// </summary>
+    public string Ships =>
+        _details is null || _details.ShipIds.Count == 0 ? DisplayableText.DesktopLibrary.NoShips : _shipNameFormatter.FormatNames(_details.ShipIds, _shipService.Index);
 
     public string Description
     {
@@ -471,6 +474,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         PastedImageStorage pastedImageStorage,
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
+        ShipService shipService,
+        ShipNameFormatter shipNameFormatter,
         PreviewEditorViewModel previewEditorViewModel,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -492,6 +497,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _pastedImageStorage = pastedImageStorage;
         _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
+        _shipService = shipService;
+        _shipNameFormatter = shipNameFormatter;
         _previewEditorViewModel = previewEditorViewModel;
         _errorReporter = errorReporter;
 
@@ -515,6 +522,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
         clipboardImageReader.ContentChanged += OnClipboardChanged;
     }
 
@@ -646,16 +654,22 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _newPreview = null;
         _saveFailure = null;
         NewTag = string.Empty;
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
-        Summary = DisplayableText.ModDetails.Summary(mod.CharacterOrShip, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+        ShowSummary(mod);
         ShowDetails();
+    }
+
+    private void ShowSummary(Mod mod)
+    {
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        string ships = _shipNameFormatter.FormatNames(mod.ShipIds, _shipService.Index);
+        Summary = DisplayableText.ModDetails.Summary(ships, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
 
     // Every field from the page's copy, and what follows from it.
     private void ShowDetails()
     {
         OnPropertyChanged(nameof(Name));
-        OnPropertyChanged(nameof(Ship));
+        OnPropertyChanged(nameof(Ships));
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(Authors));
         OnPropertyChanged(nameof(Source));
@@ -759,8 +773,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null || edited.Mod.Id != _details.Mod.Id || _isSaving || HasChanges)
             return;
 
-        Card?.Update(edited.Mod);
+        Card?.Update(edited.Mod, _shipService.Index);
         ShowMod(edited.Mod);
+    }
+
+    // New ships can name the mod's ships, which showed by id until then. Changes on the page stay.
+    private void OnShipsChanged(ShipsChanged shipsChanged)
+    {
+        if (_details is null)
+            return;
+
+        Card?.Update(Card.Mod, shipsChanged.Index);
+        ShowSummary(_details.Mod);
+        OnPropertyChanged(nameof(Ships));
     }
 
     // What follows from whether a save or a delete runs.
@@ -879,7 +904,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         }
 
         // The library updates its card when it reads the catalog again, but not the card of a copy saved from this page.
-        Card?.Update(result.EditedMod);
+        Card?.Update(result.EditedMod, _shipService.Index);
         ShowMod(result.EditedMod);
     }
 
@@ -888,7 +913,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowCopy(Mod copy)
     {
         int showNumber = ++_showNumber;
-        Card = new ModCard(copy, _modSearch);
+        Card = new ModCard(copy, _shipService.Index, _modSearch, _shipNameFormatter);
         ShowMod(copy);
         ReadTakenNames(showNumber, copy.Id);
     }

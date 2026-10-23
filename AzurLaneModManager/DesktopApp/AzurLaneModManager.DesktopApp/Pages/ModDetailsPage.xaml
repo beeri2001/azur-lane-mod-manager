@@ -394,10 +394,12 @@
                                 </Border>
                             </VerticalStackLayout>
                             <VerticalStackLayout Spacing="6">
-                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ship}"
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ships}"
                                        Style="{StaticResource FieldName}" />
                                 <Border Style="{StaticResource TextField}">
-                                    <Entry Text="{Binding Ship}" />
+                                    <Label Text="{Binding Ships}"
+                                           Style="{StaticResource FieldValue}"
+                                           VerticalOptions="Center" />
                                 </Border>
                             </VerticalStackLayout>
                             <!--#endregion -->

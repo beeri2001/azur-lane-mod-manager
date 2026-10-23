@@ -32,5 +32,5 @@ internal sealed class LooseBundleRecognizer : IDirectoryRecognizer
     /// Proposes <paramref name="file"/> as a mod of its own, found in the directory at <paramref name="directoryPath"/>.
     /// </summary>
     internal void ProposeLooseBundle(ScannedFile file, string directoryPath, ImportPlanBuilder plan) =>
-        plan.AddMod(ProposedMod.Factory.Create(file.Name, null, [ProposedFile.Factory.FromScannedFile(file, null)], null, directoryPath, ModLayout.LooseBundle));
+        plan.AddMod(ProposedMod.Factory.Create(file.Name, [ProposedFile.Factory.FromScannedFile(file, null)], null, directoryPath, ModLayout.LooseBundle));
 }

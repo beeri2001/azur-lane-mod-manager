@@ -42,6 +42,17 @@ public sealed class ShipIndex
         _shipsById.GetValueOrDefault(id);
 
     /// <summary>
+    /// The name of the ship with the game's id <paramref name="shipId"/>: its English name, or its Japanese name when it has
+    /// no English one; null when there is no such ship, or it has no name.
+    /// </summary>
+    public string? FindName(int shipId)
+    {
+        Ship? ship = FindShip(shipId);
+
+        return ship?.EnglishName ?? ship?.JapaneseName;
+    }
+
+    /// <summary>
     /// The skin whose painting key is <paramref name="paintingKey"/> (letter case ignored), or null when there is none.
     /// </summary>
     public ShipSkin? FindSkin(string paintingKey) =>

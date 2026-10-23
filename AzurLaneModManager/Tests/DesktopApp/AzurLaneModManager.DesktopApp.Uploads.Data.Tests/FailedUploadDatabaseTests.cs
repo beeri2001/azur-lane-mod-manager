@@ -8,8 +8,8 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Tests;
 public sealed class FailedUploadDatabaseTests
 {
     // The tables as DatabaseSchemas.FailedUploads' version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 7;
-    private const string RecordedTablesFingerprint = "84C96C7B4AAEA673";
+    private const int RecordedVersion = 8;
+    private const string RecordedTablesFingerprint = "4A2E82E0407D250E";
 
     [Fact]
     public void TheTablesHaveNotChangedWithoutANewVersion()

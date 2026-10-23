@@ -4,13 +4,14 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// One mod of the import review, as the page lists and edits it: its name and ship, its kind as choices, whether it is
+/// One mod of the import review, as the page lists and edits it: its name, its ships, its kind as choices, whether it is
 /// imported and checked, and where it stands. An edit raises
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can
 /// clash with another mod's.
@@ -25,7 +26,9 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewProblem.CategoryMissing] = DisplayableText.Import.ProblemCategoryMissing,
         [ModReviewProblem.CategoryUnknown] = DisplayableText.Import.ProblemCategoryUnknown,
         [ModReviewProblem.SubCategoryMissing] = DisplayableText.Import.ProblemSubCategoryMissing,
-        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown
+        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown,
+        [ModReviewProblem.ShipMissing] = DisplayableText.Import.ProblemShipMissing,
+        [ModReviewProblem.MoreThanOneShip] = DisplayableText.Import.ProblemMoreThanOneShip
     };
 
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
@@ -59,6 +62,8 @@ public sealed class ReviewedModItem : ObservableObject
     ];
 
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
+    private readonly ShipNameFormatter _shipNameFormatter;
+    private string _ships = string.Empty;
     private ModReviewState _state = ModReviewState.Ready;
     private string? _problem;
     private bool _isSelected;
@@ -86,17 +91,13 @@ public sealed class ReviewedModItem : ObservableObject
         }
     }
 
-    public string Ship
+    /// <summary>
+    /// The names of the mod's ships, or that it has none.
+    /// </summary>
+    public string Ships
     {
-        get => Mod.Draft.CharacterOrShip ?? string.Empty;
-        set
-        {
-            if (Ship == value)
-                return;
-
-            Mod.Draft.CharacterOrShip = value;
-            OnPropertyChanged(nameof(Ship));
-        }
+        get => _ships;
+        private set => SetProperty(ref _ships, value);
     }
 
     public bool IsIncluded
@@ -233,11 +234,12 @@ public sealed class ReviewedModItem : ObservableObject
         set => SetProperty(ref _isCreatingPreview, value);
     }
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, SkinAnimationClassifier skinAnimationClassifier, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, SkinAnimationClassifier skinAnimationClassifier, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
         _skinAnimationClassifier = skinAnimationClassifier;
+        _shipNameFormatter = shipNameFormatter;
         LastFailure = lastFailure;
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
@@ -246,7 +248,14 @@ public sealed class ReviewedModItem : ObservableObject
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
         ShowKind();
+        ShowShips(ships);
     }
+
+    /// <summary>
+    /// Show the names of the mod's ships as <paramref name="ships"/> has them.
+    /// </summary>
+    public void ShowShips(ShipIndex ships) =>
+        Ships = Mod.Draft.ShipIds.Count == 0 ? DisplayableText.DesktopLibrary.NoShips : _shipNameFormatter.FormatNames(Mod.Draft.ShipIds, ships);
 
     /// <summary>
     /// Give the mod the preview created from its bundles at <paramref name="path"/>

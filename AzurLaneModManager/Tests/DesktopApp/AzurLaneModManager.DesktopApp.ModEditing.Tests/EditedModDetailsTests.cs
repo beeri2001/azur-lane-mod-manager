@@ -1,4 +1,5 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 
@@ -31,10 +32,20 @@ public sealed class EditedModDetailsTests
         EditedModDetails details = new EditedModDetails(CreateMod());
 
         details.Name = "  Belfast · Maid ";
-        details.CharacterOrShip = " Belfast";
         details.Source = "   ";
 
         Assert.Empty(details.FindChanges());
+    }
+
+    [Fact]
+    public void OtherShipsAreAChangeAndAreSentInTheirOrder()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod());
+
+        details.ShipIds = [TestShips.Takao, TestShips.Belfast];
+
+        Assert.Equal([ModDetailsField.Ships], details.FindChanges());
+        Assert.Equal([TestShips.Takao, TestShips.Belfast], details.ToEditStart().ShipIds);
     }
 
     [Fact]
@@ -43,7 +54,7 @@ public sealed class EditedModDetailsTests
         Mod mod = CreateMod();
         EditedModDetails details = new EditedModDetails(mod);
         details.Name = " New name ";
-        details.CharacterOrShip = "";
+        details.ShipIds = [];
         details.Source = " https://example.org/mod ";
         details.Category = ModConstants.Categories.LoadingScreen;
         details.SubCategory = null;
@@ -51,7 +62,7 @@ public sealed class EditedModDetailsTests
         ModEditStart start = details.ToEditStart();
 
         Assert.Equal("New name", start.Name);
-        Assert.Null(start.CharacterOrShip);
+        Assert.Empty(start.ShipIds);
         Assert.Equal("https://example.org/mod", start.Source);
         Assert.Equal(ModConstants.Categories.LoadingScreen, start.Category);
         Assert.Null(start.SubCategory);
@@ -259,7 +270,7 @@ public sealed class EditedModDetailsTests
             Authors = ["Someone"],
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Live2D,
-            CharacterOrShip = "Belfast",
+            ShipIds = [TestShips.Belfast],
             Tags = ["royal navy"],
             Files =
             [

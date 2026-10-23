@@ -89,6 +89,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();
         builder.Services.AddSingleton<ModSearch>();
+        builder.Services.AddSingleton<ShipNameFormatter>();
         builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.MobileApp));
 
         AddPage<ModListPage, ModListViewModel>();

@@ -130,7 +130,7 @@ public sealed class ModEditClientTests
             Source = mod.Source,
             Category = mod.Category,
             SubCategory = mod.SubCategory,
-            CharacterOrShip = mod.CharacterOrShip,
+            ShipIds = mod.ShipIds.ToList(),
             Tags = mod.Tags.ToList(),
             KeptFilePaths = mod.Files.Select(file => file.TargetPath).ToList()
         };

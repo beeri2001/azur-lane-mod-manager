@@ -7,8 +7,8 @@ namespace AzurLaneModManager.DesktopApp.ModEditing;
 /// The details of a mod as its details page edits them, its files and preview among them: a copy of the catalog's, which
 /// stays as it is until the edit is saved. Says which details differ from the mod's (<see cref="FindChanges"/>), what
 /// keeps the files from being saved (<see cref="FindFileProblems"/>) and what to send to save them
-/// (<see cref="ToEditStart"/>). Spaces around the name, the ship and the source are not sent and are no change, and an
-/// empty ship, source or subcategory is none.
+/// (<see cref="ToEditStart"/>). Spaces around the name and the source are not sent and are no change, and an empty source
+/// or subcategory is none.
 /// </summary>
 public sealed class EditedModDetails
 {
@@ -21,7 +21,10 @@ public sealed class EditedModDetails
 
     public string Name { get; set; }
 
-    public string CharacterOrShip { get; set; }
+    /// <summary>
+    /// The game's ids of the mod's ships (see <see cref="ModMetadata.ShipIds"/>).
+    /// </summary>
+    public List<int> ShipIds { get; set; }
 
     public string Category { get; set; }
 
@@ -57,7 +60,7 @@ public sealed class EditedModDetails
         Mod = mod;
 
         Name = mod.Name;
-        CharacterOrShip = mod.CharacterOrShip ?? string.Empty;
+        ShipIds = mod.ShipIds.ToList();
         Category = mod.Category;
         SubCategory = mod.SubCategory;
         Description = mod.Description;
@@ -156,8 +159,8 @@ public sealed class EditedModDetails
         if (Name.Trim() != Mod.Name)
             changes.Add(ModDetailsField.Name);
 
-        if (OrNull(CharacterOrShip) != OrNull(Mod.CharacterOrShip))
-            changes.Add(ModDetailsField.CharacterOrShip);
+        if (!ShipIds.SequenceEqual(Mod.ShipIds))
+            changes.Add(ModDetailsField.Ships);
 
         if (Category != Mod.Category)
             changes.Add(ModDetailsField.Category);
@@ -215,7 +218,7 @@ public sealed class EditedModDetails
             Source = OrNull(Source),
             Category = Category,
             SubCategory = OrNull(SubCategory),
-            CharacterOrShip = OrNull(CharacterOrShip),
+            ShipIds = ShipIds.ToList(),
             Tags = Tags.ToList(),
             KeptFilePaths = keptPaths,
             UploadedFilePaths = uploadedPaths,

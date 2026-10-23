@@ -38,7 +38,10 @@ public sealed class ModMetadataFile
 
     public string? SubCategory { get; set; }
 
-    public string? CharacterOrShip { get; set; }
+    /// <summary>
+    /// See <see cref="ModMetadata.ShipIds"/>.
+    /// </summary>
+    public List<int> ShipIds { get; set; } = [];
 
     public List<string> Tags { get; set; } = [];
 
@@ -90,7 +93,7 @@ public sealed class ModMetadataFile
                 Source = mod.Source,
                 Category = mod.Category,
                 SubCategory = mod.SubCategory,
-                CharacterOrShip = mod.CharacterOrShip,
+                ShipIds = mod.ShipIds.ToList(),
                 Tags = mod.Tags.ToList(),
                 Files = files,
                 Preview = previewFileName,

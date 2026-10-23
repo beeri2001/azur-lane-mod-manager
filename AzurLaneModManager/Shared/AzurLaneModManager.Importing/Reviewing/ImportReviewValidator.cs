@@ -6,7 +6,8 @@ namespace AzurLaneModManager.Importing.Reviewing;
 /// <summary>
 /// Checks the mods of an import review before anything is uploaded: every imported mod needs valid metadata (a name, a
 /// known category and, for a skin, a known subcategory; <see cref="ModMetadataValidator"/>), a name that is used once in
-/// the import and is not taken on the mod server yet (the mod server refuses a taken name), and, when it needs one
+/// the import and is not taken on the mod server yet (the mod server refuses a taken name), for a skin exactly one ship
+/// (any other mod may have any number), and, when it needs one
 /// (<see cref="ReviewedMod.NeedsCheck"/>), the user's check. Names are compared as
 /// <see cref="ModMetadataValidator.NameComparer"/> compares them.
 /// </summary>
@@ -90,6 +91,12 @@ public sealed class ImportReviewValidator
 
         List<ModReviewProblem> kindProblems = kindProblemQuery.ToList();
         problems.AddRange(kindProblems);
+
+        bool isSkin = mod.Draft.Category == ModConstants.Categories.Skin;
+        if (isSkin && mod.Draft.ShipIds.Count == 0)
+            problems.Add(ModReviewProblem.ShipMissing);
+        else if (isSkin && mod.Draft.ShipIds.Count > 1)
+            problems.Add(ModReviewProblem.MoreThanOneShip);
 
         if (mod.NeedsCheck && !mod.IsChecked)
             problems.Add(ModReviewProblem.NotChecked);

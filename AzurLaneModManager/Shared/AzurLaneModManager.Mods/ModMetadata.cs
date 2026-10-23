@@ -38,9 +38,10 @@ public abstract class ModMetadata
     public string? SubCategory { get; set; }
 
     /// <summary>
-    /// The ship this mod is for, when it is a skin mod.
+    /// The game's ids of the ships this mod is for (see the ship catalog), each once, in the order they were chosen: exactly
+    /// one for a skin, any number for any other mod (the ships a loading screen shows, for example).
     /// </summary>
-    public string? CharacterOrShip { get; set; }
+    public List<int> ShipIds { get; set; } = [];
 
     public List<string> Tags { get; set; } = [];
 

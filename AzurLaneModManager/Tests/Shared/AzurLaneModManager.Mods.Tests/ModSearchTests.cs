@@ -1,4 +1,5 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;
 
@@ -29,7 +30,7 @@ public sealed class ModSearchTests
     public void MatchesAQueryAgainstTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = _modSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
 
         Assert.True(_modSearch.Matches(searchText, query));
     }
@@ -42,7 +43,7 @@ public sealed class ModSearchTests
     public void DoesNotMatchAQueryForSomethingNotInTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = _modSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
 
         Assert.False(_modSearch.Matches(searchText, query));
     }
@@ -52,10 +53,22 @@ public sealed class ModSearchTests
     {
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen" };
 
-        string searchText = _modSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
 
         Assert.Equal("Login screen", searchText);
         Assert.True(_modSearch.Matches(searchText, "login"));
+    }
+
+    // A ship the ships do not know (1) has no name to search.
+    [Fact]
+    public void SearchesTheShipsOfAModByTheirEnglishAndJapaneseNames()
+    {
+        Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen", ShipIds = [TestShips.Takao, 1, TestShips.Belfast] };
+
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
+
+        Assert.Equal("Login screen Takao 高雄 Belfast ベルファスト", searchText);
+        Assert.True(_modSearch.Matches(searchText, "高雄 belfast"));
     }
 
     private static Mod BuildMod() =>
@@ -63,7 +76,7 @@ public sealed class ModSearchTests
         {
             Id = ModId,
             Name = "Amagi(CV) - Throne of Fallen Petals Mod",
-            CharacterOrShip = "Amagi(CV)",
+            ShipIds = [TestShips.AmagiCv],
             Category = "skin",
             SubCategory = "live2d",
             Description = "A Live2D skin with new voice lines, Ünïcode café",
