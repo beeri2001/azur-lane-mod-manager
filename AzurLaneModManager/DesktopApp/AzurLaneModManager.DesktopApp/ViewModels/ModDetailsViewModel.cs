@@ -12,7 +12,6 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Services;
-using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
@@ -93,19 +92,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModDeleteOutcome.Failed] = DisplayableText.ModEditing.DeleteFailed
     };
 
-    private static readonly IReadOnlyList<(string Value, string Label)> Categories =
-    [
-        (ModConstants.Categories.Skin, DisplayableText.Import.Skin),
-        (ModConstants.Categories.LoadingScreen, DisplayableText.Import.LoadingScreen),
-        (ModConstants.Categories.LoginScreen, DisplayableText.Import.LoginScreen)
-    ];
+    private static readonly IReadOnlyDictionary<string, string> CategoryTexts = new Dictionary<string, string>
+    {
+        [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
+        [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
+        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen
+    };
 
-    private static readonly IReadOnlyList<(string Value, string Label)> SkinSubCategories =
-    [
-        (ModConstants.SkinSubCategories.Static, DisplayableText.Import.Static),
-        (ModConstants.SkinSubCategories.Dynamic, DisplayableText.Import.Dynamic),
-        (ModConstants.SkinSubCategories.Live2D, DisplayableText.Import.Live2D)
-    ];
+    private static readonly IReadOnlyDictionary<string, string> SkinSubCategoryTexts = new Dictionary<string, string>
+    {
+        [ModConstants.SkinSubCategories.Static] = DisplayableText.Import.Static,
+        [ModConstants.SkinSubCategories.Dynamic] = DisplayableText.Import.Dynamic,
+        [ModConstants.SkinSubCategories.Live2D] = DisplayableText.Import.Live2D
+    };
 
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
@@ -120,7 +119,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly ImageShapeReader _imageShapeReader;
     private readonly ClipboardImageReader _clipboardImageReader;
     private readonly PastedImageStorage _pastedImageStorage;
-    private readonly SkinAnimationClassifier _skinAnimationClassifier;
+    private readonly ModCategoryClassifier _categoryClassifier;
+    private readonly SkinShipFinder _skinShipFinder;
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
@@ -257,12 +257,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
         set => EditDetails(details => details.Source = value);
     }
 
-    public IReadOnlyList<FilterChip> CategoryChoices { get; }
+    /// <summary>
+    /// The mod's type, "Skin": it follows from the mod's files and is not chosen.
+    /// </summary>
+    public string CategoryText =>
+        _details is null ? string.Empty : CategoryTexts.GetValueOrDefault(_details.Category, _details.Category);
 
     /// <summary>
-    /// How a skin is animated; only for a skin (<see cref="IsSkin"/>).
+    /// How a skin is animated, "Live2D", as its files show; only for a skin (<see cref="IsSkin"/>).
     /// </summary>
-    public IReadOnlyList<FilterChip> SubCategoryChoices { get; }
+    public string SubCategoryText =>
+        _details?.SubCategory is string subCategory ? SkinSubCategoryTexts.GetValueOrDefault(subCategory, subCategory) : string.Empty;
 
     public bool IsSkin => _details?.Category == ModConstants.Categories.Skin;
 
@@ -473,7 +478,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ImageShapeReader imageShapeReader,
         ClipboardImageReader clipboardImageReader,
         PastedImageStorage pastedImageStorage,
-        SkinAnimationClassifier skinAnimationClassifier,
+        ModCategoryClassifier categoryClassifier,
+        SkinShipFinder skinShipFinder,
         ModSearch modSearch,
         ShipService shipService,
         ModShipChooser shipChooser,
@@ -497,7 +503,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _imageShapeReader = imageShapeReader;
         _clipboardImageReader = clipboardImageReader;
         _pastedImageStorage = pastedImageStorage;
-        _skinAnimationClassifier = skinAnimationClassifier;
+        _categoryClassifier = categoryClassifier;
+        _skinShipFinder = skinShipFinder;
         _modSearch = modSearch;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
@@ -517,10 +524,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         RemoveFileCommand = CreateCommand<GameFileRow>("Removing a mod's file", RemoveFile);
         ChoosePreviewCommand = CreateAsyncCommand("Choosing a mod's preview", ChoosePreviewAsync);
         RemovePreviewCommand = CreateCommand("Removing a mod's preview", RemovePreview);
-        RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
-        RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
-        CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
-        SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
         Ships = new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
         Ships.Changed += OnShipsChosen;
 
@@ -599,11 +602,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             UnityBundleReading reading = readings[file];
             if (reading.Identity is not null)
-                details.AddFile(file, reading.Identity.GamePath);
+                details.AddFile(file, reading.Identity.GamePath, _categoryClassifier);
             else
                 details.AddUnusableFile(file, UnusableFileProblems[reading.Result]);
         }
 
+        FindShips();
         ShowFiles();
         CheckDetails();
     }
@@ -1135,49 +1139,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    private void SelectCategory(object? parameter)
+    // A skin that has no ship gets the one its files name, as the importer finds it.
+    private void FindShips()
     {
-        if (_details is null || parameter is not FilterChip chip || chip.Value is not string category)
-            return;
-
-        // A skin keeps the subcategory it had, or else gets the one its bundles show; the other categories have none.
-        _details.Category = category;
-        if (category != ModConstants.Categories.Skin)
-        {
-            _details.SubCategory = null;
-        }
-        else if (string.IsNullOrEmpty(_details.SubCategory))
-        {
-            string? serverSubCategory = _details.Mod.SubCategory;
-            _details.SubCategory = string.IsNullOrEmpty(serverSubCategory)
-                ? _skinAnimationClassifier.Classify(_details.Files.Select(file => file.GameDirectory))
-                : serverSubCategory;
-        }
-
-        Ships.ChangeCategory(category);
-        _details.ShipIds = Ships.ShipIds.ToList();
-        ShowKind();
-        CheckDetails();
-    }
-
-    private void SelectSubCategory(object? parameter)
-    {
-        if (_details is null || parameter is not FilterChip chip || chip.Value is not string subCategory)
-            return;
-
-        _details.SubCategory = subCategory;
-        ShowKind();
-        CheckDetails();
+        if (_details is not null && _details.FindShips(_skinShipFinder, _shipService.Index))
+            Ships.Show(_details.ShipIds, _details.Category);
     }
 
     private void ShowKind()
     {
-        foreach (FilterChip chip in CategoryChoices)
-            chip.IsSelected = Equals(chip.Value, _details?.Category);
-
-        foreach (FilterChip chip in SubCategoryChoices)
-            chip.IsSelected = Equals(chip.Value, _details?.SubCategory);
-
+        OnPropertyChanged(nameof(CategoryText));
+        OnPropertyChanged(nameof(SubCategoryText));
         OnPropertyChanged(nameof(IsSkin));
     }
 
@@ -1314,15 +1286,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
             let trimmedAuthor = author.Trim()
             where trimmedAuthor.Length > 0
             select trimmedAuthor;
-
-        return query.ToList();
-    }
-
-    private static IReadOnlyList<FilterChip> CreateChoices(IEnumerable<(string Value, string Label)> choices, ICommand selectCommand)
-    {
-        IEnumerable<FilterChip> query =
-            from choice in choices
-            select new FilterChip(choice.Label, choice.Value, AppColors.AccentAction, selectCommand);
 
         return query.ToList();
     }

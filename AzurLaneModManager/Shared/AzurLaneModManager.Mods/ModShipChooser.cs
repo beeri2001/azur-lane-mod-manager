@@ -22,13 +22,6 @@ public sealed class ModShipChooser
     }
 
     /// <summary>
-    /// The ships a mod with the ships <paramref name="shipIds"/> keeps when it becomes a mod of
-    /// <paramref name="category"/>: a skin only its first, any other mod all of them.
-    /// </summary>
-    public List<int> KeepFor(IReadOnlyList<int> shipIds, string category) =>
-        category == ModConstants.Categories.Skin ? shipIds.Take(1).ToList() : shipIds.ToList();
-
-    /// <summary>
     /// At most <paramref name="count"/> of the ships <paramref name="ships"/> finds for <paramref name="text"/>
     /// (<see cref="ShipIndex.Search"/>), in its order, without the ships <paramref name="chosenShipIds"/>; none before
     /// anything is typed.

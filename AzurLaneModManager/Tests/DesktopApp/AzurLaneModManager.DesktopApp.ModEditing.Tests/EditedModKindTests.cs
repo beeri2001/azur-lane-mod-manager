@@ -1,0 +1,121 @@
+using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
+
+namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
+
+public sealed class EditedModKindTests
+{
+    private readonly ModCategoryClassifier _categoryClassifier = new ModCategoryClassifier();
+    private readonly SkinShipFinder _shipFinder = new SkinShipFinder(new BundleNameParser());
+
+    [Fact]
+    public void ABundleOfAnotherTypeThanTheModsIsRefused()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/beierfasite_2"));
+
+        details.AddFile(Path.Combine("Downloads", "login"), "loadingbg/login", _categoryClassifier);
+
+        EditedModFile file = details.Files[^1];
+        Assert.Equal(EditedModFileProblem.OtherKind, file.Problem);
+        Assert.Null(file.TargetPath);
+        Assert.Equal([ModFilesProblem.UnusableFiles], details.FindFileProblems());
+    }
+
+    [Fact]
+    public void ALoadingScreenTakesLoadingBackgroundsButNeitherSkinsNorLoginScreens()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.LoadingScreen, [], "AssetBundles/loadingbg/bg_1"));
+
+        details.AddFile(Path.Combine("Downloads", "bg_2"), "loadingbg/bg_2", _categoryClassifier);
+        EditedModFile loadingBackground = details.Files[^1];
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "painting/beierfasite_2", _categoryClassifier);
+        EditedModFile skinFile = details.Files[^1];
+        details.AddFile(Path.Combine("Downloads", "login_260924"), "loadingbg/login_260924", _categoryClassifier);
+        EditedModFile loginFile = details.Files[^1];
+
+        Assert.Null(loadingBackground.Problem);
+        Assert.Equal("AssetBundles/loadingbg/bg_2", loadingBackground.TargetPath);
+        Assert.Equal(EditedModFileProblem.OtherKind, skinFile.Problem);
+        Assert.Equal(EditedModFileProblem.OtherKind, loginFile.Problem);
+    }
+
+    [Fact]
+    public void ABundleNoTypeClaimsIsRefusedAsNotSupportedYet()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/beierfasite_2"));
+
+        details.AddFile(Path.Combine("Downloads", "background1"), "bg/background1", _categoryClassifier);
+
+        EditedModFile file = details.Files[^1];
+        Assert.Equal(EditedModFileProblem.UnsupportedKind, file.Problem);
+        Assert.Null(file.TargetPath);
+        Assert.Equal([ModFilesProblem.UnusableFiles], details.FindFileProblems());
+    }
+
+    [Fact]
+    public void ARefusedBundleReplacesNoFileOfTheMod()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/beierfasite_2"));
+
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "bg/beierfasite_2", _categoryClassifier);
+
+        Assert.False(Assert.Single(details.Files, file => file.TargetPath == "AssetBundles/painting/beierfasite_2").IsReplaced);
+    }
+
+    [Fact]
+    public void ASkinWithoutAShipGetsTheOneItsBundlesName()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [], "AssetBundles/painting/lituoliao_5"));
+
+        bool found = details.FindShips(_shipFinder, TestShips.Index);
+
+        Assert.True(found);
+        Assert.Equal([TestShips.Littorio], details.ShipIds);
+    }
+
+    [Fact]
+    public void ASkinWithAShipKeepsIt()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/lituoliao_5"));
+
+        bool found = details.FindShips(_shipFinder, TestShips.Index);
+
+        Assert.False(found);
+        Assert.Equal([TestShips.Belfast], details.ShipIds);
+    }
+
+    [Fact]
+    public void AModThatIsNoSkinGetsNoShipFromItsBundles()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.LoadingScreen, [], "AssetBundles/loadingbg/lituoliao_5"));
+
+        bool found = details.FindShips(_shipFinder, TestShips.Index);
+
+        Assert.False(found);
+        Assert.Empty(details.ShipIds);
+    }
+
+    [Fact]
+    public void AnUnusableFileDoesNotNameAShip()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [], "AssetBundles/painting/unknown_1"));
+        details.AddUnusableFile(Path.Combine("Downloads", "lituoliao_5"), EditedModFileProblem.NotBundle);
+
+        bool found = details.FindShips(_shipFinder, TestShips.Index);
+
+        Assert.False(found);
+        Assert.Empty(details.ShipIds);
+    }
+
+    private static Mod CreateMod(string category, List<int> shipIds, string targetPath) =>
+        new Mod
+        {
+            Id = Guid.NewGuid(),
+            Name = "A mod",
+            Category = category,
+            SubCategory = category == ModConstants.Categories.Skin ? ModConstants.SkinSubCategories.Static : null,
+            ShipIds = shipIds,
+            Files = [new ModFile { Id = Guid.NewGuid(), TargetPath = targetPath }]
+        };
+}

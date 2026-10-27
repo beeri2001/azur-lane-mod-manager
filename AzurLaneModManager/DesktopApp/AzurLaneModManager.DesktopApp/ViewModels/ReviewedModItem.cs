@@ -1,4 +1,3 @@
-using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
@@ -11,7 +10,7 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// One mod of the import review, as the page lists and edits it: its name, its ships, its kind as choices, whether it is
+/// One mod of the import review, as the page lists and edits it: its name, its ships, its kind as labels, whether it is
 /// imported and checked, and where it stands. An edit raises
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can
 /// clash with another mod's.
@@ -47,21 +46,20 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewState.Excluded] = AppColors.StatusNotInstalled
     };
 
-    private static readonly IReadOnlyList<(string Value, string Label)> Categories =
-    [
-        (ModConstants.Categories.Skin, DisplayableText.Import.Skin),
-        (ModConstants.Categories.LoadingScreen, DisplayableText.Import.LoadingScreen),
-        (ModConstants.Categories.LoginScreen, DisplayableText.Import.LoginScreen)
-    ];
+    private static readonly IReadOnlyDictionary<string, string> CategoryTexts = new Dictionary<string, string>
+    {
+        [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
+        [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
+        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen
+    };
 
-    private static readonly IReadOnlyList<(string Value, string Label)> SkinSubCategories =
-    [
-        (ModConstants.SkinSubCategories.Static, DisplayableText.Import.Static),
-        (ModConstants.SkinSubCategories.Dynamic, DisplayableText.Import.Dynamic),
-        (ModConstants.SkinSubCategories.Live2D, DisplayableText.Import.Live2D)
-    ];
+    private static readonly IReadOnlyDictionary<string, string> SkinSubCategoryTexts = new Dictionary<string, string>
+    {
+        [ModConstants.SkinSubCategories.Static] = DisplayableText.Import.Static,
+        [ModConstants.SkinSubCategories.Dynamic] = DisplayableText.Import.Dynamic,
+        [ModConstants.SkinSubCategories.Live2D] = DisplayableText.Import.Live2D
+    };
 
-    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private ModReviewState _state = ModReviewState.Ready;
     private string? _problem;
     private bool _isSelected;
@@ -131,9 +129,17 @@ public sealed class ReviewedModItem : ObservableObject
     /// </summary>
     public Color SubTypeTint => AppColors.SubTypeTintFor(IsSkin ? Mod.Draft.SubCategory : null);
 
-    public IReadOnlyList<FilterChip> CategoryChoices { get; }
+    /// <summary>
+    /// The mod's type, "Skin": the importer works it out from the mod's files, and it is not chosen.
+    /// </summary>
+    public string CategoryText =>
+        CategoryTexts.GetValueOrDefault(Mod.Draft.Category, Mod.Draft.Category);
 
-    public IReadOnlyList<FilterChip> SubCategoryChoices { get; }
+    /// <summary>
+    /// How a skin is animated, "Live2D", as its files show; only for a skin (<see cref="IsSkin"/>).
+    /// </summary>
+    public string SubCategoryText =>
+        Mod.Draft.SubCategory is string subCategory ? SkinSubCategoryTexts.GetValueOrDefault(subCategory, subCategory) : string.Empty;
 
     /// <summary>
     /// The directory or file the mod was read from.
@@ -228,22 +234,15 @@ public sealed class ReviewedModItem : ObservableObject
         set => SetProperty(ref _isCreatingPreview, value);
     }
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, SkinAnimationClassifier skinAnimationClassifier, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
-        _skinAnimationClassifier = skinAnimationClassifier;
         LastFailure = lastFailure;
 
-        RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
-        RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
-
-        CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
-        SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
         Ships = new ShipPicker(shipChooser, shipNameFormatter, ships, errorReporter);
         Ships.Show(mod.Draft.ShipIds, mod.Draft.Category);
         Ships.Changed += OnShipsChosen;
-        ShowKind();
     }
 
     /// <summary>
@@ -322,65 +321,14 @@ public sealed class ReviewedModItem : ObservableObject
         return changes;
     }
 
-    private void SelectCategory(object? parameter)
-    {
-        if (parameter is not FilterChip chip || chip.Value is not string category)
-            return;
-
-        // A skin keeps the subcategory it had, or gets the one its bundles show; the other categories have none.
-        Mod.Draft.Category = category;
-        if (category != ModConstants.Categories.Skin)
-            Mod.Draft.SubCategory = null;
-        else if (string.IsNullOrEmpty(Mod.Draft.SubCategory))
-            Mod.Draft.SubCategory = _skinAnimationClassifier.Classify(Mod.Files.Select(file => file.GameDirectory));
-
-        Ships.ChangeCategory(category);
-        Mod.Draft.ShipIds = Ships.ShipIds.ToList();
-        ShowKind();
-        OnChanged();
-    }
-
     private void OnShipsChosen(object? sender, EventArgs eventArgs)
     {
         Mod.Draft.ShipIds = Ships.ShipIds.ToList();
         OnChanged();
     }
 
-    private void SelectSubCategory(object? parameter)
-    {
-        if (parameter is not FilterChip chip || chip.Value is not string subCategory)
-            return;
-
-        Mod.Draft.SubCategory = subCategory;
-        ShowKind();
-        OnChanged();
-    }
-
-    // The chosen chips, and what follows from the kind.
-    private void ShowKind()
-    {
-        foreach (FilterChip chip in CategoryChoices)
-            chip.IsSelected = Equals(chip.Value, Mod.Draft.Category);
-
-        foreach (FilterChip chip in SubCategoryChoices)
-            chip.IsSelected = Equals(chip.Value, Mod.Draft.SubCategory);
-
-        OnPropertyChanged(nameof(IsSkin));
-        OnPropertyChanged(nameof(SubTypeTint));
-        OnPropertyChanged(nameof(Details));
-    }
-
     private void OnChanged() =>
         Changed?.Invoke(this, EventArgs.Empty);
-
-    private static IReadOnlyList<FilterChip> CreateChoices(IEnumerable<(string Value, string Label)> choices, ICommand selectCommand)
-    {
-        IEnumerable<FilterChip> query =
-            from choice in choices
-            select new FilterChip(choice.Label, choice.Value, AppColors.AccentAction, selectCommand);
-
-        return query.ToList();
-    }
 
     private static string DescribeKind(ReviewedMod mod)
     {

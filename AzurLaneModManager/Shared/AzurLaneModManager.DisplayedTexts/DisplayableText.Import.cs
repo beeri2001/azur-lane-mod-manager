@@ -32,12 +32,11 @@ public static partial class DisplayableText
         public const string Approved = "Approved";
         public const string MarkAllApproved = "Mark all as approved";
         public const string Name = "Name";
-        public const string Category = "Category";
-        public const string SubCategory = "How it is animated";
         public const string Files = "Files";
 
         // The ship picker: the mod's ships as chips, and the ships found for what is typed.
-        public const string ShipSearch = "Type a ship's name to choose it";
+        public const string SetShip = "Set ship";
+        public const string AddShip = "Add ship";
         public const string RemoveShip = "Remove the ship";
         public const string NoShipFound = "No ship has that name.";
 

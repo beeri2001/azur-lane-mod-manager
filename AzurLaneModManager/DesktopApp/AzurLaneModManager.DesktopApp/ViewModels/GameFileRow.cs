@@ -13,7 +13,9 @@ public sealed class GameFileRow
     {
         [EditedModFileProblem.NotBundle] = DisplayableText.ModEditing.FileNotBundle,
         [EditedModFileProblem.Damaged] = DisplayableText.ModEditing.FileDamaged,
-        [EditedModFileProblem.Unreadable] = DisplayableText.ModEditing.FileUnreadable
+        [EditedModFileProblem.Unreadable] = DisplayableText.ModEditing.FileUnreadable,
+        [EditedModFileProblem.OtherKind] = DisplayableText.ModEditing.FileOtherKind,
+        [EditedModFileProblem.UnsupportedKind] = DisplayableText.ModEditing.FileUnsupportedKind
     };
 
     public EditedModFile File { get; }

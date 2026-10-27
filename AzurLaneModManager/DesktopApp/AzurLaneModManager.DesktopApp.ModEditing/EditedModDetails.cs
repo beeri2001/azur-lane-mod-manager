@@ -1,5 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing;
 
@@ -80,9 +81,11 @@ public sealed class EditedModDetails
     /// Add the bundle at <paramref name="sourcePath"/> on this PC. Its game path is <paramref name="bundleGamePath"/>, the
     /// one the bundle names inside it ("painting/duyisibao"), whatever the file is called and wherever it is
     /// (<see cref="EditedModFile.IsNamedOtherwise"/> says when that differs). A bundle whose game path the mod has already
-    /// replaces that file. A bundle that names no game directory is damaged (<see cref="AddUnusableFile"/>).
+    /// replaces that file. A bundle that names no game directory is damaged, and one that is not of the mod's
+    /// <see cref="Category"/> (as <paramref name="categoryClassifier"/> says), or that no category claims, is refused
+    /// (<see cref="AddUnusableFile"/>).
     /// </summary>
-    public void AddFile(string sourcePath, string bundleGamePath)
+    public void AddFile(string sourcePath, string bundleGamePath, ModCategoryClassifier categoryClassifier)
     {
         int separatorIndex = bundleGamePath.LastIndexOf('/');
         if (separatorIndex <= 0 || separatorIndex == bundleGamePath.Length - 1)
@@ -93,6 +96,19 @@ public sealed class EditedModDetails
 
         string fileName = bundleGamePath[(separatorIndex + 1)..];
         string gameDirectory = bundleGamePath[..separatorIndex].ToLowerInvariant();
+        string? fileCategory = categoryClassifier.Classify(gameDirectory, fileName);
+        if (fileCategory is null)
+        {
+            AddUnusableFile(sourcePath, EditedModFileProblem.UnsupportedKind);
+            return;
+        }
+
+        if (fileCategory != Category)
+        {
+            AddUnusableFile(sourcePath, EditedModFileProblem.OtherKind);
+            return;
+        }
+
         string parentDirectoryName = Path.GetFileName(Path.GetDirectoryName(sourcePath)) ?? string.Empty;
         string? directoryGameDirectory = KnownGameDirectories.FindGameDirectoryPrefix(parentDirectoryName);
         // Its name says another file, or the game directory it is in says another one.
@@ -116,6 +132,25 @@ public sealed class EditedModDetails
 
     public void RemoveFile(EditedModFile file) =>
         _files.Remove(file);
+
+    /// <summary>
+    /// Give a skin that has no ship the one its bundles name (<see cref="SkinShipFinder"/>), as the importer does; the
+    /// ships of any other mod, and of a skin that has one, stay. Returns whether a ship was found.
+    /// </summary>
+    public bool FindShips(SkinShipFinder shipFinder, ShipIndex ships)
+    {
+        if (Category != ModConstants.Categories.Skin || ShipIds.Count > 0)
+            return false;
+
+        IEnumerable<string> bundleNameQuery =
+            from file in _files
+            where file.Problem is null
+            select file.FileName;
+
+        ShipIds = shipFinder.FindShipIds(bundleNameQuery, ships);
+
+        return ShipIds.Count > 0;
+    }
 
     /// <summary>
     /// The image at <paramref name="sourcePath"/> on this PC becomes the preview.

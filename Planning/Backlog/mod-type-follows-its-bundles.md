@@ -1,6 +1,6 @@
 # A mod's type follows its bundles
 
-- **Status:** Being built (2026-10-27): steps 1 and 2 of 4 done
+- **Status:** Done (2026-10-27)
 - **Origin:** user, 2026-10-27, after the ship picker was built
 - **Related:** [determine-ship-from-files.md](determine-ship-from-files.md), [mod-groups.md](mod-groups.md),
   [assetbundles-directory-survey.md](assetbundles-directory-survey.md), [../importer.md](../importer.md),
@@ -64,6 +64,11 @@ are: their game path has to come from the file name, not from inside the file.
    separate proposed mods (`ManualReviewReason.SplitByType`; files with different base names were already split into
    skins first), and gives a file no type claims an issue (`ImportIssueReason.UnsupportedKind`). The review shows
    both; the type pickers are step 3.
-3. **Desktop:** the type and animation become labels in the review and on the details page; the details page refuses a
-   file of another type or of none, and finds a skin's ship.
-4. **Docs:** [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md).
+3. **Desktop** (done): the type and animation are chips that only show in the review and on the details page; the details page
+   refuses an added file of another type or of none (`EditedModFileProblem.OtherKind` and `UnsupportedKind`, listed
+   like an unusable file) and gives a skin without a ship the one its added files name (`EditedModDetails.FindShips`).
+   Adding files also gives back a skin's ship that was cleared by hand (the search the user typed is cleared with it).
+   `ModShipChooser.KeepFor` and `ShipPicker.ChangeCategory` went with the pickers. What is left of the type, subcategory
+   and tags: [mod-type-subcategory-and-tags-overlap.md](mod-type-subcategory-and-tags-overlap.md). Checked in the Windows Sandbox: the
+   details page shows both as chips.
+4. **Docs** (done): [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md).

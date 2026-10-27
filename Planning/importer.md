@@ -151,7 +151,7 @@ in with the functionality make it hard to read what each part does):
   is left over in a mod directory.
 - `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `ModNameRules` (name and variant
   names), `ModCategoryRules` (category, subcategory and tags from the bundles; how a skin is animated is
-  `SkinAnimationClassifier` in Mods, which the desktop app's review and mod details use too when a mod becomes a skin).
+  `SkinAnimationClassifier` in Mods; the desktop app only shows both, they are not chosen there).
   A bundle's base name is `BundleNameParser` in AzurLaneFiles; the type of mod a file belongs to (`ModCategoryClassifier`)
   and a skin's ship (`SkinShipFinder`) are in Mods, for the desktop app's details page too.
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts) and `BundlePlacer` (leaves out of
