@@ -36,6 +36,11 @@ public static partial class DisplayableText
         public const string SubCategory = "How it is animated";
         public const string Files = "Files";
 
+        // The ship picker: the mod's ships as chips, and the ships found for what is typed.
+        public const string ShipSearch = "Type a ship's name to choose it";
+        public const string RemoveShip = "Remove the ship";
+        public const string NoShipFound = "No ship has that name.";
+
         /// <summary>
         /// A file of an exported mod that changed since the export: "AssetBundles/painting/x · changed".
         /// </summary>
@@ -189,7 +194,7 @@ public static partial class DisplayableText
         public const string ProblemCategoryUnknown = "Its category is not one the app knows; choose one.";
         public const string ProblemSubCategoryMissing = "Choose how the skin is animated.";
         public const string ProblemSubCategoryUnknown = "Its subcategory does not fit its category; choose again.";
-        public const string ProblemShipMissing = "Its ship could not be found from its files; choose the ship this skin is for.";
+        public const string ProblemShipMissing = "Choose the ship this skin is for.";
         public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
         public const string ChangeNoPreview = "no preview";

@@ -37,7 +37,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModMetadataProblem.CategoryMissing] = DisplayableText.ModEditing.ProblemCategoryMissing,
         [ModMetadataProblem.CategoryUnknown] = DisplayableText.ModEditing.ProblemCategoryUnknown,
         [ModMetadataProblem.SubCategoryMissing] = DisplayableText.ModEditing.ProblemSubCategoryMissing,
-        [ModMetadataProblem.SubCategoryUnknown] = DisplayableText.ModEditing.ProblemSubCategoryUnknown
+        [ModMetadataProblem.SubCategoryUnknown] = DisplayableText.ModEditing.ProblemSubCategoryUnknown,
+        [ModMetadataProblem.ShipMissing] = DisplayableText.ModEditing.ProblemShipMissing,
+        [ModMetadataProblem.MoreThanOneShip] = DisplayableText.ModEditing.ProblemMoreThanOneShip
     };
 
     private static readonly IReadOnlyDictionary<ModFilesProblem, string> FileProblemTexts = new Dictionary<ModFilesProblem, string>
@@ -230,10 +232,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The names of the mod's ships, or that it has none.
+    /// The mod's ships, as the page's copy has them.
     /// </summary>
-    public string Ships =>
-        _details is null || _details.ShipIds.Count == 0 ? DisplayableText.DesktopLibrary.NoShips : _shipNameFormatter.FormatNames(_details.ShipIds, _shipService.Index);
+    public ShipPicker Ships { get; }
 
     public string Description
     {
@@ -475,6 +476,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
         ShipService shipService,
+        ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
         PreviewEditorViewModel previewEditorViewModel,
         IEventBus eventBus,
@@ -519,6 +521,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         RelayCommand selectSubCategoryCommand = new RelayCommand(SelectSubCategory, null, errorReporter, "Choosing a skin's subcategory");
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
+        Ships = new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
+        Ships.Changed += OnShipsChosen;
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
@@ -669,7 +673,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowDetails()
     {
         OnPropertyChanged(nameof(Name));
-        OnPropertyChanged(nameof(Ships));
+        Ships.Show(_details?.ShipIds ?? [], _details?.Category ?? string.Empty);
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(Authors));
         OnPropertyChanged(nameof(Source));
@@ -785,8 +789,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         Card?.Update(Card.Mod, shipsChanged.Index);
         ShowSummary(_details.Mod);
-        OnPropertyChanged(nameof(Ships));
+        Ships.ShowShips(shipsChanged.Index);
     }
+
+    private void OnShipsChosen(object? sender, EventArgs eventArgs) =>
+        EditDetails(details => details.ShipIds = Ships.ShipIds.ToList());
 
     // What follows from whether a save or a delete runs.
     private void OnEditableChanged()
@@ -802,7 +809,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPreviewEditorAvailabilityChanged();
     }
 
-    // The name's problem first, then the kind's, as the import review has them, then the files'.
+    // The name's problem first, then the kind's and the ships', as the import review has them, then the files'.
     private List<string> FindProblems(EditedModDetails details)
     {
         List<string> problems = [];
@@ -824,6 +831,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         List<string> kindProblems = kindProblemQuery.ToList();
         List<string> fileProblems = fileProblemQuery.ToList();
         problems.AddRange(kindProblems);
+
+        ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(details.Category, details.ShipIds);
+        if (shipProblem is not null)
+            problems.Add(ProblemTexts[shipProblem.Value]);
+
         problems.AddRange(fileProblems);
 
         return problems;
@@ -1142,6 +1154,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
                 : serverSubCategory;
         }
 
+        Ships.ChangeCategory(category);
+        _details.ShipIds = Ships.ShipIds.ToList();
         ShowKind();
         CheckDetails();
     }

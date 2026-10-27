@@ -1,7 +1,7 @@
 # A table of Azur Lane's ships
 
 - **Status:** In progress: the data, the Api fetching it into its own ship catalog and `GET /ships` are built
-  (2026-10-23), both apps get the ships, and mods refer to them by id; choosing them is not built
+  (2026-10-23), both apps get the ships, and mods refer to them by id; the desktop app chooses them (2026-10-27)
 - **Origin:** user, 2026-10-21, as the step after the bundle research
 - **Related:** [bundle-contents-research.md](bundle-contents-research.md), [determine-ship-from-files.md](determine-ship-from-files.md),
   [../api.md](../api.md) ("Ship catalog"), [../domain-model.md](../domain-model.md) ("Ships")
@@ -33,11 +33,10 @@ English name and Japanese name, and its skins, each with the key the game's bund
   [../api.md](../api.md), "Ship catalog".
 - Both apps get the ships from `GET /ships`: the desktop app each time it finds the mod server, the phone into a copy of
   its own each time it finds the Api (user, 2026-10-23: both read `/ships`, the phone keeps a copy).
-- A mod refers to its ships by id (`Mod.ShipIds`), and the importer finds a skin's ship from its bundles; see
+- A mod refers to its ships by id (`Mod.ShipIds`), the importer finds a skin's ship from its bundles, and the desktop
+  app's import review and details page choose a mod's ships (2026-10-27); see
   [determine-ship-from-files.md](determine-ship-from-files.md).
 
 ## Open points
 
 - The `fetchable-resources` tag is pushed, but an Api can only fetch the ships while the repository is public.
-- Choosing a mod's ships in the import review and on the details page
-  ([determine-ship-from-files.md](determine-ship-from-files.md)).

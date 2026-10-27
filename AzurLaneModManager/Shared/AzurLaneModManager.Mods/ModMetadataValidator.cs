@@ -2,7 +2,8 @@ namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// The rules a mod's metadata follows, the same for every client that sends a mod to the mod server (the import review,
-/// the editing of a mod): a name, a known category, and for a skin a known subcategory. Names are compared ignoring
+/// the editing of a mod): a name, a known category, for a skin a known subcategory, and for a skin exactly one ship
+/// (<see cref="FindShipProblem"/>). Names are compared ignoring
 /// leading and trailing spaces, which are not sent, and letter case, so the library never holds two mods told apart only
 /// by it. Whether a name is taken is the caller's to check, with <see cref="NameComparer"/>.
 /// </summary>
@@ -42,6 +43,21 @@ public sealed class ModMetadataValidator
             problems.Add(kindProblem.Value);
 
         return problems;
+    }
+
+    /// <summary>
+    /// The problem with the ships <paramref name="shipIds"/> of a mod of <paramref name="category"/>, or null when there
+    /// is none: a skin is for exactly one ship, any other mod for any number.
+    /// </summary>
+    public ModMetadataProblem? FindShipProblem(string category, IReadOnlyCollection<int> shipIds)
+    {
+        if (category != ModConstants.Categories.Skin)
+            return null;
+
+        if (shipIds.Count == 0)
+            return ModMetadataProblem.ShipMissing;
+
+        return shipIds.Count > 1 ? ModMetadataProblem.MoreThanOneShip : null;
     }
 
     /// <summary>

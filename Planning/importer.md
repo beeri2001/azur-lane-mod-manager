@@ -171,7 +171,7 @@ recognizer, so it never gets that issue itself.
 ## The review (2026-10-17)
 
 The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name,
-category, subcategory; the ships are shown, and chosen in the next step of the ship work), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
+category, subcategory, ships, chosen as `ModShipChooser` says), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
 checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once; called "Approved" since 2026-10-20). Until
 2026-10-22 the user also picked the game directory of a loose bundle there; its bundle gives it now.
 

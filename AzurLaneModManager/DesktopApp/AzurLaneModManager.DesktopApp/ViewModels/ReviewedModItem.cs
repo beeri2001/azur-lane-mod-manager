@@ -62,8 +62,6 @@ public sealed class ReviewedModItem : ObservableObject
     ];
 
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
-    private readonly ShipNameFormatter _shipNameFormatter;
-    private string _ships = string.Empty;
     private ModReviewState _state = ModReviewState.Ready;
     private string? _problem;
     private bool _isSelected;
@@ -92,13 +90,9 @@ public sealed class ReviewedModItem : ObservableObject
     }
 
     /// <summary>
-    /// The names of the mod's ships, or that it has none.
+    /// The mod's ships, chosen by the user; a skin's comes from its bundles when they name one ship.
     /// </summary>
-    public string Ships
-    {
-        get => _ships;
-        private set => SetProperty(ref _ships, value);
-    }
+    public ShipPicker Ships { get; }
 
     public bool IsIncluded
     {
@@ -234,12 +228,11 @@ public sealed class ReviewedModItem : ObservableObject
         set => SetProperty(ref _isCreatingPreview, value);
     }
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, SkinAnimationClassifier skinAnimationClassifier, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, SkinAnimationClassifier skinAnimationClassifier, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
         _skinAnimationClassifier = skinAnimationClassifier;
-        _shipNameFormatter = shipNameFormatter;
         LastFailure = lastFailure;
 
         RelayCommand selectCategoryCommand = new RelayCommand(SelectCategory, null, errorReporter, "Choosing a mod's category");
@@ -247,15 +240,17 @@ public sealed class ReviewedModItem : ObservableObject
 
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
+        Ships = new ShipPicker(shipChooser, shipNameFormatter, ships, errorReporter);
+        Ships.Show(mod.Draft.ShipIds, mod.Draft.Category);
+        Ships.Changed += OnShipsChosen;
         ShowKind();
-        ShowShips(ships);
     }
 
     /// <summary>
-    /// Show the names of the mod's ships as <paramref name="ships"/> has them.
+    /// Name the mod's ships as <paramref name="ships"/> has them, and search in them from now on.
     /// </summary>
     public void ShowShips(ShipIndex ships) =>
-        Ships = Mod.Draft.ShipIds.Count == 0 ? DisplayableText.DesktopLibrary.NoShips : _shipNameFormatter.FormatNames(Mod.Draft.ShipIds, ships);
+        Ships.ShowShips(ships);
 
     /// <summary>
     /// Give the mod the preview created from its bundles at <paramref name="path"/>
@@ -336,7 +331,15 @@ public sealed class ReviewedModItem : ObservableObject
         else if (string.IsNullOrEmpty(Mod.Draft.SubCategory))
             Mod.Draft.SubCategory = _skinAnimationClassifier.Classify(Mod.Files.Select(file => file.GameDirectory));
 
+        Ships.ChangeCategory(category);
+        Mod.Draft.ShipIds = Ships.ShipIds.ToList();
         ShowKind();
+        OnChanged();
+    }
+
+    private void OnShipsChosen(object? sender, EventArgs eventArgs)
+    {
+        Mod.Draft.ShipIds = Ships.ShipIds.ToList();
         OnChanged();
     }
 

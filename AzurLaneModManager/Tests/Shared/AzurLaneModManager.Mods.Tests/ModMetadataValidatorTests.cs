@@ -59,4 +59,18 @@ public sealed class ModMetadataValidatorTests
         Assert.True(_validator.NameComparer.Equals(name, "BELFAST · MAID"));
         Assert.False(_validator.NameComparer.Equals(name, "Belfast · Maid 2"));
     }
+
+    [Theory]
+    [InlineData(ModConstants.Categories.Skin, 0, ModMetadataProblem.ShipMissing)]
+    [InlineData(ModConstants.Categories.Skin, 1, null)]
+    [InlineData(ModConstants.Categories.Skin, 2, ModMetadataProblem.MoreThanOneShip)]
+    [InlineData(ModConstants.Categories.LoadingScreen, 0, null)]
+    [InlineData(ModConstants.Categories.LoadingScreen, 3, null)]
+    [InlineData(ModConstants.Categories.LoginScreen, 2, null)]
+    public void ASkinIsForExactlyOneShipAndAnyOtherModForAnyNumber(string category, int shipCount, ModMetadataProblem? expectedProblem)
+    {
+        List<int> shipIds = Enumerable.Range(1, shipCount).ToList();
+
+        Assert.Equal(expectedProblem, _validator.FindShipProblem(category, shipIds));
+    }
 }

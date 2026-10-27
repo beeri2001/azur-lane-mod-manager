@@ -14,5 +14,11 @@ public sealed class ShipNameFormatter
     /// Atago"; empty for no ship.
     /// </summary>
     public string FormatNames(IEnumerable<int> shipIds, ShipIndex ships) =>
-        DisplayableText.Mod.ShipNames(shipIds.Select(shipId => ships.FindName(shipId) ?? DisplayableText.Mod.UnknownShip(shipId)));
+        DisplayableText.Mod.ShipNames(shipIds.Select(shipId => FormatName(shipId, ships)));
+
+    /// <summary>
+    /// The name of the ship <paramref name="shipId"/> as <paramref name="ships"/> has it.
+    /// </summary>
+    public string FormatName(int shipId, ShipIndex ships) =>
+        ships.FindName(shipId) ?? DisplayableText.Mod.UnknownShip(shipId);
 }

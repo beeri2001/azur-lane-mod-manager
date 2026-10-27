@@ -19,7 +19,9 @@ public sealed class ImportReviewValidator
         [ModMetadataProblem.CategoryMissing] = ModReviewProblem.CategoryMissing,
         [ModMetadataProblem.CategoryUnknown] = ModReviewProblem.CategoryUnknown,
         [ModMetadataProblem.SubCategoryMissing] = ModReviewProblem.SubCategoryMissing,
-        [ModMetadataProblem.SubCategoryUnknown] = ModReviewProblem.SubCategoryUnknown
+        [ModMetadataProblem.SubCategoryUnknown] = ModReviewProblem.SubCategoryUnknown,
+        [ModMetadataProblem.ShipMissing] = ModReviewProblem.ShipMissing,
+        [ModMetadataProblem.MoreThanOneShip] = ModReviewProblem.MoreThanOneShip
     };
 
     private readonly ModMetadataValidator _metadataValidator;
@@ -92,11 +94,9 @@ public sealed class ImportReviewValidator
         List<ModReviewProblem> kindProblems = kindProblemQuery.ToList();
         problems.AddRange(kindProblems);
 
-        bool isSkin = mod.Draft.Category == ModConstants.Categories.Skin;
-        if (isSkin && mod.Draft.ShipIds.Count == 0)
-            problems.Add(ModReviewProblem.ShipMissing);
-        else if (isSkin && mod.Draft.ShipIds.Count > 1)
-            problems.Add(ModReviewProblem.MoreThanOneShip);
+        ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(mod.Draft.Category, mod.Draft.ShipIds);
+        if (shipProblem is not null)
+            problems.Add(ReviewProblemsByMetadataProblem[shipProblem.Value]);
 
         if (mod.NeedsCheck && !mod.IsChecked)
             problems.Add(ModReviewProblem.NotChecked);

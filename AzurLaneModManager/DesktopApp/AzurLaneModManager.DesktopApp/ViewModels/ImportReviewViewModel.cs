@@ -95,6 +95,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly FailedUploadService _failedUploadService;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ShipService _shipService;
+    private readonly ModShipChooser _shipChooser;
     private readonly ShipNameFormatter _shipNameFormatter;
     private readonly BundlePreviewCreator _bundlePreviewCreator;
     private readonly CreatedPreviewStorage _createdPreviewStorage;
@@ -363,6 +364,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         FailedUploadService failedUploadService,
         SkinAnimationClassifier skinAnimationClassifier,
         ShipService shipService,
+        ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
         BundlePreviewCreator bundlePreviewCreator,
         CreatedPreviewStorage createdPreviewStorage,
@@ -381,6 +383,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _failedUploadService = failedUploadService;
         _skinAnimationClassifier = skinAnimationClassifier;
         _shipService = shipService;
+        _shipChooser = shipChooser;
         _shipNameFormatter = shipNameFormatter;
         _bundlePreviewCreator = bundlePreviewCreator;
         _createdPreviewStorage = createdPreviewStorage;
@@ -410,7 +413,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _shipService.Index, _skinAnimationClassifier, _shipNameFormatter, _errorReporter, null);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _shipService.Index, _skinAnimationClassifier, _shipChooser, _shipNameFormatter, _errorReporter, null);
 
         List<ReviewedModItem> mods = query.ToList();
 
@@ -428,7 +431,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in mods
-            select new ReviewedModItem(mod.Mod, [], _shipService.Index, _skinAnimationClassifier, _shipNameFormatter, _errorReporter, mod.LastFailure);
+            select new ReviewedModItem(mod.Mod, [], _shipService.Index, _skinAnimationClassifier, _shipChooser, _shipNameFormatter, _errorReporter, mod.LastFailure);
 
         List<ReviewedModItem> items = query.ToList();
 

@@ -166,6 +166,70 @@
                                 Margin="0,0,8,8" />
         </DataTemplate>
 
+        <!-- One of the mod's ships, with its own cross that removes it. The gap to the next one is the padding around the
+             chip, so the wrapping rows measure it. -->
+        <DataTemplate x:Key="ShipTemplate"
+                      x:DataType="viewModels:ShipChip">
+            <ContentView Padding="0,0,8,8">
+                <Border Style="{StaticResource SecondaryButton}"
+                        Padding="12,0,4,0"
+                        HeightRequest="30">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="15" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="{Binding Name}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                        <Label Text="{x:Static theme:AppIcons.X}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="14"
+                               WidthRequest="22"
+                               HeightRequest="22"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
+                               SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShip}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Command}"
+                                                      CommandParameter="{Binding}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                </Border>
+            </ContentView>
+        </DataTemplate>
+
+        <!-- A ship found for what is typed, chosen by tapping it. -->
+        <DataTemplate x:Key="ShipChoiceTemplate"
+                      x:DataType="viewModels:ShipChip">
+            <ContentView Padding="0,0,8,8">
+                <Border Padding="8,0,12,0"
+                        HeightRequest="30"
+                        StrokeThickness="1"
+                        Stroke="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}"
+                        BackgroundColor="Transparent">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="15" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding Command}"
+                                              CommandParameter="{Binding}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="4">
+                        <Label Text="+"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        <Label Text="{Binding Name}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </ContentView>
+        </DataTemplate>
+
         <!-- A file that changed since the export, or is missing, in the colour of the mod's "Needs a look" pip. -->
         <DataTemplate x:Key="FileTemplate"
                       x:DataType="viewModels:ReviewedFileLine">
@@ -495,30 +559,42 @@
                     <Border Style="{StaticResource Card}"
                             Padding="14">
                         <VerticalStackLayout Spacing="14">
-                            <Grid ColumnDefinitions="*,*"
-                                  ColumnSpacing="12">
-                                <VerticalStackLayout Grid.Column="0"
-                                                     Spacing="6">
-                                    <Label Text="{x:Static texts:DisplayableText+Import.Name}"
-                                           Style="{StaticResource SecondaryLabel}" />
-                                    <Border Style="{StaticResource TextField}">
-                                        <Entry Text="{Binding SelectedMod.Name}"
-                                               FontSize="14"
-                                               BackgroundColor="Transparent"
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Column="1"
-                                                     Spacing="6">
-                                    <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ships}"
-                                           Style="{StaticResource SecondaryLabel}" />
-                                    <Border Style="{StaticResource TextField}">
-                                        <Label Text="{Binding SelectedMod.Ships}"
-                                               FontSize="14"
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                </VerticalStackLayout>
-                            </Grid>
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+Import.Name}"
+                                       Style="{StaticResource SecondaryLabel}" />
+                                <Border Style="{StaticResource TextField}">
+                                    <Entry Text="{Binding SelectedMod.Name}"
+                                           FontSize="14"
+                                           BackgroundColor="Transparent"
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <!--#region Ships -->
+                            <!-- The mod's ships as chips, then the search box, and under it the ships found for what is
+                                 typed. -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ships}"
+                                       Style="{StaticResource SecondaryLabel}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.Ships.ChosenShips}"
+                                            BindableLayout.ItemTemplate="{StaticResource ShipTemplate}" />
+                                <Border Style="{StaticResource TextField}">
+                                    <Entry Text="{Binding SelectedMod.Ships.SearchText}"
+                                           Placeholder="{x:Static texts:DisplayableText+Import.ShipSearch}"
+                                           ReturnCommand="{Binding SelectedMod.Ships.ChooseFirstCommand}"
+                                           FontSize="14"
+                                           BackgroundColor="Transparent"
+                                           VerticalOptions="Center" />
+                                </Border>
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.Ships.Choices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ShipChoiceTemplate}" />
+                                <Label Text="{x:Static texts:DisplayableText+Import.NoShipFound}"
+                                       IsVisible="{Binding SelectedMod.Ships.HasNoChoice}"
+                                       Style="{StaticResource SecondaryLabel}" />
+                            </VerticalStackLayout>
+                            <!--#endregion -->
 
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+Import.Category}"

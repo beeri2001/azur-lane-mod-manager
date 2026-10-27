@@ -136,6 +136,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ModMetadataValidator>();
+        builder.Services.AddSingleton<ModShipChooser>();
         builder.Services.AddSingleton<SkinAnimationClassifier>();
         builder.Services.AddSingleton<UnityBundleSignatureChecker>();
         builder.Services.AddSingleton<UnityBundleIdentityReader>();

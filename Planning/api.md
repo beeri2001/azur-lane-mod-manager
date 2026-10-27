@@ -310,7 +310,7 @@ is built into the Api (user, 2026-10-23):
   names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is
   the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
   catalog, as the desktop app's import does.
-- Not built yet: choosing the ships in the import review and on the details page (see
+- The desktop app's import review and details page choose a mod's ships (since 2026-10-27; see
   [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
 
 ## Fetchable resources

@@ -76,7 +76,7 @@
         </Style>
         <!--#endregion -->
 
-        <!--#region Choice, tag, problem and file templates -->
+        <!--#region Choice, tag, ship, problem and file templates -->
         <!-- A choice in the page's own colours (the shared ChoiceView follows the theme, and this page is always dark). The
              choices wrap; the gap to the next one is the padding around it, as for the tags. -->
         <DataTemplate x:Key="ChoiceTemplate"
@@ -144,6 +144,72 @@
                                                       CommandParameter="{Binding}" />
                             </Label.GestureRecognizers>
                         </Label>
+                    </HorizontalStackLayout>
+                </Border>
+            </ContentView>
+        </DataTemplate>
+
+        <!-- One of the mod's ships, as a tag, with its own cross that removes it. -->
+        <DataTemplate x:Key="ShipTemplate"
+                      x:DataType="viewModels:ShipChip">
+            <ContentView Padding="0,0,8,8">
+                <Border Padding="12,0,4,0"
+                        HeightRequest="30"
+                        StrokeThickness="0"
+                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="15" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="{Binding Name}"
+                               FontSize="13"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                        <Label Text="{x:Static theme:AppIcons.X}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="14"
+                               WidthRequest="22"
+                               HeightRequest="22"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                               SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShip}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Command}"
+                                                      CommandParameter="{Binding}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                </Border>
+            </ContentView>
+        </DataTemplate>
+
+        <!-- A ship found for what is typed, chosen by tapping it; a plus says so. -->
+        <DataTemplate x:Key="ShipChoiceTemplate"
+                      x:DataType="viewModels:ShipChip">
+            <ContentView Padding="0,0,8,8">
+                <Border Padding="8,0,12,0"
+                        HeightRequest="30"
+                        StrokeThickness="1"
+                        Stroke="{x:Static theme:AppColors.DetailsControl}"
+                        BackgroundColor="Transparent">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="15" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding Command}"
+                                              CommandParameter="{Binding}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="4">
+                        <Label Text="+"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                        <Label Text="{Binding Name}"
+                               FontSize="13"
+                               VerticalOptions="Center"
+                               TextColor="{x:Static theme:AppColors.DetailsText}" />
                     </HorizontalStackLayout>
                 </Border>
             </ContentView>
@@ -393,14 +459,25 @@
                                     <Entry Text="{Binding Name}" />
                                 </Border>
                             </VerticalStackLayout>
+                            <!-- The mod's ships as chips, then the search box, and under it the ships found for what is
+                                 typed. -->
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Ships}"
                                        Style="{StaticResource FieldName}" />
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding Ships.ChosenShips}"
+                                            BindableLayout.ItemTemplate="{StaticResource ShipTemplate}" />
                                 <Border Style="{StaticResource TextField}">
-                                    <Label Text="{Binding Ships}"
-                                           Style="{StaticResource FieldValue}"
-                                           VerticalOptions="Center" />
+                                    <Entry Text="{Binding Ships.SearchText}"
+                                           Placeholder="{x:Static texts:DisplayableText+Import.ShipSearch}"
+                                           ReturnCommand="{Binding Ships.ChooseFirstCommand}" />
                                 </Border>
+                                <FlexLayout Wrap="Wrap"
+                                            BindableLayout.ItemsSource="{Binding Ships.Choices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ShipChoiceTemplate}" />
+                                <Label Text="{x:Static texts:DisplayableText+Import.NoShipFound}"
+                                       IsVisible="{Binding Ships.HasNoChoice}"
+                                       Style="{StaticResource FieldName}" />
                             </VerticalStackLayout>
                             <!--#endregion -->
 

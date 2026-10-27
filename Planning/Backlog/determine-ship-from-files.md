@@ -1,6 +1,6 @@
 # Determine a mod's ship from its files
 
-- **Status:** In progress: a skin's ship is found from its bundles and shown (2026-10-23); choosing the ships is next
+- **Status:** Done (2026-10-27)
 - **Origin:** user, 2026-10-18, while testing the import review
 - **Related:** [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md),
   [ships-reference-data.md](ships-reference-data.md)
@@ -29,9 +29,12 @@ name before ` - `. A mod's ship is to come from the mod itself, and otherwise fr
   the name is no longer read for a ship.
 - The review's `ModReviewProblem.ShipMissing` and `MoreThanOneShip`.
 - Both apps show the ships' names (English, else Japanese, else "Ship 30311") on the cards and the details pages, and
-  their search finds a mod by its ships' names in both languages. The import review and the details page show the names
-  read-only for now.
+  their search finds a mod by its ships' names in both languages.
 
-## Open
+## Done (2026-10-27)
 
-- Choosing the ships in the import review and on the details page, as decided above.
+- Choosing the ships in the desktop app's import review and on its details page, as decided above: `ModShipChooser`
+  (what a choice, a removal and a change of category do, and which ships the search offers) and the `ShipPicker` view
+  model with the same chips and search box on both pages (see [../desktop-app.md](../desktop-app.md)).
+- `ModMetadataValidator.FindShipProblem` holds the rule that a skin has exactly one ship, for the review and for the
+  details page, which cannot save a skin without it.
