@@ -129,7 +129,14 @@ public enum ImportIssueReason
     /// <summary>
     /// The preview of a mod whose files were all left out, so it is not proposed.
     /// </summary>
-    PreviewWithoutMod = 64
+    PreviewWithoutMod = 64,
+
+    /// <summary>
+    /// A file of a mod whose game path no type of mod claims yet (a background in "bg", for example); the mod is
+    /// proposed without it. <see cref="ImportIssue.Detail"/> is the game directory and file name its bundle names
+    /// ("bg/bg_10").
+    /// </summary>
+    UnsupportedKind = 65
 
     #endregion
 }

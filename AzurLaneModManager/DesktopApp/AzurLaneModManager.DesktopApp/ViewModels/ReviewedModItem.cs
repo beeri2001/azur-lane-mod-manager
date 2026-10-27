@@ -290,6 +290,9 @@ public sealed class ReviewedModItem : ObservableObject
         if (Mod.CheckReasons.Contains(ManualReviewReason.SplitFromDump))
             reasons.Add(DisplayableText.Import.ProblemNotChecked);
 
+        if (Mod.CheckReasons.Contains(ManualReviewReason.SplitByType))
+            reasons.Add(DisplayableText.Import.ProblemSplitByType);
+
         if (Mod.CheckReasons.Contains(ManualReviewReason.FilesLeftOut))
             reasons.Add(DisplayableText.Import.ProblemFilesLeftOut(Mod.ProposedMod.LeftOutFilePaths.Count));
 

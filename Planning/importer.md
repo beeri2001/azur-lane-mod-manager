@@ -87,7 +87,8 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 4. **What cannot be a game file is left out** (`BundlePlacer`): a file without an extension that is not a Unity bundle
    (`NotUnityBundle`), a damaged one or one that names no game path (`DamagedBundle`), one that could not be opened
    (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`, the one first
-   by its path stays). Each gets an issue (`NotRecognized`); its mod is proposed without it, keeps its path
+   by its path stays), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
+   below). Each gets an issue (`NotRecognized`); its mod is proposed without it, keeps its path
    (`ProposedMod.LeftOutFilePaths`) and waits for the user's approval (`ManualReviewReason.FilesLeftOut`); a mod left
    without files is not proposed (user, 2026-10-22), and its preview gets an issue of its own (`PreviewWithoutMod`)
    unless a proposed mod shares it. A file that goes elsewhere than its name or directory says is
@@ -112,9 +113,14 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
 - Mod name: the directory name without trailing `[tags]`. Those tags are not used (user, 2026-10-03/04): a directory name
   says nothing reliable about the files.
 - Category and subcategory, from the bundles only, by the game directory each bundle goes to (not the name of the directory
-  it was imported from): all in `loadingbg` make a `loading-screen` mod, or `login-screen` when the name or a file
-  starts with `login`; otherwise a skin: `live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else
-  `static`.
+  it was imported from), by `ModCategoryClassifier` in Mods (user, 2026-10-27): a file in a skin's directories is a
+  skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
+  `login-screen` when its name starts with `login`, else a `loading-screen`. The mod's name decides nothing. A mod holds
+  files of one type: files of different types in one mod become one mod per type (`BundlePlacer`; the skin keeps the
+  name and the preview, the others get their type added to the name, `ManualReviewReason.SplitByType`); a file in any
+  other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
+  as it is not a type the manager supports yet. A bundle with another base name than its neighbours is split off as a
+  skin first (layout D), so this only applies to files that share a base name.
 - Tags, from the bundles in the same way (user, 2026-10-04): `live2d` with a live2d bundle, `dynamic` with a
   spinepainting bundle, both when it has both, none otherwise. Split mods get them too, from their own bundles.
 - Ships (since 2026-10-23): for a skin, the ship its bundles' names give (see "Open points", "The ship"); none otherwise.
@@ -162,8 +168,8 @@ in with the functionality make it hard to read what each part does):
   (`BundlePreview`, `BundlePreviewSource`) in `Models/Previews/`.
 - `Models/Reviewing/`: `ReviewedMod` (a proposed mod as the user reviews it: it edits the proposal's own
   `ModDraftStart`, no copy of its fields), `ModReviewProblem` and `ModReviewState`.
-- `ImportingConstants`: the importer's own names (file extensions, preview names, the login screen prefix). The game's names
-  and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants`, `KnownGameDirectories` and `ModConstants`.
+- `ImportingConstants`: the importer's own names (file extensions, preview names). The game's names
+  and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants` (with the login screen prefix), `KnownGameDirectories` and `ModConstants`.
 
 The services (the scanner, the recognizers, `ModDirectoryReader`) are instances; `ImportPlanner` creates them and
 passes each what it needs. A single chosen file goes through the same recognizers, as the only file of the

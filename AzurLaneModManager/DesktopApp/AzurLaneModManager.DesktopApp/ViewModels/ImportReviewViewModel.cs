@@ -82,7 +82,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.DamagedBundle] = _ => DisplayableText.Import.LeftOutDamagedBundle,
         [ImportIssueReason.UnreadableFile] = _ => DisplayableText.Import.LeftOutUnreadableFile,
         [ImportIssueReason.SameGamePath] = detail => DisplayableText.Import.LeftOutSameGamePath(detail ?? string.Empty),
-        [ImportIssueReason.PreviewWithoutMod] = _ => DisplayableText.Import.LeftOutPreviewWithoutMod
+        [ImportIssueReason.PreviewWithoutMod] = _ => DisplayableText.Import.LeftOutPreviewWithoutMod,
+        [ImportIssueReason.UnsupportedKind] = detail => DisplayableText.Import.LeftOutUnsupportedKind(detail ?? string.Empty)
     };
 
     private readonly INavigationService _navigationService;

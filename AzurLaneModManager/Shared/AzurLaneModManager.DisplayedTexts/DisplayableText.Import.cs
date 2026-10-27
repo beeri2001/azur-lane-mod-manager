@@ -144,6 +144,13 @@ public static partial class DisplayableText
         public const string LeftOutPreviewWithoutMod = "The preview of a mod none of whose files are usable game files";
 
         /// <summary>
+        /// A file of a kind of mod the manager cannot handle yet.
+        /// </summary>
+        /// <param name="gamePath">The game path its bundle names.</param>
+        public static string LeftOutUnsupportedKind(string gamePath) =>
+            $"The manager does not support that kind of mod yet: {gamePath}";
+
+        /// <summary>
         /// A file whose bundle is the same game file as another file of its mod, which the mod keeps.
         /// </summary>
         /// <param name="gamePath">The game path both bundles name.</param>
@@ -197,6 +204,7 @@ public static partial class DisplayableText
         public const string ProblemShipMissing = "Choose the ship this skin is for.";
         public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
+        public const string ProblemSplitByType = "Split from a mod with more than one kind of file, so its name has its kind added. Rename it if you like, and tick 'Approved'.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "the preview's placement reset to the middle";
 

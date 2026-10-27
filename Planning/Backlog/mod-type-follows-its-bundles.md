@@ -1,6 +1,6 @@
 # A mod's type follows its bundles
 
-- **Status:** Being built (2026-10-27): step 1 of 4 done
+- **Status:** Being built (2026-10-27): steps 1 and 2 of 4 done
 - **Origin:** user, 2026-10-27, after the ship picker was built
 - **Related:** [determine-ship-from-files.md](determine-ship-from-files.md), [mod-groups.md](mod-groups.md),
   [assetbundles-directory-survey.md](assetbundles-directory-survey.md), [../importer.md](../importer.md),
@@ -60,8 +60,10 @@ are: their game path has to come from the file name, not from inside the file.
 
 1. **Shared rules** (done): `ModCategoryClassifier` in Mods gives a file's type from its game directory and name, or
    none; `SkinShipFinder` moved to Mods and `BundleNameParser` (a bundle's base name) to AzurLaneFiles.
-2. **Importer:** classifies with the shared rules, splits files of different types into separate proposed mods, and
-   gives a file no type claims a problem.
+2. **Importer** (done): classifies with the shared rules (`BundlePlacer`), splits files of different types into
+   separate proposed mods (`ManualReviewReason.SplitByType`; files with different base names were already split into
+   skins first), and gives a file no type claims an issue (`ImportIssueReason.UnsupportedKind`). The review shows
+   both; the type pickers are step 3.
 3. **Desktop:** the type and animation become labels in the review and on the details page; the details page refuses a
    file of another type or of none, and finds a skin's ship.
 4. **Docs:** [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md).

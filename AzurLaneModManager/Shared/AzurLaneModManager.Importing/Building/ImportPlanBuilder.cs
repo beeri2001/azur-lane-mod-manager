@@ -140,7 +140,8 @@ internal sealed class ImportPlanBuilder
             [ImportIssueReason.DamagedBundle] = ImportIssueKind.NotRecognized,
             [ImportIssueReason.UnreadableFile] = ImportIssueKind.NotRecognized,
             [ImportIssueReason.SameGamePath] = ImportIssueKind.NotRecognized,
-            [ImportIssueReason.PreviewWithoutMod] = ImportIssueKind.Ignored
+            [ImportIssueReason.PreviewWithoutMod] = ImportIssueKind.Ignored,
+            [ImportIssueReason.UnsupportedKind] = ImportIssueKind.NotRecognized
         };
 
         // A file that is not a bundle, outside a game directory.

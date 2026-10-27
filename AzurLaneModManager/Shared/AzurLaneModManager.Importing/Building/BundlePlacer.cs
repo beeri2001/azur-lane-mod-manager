@@ -1,6 +1,8 @@
 using AzurLaneModManager.Bundles;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Scanning;
+using AzurLaneModManager.Importing.Rules;
+using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.Importing.Building;
 
@@ -21,6 +23,14 @@ internal sealed class BundlePlacer
         // Read, but naming no game path.
         [UnityBundleRead.Read] = ImportIssueReason.DamagedBundle
     };
+
+    // Which type of mod keeps the name of a mod split by type, then which follow.
+    private static readonly string[] CategoryOrder =
+    [
+        ModConstants.Categories.Skin,
+        ModConstants.Categories.LoadingScreen,
+        ModConstants.Categories.LoginScreen
+    ];
 
     private readonly UnityBundleIdentityReader _bundleReader;
 
@@ -68,6 +78,11 @@ internal sealed class BundlePlacer
                 plan.AddIssue(file.SourcePath, ImportIssueReason.SameGamePath, $"{placedFile.GameDirectory}/{placedFile.FileName}");
                 leftOutFilePaths.Add(file.SourcePath);
             }
+            else if (mod.Layout != ModLayout.MetadataFile && ModCategoryRules.GetCategory(placedFile) is null)
+            {
+                plan.AddIssue(file.SourcePath, ImportIssueReason.UnsupportedKind, $"{placedFile.GameDirectory}/{placedFile.FileName}");
+                leftOutFilePaths.Add(file.SourcePath);
+            }
             else
             {
                 placedFiles.Add(placedFile);
@@ -76,8 +91,32 @@ internal sealed class BundlePlacer
 
         if (placedFiles.Count == 0)
             plan.RemoveMod(mod);
-        else
+        else if (mod.Layout == ModLayout.MetadataFile)
             mod.PlaceFiles(ImportPlanBuilder.SortFiles(placedFiles), leftOutFilePaths);
+        else
+            PlaceFilesByType(mod, placedFiles, leftOutFilePaths, plan);
+    }
+
+    // A mod holds files of one type: the skin's files stay in the mod, which keeps the name and the preview, and the files
+    // of each other type become a mod of their own, named after it with the type added.
+    private static void PlaceFilesByType(ProposedMod mod, List<ProposedFile> placedFiles, List<string> leftOutFilePaths, ImportPlanBuilder plan)
+    {
+        IEnumerable<IGrouping<string, ProposedFile>> groupQuery =
+            from file in placedFiles
+            group file by ModCategoryRules.GetCategory(file)! into typeFiles
+            orderby Array.IndexOf(CategoryOrder, typeFiles.Key)
+            select typeFiles;
+
+        List<IGrouping<string, ProposedFile>> groups = groupQuery.ToList();
+        mod.PlaceFiles(ImportPlanBuilder.SortFiles(groups[0]), leftOutFilePaths);
+
+        if (groups.Count == 1)
+            return;
+
+        mod.AddManualReviewReason(ManualReviewReason.SplitByType);
+
+        foreach (IGrouping<string, ProposedFile> typeFiles in groups.Skip(1))
+            plan.AddMod(ProposedMod.Factory.CreateSplitByType(mod, $"{mod.ModDraft.Name} ({typeFiles.Key})", ImportPlanBuilder.SortFiles(typeFiles)));
     }
 
     // The preview of a mod that is not proposed is accounted for by an issue of its own, unless a proposed mod shares it

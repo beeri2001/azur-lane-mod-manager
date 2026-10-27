@@ -142,7 +142,7 @@ public sealed class ProposedMod
         if (Layout == ModLayout.MetadataFile)
             return;
 
-        (string category, string? subCategory) = ModCategoryRules.Classify(ModDraft.Name, files);
+        (string category, string? subCategory) = ModCategoryRules.Classify(files);
         ModDraft.Category = category;
         ModDraft.SubCategory = subCategory;
         ModDraft.Tags = ModCategoryRules.GetTags(files);
@@ -173,7 +173,7 @@ public sealed class ProposedMod
         /// </summary>
         internal static ProposedMod Create(string name, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout)
         {
-            (string category, string? subCategory) = ModCategoryRules.Classify(name, files);
+            (string category, string? subCategory) = ModCategoryRules.Classify(files);
 
             ModDraftStart draft = new ModDraftStart
             {
@@ -223,6 +223,17 @@ public sealed class ProposedMod
         {
             ProposedMod mod = Create(baseName, ImportPlanBuilder.SortFiles(files), null, sourcePath, layout);
             mod.AddManualReviewReason(ManualReviewReason.SplitFromDump);
+            return mod;
+        }
+
+        /// <summary>
+        /// A mod split off <paramref name="source"/>, which held files of more than one type: with the same source and
+        /// layout, without preview, and marked for a manual review because of its name.
+        /// </summary>
+        internal static ProposedMod CreateSplitByType(ProposedMod source, string name, IReadOnlyList<ProposedFile> files)
+        {
+            ProposedMod mod = Create(name, files, null, source.SourcePath, source.Layout);
+            mod.AddManualReviewReason(ManualReviewReason.SplitByType);
             return mod;
         }
     }
