@@ -1,0 +1,29 @@
+namespace AzurLaneModManager.AzurLaneFiles.Tests;
+
+public sealed class BundleNameParserTests
+{
+    private readonly BundleNameParser _parser = new BundleNameParser();
+
+    [Theory]
+    [InlineData("zengkehaijunshangjiang_2_n_rw_hx_tex", "zengkehaijunshangjiang_2")]
+    [InlineData("aersasi_bj1_tex", "aersasi")]
+    [InlineData("lituoliao_5-mesh", "lituoliao_5")]
+    [InlineData("tiancheng_cv_2_res", "tiancheng_cv_2")]
+    public void TheBaseNameLeavesOutThePartEndings(string bundleName, string expectedBaseName)
+    {
+        string baseName = _parser.GetBaseName(bundleName);
+
+        Assert.Equal(expectedBaseName, baseName);
+    }
+
+    [Theory]
+    [InlineData("gaoxiong_4_h")]
+    [InlineData("aidang_alter")]
+    [InlineData("_tex")]
+    public void EndingsThatAreSkinsOfTheirOwnAndANameThatIsOnlyAnEndingStay(string bundleName)
+    {
+        string baseName = _parser.GetBaseName(bundleName);
+
+        Assert.Equal(bundleName, baseName);
+    }
+}

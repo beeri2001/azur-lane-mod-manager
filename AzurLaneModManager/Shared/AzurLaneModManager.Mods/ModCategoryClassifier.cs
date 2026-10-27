@@ -1,0 +1,46 @@
+using AzurLaneModManager.AzurLaneFiles;
+
+namespace AzurLaneModManager.Mods;
+
+/// <summary>
+/// The type of mod a game file belongs to, judged by the game directory it goes to and its name, the same for the importer
+/// and for every screen where a mod's files change: a mod only holds files of its own type.
+/// </summary>
+public sealed class ModCategoryClassifier
+{
+    // The directories named by a skin's painting key.
+    private static readonly HashSet<string> SkinDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        AzurLaneFileConstants.BundleDirectories.Painting,
+        AzurLaneFileConstants.BundleDirectories.Paintings,
+        AzurLaneFileConstants.BundleDirectories.PaintingFace,
+        AzurLaneFileConstants.BundleDirectories.Live2D,
+        AzurLaneFileConstants.BundleDirectories.SpinePainting,
+        AzurLaneFileConstants.BundleDirectories.Char,
+        AzurLaneFileConstants.BundleDirectories.ShipModels,
+        AzurLaneFileConstants.BundleDirectories.ShipyardIcon,
+        AzurLaneFileConstants.BundleDirectories.HeroHorizontalIcon,
+        AzurLaneFileConstants.BundleDirectories.SquareIcon,
+        AzurLaneFileConstants.BundleDirectories.QIcon,
+        AzurLaneFileConstants.BundleDirectories.StoryIcon
+    };
+
+    /// <summary>
+    /// The category (<see cref="ModConstants.Categories"/>) of a mod with the file <paramref name="fileName"/> in the game
+    /// directory <paramref name="gameDirectory"/>: a skin in a skin's directories, a login screen in the loading
+    /// backgrounds directory when its name starts with "login", else a loading screen there. Null for a file of a type the
+    /// suite does not support yet.
+    /// </summary>
+    public string? Classify(string gameDirectory, string fileName)
+    {
+        if (SkinDirectories.Contains(gameDirectory))
+            return ModConstants.Categories.Skin;
+
+        if (!gameDirectory.Equals(AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return fileName.StartsWith(AzurLaneFileConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase)
+            ? ModConstants.Categories.LoginScreen
+            : ModConstants.Categories.LoadingScreen;
+    }
+}

@@ -18,6 +18,7 @@ public sealed class BundlePreviewCreator
     private readonly UnityPaintingReader _paintingReader;
     private readonly UnityPaintingComposer _composer;
     private readonly UnityTextureReader _textureReader;
+    private readonly BundleNameParser _bundleNameParser = new BundleNameParser();
 
     public BundlePreviewCreator(UnityPaintingReader paintingReader, UnityPaintingComposer composer, UnityTextureReader textureReader)
     {
@@ -80,13 +81,13 @@ public sealed class BundlePreviewCreator
         file.FileName.EndsWith(ImportingConstants.PaintingBundleSuffixes.Layer, StringComparison.OrdinalIgnoreCase);
 
     // The plain painting (its name its own base name) first, then by name.
-    private static int ComparePaintings(ProposedFile first, ProposedFile second)
+    private int ComparePaintings(ProposedFile first, ProposedFile second)
     {
         int byPlainness = IsPlain(second).CompareTo(IsPlain(first));
         return byPlainness != 0 ? byPlainness : string.CompareOrdinal(first.FileName, second.FileName);
 
-        static bool IsPlain(ProposedFile file) =>
-            BundleNameRules.GetBaseName(file.FileName) == file.FileName;
+        bool IsPlain(ProposedFile file) =>
+            _bundleNameParser.GetBaseName(file.FileName) == file.FileName;
     }
 
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>

@@ -15,6 +15,13 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// </summary>
 internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {
+    private readonly BundleNameParser _bundleNameParser;
+
+    internal LooseGameDirectoryRecognizer(BundleNameParser bundleNameParser)
+    {
+        _bundleNameParser = bundleNameParser;
+    }
+
     public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
     {
         IEnumerable<(ScannedDirectory GameDirectory, string GameDirectoryName)> gameDirectoryQuery =
@@ -57,7 +64,7 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 
         IEnumerable<IGrouping<string, ProposedFile>> skinQuery =
             from file in bundleQuery
-            group file by BundleNameRules.GetBaseName(file.FileName) into skin
+            group file by _bundleNameParser.GetBaseName(file.FileName) into skin
             select skin;
 
         List<IGrouping<string, ProposedFile>> skins = skinQuery.ToList();

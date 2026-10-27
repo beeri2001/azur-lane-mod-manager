@@ -57,5 +57,20 @@ public static class AzurLaneFileConstants
         public const string SquareIcon = "squareicon";
 
         public const string StoryIcon = "storyicon";
+
+        public const string Char = "char";
+
+        public const string ShipModels = "shipmodels";
+
+        public const string QIcon = "qicon";
+    }
+
+    /// <summary>
+    /// How the names of the bundles in <see cref="BundleDirectories.LoadingBackgrounds"/> start: login screens with
+    /// "login" (login, login_260924), the rest are loading screens (bg_10, bg_build_1).
+    /// </summary>
+    public static class LoadingBackgroundPrefixes
+    {
+        public const string Login = "login";
     }
 }

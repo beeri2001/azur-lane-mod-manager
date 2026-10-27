@@ -1,19 +1,20 @@
 using System.Text.RegularExpressions;
 
-namespace AzurLaneModManager.Importing.Rules;
+namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
-/// The base-name rule for splitting dumps (see the importer design, "Bundle names"): a bundle's name is a ship code,
-/// maybe a skin, and then endings for the parts of one skin. Bundles with the same base name belong to one skin.
+/// Reads the game's bundle names (see the importer design, "Bundle names"): a bundle's name is a ship code, maybe a skin,
+/// and then endings for the parts of one skin. Bundles with the same base name belong to one skin, whose painting key the
+/// base name is.
 /// </summary>
-internal static partial class BundleNameRules
+public sealed partial class BundleNameParser
 {
     /// <summary>
     /// The bundle name with the part endings removed from its end, repeatedly: "zengkehaijunshangjiang_2_n_rw_hx_tex"
     /// gives "zengkehaijunshangjiang_2", "aersasi_bj1_tex" gives "aersasi". Endings that are skins of their own, such as
     /// "_h" or "_alter", stay.
     /// </summary>
-    internal static string GetBaseName(string bundleName)
+    public string GetBaseName(string bundleName)
     {
         string baseName = bundleName;
         Match partEnding = PartEndingPattern().Match(baseName);

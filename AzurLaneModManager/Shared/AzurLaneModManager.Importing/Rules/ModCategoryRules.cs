@@ -51,6 +51,6 @@ internal static class ModCategoryRules
         files.Any(file => file.GameDirectory == gameDirectory);
 
     private static bool IsLogin(string name, IReadOnlyList<ProposedFile> files) =>
-        name.StartsWith(ImportingConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase)
-        || files.Any(file => file.FileName.StartsWith(ImportingConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase));
+        name.StartsWith(AzurLaneFileConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase)
+        || files.Any(file => file.FileName.StartsWith(AzurLaneFileConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase));
 }

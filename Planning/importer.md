@@ -143,9 +143,11 @@ in with the functionality make it hard to read what each part does):
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
   is left over in a mod directory.
-- `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `BundleNameRules` (base names), `ModNameRules` (name and variant
+- `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `ModNameRules` (name and variant
   names), `ModCategoryRules` (category, subcategory and tags from the bundles; how a skin is animated is
   `SkinAnimationClassifier` in Mods, which the desktop app's review and mod details use too when a mod becomes a skin).
+  A bundle's base name is `BundleNameParser` in AzurLaneFiles; the type of mod a file belongs to (`ModCategoryClassifier`)
+  and a skin's ship (`SkinShipFinder`) are in Mods, for the desktop app's details page too.
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts) and `BundlePlacer` (leaves out of
   each mod what cannot be among its game files).
 - `Models/Planning/`: the public shape: `ImportPlan`, `ProposedMod`, `ProposedFile`, `ImportIssue` and the enums.

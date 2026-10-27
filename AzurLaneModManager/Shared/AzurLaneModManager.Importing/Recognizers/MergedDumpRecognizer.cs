@@ -1,3 +1,4 @@
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
@@ -15,10 +16,12 @@ namespace AzurLaneModManager.Importing.Recognizers;
 internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
 {
     private readonly ModDirectoryReader _modDirectoryReader;
+    private readonly BundleNameParser _bundleNameParser;
 
-    internal MergedDumpRecognizer(ModDirectoryReader modDirectoryReader)
+    internal MergedDumpRecognizer(ModDirectoryReader modDirectoryReader, BundleNameParser bundleNameParser)
     {
         _modDirectoryReader = modDirectoryReader;
+        _bundleNameParser = bundleNameParser;
     }
 
     public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
@@ -29,7 +32,7 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
 
         IEnumerable<IGrouping<string, ProposedFile>> skinQuery =
             from file in shape.Bundles
-            group file by BundleNameRules.GetBaseName(file.FileName) into skin
+            group file by _bundleNameParser.GetBaseName(file.FileName) into skin
             select skin;
 
         // A file that is not a usable bundle makes no skin of its own: a stray copy in a mod directory does not split it.
