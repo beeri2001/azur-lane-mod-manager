@@ -117,7 +117,8 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
   `static`.
 - Tags, from the bundles in the same way (user, 2026-10-04): `live2d` with a live2d bundle, `dynamic` with a
   spinepainting bundle, both when it has both, none otherwise. Split mods get them too, from their own bundles.
-- Ship: the part of the mod name before ` - `, when there is one.
+- Ships (since 2026-10-23): for a skin, the ship its bundles' names give (see "Open points", "The ship"); none otherwise.
+  Until then the part of the mod name before ` - ` was taken as free text.
 - Preview: in the mod (or variant) directory, the largest image file, whatever its name (since 2026-10-13; before
   that an image named `p`, `preview` or `*-pic` won, otherwise the smallest). Many mods come with a small `p.png` next
   to the full-size artwork, and the mod details page wants the full one
@@ -142,7 +143,7 @@ in with the functionality make it hard to read what each part does):
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
   is left over in a mod directory.
-- `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `BundleNameRules` (base names), `ModNameRules` (name, ship, variant
+- `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `BundleNameRules` (base names), `ModNameRules` (name and variant
   names), `ModCategoryRules` (category, subcategory and tags from the bundles; how a skin is animated is
   `SkinAnimationClassifier` in Mods, which the desktop app's review and mod details use too when a mod becomes a skin).
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts) and `BundlePlacer` (leaves out of
@@ -170,7 +171,7 @@ recognizer, so it never gets that issue itself.
 ## The review (2026-10-17)
 
 The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name,
-ship, category, subcategory), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
+category, subcategory, ships, chosen as `ModShipChooser` says), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
 checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once; called "Approved" since 2026-10-20). Until
 2026-10-22 the user also picked the game directory of a loose bundle there; its bundle gives it now.
 
@@ -184,7 +185,8 @@ The rules of the metadata itself (the name, the known categories and subcategori
 `ModMetadataValidator` in Mods since 2026-10-18 (`ModMetadataProblem`), so the editing of a mod in the desktop app
 checks them the same way; `ImportReviewValidator` adds what only an import has.
 From the problems, a mod is ready, to check (only not checked yet), invalid, or left out (`ModReviewState`). Only ready
-mods are uploaded; `TrimDraft` leaves the spaces around the name and the ship out before a draft is sent.
+mods are uploaded; `TrimDraft` leaves the spaces around the name out before a draft is sent. A skin needs exactly one ship
+(`ShipMissing`, `MoreThanOneShip`, since 2026-10-23).
 
 ## Test scenarios
 
@@ -193,7 +195,7 @@ only need the right extension and a size), and the plan it must give. They are m
 
 **Single mods**
 1. *One game directory*: `Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2` gives one mod
-   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, tag `live2d`, ship `Amagi(CV)`, target
+   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, tag `live2d`, no ship (planned without the ships), target
    `AssetBundles/live2d/tiancheng_cv_2`. The same when the planner is pointed at the mod directory itself instead of its
    parent.
 2. *Several bundles and game directories*: `Littorio Office Lady/` with `painting/` (4 bundles), `paintingface/lituoliao_5`,
@@ -305,9 +307,13 @@ only need the right extension and a size), and the plan it must give. They are m
   image in the mod directory itself is not used. The tests for now expect an `ImportIssue` with
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
-- **The ship (`CharacterOrShip`)** comes only from a mod directory's name ("Amagi(CV) - ..." gives "Amagi(CV)"); split
-  mods and loose bundles never get one. The field may be replaced by a reference to a ship in the database (by id), see the
-  open point in [domain-model.md](domain-model.md), "Ships" (user, 2026-10-04). Not now.
+- **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle's
+  base name is looked up as a skin's painting key in the ships the planner is given, and the skin gets that ship when every
+  bundle that names a known skin names the same ship. Any other mod gets no ship, and a mod in the suite's own format keeps
+  the ships of its metadata file. The mod's name is no longer read for a ship. Planned without the ships (the planner's
+  overloads without a `ShipIndex`), no mod gets one. The review then wants exactly one ship for a skin
+  (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
+  [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
 - **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): the `live2d` and `dynamic` tags now say the same
   as the subcategory, so they might replace it for skins. That touches Mods (`SkinSubType`), the catalog, the Api and
   the apps' filters, so it is a decision of its own, not part of the importer.

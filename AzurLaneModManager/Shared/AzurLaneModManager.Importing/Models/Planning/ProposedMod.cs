@@ -171,7 +171,7 @@ public sealed class ProposedMod
         /// A proposed mod with these <paramref name="files"/>, which must already be in their fixed order (see
         /// <see cref="ImportPlanBuilder.SortFiles"/>).
         /// </summary>
-        internal static ProposedMod Create(string name, string? ship, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout)
+        internal static ProposedMod Create(string name, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout)
         {
             (string category, string? subCategory) = ModCategoryRules.Classify(name, files);
 
@@ -180,7 +180,6 @@ public sealed class ProposedMod
                 Name = name,
                 Category = category,
                 SubCategory = subCategory,
-                CharacterOrShip = ship,
                 Tags = ModCategoryRules.GetTags(files),
                 FilePaths = GetKnownTargetPaths(files),
                 HasPreviewImage = previewImagePath is not null
@@ -206,7 +205,7 @@ public sealed class ProposedMod
                 Source = metadataFile.Source,
                 Category = metadataFile.Category,
                 SubCategory = metadataFile.SubCategory,
-                CharacterOrShip = metadataFile.CharacterOrShip,
+                ShipIds = metadataFile.ShipIds.ToList(),
                 Tags = metadataFile.Tags.ToList(),
                 FilePaths = GetKnownTargetPaths(files),
                 HasPreviewImage = previewImagePath is not null,
@@ -218,11 +217,11 @@ public sealed class ProposedMod
 
         /// <summary>
         /// A mod split off a directory that holds several skins (a merged dump, or loose game directories): named after
-        /// the skin's base name, without ship or preview, and marked for a manual review because the name is a game code.
+        /// the skin's base name, without preview, and marked for a manual review because the name is a game code.
         /// </summary>
         internal static ProposedMod CreateSplitMod(string baseName, IEnumerable<ProposedFile> files, string sourcePath, ModLayout layout)
         {
-            ProposedMod mod = Create(baseName, null, ImportPlanBuilder.SortFiles(files), null, sourcePath, layout);
+            ProposedMod mod = Create(baseName, ImportPlanBuilder.SortFiles(files), null, sourcePath, layout);
             mod.AddManualReviewReason(ManualReviewReason.SplitFromDump);
             return mod;
         }

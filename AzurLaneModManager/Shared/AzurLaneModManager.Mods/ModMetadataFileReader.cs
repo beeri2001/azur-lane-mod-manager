@@ -73,7 +73,8 @@ public sealed class ModMetadataFileReader
         ModMetadataFile file = document.RootElement.Deserialize<ModMetadataFile>(ModMetadataFile.JsonOptions)
             ?? throw new JsonException("The file is empty.");
 
-        // A null in the file where a list or a text belongs is read as empty, so nothing after this meets a null.
+        // A null in the file where a list or a text belongs is read as empty, so nothing after this meets a null. A ship
+        // listed twice is the mod's ship once.
         file.Name ??= string.Empty;
         file.Description ??= string.Empty;
         file.Category ??= string.Empty;
@@ -83,6 +84,7 @@ public sealed class ModMetadataFileReader
         file.PreviewPlacement ??= new ModPreviewPlacement();
         file.Authors.RemoveAll(author => author is null);
         file.Tags.RemoveAll(tag => tag is null);
+        file.ShipIds = file.ShipIds?.Distinct().ToList() ?? [];
 
         return file;
     }

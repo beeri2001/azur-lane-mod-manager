@@ -41,7 +41,7 @@ this file next to them, JSON with the web's camelCase names, indented:
   "source": "https://example.org/belfast",
   "category": "skin",
   "subCategory": "live2d",
-  "characterOrShip": "Belfast",
+  "shipIds": [20212],
   "tags": ["royal navy"],
   "files": [
     { "targetPath": "AssetBundles/live2d/beierfasite_2", "contentHash": "<sha-256>", "contentLength": 1452340 }

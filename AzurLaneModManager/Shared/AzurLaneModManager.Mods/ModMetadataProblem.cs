@@ -35,7 +35,21 @@ public enum ModMetadataProblem
     /// <summary>
     /// A subcategory a skin does not know, or one on a category that takes none.
     /// </summary>
-    SubCategoryUnknown = 23
+    SubCategoryUnknown = 23,
+
+    #endregion
+
+    #region The ships
+
+    /// <summary>
+    /// A skin without its ship.
+    /// </summary>
+    ShipMissing = 30,
+
+    /// <summary>
+    /// A skin with more than one ship; it is for one.
+    /// </summary>
+    MoreThanOneShip = 31
 
     #endregion
 }

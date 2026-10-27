@@ -75,7 +75,7 @@ public sealed class ModImporter
             Source = draft.Source,
             Category = draft.Category,
             SubCategory = draft.SubCategory,
-            CharacterOrShip = draft.CharacterOrShip,
+            ShipIds = draft.ShipIds.ToList(),
             Tags = draft.Tags.ToList(),
             PreviewPlacement = draft.PreviewPlacement.Copy(),
             ImportedAt = now,

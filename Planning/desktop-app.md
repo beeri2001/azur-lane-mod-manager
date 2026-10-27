@@ -311,7 +311,14 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       text; larger pictures without a background of their
       own, made to cover their square instead of fitting in it (a fitted picture was stretched, and blurred); the
       mod's whole path; and "Import N mods" on its button (the user imports; that the mods go to
-      the mod server is not theirs to know). The ship stays a text field for now
+      the mod server is not theirs to know). Since 2026-10-23 the ship is no text field: the review and the
+      details page show the mod's ships, which the importer found from a skin's bundles, and a skin without exactly
+      one ship cannot be imported. Since 2026-10-27 the user chooses them on both pages (`ShipPicker`): the mod's ships
+      are chips with a cross that removes them, and under the search box are the ships found for what is typed (at
+      most 8, by English or Japanese name, without the mod's own), chosen by a tap or Enter for the first; a choice
+      replaces a skin's ship and adds to any other mod's, and a mod switched to a skin keeps its first ship
+      (`ModShipChooser`). The details page cannot save a skin without exactly one ship either
+      (`ModMetadataValidator.FindShipProblem`, shared with the review)
       ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
       one means importing its directory again; continuing would need the app to remember each draft's source

@@ -1,10 +1,10 @@
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Ships.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AzurLaneModManager.Ships.Data.Tests;
+namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// A ship catalog database in its own temporary directory, wired up the way the Api does it. Dispose to clear its
+/// A ship catalog database in its own temporary directory, wired up the way the Api and the phone do it. Dispose to clear its
 /// connection pool, release the provider and delete the temporary directory.
 /// </summary>
 public sealed class ShipCatalogFixture : IAsyncDisposable

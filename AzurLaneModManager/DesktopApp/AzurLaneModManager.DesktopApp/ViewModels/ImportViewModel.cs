@@ -13,6 +13,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -35,6 +36,7 @@ public sealed class ImportViewModel : ViewModelBase
     };
 
     private readonly ImportPlanner _importPlanner;
+    private readonly ShipService _shipService;
     private readonly PathPicker _pathPicker;
     private readonly INavigationService _navigationService;
     private readonly ImportReviewViewModel _importReviewViewModel;
@@ -182,6 +184,7 @@ public sealed class ImportViewModel : ViewModelBase
 
     public ImportViewModel(
         ImportPlanner importPlanner,
+        ShipService shipService,
         PathPicker pathPicker,
         INavigationService navigationService,
         ImportReviewViewModel importReviewViewModel,
@@ -195,6 +198,7 @@ public sealed class ImportViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _importPlanner = importPlanner;
+        _shipService = shipService;
         _pathPicker = pathPicker;
         _navigationService = navigationService;
         _importReviewViewModel = importReviewViewModel;
@@ -232,9 +236,10 @@ public sealed class ImportViewModel : ViewModelBase
         ReadingText = DisplayableText.Import.Reading(path);
         Problem = null;
         Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
+        ShipIndex ships = _shipService.Index;
         try
         {
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path, progress));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path, ships, progress));
 
             _importReviewViewModel.Show(path, plan);
             _isReviewWaiting = true;

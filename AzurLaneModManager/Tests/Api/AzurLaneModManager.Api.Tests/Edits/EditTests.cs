@@ -36,6 +36,29 @@ public sealed class EditTests
     }
 
     [Fact]
+    public async Task ChangesTheShipsAndKeepsThemAfterARestart()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestMod testMod = TestMod.Factory.Create("Takao - Bunny");
+        testMod.Start.ShipIds = [TestShips.Takao];
+        Mod editedMod;
+        await using (ApiTestHost host = await ApiTestHost.StartAsync(directory.Path))
+        {
+            Mod mod = await testMod.UploadAndCommitAsync(host);
+            ModEditStart start = CreateStartKeepingEverything(mod);
+            start.ShipIds = [TestShips.Atago];
+
+            editedMod = await EditAsync(host, mod.Id, start);
+        }
+
+        await using ApiTestHost restartedHost = await ApiTestHost.StartAsync(directory.Path);
+        Mod restartedMod = Assert.Single(await restartedHost.GetModsAsync());
+
+        Assert.Equal([TestShips.Atago], editedMod.ShipIds);
+        Assert.Equal([TestShips.Atago], restartedMod.ShipIds);
+    }
+
+    [Fact]
     public async Task ReplacesAddsAndRemovesFiles()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
@@ -214,7 +237,7 @@ public sealed class EditTests
             Source = mod.Source,
             Category = mod.Category,
             SubCategory = mod.SubCategory,
-            CharacterOrShip = mod.CharacterOrShip,
+            ShipIds = mod.ShipIds.ToList(),
             Tags = mod.Tags.ToList(),
             KeptFilePaths = mod.Files.Select(file => file.TargetPath).ToList()
         };

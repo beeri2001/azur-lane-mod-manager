@@ -5,7 +5,7 @@ namespace AzurLaneModManager.Importing.Models.Reviewing;
 
 /// <summary>
 /// A proposed mod as the user reviews it. They change its draft (<see cref="Draft"/>, the proposal's own
-/// <see cref="ProposedMod.ModDraft"/>, which is what is sent to the mod server): its name, ship, category and
+/// <see cref="ProposedMod.ModDraft"/>, which is what is sent to the mod server): its name, ships, category and
 /// subcategory. Besides that, whether it is imported at all, and, for a mod that needs it (<see cref="NeedsCheck"/>),
 /// whether they checked it.
 /// </summary>
@@ -69,13 +69,12 @@ public sealed class ReviewedMod
     }
 
     /// <summary>
-    /// Leave the leading and trailing spaces out of the draft's name and ship, and an empty ship or subcategory as none:
-    /// for when it is sent.
+    /// Leave the leading and trailing spaces out of the draft's name, and an empty subcategory as none: for when it is
+    /// sent.
     /// </summary>
     public void TrimDraft()
     {
         Draft.Name = Draft.Name.Trim();
-        Draft.CharacterOrShip = string.IsNullOrWhiteSpace(Draft.CharacterOrShip) ? null : Draft.CharacterOrShip.Trim();
         Draft.SubCategory = string.IsNullOrWhiteSpace(Draft.SubCategory) ? null : Draft.SubCategory;
     }
 

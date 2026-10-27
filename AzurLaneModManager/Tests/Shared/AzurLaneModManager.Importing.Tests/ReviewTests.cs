@@ -4,6 +4,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -161,26 +162,24 @@ public sealed class ReviewTests
     }
 
     [Fact]
-    public void TrimmingTheDraftLeavesOutTheSpacesAroundTheNameAndAnEmptyShip()
+    public void TrimmingTheDraftLeavesOutTheSpacesAroundTheName()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
         mod.Draft.Name = "  Amagi (CV) · Throne of Fallen Petals ";
-        mod.Draft.CharacterOrShip = "  ";
 
         mod.TrimDraft();
         ModDraftStart draft = mod.Draft;
 
         Assert.Equal("Amagi (CV) · Throne of Fallen Petals", draft.Name);
-        Assert.Null(draft.CharacterOrShip);
         Assert.Equal(["live2d"], draft.Tags);
         Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], draft.FilePaths);
     }
 
     private static IReadOnlyList<ReviewedMod> PlanMods(DirectoryTreeBuilder tree)
     {
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

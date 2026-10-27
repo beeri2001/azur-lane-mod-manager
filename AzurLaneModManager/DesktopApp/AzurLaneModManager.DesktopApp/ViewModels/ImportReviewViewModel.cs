@@ -6,6 +6,7 @@ using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;
 using AzurLaneModManager.Importing.Models.Reviewing;
@@ -13,9 +14,11 @@ using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
@@ -91,6 +94,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
+    private readonly ShipService _shipService;
+    private readonly ModShipChooser _shipChooser;
+    private readonly ShipNameFormatter _shipNameFormatter;
     private readonly BundlePreviewCreator _bundlePreviewCreator;
     private readonly CreatedPreviewStorage _createdPreviewStorage;
     private readonly IErrorReporter _errorReporter;
@@ -357,8 +363,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
         SkinAnimationClassifier skinAnimationClassifier,
+        ShipService shipService,
+        ModShipChooser shipChooser,
+        ShipNameFormatter shipNameFormatter,
         BundlePreviewCreator bundlePreviewCreator,
         CreatedPreviewStorage createdPreviewStorage,
+        IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -372,6 +382,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
         _skinAnimationClassifier = skinAnimationClassifier;
+        _shipService = shipService;
+        _shipChooser = shipChooser;
+        _shipNameFormatter = shipNameFormatter;
         _bundlePreviewCreator = bundlePreviewCreator;
         _createdPreviewStorage = createdPreviewStorage;
         _errorReporter = errorReporter;
@@ -382,6 +395,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", CancelAsync);
         MakeThumbnailsCommand = CreateCommand<uint>("Making the previews' small pictures", StartThumbnails);
+
+        // The view model lives as long as the app, so the subscription is never removed.
+        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -397,7 +413,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _skinAnimationClassifier, _errorReporter, null);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _shipService.Index, _skinAnimationClassifier, _shipChooser, _shipNameFormatter, _errorReporter, null);
 
         List<ReviewedModItem> mods = query.ToList();
 
@@ -415,7 +431,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in mods
-            select new ReviewedModItem(mod.Mod, [], _skinAnimationClassifier, _errorReporter, mod.LastFailure);
+            select new ReviewedModItem(mod.Mod, [], _shipService.Index, _skinAnimationClassifier, _shipChooser, _shipNameFormatter, _errorReporter, mod.LastFailure);
 
         List<ReviewedModItem> items = query.ToList();
 
@@ -469,6 +485,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         if (_isCreatingPreviews)
             Task.Run(() => CreatePreviews(modsWithoutPreview, reviewNumber));
+    }
+
+    // New ships can name the mods' ships, which showed by id until then; the ships the importer found stay as they are.
+    private void OnShipsChanged(ShipsChanged shipsChanged)
+    {
+        foreach (ReviewedModItem mod in _mods)
+            mod.ShowShips(shipsChanged.Index);
     }
 
     // A few at a time (PreviewsCreatedAtOnce). A mod whose files give no picture, or cannot be read, stays without one.

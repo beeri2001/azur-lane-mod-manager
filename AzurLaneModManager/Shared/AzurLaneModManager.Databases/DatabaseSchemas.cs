@@ -15,22 +15,23 @@ public static class DatabaseSchemas
     /// state became phone-only). 5: the preview's placement and the card image on a mod, the card image on a draft.
     /// 6: the preview's placement on a draft. 7: the files an install wrote, with the install state. 8: removed the
     /// character, skin and skin file tables and the mod file's link to a skin file (never filled; the ships get a
-    /// database of their own).
+    /// database of their own). 9: the ids of a mod's ships instead of the free-text ship or character, on mods and drafts.
     /// </summary>
-    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 8);
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 9);
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
     /// mod server holds the draft it left. 3: the draft says whether a card image follows. 4: the draft's preview
     /// placement. 5: a mod in the suite's own format keeps its missing files and which of its files changed since the
     /// export. 6: a mod keeps which files were named otherwise than their bundles and which were left out, and no longer a
-    /// chosen game directory. 7: whether a mod's preview was created from its bundles.
+    /// chosen game directory. 7: whether a mod's preview was created from its bundles. 8: the ids of the draft's ships
+    /// instead of the free-text ship or character.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 7);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 8);
 
     /// <summary>
-    /// The Api's copy of the game's ships and their skins, always filled again from the ship data it carries. 1: first
-    /// version.
+    /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy
+    /// of the Api's. 1: first version.
     /// </summary>
     public static readonly DatabaseSchema ShipCatalog = new DatabaseSchema("ship catalog", 0x414C5348, 1);
 }

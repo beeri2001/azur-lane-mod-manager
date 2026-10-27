@@ -4,6 +4,8 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +33,7 @@ StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(c
 
 ServiceCollection services = new ServiceCollection();
 services.AddModCatalog(storageLocations.DatabasePath);
+services.AddShipCatalog(storageLocations.ShipDatabasePath);
 services.AddSingleton(storageLocations);
 services.AddSingleton<ModLibraryStorage>();
 services.AddSingleton<ImportPlanner>();
@@ -71,10 +74,14 @@ async Task RunImportAsync()
     Console.WriteLine($"  database: {storageLocations.DatabasePath}");
     Console.WriteLine($"  mod library: {storageLocations.ModLibraryDirectory}");
 
+    // The ships the Api fetched last, so each skin gets its ship; none when the Api has not fetched them yet.
+    IReadOnlyList<Ship> ships = await serviceProvider.GetRequiredService<ShipCatalogStore>().GetShipsAsync(CancellationToken.None);
+    Console.WriteLine($"  ships: {ships.Count}");
+
     ImportPlan plan;
     try
     {
-        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path);
+        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path, new ShipIndex(ships), null);
     }
     catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
     {

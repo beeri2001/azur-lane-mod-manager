@@ -104,7 +104,7 @@ public sealed class ModDraftStore
         storedDraft.Source = changedDraft.Source;
         storedDraft.Category = changedDraft.Category;
         storedDraft.SubCategory = changedDraft.SubCategory;
-        storedDraft.CharacterOrShip = changedDraft.CharacterOrShip;
+        storedDraft.ShipIds = changedDraft.ShipIds.ToList();
         storedDraft.Tags = changedDraft.Tags.ToList();
         storedDraft.PreviewPlacement = changedDraft.PreviewPlacement.Copy();
         storedDraft.ExpectsPreview = changedDraft.ExpectsPreview;

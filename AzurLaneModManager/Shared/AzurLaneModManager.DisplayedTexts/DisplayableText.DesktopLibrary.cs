@@ -19,7 +19,7 @@ public static partial class DisplayableText
         public const string SearchAgain = "Search again";
         public const string LoadFailed = "The mod server's library could not be read.";
 
-        public const string Ship = "Ship or character";
+        public const string Ships = "Ships";
         public const string Type = "Type";
         public const string SubType = "Subtype";
         public const string Description = "Description";

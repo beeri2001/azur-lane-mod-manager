@@ -4,13 +4,14 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// One mod of the import review, as the page lists and edits it: its name and ship, its kind as choices, whether it is
+/// One mod of the import review, as the page lists and edits it: its name, its ships, its kind as choices, whether it is
 /// imported and checked, and where it stands. An edit raises
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can
 /// clash with another mod's.
@@ -25,7 +26,9 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewProblem.CategoryMissing] = DisplayableText.Import.ProblemCategoryMissing,
         [ModReviewProblem.CategoryUnknown] = DisplayableText.Import.ProblemCategoryUnknown,
         [ModReviewProblem.SubCategoryMissing] = DisplayableText.Import.ProblemSubCategoryMissing,
-        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown
+        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown,
+        [ModReviewProblem.ShipMissing] = DisplayableText.Import.ProblemShipMissing,
+        [ModReviewProblem.MoreThanOneShip] = DisplayableText.Import.ProblemMoreThanOneShip
     };
 
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
@@ -86,18 +89,10 @@ public sealed class ReviewedModItem : ObservableObject
         }
     }
 
-    public string Ship
-    {
-        get => Mod.Draft.CharacterOrShip ?? string.Empty;
-        set
-        {
-            if (Ship == value)
-                return;
-
-            Mod.Draft.CharacterOrShip = value;
-            OnPropertyChanged(nameof(Ship));
-        }
-    }
+    /// <summary>
+    /// The mod's ships, chosen by the user; a skin's comes from its bundles when they name one ship.
+    /// </summary>
+    public ShipPicker Ships { get; }
 
     public bool IsIncluded
     {
@@ -233,7 +228,7 @@ public sealed class ReviewedModItem : ObservableObject
         set => SetProperty(ref _isCreatingPreview, value);
     }
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, SkinAnimationClassifier skinAnimationClassifier, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, SkinAnimationClassifier skinAnimationClassifier, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         LeftOutFiles = leftOutFiles;
@@ -245,8 +240,17 @@ public sealed class ReviewedModItem : ObservableObject
 
         CategoryChoices = CreateChoices(Categories, selectCategoryCommand);
         SubCategoryChoices = CreateChoices(SkinSubCategories, selectSubCategoryCommand);
+        Ships = new ShipPicker(shipChooser, shipNameFormatter, ships, errorReporter);
+        Ships.Show(mod.Draft.ShipIds, mod.Draft.Category);
+        Ships.Changed += OnShipsChosen;
         ShowKind();
     }
+
+    /// <summary>
+    /// Name the mod's ships as <paramref name="ships"/> has them, and search in them from now on.
+    /// </summary>
+    public void ShowShips(ShipIndex ships) =>
+        Ships.ShowShips(ships);
 
     /// <summary>
     /// Give the mod the preview created from its bundles at <paramref name="path"/>
@@ -327,7 +331,15 @@ public sealed class ReviewedModItem : ObservableObject
         else if (string.IsNullOrEmpty(Mod.Draft.SubCategory))
             Mod.Draft.SubCategory = _skinAnimationClassifier.Classify(Mod.Files.Select(file => file.GameDirectory));
 
+        Ships.ChangeCategory(category);
+        Mod.Draft.ShipIds = Ships.ShipIds.ToList();
         ShowKind();
+        OnChanged();
+    }
+
+    private void OnShipsChosen(object? sender, EventArgs eventArgs)
+    {
+        Mod.Draft.ShipIds = Ships.ShipIds.ToList();
         OnChanged();
     }
 

@@ -15,7 +15,7 @@ internal sealed class ExpectedMod
 
     public IReadOnlyList<string> Tags { get; init; } = [];
 
-    public string? Ship { get; init; }
+    public IReadOnlyList<int> ShipIds { get; init; } = [];
 
     public required ModLayout Layout { get; init; }
 

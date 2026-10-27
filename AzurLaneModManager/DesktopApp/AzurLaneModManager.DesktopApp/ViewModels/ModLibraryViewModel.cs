@@ -10,6 +10,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.ViewModels;
@@ -29,6 +30,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly ModCatalogClient _modCatalogClient;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModSearch _modSearch;
+    private readonly ShipService _shipService;
+    private readonly ShipNameFormatter _shipNameFormatter;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ModEditService _modEditService;
@@ -225,6 +228,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         ModCatalogClient modCatalogClient,
         DesktopApiDiscovery discovery,
         ModSearch modSearch,
+        ShipService shipService,
+        ShipNameFormatter shipNameFormatter,
         INavigationService navigationService,
         ModDetailsViewModel modDetailsViewModel,
         ModEditService modEditService,
@@ -239,6 +244,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _modCatalogClient = modCatalogClient;
         _discovery = discovery;
         _modSearch = modSearch;
+        _shipService = shipService;
+        _shipNameFormatter = shipNameFormatter;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
         _modEditService = modEditService;
@@ -269,6 +276,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         eventBus.Subscribe<ModCopied>(OnModCopied, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsEdited>(OnModsEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsDeleted>(OnModsDeleted, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -418,9 +426,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private ModCard ShowMod(Mod mod, Dictionary<Guid, ModCard> cardsById, DiscoveredApi api)
     {
         if (cardsById.TryGetValue(mod.Id, out ModCard? card))
-            card.Update(mod);
+            card.Update(mod, _shipService.Index);
         else
-            card = new ModCard(mod, _modSearch);
+            card = new ModCard(mod, _shipService.Index, _modSearch, _shipNameFormatter);
 
         ShowPreview(card, api);
         return card;
@@ -451,6 +459,15 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     private void OnFiltersChanged(object? sender, EventArgs eventArgs) =>
         ApplyFilters();
+
+    // The ships' names are on the cards and in what the search looks in.
+    private void OnShipsChanged(ShipsChanged shipsChanged)
+    {
+        foreach (ModCard card in _allCards)
+            card.Update(card.Mod, shipsChanged.Index);
+
+        ApplyFilters();
+    }
 
     private void ApplyFilters()
     {

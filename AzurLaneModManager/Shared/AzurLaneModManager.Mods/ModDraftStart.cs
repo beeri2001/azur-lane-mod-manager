@@ -18,7 +18,10 @@ public class ModDraftStart
 
     public string? SubCategory { get; set; }
 
-    public string? CharacterOrShip { get; set; }
+    /// <summary>
+    /// See <see cref="ModMetadata.ShipIds"/>.
+    /// </summary>
+    public List<int> ShipIds { get; set; } = [];
 
     public List<string> Tags { get; set; } = [];
 

@@ -48,6 +48,20 @@ public enum ModReviewProblem
 
     #endregion
 
+    #region The ships
+
+    /// <summary>
+    /// A skin needs its ship, and has none yet.
+    /// </summary>
+    ShipMissing = 30,
+
+    /// <summary>
+    /// A skin is for one ship, and has more.
+    /// </summary>
+    MoreThanOneShip = 31,
+
+    #endregion
+
     #region What the user still has to look at
 
     /// <summary>

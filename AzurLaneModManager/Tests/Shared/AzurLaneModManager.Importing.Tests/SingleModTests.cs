@@ -17,7 +17,6 @@ public sealed class SingleModTests
         Category = "skin",
         SubCategory = "live2d",
         Tags = ["live2d"],
-        Ship = "Amagi(CV)",
         Layout = ModLayout.ModDirectory,
         Source = AmagiDirectory,
         Files = [($"{AmagiDirectory}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]

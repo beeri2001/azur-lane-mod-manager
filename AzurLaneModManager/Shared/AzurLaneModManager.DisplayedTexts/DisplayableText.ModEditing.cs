@@ -22,6 +22,8 @@ public static partial class DisplayableText
         public const string ProblemCategoryUnknown = Import.ProblemCategoryUnknown;
         public const string ProblemSubCategoryMissing = Import.ProblemSubCategoryMissing;
         public const string ProblemSubCategoryUnknown = Import.ProblemSubCategoryUnknown;
+        public const string ProblemShipMissing = Import.ProblemShipMissing;
+        public const string ProblemMoreThanOneShip = Import.ProblemMoreThanOneShip;
         public const string ProblemFilesMissing = "A mod needs at least one game file.";
         public const string NotConnected = Import.NotConnected;
         public const string TakenNamesFailed = Import.TakenNamesFailed;
@@ -65,7 +67,7 @@ public static partial class DisplayableText
         public const string PreviewNotAnImage = "The file could not be read as an image.";
 
         public const string FieldName = "name";
-        public const string FieldShip = "ship";
+        public const string FieldShips = "ships";
         public const string FieldCategory = "type";
         public const string FieldSubCategory = "how it is animated";
         public const string FieldDescription = "description";

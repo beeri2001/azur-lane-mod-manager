@@ -28,7 +28,8 @@ public sealed class ModMetadataFileTests
         ModMetadataFile file = reading.File!;
         Assert.Equal(ModMetadataFile.CurrentFormatVersion, file.FormatVersion);
         Assert.Equal(("Belfast · Maid", "In her maid outfit.", "https://example.org/belfast"), (file.Name, file.Description, file.Source));
-        Assert.Equal((ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D, "Belfast"), (file.Category, file.SubCategory, file.CharacterOrShip));
+        Assert.Equal((ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D), (file.Category, file.SubCategory));
+        Assert.Equal([TestShips.Belfast], file.ShipIds);
         Assert.Equal(["Someone", "Someone else"], file.Authors);
         Assert.Equal(["royal navy"], file.Tags);
         Assert.Equal([LivePath, PaintingPath], file.Files.Select(entry => entry.TargetPath));
@@ -183,6 +184,20 @@ public sealed class ModMetadataFileTests
         Assert.Equal(ModMetadataFileProblem.PathInvalid, Assert.Single(reading.Issues).Problem);
     }
 
+    [Theory]
+    [InlineData("null", new int[0])]
+    [InlineData("[30311, 20212, 30311]", new[] { 30311, 20212 })]
+    public void ShipsAreReadOnceEachAndANullAsNone(string shipIds, int[] expectedShipIds)
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), $"{{ \"formatVersion\": 1, \"name\": \"Takao\", \"shipIds\": {shipIds} }}");
+
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(reading.File);
+        Assert.Equal(expectedShipIds, reading.File.ShipIds);
+    }
+
     // A mod with two game files, written into the directory at their places.
     private static Mod WriteMod(string directory)
     {
@@ -195,7 +210,7 @@ public sealed class ModMetadataFileTests
             Source = "https://example.org/belfast",
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Live2D,
-            CharacterOrShip = "Belfast",
+            ShipIds = [TestShips.Belfast],
             Tags = ["royal navy"],
             PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.3, CardCenterY = 0.6, CardZoom = 2, DetailsZoom = 1.5 },
             Files = [CreateFile(PaintingPath, [1, 2, 3]), CreateFile(LivePath, [4, 5])]
