@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
@@ -197,7 +198,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
@@ -209,6 +210,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
         ToggleFileListCommand = CreateCommand("Showing the game files", ToggleFileList);
         BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.CloseModalAsync<ModDetailsViewModel>);
+
+        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -226,9 +229,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowProblem(problem);
         ShowInstallButton();
 
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
-        string ships = _shipNameFormatter.FormatNames(mod.ShipIds, _shipService.Index);
-        Summary = DisplayableText.ModDetails.Summary(ships, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+        ShowSummary(mod, _shipService.Index);
         HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
@@ -236,6 +237,20 @@ public sealed class ModDetailsViewModel : ViewModelBase
         Files = mod.Files.Select(file => file.TargetPath).ToList();
         FileCountText = DisplayableText.ModDetails.GameFileCount(mod.Files.Count);
         IsFileListOpen = false;
+    }
+
+    private void ShowSummary(Mod mod, ShipIndex ships)
+    {
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        string shipNames = _shipNameFormatter.FormatNames(mod.ShipIds, ships);
+        Summary = DisplayableText.ModDetails.Summary(shipNames, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+    }
+
+    // New ships can name the mod's ships, which showed by id until then.
+    private void OnShipsChanged(ShipsChanged shipsChanged)
+    {
+        if (_item is not null)
+            ShowSummary(_item.Mod, shipsChanged.Index);
     }
 
     // The card changes when the mod was installed or uninstalled, also from elsewhere: the button follows it.
