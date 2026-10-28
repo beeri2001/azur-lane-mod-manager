@@ -1,7 +1,8 @@
 # A table of Azur Lane's ships
 
-- **Status:** In progress: the data, the Api fetching it into its own ship catalog and `GET /ships` are built
-  (2026-10-23), both apps get the ships, and mods refer to them by id; the desktop app chooses them (2026-10-27)
+- **Status:** Done (2026-10-28): the data, the Api fetching it into its own ship catalog and `GET /ships` are built
+  (2026-10-23), both apps get the ships, and mods refer to them by id; the desktop app chooses them (2026-10-27). Left:
+  the fetch works only once the repository is public (below)
 - **Origin:** user, 2026-10-21, as the step after the bundle research
 - **Related:** [bundle-contents-research.md](bundle-contents-research.md), [determine-ship-from-files.md](determine-ship-from-files.md),
   [../api.md](../api.md) ("Ship catalog"), [../domain-model.md](../domain-model.md) ("Ships")
@@ -39,4 +40,5 @@ English name and Japanese name, and its skins, each with the key the game's bund
 
 ## Open points
 
-- The `fetchable-resources` tag is pushed, but an Api can only fetch the ships while the repository is public.
+- The `fetchable-resources` tag is pushed (and holds the current `ships.json`, checked 2026-10-28), but an Api can only
+  fetch the ships while the repository is public; it is private until the first release.

@@ -2,7 +2,7 @@
 
 - **Status:** Done 2026-10-20 (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's
   service (`ModExportService`) and its dialog in the library, and the import of it; the user tried the round trip on
-  an emptied mod server. The idea below (keep the files the import does not use) is still open
+  an emptied mod server. Keeping the files the import does not use is decided (2026-10-28, below), not built yet
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -93,9 +93,41 @@ What it would touch: a new table in the catalog, the upload contract (the files 
 mod library. A kept small image could also be what the mod cards show, with the full-size one for the details page;
 on MuMu the cards were fast enough with the full-size image, so that is not needed today.
 
+### Decided (user, 2026-10-28)
+
+- **What is kept:** every file inside a mod's own directory that the import does not install becomes one of the mod's
+  unused files, instead of being left out: other images, notes, archives, and also damaged bundles and bundles no type
+  claims. They are uploaded and stored with the mod, but never installed. A file outside any mod's own directory (at
+  the top of a mod pack or a dump) belongs to no single mod and is still left out.
+- **The user decides:** the import review has a checkbox per mod, on by default, that keeps its unused files; unticked,
+  they are left out as today. The review's list of them says "kept, not installed" instead of "left out".
+- **Stored:** each unused file's path inside the mod's directory, its size and its hash (a new catalog table, the upload
+  contract and the Api's mod library).
+- **Export and import:** the export writes them into an `unused` directory in the mod's directory, each at its path
+  inside it (user, 2026-10-28: a subdirectory, so they can never collide with the game files, the preview or the
+  metadata file), and the metadata file lists them, so importing it again gives them back as unused files instead of
+  "Not listed in the mod's metadata file".
+- **The review:** a damaged bundle or one no type claims still makes its mod "Needs a look" (user, 2026-10-28), now
+  because it is kept without being installed; notes, images and archives do not, as today.
+- **The details page** shows a mod's unused files, and they can be added and removed there.
+- **The phone** never downloads them: they are not installed, so the sync leaves them on the mod server.
+
+### Plan (2026-10-28)
+
+1. The catalog: `ModUnusedFile` (the path inside the mod's directory, size, hash) and `Mod.UnusedFiles`, a table of
+   their own (a new schema).
+2. The Api: a draft announces the unused files' paths, which are uploaded on a route of their own and stored in a
+   directory of their own in the mod's directory, never at a game path; a route that gives one back; an edit adds and
+   removes them.
+3. The importer: a mod's files it does not install become its unused files instead of being left out, and the review
+   keeps them per mod (the checkbox); the failed uploads keep them too (a new schema).
+4. The desktop app's upload sends them, and the review shows the checkbox and "kept, not installed".
+5. The details page lists them, adds and removes them.
+6. The export writes them into `unused`, the metadata file lists them, and its import gives them back.
+
 ## Open
 
-- Whether the files the import does not use are kept (the idea above), and which kinds (images, notes, archives).
+- ~~Whether the files the import does not use are kept, and which kinds~~: decided 2026-10-28 (above).
 - ~~The metadata file's exact fields, and its versioning~~: decided and built 2026-10-20 (above).
 - ~~Whether the export can also be zipped~~: not for now (user, 2026-10-20), only directories.
 - ~~What the import does with a metadata file that fails validation~~: decided 2026-10-20 (user): a broken file makes
