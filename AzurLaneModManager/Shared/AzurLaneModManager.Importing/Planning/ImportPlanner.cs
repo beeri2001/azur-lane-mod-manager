@@ -1,3 +1,4 @@
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
@@ -24,7 +25,7 @@ public sealed class ImportPlanner
     private static readonly ShipIndex NoShips = new ShipIndex([]);
 
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
-    private readonly SkinShipFinder _skinShipFinder = new SkinShipFinder();
+    private readonly SkinShipFinder _skinShipFinder;
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly BundlePlacer _bundlePlacer;
 
@@ -45,17 +46,19 @@ public sealed class ImportPlanner
         UnityBundleIdentityReader bundleReader = new UnityBundleIdentityReader(new UnityBundleSignatureChecker());
         ModDirectoryReader modDirectoryReader = new ModDirectoryReader();
         LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer();
+        BundleNameParser bundleNameParser = new BundleNameParser();
 
         _scannedBundleReader = new ScannedBundleReader(bundleReader);
         _bundlePlacer = new BundlePlacer(bundleReader);
+        _skinShipFinder = new SkinShipFinder(bundleNameParser);
 
         _rootRecognizers =
         [
             new InvalidModDirectoryRecognizer(),
             new VariantsRecognizer(modDirectoryReader, looseBundleRecognizer),
-            new MergedDumpRecognizer(modDirectoryReader),
+            new MergedDumpRecognizer(modDirectoryReader, bundleNameParser),
             new ModDirectoryRecognizer(modDirectoryReader),
-            new LooseGameDirectoryRecognizer(),
+            new LooseGameDirectoryRecognizer(bundleNameParser),
             looseBundleRecognizer
         ];
         _recognizers = [new DirectoryWithoutBundlesRecognizer(), .. _rootRecognizers];
@@ -107,8 +110,23 @@ public sealed class ImportPlanner
 
         PlanDirectory(_scannedBundleReader.ReadBundles(directory, progress, cancellationToken), _rootRecognizers, plan, cancellationToken);
         _bundlePlacer.Place(plan, cancellationToken);
-        _skinShipFinder.FindShips(plan, ships);
+        FindShips(plan, ships);
         return plan.Build();
+    }
+
+    // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its
+    // metadata file.
+    private void FindShips(ImportPlanBuilder plan, ShipIndex ships)
+    {
+        foreach (ProposedMod mod in plan.Mods)
+        {
+            if (mod.Layout == ModLayout.MetadataFile)
+                continue;
+
+            mod.ModDraft.ShipIds = mod.ModDraft.Category == ModConstants.Categories.Skin
+                ? _skinShipFinder.FindShipIds(mod.Files.Select(file => file.FileName), ships)
+                : [];
+        }
     }
 
     // What no recognizer claims is not a mod by itself: its files get an issue, its subdirectories are searched further.

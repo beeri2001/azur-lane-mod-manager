@@ -9,8 +9,6 @@ public static partial class DisplayableText
     public static class ModEditing
     {
         public const string Name = Import.Name;
-        public const string Category = Import.Category;
-        public const string SubCategory = Import.SubCategory;
         public const string AuthorsHint = "Several separated by commas";
         public const string AddTag = "Add a tag";
         public const string AddTagButton = "Add";
@@ -42,6 +40,8 @@ public static partial class DisplayableText
         public const string FileNotBundle = "Not a game file (a Unity bundle): remove it";
         public const string FileDamaged = "A damaged game file: its Unity bundle cannot be read; remove it";
         public const string FileUnreadable = "Could not be read: it may be in use or gone; remove it and add it again";
+        public const string FileOtherKind = "A game file of another type than this mod's: a mod holds one type; remove it";
+        public const string FileUnsupportedKind = "The manager does not support this kind of mod yet: remove it";
         public const string ProblemUnusableFiles = "A file is not a usable game file: remove it to save.";
 
         /// <summary>

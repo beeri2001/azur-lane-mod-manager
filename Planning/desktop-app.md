@@ -316,10 +316,16 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       one ship cannot be imported. Since 2026-10-27 the user chooses them on both pages (`ShipPicker`): the mod's ships
       are chips with a cross that removes them, and under the search box are the ships found for what is typed (at
       most 8, by English or Japanese name, without the mod's own), chosen by a tap or Enter for the first; a choice
-      replaces a skin's ship and adds to any other mod's, and a mod switched to a skin keeps its first ship
-      (`ModShipChooser`). The details page cannot save a skin without exactly one ship either
-      (`ModMetadataValidator.FindShipProblem`, shared with the review)
-      ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
+      replaces a skin's ship and adds to any other mod's (`ModShipChooser`). The details page cannot save a skin
+      without exactly one ship either (`ModMetadataValidator.FindShipProblem`, shared with the review)
+      ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)). Since 2026-10-27 a mod's type and a
+      skin's animation follow from its files and are only shown, as chips that cannot be pressed, on both pages, no longer
+      chosen; a skin's ship is one chip inside its search field ("Set ship"), the ships of any other mod chips above it
+      ("Add ship"), and the ships found for what is typed are buttons that Tab reaches: the details page
+      refuses an added file of another type than the mod's, or of none (`EditedModFileProblem.OtherKind` and
+      `UnsupportedKind`, listed like an unusable file), and gives a skin without a ship the one its added files name
+      (`EditedModDetails.FindShips`, `SkinShipFinder`)
+      ([mod-type-follows-its-bundles.md](Backlog/mod-type-follows-its-bundles.md)).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
       one means importing its directory again; continuing would need the app to remember each draft's source
       directory on this PC. Done 2026-10-18: `UnfinishedUploadService` (in `DesktopApp.ModUpload`) lists a mod server's
@@ -675,7 +681,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       Done 2026-10-21: `SkinAnimationClassifier` (in Mods) holds the rule the importer used; the review fills it in when
       a mod becomes a skin again, the details page when a mod without a subcategory becomes one. Tested in the Windows
       Sandbox (recorded). With it, the "How it is animated" row stays on both screens for the other kinds, dimmed, so
-      choosing a category no longer moves the scrolled page under the mouse.
+      choosing a category no longer moves the scrolled page under the mouse. Replaced 2026-10-27: the category and
+      the animation are no longer chosen, so neither screen fills them in when a mod becomes a skin.
    8. Continue a failed upload's draft: only the files that did not arrive, or that changed on this PC since, are sent
       ([continue-unfinished-uploads.md](Backlog/continue-unfinished-uploads.md)).
       Done 2026-10-21: the Api changes a draft's details (`PUT /mods/{modId}/draft`, see [api.md](api.md)). A failed

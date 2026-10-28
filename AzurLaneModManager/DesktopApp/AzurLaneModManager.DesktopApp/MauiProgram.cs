@@ -1,6 +1,7 @@
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Gestures;
@@ -137,7 +138,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ModMetadataValidator>();
         builder.Services.AddSingleton<ModShipChooser>();
-        builder.Services.AddSingleton<SkinAnimationClassifier>();
+        builder.Services.AddSingleton<BundleNameParser>();
+        builder.Services.AddSingleton<ModCategoryClassifier>();
+        builder.Services.AddSingleton<SkinShipFinder>();
         builder.Services.AddSingleton<UnityBundleSignatureChecker>();
         builder.Services.AddSingleton<UnityBundleIdentityReader>();
         builder.Services.AddSingleton<UnityPaintingReader>();

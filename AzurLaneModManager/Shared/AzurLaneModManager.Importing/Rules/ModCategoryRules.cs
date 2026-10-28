@@ -14,21 +14,32 @@ internal static class ModCategoryRules
     // The same rule as the review's and the mod details' when a mod becomes a skin.
     private static readonly SkinAnimationClassifier SkinAnimations = new SkinAnimationClassifier();
 
+    // The same rule as the details page's when a mod's files change.
+    private static readonly ModCategoryClassifier Categories = new ModCategoryClassifier();
+
     /// <summary>
-    /// The category and subcategory of a mod with these files. A file whose game directory is unknown leaves the category
-    /// open. All files in the loading backgrounds directory make a loading screen, or a login screen when the name or a
-    /// file starts with "login". Otherwise it is a skin, animated as <see cref="SkinAnimationClassifier"/> judges.
+    /// The category and subcategory of a mod with these files, which are of one type of mod
+    /// (<see cref="ModCategoryClassifier"/>); a skin is animated as <see cref="SkinAnimationClassifier"/> judges. A file
+    /// whose game directory is unknown, or files of more than one type or of none, leave the category open.
     /// </summary>
-    internal static (string Category, string? SubCategory) Classify(string name, IReadOnlyList<ProposedFile> files)
+    internal static (string Category, string? SubCategory) Classify(IReadOnlyList<ProposedFile> files)
     {
         if (files.Any(file => file.GameDirectory is null))
             return (string.Empty, null);
 
-        if (files.All(file => file.GameDirectory == AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds))
-            return (IsLogin(name, files) ? ModConstants.Categories.LoginScreen : ModConstants.Categories.LoadingScreen, null);
+        List<string?> categories = files.Select(GetCategory).Distinct().ToList();
+        if (categories.Count != 1 || categories[0] is null)
+            return (string.Empty, null);
 
-        return (ModConstants.Categories.Skin, SkinAnimations.Classify(files.Select(file => file.GameDirectory)));
+        string category = categories[0]!;
+        return category == ModConstants.Categories.Skin ? (category, SkinAnimations.Classify(files.Select(file => file.GameDirectory))) : (category, null);
     }
+
+    /// <summary>
+    /// The category of one file (<see cref="ModCategoryClassifier.Classify"/>); null when no type claims it.
+    /// </summary>
+    internal static string? GetCategory(ProposedFile file) =>
+        Categories.Classify(file.GameDirectory!, file.FileName);
 
     /// <summary>
     /// The tags the bundles give: "live2d" with a live2d bundle, "dynamic" with a spinepainting bundle, both when it has
@@ -49,8 +60,4 @@ internal static class ModCategoryRules
 
     private static bool HasBundleIn(IReadOnlyList<ProposedFile> files, string gameDirectory) =>
         files.Any(file => file.GameDirectory == gameDirectory);
-
-    private static bool IsLogin(string name, IReadOnlyList<ProposedFile> files) =>
-        name.StartsWith(ImportingConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase)
-        || files.Any(file => file.FileName.StartsWith(ImportingConstants.LoadingBackgroundPrefixes.Login, StringComparison.OrdinalIgnoreCase));
 }

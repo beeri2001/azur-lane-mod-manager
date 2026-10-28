@@ -17,6 +17,12 @@ public enum ManualReviewReason
     /// </summary>
     NameNotUnique = 11,
 
+    /// <summary>
+    /// The mod's files were of more than one type of mod, and the importer split them into a mod per type; the mods
+    /// other than the skin are named after the first one with their type added.
+    /// </summary>
+    SplitByType = 12,
+
     #endregion
 
     #region The files

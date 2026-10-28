@@ -5,6 +5,8 @@ namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 
 public sealed class EditedModDetailsTests
 {
+    private readonly ModCategoryClassifier _categoryClassifier = new ModCategoryClassifier();
+
     [Fact]
     public void HasNoChangesUntilADetailIsChanged()
     {
@@ -90,7 +92,7 @@ public sealed class EditedModDetailsTests
         EditedModDetails details = new EditedModDetails(CreateMod());
         string sourcePath = Path.Combine("Downloads", "renamed_icon");
 
-        details.AddFile(sourcePath, "shipyardicon/beierfasite_2");
+        details.AddFile(sourcePath, "shipyardicon/beierfasite_2", _categoryClassifier);
 
         EditedModFile file = details.Files[^1];
         Assert.True(file.IsAdded);
@@ -104,7 +106,7 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Mods", "live2d", "beierfasite_2"), "live2d/beierfasite_2");
+        details.AddFile(Path.Combine("Mods", "live2d", "beierfasite_2"), "live2d/beierfasite_2", _categoryClassifier);
 
         EditedModFile file = Assert.Single(details.Files, file => file.FileName == "beierfasite_2");
         Assert.True(file.IsReplaced);
@@ -119,7 +121,7 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "Live2D/beierfasite_2");
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "Live2D/beierfasite_2", _categoryClassifier);
 
         Assert.Equal(2, details.Files.Count);
         Assert.True(Assert.Single(details.Files, file => file.FileName == "beierfasite_2").IsReplaced);
@@ -130,7 +132,7 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Mods", "painting", "beierfasite_2"), "live2d/beierfasite_2");
+        details.AddFile(Path.Combine("Mods", "painting", "beierfasite_2"), "live2d/beierfasite_2", _categoryClassifier);
 
         EditedModFile file = Assert.Single(details.Files, file => file.FileName == "beierfasite_2");
         Assert.Equal("AssetBundles/live2d/beierfasite_2", file.TargetPath);
@@ -144,7 +146,7 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Downloads", "beierfasite_2_n"), "painting/beierfasite_2_n");
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2_n"), "painting/beierfasite_2_n", _categoryClassifier);
 
         EditedModFile file = details.Files[^1];
         Assert.Equal("AssetBundles/painting/beierfasite_2_n", file.TargetPath);
@@ -157,7 +159,7 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Mods", "shipyardicon (new)", "beierfasite_2"), "shipyardicon/beierfasite_2");
+        details.AddFile(Path.Combine("Mods", "shipyardicon (new)", "beierfasite_2"), "shipyardicon/beierfasite_2", _categoryClassifier);
 
         EditedModFile file = details.Files[^1];
         Assert.Equal("AssetBundles/shipyardicon/beierfasite_2", file.TargetPath);
@@ -170,7 +172,7 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "beierfasite_2");
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "beierfasite_2", _categoryClassifier);
 
         Assert.Equal(EditedModFileProblem.Damaged, details.Files[^1].Problem);
         Assert.Equal([ModFilesProblem.UnusableFiles], details.FindFileProblems());
@@ -216,8 +218,8 @@ public sealed class EditedModDetailsTests
         string previewPath = Path.Combine("Mods", "preview.png");
 
         details.RemoveFile(details.Files[1]);
-        details.AddFile(Path.Combine("Mods", "new_live2d"), "live2d/beierfasite_2");
-        details.AddFile(Path.Combine("Mods", "paintingface", "beierfasite_2"), "paintingface/beierfasite_2");
+        details.AddFile(Path.Combine("Mods", "new_live2d"), "live2d/beierfasite_2", _categoryClassifier);
+        details.AddFile(Path.Combine("Mods", "paintingface", "beierfasite_2"), "paintingface/beierfasite_2", _categoryClassifier);
         details.ReplacePreview(previewPath);
 
         ModEditStart start = details.ToEditStart();

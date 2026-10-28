@@ -71,7 +71,7 @@ While going through the code, also look for the other design rules in `CLAUDE.md
 - **`ModDirectoryLayout`:** the naming rules of a mod's directory, also used by a request in `ApiContract`, where
   nothing is injected.
 - **`FirewallHelp`:** the text the Api's "firewall" command prints.
-- **Internal helpers of one public service:** the importer's `BundleNameRules`, `ModNameRules` and `ModCategoryRules`
+- **Internal helpers of one public service:** the importer's `ModNameRules` and `ModCategoryRules`
   (behind `ImportPlanner`), and `ShizukuListingParser` and `ShizukuCommandFailure` (behind the Shizuku reader and
   writer). Making them injectable would thread them through several classes for nothing.
 - **`MainThreadGuard`, twice** (in `Ui` and in `ShizukuAccess`): five lines each; sharing one would make the Shizuku

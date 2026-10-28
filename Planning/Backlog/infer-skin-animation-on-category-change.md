@@ -1,6 +1,8 @@
 # Infer how a skin is animated when "Skin" is chosen
 
-- **Status:** Done 2026-10-21 (step 7.7 of [../desktop-app.md](../desktop-app.md))
+- **Status:** Done 2026-10-21 (step 7.7 of [../desktop-app.md](../desktop-app.md)); replaced 2026-10-27: the category
+  and the animation are no longer chosen ([mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md)), so
+  only the importer uses `SkinAnimationClassifier` now
 - **Origin:** user, 2026-10-18, while testing the import review
 - **Related:** [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md)
 

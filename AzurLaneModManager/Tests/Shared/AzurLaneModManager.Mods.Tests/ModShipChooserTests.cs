@@ -22,14 +22,6 @@ public sealed class ModShipChooserTests
     }
 
     [Fact]
-    public void AModThatBecomesASkinKeepsOnlyItsFirstShip()
-    {
-        Assert.Equal([TestShips.Takao], _chooser.KeepFor([TestShips.Takao, TestShips.Atago], ModConstants.Categories.Skin));
-        Assert.Empty(_chooser.KeepFor([], ModConstants.Categories.Skin));
-        Assert.Equal([TestShips.Takao, TestShips.Atago], _chooser.KeepFor([TestShips.Takao, TestShips.Atago], ModConstants.Categories.LoginScreen));
-    }
-
-    [Fact]
     public void OffersTheShipsTheSearchFindsThatAreNotChosenYet()
     {
         IReadOnlyList<int> all = FindChoices("ta", [], 10);

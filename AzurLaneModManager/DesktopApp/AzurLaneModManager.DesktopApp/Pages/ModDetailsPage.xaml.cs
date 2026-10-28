@@ -5,6 +5,7 @@ using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Ui.Animations;
 using AzurLaneModManager.Ui.Theme;
+using Microsoft.Maui.Platform;
 
 namespace AzurLaneModManager.DesktopApp.Pages;
 
@@ -66,6 +67,22 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 
         scrollViewer.IsTabStop = true;
         scrollViewer.UseSystemFocusVisuals = false;
+    }
+
+    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control (the
+    // description); it goes back to the search, for the next ship.
+    private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
+        ShipSearchEntry.Focus();
+
+    // Windows outlines a button that has the focus twice, in two colours; on this always dark page only the light one
+    // shows well, so it is the only one.
+    private void OnShipChoiceHandlerChanged(object? sender, EventArgs eventArgs)
+    {
+        if (sender is not Button button || button.Handler?.PlatformView is not Microsoft.UI.Xaml.Controls.Button nativeButton)
+            return;
+
+        nativeButton.FocusVisualPrimaryBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(AppColors.DetailsText.ToWindowsColor());
+        nativeButton.FocusVisualSecondaryBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
     }
 
     private void OnNewFilesDragOver(object? sender, DragEventArgs eventArgs) =>

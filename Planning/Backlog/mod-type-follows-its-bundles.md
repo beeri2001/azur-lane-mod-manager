@@ -1,6 +1,6 @@
 # A mod's type follows its bundles
 
-- **Status:** Decided (2026-10-27), not built
+- **Status:** Done (2026-10-27)
 - **Origin:** user, 2026-10-27, after the ship picker was built
 - **Related:** [determine-ship-from-files.md](determine-ship-from-files.md), [mod-groups.md](mod-groups.md),
   [assetbundles-directory-survey.md](assetbundles-directory-survey.md), [../importer.md](../importer.md),
@@ -24,8 +24,9 @@ on the details page, while the importer already works them out from the bundles.
 - **The type follows from the files, and is never chosen.** Every mod has at least one file, so its type and a skin's
   animation can always be worked out from them. The import review and the details page still show both, but only as a
   label: the pickers go. A wrong type means wrong files, which are fixed by changing the files.
-- **Login or loading screen follows from the file names too:** the game's login screens are all `loadingbg/login_*`,
-  its loading screens `loadingbg/bg_*`. The mod's name no longer decides it.
+- **Login or loading screen follows from the file names too:** the game's login screens are all `loadingbg/login*`
+  (`login`, `login_260924`), its loading screens `loadingbg/bg_*`; any other file there counts as a loading screen. The
+  mod's name no longer decides it.
 - **One mod, one type.** A mod only holds files of its own type; there is no mixed or "collection" type, now or later.
   Mods that belong together are combined in groups ([mod-groups.md](mod-groups.md)).
 - **The importer splits.** Its point is to turn whatever is imported, a mod pack included, into mods: files of
@@ -45,8 +46,8 @@ skin's key ([assetbundles-directory-survey.md](assetbundles-directory-survey.md)
 | Type | Game directories |
 |---|---|
 | Skin | `painting`, `paintings`, `paintingface`, `live2d`, `spinepainting`, `char`, `shipmodels`, `shipyardicon`, `herohrzicon`, `squareicon`, `qicon`, `storyicon` |
-| Loading screen | `loadingbg`, files `bg_*` (including `bg_build_*`) |
-| Login screen | `loadingbg`, files `login_*` |
+| Loading screen | `loadingbg`, files `bg_*` (including `bg_build_*`), and any other file there but a login screen's |
+| Login screen | `loadingbg`, files `login*` |
 | Possible later | backgrounds (`bg`, `commonbg`), voices (`cue/cv-*`), music (`cue/bgm-*`) |
 
 **Not every game file is a Unity bundle** (checked on MuMu, 2026-10-27, by each file's first bytes): every directory
@@ -55,6 +56,19 @@ holds only Unity bundles except `cue` (CRI audio: 4,995 ACB containers, about 50
 (text lists), and the shadow maps in `dorm3d` and `island`. So voices and music cannot be recognized the way bundles
 are: their game path has to come from the file name, not from inside the file.
 
-## Open
+## Steps
 
-- The steps to build this.
+1. **Shared rules** (done): `ModCategoryClassifier` in Mods gives a file's type from its game directory and name, or
+   none; `SkinShipFinder` moved to Mods and `BundleNameParser` (a bundle's base name) to AzurLaneFiles.
+2. **Importer** (done): classifies with the shared rules (`BundlePlacer`), splits files of different types into
+   separate proposed mods (`ManualReviewReason.SplitByType`; files with different base names were already split into
+   skins first), and gives a file no type claims an issue (`ImportIssueReason.UnsupportedKind`). The review shows
+   both; the type pickers are step 3.
+3. **Desktop** (done): the type and animation are chips that only show in the review and on the details page; the details page
+   refuses an added file of another type or of none (`EditedModFileProblem.OtherKind` and `UnsupportedKind`, listed
+   like an unusable file) and gives a skin without a ship the one its added files name (`EditedModDetails.FindShips`).
+   Adding files also gives back a skin's ship that was cleared by hand (the search the user typed is cleared with it).
+   `ModShipChooser.KeepFor` and `ShipPicker.ChangeCategory` went with the pickers. What is left of the type, subcategory
+   and tags: [mod-type-subcategory-and-tags-overlap.md](mod-type-subcategory-and-tags-overlap.md). Checked in the Windows Sandbox: the
+   details page shows both as chips.
+4. **Docs** (done): [../importer.md](../importer.md), [../desktop-app.md](../desktop-app.md).

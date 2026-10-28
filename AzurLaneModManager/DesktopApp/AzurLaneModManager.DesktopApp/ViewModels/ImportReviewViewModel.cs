@@ -82,7 +82,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.DamagedBundle] = _ => DisplayableText.Import.LeftOutDamagedBundle,
         [ImportIssueReason.UnreadableFile] = _ => DisplayableText.Import.LeftOutUnreadableFile,
         [ImportIssueReason.SameGamePath] = detail => DisplayableText.Import.LeftOutSameGamePath(detail ?? string.Empty),
-        [ImportIssueReason.PreviewWithoutMod] = _ => DisplayableText.Import.LeftOutPreviewWithoutMod
+        [ImportIssueReason.PreviewWithoutMod] = _ => DisplayableText.Import.LeftOutPreviewWithoutMod,
+        [ImportIssueReason.UnsupportedKind] = detail => DisplayableText.Import.LeftOutUnsupportedKind(detail ?? string.Empty)
     };
 
     private readonly INavigationService _navigationService;
@@ -93,7 +94,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
-    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ShipService _shipService;
     private readonly ModShipChooser _shipChooser;
     private readonly ShipNameFormatter _shipNameFormatter;
@@ -362,7 +362,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
-        SkinAnimationClassifier skinAnimationClassifier,
         ShipService shipService,
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
@@ -381,7 +380,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _discovery = discovery;
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
-        _skinAnimationClassifier = skinAnimationClassifier;
         _shipService = shipService;
         _shipChooser = shipChooser;
         _shipNameFormatter = shipNameFormatter;
@@ -413,7 +411,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from proposedMod in plan.Mods
-            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _shipService.Index, _skinAnimationClassifier, _shipChooser, _shipNameFormatter, _errorReporter, null);
+            select new ReviewedModItem(new ReviewedMod(proposedMod), leftOutFilesByMod.GetValueOrDefault(proposedMod, []), _shipService.Index, _shipChooser, _shipNameFormatter, _errorReporter, null);
 
         List<ReviewedModItem> mods = query.ToList();
 
@@ -431,7 +429,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in mods
-            select new ReviewedModItem(mod.Mod, [], _shipService.Index, _skinAnimationClassifier, _shipChooser, _shipNameFormatter, _errorReporter, mod.LastFailure);
+            select new ReviewedModItem(mod.Mod, [], _shipService.Index, _shipChooser, _shipNameFormatter, _errorReporter, mod.LastFailure);
 
         List<ReviewedModItem> items = query.ToList();
 

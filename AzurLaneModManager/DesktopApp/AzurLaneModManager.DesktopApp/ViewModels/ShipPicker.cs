@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
@@ -8,9 +9,10 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The ships of one mod, as the import review and the details page let the user choose them: the mod's ships as chips
-/// that can be removed, and under the search box the ships found for what is typed, which are chosen by tapping them
-/// (Enter chooses the first). A choice follows <see cref="ModShipChooser"/>: it replaces a skin's ship and adds to any
-/// other mod's. Every change raises <see cref="Changed"/>; the owner takes <see cref="ShipIds"/> then.
+/// that can be removed (above the search box, or inside it for a mod of one ship, <see cref="IsSingleShip"/>), and under
+/// the search box the ships found for what is typed, which are chosen by tapping them or with the keyboard (Enter in the
+/// search box chooses the first). A choice follows <see cref="ModShipChooser"/>: it replaces a skin's ship and adds to
+/// any other mod's. Every change raises <see cref="Changed"/>; the owner takes <see cref="ShipIds"/> then.
 /// </summary>
 public sealed class ShipPicker : ObservableObject
 {
@@ -38,6 +40,23 @@ public sealed class ShipPicker : ObservableObject
     /// The mod's ships, as the picker has them now.
     /// </summary>
     public IReadOnlyList<int> ShipIds => _shipIds;
+
+    /// <summary>
+    /// Whether the mod can have one ship only, which a choice replaces (a skin): its ship shows inside the search field.
+    /// </summary>
+    public bool IsSingleShip => _category == ModConstants.Categories.Skin;
+
+    public bool HasSeveralShips => !IsSingleShip;
+
+    /// <summary>
+    /// "Ship" for a mod of one ship, "Ships" for any other.
+    /// </summary>
+    public string Title => IsSingleShip ? DisplayableText.DesktopLibrary.Ship : DisplayableText.DesktopLibrary.Ships;
+
+    /// <summary>
+    /// "Set ship" for a mod of one ship, "Add ship" for any other.
+    /// </summary>
+    public string SearchPlaceholder => IsSingleShip ? DisplayableText.Import.SetShip : DisplayableText.Import.AddShip;
 
     public string SearchText
     {
@@ -98,17 +117,10 @@ public sealed class ShipPicker : ObservableObject
         _category = category;
         _searchText = string.Empty;
         OnPropertyChanged(nameof(SearchText));
-        ShowShips(_ships);
-    }
-
-    /// <summary>
-    /// The mod became a mod of <paramref name="category"/>: it keeps the ships <see cref="ModShipChooser.KeepFor"/>
-    /// keeps, which <see cref="ShipIds"/> has then. This raises no <see cref="Changed"/>, as the owner made the change.
-    /// </summary>
-    public void ChangeCategory(string category)
-    {
-        _category = category;
-        _shipIds = _shipChooser.KeepFor(_shipIds, category);
+        OnPropertyChanged(nameof(IsSingleShip));
+        OnPropertyChanged(nameof(HasSeveralShips));
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(SearchPlaceholder));
         ShowShips(_ships);
     }
 

@@ -13,6 +13,8 @@ namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 
 public sealed class ModEditServiceTests
 {
+    private readonly ModCategoryClassifier _categoryClassifier = new ModCategoryClassifier();
+
     [Fact]
     public async Task SavesTheDetailsKeepsTheFilesAndTellsTheApp()
     {
@@ -68,9 +70,9 @@ public sealed class ModEditServiceTests
         EditedModDetails details = new EditedModDetails(mod);
         string keptPath = details.Files[0].TargetPath!;
         string replacedPath = details.Files[1].TargetPath!;
-        details.AddFile(WriteFile(sources, "replacement", replacement), GamePathOf(details.Files[1]));
+        details.AddFile(WriteFile(sources, "replacement", replacement), GamePathOf(details.Files[1]), _categoryClassifier);
         details.RemoveFile(details.Files[2]);
-        details.AddFile(WriteFile(sources, Path.Combine("live2d", "added_bundle"), addition), "live2d/added_bundle");
+        details.AddFile(WriteFile(sources, Path.Combine("live2d", "added_bundle"), addition), "live2d/added_bundle", _categoryClassifier);
         details.ReplacePreview(WriteFile(sources, "preview.png", TestMod.PngImage));
 
         ModEditResult result = await service.SaveAsync(CreateApi(host), details);
@@ -172,7 +174,7 @@ public sealed class ModEditServiceTests
         Mod mod = await TestMod.Factory.Create("Moved file").UploadAndCommitAsync(host);
         EditedModDetails details = new EditedModDetails(mod);
         string replacementPath = Path.Combine(sources.Path, "moved away");
-        details.AddFile(replacementPath, GamePathOf(details.Files[0]));
+        details.AddFile(replacementPath, GamePathOf(details.Files[0]), _categoryClassifier);
 
         ModEditResult unreadable = await service.SaveAsync(CreateApi(host), details);
         Mod unchangedMod = Assert.Single(await host.GetModsAsync());
@@ -255,7 +257,7 @@ public sealed class ModEditServiceTests
         string replacedPath = details.Files[0].TargetPath!;
         details.Name = "Copy";
         details.Description = "Changed in the copy";
-        details.AddFile(WriteFile(sources, "replacement", replacement), GamePathOf(details.Files[0]));
+        details.AddFile(WriteFile(sources, "replacement", replacement), GamePathOf(details.Files[0]), _categoryClassifier);
 
         ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
         IReadOnlyList<Mod> catalogMods = await host.GetModsAsync();
@@ -324,7 +326,7 @@ public sealed class ModEditServiceTests
         Mod mod = await TestMod.Factory.Create("Original").UploadAndCommitAsync(host);
         EditedModDetails details = new EditedModDetails(mod);
         details.Name = "Copy";
-        details.AddFile(Path.Combine(sources.Path, "moved away"), GamePathOf(details.Files[0]));
+        details.AddFile(Path.Combine(sources.Path, "moved away"), GamePathOf(details.Files[0]), _categoryClassifier);
 
         ModEditResult result = await service.SaveAsNewAsync(CreateApi(host), details);
 
