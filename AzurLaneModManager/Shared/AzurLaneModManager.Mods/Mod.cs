@@ -38,6 +38,11 @@ public class Mod : ModMetadata
     public List<ModFile> Files { get; set; } = [];
 
     /// <summary>
+    /// The files that came with the mod but are never installed.
+    /// </summary>
+    public List<ModUnusedFile> UnusedFiles { get; set; } = [];
+
+    /// <summary>
     /// What should be installed and what actually is, on the (single) phone.
     /// </summary>
     public ModInstallState? InstallState { get; set; }

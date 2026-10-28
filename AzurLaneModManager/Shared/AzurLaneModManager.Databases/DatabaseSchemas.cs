@@ -16,8 +16,9 @@ public static class DatabaseSchemas
     /// 6: the preview's placement on a draft. 7: the files an install wrote, with the install state. 8: removed the
     /// character, skin and skin file tables and the mod file's link to a skin file (never filled; the ships get a
     /// database of their own). 9: the ids of a mod's ships instead of the free-text ship or character, on mods and drafts.
+    /// 10: the unused files of mods and drafts.
     /// </summary>
-    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 9);
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 10);
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
