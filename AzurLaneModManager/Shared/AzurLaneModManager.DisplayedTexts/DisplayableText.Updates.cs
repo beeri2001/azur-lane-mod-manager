@@ -25,6 +25,19 @@ public static partial class DisplayableText
         public const string OpenRelease = "Click to open its page";
         public const string TapToOpenRelease = "Tap to open its page";
         public const string ApiCardNewVersion = "Newer version available";
+        public const string SkipVersion = "Skip this version";
+
+        /// <summary>
+        /// The user skipped a newer release: "v1.2 skipped".
+        /// </summary>
+        public static string Skipped(string releaseName) =>
+            $"{releaseName} skipped";
+
+        /// <summary>
+        /// What skipping a release does: "No notice for v1.2; a later release shows again".
+        /// </summary>
+        public static string SkipVersionHint(string releaseName) =>
+            $"No notice for {releaseName}; a later release shows again";
 
         /// <summary>
         /// A newer release is available: "v1.2 available".

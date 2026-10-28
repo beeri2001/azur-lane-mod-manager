@@ -33,7 +33,7 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   `Status.Available`), never orange or red: the mod server card says "Connected" with "Newer version available", and a
   tap or click on it opens the settings, scrolled to the Updates row (`UpdateCardViewModel.RequestShow`, which the
   settings page takes when it appears, or at once when it shows already). A setting to skip one version is
-  [skip-newer-version.md](skip-newer-version.md).
+  [skip-newer-version.md](skip-newer-version.md) (done 2026-10-28).
 
 ## Done
 

@@ -38,6 +38,11 @@ public sealed class SettingsViewModel : ViewModelBase
     public StatusCard UpdatesCard { get; }
 
     /// <summary>
+    /// The update check's card, which also skips a newer version.
+    /// </summary>
+    public UpdateCardViewModel Updates { get; }
+
+    /// <summary>
     /// The line under "Mod server address": the address the user typed in, or that there is none.
     /// </summary>
     public string ServerAddressDetail
@@ -108,6 +113,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowWindows, errorReporter);
         ModServerCard = modServerCard.Card;
         UpdatesCard = updateCard.Card;
+        Updates = updateCard;
         AppearingCommand = CreateCommand("Showing the settings", Refresh);
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         ToggleStartWithWindowsCommand = CreateAsyncCommand("Switching starting with Windows", ToggleStartWithWindowsAsync);

@@ -30,6 +30,11 @@ public enum UpdateState
     /// </summary>
     NoRelease = 22,
 
+    /// <summary>
+    /// A newer release than this build is available (<see cref="UpdateStatus.Release"/>), but the user chose to skip it.
+    /// </summary>
+    SkippedVersion = 23,
+
     #endregion
 
     #region Could not tell

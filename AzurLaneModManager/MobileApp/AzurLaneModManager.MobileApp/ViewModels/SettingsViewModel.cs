@@ -97,6 +97,11 @@ public sealed class SettingsViewModel : ViewModelBase
     public StatusCard UpdatesCard { get; }
 
     /// <summary>
+    /// The update check's card, which also skips a newer version.
+    /// </summary>
+    public UpdateCardViewModel Updates { get; }
+
+    /// <summary>
     /// Show the works of others the app uses, with their licences.
     /// </summary>
     public ICommand OpenCreditsCommand { get; }
@@ -123,6 +128,7 @@ public sealed class SettingsViewModel : ViewModelBase
         OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
         OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
         UpdatesCard = updateCard.Card;
+        Updates = updateCard;
         ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
         RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>("Choosing the mod card size", SelectCardSize);
         CardSizeChips =

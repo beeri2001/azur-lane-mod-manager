@@ -4,15 +4,20 @@ using System.Text;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Settings;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Updates.Tests;
 
 public sealed class UpdateCheckServiceTests : IDisposable
 {
     private const string ReleaseJson = """{"tag":"v1.0","name":"First release","commit":"1111111111111111111111111111111111111111","pageUrl":"https://github.com/owner/suite/releases/tag/v1.0"}""";
+    private const string NewerVersionAnswer = $$"""{"lookup":"Found","release":{{ReleaseJson}},"apiBuild":"UpToDate","askedBuild":"Outdated"}""";
+    private const string UpToDateAnswer = $$"""{"lookup":"Found","release":{{ReleaseJson}},"apiBuild":"UpToDate","askedBuild":"UpToDate"}""";
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
     private readonly AppBuild _appBuild = new AppBuild();
+    private readonly InMemorySettingsStore _settingsStore = new InMemorySettingsStore();
     private readonly EventBus _eventBus = new EventBus(null, exception => throw exception);
     private readonly Lock _statesLock = new Lock();
     private readonly List<UpdateState> _publishedStates = [];
@@ -21,7 +26,7 @@ public sealed class UpdateCheckServiceTests : IDisposable
     public UpdateCheckServiceTests()
     {
         _eventBus.Subscribe<UpdateStatusChanged>(RecordState);
-        _service = new UpdateCheckService(_appBuild, _eventBus);
+        _service = new UpdateCheckService(_appBuild, _settingsStore, _eventBus);
     }
 
     public void Dispose() =>
@@ -50,6 +55,57 @@ public sealed class UpdateCheckServiceTests : IDisposable
         (UpdateStatus status, _) = await CheckWithAnswerAsync(answer.Replace("RELEASE", ReleaseJson));
 
         Assert.Equal(expectedState, status.State);
+    }
+
+    [Fact]
+    public async Task ASkippedReleaseIsASkippedVersion()
+    {
+        _settingsStore.Write(Setting.SkippedVersion, "v1.0");
+
+        (UpdateStatus status, _) = await CheckWithAnswerAsync(NewerVersionAnswer);
+
+        Assert.Equal(UpdateState.SkippedVersion, status.State);
+        Assert.Equal("First release", status.Release?.Name);
+    }
+
+    [Fact]
+    public async Task AReleaseNewerThanTheSkippedOneIsANewerVersionAgain()
+    {
+        _settingsStore.Write(Setting.SkippedVersion, "v0.9");
+
+        (UpdateStatus status, _) = await CheckWithAnswerAsync(NewerVersionAnswer);
+
+        Assert.Equal(UpdateState.NewerVersion, status.State);
+    }
+
+    [Fact]
+    public async Task SkippingTheNewerVersionSavesItAndTellsTheApps()
+    {
+        await CheckWithAnswerAsync(NewerVersionAnswer);
+
+        _service.SetVersionSkipped(true);
+
+        Assert.Equal(UpdateState.SkippedVersion, _service.Status.State);
+        Assert.Equal("First release", _service.Status.Release?.Name);
+        Assert.Equal("v1.0", _settingsStore.Read(Setting.SkippedVersion));
+
+        _service.SetVersionSkipped(false);
+
+        Assert.Equal(UpdateState.NewerVersion, _service.Status.State);
+        Assert.NotEqual("v1.0", _settingsStore.Read(Setting.SkippedVersion));
+        Assert.Equal([UpdateState.Checking, UpdateState.NewerVersion, UpdateState.SkippedVersion, UpdateState.NewerVersion], GetPublishedStates());
+    }
+
+    [Fact]
+    public async Task SkippingDoesNothingWithoutANewerVersion()
+    {
+        await CheckWithAnswerAsync(UpToDateAnswer);
+
+        _service.SetVersionSkipped(true);
+
+        Assert.Equal(UpdateState.UpToDate, _service.Status.State);
+        Assert.Null(_settingsStore.Read(Setting.SkippedVersion));
+        Assert.Equal([UpdateState.Checking, UpdateState.UpToDate], GetPublishedStates());
     }
 
     [Fact]
