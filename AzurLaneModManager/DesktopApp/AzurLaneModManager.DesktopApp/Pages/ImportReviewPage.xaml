@@ -110,9 +110,9 @@
                             <Image Source="{Binding Thumbnail}"
                                    IsVisible="{Binding HasThumbnail}"
                                    Aspect="AspectFill" />
-                            <!-- While its preview is created from the bundles. -->
-                            <ActivityIndicator IsRunning="{Binding IsCreatingPreview}"
-                                               IsVisible="{Binding IsCreatingPreview}"
+                            <!-- Until its small picture is there: made from a found preview, or one created from the bundles. -->
+                            <ActivityIndicator IsRunning="{Binding IsPictureLoading}"
+                                               IsVisible="{Binding IsPictureLoading}"
                                                WidthRequest="22"
                                                HeightRequest="22"
                                                Color="{x:Static theme:AppColors.AccentAction}" />
@@ -476,8 +476,8 @@
                                 <Image Source="{Binding SelectedMod.Thumbnail}"
                                        IsVisible="{Binding SelectedMod.HasThumbnail}"
                                        Aspect="AspectFill" />
-                                <ActivityIndicator IsRunning="{Binding SelectedMod.IsCreatingPreview}"
-                                                   IsVisible="{Binding SelectedMod.IsCreatingPreview}"
+                                <ActivityIndicator IsRunning="{Binding SelectedMod.IsPictureLoading}"
+                                                   IsVisible="{Binding SelectedMod.IsPictureLoading}"
                                                    WidthRequest="32"
                                                    HeightRequest="32"
                                                    Color="{x:Static theme:AppColors.AccentAction}" />

@@ -285,6 +285,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       rather than hidden whenever it cannot be used), the mod's picture shows a loading spinner until its small
       picture is there, and the details say "Preview extracted from the game files"
       ([previews-from-bundles.md](Backlog/previews-from-bundles.md)). Tried by the user in the app on the PC.
+      Changed 2026-10-28 (user): a mod with a found preview shows the loading spinner too, until its small picture is
+      made; before, its picture stayed empty meanwhile, which for a large preview took long while previews were
+      extracted.
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
       Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the

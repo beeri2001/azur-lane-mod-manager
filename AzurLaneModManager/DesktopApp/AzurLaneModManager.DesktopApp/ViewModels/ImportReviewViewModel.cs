@@ -480,14 +480,16 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _isUploadStarted = false;
         TakenNamesNote = null;
 
+        // Every picture is still to come: a found preview's small picture, or a preview created from the bundles.
+        foreach (ReviewedModItem mod in mods)
+            mod.IsPictureLoading = true;
+
         IEnumerable<ReviewedModItem> withoutPreviewQuery =
             from mod in mods
             where mod.Mod.ProposedMod.PreviewImagePath is null
             select mod;
 
         List<ReviewedModItem> modsWithoutPreview = withoutPreviewQuery.ToList();
-        foreach (ReviewedModItem mod in modsWithoutPreview)
-            mod.IsCreatingPreview = true;
 
         _isCreatingPreviews = modsWithoutPreview.Count > 0;
         _createdPreviewCount = 0;
@@ -570,7 +572,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         if (path is null)
         {
-            mod.IsCreatingPreview = false;
+            mod.IsPictureLoading = false;
         }
         else
         {
@@ -597,7 +599,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         foreach (ReviewedModItem reviewedMod in _mods)
         {
             if (reviewedMod.Mod.ProposedMod.PreviewImagePath is null)
-                reviewedMod.IsCreatingPreview = false;
+                reviewedMod.IsPictureLoading = false;
         }
 
         _isCreatingPreviews = false;
@@ -936,18 +938,19 @@ public sealed class ImportReviewViewModel : ViewModelBase
             foreach (ReviewedModItem mod in mods)
             {
                 if (mod.Mod.ProposedMod.PreviewImagePath is not null)
-                    mod.IsCreatingPreview = false;
+                    mod.IsPictureLoading = false;
             }
         }
     }
 
-    // A created preview stops showing as loading once its small picture is there, or turns out to be unreadable.
+    // A preview, found or created, stops showing as loading once its small picture is there, or turns out to be
+    // unreadable.
     private static void ShowThumbnail(ReviewedModItem mod, byte[]? thumbnail)
     {
         if (thumbnail is not null)
             mod.Thumbnail = ImageSource.FromStream(() => new MemoryStream(thumbnail));
 
-        mod.IsCreatingPreview = false;
+        mod.IsPictureLoading = false;
     }
 
     private async Task<byte[]?> MakeThumbnailAsync(string previewPath, uint size)
