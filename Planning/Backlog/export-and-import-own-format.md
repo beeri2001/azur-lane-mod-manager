@@ -133,7 +133,8 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
    "Approved" tick as kept, not installed; the importer's "Left out" row no longer lists what a mod keeps.
 5. The details page lists them, adds and removes them. Done 2026-10-28: a "Kept but not used" card under the game
    files; a file chosen or dropped there is added under its name at the top of the unused files, or replaces the one
-   of that name (`EditedUnusedFile`, `ModEditService` sends them).
+   of that name (`EditedUnusedFile`, `ModEditService` sends them). Since 2026-10-29 the card is called "Additional
+   files", and without such files it is its title over a smaller drop area.
 6. The export writes them into `unused`, the metadata file lists them, and its import gives them back. Done
    2026-10-28: `ModMetadataFile.UnusedFiles` (path, hash, size; a file without the list has none, so the format
    version stays 1), whose paths the reader checks (an invalid one or one listed twice makes the metadata file broken;

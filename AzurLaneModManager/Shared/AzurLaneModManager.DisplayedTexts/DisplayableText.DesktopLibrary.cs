@@ -78,11 +78,11 @@ public static partial class DisplayableText
             $"Game files · {fileCount}";
 
         /// <summary>
-        /// The title of the list of unused files: "Kept but not used · 3".
+        /// The title of the list of unused files: "Additional files · 3".
         /// </summary>
         /// <param name="fileCount">The number of files kept with the mod that are never installed.</param>
         public static string UnusedFiles(int fileCount) =>
-            $"Kept but not used · {fileCount}";
+            $"Additional files · {fileCount}";
 
         private static string ModCount(int count) =>
             count == 1 ? "1 mod was" : $"{count} mods were";

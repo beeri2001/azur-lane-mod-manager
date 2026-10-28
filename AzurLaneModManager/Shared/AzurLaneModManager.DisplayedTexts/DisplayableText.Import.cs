@@ -104,7 +104,7 @@ public static partial class DisplayableText
 
         public const string LeftOutTitle = "Left out by the importer";
         public const string LeftOutOfMod = "Left out of the mod";
-        public const string UnusedFilesKept = "Included in mod directory, kept but not used";
+        public const string UnusedFilesKept = "Included in mod directory, kept as additional files but not used";
         public const string UnusedFilesLeftOut = "Included in mod directory, left out";
         public const string KeepUnusedFiles = "Keep these files with the mod";
         public const string LeftOutNotGameFile = "Not one of the mod's game files";

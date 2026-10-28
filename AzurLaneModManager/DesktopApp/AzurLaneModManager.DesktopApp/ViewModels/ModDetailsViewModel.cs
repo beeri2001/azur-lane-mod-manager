@@ -391,7 +391,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// "Kept but not used · 3": the files kept with the mod that are never installed.
+    /// "Additional files · 3": the files kept with the mod that are never installed.
     /// </summary>
     public string UnusedFilesTitle
     {
@@ -405,8 +405,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public IReadOnlyList<UnusedFileRow> UnusedFiles
     {
         get => _unusedFiles;
-        private set => SetProperty(ref _unusedFiles, value);
+        private set
+        {
+            if (SetProperty(ref _unusedFiles, value))
+                OnPropertyChanged(nameof(HasUnusedFiles));
+        }
     }
+
+    /// <summary>
+    /// Whether the mod keeps any unused files: without them their card has only a smaller area to add some.
+    /// </summary>
+    public bool HasUnusedFiles => _unusedFiles.Count > 0;
 
     /// <summary>
     /// Back to the library: the design's back button on the preview.
