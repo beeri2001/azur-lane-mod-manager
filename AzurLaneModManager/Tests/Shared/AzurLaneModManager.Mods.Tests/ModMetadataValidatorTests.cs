@@ -41,6 +41,8 @@ public sealed class ModMetadataValidatorTests
     [InlineData(ModConstants.Categories.LoadingScreen, 0, null)]
     [InlineData(ModConstants.Categories.LoadingScreen, 3, null)]
     [InlineData(ModConstants.Categories.LoginScreen, 2, null)]
+    [InlineData(ModConstants.Categories.StoryPainting, 0, null)]
+    [InlineData(ModConstants.Categories.StoryPainting, 2, null)]
     public void ASkinIsForExactlyOneShipAndAnyOtherModForAnyNumber(string category, int shipCount, ModMetadataProblem? expectedProblem)
     {
         List<int> shipIds = Enumerable.Range(1, shipCount).ToList();

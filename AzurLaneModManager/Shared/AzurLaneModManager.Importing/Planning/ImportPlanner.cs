@@ -132,7 +132,7 @@ public sealed class ImportPlanner
     }
 
     // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its
-    // metadata file.
+    // metadata file. A skin none of whose bundles is named after a known skin is a story painting, which the user checks.
     private void FindShips(ImportPlanBuilder plan, ShipIndex ships)
     {
         foreach (ProposedMod mod in plan.Mods)
@@ -140,9 +140,23 @@ public sealed class ImportPlanner
             if (mod.Layout == ModLayout.MetadataFile)
                 continue;
 
-            mod.ModDraft.ShipIds = mod.ModDraft.Category == ModConstants.Categories.Skin
-                ? _skinShipFinder.FindShipIds(mod.Files.Select(file => file.FileName), ships)
-                : [];
+            if (mod.ModDraft.Category != ModConstants.Categories.Skin)
+            {
+                mod.ModDraft.ShipIds = [];
+                continue;
+            }
+
+            IEnumerable<string> bundleNameQuery =
+                from file in mod.Files
+                select file.FileName;
+
+            List<string> bundleNames = bundleNameQuery.ToList();
+            mod.ModDraft.ShipIds = _skinShipFinder.FindShipIds(bundleNames, ships);
+            if (!_skinShipFinder.NamesNoKnownSkin(bundleNames, ships))
+                continue;
+
+            mod.ModDraft.Category = ModConstants.Categories.StoryPainting;
+            mod.AddManualReviewReason(ManualReviewReason.StoryPainting);
         }
     }
 

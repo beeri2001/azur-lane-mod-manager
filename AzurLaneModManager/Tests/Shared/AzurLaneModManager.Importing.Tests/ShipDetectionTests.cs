@@ -53,16 +53,49 @@ public sealed class ShipDetectionTests
         Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipIds);
     }
 
+    // A painting of a character that is no ship, or a skin of a ship newer than the ships, so the user checks it.
     [Fact]
-    public void ASkinWhoseBundlesNoShipKnowsGetsNoShip()
+    public void APaintingNoKnownSkinIsNamedAfterIsAStoryPaintingToCheck()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/unknownship_1");
+            .Bundle("Navigator/painting/linghangyuan1_1")
+            .Bundle("Navigator/painting/linghangyuan1_1_tex");
 
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
-        Assert.Equal(ModConstants.Categories.Skin, mod.ModDraft.Category);
+        Assert.Equal(ModConstants.Categories.StoryPainting, mod.ModDraft.Category);
+        Assert.Equal(ModConstants.SkinSubCategories.Static, mod.ModDraft.SubCategory);
         Assert.Empty(mod.ModDraft.ShipIds);
+        Assert.Equal([ManualReviewReason.StoryPainting], mod.ManualReviewReasons);
+    }
+
+    [Fact]
+    public void EachCharacterSplitFromADumpIsAStoryPaintingOfItsOwn()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Dump/painting/gaoxiong_4")
+            .Bundle("Dump/painting/lingyangzhe1_1")
+            .Bundle("Dump/painting/lingyangzhe1_2");
+
+        IReadOnlyList<ProposedMod> mods = Plan(tree).Mods;
+
+        Assert.Equal(["gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(ModConstants.Categories.Skin, mods[0].ModDraft.Category);
+        Assert.Equal(ModConstants.Categories.StoryPainting, mods[1].ModDraft.Category);
+        Assert.Equal([ManualReviewReason.SplitFromDump, ManualReviewReason.StoryPainting], mods[1].ManualReviewReasons);
+    }
+
+    // Without the ships no skin is known, so nothing tells a story painting from a skin.
+    [Fact]
+    public void WithoutTheShipsAPaintingNoSkinIsNamedAfterStaysASkin()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Navigator/painting/linghangyuan1_1");
+
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken).Mods);
+
+        Assert.Equal(ModConstants.Categories.Skin, mod.ModDraft.Category);
+        Assert.Empty(mod.ManualReviewReasons);
     }
 
     [Fact]

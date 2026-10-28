@@ -66,4 +66,19 @@ public sealed class ModCategoryClassifierTests
 
         Assert.Null(category);
     }
+
+    // A story painting is a painting of a character that is no ship: its files go where a skin's go.
+    [Theory]
+    [InlineData(ModConstants.Categories.Skin, ModConstants.Categories.Skin, true)]
+    [InlineData(ModConstants.Categories.StoryPainting, ModConstants.Categories.Skin, true)]
+    [InlineData(ModConstants.Categories.LoadingScreen, ModConstants.Categories.LoadingScreen, true)]
+    [InlineData(ModConstants.Categories.Skin, ModConstants.Categories.LoadingScreen, false)]
+    [InlineData(ModConstants.Categories.StoryPainting, ModConstants.Categories.LoginScreen, false)]
+    [InlineData(ModConstants.Categories.LoadingScreen, ModConstants.Categories.LoginScreen, false)]
+    public void AModHoldsTheFilesOfItsOwnCategoryAndAStoryPaintingASkins(string category, string fileCategory, bool expected)
+    {
+        bool holds = _classifier.CanHold(category, fileCategory);
+
+        Assert.Equal(expected, holds);
+    }
 }

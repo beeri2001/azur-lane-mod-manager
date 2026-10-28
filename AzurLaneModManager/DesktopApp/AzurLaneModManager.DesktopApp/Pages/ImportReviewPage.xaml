@@ -649,7 +649,7 @@
 
                                 <!-- Only a skin is animated. -->
                                 <ContentView Padding="0,0,8,0"
-                                             IsVisible="{Binding SelectedMod.IsSkin}">
+                                             IsVisible="{Binding SelectedMod.IsAnimated}">
                                     <Border Style="{StaticResource SecondaryButton}"
                                             Padding="12,0"
                                             HeightRequest="30">

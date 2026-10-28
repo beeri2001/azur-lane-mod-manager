@@ -55,7 +55,17 @@ public enum ManualReviewReason
     /// <summary>
     /// The preview's placement in its metadata file is outside its limits; the mod's preview is placed in the middle.
     /// </summary>
-    PlacementOutOfLimits = 33
+    PlacementOutOfLimits = 33,
+
+    #endregion
+
+    #region The type
+
+    /// <summary>
+    /// The mod is a story painting: none of its bundles is named after a skin of the game's ships. It may be the skin of
+    /// a ship newer than the ships the importer knows.
+    /// </summary>
+    StoryPainting = 40
 
     #endregion
 }

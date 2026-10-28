@@ -93,7 +93,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
         [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
-        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen
+        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen,
+        [ModConstants.Categories.StoryPainting] = DisplayableText.Import.StoryPainting
     };
 
     private static readonly IReadOnlyDictionary<string, string> SkinSubCategoryTexts = new Dictionary<string, string>
@@ -264,12 +265,15 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _details is null ? string.Empty : CategoryTexts.GetValueOrDefault(_details.Category, _details.Category);
 
     /// <summary>
-    /// How a skin is animated, "Live2D", as its files show; only for a skin (<see cref="IsSkin"/>).
+    /// How a skin or a story painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
     /// </summary>
     public string SubCategoryText =>
         _details?.SubCategory is string subCategory ? SkinSubCategoryTexts.GetValueOrDefault(subCategory, subCategory) : string.Empty;
 
-    public bool IsSkin => _details?.Category == ModConstants.Categories.Skin;
+    /// <summary>
+    /// Whether the mod is a skin or a story painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
+    /// </summary>
+    public bool IsAnimated => _details is not null && ModConstants.AnimatedCategories.Contains(_details.Category);
 
     public IReadOnlyList<string> Tags
     {
@@ -1237,7 +1241,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(CategoryText));
         OnPropertyChanged(nameof(SubCategoryText));
-        OnPropertyChanged(nameof(IsSkin));
+        OnPropertyChanged(nameof(IsAnimated));
     }
 
     private List<string> DescribeChanges()

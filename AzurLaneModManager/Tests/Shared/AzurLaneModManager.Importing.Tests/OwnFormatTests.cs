@@ -123,6 +123,26 @@ public sealed class OwnFormatTests
         Assert.Empty(plan.Issues);
     }
 
+    // Its files are a skin's, which a story painting holds: the user approved it as one before it was exported.
+    [Fact]
+    public async Task AnExportedStoryPaintingStaysOneWithItsShips()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Navigator/painting/linghangyuan1_1");
+        ModMetadataFile file = CreateFileWithoutPreview(tree, "Navigator", "painting/linghangyuan1_1", "Navigator");
+        file.Category = ModConstants.Categories.StoryPainting;
+        file.ShipIds = [TestShips.Takao, TestShips.Atago];
+        await WriteAsync(tree, "Navigator", file);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal(ModConstants.Categories.StoryPainting, mod.ModDraft.Category);
+        Assert.Equal(ModConstants.SkinSubCategories.Static, mod.ModDraft.SubCategory);
+        Assert.Equal([TestShips.Takao, TestShips.Atago], mod.ModDraft.ShipIds);
+        Assert.Empty(mod.ManualReviewReasons);
+    }
+
     [Fact]
     public async Task AListedFileNoTypeClaimsIsLeftOut()
     {

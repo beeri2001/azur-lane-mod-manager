@@ -202,7 +202,8 @@ public sealed class ProposedMod
 
         ModDraft.FilePaths = GetKnownTargetPaths(files);
         (string category, string? subCategory) = ModCategoryRules.Classify(files);
-        ModDraft.Category = category;
+        // A category that holds the files' stays: an exported story painting, whose files are a skin's.
+        ModDraft.Category = ModCategoryRules.CanHold(ModDraft.Category, category) ? ModDraft.Category : category;
         ModDraft.SubCategory = subCategory;
     }
 
