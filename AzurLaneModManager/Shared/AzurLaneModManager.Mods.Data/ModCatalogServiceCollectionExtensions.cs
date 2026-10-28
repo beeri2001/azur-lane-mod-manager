@@ -25,7 +25,10 @@ public static class ModCatalogServiceCollectionExtensions
             // other. Two writers that do still collide (ModInstaller lets an install/uninstall and VerifyInstalledAsync
             // write at the same time) need no setting here: Microsoft.Data.Sqlite retries a busy or locked database on
             // its own until the command timeout ("Default Timeout", 30 seconds unless set) runs out.
-            options.UseSqlite($"Data Source={databasePath}");
+            // Split queries: in one query, a mod's lists are joined side by side, which returns a row for every
+            // combination of their entries. A read then runs several queries, so it uses a transaction (see
+            // ModCatalogDatabase.OpenForReadingAsync) to have them all see the same catalog.
+            options.UseSqlite($"Data Source={databasePath}", sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
         }
     }
 }

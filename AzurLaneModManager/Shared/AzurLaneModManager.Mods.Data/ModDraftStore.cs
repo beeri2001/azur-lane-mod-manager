@@ -1,5 +1,6 @@
 using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AzurLaneModManager.Mods.Data;
 
@@ -21,7 +22,7 @@ public sealed class ModDraftStore
     /// </summary>
     public async Task<IReadOnlyList<ModDraft>> GetDraftsAsync(CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        await using ModCatalogDbContext database = await _database.OpenForReadingAsync(cancellationToken);
 
         IQueryable<ModDraft> query =
             from draft in database.ModDrafts
@@ -39,7 +40,7 @@ public sealed class ModDraftStore
     /// </summary>
     public async Task<ModDraft?> GetDraftAsync(Guid modId, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        await using ModCatalogDbContext database = await _database.OpenForReadingAsync(cancellationToken);
 
         IQueryable<ModDraft> query =
             from draft in database.ModDrafts
@@ -89,6 +90,9 @@ public sealed class ModDraftStore
     public async Task<bool> ChangeDraftAsync(ModDraft changedDraft, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        // From the read on: the draft and its lists are read by separate queries, and no other write may come between
+        // them or between the read and this one.
+        await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
         IQueryable<ModDraft> query =
             from draft in database.ModDrafts
@@ -141,6 +145,7 @@ public sealed class ModDraftStore
 
         ChangeUnusedFiles(database, storedDraft, changedDraft);
         await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return true;
     }

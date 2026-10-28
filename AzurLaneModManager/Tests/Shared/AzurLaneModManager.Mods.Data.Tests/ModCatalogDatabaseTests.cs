@@ -3,6 +3,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Mods.Data.Tests;
@@ -169,6 +170,39 @@ public sealed class ModCatalogDatabaseTests
 
         Assert.Equal(1, modCount);
         Assert.Equal(DatabaseSchemas.ModCatalog.ApplicationId, await ReadNumberAsync(databasePath, "PRAGMA application_id", cancellationToken));
+    }
+
+    [Fact]
+    public async Task LoadsAModsListsWithSplitQueries()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using ModCatalogDbContext database = await fixture.Database.OpenAsync(cancellationToken);
+
+        RelationalOptionsExtension options = RelationalOptionsExtension.Extract(database.GetService<IDbContextOptions>());
+
+        Assert.Equal(QuerySplittingBehavior.SplitQuery, options.QuerySplittingBehavior);
+    }
+
+    [Fact]
+    public async Task AReadingContextSeesTheCatalogAsAtItsFirstQueryWithoutHoldingUpAWriter()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await fixture.ModCatalogStore.AddModAsync(BuildMod("First mod"), cancellationToken);
+
+        int countBeforeTheWrite;
+        int countAfterTheWrite;
+        await using (ModCatalogDbContext reading = await fixture.Database.OpenForReadingAsync(cancellationToken))
+        {
+            countBeforeTheWrite = await reading.Mods.CountAsync(cancellationToken);
+            await fixture.ModCatalogStore.AddModAsync(BuildMod("Second mod"), cancellationToken).WaitAsync(WaitTimeout, cancellationToken);
+            countAfterTheWrite = await reading.Mods.CountAsync(cancellationToken);
+        }
+
+        Assert.Equal(1, countBeforeTheWrite);
+        Assert.Equal(1, countAfterTheWrite);
+        Assert.Equal(2, await fixture.ModCatalogStore.CountModsAsync(cancellationToken));
     }
 
     [Fact]
