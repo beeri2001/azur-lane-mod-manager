@@ -37,7 +37,6 @@ public sealed class DumpTests
                 Name = "jianye_5",
                 Category = "skin",
                 SubCategory = "dynamic",
-                Tags = ["dynamic"],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -77,7 +76,6 @@ public sealed class DumpTests
                 Name = "tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -104,7 +102,7 @@ public sealed class DumpTests
     }
 
     [Fact]
-    public void AMergedDumpIsSplitPerSkinWithTagsFromEachSkinsOwnBundles()
+    public void AMergedDumpIsSplitPerSkinWithTheAnimationOfEachSkinsOwnBundles()
     {
         const string dumpDirectory = "everything [live2d] [dynamic]";
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
@@ -149,7 +147,6 @@ public sealed class DumpTests
                 Name = "shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.MergedDump,
                 Source = dumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],

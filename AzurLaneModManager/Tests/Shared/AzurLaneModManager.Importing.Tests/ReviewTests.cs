@@ -128,25 +128,6 @@ public sealed class ReviewTests
         Assert.Equal(ModReviewState.Ready, stateAfter);
     }
 
-    [Theory]
-    [InlineData("", null, ModReviewProblem.CategoryMissing)]
-    [InlineData("background", null, ModReviewProblem.CategoryUnknown)]
-    [InlineData("skin", null, ModReviewProblem.SubCategoryMissing)]
-    [InlineData("skin", "animated", ModReviewProblem.SubCategoryUnknown)]
-    [InlineData("loading-screen", "static", ModReviewProblem.SubCategoryUnknown)]
-    public void AnUnknownOrIncompleteKindIsInvalid(string category, string? subCategory, ModReviewProblem expectedProblem)
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
-        ReviewedMod mod = PlanSingleMod(tree);
-        mod.Draft.Category = category;
-        mod.Draft.SubCategory = subCategory;
-
-        IReadOnlyList<ModReviewProblem> problems = Validate([mod], []).Single();
-
-        Assert.Equal([expectedProblem], problems);
-    }
-
     [Fact]
     public void AModLeftOutHasNoProblems()
     {
@@ -173,7 +154,7 @@ public sealed class ReviewTests
         ModDraftStart draft = mod.Draft;
 
         Assert.Equal("Amagi (CV) · Throne of Fallen Petals", draft.Name);
-        Assert.Equal(["live2d"], draft.Tags);
+        Assert.Empty(draft.Tags);
         Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], draft.FilePaths);
     }
 

@@ -4,8 +4,8 @@ namespace AzurLaneModManager.Importing.Rules;
 
 /// <summary>
 /// What a mod directory's name says: the mod's name, and whether it is the name of a variant. The tags a directory name
-/// ends in are not used: the mod's tags come from its bundles (see <see cref="ModCategoryRules.GetTags"/>), and so does a
-/// skin's ship (see <see cref="Mods.SkinShipFinder"/>).
+/// ends in are not used: a skin's animation comes from its bundles (see <see cref="ModCategoryRules.Classify"/>), and so
+/// does its ship (see <see cref="Mods.SkinShipFinder"/>).
 /// </summary>
 internal static partial class ModNameRules
 {

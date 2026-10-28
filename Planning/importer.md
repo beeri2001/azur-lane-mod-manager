@@ -19,7 +19,8 @@ screen and the upload all work on the same object.
 
 **The review screen must validate thoroughly** (user, 2026-09-29): the DesktopApp only lets the user accept a mod when
 everything is filled in correctly. The name must not be empty or used twice in the plan or already in the catalog, and
-the category and subcategory must be valid values. (Every file has its game path from its bundle since 2026-10-22.) Invalid mods and open review
+the category and subcategory must be valid values (since 2026-10-28 they always follow from the files, so there is
+nothing left to check). (Every file has its game path from its bundle since 2026-10-22.) Invalid mods and open review
 reasons must be dealt with before uploading. The planner only proposes; the review screen is where it is checked.
 
 ## Why
@@ -120,9 +121,11 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
   name and the preview, the others get their type added to the name, `ManualReviewReason.SplitByType`); a file in any
   other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
   as it is not a type the manager supports yet. A bundle with another base name than its neighbours is split off as a
-  skin first (layout D), so this only applies to files that share a base name.
-- Tags, from the bundles in the same way (user, 2026-10-04): `live2d` with a live2d bundle, `dynamic` with a
-  spinepainting bundle, both when it has both, none otherwise. Split mods get them too, from their own bundles.
+  skin first (layout D), so this only applies to files that share a base name. This holds in every layout, a mod in
+  the suite's own format included: its metadata file no longer decides the category and subcategory (user,
+  2026-10-28, [mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
+- Tags: none (user, 2026-10-28). Tags are the user's own words; the importer added `live2d` and `dynamic` from the
+  bundles until then, which only repeated the subcategory. A mod in the suite's own format keeps its metadata file's.
 - Ships (since 2026-10-23): for a skin, the ship its bundles' names give (see "Open points", "The ship"); none otherwise.
   Until then the part of the mod name before ` - ` was taken as free text.
 - Preview: in the mod (or variant) directory, the largest image file, whatever its name (since 2026-10-13; before
@@ -150,7 +153,7 @@ in with the functionality make it hard to read what each part does):
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
   is left over in a mod directory.
 - `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `ModNameRules` (name and variant
-  names), `ModCategoryRules` (category, subcategory and tags from the bundles; how a skin is animated is
+  names), `ModCategoryRules` (category and subcategory from the bundles; how a skin is animated is
   `SkinAnimationClassifier` in Mods; the desktop app only shows both, they are not chosen there).
   A bundle's base name is `BundleNameParser` in AzurLaneFiles; the type of mod a file belongs to (`ModCategoryClassifier`)
   and a skin's ship (`SkinShipFinder`) are in Mods, for the desktop app's details page too.
@@ -178,18 +181,19 @@ recognizer, so it never gets that issue itself.
 
 ## The review (2026-10-17)
 
-The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name,
-category, subcategory, ships, chosen as `ModShipChooser` says), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
+The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name and
+ships, chosen as `ModShipChooser` says; the category and subcategory are only shown since 2026-10-27), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
 checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once; called "Approved" since 2026-10-20). Until
 2026-10-22 the user also picked the game directory of a loose bundle there; its bundle gives it now.
 
 `ImportReviewValidator` names each problem of a mod that is imported (`ModReviewProblem`): no name, a name used twice
 among the imported mods or taken on the mod server (by a mod in its library or an unfinished upload, which it refuses
-too; surrounding spaces and letter case ignored, so the library never holds two mods told apart only by case), a category that is missing or unknown, a skin without one of the
-skin subcategories or another category with one, and a mod to check (split from a dump, files left out, or changed
+too; surrounding spaces and letter case ignored, so the library never holds two mods told apart only by case), a skin
+without exactly one ship, and a mod to check (split from a dump, files left out, or changed
 since its export) not checked yet. (From 2026-10-21 to 2026-10-22 the review itself checked each file's first bytes for
-being a bundle; the planner reads the bundles now.)
-The rules of the metadata itself (the name, the known categories and subcategories, and how names are compared) are
+being a bundle; the planner reads the bundles now. Until 2026-10-28 it also named a missing or unknown category or
+subcategory; both follow from the files now.)
+The rules of the metadata itself (the name, a skin's one ship, and how names are compared) are
 `ModMetadataValidator` in Mods since 2026-10-18 (`ModMetadataProblem`), so the editing of a mod in the desktop app
 checks them the same way; `ImportReviewValidator` adds what only an import has.
 From the problems, a mod is ready, to check (only not checked yet), invalid, or left out (`ModReviewState`). Only ready
@@ -203,7 +207,7 @@ only need the right extension and a size), and the plan it must give. They are m
 
 **Single mods**
 1. *One game directory*: `Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2` gives one mod
-   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, tag `live2d`, no ship (planned without the ships), target
+   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, no tags, no ship (planned without the ships), target
    `AssetBundles/live2d/tiancheng_cv_2`. The same when the planner is pointed at the mod directory itself instead of its
    parent.
 2. *Several bundles and game directories*: `Littorio Office Lady/` with `painting/` (4 bundles), `paintingface/lituoliao_5`,
@@ -291,7 +295,7 @@ only need the right extension and a size), and the plan it must give. They are m
   directory, and no issue of its own for each file in it.
 - **A shared preview:** a variant without an image of its own uses the mod directory's (scenario 10), so one image can be
   the preview of several mods. It counts as accounted for once.
-- **Split mods** (dumps and loose game directories) take their category and tags from their own bundles, so
+- **Split mods** (dumps and loose game directories) take their category and subcategory from their own bundles, so
   `everything [live2d] [dynamic]` does not make `aerbien_4` a live2d skin. Every split mod is marked as split from a
   dump, also a login screen from `loadingbg (don't know)`.
 - **The base variant** (game directories directly in a mod directory that also has variants) has the layout `Variant`.
@@ -322,9 +326,9 @@ only need the right extension and a size), and the plan it must give. They are m
   overloads without a `ShipIndex`), no mod gets one. The review then wants exactly one ship for a skin
   (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
   [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
-- **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): the `live2d` and `dynamic` tags now say the same
-  as the subcategory, so they might replace it for skins. That touches Mods (`SkinSubType`), the catalog, the Api and
-  the apps' filters, so it is a decision of its own, not part of the importer.
+- **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): settled on 2026-10-28 the other way round: the
+  subcategory stays, worked out from the files, and the importer no longer adds the `live2d` and `dynamic` tags
+  ([mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
 - **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
   by the suite will carry a metadata file, `mod-metadata.almm.json` in the mod's root directory (decided 2026-10-16:
   the game files, the preview and all the catalog's metadata). Built 2026-10-20 (step 6, part 4 of

@@ -4,8 +4,8 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.Importing.Reviewing;
 
 /// <summary>
-/// Checks the mods of an import review before anything is uploaded: every imported mod needs valid metadata (a name, a
-/// known category and, for a skin, a known subcategory; <see cref="ModMetadataValidator"/>), a name that is used once in
+/// Checks the mods of an import review before anything is uploaded: every imported mod needs a name
+/// (<see cref="ModMetadataValidator"/>; its kind follows from its files, so there is nothing to check), used once in
 /// the import and is not taken on the mod server yet (the mod server refuses a taken name), for a skin exactly one ship
 /// (any other mod may have any number), and, when it needs one
 /// (<see cref="ReviewedMod.NeedsCheck"/>), the user's check. Names are compared as
@@ -13,13 +13,8 @@ namespace AzurLaneModManager.Importing.Reviewing;
 /// </summary>
 public sealed class ImportReviewValidator
 {
-    private static readonly IReadOnlyDictionary<ModMetadataProblem, ModReviewProblem> ReviewProblemsByMetadataProblem = new Dictionary<ModMetadataProblem, ModReviewProblem>
+    private static readonly IReadOnlyDictionary<ModMetadataProblem, ModReviewProblem> ReviewProblemsByShipProblem = new Dictionary<ModMetadataProblem, ModReviewProblem>
     {
-        [ModMetadataProblem.NameMissing] = ModReviewProblem.NameMissing,
-        [ModMetadataProblem.CategoryMissing] = ModReviewProblem.CategoryMissing,
-        [ModMetadataProblem.CategoryUnknown] = ModReviewProblem.CategoryUnknown,
-        [ModMetadataProblem.SubCategoryMissing] = ModReviewProblem.SubCategoryMissing,
-        [ModMetadataProblem.SubCategoryUnknown] = ModReviewProblem.SubCategoryUnknown,
         [ModMetadataProblem.ShipMissing] = ModReviewProblem.ShipMissing,
         [ModMetadataProblem.MoreThanOneShip] = ModReviewProblem.MoreThanOneShip
     };
@@ -77,26 +72,17 @@ public sealed class ImportReviewValidator
         if (!mod.IsIncluded)
             return problems;
 
-        IReadOnlyList<ModMetadataProblem> metadataProblems = _metadataValidator.FindProblems(mod.Draft.Name, mod.Draft.Category, mod.Draft.SubCategory);
         string name = _metadataValidator.NormalizeName(mod.Draft.Name);
-        if (metadataProblems.Contains(ModMetadataProblem.NameMissing))
+        if (_metadataValidator.FindProblems(mod.Draft.Name).Contains(ModMetadataProblem.NameMissing))
             problems.Add(ModReviewProblem.NameMissing);
         else if (takenNames.Contains(name))
             problems.Add(ModReviewProblem.NameTaken);
         else if (importedNameCounts[name] > 1)
             problems.Add(ModReviewProblem.NameUsedTwice);
 
-        IEnumerable<ModReviewProblem> kindProblemQuery =
-            from metadataProblem in metadataProblems
-            where metadataProblem != ModMetadataProblem.NameMissing
-            select ReviewProblemsByMetadataProblem[metadataProblem];
-
-        List<ModReviewProblem> kindProblems = kindProblemQuery.ToList();
-        problems.AddRange(kindProblems);
-
         ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(mod.Draft.Category, mod.Draft.ShipIds);
         if (shipProblem is not null)
-            problems.Add(ReviewProblemsByMetadataProblem[shipProblem.Value]);
+            problems.Add(ReviewProblemsByShipProblem[shipProblem.Value]);
 
         if (mod.NeedsCheck && !mod.IsChecked)
             problems.Add(ModReviewProblem.NotChecked);

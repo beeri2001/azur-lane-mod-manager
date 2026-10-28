@@ -65,6 +65,46 @@ public sealed class OwnFormatTests
         Assert.Equal((0.25, 0.75, 1.5, 2.0), (draft.PreviewPlacement.CardCenterX, draft.PreviewPlacement.CardCenterY, draft.PreviewPlacement.CardZoom, draft.PreviewPlacement.DetailsZoom));
     }
 
+    // The user decided (2026-10-28): the type and the animation follow from the files, also in the suite's own format;
+    // the tags are the user's own words, and stay as the metadata file has them.
+    [Fact]
+    public async Task AnExportedModsTypeAndAnimationFollowFromItsFiles()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/live2d/beierfasite_2");
+        ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2", "live2d/beierfasite_2");
+        file.Category = ModConstants.Categories.LoadingScreen;
+        file.SubCategory = null;
+        await WriteAsync(tree, BelfastDirectory, file);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ModDraftStart draft = Assert.Single(plan.Mods).ModDraft;
+        Assert.Equal(ModConstants.Categories.Skin, draft.Category);
+        Assert.Equal(ModConstants.SkinSubCategories.Live2D, draft.SubCategory);
+        Assert.Equal(["maid"], draft.Tags);
+        Assert.Empty(plan.Issues);
+    }
+
+    [Fact]
+    public async Task AListedFileNoTypeClaimsIsLeftOut()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/bg/bg_church", "bg/bg_church");
+        await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "painting/beierfasite_2", "bg/bg_church"));
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal(["AssetBundles/painting/beierfasite_2"], mod.ModDraft.FilePaths);
+        Assert.Contains(ManualReviewReason.FilesLeftOut, mod.ManualReviewReasons);
+        ImportIssue issue = Assert.Single(plan.Issues);
+        Assert.Equal(ImportIssueReason.UnsupportedKind, issue.Reason);
+    }
+
     [Fact]
     public async Task AModPackOfExportedModsGivesEachOfItsMods()
     {

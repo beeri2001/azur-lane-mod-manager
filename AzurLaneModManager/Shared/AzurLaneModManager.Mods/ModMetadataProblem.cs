@@ -15,30 +15,6 @@ public enum ModMetadataProblem
 
     #endregion
 
-    #region The kind
-
-    /// <summary>
-    /// The mod has no category.
-    /// </summary>
-    CategoryMissing = 20,
-
-    /// <summary>
-    /// The category is none of <see cref="ModConstants.Categories"/>.
-    /// </summary>
-    CategoryUnknown = 21,
-
-    /// <summary>
-    /// A skin without how it is animated (<see cref="ModConstants.SkinSubCategories"/>).
-    /// </summary>
-    SubCategoryMissing = 22,
-
-    /// <summary>
-    /// A subcategory a skin does not know, or one on a category that takes none.
-    /// </summary>
-    SubCategoryUnknown = 23,
-
-    #endregion
-
     #region The ships
 
     /// <summary>

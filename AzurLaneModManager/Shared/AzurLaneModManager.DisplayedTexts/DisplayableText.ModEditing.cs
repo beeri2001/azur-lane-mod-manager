@@ -16,10 +16,6 @@ public static partial class DisplayableText
 
         public const string ProblemNameMissing = Import.ProblemNameMissing;
         public const string ProblemNameTaken = "The mod server already has another mod, or an unfinished upload, with this name.";
-        public const string ProblemCategoryMissing = Import.ProblemCategoryMissing;
-        public const string ProblemCategoryUnknown = Import.ProblemCategoryUnknown;
-        public const string ProblemSubCategoryMissing = Import.ProblemSubCategoryMissing;
-        public const string ProblemSubCategoryUnknown = Import.ProblemSubCategoryUnknown;
         public const string ProblemShipMissing = Import.ProblemShipMissing;
         public const string ProblemMoreThanOneShip = Import.ProblemMoreThanOneShip;
         public const string ProblemFilesMissing = "A mod needs at least one game file.";

@@ -196,10 +196,6 @@ public static partial class DisplayableText
         public const string ProblemNameMissing = "Give the mod a name.";
         public const string ProblemNameUsedTwice = "Another mod in this import has the same name; give one of them another name.";
         public const string ProblemNameTaken = "The mod server already has a mod, or an unfinished upload, with this name. Rename this one, or leave it out.";
-        public const string ProblemCategoryMissing = "Choose what kind of mod it is.";
-        public const string ProblemCategoryUnknown = "Its category is not one the app knows; choose one.";
-        public const string ProblemSubCategoryMissing = "Choose how the skin is animated.";
-        public const string ProblemSubCategoryUnknown = "Its subcategory does not fit its category; choose again.";
         public const string ProblemShipMissing = "Choose the ship this skin is for.";
         public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";

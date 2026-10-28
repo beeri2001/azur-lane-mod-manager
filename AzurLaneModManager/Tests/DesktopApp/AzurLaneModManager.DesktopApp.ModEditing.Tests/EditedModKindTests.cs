@@ -8,6 +8,7 @@ public sealed class EditedModKindTests
 {
     private readonly ModCategoryClassifier _categoryClassifier = new ModCategoryClassifier();
     private readonly SkinShipFinder _shipFinder = new SkinShipFinder(new BundleNameParser());
+    private readonly SkinAnimationClassifier _animationClassifier = new SkinAnimationClassifier();
 
     [Fact]
     public void ABundleOfAnotherTypeThanTheModsIsRefused()
@@ -106,6 +107,44 @@ public sealed class EditedModKindTests
 
         Assert.False(found);
         Assert.Empty(details.ShipIds);
+    }
+
+    [Fact]
+    public void ASkinsAnimationFollowsTheFilesAddedAndRemoved()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/beierfasite_2"));
+
+        details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "live2d/beierfasite_2", _categoryClassifier);
+        details.ClassifyAnimation(_animationClassifier);
+        string? withLive2D = details.SubCategory;
+        details.RemoveFile(details.Files[^1]);
+        details.ClassifyAnimation(_animationClassifier);
+
+        Assert.Equal(ModConstants.SkinSubCategories.Live2D, withLive2D);
+        Assert.Equal(ModConstants.SkinSubCategories.Static, details.SubCategory);
+        Assert.DoesNotContain(ModDetailsField.SubCategory, details.FindChanges());
+    }
+
+    [Fact]
+    public void ARefusedFileDoesNotAnimateASkin()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/beierfasite_2"));
+        details.AddUnusableFile(Path.Combine("Mods", "live2d", "beierfasite_2"), EditedModFileProblem.Damaged);
+
+        details.ClassifyAnimation(_animationClassifier);
+
+        Assert.Equal(ModConstants.SkinSubCategories.Static, details.SubCategory);
+    }
+
+    [Fact]
+    public void AModThatIsNoSkinGetsNoAnimation()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.LoadingScreen, [], "AssetBundles/loadingbg/bg_1"));
+
+        details.AddFile(Path.Combine("Downloads", "bg_2"), "loadingbg/bg_2", _categoryClassifier);
+        details.ClassifyAnimation(_animationClassifier);
+
+        Assert.Null(details.SubCategory);
     }
 
     private static Mod CreateMod(string category, List<int> shipIds, string targetPath) =>
