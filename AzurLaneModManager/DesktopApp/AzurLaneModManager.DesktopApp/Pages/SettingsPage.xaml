@@ -171,6 +171,30 @@
                 </Border>
                 <!--#endregion -->
 
+                <!--#region Library -->
+                <Label Text="{x:Static texts:DisplayableText+Desktop.Library}"
+                       Style="{StaticResource SectionHeader}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Maintenance.OpenCommand}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Desktop.Maintenance}"
+                                   Style="{StaticResource EntryTitle}" />
+                            <Label Text="{Binding Maintenance.Summary}"
+                                   Style="{StaticResource EntryDetail}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Style="{StaticResource EntryChevron}" />
+                    </Grid>
+                </Border>
+                <!--#endregion -->
+
                 <!--#region About -->
                 <Label Text="{x:Static texts:DisplayableText+Settings.About}"
                        Style="{StaticResource SectionHeader}" />

@@ -47,6 +47,55 @@ public static partial class DisplayableText
         public const string LibraryMaintenance = "Library maintenance";
         public const string LibraryMaintenanceHint = "Leftover directories in the mod server's library";
 
+        public const string Library = "Library";
+        public const string Maintenance = "Maintenance";
+        public const string LeftoverDirectories = "Leftover directories";
+        public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod, for example after an upload that was cut short. Deleting them frees the space; no mod loses anything.";
+        public const string LeftoverDirectoriesNone = "No leftover directories";
+        public const string LeftoverDirectoriesLoading = "Looking…";
+        public const string LeftoverDirectoriesNotConnected = "Not connected to the mod server";
+        public const string LeftoverDirectoriesReadFailed = "Could not be read from the mod server";
+        public const string LeftoverDirectoryEmpty = "empty";
+        public const string DeleteLeftoversTitle = "Delete the leftover directories?";
+        public const string DeleteLeftoversAccept = "Delete";
+        public const string DeleteLeftoversCancel = "Keep them";
+        public const string LeftoversNotDeletedTitle = "Not deleted";
+        public const string LeftoversDeleteFailed = "The mod server could not be reached, or failed. Try again.";
+
+        /// <summary>
+        /// The settings' maintenance row: "3 leftover directories · 412 MB".
+        /// </summary>
+        public static string LeftoverDirectoriesSummary(int count, long byteCount) =>
+            $"{LeftoverDirectoryCount(count)} · {ModEditing.Size(byteCount)}";
+
+        /// <summary>
+        /// One leftover directory's line: "5 files · 318 MB", or "empty".
+        /// </summary>
+        public static string LeftoverDirectoryDetail(int fileCount, long byteCount) =>
+            fileCount == 0 ? LeftoverDirectoryEmpty : $"{(fileCount == 1 ? "1 file" : $"{fileCount} files")} · {ModEditing.Size(byteCount)}";
+
+        /// <summary>
+        /// The delete button: "Delete all 3 · 412 MB".
+        /// </summary>
+        public static string DeleteLeftovers(int count, long byteCount) =>
+            $"Delete all {count} · {ModEditing.Size(byteCount)}";
+
+        /// <summary>
+        /// The question before deleting: "3 leftover directories (412 MB) will be deleted from the mod server's library."
+        /// </summary>
+        public static string DeleteLeftoversMessage(int count, long byteCount) =>
+            $"{LeftoverDirectoryCount(count)} ({ModEditing.Size(byteCount)}) will be deleted from the mod server's library.";
+
+        /// <summary>
+        /// After a delete that left some: "2 directories could not be deleted: a file in them may be in use. Try again in
+        /// a moment."
+        /// </summary>
+        public static string LeftoversPartlyDeleted(int failedCount) =>
+            $"{(failedCount == 1 ? "1 directory" : $"{failedCount} directories")} could not be deleted: a file in them may be in use. Try again in a moment.";
+
+        private static string LeftoverDirectoryCount(int count) =>
+            count == 1 ? "1 leftover directory" : $"{count} leftover directories";
+
         public const string NotBuiltYet = "This part of the app is not built yet.";
 
         public const string ServerAddressNotEntered = "None entered · searched for automatically";

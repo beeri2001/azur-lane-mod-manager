@@ -112,6 +112,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<ModEditClient>();
         builder.Services.AddSingleton<ShipCatalogClient>();
+        builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ICardImageMaker, WindowsCardImageMaker>();
         builder.Services.AddSingleton<ModEditService>();
@@ -180,6 +181,7 @@ public static class MauiProgram
         AddPage<ImportReviewPage, ImportReviewViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
+        AddPage<LibraryMaintenancePage, LibraryMaintenanceViewModel>();
         builder.Services.AddSingleton<ShellPage>();
 
         FlyoutViewHandler.Mapper.AppendToMapping(nameof(ShowSidebarAsFixedPane), ShowSidebarAsFixedPane);

@@ -17,8 +17,14 @@ public sealed class NavigationService : INavigationService
     {
         return MainThread.InvokeOnMainThreadAsync(PushViewModelPageAsync);
 
-        Task PushViewModelPageAsync() =>
-            GetNavigation().PushAsync(GetPage<TViewModel>());
+        // Each page is one instance, so one already in the stack is not pushed again.
+        Task PushViewModelPageAsync()
+        {
+            INavigation navigation = GetNavigation();
+            Page page = GetPage<TViewModel>();
+
+            return navigation.NavigationStack.Contains(page) ? Task.CompletedTask : navigation.PushAsync(page);
+        }
     }
 
     public Task PushPageAsync<TPage>() where TPage : Page

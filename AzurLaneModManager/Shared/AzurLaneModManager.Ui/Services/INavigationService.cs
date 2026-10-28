@@ -9,7 +9,8 @@ namespace AzurLaneModManager.Ui.Services;
 public interface INavigationService
 {
     /// <summary>
-    /// Show the page of <typeparamref name="TViewModel"/> on top of the current one, with a back button.
+    /// Show the page of <typeparamref name="TViewModel"/> on top of the current one, with a back button. Does nothing when
+    /// it is in the stack already.
     /// </summary>
     Task PushAsync<TViewModel>() where TViewModel : ViewModelBase;
 

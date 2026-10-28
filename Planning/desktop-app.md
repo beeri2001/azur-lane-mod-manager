@@ -64,7 +64,8 @@ card as the sidebar's), its address (the phone's dialog: checked, remembered and
 typed in, or that there is none) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
 `WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
 greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
-Library > Maintenance from the mockup comes with step 8. The mockup's "stops when the app closes" no longer holds: the
+Library > Maintenance, the leftover directories in the mod server's library, came with step 8 (see "The order to build
+it in"). The mockup's "stops when the app closes" no longer holds: the
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
 
@@ -204,8 +205,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 8. **Settings:** the theme (as on the phone), the Api's address, starting the Api with Windows, and About > Credits
    (Lucide only: the desktop app does not use Shizuku; see
    [credit-third-party-licences.md](Backlog/credit-third-party-licences.md)). Built 2026-10-17 (see "Current state").
-9. **Maintenance:** directories in the Api's library that belong to no mod (`GET` and `DELETE /stale-directories`
-   exist).
+9. **Maintenance:** directories in the Api's library that belong to no mod (`GET` and `DELETE /stale-directories`).
+   Built 2026-10-28 (step 8 of "The order to build it in").
 
 ### Styling: what it shares with the mobile app
 
@@ -701,7 +702,15 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       When the draft is gone, a new one starts under its id. Kept drafts are not listed as unfinished uploads, and in
       the review they do not make their own mods' names taken. A forgotten failed upload's draft becomes an unfinished
       upload, to drop.
-8. Maintenance.
+8. Maintenance. Done 2026-10-28: the settings' "Library > Maintenance" row says how many leftover directories (the
+   Api's stale directories) there are and their size, and opens "Library maintenance" (`LibraryMaintenancePage`,
+   `LibraryMaintenanceViewModel`), as in the mockup: each directory with its files and size ("empty" without any),
+   and "Delete all 2 · 2.9 MB", which asks first and then deletes them (`DELETE /stale-directories`). Directories that
+   could not be deleted (a file in use) are counted in a message, and the list is read again. The settings and the page
+   read the list each time they show (`StaleDirectoryClient`, `GET /stale-directories`); not connected, or a list that
+   cannot be read, says so instead. The home page's maintenance tile shows the settings with this page on top
+   (`NavigationService.PushAsync` does nothing for a page already in the stack). Tested in the Windows Sandbox with two
+   leftover directories: the row, the page, deleting both, and the home tile.
 
 ### Open questions
 

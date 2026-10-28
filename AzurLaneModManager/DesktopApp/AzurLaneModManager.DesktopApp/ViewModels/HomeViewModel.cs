@@ -2,6 +2,7 @@ using System.Windows.Input;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
@@ -15,6 +16,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 public sealed class HomeViewModel : ViewModelBase
 {
     private readonly SectionNavigator _sectionNavigator;
+    private readonly INavigationService _navigationService;
 
     /// <summary>
     /// The same card the sidebar shows.
@@ -38,12 +40,13 @@ public sealed class HomeViewModel : ViewModelBase
     public ICommand OpenImportCommand { get; }
 
     /// <summary>
-    /// Maintenance is part of the settings.
+    /// Maintenance is part of the settings: their section shows, with the maintenance page on top.
     /// </summary>
     public ICommand OpenMaintenanceCommand { get; }
 
     public HomeViewModel(
         SectionNavigator sectionNavigator,
+        INavigationService navigationService,
         ModServerCardViewModel modServerCard,
         UnfinishedUploadsViewModel unfinishedUploads,
         UpdateCardViewModel updateCard,
@@ -52,13 +55,14 @@ public sealed class HomeViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _sectionNavigator = sectionNavigator;
+        _navigationService = navigationService;
 
         ModServerCard = modServerCard.Card;
         UploadsCard = unfinishedUploads.Card;
         UpdatesCard = updateCard.Card;
         OpenLibraryCommand = CreateSectionCommand("Opening the mod library", DesktopSection.ModLibrary);
         OpenImportCommand = CreateSectionCommand("Opening the import", DesktopSection.Import);
-        OpenMaintenanceCommand = CreateSectionCommand("Opening the maintenance", DesktopSection.Settings);
+        OpenMaintenanceCommand = CreateAsyncCommand("Opening the maintenance", OpenMaintenanceAsync);
         StorageCard = new StatusCard(DisplayableText.Desktop.LibraryStorage, OpenLibraryCommand);
 
         StorageCard.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.ComesLater, AppColors.StatusNotInstalled, needsAttention: false);
@@ -66,4 +70,10 @@ public sealed class HomeViewModel : ViewModelBase
 
     private ICommand CreateSectionCommand(string name, DesktopSection section) =>
         CreateAsyncCommand(name, () => _sectionNavigator.ShowAsync(section));
+
+    private async Task OpenMaintenanceAsync()
+    {
+        await _sectionNavigator.ShowAsync(DesktopSection.Settings);
+        await _navigationService.PushAsync<LibraryMaintenanceViewModel>();
+    }
 }
