@@ -66,9 +66,9 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    empty), image (`.png`, `.jpg`, `.jpeg`, `.webp`), note (`.txt`, `.ini`, `.md`), archive (`.rar`, `.7z`, `.zip`), or
    other.
 2. **Every bundle is read** (`ScannedBundleReader`, since 2026-10-22) for the game path it names inside it
-   ("painting/beierfasite_2"), with a count of how many are read so far for the screen (`ImportPlanningProgress`). A
-   bundle goes to that game path, and its base name (see "Bundle names") comes from that name, whatever the file is
-   called and whatever directory it is in.
+   ("painting/beierfasite_2"), several at once, one per processor core (since 2026-10-28), with a count of how many
+   are read so far for the screen (`ImportPlanningProgress`). A bundle goes to that game path, and its base name (see
+   "Bundle names") comes from that name, whatever the file is called and whatever directory it is in.
 3. **Recognizers** look at a directory and either claim it, turning it into proposed mods and findings, or pass. They are
    tried from the most specific to the most general. A directory no recognizer claims is searched further, so mod-packs inside
    mod-packs (F) need nothing special. The recognizers are internal: only the plan is public, so they can change freely.
