@@ -49,6 +49,7 @@ public sealed class ModMetadataFileReader
             issues.Add(new ModMetadataFileIssue(ModMetadataFileProblem.PlacementOutOfLimits, null));
 
         CheckFiles(modDirectory, file, issues, cancellationToken);
+        CheckUnusedFiles(file, issues);
         CheckPreview(modDirectory, file, issues);
 
         return new ModMetadataFileReading(file, issues);
@@ -81,6 +82,7 @@ public sealed class ModMetadataFileReader
         file.Authors ??= [];
         file.Tags ??= [];
         file.Files ??= [];
+        file.UnusedFiles ??= [];
         file.PreviewPlacement ??= new ModPreviewPlacement();
         file.Authors.RemoveAll(author => author is null);
         file.Tags.RemoveAll(tag => tag is null);
@@ -161,6 +163,37 @@ public sealed class ModMetadataFileReader
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return ModMetadataFileProblem.FileUnreadable;
+        }
+    }
+
+    // Only the paths: an unused file is never installed, so one missing or changed since the export is taken as the
+    // directory has it. Each path is given back with "/" between its directories, and each hash in lowercase.
+    private static void CheckUnusedFiles(ModMetadataFile file, List<ModMetadataFileIssue> issues)
+    {
+        HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ModMetadataFileUnusedEntry? entry in file.UnusedFiles)
+        {
+            if (entry is null || string.IsNullOrWhiteSpace(entry.Path))
+            {
+                issues.Add(new ModMetadataFileIssue(ModMetadataFileProblem.UnusedPathInvalid, null));
+                continue;
+            }
+
+            string path;
+            try
+            {
+                path = ModDirectoryLayout.NormalizeUnusedFilePath(entry.Path);
+            }
+            catch (InvalidDataException)
+            {
+                issues.Add(new ModMetadataFileIssue(ModMetadataFileProblem.UnusedPathInvalid, entry.Path));
+                continue;
+            }
+
+            entry.Path = path;
+            entry.ContentHash = entry.ContentHash?.ToLowerInvariant() ?? string.Empty;
+            if (!seenPaths.Add(path))
+                issues.Add(new ModMetadataFileIssue(ModMetadataFileProblem.UnusedPathListedTwice, path));
         }
     }
 

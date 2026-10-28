@@ -71,6 +71,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.UnknownGameDirectory] = detail => DisplayableText.Import.LeftOutUnknownGameDirectory(detail ?? string.Empty),
         [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty),
         [ImportIssueReason.NotInMetadataFile] = _ => DisplayableText.Import.LeftOutNotInMetadataFile,
+        [ImportIssueReason.UnusedInMetadataFile] = _ => DisplayableText.Import.LeftOutUnusedInMetadataFile,
         [ImportIssueReason.MetadataFileUnreadable] = _ => DisplayableText.Import.LeftOutMetadataFileUnreadable,
         [ImportIssueReason.MetadataFileVersionUnknown] = _ => DisplayableText.Import.LeftOutMetadataFileVersionUnknown,
         [ImportIssueReason.MetadataFileInvalid] = DisplayableText.Import.LeftOutMetadataFileInvalid,
@@ -721,17 +722,18 @@ public sealed class ImportReviewViewModel : ViewModelBase
         return DisplayableText.Import.LeftOutNotGameFile;
     }
 
-    // A mod's unused files are its own, not left out: the files, and a directory in the mod's own directory that the
-    // importer reported whole, once the mod keeps a file in it.
+    // A mod's unused files are its own, not left out: the files, by where they are on disk (an exported mod's lie in its
+    // unused directory), and a directory in the mod's own directory that the importer reported whole, once the mod keeps
+    // a file in it.
     private static bool IsKeptByMod(ImportIssue issue, IReadOnlyList<ProposedMod> mods)
     {
+        string directoryPrefix = Path.TrimEndingDirectorySeparator(issue.Path) + Path.DirectorySeparatorChar;
         foreach (ProposedMod mod in mods)
         {
-            if (mod.UnusedFilePaths.Count == 0 || !issue.Path.StartsWith(Path.TrimEndingDirectorySeparator(mod.SourcePath) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!issue.Path.StartsWith(Path.TrimEndingDirectorySeparator(mod.SourcePath) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            string relativePath = Path.GetRelativePath(mod.SourcePath, issue.Path).Replace(Path.DirectorySeparatorChar, '/');
-            if (mod.UnusedFilePaths.Any(path => string.Equals(path, relativePath, StringComparison.OrdinalIgnoreCase) || path.StartsWith(relativePath + "/", StringComparison.OrdinalIgnoreCase)))
+            if (mod.UnusedFileSourcePaths.Any(path => string.Equals(path, issue.Path, StringComparison.OrdinalIgnoreCase) || path.StartsWith(directoryPrefix, StringComparison.OrdinalIgnoreCase)))
                 return true;
         }
 

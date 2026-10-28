@@ -37,6 +37,27 @@ public sealed class ModExportServiceTests
     }
 
     [Fact]
+    public async Task ExportsTheUnusedFilesIntoTheUnusedDirectoryAndListsThem()
+    {
+        using TemporaryDirectory data = new TemporaryDirectory();
+        using TemporaryDirectory exports = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        TestMod testMod = TestMod.Factory.Create("Belfast · Notes", unusedFilePaths: ["notes/readme.txt", "p.png"]);
+        Mod mod = await testMod.UploadAndCommitAsync(host);
+
+        ModExportSummary summary = await CreateService(host).ExportAsync(CreateApi(host), [mod], exports.Path, string.Empty);
+
+        string modDirectory = Path.Combine(exports.Path, "Belfast · Notes");
+        Assert.Equal(ModExportOutcome.Exported, Assert.Single(summary.Results).Outcome);
+        foreach ((string path, byte[] content) in testMod.UnusedFiles)
+            Assert.Equal(content, File.ReadAllBytes(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(path))));
+        ModMetadataFileReading reading = new ModMetadataFileReader().Read(modDirectory, TestContext.Current.CancellationToken);
+        Assert.True(reading.IsValid);
+        Assert.Equal(["notes/readme.txt", "p.png"], reading.File!.UnusedFiles.Select(entry => entry.Path));
+        Assert.Equal(mod.UnusedFiles.Single(file => file.Path == "p.png").ContentHash, reading.File.UnusedFiles[1].ContentHash);
+    }
+
+    [Fact]
     public async Task ExportsSeveralModsAsAModPackOfTheirDirectories()
     {
         using TemporaryDirectory data = new TemporaryDirectory();

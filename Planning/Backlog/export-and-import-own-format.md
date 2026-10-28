@@ -2,9 +2,8 @@
 
 - **Status:** Done 2026-10-20 (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's
   service (`ModExportService`) and its dialog in the library, and the import of it; the user tried the round trip on
-  an emptied mod server. Keeping the files the import does not use is decided (2026-10-28, below) and being built:
-  steps 1 to 5 of its plan are done (catalog, Api, importer and upload, the review's checkbox, the details page), the
-  export is next
+  an emptied mod server. Keeping the files the import does not use: decided and built 2026-10-28 (below), all six
+  steps of its plan
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -49,7 +48,10 @@ this file next to them, JSON with the web's camelCase names, indented:
     { "targetPath": "AssetBundles/live2d/beierfasite_2", "contentHash": "<sha-256>", "contentLength": 1452340 }
   ],
   "preview": "preview.png",
-  "previewPlacement": { "cardCenterX": 0.5, "cardCenterY": 0.3, "cardZoom": 1.8, "detailsZoom": 1 }
+  "previewPlacement": { "cardCenterX": 0.5, "cardCenterY": 0.3, "cardZoom": 1.8, "detailsZoom": 1 },
+  "unusedFiles": [
+    { "path": "notes/readme.txt", "contentHash": "<sha-256>", "contentLength": 412 }
+  ]
 }
 ```
 
@@ -132,7 +134,12 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 5. The details page lists them, adds and removes them. Done 2026-10-28: a "Kept but not used" card under the game
    files; a file chosen or dropped there is added under its name at the top of the unused files, or replaces the one
    of that name (`EditedUnusedFile`, `ModEditService` sends them).
-6. The export writes them into `unused`, the metadata file lists them, and its import gives them back.
+6. The export writes them into `unused`, the metadata file lists them, and its import gives them back. Done
+   2026-10-28: `ModMetadataFile.UnusedFiles` (path, hash, size; a file without the list has none, so the format
+   version stays 1), whose paths the reader checks (an invalid one or one listed twice makes the metadata file broken;
+   a listed file missing or changed is taken as the directory has it, as it is never installed). The import gives the
+   `unused` directory's files back at their paths inside it; a file found elsewhere in an exported mod's directory is
+   kept at its own path, as before.
 
 ## Open
 

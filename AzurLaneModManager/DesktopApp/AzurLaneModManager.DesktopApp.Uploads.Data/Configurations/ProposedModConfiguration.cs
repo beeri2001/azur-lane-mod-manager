@@ -25,6 +25,7 @@ internal sealed class ProposedModConfiguration : IEntityTypeConfiguration<Propos
         proposedMod.PrimitiveCollection(entity => entity.MissingFilePaths);
         proposedMod.PrimitiveCollection(entity => entity.LeftOutFilePaths);
         proposedMod.PrimitiveCollection(entity => entity.UnusedFilePaths);
+        proposedMod.PrimitiveCollection(entity => entity.UnusedFileSourcePaths);
 
         // The draft has no identity of its own: it is part of the proposal, in the same row, and so is its preview's
         // placement.

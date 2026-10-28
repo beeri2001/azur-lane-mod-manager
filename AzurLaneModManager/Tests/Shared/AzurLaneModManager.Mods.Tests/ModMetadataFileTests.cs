@@ -184,6 +184,63 @@ public sealed class ModMetadataFileTests
         Assert.Equal(ModMetadataFileProblem.PathInvalid, Assert.Single(reading.Issues).Problem);
     }
 
+    [Fact]
+    public async Task TheUnusedFilesAreListedAndReadBack()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        Mod mod = WriteMod(directory.Path);
+        mod.UnusedFiles =
+        [
+            new ModUnusedFile { Id = Guid.NewGuid(), Path = "p.png", ContentHash = "BB", ContentLength = 3 },
+            new ModUnusedFile { Id = Guid.NewGuid(), Path = "notes/readme.txt", ContentHash = "aa", ContentLength = 12 }
+        ];
+        await _writer.WriteAsync(directory.Path, ModMetadataFile.Factory.ForMod(mod, null), TestContext.Current.CancellationToken);
+
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
+
+        Assert.True(reading.IsValid);
+        List<ModMetadataFileUnusedEntry> unusedFiles = reading.File!.UnusedFiles;
+        Assert.Equal(["notes/readme.txt", "p.png"], unusedFiles.Select(entry => entry.Path));
+        Assert.Equal(("aa", 12L), (unusedFiles[0].ContentHash, unusedFiles[0].ContentLength));
+        Assert.Equal("bb", unusedFiles[1].ContentHash);
+    }
+
+    [Fact]
+    public void AFileWithoutUnusedFilesListsNone()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), "{ \"formatVersion\": 1, \"files\": [], \"unusedFiles\": null }");
+
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(reading.File);
+        Assert.Empty(reading.File.UnusedFiles);
+    }
+
+    [Fact]
+    public async Task AnUnusedPathThatLeavesTheDirectoryAndOneListedTwiceAreNamed()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        Mod mod = WriteMod(directory.Path);
+        ModMetadataFile file = ModMetadataFile.Factory.ForMod(mod, null);
+        file.UnusedFiles.Add(new ModMetadataFileUnusedEntry { Path = "notes\\readme.txt", ContentHash = "aa", ContentLength = 1 });
+        file.UnusedFiles.Add(new ModMetadataFileUnusedEntry { Path = "../outside.txt", ContentHash = "aa", ContentLength = 1 });
+        file.UnusedFiles.Add(new ModMetadataFileUnusedEntry { Path = "NOTES/README.TXT", ContentHash = "aa", ContentLength = 1 });
+        await _writer.WriteAsync(directory.Path, file, TestContext.Current.CancellationToken);
+
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
+
+        IEnumerable<(ModMetadataFileProblem, string?)> query =
+            from issue in reading.Issues
+            orderby issue.Problem
+            select (issue.Problem, issue.Path);
+
+        List<(ModMetadataFileProblem, string?)> issues = query.ToList();
+
+        Assert.Equal([(ModMetadataFileProblem.UnusedPathInvalid, "../outside.txt"), (ModMetadataFileProblem.UnusedPathListedTwice, "NOTES/README.TXT")], issues);
+        Assert.Equal("notes/readme.txt", reading.File!.UnusedFiles[0].Path);
+    }
+
     [Theory]
     [InlineData("null", new int[0])]
     [InlineData("[30311, 20212, 30311]", new[] { 30311, 20212 })]

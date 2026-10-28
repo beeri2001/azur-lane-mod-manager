@@ -9,7 +9,8 @@ namespace AzurLaneModManager.Importing.Building;
 /// (<see cref="ProposedMod.UnusedFilePaths"/>): every file under that directory except the bundles and previews of the
 /// proposed mods, the metadata file, and what is under another mod's own directory. A directory is a mod's own in the
 /// layouts where a mod is a whole directory, and only when no other mod was found in it, except the mods split off it by
-/// type: the mod that keeps the directory's name keeps the files (user, 2026-10-28). What lies outside every mod's own
+/// type: the mod that keeps the directory's name keeps the files (user, 2026-10-28). An exported mod's unused directory
+/// gives its files back at their paths inside it, as the export wrote them. What lies outside every mod's own
 /// directory (at the top of a mod pack, in a dump) belongs to no single mod and stays only left out.
 /// </summary>
 internal sealed class UnusedFileFinder
@@ -53,8 +54,20 @@ internal sealed class UnusedFileFinder
 
             ProposedMod owner = directoryMods.First();
             ScannedDirectory? directory = FindDirectory(root, owner.SourcePath);
-            if (directory is not null)
-                owner.KeepUnusedFiles(CollectUnusedFilePaths(directory, modFilePaths, modDirectories));
+            if (directory is null)
+                continue;
+
+            List<(string Path, string SourcePath)> unusedFiles = CollectUnusedFiles(directory, modFilePaths, modDirectories, owner.Layout == ModLayout.MetadataFile);
+
+            IEnumerable<string> pathQuery =
+                from file in unusedFiles
+                select file.Path;
+
+            IEnumerable<string> sourcePathQuery =
+                from file in unusedFiles
+                select file.SourcePath;
+
+            owner.KeepUnusedFiles(pathQuery.ToList(), sourcePathQuery.ToList());
         }
     }
 
@@ -81,12 +94,16 @@ internal sealed class UnusedFileFinder
         return null;
     }
 
-    // Paths the mod server would refuse (see ModDirectoryLayout.NormalizeUnusedFilePath), or that only differ in letter
-    // case from one kept already, are left out with the rest.
-    private static List<string> CollectUnusedFilePaths(ScannedDirectory modDirectory, HashSet<string> modFilePaths, HashSet<string> modDirectories)
+    // Each file with its path with the mod and its path on disk, by path. An exported mod (isExported) has the files of
+    // its unused directory at their paths inside it, as its export wrote them, and those come first when a file at the
+    // same path lies elsewhere in the directory. Paths the mod server would refuse (see
+    // ModDirectoryLayout.NormalizeUnusedFilePath), or that only differ in letter case from one kept already, are left out
+    // with the rest.
+    private static List<(string Path, string SourcePath)> CollectUnusedFiles(ScannedDirectory modDirectory, HashSet<string> modFilePaths, HashSet<string> modDirectories, bool isExported)
     {
-        List<string> unusedFilePaths = [];
-        HashSet<string> keptPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        string unusedDirectoryPrefix = ModDirectoryLayout.UnusedDirectoryName + "/";
+        List<(string Path, string SourcePath)> unusedDirectoryFiles = [];
+        List<(string Path, string SourcePath)> otherFiles = [];
 
         foreach (ScannedFile file in EnumerateFiles(modDirectory, modDirectories))
         {
@@ -99,14 +116,24 @@ internal sealed class UnusedFileFinder
                 continue;
 
             string relativePath = Path.GetRelativePath(modDirectory.Path, file.Path).Replace(Path.DirectorySeparatorChar, '/');
-            if (!IsValidUnusedFilePath(relativePath) || !keptPaths.Add(relativePath))
-                continue;
-
-            unusedFilePaths.Add(relativePath);
+            bool isInUnusedDirectory = isExported && relativePath.StartsWith(unusedDirectoryPrefix, StringComparison.OrdinalIgnoreCase);
+            string path = isInUnusedDirectory ? relativePath[unusedDirectoryPrefix.Length..] : relativePath;
+            if (isInUnusedDirectory)
+                unusedDirectoryFiles.Add((path, file.Path));
+            else
+                otherFiles.Add((path, file.Path));
         }
 
-        unusedFilePaths.Sort(StringComparer.Ordinal);
-        return unusedFilePaths;
+        List<(string Path, string SourcePath)> unusedFiles = [];
+        HashSet<string> keptPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach ((string path, string sourcePath) in unusedDirectoryFiles.Concat(otherFiles))
+        {
+            if (IsValidUnusedFilePath(path) && keptPaths.Add(path))
+                unusedFiles.Add((path, sourcePath));
+        }
+
+        unusedFiles.Sort((first, second) => StringComparer.Ordinal.Compare(first.Path, second.Path));
+        return unusedFiles;
     }
 
     // Every file under the directory, but not under a subdirectory that is another mod's own.

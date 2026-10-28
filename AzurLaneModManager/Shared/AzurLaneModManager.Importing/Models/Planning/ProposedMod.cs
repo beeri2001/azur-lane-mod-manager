@@ -14,6 +14,7 @@ public sealed class ProposedMod
     private readonly List<string> _missingFilePaths;
     private readonly List<string> _leftOutFilePaths;
     private readonly List<string> _unusedFilePaths;
+    private readonly List<string> _unusedFileSourcePaths;
 
     /// <summary>
     /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod
@@ -71,12 +72,23 @@ public sealed class ProposedMod
 
     /// <summary>
     /// The files in the mod's own directory that it does not install, which are kept with it as its unused files: their
-    /// paths inside <see cref="SourcePath"/>, separated by "/", in ordinal order. The draft announces them
+    /// paths with the mod, separated by "/", in ordinal order. That is their path inside <see cref="SourcePath"/>, except
+    /// for those an exported mod keeps in its unused directory (<see cref="ModDirectoryLayout.UnusedDirectoryName"/>),
+    /// whose path is inside that directory, as the export wrote them. The draft announces them
     /// (<see cref="ModDraftStart.UnusedFilePaths"/>) unless the user leaves them out. Empty for a mod that has no
     /// directory of its own (a loose bundle, the skins of a dump).
     /// </summary>
     public IReadOnlyList<string> UnusedFilePaths => _unusedFilePaths;
 
+    /// <summary>
+    /// Where each of the <see cref="UnusedFilePaths"/> is on disk, in their order.
+    /// </summary>
+    public IReadOnlyList<string> UnusedFileSourcePaths => _unusedFileSourcePaths;
+
+    /// <summary>
+    /// A proposed mod. <paramref name="unusedFileSourcePaths"/> says where each of <paramref name="unusedFilePaths"/> is
+    /// on disk; without it, each is at its path inside <paramref name="sourcePath"/>.
+    /// </summary>
     public ProposedMod(
         ModDraftStart modDraft,
         IReadOnlyList<ProposedFile> files,
@@ -86,7 +98,8 @@ public sealed class ProposedMod
         IReadOnlyList<ManualReviewReason> manualReviewReasons,
         IReadOnlyList<string>? missingFilePaths = null,
         IReadOnlyList<string>? leftOutFilePaths = null,
-        IReadOnlyList<string>? unusedFilePaths = null)
+        IReadOnlyList<string>? unusedFilePaths = null,
+        IReadOnlyList<string>? unusedFileSourcePaths = null)
     {
         ModDraft = modDraft;
         PreviewImagePath = previewImagePath;
@@ -99,6 +112,7 @@ public sealed class ProposedMod
         _missingFilePaths = missingFilePaths?.ToList() ?? [];
         _leftOutFilePaths = leftOutFilePaths?.ToList() ?? [];
         _unusedFilePaths = unusedFilePaths?.ToList() ?? [];
+        _unusedFileSourcePaths = unusedFileSourcePaths?.ToList() ?? _unusedFilePaths.ConvertAll(path => Path.Combine(sourcePath, path.Replace('/', Path.DirectorySeparatorChar)));
     }
 
     // For EF Core, which reads a kept proposal into the properties itself.
@@ -112,13 +126,21 @@ public sealed class ProposedMod
         _missingFilePaths = [];
         _leftOutFilePaths = [];
         _unusedFilePaths = [];
+        _unusedFileSourcePaths = [];
     }
 
     /// <summary>
     /// Where one of the mod's unused files (<see cref="UnusedFilePaths"/>) is on disk.
     /// </summary>
-    public string GetUnusedFileSourcePath(string unusedFilePath) =>
-        Path.Combine(SourcePath, unusedFilePath.Replace('/', Path.DirectorySeparatorChar));
+    /// <exception cref="ArgumentException"><paramref name="unusedFilePath"/> is none of the mod's unused files.</exception>
+    public string GetUnusedFileSourcePath(string unusedFilePath)
+    {
+        int index = _unusedFilePaths.IndexOf(unusedFilePath);
+        if (index < 0)
+            throw new ArgumentException($"'{unusedFilePath}' is none of the mod's unused files.", nameof(unusedFilePath));
+
+        return _unusedFileSourcePaths[index];
+    }
 
     /// <summary>
     /// Give the mod, which has no preview of its own, the preview created from its bundles at <paramref name="path"/>; it
@@ -136,13 +158,16 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Keeps the files at <paramref name="unusedFilePaths"/> (paths inside <see cref="SourcePath"/>, in their order) with
-    /// the mod as its unused files, and has the draft announce them.
+    /// Keeps the files at <paramref name="unusedFileSourcePaths"/> on disk with the mod as its unused files, at
+    /// <paramref name="unusedFilePaths"/> (see <see cref="UnusedFilePaths"/>, in the same order), and has the draft
+    /// announce them.
     /// </summary>
-    internal void KeepUnusedFiles(IReadOnlyList<string> unusedFilePaths)
+    internal void KeepUnusedFiles(IReadOnlyList<string> unusedFilePaths, IReadOnlyList<string> unusedFileSourcePaths)
     {
         _unusedFilePaths.Clear();
         _unusedFilePaths.AddRange(unusedFilePaths);
+        _unusedFileSourcePaths.Clear();
+        _unusedFileSourcePaths.AddRange(unusedFileSourcePaths);
         ModDraft.UnusedFilePaths = unusedFilePaths.ToList();
     }
 

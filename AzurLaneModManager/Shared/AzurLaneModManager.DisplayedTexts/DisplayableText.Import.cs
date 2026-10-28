@@ -138,6 +138,7 @@ public static partial class DisplayableText
             $"A game directory holds a directory with bundles: {directoryPath}";
 
         public const string LeftOutNotInMetadataFile = "Not listed in the mod's metadata file";
+        public const string LeftOutUnusedInMetadataFile = "Listed in the mod's metadata file as kept but not used";
         public const string LeftOutMetadataFileUnreadable = "An exported mod whose metadata file cannot be read";
         public const string LeftOutMetadataFileVersionUnknown = "An exported mod whose metadata file is from another version of the app";
         public const string LeftOutMetadataFileFilesMissing = "An exported mod none of whose files are there";

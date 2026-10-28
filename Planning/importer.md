@@ -100,7 +100,10 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    directory, becomes one of the mod's unused files (`ProposedMod.UnusedFilePaths`, paths inside the directory), which
    the draft announces: notes, other images, archives, files that cannot be a game file. A directory where several
    mods were found is no single mod's (the skins of a dump), except a mod directory split by type, whose files the mod
-   that keeps the directory's name keeps (user, 2026-10-28); a loose bundle has no directory of its own. What lies
+   that keeps the directory's name keeps (user, 2026-10-28); a loose bundle has no directory of its own. An exported
+   mod's `unused` directory gives its files back at their paths inside it, as the export wrote them, and those its
+   metadata file lists are found as such (`UnusedInMetadataFile`, "Listed in the mod's metadata file as kept but not
+   used"); each keeps where it is on disk (`ProposedMod.UnusedFileSourcePaths`, the failed uploads' schema 11). What lies
    outside every mod's own directory (at the top of a mod pack) stays only left out. The findings stay as they are: a
    kept file is still no game file. The review keeps them per mod unless the user leaves them out
    (`ReviewedMod.KeepsUnusedFiles`), and the upload sends them. It lists them in the mod's details, "Included in

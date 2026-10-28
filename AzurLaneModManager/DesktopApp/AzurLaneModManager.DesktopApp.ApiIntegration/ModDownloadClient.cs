@@ -5,8 +5,8 @@ using AzurLaneModManager.ApiContract.Requests;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 
 /// <summary>
-/// Downloads a mod's game files and preview from the mod server onto this PC (the export), streaming each into a file
-/// without holding it in memory.
+/// Downloads a mod's game files, unused files and preview from the mod server onto this PC (the export), streaming each
+/// into a file without holding it in memory.
 /// </summary>
 public sealed class ModDownloadClient
 {
@@ -32,6 +32,22 @@ public sealed class ModDownloadClient
     public async Task<string> DownloadFileAsync(DiscoveredApi api, Guid modId, Guid fileId, Stream destination, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _sender.SendForDownloadAsync(api, new GetModFileRequest(modId, fileId), cancellationToken);
+
+        return await CopyAsync(response, destination, cancellationToken);
+    }
+
+    /// <summary>
+    /// Write the unused file <paramref name="fileId"/> of the mod <paramref name="modId"/> into
+    /// <paramref name="destination"/>. Returns the SHA-256 of what was written, as lowercase hex, to compare with the
+    /// catalog's.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException"><see cref="ModServerRefusal.NotFound"/>: no such mod or unused file.</exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="OperationCanceledException">The mod server did not answer in time or stopped sending, or the download was cancelled.</exception>
+    /// <exception cref="IOException">Writing to <paramref name="destination"/> failed, or the answer was cut off.</exception>
+    public async Task<string> DownloadUnusedFileAsync(DiscoveredApi api, Guid modId, Guid fileId, Stream destination, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendForDownloadAsync(api, new GetModUnusedFileRequest(modId, fileId), cancellationToken);
 
         return await CopyAsync(response, destination, cancellationToken);
     }

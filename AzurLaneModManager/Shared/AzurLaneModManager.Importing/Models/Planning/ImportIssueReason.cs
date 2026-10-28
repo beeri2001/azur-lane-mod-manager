@@ -99,6 +99,12 @@ public enum ImportIssueReason
     /// </summary>
     MetadataFileFilesMissing = 54,
 
+    /// <summary>
+    /// A file in the unused directory of a mod directory with a metadata file, which the metadata file lists as one of the
+    /// mod's unused files: it comes back as one (<see cref="ProposedMod.UnusedFilePaths"/>), never installed.
+    /// </summary>
+    UnusedInMetadataFile = 55,
+
     #endregion
 
     #region Files of a mod that cannot be one of its game files

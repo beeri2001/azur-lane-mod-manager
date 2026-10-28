@@ -8,8 +8,8 @@ namespace AzurLaneModManager.DesktopApp.ModExport;
 
 /// <summary>
 /// Exports mods from the mod server into directories on this PC, in the suite's own format: each mod is a directory
-/// named after it, with its game files at their places (<see cref="ModDirectoryLayout"/>), its preview and its metadata
-/// file (<see cref="ModMetadataFile"/>). One mod is exported into a directory of its own; several are a mod pack, a
+/// named after it, with its game files at their places (<see cref="ModDirectoryLayout"/>), its unused files in the unused
+/// directory, its preview and its metadata file (<see cref="ModMetadataFile"/>). One mod is exported into a directory of its own; several are a mod pack, a
 /// directory holding one such directory per mod. An export whose directory exists already does not start, so nothing is
 /// overwritten. The mods are exported one after the other, one progress step each; a mod that fails does not stop the
 /// others, and what it wrote is deleted.
@@ -184,6 +184,9 @@ public sealed class ModExportService
             foreach (ModFile file in mod.Files)
                 await DownloadFileAsync(api, mod, file, modDirectory);
 
+            foreach (ModUnusedFile file in mod.UnusedFiles)
+                await DownloadUnusedFileAsync(api, mod, file, modDirectory);
+
             string? previewFileName = mod.HasPreviewImage ? await DownloadPreviewAsync(api, mod, modDirectory) : null;
             await _metadataFileWriter.WriteAsync(modDirectory, ModMetadataFile.Factory.ForMod(mod, previewFileName), CancellationToken.None);
 
@@ -216,6 +219,21 @@ public sealed class ModExportService
 
         if (!string.Equals(hash, file.ContentHash, StringComparison.OrdinalIgnoreCase))
             throw new ModFileChangedException(file.TargetPath);
+    }
+
+    // Into the unused directory, at its path there, so it can never take the place of a game file, the preview or the
+    // metadata file.
+    private async Task DownloadUnusedFileAsync(DiscoveredApi api, Mod mod, ModUnusedFile file, string modDirectory)
+    {
+        string path = Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(file.Path));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        string hash;
+        await using (FileStream destination = File.Create(path))
+            hash = await _modDownloadClient.DownloadUnusedFileAsync(api, mod.Id, file.Id, destination, CancellationToken.None);
+
+        if (!string.Equals(hash, file.ContentHash, StringComparison.OrdinalIgnoreCase))
+            throw new ModFileChangedException(file.Path);
     }
 
     // The preview is named for what the mod server says it is ("preview.png"); returns its file name.
