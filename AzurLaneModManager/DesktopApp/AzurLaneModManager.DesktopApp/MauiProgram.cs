@@ -197,6 +197,9 @@ public static class MauiProgram
         MouseDragScroller mouseDragScroller = new MouseDragScroller();
         ScrollViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
         CollectionViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
+        // Windows reads a list's items as the type that wraps them; they are read by their names instead.
+        ListItemNamer listItemNamer = new ListItemNamer();
+        CollectionViewHandler.Mapper.AppendToMapping(nameof(ListItemNamer), (handler, view) => listItemNamer.Enable(handler.PlatformView));
         // The app's own gestures (a click that knows Ctrl and Shift, a long press), for any view that has them.
         GestureListener gestureListener = new GestureListener();
         ViewHandler.ViewMapper.AppendToMapping(nameof(GestureListener), (handler, view) => gestureListener.Enable(view, handler.PlatformView));

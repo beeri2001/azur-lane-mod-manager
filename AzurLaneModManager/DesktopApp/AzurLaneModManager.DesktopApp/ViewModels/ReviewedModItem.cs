@@ -15,7 +15,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can
 /// clash with another mod's.
 /// </summary>
-public sealed class ReviewedModItem : ObservableObject
+public sealed class ReviewedModItem : ObservableObject, INamedListItem
 {
     private static readonly IReadOnlyDictionary<ModReviewProblem, string> ProblemTexts = new Dictionary<ModReviewProblem, string>
     {

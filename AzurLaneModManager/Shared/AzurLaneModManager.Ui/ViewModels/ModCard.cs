@@ -12,7 +12,7 @@ namespace AzurLaneModManager.Ui.ViewModels;
 /// changed tell the card, so the card is never rebuilt. What a card shows besides (the phone's install state) belongs to
 /// the app.
 /// </summary>
-public sealed class ModCard : ObservableObject
+public sealed class ModCard : ObservableObject, INamedListItem
 {
     /// <summary>
     /// The shape of a card's preview, as its height per width: a square frame, in both apps and at every card size. One
