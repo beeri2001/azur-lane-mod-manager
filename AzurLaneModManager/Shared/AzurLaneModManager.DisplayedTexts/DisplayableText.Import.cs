@@ -204,7 +204,7 @@ public static partial class DisplayableText
         public const string ProblemShipMissing = "Choose the ship this skin is for.";
         public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
-        public const string ProblemSplitByType = "Split from a mod with more than one kind of file, so its name has its kind added. Rename it if you like, and tick 'Approved'.";
+        public const string ProblemSplitFromMixedTypeMod = "Split from a mod with more than one kind of file, so its name has its kind added. Rename it if you like, and tick 'Approved'.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "the preview's placement reset to the middle";
 

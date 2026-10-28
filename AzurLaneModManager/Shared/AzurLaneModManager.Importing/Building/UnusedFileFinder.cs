@@ -71,13 +71,13 @@ internal sealed class UnusedFileFinder
         }
     }
 
-    // One mod found in a whole directory, or one with the mods split off it by type (each of which says so).
+    // One mod found in a whole directory, after which come only the mods split off it by type (each of which says so).
     private static bool IsOwnDirectory(IReadOnlyList<ProposedMod> directoryMods)
     {
         if (!OwnDirectoryLayouts.Contains(directoryMods[0].Layout))
             return false;
 
-        return directoryMods.Count == 1 || directoryMods.All(mod => mod.ManualReviewReasons.Contains(ManualReviewReason.SplitByType));
+        return directoryMods.Skip(1).All(mod => mod.ManualReviewReasons.Contains(ManualReviewReason.SplitFromMixedTypeMod));
     }
 
     private static ScannedDirectory? FindDirectory(ScannedDirectory directory, string path)

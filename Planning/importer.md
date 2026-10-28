@@ -150,7 +150,8 @@ The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known
   skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
   `login-screen` when its name starts with `login`, else a `loading-screen`. The mod's name decides nothing. A mod holds
   files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
-  name and the preview, the others get their type added to the name, `ManualReviewReason.SplitByType`); a file in any
+  name and the preview, the others get their type added to the name and wait for the user's approval,
+  `ManualReviewReason.SplitFromMixedTypeMod`); a file in any
   other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
   as it is not a type the manager supports yet. A bundle of another skin than its neighbours is split off as a
   skin first (layout D), so this only applies to files of one skin. This holds in every layout, a mod in

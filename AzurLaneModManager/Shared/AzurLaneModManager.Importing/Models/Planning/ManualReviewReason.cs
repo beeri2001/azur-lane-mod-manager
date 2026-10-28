@@ -18,10 +18,10 @@ public enum ManualReviewReason
     NameNotUnique = 11,
 
     /// <summary>
-    /// The mod's files were of more than one type of mod, and the importer split them into a mod per type; the mods
-    /// other than the skin are named after the first one with their type added.
+    /// The mod was split off a mod whose files were of more than one type of mod, and is named after it with its type
+    /// added; the mod it was split off keeps its name and needs no review for it.
     /// </summary>
-    SplitByType = 12,
+    SplitFromMixedTypeMod = 12,
 
     #endregion
 

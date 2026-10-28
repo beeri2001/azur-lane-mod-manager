@@ -15,6 +15,7 @@ public sealed class ReviewedMod
     private static readonly IReadOnlySet<ManualReviewReason> ReasonsToCheck = new HashSet<ManualReviewReason>
     {
         ManualReviewReason.SplitFromDump,
+        ManualReviewReason.SplitFromMixedTypeMod,
         ManualReviewReason.FilesLeftOut,
         ManualReviewReason.ListedFileMissing,
         ManualReviewReason.ListedFileChanged,
@@ -41,7 +42,8 @@ public sealed class ReviewedMod
 
     /// <summary>
     /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name is the game's
-    /// code, some of its files were left out, or it is in the suite's own format and changed since it was exported
+    /// code, or off a mod with files of more than one type, so its type is added to its name, some of its files were left
+    /// out, or it is in the suite's own format and changed since it was exported
     /// (<see cref="CheckReasons"/>).
     /// </summary>
     public bool NeedsCheck => CheckReasons.Count > 0;
