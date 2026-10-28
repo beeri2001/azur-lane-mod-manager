@@ -153,6 +153,26 @@ public sealed class EditedModDetails
     }
 
     /// <summary>
+    /// Work out again how a skin is animated from the files it will have (<see cref="SkinAnimationClassifier"/>), as the
+    /// importer does; a file that cannot be one of the mod's counts for nothing. Any other mod has no subcategory.
+    /// </summary>
+    public void ClassifyAnimation(SkinAnimationClassifier animationClassifier)
+    {
+        if (Category != ModConstants.Categories.Skin)
+        {
+            SubCategory = null;
+            return;
+        }
+
+        IEnumerable<string?> gameDirectoryQuery =
+            from file in _files
+            where file.Problem is null
+            select file.GameDirectory;
+
+        SubCategory = animationClassifier.Classify(gameDirectoryQuery);
+    }
+
+    /// <summary>
     /// The image at <paramref name="sourcePath"/> on this PC becomes the preview.
     /// </summary>
     public void ReplacePreview(string sourcePath)

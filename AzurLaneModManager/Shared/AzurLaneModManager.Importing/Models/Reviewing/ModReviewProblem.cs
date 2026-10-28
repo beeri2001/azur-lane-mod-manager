@@ -24,30 +24,6 @@ public enum ModReviewProblem
 
     #endregion
 
-    #region The kind of mod
-
-    /// <summary>
-    /// The mod has no category yet.
-    /// </summary>
-    CategoryMissing = 20,
-
-    /// <summary>
-    /// The category is none of the known ones.
-    /// </summary>
-    CategoryUnknown = 21,
-
-    /// <summary>
-    /// A skin needs a subcategory (how it is animated).
-    /// </summary>
-    SubCategoryMissing = 22,
-
-    /// <summary>
-    /// The subcategory is not a skin's, or the category takes none.
-    /// </summary>
-    SubCategoryUnknown = 23,
-
-    #endregion
-
     #region The ships
 
     /// <summary>

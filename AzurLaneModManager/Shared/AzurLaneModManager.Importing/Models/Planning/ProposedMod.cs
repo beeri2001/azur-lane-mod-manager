@@ -125,8 +125,8 @@ public sealed class ProposedMod
     /// <summary>
     /// Gives the mod the <paramref name="files"/> placed where their bundles say they go, in their fixed order (see
     /// <see cref="ImportPlanBuilder.SortFiles"/>), and leaves out the files at <paramref name="leftOutFilePaths"/>, marking
-    /// the mod for a manual review when there are any. The draft's target paths follow, and so do its kind and tags, which
-    /// the files decide, except for a mod in the suite's own format, whose metadata file decides them.
+    /// the mod for a manual review when there are any. The draft's target paths follow, and so does its kind, which the
+    /// files decide in every layout, the suite's own format included.
     /// </summary>
     internal void PlaceFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> leftOutFilePaths)
     {
@@ -139,13 +139,9 @@ public sealed class ProposedMod
             AddManualReviewReason(ManualReviewReason.FilesLeftOut);
 
         ModDraft.FilePaths = GetKnownTargetPaths(files);
-        if (Layout == ModLayout.MetadataFile)
-            return;
-
         (string category, string? subCategory) = ModCategoryRules.Classify(files);
         ModDraft.Category = category;
         ModDraft.SubCategory = subCategory;
-        ModDraft.Tags = ModCategoryRules.GetTags(files);
     }
 
     // The target paths of the files the planner placed; one it has not placed yet has none, and is left out of the mod
@@ -161,9 +157,8 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Creates the proposed mods, filling in what the planner fills in the draft: the category and the tags from the
-    /// files (or from the metadata file of a mod in the suite's own format), and the target paths of the files whose
-    /// game directory is known.
+    /// Creates the proposed mods, filling in what the planner fills in the draft: the category from the files, and the
+    /// target paths of the files whose game directory is known.
     /// </summary>
     internal static class Factory
     {
@@ -180,7 +175,6 @@ public sealed class ProposedMod
                 Name = name,
                 Category = category,
                 SubCategory = subCategory,
-                Tags = ModCategoryRules.GetTags(files),
                 FilePaths = GetKnownTargetPaths(files),
                 HasPreviewImage = previewImagePath is not null
             };
@@ -190,7 +184,7 @@ public sealed class ProposedMod
 
         /// <summary>
         /// A mod in the suite's own format: its details, its preview's placement and its tags as its metadata file
-        /// (<paramref name="metadataFile"/>) has them, with these <paramref name="files"/> (those of its listed files that
+        /// (<paramref name="metadataFile"/>) has them (its kind follows from the files once they are placed), with these <paramref name="files"/> (those of its listed files that
         /// are there, in their fixed order), marked for a manual review for each of <paramref name="manualReviewReasons"/>,
         /// and without the listed files at <paramref name="missingFilePaths"/>. A placement outside its limits is left for
         /// the middle.

@@ -94,7 +94,6 @@ public sealed class PlanTests
             Name = "Amagi Mod",
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d"],
             Layout = ModLayout.ModDirectory,
             Source = source,
             ManualReviewReasons = [ManualReviewReason.NameNotUnique],

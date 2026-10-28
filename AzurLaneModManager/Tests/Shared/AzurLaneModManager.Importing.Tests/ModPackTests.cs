@@ -27,7 +27,6 @@ public sealed class ModPackTests
                 Name = "Amagi Mod",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.ModDirectory,
                 Source = "Amagi Mod [live2d]",
                 Files = [("Amagi Mod [live2d]/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]

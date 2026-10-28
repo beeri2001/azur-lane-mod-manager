@@ -6,15 +6,10 @@ public sealed class ModMetadataValidatorTests
 {
     private readonly ModMetadataValidator _validator = new ModMetadataValidator();
 
-    [Theory]
-    [InlineData(ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Static)]
-    [InlineData(ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Dynamic)]
-    [InlineData(ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D)]
-    [InlineData(ModConstants.Categories.LoadingScreen, null)]
-    [InlineData(ModConstants.Categories.LoginScreen, null)]
-    public void AcceptsANamedModOfAKnownKind(string category, string? subCategory)
+    [Fact]
+    public void AcceptsANamedMod()
     {
-        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems("Belfast · Maid", category, subCategory);
+        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems("Belfast · Maid");
 
         Assert.Empty(problems);
     }
@@ -24,30 +19,9 @@ public sealed class ModMetadataValidatorTests
     [InlineData("   ")]
     public void RefusesAModWithoutAName(string name)
     {
-        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems(name, ModConstants.Categories.LoadingScreen, null);
+        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems(name);
 
         Assert.Equal([ModMetadataProblem.NameMissing], problems);
-    }
-
-    [Theory]
-    [InlineData("", null, ModMetadataProblem.CategoryMissing)]
-    [InlineData("background", null, ModMetadataProblem.CategoryUnknown)]
-    [InlineData(ModConstants.Categories.Skin, null, ModMetadataProblem.SubCategoryMissing)]
-    [InlineData(ModConstants.Categories.Skin, "animated", ModMetadataProblem.SubCategoryUnknown)]
-    [InlineData(ModConstants.Categories.LoadingScreen, ModConstants.SkinSubCategories.Static, ModMetadataProblem.SubCategoryUnknown)]
-    public void NamesWhatIsWrongWithTheKind(string category, string? subCategory, ModMetadataProblem expectedProblem)
-    {
-        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems("Belfast · Maid", category, subCategory);
-
-        Assert.Equal([expectedProblem], problems);
-    }
-
-    [Fact]
-    public void TellsANameMissingAndAWrongKindBothApart()
-    {
-        IReadOnlyList<ModMetadataProblem> problems = _validator.FindProblems(" ", ModConstants.Categories.Skin, null);
-
-        Assert.Equal([ModMetadataProblem.NameMissing, ModMetadataProblem.SubCategoryMissing], problems);
     }
 
     [Fact]

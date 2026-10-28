@@ -24,7 +24,6 @@ public sealed class PerGameDirectoryModPackTests
             Name = "Amagi Pack",
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d"],
             Layout = ModLayout.ModDirectory,
             Source = "Amagi Pack",
             Files = BuildFiles("Amagi Pack", "tiancheng_cv_2")
@@ -92,7 +91,6 @@ public sealed class PerGameDirectoryModPackTests
             Name = bundleName,
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d"],
             Layout = layout,
             Source = directory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],

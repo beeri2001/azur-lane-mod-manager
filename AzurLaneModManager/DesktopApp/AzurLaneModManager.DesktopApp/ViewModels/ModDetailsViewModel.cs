@@ -30,13 +30,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
-    private static readonly IReadOnlyDictionary<ModMetadataProblem, string> ProblemTexts = new Dictionary<ModMetadataProblem, string>
+    private static readonly IReadOnlyDictionary<ModMetadataProblem, string> ShipProblemTexts = new Dictionary<ModMetadataProblem, string>
     {
-        [ModMetadataProblem.NameMissing] = DisplayableText.ModEditing.ProblemNameMissing,
-        [ModMetadataProblem.CategoryMissing] = DisplayableText.ModEditing.ProblemCategoryMissing,
-        [ModMetadataProblem.CategoryUnknown] = DisplayableText.ModEditing.ProblemCategoryUnknown,
-        [ModMetadataProblem.SubCategoryMissing] = DisplayableText.ModEditing.ProblemSubCategoryMissing,
-        [ModMetadataProblem.SubCategoryUnknown] = DisplayableText.ModEditing.ProblemSubCategoryUnknown,
         [ModMetadataProblem.ShipMissing] = DisplayableText.ModEditing.ProblemShipMissing,
         [ModMetadataProblem.MoreThanOneShip] = DisplayableText.ModEditing.ProblemMoreThanOneShip
     };
@@ -121,6 +116,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly PastedImageStorage _pastedImageStorage;
     private readonly ModCategoryClassifier _categoryClassifier;
     private readonly SkinShipFinder _skinShipFinder;
+    private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
@@ -480,6 +476,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         PastedImageStorage pastedImageStorage,
         ModCategoryClassifier categoryClassifier,
         SkinShipFinder skinShipFinder,
+        SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
         ShipService shipService,
         ModShipChooser shipChooser,
@@ -505,6 +502,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _pastedImageStorage = pastedImageStorage;
         _categoryClassifier = categoryClassifier;
         _skinShipFinder = skinShipFinder;
+        _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
@@ -608,6 +606,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         }
 
         FindShips();
+        ClassifyAnimation();
         ShowFiles();
         CheckDetails();
     }
@@ -813,32 +812,24 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPreviewEditorAvailabilityChanged();
     }
 
-    // The name's problem first, then the kind's and the ships', as the import review has them, then the files'.
+    // The name's problem first, then the ships', as the import review has them, then the files'.
     private List<string> FindProblems(EditedModDetails details)
     {
         List<string> problems = [];
-        IReadOnlyList<ModMetadataProblem> metadataProblems = _metadataValidator.FindProblems(details.Name, details.Category, details.SubCategory);
-        if (metadataProblems.Contains(ModMetadataProblem.NameMissing))
+        if (_metadataValidator.FindProblems(details.Name).Contains(ModMetadataProblem.NameMissing))
             problems.Add(DisplayableText.ModEditing.ProblemNameMissing);
         else if (_takenNames.Contains(_metadataValidator.NormalizeName(details.Name)))
             problems.Add(DisplayableText.ModEditing.ProblemNameTaken);
-
-        IEnumerable<string> kindProblemQuery =
-            from problem in metadataProblems
-            where problem != ModMetadataProblem.NameMissing
-            select ProblemTexts[problem];
 
         IEnumerable<string> fileProblemQuery =
             from problem in details.FindFileProblems()
             select FileProblemTexts[problem];
 
-        List<string> kindProblems = kindProblemQuery.ToList();
         List<string> fileProblems = fileProblemQuery.ToList();
-        problems.AddRange(kindProblems);
 
         ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(details.Category, details.ShipIds);
         if (shipProblem is not null)
-            problems.Add(ProblemTexts[shipProblem.Value]);
+            problems.Add(ShipProblemTexts[shipProblem.Value]);
 
         problems.AddRange(fileProblems);
 
@@ -1050,6 +1041,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
 
         _details.RemoveFile(row.File);
+        ClassifyAnimation();
         ShowFiles();
         CheckDetails();
     }
@@ -1144,6 +1136,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         if (_details is not null && _details.FindShips(_skinShipFinder, _shipService.Index))
             Ships.Show(_details.ShipIds, _details.Category);
+    }
+
+    // How a skin is animated follows from the files it will have, as the importer works it out.
+    private void ClassifyAnimation()
+    {
+        if (_details is null)
+            return;
+
+        _details.ClassifyAnimation(_skinAnimationClassifier);
+        ShowKind();
     }
 
     private void ShowKind()

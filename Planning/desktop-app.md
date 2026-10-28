@@ -325,7 +325,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       refuses an added file of another type than the mod's, or of none (`EditedModFileProblem.OtherKind` and
       `UnsupportedKind`, listed like an unusable file), and gives a skin without a ship the one its added files name
       (`EditedModDetails.FindShips`, `SkinShipFinder`)
-      ([mod-type-follows-its-bundles.md](Backlog/mod-type-follows-its-bundles.md)).
+      ([mod-type-follows-its-bundles.md](Backlog/mod-type-follows-its-bundles.md)). Since 2026-10-28 the details page
+      works out a skin's animation again whenever files are added or removed (`EditedModDetails.ClassifyAnimation`), and
+      neither page has a problem for the type or the animation any more: both always follow from the files
+      ([mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
    5. Unfinished uploads: listed on the start page, and they can only be dropped for now (user, 2026-10-17). Finishing
       one means importing its directory again; continuing would need the app to remember each draft's source
       directory on this PC. Done 2026-10-18: `UnfinishedUploadService` (in `DesktopApp.ModUpload`) lists a mod server's

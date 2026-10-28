@@ -1,4 +1,3 @@
-using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Mods;
 
@@ -6,7 +5,7 @@ namespace AzurLaneModManager.Importing.Rules;
 
 /// <summary>
 /// What kind of mod a proposed mod is, judged by its bundles: a skin (live2d, dynamic or static), or a loading or login
-/// screen background, and its tags. Every check looks at the game directory a bundle goes to
+/// screen background. Every check looks at the game directory a bundle goes to
 /// (<see cref="ProposedFile.GameDirectory"/>), never at the name of the directory it was imported from.
 /// </summary>
 internal static class ModCategoryRules
@@ -40,24 +39,4 @@ internal static class ModCategoryRules
     /// </summary>
     internal static string? GetCategory(ProposedFile file) =>
         Categories.Classify(file.GameDirectory!, file.FileName);
-
-    /// <summary>
-    /// The tags the bundles give: "live2d" with a live2d bundle, "dynamic" with a spinepainting bundle, both when it has
-    /// both, and none otherwise.
-    /// </summary>
-    internal static List<string> GetTags(IReadOnlyList<ProposedFile> files)
-    {
-        List<string> tags = [];
-
-        if (HasBundleIn(files, AzurLaneFileConstants.BundleDirectories.Live2D))
-            tags.Add(ModConstants.SkinSubCategories.Live2D);
-
-        if (HasBundleIn(files, AzurLaneFileConstants.BundleDirectories.SpinePainting))
-            tags.Add(ModConstants.SkinSubCategories.Dynamic);
-
-        return tags;
-    }
-
-    private static bool HasBundleIn(IReadOnlyList<ProposedFile> files, string gameDirectory) =>
-        files.Any(file => file.GameDirectory == gameDirectory);
 }

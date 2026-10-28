@@ -22,10 +22,6 @@ public sealed class ReviewedModItem : ObservableObject
         [ModReviewProblem.NameMissing] = DisplayableText.Import.ProblemNameMissing,
         [ModReviewProblem.NameUsedTwice] = DisplayableText.Import.ProblemNameUsedTwice,
         [ModReviewProblem.NameTaken] = DisplayableText.Import.ProblemNameTaken,
-        [ModReviewProblem.CategoryMissing] = DisplayableText.Import.ProblemCategoryMissing,
-        [ModReviewProblem.CategoryUnknown] = DisplayableText.Import.ProblemCategoryUnknown,
-        [ModReviewProblem.SubCategoryMissing] = DisplayableText.Import.ProblemSubCategoryMissing,
-        [ModReviewProblem.SubCategoryUnknown] = DisplayableText.Import.ProblemSubCategoryUnknown,
         [ModReviewProblem.ShipMissing] = DisplayableText.Import.ProblemShipMissing,
         [ModReviewProblem.MoreThanOneShip] = DisplayableText.Import.ProblemMoreThanOneShip
     };

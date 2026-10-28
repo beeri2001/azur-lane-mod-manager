@@ -78,7 +78,7 @@ internal sealed class BundlePlacer
                 plan.AddIssue(file.SourcePath, ImportIssueReason.SameGamePath, $"{placedFile.GameDirectory}/{placedFile.FileName}");
                 leftOutFilePaths.Add(file.SourcePath);
             }
-            else if (mod.Layout != ModLayout.MetadataFile && ModCategoryRules.GetCategory(placedFile) is null)
+            else if (ModCategoryRules.GetCategory(placedFile) is null)
             {
                 plan.AddIssue(file.SourcePath, ImportIssueReason.UnsupportedKind, $"{placedFile.GameDirectory}/{placedFile.FileName}");
                 leftOutFilePaths.Add(file.SourcePath);
@@ -91,8 +91,6 @@ internal sealed class BundlePlacer
 
         if (placedFiles.Count == 0)
             plan.RemoveMod(mod);
-        else if (mod.Layout == ModLayout.MetadataFile)
-            mod.PlaceFiles(ImportPlanBuilder.SortFiles(placedFiles), leftOutFilePaths);
         else
             PlaceFilesByType(mod, placedFiles, leftOutFilePaths, plan);
     }

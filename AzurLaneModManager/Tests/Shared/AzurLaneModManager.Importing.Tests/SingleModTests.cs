@@ -16,7 +16,6 @@ public sealed class SingleModTests
         Name = "Amagi(CV) - Throne of Fallen Petals Mod",
         Category = "skin",
         SubCategory = "live2d",
-        Tags = ["live2d"],
         Layout = ModLayout.ModDirectory,
         Source = AmagiDirectory,
         Files = [($"{AmagiDirectory}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
@@ -119,7 +118,6 @@ public sealed class SingleModTests
             Name = "Taihou Wedding",
             Category = "skin",
             SubCategory = "dynamic",
-            Tags = ["dynamic"],
             Layout = ModLayout.ModDirectory,
             Source = "Taihou Wedding",
             Files =
@@ -132,7 +130,7 @@ public sealed class SingleModTests
     }
 
     [Fact]
-    public void AModWithLive2DAndSpinepaintingBundlesGetsBothTags()
+    public void AModWithLive2DAndSpinepaintingBundlesIsALive2DSkin()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Taihou Wedding/live2d/dafeng_4")
@@ -145,7 +143,6 @@ public sealed class SingleModTests
             Name = "Taihou Wedding",
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d", "dynamic"],
             Layout = ModLayout.ModDirectory,
             Source = "Taihou Wedding",
             Files =
