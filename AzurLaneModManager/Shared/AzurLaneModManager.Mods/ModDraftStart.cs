@@ -32,6 +32,12 @@ public class ModDraftStart
     public List<string> FilePaths { get; set; } = [];
 
     /// <summary>
+    /// The paths of the unused files that will be uploaded (see <see cref="ModUnusedFile.Path"/>). As with the files, the
+    /// draft can only be committed when every one of them has arrived, and no other is accepted.
+    /// </summary>
+    public List<string> UnusedFilePaths { get; set; } = [];
+
+    /// <summary>
     /// Whether a preview image will be uploaded too.
     /// </summary>
     public bool HasPreviewImage { get; set; }

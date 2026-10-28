@@ -448,7 +448,8 @@ public sealed class ModEditService
             PreviewPlacement = edit.Start.PreviewPlacement.Copy(),
             LastChangedAt = DateTime.UtcNow,
             Revision = mod.Revision + 1,
-            Files = files
+            Files = files,
+            UnusedFiles = mod.UnusedFiles.ToList()
         };
     }
 

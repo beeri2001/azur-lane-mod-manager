@@ -5,7 +5,8 @@ namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
 /// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModDirectoryLayout"/>): the files at
-/// their game paths relative to the game's AssetBundles directory, and the preview and the card image next to them. Nothing here
+/// their game paths relative to the game's AssetBundles directory, the preview and the card image next to them, and the
+/// unused files in a directory of their own. Nothing here
 /// depends on where a file goes in the game, and a mod's directory can be moved as a whole.
 /// </summary>
 public sealed class ModLibraryStorage
@@ -50,6 +51,14 @@ public sealed class ModLibraryStorage
     /// </summary>
     public Task<(string Hash, long Length)> SaveFileAsync(ModMetadata mod, string targetPath, Stream source, CancellationToken cancellationToken = default) =>
         SaveFileToAsync(GetFilePath(mod, targetPath), source, cancellationToken);
+
+    /// <summary>
+    /// Store one of the mod's unused files (an upload) in its <see cref="ModDirectoryLayout.UnusedDirectoryName"/>
+    /// directory at <paramref name="path"/>, while hashing it. A file that is already stored under that path is replaced.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The path would leave the directory.</exception>
+    public Task<(string Hash, long Length)> SaveUnusedFileAsync(ModMetadata mod, string path, Stream source, CancellationToken cancellationToken = default) =>
+        SaveFileToAsync(GetUnusedFilePath(mod, path), source, cancellationToken);
 
     /// <summary>
     /// Store the new content of a file for an edit of the mod, apart from the mod's own files (in its
@@ -153,16 +162,27 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Apply a change of a draft's details to what it received: the files it no longer announces are deleted, a preview
-    /// or card image it no longer announces is removed, and the directory takes the draft's new name. A draft that
-    /// received nothing yet has no directory, and nothing changes. Like an edit, it can be applied again after a failure.
+    /// Apply a change of a draft's details to what it received: the files and unused files it no longer announces are
+    /// deleted, a preview or card image it no longer announces is removed, and the directory takes the draft's new name.
+    /// A draft that received nothing yet has no directory, and nothing changes. Like an edit, it can be applied again
+    /// after a failure.
     /// </summary>
     /// <exception cref="IOException">A file could not be deleted, or the directory not renamed (in use, for example).</exception>
     /// <exception cref="UnauthorizedAccessException">A file could not be deleted, or the directory not renamed.</exception>
-    public void ChangeDraft(ModMetadata draft, string newName, IEnumerable<string> removedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
+    public void ChangeDraft(ModMetadata draft, string newName, IEnumerable<string> removedPaths, IEnumerable<string> removedUnusedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
     {
-        if (Directory.Exists(GetModDirectory(draft)))
-            ApplyEdit(draft, newName, [], removedPaths, previewChange, cardImageChange);
+        if (!Directory.Exists(GetModDirectory(draft)))
+            return;
+
+        // Before the edit is applied, which renames the directory last.
+        foreach (string removedUnusedPath in removedUnusedPaths)
+        {
+            string filePath = GetUnusedFilePath(draft, removedUnusedPath);
+            if (File.Exists(filePath))
+                File.Delete(filePath);
+        }
+
+        ApplyEdit(draft, newName, [], removedPaths, previewChange, cardImageChange);
     }
 
     /// <summary>
@@ -237,6 +257,24 @@ public sealed class ModLibraryStorage
         try
         {
             string path = GetFilePath(mod, file.TargetPath);
+
+            return File.Exists(path) ? path : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The stored unused file's path, or null when it is not in the library (a path that would leave the directory is
+    /// never in the library).
+    /// </summary>
+    public string? FindUnusedFile(ModMetadata mod, ModUnusedFile file)
+    {
+        try
+        {
+            string path = GetUnusedFilePath(mod, file.Path);
 
             return File.Exists(path) ? path : null;
         }
@@ -446,6 +484,10 @@ public sealed class ModLibraryStorage
     // A path that would leave the mod's directory is refused (ModDirectoryLayout throws InvalidDataException).
     private string GetFilePath(ModMetadata mod, string targetPath) =>
         Path.Combine(GetModDirectory(mod), ModDirectoryLayout.GetRelativeFilePath(targetPath));
+
+    // A path that would leave the directory is refused here too.
+    private string GetUnusedFilePath(ModMetadata mod, string path) =>
+        Path.Combine(GetModDirectory(mod), ModDirectoryLayout.GetRelativeUnusedFilePath(path));
 
     // PNG and JPEG are recognised by their first bytes; anything else keeps the extension it had.
     private static string DetectExtension(string imagePath)
