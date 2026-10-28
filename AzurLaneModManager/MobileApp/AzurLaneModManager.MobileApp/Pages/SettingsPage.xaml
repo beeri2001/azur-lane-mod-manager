@@ -249,6 +249,37 @@
                     </Grid>
                     <!--#endregion -->
 
+                    <!--#region Skip this version -->
+                    <!-- Only while a newer version is found. The whole row switches it; the switch only shows where it
+                         stands. -->
+                    <VerticalStackLayout Spacing="0"
+                                         IsVisible="{Binding Updates.CanSkipVersion}">
+                        <BoxView HeightRequest="1"
+                                 Margin="14,0"
+                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              Padding="14,8,14,8">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Updates.ToggleSkipVersionCommand}" />
+                            </Grid.GestureRecognizers>
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="2"
+                                                 VerticalOptions="Center">
+                                <Label Text="{x:Static texts:DisplayableText+Updates.SkipVersion}"
+                                       Style="{StaticResource EntryTitle}" />
+                                <Label Text="{Binding Updates.SkipVersionDetail}"
+                                       Style="{StaticResource EntryDetail}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding Updates.IsVersionSkipped, Mode=OneWay}"
+                                    InputTransparent="True"
+                                    OnColor="{x:Static theme:AppColors.AccentAction}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                    <!--#endregion -->
+
                     <BoxView HeightRequest="1"
                              Margin="14,0"
                              Color="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />

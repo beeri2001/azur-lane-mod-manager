@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -10,7 +11,7 @@ namespace AzurLaneModManager.Ui.ViewModels;
 /// <summary>
 /// Whether a newer version of the suite is available (<see cref="UpdateCheckService"/>), as a status card: the desktop
 /// app shows it on its home page and in its settings, the phone in its settings. A tap opens the release's page when
-/// there is one, and otherwise asks the mod server again.
+/// there is one, and otherwise asks the mod server again. The settings also skip a newer version.
 /// </summary>
 public sealed class UpdateCardViewModel : ViewModelBase
 {
@@ -18,8 +19,34 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private readonly IApiDiscovery _discovery;
     private readonly ILauncher _launcher;
     private bool _isShowRequested;
+    private bool _canSkipVersion;
+    private bool _isVersionSkipped;
+    private string _skipVersionDetail = string.Empty;
 
     public StatusCard Card { get; }
+
+    /// <summary>
+    /// Whether a newer version was found, which the user can skip (<see cref="ToggleSkipVersionCommand"/>).
+    /// </summary>
+    public bool CanSkipVersion
+    {
+        get => _canSkipVersion;
+        private set => SetProperty(ref _canSkipVersion, value);
+    }
+
+    public bool IsVersionSkipped
+    {
+        get => _isVersionSkipped;
+        private set => SetProperty(ref _isVersionSkipped, value);
+    }
+
+    public string SkipVersionDetail
+    {
+        get => _skipVersionDetail;
+        private set => SetProperty(ref _skipVersionDetail, value);
+    }
+
+    public ICommand ToggleSkipVersionCommand { get; }
 
     /// <summary>
     /// The settings were asked to bring the update row into view (<see cref="RequestShow"/>).
@@ -44,6 +71,7 @@ public sealed class UpdateCardViewModel : ViewModelBase
         _launcher = launcher;
 
         Card = new StatusCard(DisplayableText.Updates.Title, CreateAsyncCommand("Opening the update's page", OpenAsync));
+        ToggleSkipVersionCommand = CreateCommand("Skipping a version", ToggleSkipVersion);
 
         // The view model lives as long as the app, so the subscription is never removed.
         eventBus.Subscribe<UpdateStatusChanged>(change => Show(change.Status), EventDelivery.OnMainThread);
@@ -88,6 +116,9 @@ public sealed class UpdateCardViewModel : ViewModelBase
         return isShowRequested;
     }
 
+    private void ToggleSkipVersion() =>
+        _updateCheckService.SetVersionSkipped(!IsVersionSkipped);
+
     private DiscoveredApi? FindApi() =>
         _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
 
@@ -108,11 +139,17 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private void Show(UpdateStatus status)
     {
         string? releaseName = status.Release?.Name;
+        CanSkipVersion = releaseName is not null && status.State is UpdateState.NewerVersion or UpdateState.SkippedVersion;
+        IsVersionSkipped = status.State == UpdateState.SkippedVersion;
+        SkipVersionDetail = releaseName is null ? string.Empty : DisplayableText.Updates.SkipVersionHint(releaseName);
         switch (status.State)
         {
             case UpdateState.NewerVersion when releaseName is not null:
                 // Whether to update is the user's choice, so not a warning.
                 Card.Show(DisplayableText.Updates.NewerVersion(releaseName), OpenReleaseHint, AppColors.StatusAvailable, needsAttention: true);
+                break;
+            case UpdateState.SkippedVersion when releaseName is not null:
+                Card.Show(DisplayableText.Updates.Skipped(releaseName), OpenReleaseHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
             case UpdateState.UpToDate when releaseName is not null:
                 Card.Show(DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);

@@ -14,7 +14,8 @@ public sealed class PreferencesSettingsStore : ISettingsStore
         [Setting.Theme] = "AppTheme",
         [Setting.ModCardSize] = "ModCardSize",
         [Setting.ApiAddress] = "ApiAddress",
-        [Setting.ExportDirectory] = "ExportDirectory"
+        [Setting.ExportDirectory] = "ExportDirectory",
+        [Setting.SkippedVersion] = "SkippedVersion"
     };
 
     public string? Read(Setting setting) =>

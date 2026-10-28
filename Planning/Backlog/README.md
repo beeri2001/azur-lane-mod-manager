@@ -47,7 +47,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Done (2026-10-21): the Api reads the latest GitHub release (`GET /latest-version`, cached), the apps say when a newer version is available and link to it; updating itself is still open |
-| [Skip a newer version](skip-newer-version.md) | To do: a setting to stop the "Newer version available" notice for one version, until the next one |
+| [Skip a newer version](skip-newer-version.md) | Done (2026-10-28): a "Skip this version" switch in both apps' settings, kept per app; a skipped release shows as "v1.2 skipped", and the next one shows again |
 | [Version match check (apps and Api)](version-match-check.md) | Done (2026-10-21): an app only uses an Api built from its own commit (`GET /version`); otherwise its card says "Version mismatch" |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
 | [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |

@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
   </ItemGroup>
 
 </Project>
