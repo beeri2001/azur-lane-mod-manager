@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using AzurLaneModManager.Bundles;
 using AzurLaneModManager.Importing.Models.Planning;
@@ -29,45 +30,61 @@ internal sealed class ScannedBundleReader
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     internal ScannedDirectory ReadBundles(ScannedDirectory directory, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken)
     {
-        ReadingReporter reporter = new ReadingReporter(progress, CountBundles(directory));
-        return ReadBundles(directory, reporter, cancellationToken);
+        List<string> bundlePaths = [];
+        CollectBundlePaths(directory, bundlePaths);
+
+        ReadingReporter reporter = new ReadingReporter(progress, bundlePaths.Count);
+        ConcurrentDictionary<string, UnityBundleReading> readings = new ConcurrentDictionary<string, UnityBundleReading>(StringComparer.Ordinal);
+        // Reading a bundle is mostly decompressing it, so one bundle per core keeps every core busy.
+        ParallelOptions options = new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Environment.ProcessorCount };
+
+        Parallel.ForEach(bundlePaths, options, ReadBundle);
+        return WithReadings(directory, readings);
+
+        void ReadBundle(string path)
+        {
+            readings[path] = _bundleReader.Read(path);
+            reporter.CountRead();
+        }
     }
 
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    private ScannedDirectory ReadBundles(ScannedDirectory directory, ReadingReporter reporter, CancellationToken cancellationToken)
+    private static void CollectBundlePaths(ScannedDirectory directory, List<string> bundlePaths)
+    {
+        IEnumerable<string> pathQuery =
+            from file in directory.Files
+            where file.Kind == FileKind.Bundle
+            select file.Path;
+
+        bundlePaths.AddRange(pathQuery);
+
+        foreach (ScannedDirectory subdirectory in directory.Directories)
+            CollectBundlePaths(subdirectory, bundlePaths);
+    }
+
+    // The same tree in the same order, with every bundle's reading.
+    private static ScannedDirectory WithReadings(ScannedDirectory directory, IReadOnlyDictionary<string, UnityBundleReading> readings)
     {
         List<ScannedFile> files = [];
         foreach (ScannedFile file in directory.Files)
-        {
-            if (file.Kind != FileKind.Bundle)
-            {
-                files.Add(file);
-                continue;
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-            files.Add(file.WithBundleReading(_bundleReader.Read(file.Path)));
-            reporter.CountRead();
-        }
+            files.Add(file.Kind == FileKind.Bundle ? file.WithBundleReading(readings[file.Path]) : file);
 
         List<ScannedDirectory> subdirectories = [];
         foreach (ScannedDirectory subdirectory in directory.Directories)
-            subdirectories.Add(ReadBundles(subdirectory, reporter, cancellationToken));
+            subdirectories.Add(WithReadings(subdirectory, readings));
 
         return new ScannedDirectory(directory.Path, directory.Name, subdirectories, files);
     }
 
-    private static int CountBundles(ScannedDirectory directory) =>
-        directory.Files.Count(file => file.Kind == FileKind.Bundle) + directory.Directories.Sum(CountBundles);
-
     /// <summary>
-    /// Counts the bundles read and hands the count on now and then, and always once all are read.
+    /// Counts the bundles read and hands the count on now and then, and always once all are read. Bundles are read side
+    /// by side, so counting and reporting go one at a time, which keeps the reported counts rising.
     /// </summary>
     private sealed class ReadingReporter
     {
         private readonly IProgress<ImportPlanningProgress>? _progress;
         private readonly int _bundleCount;
         private readonly Stopwatch _sinceLastReport = Stopwatch.StartNew();
+        private readonly Lock _countLock = new Lock();
 
         private int _readBundleCount;
 
@@ -81,10 +98,13 @@ internal sealed class ScannedBundleReader
 
         internal void CountRead()
         {
-            _readBundleCount++;
+            lock (_countLock)
+            {
+                _readBundleCount++;
 
-            if (_readBundleCount == _bundleCount || _sinceLastReport.Elapsed >= ReportInterval)
-                Report();
+                if (_readBundleCount == _bundleCount || _sinceLastReport.Elapsed >= ReportInterval)
+                    Report();
+            }
         }
 
         private void Report()
