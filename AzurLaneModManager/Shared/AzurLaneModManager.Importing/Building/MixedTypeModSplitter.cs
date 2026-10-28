@@ -8,7 +8,7 @@ namespace AzurLaneModManager.Importing.Building;
 /// Splits a proposed mod whose files are of more than one type into one mod per type, once the files that cannot be game
 /// files are left out (<see cref="InvalidGameFileFilter"/>), so every file has a type. The skin's files stay in the mod,
 /// which keeps the name and the preview; the files of each other type become a mod of their own, named after it with
-/// the type added, and the mod waits for the user's approval.
+/// the type added, which waits for the user's approval.
 /// </summary>
 internal sealed class MixedTypeModSplitter
 {
@@ -43,9 +43,8 @@ internal sealed class MixedTypeModSplitter
 
         // A copy: placing the files replaces the list of the files left out.
         mod.PlaceFiles(ImportPlanBuilder.SortFiles(groups[0]), [.. mod.LeftOutFilePaths]);
-        mod.AddManualReviewReason(ManualReviewReason.SplitByType);
 
         foreach (IGrouping<string, ProposedFile> typeFiles in groups.Skip(1))
-            plan.AddMod(ProposedMod.Factory.CreateSplitByType(mod, $"{mod.ModDraft.Name} ({typeFiles.Key})", ImportPlanBuilder.SortFiles(typeFiles)));
+            plan.AddMod(ProposedMod.Factory.CreateSplitFromMixedTypeMod(mod, $"{mod.ModDraft.Name} ({typeFiles.Key})", ImportPlanBuilder.SortFiles(typeFiles)));
     }
 }

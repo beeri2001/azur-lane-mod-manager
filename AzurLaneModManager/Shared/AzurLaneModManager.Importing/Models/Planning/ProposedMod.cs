@@ -202,7 +202,8 @@ public sealed class ProposedMod
 
         ModDraft.FilePaths = GetKnownTargetPaths(files);
         (string category, string? subCategory) = ModCategoryRules.Classify(files);
-        ModDraft.Category = category;
+        // A category that holds the files' stays: an exported story painting, whose files are a skin's.
+        ModDraft.Category = ModCategoryRules.CanHold(ModDraft.Category, category) ? ModDraft.Category : category;
         ModDraft.SubCategory = subCategory;
     }
 
@@ -286,10 +287,10 @@ public sealed class ProposedMod
         /// A mod split off <paramref name="source"/>, which held files of more than one type: with the same source and
         /// layout, without preview, and marked for a manual review because of its name.
         /// </summary>
-        internal static ProposedMod CreateSplitByType(ProposedMod source, string name, IReadOnlyList<ProposedFile> files)
+        internal static ProposedMod CreateSplitFromMixedTypeMod(ProposedMod source, string name, IReadOnlyList<ProposedFile> files)
         {
             ProposedMod mod = Create(name, files, null, source.SourcePath, source.Layout);
-            mod.AddManualReviewReason(ManualReviewReason.SplitByType);
+            mod.AddManualReviewReason(ManualReviewReason.SplitFromMixedTypeMod);
             return mod;
         }
     }

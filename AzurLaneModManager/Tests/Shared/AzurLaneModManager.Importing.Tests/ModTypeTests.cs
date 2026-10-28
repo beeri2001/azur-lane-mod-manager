@@ -32,7 +32,6 @@ public sealed class ModTypeTests
             Layout = ModLayout.ModDirectory,
             Source = ModDirectory,
             Preview = $"{ModDirectory}/p.png",
-            ManualReviewReasons = [ManualReviewReason.SplitByType],
             Files = [($"{ModDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
         };
         ExpectedMod loadingScreen = new ExpectedMod
@@ -41,7 +40,7 @@ public sealed class ModTypeTests
             Category = "loading-screen",
             Layout = ModLayout.ModDirectory,
             Source = ModDirectory,
-            ManualReviewReasons = [ManualReviewReason.SplitByType],
+            ManualReviewReasons = [ManualReviewReason.SplitFromMixedTypeMod],
             Files = [($"{ModDirectory}/loadingbg/beierfasite_2", "AssetBundles/loadingbg/beierfasite_2")]
         };
         ImportPlanAssert.Matches(tree, plan, [skin, loadingScreen], []);

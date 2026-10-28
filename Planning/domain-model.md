@@ -72,10 +72,10 @@ A single importable mod, made of one or more target files.
 - `PreviewPlacement` (`ModPreviewPlacement`) - how the preview is placed: the card's centre point and zoom, and the
   details page's zoom (see "Preview image" below). Stored as columns of the mod's own row.
 - `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
-  `"skin"`, `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a
-  file gets written.
-- `SubCategory` (optional, free-form string) - narrows the category; for skins it is how the skin is animated:
-  `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
+  `"skin"`, `"story-painting"` (a story character that is no ship; its files go where a skin's go),
+  `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a file gets written.
+- `SubCategory` (optional, free-form string) - narrows the category; for skins and story paintings it is how the
+  painting is animated: `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
 - `ShipIds` (list of the game's ship ids, see "Ships" below) - the ships the mod is for, each once: exactly one for a
   skin (the import review insists on it), any number for other mods (the ships a loading screen shows). Its names come
   from the ships of the app that shows it: English, else Japanese, else "Ship 30311".

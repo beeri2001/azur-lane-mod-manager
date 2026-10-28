@@ -25,6 +25,12 @@ public sealed class ModCategoryClassifier
         AzurLaneFileConstants.BundleDirectories.StoryIcon
     };
 
+    // The category of the files of a mod whose files are classified as another category's.
+    private static readonly IReadOnlyDictionary<string, string> FileCategories = new Dictionary<string, string>
+    {
+        [ModConstants.Categories.StoryPainting] = ModConstants.Categories.Skin
+    };
+
     /// <summary>
     /// The category (<see cref="ModConstants.Categories"/>) of a mod with the file <paramref name="fileName"/> in the game
     /// directory <paramref name="gameDirectory"/>: a skin in a skin's directories, a login screen in the loading
@@ -43,4 +49,12 @@ public sealed class ModCategoryClassifier
             ? ModConstants.Categories.LoginScreen
             : ModConstants.Categories.LoadingScreen;
     }
+
+    /// <summary>
+    /// Whether a mod of <paramref name="category"/> holds a file of <paramref name="fileCategory"/>, as
+    /// <see cref="Classify"/> says: one of its own category, and a story painting a skin's, whose files go where a skin's
+    /// go.
+    /// </summary>
+    public bool CanHold(string category, string fileCategory) =>
+        FileCategories.GetValueOrDefault(category, category) == fileCategory;
 }

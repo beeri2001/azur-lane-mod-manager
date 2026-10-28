@@ -92,9 +92,9 @@ public sealed class EditedModDetails
     /// Add the bundle at <paramref name="sourcePath"/> on this PC. Its game path is <paramref name="bundleGamePath"/>, the
     /// one the bundle names inside it ("painting/duyisibao"), whatever the file is called and wherever it is
     /// (<see cref="EditedModFile.IsNamedOtherwise"/> says when that differs). A bundle whose game path the mod has already
-    /// replaces that file. A bundle that names no game directory is damaged, and one that is not of the mod's
-    /// <see cref="Category"/> (as <paramref name="categoryClassifier"/> says), or that no category claims, is refused
-    /// (<see cref="AddUnusableFile"/>).
+    /// replaces that file. A bundle that names no game directory is damaged, and one that a mod of the mod's
+    /// <see cref="Category"/> does not hold (as <paramref name="categoryClassifier"/> says), or that no category claims,
+    /// is refused (<see cref="AddUnusableFile"/>). The category stays: a story painting holds a skin's bundles.
     /// </summary>
     public void AddFile(string sourcePath, string bundleGamePath, ModCategoryClassifier categoryClassifier)
     {
@@ -114,7 +114,7 @@ public sealed class EditedModDetails
             return;
         }
 
-        if (fileCategory != Category)
+        if (!categoryClassifier.CanHold(Category, fileCategory))
         {
             AddUnusableFile(sourcePath, EditedModFileProblem.OtherKind);
             return;
@@ -194,12 +194,13 @@ public sealed class EditedModDetails
     }
 
     /// <summary>
-    /// Work out again how a skin is animated from the files it will have (<see cref="SkinAnimationClassifier"/>), as the
-    /// importer does; a file that cannot be one of the mod's counts for nothing. Any other mod has no subcategory.
+    /// Work out again how a skin or a story painting is animated from the files it will have
+    /// (<see cref="SkinAnimationClassifier"/>), as the importer does; a file that cannot be one of the mod's counts for
+    /// nothing. Any other mod has no subcategory.
     /// </summary>
     public void ClassifyAnimation(SkinAnimationClassifier animationClassifier)
     {
-        if (Category != ModConstants.Categories.Skin)
+        if (!ModConstants.AnimatedCategories.Contains(Category))
         {
             SubCategory = null;
             return;

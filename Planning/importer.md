@@ -134,7 +134,8 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
 - A number after a ship's own (default) key is a new skin of that ship, one the ships do not know yet (`weida_9_tex` is
   the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
 - A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
-- A bundle that no ship has is a story character's painting, grouped without its trailing number (`lingyangzhe1_1` and
+- A bundle that no ship has is a story character's painting (a story painting, see "The story painting" below), grouped
+  without its trailing number (`lingyangzhe1_1` and
   `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
   word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
 - Bundles of other types (`loadingbg`) keep their base names, and without the ships every bundle is grouped by its base
@@ -150,7 +151,8 @@ The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known
   skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
   `login-screen` when its name starts with `login`, else a `loading-screen`. The mod's name decides nothing. A mod holds
   files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
-  name and the preview, the others get their type added to the name, `ManualReviewReason.SplitByType`); a file in any
+  name and the preview, the others get their type added to the name and wait for the user's approval,
+  `ManualReviewReason.SplitFromMixedTypeMod`); a file in any
   other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
   as it is not a type the manager supports yet. A bundle of another skin than its neighbours is split off as a
   skin first (layout D), so this only applies to files of one skin. This holds in every layout, a mod in
@@ -360,6 +362,13 @@ only need the right extension and a size), and the plan it must give. They are m
   overloads without a `ShipIndex`), no mod gets one. The review then wants exactly one ship for a skin
   (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
   [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
+- **The story painting** (user, 2026-10-28): a skin none of whose bundles belongs to a known skin, or to a new skin of
+  a known ship (`SkinShipFinder.NamesNoKnownSkin`), is a painting of a story character that is no ship, so its category
+  becomes `story-painting`. It keeps how it is animated (its subcategory), may have any number of ships, and always
+  waits for the user's approval (`ManualReviewReason.StoryPainting`): a skin of a ship newer than the ship list looks the
+  same. Planned without the ships, nothing tells the two apart, and it stays a skin. Its files go where a skin's go
+  (`ModCategoryClassifier.CanHold`), so the details page takes a skin's bundles for it and keeps it a story painting,
+  and an exported one is imported as a story painting again, with its ships and without a review.
 - **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): settled on 2026-10-28 the other way round: the
   subcategory stays, worked out from the files, and the importer no longer adds the `live2d` and `dynamic` tags
   ([mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).

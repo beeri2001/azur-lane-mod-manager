@@ -29,4 +29,12 @@ public sealed class SkinShipFinder
 
         return shipIds.Count == 1 ? shipIds : [];
     }
+
+    /// <summary>
+    /// Whether none of the bundles <paramref name="bundleNames"/> belongs to a skin of a ship in <paramref name="ships"/>,
+    /// or to a new skin of one, while <paramref name="ships"/> knows any ship: the painting is of a character that is no
+    /// ship, or of a ship newer than <paramref name="ships"/>.
+    /// </summary>
+    public bool NamesNoKnownSkin(IEnumerable<string> bundleNames, ShipIndex ships) =>
+        ships.Ships.Count > 0 && bundleNames.All(bundleName => _paintingGroupFinder.Find(bundleName, ships).ShipId is null);
 }

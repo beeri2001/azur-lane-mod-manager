@@ -18,10 +18,10 @@ public enum ManualReviewReason
     NameNotUnique = 11,
 
     /// <summary>
-    /// The mod's files were of more than one type of mod, and the importer split them into a mod per type; the mods
-    /// other than the skin are named after the first one with their type added.
+    /// The mod was split off a mod whose files were of more than one type of mod, and is named after it with its type
+    /// added; the mod it was split off keeps its name and needs no review for it.
     /// </summary>
-    SplitByType = 12,
+    SplitFromMixedTypeMod = 12,
 
     #endregion
 
@@ -55,7 +55,17 @@ public enum ManualReviewReason
     /// <summary>
     /// The preview's placement in its metadata file is outside its limits; the mod's preview is placed in the middle.
     /// </summary>
-    PlacementOutOfLimits = 33
+    PlacementOutOfLimits = 33,
+
+    #endregion
+
+    #region The type
+
+    /// <summary>
+    /// The mod is a story painting: none of its bundles is named after a skin of the game's ships. It may be the skin of
+    /// a ship newer than the ships the importer knows.
+    /// </summary>
+    StoryPainting = 40
 
     #endregion
 }

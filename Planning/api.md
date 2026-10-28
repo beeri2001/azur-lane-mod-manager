@@ -259,7 +259,9 @@ bytes from the desktop app does not have that problem, and is built (see "Drafts
 The in-game mod types the user means (2026-09-25): live2d skin, dynamic skin, static skin, loading background and
 login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-screen`) and, for skins, a
 `SubCategory` (`live2d`, `dynamic`, `static`), so the apps can filter on either level. The catalog has several of
-each, and no other in-game mod type turned up in the user's sources.
+each, and no other in-game mod type turned up in the user's sources. Since 2026-10-28 there is one more `Category`,
+`story-painting`: the painting of a story character that is no ship, which the importer tells apart from a skin by the
+ship list.
 
 The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
 version, with a message to delete it and import again, and on a file that is not the catalog at all (see

@@ -1,3 +1,4 @@
+using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
@@ -18,8 +19,9 @@ public sealed class ShipReviewTests
     public void ASkinWithoutAShipIsInvalid()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/unknownship_1");
+            .Bundle("Takao - Bunny/painting/gaoxiong_4");
         ReviewedMod mod = PlanSingleMod(tree);
+        mod.Draft.ShipIds = [];
 
         IReadOnlyList<ModReviewProblem> problems = Validate(mod);
 
@@ -64,13 +66,32 @@ public sealed class ShipReviewTests
         Assert.Empty(Validate(mod));
     }
 
+    // It is no ship's, so it needs none; the user checks that it is no skin of a ship newer than the ships.
+    [Fact]
+    public void AStoryPaintingWithoutAShipIsToCheckUntilTheUserChecksIt()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Navigator/painting/linghangyuan1_1");
+        ReviewedMod mod = PlanSingleMod(tree);
+
+        IReadOnlyList<ModReviewProblem> problemsBefore = Validate(mod);
+        ModReviewState stateBefore = _validator.GetState(mod, problemsBefore);
+        mod.IsChecked = true;
+        ModReviewState stateAfter = _validator.GetState(mod, Validate(mod));
+
+        Assert.Equal([ManualReviewReason.StoryPainting], mod.CheckReasons);
+        Assert.Equal(ModReviewState.ToCheck, stateBefore);
+        Assert.Equal(ModReviewState.Ready, stateAfter);
+    }
+
     // A mod the user leaves out is not checked at all.
     [Fact]
     public void ASkinWithoutAShipThatIsLeftOutHasNoProblem()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/unknownship_1");
+            .Bundle("Takao - Bunny/painting/gaoxiong_4");
         ReviewedMod mod = PlanSingleMod(tree);
+        mod.Draft.ShipIds = [];
         mod.IsIncluded = false;
 
         Assert.Empty(Validate(mod));

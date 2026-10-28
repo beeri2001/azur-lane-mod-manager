@@ -46,7 +46,8 @@ public sealed class ReviewedModItem : ObservableObject
     {
         [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
         [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
-        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen
+        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen,
+        [ModConstants.Categories.StoryPainting] = DisplayableText.Import.StoryPainting
     };
 
     private static readonly IReadOnlyDictionary<string, string> SkinSubCategoryTexts = new Dictionary<string, string>
@@ -119,12 +120,15 @@ public sealed class ReviewedModItem : ObservableObject
 
     public bool NeedsCheck => Mod.NeedsCheck;
 
-    public bool IsSkin => Mod.Draft.Category == ModConstants.Categories.Skin;
+    /// <summary>
+    /// Whether the mod is a skin or a story painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
+    /// </summary>
+    public bool IsAnimated => ModConstants.AnimatedCategories.Contains(Mod.Draft.Category);
 
     /// <summary>
-    /// The tint of the skin's subtype behind the mod in the list, as on the library's cards.
+    /// The tint of the mod's subtype behind the mod in the list, as on the library's cards.
     /// </summary>
-    public Color SubTypeTint => AppColors.SubTypeTintFor(IsSkin ? Mod.Draft.SubCategory : null);
+    public Color SubTypeTint => AppColors.SubTypeTintFor(IsAnimated ? Mod.Draft.SubCategory : null);
 
     /// <summary>
     /// The mod's type, "Skin": the importer works it out from the mod's files, and it is not chosen.
@@ -133,7 +137,7 @@ public sealed class ReviewedModItem : ObservableObject
         CategoryTexts.GetValueOrDefault(Mod.Draft.Category, Mod.Draft.Category);
 
     /// <summary>
-    /// How a skin is animated, "Live2D", as its files show; only for a skin (<see cref="IsSkin"/>).
+    /// How a skin or a story painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
     /// </summary>
     public string SubCategoryText =>
         Mod.Draft.SubCategory is string subCategory ? SkinSubCategoryTexts.GetValueOrDefault(subCategory, subCategory) : string.Empty;
@@ -322,8 +326,11 @@ public sealed class ReviewedModItem : ObservableObject
         if (Mod.CheckReasons.Contains(ManualReviewReason.SplitFromDump))
             reasons.Add(DisplayableText.Import.ProblemNotChecked);
 
-        if (Mod.CheckReasons.Contains(ManualReviewReason.SplitByType))
-            reasons.Add(DisplayableText.Import.ProblemSplitByType);
+        if (Mod.CheckReasons.Contains(ManualReviewReason.SplitFromMixedTypeMod))
+            reasons.Add(DisplayableText.Import.ProblemSplitFromMixedTypeMod);
+
+        if (Mod.CheckReasons.Contains(ManualReviewReason.StoryPainting))
+            reasons.Add(DisplayableText.Import.ProblemStoryPainting);
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.FilesLeftOut))
         {

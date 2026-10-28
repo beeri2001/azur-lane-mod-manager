@@ -39,4 +39,11 @@ internal static class ModCategoryRules
     /// </summary>
     internal static string? GetCategory(ProposedFile file) =>
         Categories.Classify(file.GameDirectory!, file.FileName);
+
+    /// <summary>
+    /// Whether a mod of <paramref name="category"/> holds files of <paramref name="filesCategory"/>
+    /// (<see cref="ModCategoryClassifier.CanHold"/>).
+    /// </summary>
+    internal static bool CanHold(string category, string filesCategory) =>
+        Categories.CanHold(category, filesCategory);
 }

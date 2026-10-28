@@ -128,6 +128,27 @@ public sealed class ReviewTests
         Assert.Equal(ModReviewState.Ready, stateAfter);
     }
 
+    // The mod that keeps the name and the preview needs no check; the one with its type added to its name does.
+    [Fact]
+    public void AModSplitFromAModOfMixedTypesIsToCheckUntilTheUserChecksIt()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Belfast Maid/painting/beierfasite_2")
+            .Bundle("Belfast Maid/loadingbg/beierfasite_2");
+        IReadOnlyList<ReviewedMod> mods = PlanMods(tree);
+        ReviewedMod skin = mods[0];
+        ReviewedMod splitMod = mods[1];
+
+        ModReviewState stateBefore = GetState(splitMod, []);
+        splitMod.IsChecked = true;
+        ModReviewState stateAfter = GetState(splitMod, []);
+
+        Assert.Equal(ModReviewState.Ready, GetState(skin, []));
+        Assert.Equal([ManualReviewReason.SplitFromMixedTypeMod], splitMod.CheckReasons);
+        Assert.Equal(ModReviewState.ToCheck, stateBefore);
+        Assert.Equal(ModReviewState.Ready, stateAfter);
+    }
+
     [Fact]
     public void AModLeftOutHasNoProblems()
     {

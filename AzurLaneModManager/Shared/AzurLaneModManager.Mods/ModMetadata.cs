@@ -27,7 +27,8 @@ public abstract class ModMetadata
     public string? Source { get; set; }
 
     /// <summary>
-    /// The kind of mod, free-form: "skin", "loading-screen" or "login-screen". Has no bearing on where files are written.
+    /// The kind of mod, free-form: "skin", "story-painting", "loading-screen" or "login-screen". Has no bearing on where
+    /// files are written.
     /// </summary>
     public string Category { get; set; } = string.Empty;
 
