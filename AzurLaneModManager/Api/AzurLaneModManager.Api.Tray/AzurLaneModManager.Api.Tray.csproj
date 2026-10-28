@@ -15,6 +15,13 @@
     <!-- The same product as the Api it runs, which keeps its data by its own project's product. -->
     <Company>AzurLaneModManager</Company>
     <Product>Api</Product>
+    <!-- The suite's icon with all its sizes (the desktop app's is generated with one size only), for the program file;
+         the tray shows the same file, embedded. -->
+    <ApplicationIcon>appicon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="appicon.ico" LogicalName="appicon.ico" />
+  </ItemGroup>
 
 </Project>

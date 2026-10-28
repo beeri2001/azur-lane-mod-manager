@@ -15,12 +15,14 @@ namespace AzurLaneModManager.Api.Tray;
 public sealed class TrayApplicationContext : ApplicationContext
 {
     private const int NotificationMilliseconds = 10000;
+    private const string IconResourceName = "appicon.ico";
 
     private readonly string[] _settingArguments;
     private readonly WindowsStartupEntry _startupEntry;
     private readonly string? _desktopAppPath;
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _startWithWindowsItem;
+    private readonly Icon _icon;
     private readonly NotifyIcon _notifyIcon;
     private readonly SynchronizationContext _uiContext;
     private readonly Task<ApiServer?> _startTask;
@@ -43,10 +45,11 @@ public sealed class TrayApplicationContext : ApplicationContext
         _menu = new ContextMenuStrip();
         _menu.Items.AddRange([openDesktopAppItem, _startWithWindowsItem, new ToolStripSeparator(), stopItem]);
         _menu.Opening += OnMenuOpening;
+        _icon = LoadTrayIcon();
 
         _notifyIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _icon,
             Text = DisplayableText.Tray.Starting,
             ContextMenuStrip = _menu,
             Visible = true
@@ -85,10 +88,20 @@ public sealed class TrayApplicationContext : ApplicationContext
         if (disposing)
         {
             _notifyIcon.Dispose();
+            _icon.Dispose();
             _menu.Dispose();
         }
 
         base.Dispose(disposing);
+    }
+
+    // The size the tray shows, so Windows takes the image drawn for it instead of shrinking a bigger one.
+    private static Icon LoadTrayIcon()
+    {
+        using Stream stream = typeof(TrayApplicationContext).Assembly.GetManifestResourceStream(IconResourceName)
+            ?? throw new InvalidOperationException("The tray program was built without its icon.");
+
+        return new Icon(stream, SystemInformation.SmallIconSize);
     }
 
     private async Task<ApiServer?> StartServerAsync()

@@ -11,7 +11,8 @@
 
   <!-- The Api is reached over plain http on the local network (no authentication or certificate by design, see
        Planning/architecture-overview.md); Android blocks cleartext traffic unless allowed. -->
-  <application android:allowBackup="true" android:supportsRtl="true" android:usesCleartextTraffic="true">
+  <!-- The icon is generated from the MauiIcon in the project file (appicon). -->
+  <application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:usesCleartextTraffic="true">
     <!-- Shizuku delivers its binder to this app through this provider. The authority must be "<applicationId>.shizuku". -->
     <provider
         android:name="rikka.shizuku.ShizukuProvider"

@@ -20,6 +20,11 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The suite's icon, shared with the phone's app: the window's, the taskbar's and the program file's. -->
+    <MauiIcon Include="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appicon.svg"
+              ForegroundFile="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appiconfg.svg" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The settings, next to the program (MauiProgram); a local appsettings.Local.json beside it is not committed. -->
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
