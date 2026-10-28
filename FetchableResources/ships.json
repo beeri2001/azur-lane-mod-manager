@@ -1,5 +1,5 @@
 {
-  "version": "2026-10-23",
+  "version": "2026-10-28",
   "ships": [
     {
       "id": 10000,
@@ -588,6 +588,13 @@
           "japaneseName": "今日もいい子の放課後"
         },
         {
+          "id": 101267,
+          "paintingKey": "aierdeliqi_9",
+          "kind": "Skin",
+          "englishName": "Electrifying Moon-Viewing",
+          "japaneseName": "ビリビリ月見タイム"
+        },
+        {
           "id": 101268,
           "paintingKey": "aierdeliqi_h",
           "kind": "Oath",
@@ -1076,6 +1083,13 @@
           "kind": "Skin",
           "englishName": "Fixin' for a Mixin'",
           "japaneseName": "ドリンクもお手の物！"
+        },
+        {
+          "id": 101482,
+          "paintingKey": "yinggelahan_3",
+          "kind": "Skin",
+          "englishName": "Wanderer in a Miniature World",
+          "japaneseName": "ミニチュアライズ・ワールド"
         }
       ]
     },
@@ -1202,6 +1216,13 @@
           "kind": "Skin",
           "englishName": "Monster Experiment M-01",
           "japaneseName": "怪人実験体M01"
+        },
+        {
+          "id": 101532,
+          "paintingKey": "mile_3",
+          "kind": "Skin",
+          "englishName": "Miller the GOAT, Guardian of the Bridge",
+          "japaneseName": "ミラーさまの通せんぼ橋"
         }
       ]
     },
@@ -1223,6 +1244,69 @@
           "kind": "Skin",
           "englishName": "Special Functional Testing",
           "japaneseName": "スペシャルコネクション？"
+        }
+      ]
+    },
+    {
+      "id": 10156,
+      "englishName": "Collett",
+      "japaneseName": "コレット",
+      "skins": [
+        {
+          "id": 101560,
+          "paintingKey": "kelaite",
+          "kind": "Default",
+          "englishName": "Collett",
+          "japaneseName": "コレット"
+        },
+        {
+          "id": 101561,
+          "paintingKey": "kelaite_2",
+          "kind": "Skin",
+          "englishName": "Full-Auto Maintenance",
+          "japaneseName": "フルオート・メンテナンス"
+        }
+      ]
+    },
+    {
+      "id": 10157,
+      "englishName": "Harrison",
+      "japaneseName": "ハリソン",
+      "skins": [
+        {
+          "id": 101570,
+          "paintingKey": "halisen",
+          "kind": "Default",
+          "englishName": "Harrison",
+          "japaneseName": "ハリソン"
+        },
+        {
+          "id": 101571,
+          "paintingKey": "halisen_2",
+          "kind": "Skin",
+          "englishName": "Accidental Pursuit Race?",
+          "japaneseName": "フライング・チェイスマッチ？"
+        }
+      ]
+    },
+    {
+      "id": 10158,
+      "englishName": "John Rodgers",
+      "japaneseName": "ジョン・ロジャース",
+      "skins": [
+        {
+          "id": 101580,
+          "paintingKey": "yuehanluojiesi",
+          "kind": "Default",
+          "englishName": "John Rodgers",
+          "japaneseName": "ジョン・ロジャース"
+        },
+        {
+          "id": 101581,
+          "paintingKey": "yuehanluojiesi_2",
+          "kind": "Skin",
+          "englishName": "Grid Girl's Interval",
+          "japaneseName": "レースガール・インターバル"
         }
       ]
     },
@@ -2116,6 +2200,34 @@
       ]
     },
     {
+      "id": 10236,
+      "englishName": "Vicksburg",
+      "japaneseName": "ヴィックスバーグ",
+      "skins": [
+        {
+          "id": 102360,
+          "paintingKey": "weikesibao",
+          "kind": "Default",
+          "englishName": "Vicksburg",
+          "japaneseName": "ヴィックスバーグ"
+        },
+        {
+          "id": 102361,
+          "paintingKey": "weikesibao_2",
+          "kind": "Skin",
+          "englishName": "Dazzling Diva of the Raceway",
+          "japaneseName": "シャイニング・レースアイドル"
+        },
+        {
+          "id": 102362,
+          "paintingKey": "weikesibao_3",
+          "kind": "Skin",
+          "englishName": "Dazzling Diva of the Raceway",
+          "japaneseName": "シャイニング・レースアイドル"
+        }
+      ]
+    },
+    {
       "id": 10301,
       "englishName": "Pensacola",
       "japaneseName": "ペンサコーラ",
@@ -2287,6 +2399,13 @@
           "kind": "Skin",
           "englishName": "Sizzling Summer, Brisk Breeze",
           "japaneseName": "サマー・ブリーズ"
+        },
+        {
+          "id": 103092,
+          "paintingKey": "kunxi_4",
+          "kind": "Skin",
+          "englishName": "Extracurricular Tutoring",
+          "japaneseName": "断れない自習タイム"
         }
       ]
     },
@@ -3561,6 +3680,13 @@
           "kind": "Retrofit",
           "englishName": "Essex (Retrofit)",
           "japaneseName": "エセックス改"
+        },
+        {
+          "id": 137090,
+          "paintingKey": "aisaikesi_10",
+          "kind": "Skin",
+          "englishName": "Telepathy Training",
+          "japaneseName": "以心伝心トレーニング"
         }
       ]
     },
@@ -3733,6 +3859,27 @@
       ]
     },
     {
+      "id": 10720,
+      "englishName": "Bennington",
+      "japaneseName": "ベニントン",
+      "skins": [
+        {
+          "id": 107200,
+          "paintingKey": "benningdun",
+          "kind": "Default",
+          "englishName": "Bennington",
+          "japaneseName": "ベニントン"
+        },
+        {
+          "id": 107201,
+          "paintingKey": "benningdun_2",
+          "kind": "Skin",
+          "englishName": "Sunshine Chaser",
+          "japaneseName": "サンシャイン・チェイシング"
+        }
+      ]
+    },
+    {
       "id": 10722,
       "englishName": "Independence",
       "japaneseName": "インディペンデンス",
@@ -3771,6 +3918,13 @@
           "kind": "Skin",
           "englishName": "The Tailwind of Opportunity",
           "japaneseName": "追い風のラッキータイム"
+        },
+        {
+          "id": 107225,
+          "paintingKey": "duli_7",
+          "kind": "Skin",
+          "englishName": "Aching for Relaxation",
+          "japaneseName": "リラクゼーション・ビーチ"
         },
         {
           "id": 107229,
@@ -4331,6 +4485,13 @@
           "kind": "Skin",
           "englishName": "Springtime Monitoring",
           "japaneseName": "スプリング・モニタリング"
+        },
+        {
+          "id": 199048,
+          "paintingKey": "qiershazhi_h",
+          "kind": "Oath",
+          "englishName": "Code: OATH",
+          "japaneseName": "MODE-Oath"
         }
       ]
     },
@@ -4699,6 +4860,27 @@
       ]
     },
     {
+      "id": 20115,
+      "englishName": "Griffin",
+      "japaneseName": "グリフィン",
+      "skins": [
+        {
+          "id": 201150,
+          "paintingKey": "gelifen",
+          "kind": "Default",
+          "englishName": "Griffin",
+          "japaneseName": "グリフィン"
+        },
+        {
+          "id": 201151,
+          "paintingKey": "gelifen_2",
+          "kind": "Skin",
+          "englishName": "Tensest Relaxation Therapy",
+          "japaneseName": "タイトなルーズタイム"
+        }
+      ]
+    },
+    {
       "id": 20116,
       "englishName": "Hardy",
       "japaneseName": "ハーディ",
@@ -4709,6 +4891,34 @@
           "kind": "Default",
           "englishName": "Hardy",
           "japaneseName": "ハーディ"
+        },
+        {
+          "id": 201169,
+          "paintingKey": "yonggan_g",
+          "kind": "Retrofit",
+          "englishName": "Hardy (Retrofit)",
+          "japaneseName": "ハーディ改"
+        }
+      ]
+    },
+    {
+      "id": 20119,
+      "englishName": "Hostile",
+      "japaneseName": "ホスタイル",
+      "skins": [
+        {
+          "id": 201190,
+          "paintingKey": "didui",
+          "kind": "Default",
+          "englishName": "Hostile",
+          "japaneseName": "ホスタイル"
+        },
+        {
+          "id": 201191,
+          "paintingKey": "didui_2",
+          "kind": "Skin",
+          "englishName": "Coastal Vigil",
+          "japaneseName": "見張る水辺の輝き"
         }
       ]
     },
@@ -4800,6 +5010,13 @@
           "kind": "Skin",
           "englishName": "A Different Dance",
           "japaneseName": "アニュージュアル ・ダンス"
+        },
+        {
+          "id": 231211,
+          "paintingKey": "biaoqiang_10",
+          "kind": "Skin",
+          "englishName": "PINKLOVE★Heart Lancer",
+          "japaneseName": "PINKLOVE★Heart Lancer"
         }
       ]
     },
@@ -5082,6 +5299,13 @@
           "japaneseName": "ビリヤード・レッスン"
         },
         {
+          "id": 201355,
+          "paintingKey": "yanusi_7",
+          "kind": "Skin",
+          "englishName": "Shimmering Splashes Above the Clouds",
+          "japaneseName": "雲の上の波しぶき"
+        },
+        {
           "id": 201358,
           "paintingKey": "yanusi_h",
           "kind": "Oath",
@@ -5178,6 +5402,27 @@
           "kind": "Skin",
           "englishName": "Express-ive Delivery",
           "japaneseName": "想いの特急便"
+        }
+      ]
+    },
+    {
+      "id": 20140,
+      "englishName": "Hasty",
+      "japaneseName": "ヘイスティ",
+      "skins": [
+        {
+          "id": 201400,
+          "paintingKey": "congmang",
+          "kind": "Default",
+          "englishName": "Hasty",
+          "japaneseName": "ヘイスティ"
+        },
+        {
+          "id": 201401,
+          "paintingKey": "congmang_2",
+          "kind": "Skin",
+          "englishName": "Sleepless Dollhouse",
+          "japaneseName": "眠らせないお人形さん"
         }
       ]
     },
@@ -5514,6 +5759,13 @@
           "kind": "Oath",
           "englishName": "The Pledge of Claddagh",
           "japaneseName": "クラダリングの誓い"
+        },
+        {
+          "id": 202129,
+          "paintingKey": "beierfasite_g",
+          "kind": "Retrofit",
+          "englishName": "Belfast (Retrofit)",
+          "japaneseName": "ベルファスト改"
         }
       ]
     },
@@ -5717,6 +5969,13 @@
           "kind": "Skin",
           "englishName": "Rabbit of Paradise",
           "japaneseName": "パラダイス・コニー"
+        },
+        {
+          "id": 202208,
+          "paintingKey": "tianlangxing_h",
+          "kind": "Oath",
+          "englishName": "Alba Sirius",
+          "japaneseName": "Alba Sirius"
         }
       ]
     },
@@ -6095,6 +6354,13 @@
           "kind": "Skin",
           "englishName": "A Maid's Judgment",
           "japaneseName": "熱砂のジャッジメント"
+        },
+        {
+          "id": 202338,
+          "paintingKey": "sikula_h",
+          "kind": "Oath",
+          "englishName": "Pure Promise Amidst a Sea of Flowers",
+          "japaneseName": "ピュアリーフラワリー・プロミス"
         }
       ]
     },
@@ -6158,6 +6424,55 @@
           "kind": "Skin",
           "englishName": "Trapper in the Changing Room",
           "japaneseName": "ドレッシング・トラッパー"
+        }
+      ]
+    },
+    {
+      "id": 20237,
+      "englishName": "Superb",
+      "japaneseName": "シュパーブ",
+      "skins": [
+        {
+          "id": 202370,
+          "paintingKey": "huali",
+          "kind": "Default",
+          "englishName": "Superb",
+          "japaneseName": "シュパーブ"
+        },
+        {
+          "id": 202371,
+          "paintingKey": "huali_2",
+          "kind": "Skin",
+          "englishName": "Superb Dentistry",
+          "japaneseName": "すーぱーデンティスト"
+        }
+      ]
+    },
+    {
+      "id": 20238,
+      "englishName": "Tiger",
+      "japaneseName": "タイガー",
+      "skins": [
+        {
+          "id": 202380,
+          "paintingKey": "hu",
+          "kind": "Default",
+          "englishName": "Tiger",
+          "japaneseName": "タイガー"
+        },
+        {
+          "id": 202381,
+          "paintingKey": "hu_2",
+          "kind": "Skin",
+          "englishName": "Maiden of the Stars",
+          "japaneseName": "輝星の天女"
+        },
+        {
+          "id": 202382,
+          "paintingKey": "hu_2_asmr",
+          "kind": "Skin",
+          "englishName": "Maiden of the Stars",
+          "japaneseName": "临水的辰星"
         }
       ]
     },
@@ -6414,6 +6729,27 @@
       ]
     },
     {
+      "id": 20314,
+      "englishName": "Surrey",
+      "japaneseName": "サリー",
+      "skins": [
+        {
+          "id": 203140,
+          "paintingKey": "sali",
+          "kind": "Default",
+          "englishName": "Surrey",
+          "japaneseName": "サリー"
+        },
+        {
+          "id": 203141,
+          "paintingKey": "sali_2",
+          "kind": "Skin",
+          "englishName": "Feverish and Disheveled",
+          "japaneseName": "コンフュージング・フィーバー"
+        }
+      ]
+    },
+    {
       "id": 20401,
       "englishName": "Renown",
       "japaneseName": "レナウン",
@@ -6494,6 +6830,13 @@
           "kind": "Skin",
           "englishName": "Gentlewoman and Stallion",
           "japaneseName": "淑女とサラブレッド"
+        },
+        {
+          "id": 204035,
+          "paintingKey": "hude_6",
+          "kind": "Skin",
+          "englishName": "Elegance Meant for One",
+          "japaneseName": "彼女のためのエレガンス"
         },
         {
           "id": 204038,
@@ -6781,6 +7124,13 @@
           "kind": "Skin",
           "englishName": "The Chic Counselor",
           "japaneseName": "賢装のペダゴーグ"
+        },
+        {
+          "id": 205075,
+          "paintingKey": "yuekegongjue_5",
+          "kind": "Skin",
+          "englishName": "Femme Fatale's Bewitching Veil",
+          "japaneseName": "妖帷のファムファタール"
         }
       ]
     },
@@ -6928,6 +7278,13 @@
           "kind": "Skin",
           "englishName": "The Reclining Dandelion",
           "japaneseName": "遊興心のダンディライオン"
+        },
+        {
+          "id": 205162,
+          "paintingKey": "shi_3",
+          "kind": "Skin",
+          "englishName": "Alleyway Temptress",
+          "japaneseName": "引き裂く「路地裏」"
         }
       ]
     },
@@ -7376,6 +7733,13 @@
           "kind": "Skin",
           "englishName": "Sweet Afternoon Teatime",
           "japaneseName": "スイートアフタヌーンティー"
+        },
+        {
+          "id": 237031,
+          "paintingKey": "guanghui_9",
+          "kind": "Skin",
+          "englishName": "Wandering Glow of Midnight",
+          "japaneseName": "彷徨える夜の輝き"
         }
       ]
     },
@@ -7565,6 +7929,13 @@
           "kind": "Skin",
           "englishName": "Ms. Motivationless Maid",
           "japaneseName": "ケダルイメイドサマ"
+        },
+        {
+          "id": 207122,
+          "paintingKey": "bunao_3",
+          "kind": "Skin",
+          "englishName": "The Laid-Back Navigator",
+          "japaneseName": "レイジー・ナビ"
         }
       ]
     },
@@ -7798,6 +8169,13 @@
           "japaneseName": "ファンシー・ナイトドリーム"
         },
         {
+          "id": 299035,
+          "paintingKey": "chaijun_6",
+          "kind": "Skin",
+          "englishName": "Cheshire Cat's Fairytale Maze",
+          "japaneseName": "チェシャー猫のメルヘンメイズ"
+        },
+        {
           "id": 299038,
           "paintingKey": "chaijun_h",
           "kind": "Oath",
@@ -7845,6 +8223,27 @@
           "kind": "Skin",
           "englishName": "Heart-Throbbing Refreshment",
           "japaneseName": "清爽のイノセントドール"
+        },
+        {
+          "id": 299052,
+          "paintingKey": "pulimaosi_3",
+          "kind": "Skin",
+          "englishName": "An Angelic Physical",
+          "japaneseName": "白衣天使の全身検診"
+        }
+      ]
+    },
+    {
+      "id": 29906,
+      "englishName": "Duncan",
+      "japaneseName": "ダンカン",
+      "skins": [
+        {
+          "id": 299060,
+          "paintingKey": "dengken",
+          "kind": "Default",
+          "englishName": "Duncan",
+          "japaneseName": "ダンカン"
         }
       ]
     },
@@ -7950,6 +8349,13 @@
           "kind": "Skin",
           "englishName": "Clear Skies and Crepes",
           "japaneseName": "青空とクレープ"
+        },
+        {
+          "id": 301043,
+          "paintingKey": "shenxue_4",
+          "kind": "Skin",
+          "englishName": "Mochi Mishaps",
+          "japaneseName": "お餅とハプニング"
         }
       ]
     },
@@ -8440,6 +8846,34 @@
           "kind": "Retrofit",
           "englishName": "Shiranui (Retrofit)",
           "japaneseName": "不知火改"
+        }
+      ]
+    },
+    {
+      "id": 30119,
+      "englishName": "Amatsukaze",
+      "japaneseName": "天津風",
+      "skins": [
+        {
+          "id": 301190,
+          "paintingKey": "tianjinfeng",
+          "kind": "Default",
+          "englishName": "Amatsukaze",
+          "japaneseName": "天津風"
+        },
+        {
+          "id": 301191,
+          "paintingKey": "tianjinfeng_2",
+          "kind": "Skin",
+          "englishName": "The Fox Spirit Descends On Heavenly Winds",
+          "japaneseName": "コックリと吹けば天津風"
+        },
+        {
+          "id": 301192,
+          "paintingKey": "tianjinfeng_3",
+          "kind": "Skin",
+          "englishName": "The Fox Spirit Descends On Heavenly Winds",
+          "japaneseName": "コックリと吹けば天津風"
         }
       ]
     },
@@ -9665,6 +10099,13 @@
           "kind": "Skin",
           "englishName": "Luxurious Celebration Time",
           "japaneseName": "祝いの日の贅沢タイム♪"
+        },
+        {
+          "id": 301898,
+          "paintingKey": "chuyue_h",
+          "kind": "Oath",
+          "englishName": "Red Bridge of Fate",
+          "japaneseName": "縁結びの恋橋"
         }
       ]
     },
@@ -10789,6 +11230,20 @@
       ]
     },
     {
+      "id": 30321,
+      "englishName": "Unzen-chan",
+      "japaneseName": "雲仙ちゃん",
+      "skins": [
+        {
+          "id": 303210,
+          "paintingKey": "yunxian_younv",
+          "kind": "Default",
+          "englishName": "Unzen-chan",
+          "japaneseName": "雲仙ちゃん"
+        }
+      ]
+    },
+    {
       "id": 30401,
       "englishName": "Kongou",
       "japaneseName": "金剛",
@@ -11009,6 +11464,34 @@
           "kind": "Default",
           "englishName": "Kongou μ",
           "japaneseName": "金剛(μ兵装)"
+        }
+      ]
+    },
+    {
+      "id": 30409,
+      "englishName": "Azuchi",
+      "japaneseName": "安土",
+      "skins": [
+        {
+          "id": 304090,
+          "paintingKey": "antu",
+          "kind": "Default",
+          "englishName": "Azuchi",
+          "japaneseName": "安土"
+        },
+        {
+          "id": 304091,
+          "paintingKey": "antu_2",
+          "kind": "Skin",
+          "englishName": "Testing Courage in Crimson",
+          "japaneseName": "紅姫の肝試し遊戯"
+        },
+        {
+          "id": 304092,
+          "paintingKey": "antu_3",
+          "kind": "Skin",
+          "englishName": "Testing Courage in Crimson",
+          "japaneseName": "紅姫の肝試し遊戯"
         }
       ]
     },
@@ -11319,6 +11802,13 @@
           "japaneseName": "菫兎のスナイピングゲーム"
         },
         {
+          "id": 305103,
+          "paintingKey": "wuzang_4",
+          "kind": "Skin",
+          "englishName": "Cheering For You Alone",
+          "japaneseName": "汝だけのために応援す"
+        },
+        {
           "id": 305108,
           "paintingKey": "wuzang_h",
           "kind": "Oath",
@@ -11429,6 +11919,13 @@
           "kind": "Skin",
           "englishName": "My Wish is For Love",
           "japaneseName": "我が願いは愛情なり"
+        },
+        {
+          "id": 305138,
+          "paintingKey": "weizhang_h",
+          "kind": "Oath",
+          "englishName": "Now, My Heart Overflows With Emotion",
+          "japaneseName": "今、溢れんばかりの気持ちを"
         }
       ]
     },
@@ -11485,6 +11982,20 @@
           "kind": "Skin",
           "englishName": "A Failed Escape?",
           "japaneseName": "脱出失敗…？"
+        }
+      ]
+    },
+    {
+      "id": 30517,
+      "englishName": "Musashi-chan",
+      "japaneseName": "武蔵ちゃん",
+      "skins": [
+        {
+          "id": 305170,
+          "paintingKey": "wuzang_younv",
+          "kind": "Default",
+          "englishName": "Musashi-chan",
+          "japaneseName": "武蔵ちゃん"
         }
       ]
     },
@@ -11914,6 +12425,13 @@
           "japaneseName": "疾翔の姉羽"
         },
         {
+          "id": 307053,
+          "paintingKey": "xianghe_4",
+          "kind": "Skin",
+          "englishName": "The Crane's Gratitude",
+          "japaneseName": "翔る鶴の恩返し"
+        },
+        {
           "id": 307058,
           "paintingKey": "xianghe_h",
           "kind": "Oath",
@@ -12066,6 +12584,13 @@
           "kind": "Skin",
           "englishName": "Embrace Upon A Melted Dream",
           "japaneseName": "溶け合う夢に相擁す"
+        },
+        {
+          "id": 307088,
+          "paintingKey": "xinnong_h",
+          "kind": "Oath",
+          "englishName": "Vow of Blossoms and Dreams",
+          "japaneseName": "繁花夢幻の契り"
         }
       ]
     },
@@ -12187,6 +12712,13 @@
           "japaneseName": "玉座落鸞"
         },
         {
+          "id": 307152,
+          "paintingKey": "tiancheng_cv_3",
+          "kind": "Skin",
+          "englishName": "The Mermaid of the Emerald Sea",
+          "japaneseName": "青凪の人魚"
+        },
+        {
           "id": 307158,
           "paintingKey": "tiancheng_cv_h",
           "kind": "Oath",
@@ -12213,6 +12745,13 @@
           "kind": "Skin",
           "englishName": "Floral Ninja Roleplay",
           "japaneseName": "繚乱あれお忍び遊興"
+        },
+        {
+          "id": 307162,
+          "paintingKey": "baifeng_3",
+          "kind": "Skin",
+          "englishName": "Sunshower Fox Bride",
+          "japaneseName": "天気雨のキツネヨメ"
         }
       ]
     },
@@ -12486,6 +13025,27 @@
           "kind": "Skin",
           "englishName": "Dance of Crimson Strings",
           "japaneseName": "華やかなれ、紅緒の舞"
+        }
+      ]
+    },
+    {
+      "id": 31703,
+      "englishName": "I-14",
+      "japaneseName": "伊14",
+      "skins": [
+        {
+          "id": 317030,
+          "paintingKey": "i14",
+          "kind": "Default",
+          "englishName": "I-14",
+          "japaneseName": "伊14"
+        },
+        {
+          "id": 317031,
+          "paintingKey": "i14_2",
+          "kind": "Skin",
+          "englishName": "Thousand-Faced Nothingness",
+          "japaneseName": "千なる貌も無に帰す"
         }
       ]
     },
@@ -12766,6 +13326,27 @@
           "kind": "Skin",
           "englishName": "Bunny Priestess in Prayer",
           "japaneseName": "祈願の卯姫"
+        },
+        {
+          "id": 399072,
+          "paintingKey": "dashan_3",
+          "kind": "Skin",
+          "englishName": "Angel in the Devil's Mirror?",
+          "japaneseName": "デビルオアエンジェル？"
+        }
+      ]
+    },
+    {
+      "id": 39908,
+      "englishName": "Takahashi",
+      "japaneseName": "高梁",
+      "skins": [
+        {
+          "id": 399080,
+          "paintingKey": "gaoliang",
+          "kind": "Default",
+          "englishName": "Takahashi",
+          "japaneseName": "高梁"
         }
       ]
     },
@@ -12864,6 +13445,13 @@
           "kind": "Skin",
           "englishName": "Service, Sincerity, and Insolvency",
           "japaneseName": "金策、奉仕、素直の姿"
+        },
+        {
+          "id": 401112,
+          "paintingKey": "z11_3",
+          "kind": "Skin",
+          "englishName": "Cheer Up, Ms. Nurse!",
+          "japaneseName": "ナースさん、勇気を出して！"
         }
       ]
     },
@@ -12885,6 +13473,48 @@
           "kind": "Skin",
           "englishName": "Strategic Date Solution",
           "japaneseName": "戦略的デートソリューリョン"
+        }
+      ]
+    },
+    {
+      "id": 40114,
+      "englishName": "Z14",
+      "japaneseName": "Z14",
+      "skins": [
+        {
+          "id": 401140,
+          "paintingKey": "z14",
+          "kind": "Default",
+          "englishName": "Z14",
+          "japaneseName": "Z14"
+        },
+        {
+          "id": 401141,
+          "paintingKey": "z14_2",
+          "kind": "Skin",
+          "englishName": "Lost in the Summer Sun",
+          "japaneseName": "迷子のサマーデイズ"
+        }
+      ]
+    },
+    {
+      "id": 40115,
+      "englishName": "Z15",
+      "japaneseName": "Z15",
+      "skins": [
+        {
+          "id": 401150,
+          "paintingKey": "z15",
+          "kind": "Default",
+          "englishName": "Z15",
+          "japaneseName": "Z15"
+        },
+        {
+          "id": 401151,
+          "paintingKey": "z15_2",
+          "kind": "Skin",
+          "englishName": "Dancing Diver",
+          "japaneseName": "バルーン・ダンス"
         }
       ]
     },
@@ -13347,6 +13977,13 @@
           "kind": "Skin",
           "englishName": "The Rapid Rabbit",
           "japaneseName": "かっ飛ぶラピット！"
+        },
+        {
+          "id": 401522,
+          "paintingKey": "z52_3",
+          "kind": "Skin",
+          "englishName": "Sprintender Sommer!",
+          "japaneseName": "Sprintender Sommer！"
         }
       ]
     },
@@ -13543,6 +14180,20 @@
           "kind": "Skin",
           "englishName": "Duet of Guiding Stars",
           "japaneseName": "星導のツヴィゲザング"
+        },
+        {
+          "id": 402074,
+          "paintingKey": "aimudeng_5",
+          "kind": "Skin",
+          "englishName": "Waterside Whispers at Dusk",
+          "japaneseName": "水辺のカンツォーナ"
+        },
+        {
+          "id": 402075,
+          "paintingKey": "aimudeng_5_asmr",
+          "kind": "Skin",
+          "englishName": "Waterside Whispers at Dusk",
+          "japaneseName": "水畔的夕暮私语"
         }
       ]
     },
@@ -13648,6 +14299,13 @@
           "kind": "Skin",
           "englishName": "Sunshine by the Hot Spring",
           "japaneseName": "温泉街のひだまりにて"
+        },
+        {
+          "id": 403019,
+          "paintingKey": "xipeierhaijunshangjiang_g",
+          "kind": "Retrofit",
+          "englishName": "Admiral Hipper (Retrofit)",
+          "japaneseName": "アドミラル·ヒッパー改"
         }
       ]
     },
@@ -13935,6 +14593,13 @@
           "kind": "Skin",
           "englishName": "Bathroom Slip-Up",
           "japaneseName": "バスルーム・アクシデント"
+        },
+        {
+          "id": 403103,
+          "paintingKey": "adaerbote_4",
+          "kind": "Skin",
+          "englishName": "The Black-and-White Magician",
+          "japaneseName": "シロクロマジシャン"
         }
       ]
     },
@@ -13963,6 +14628,13 @@
           "kind": "Skin",
           "englishName": "Late-Night Companion",
           "japaneseName": "宵海の同伴者"
+        },
+        {
+          "id": 403113,
+          "paintingKey": "yueke_ger_4",
+          "kind": "Skin",
+          "englishName": "Phantasmagoric Night Dancer",
+          "japaneseName": "幻夜の舞踏家"
         }
       ]
     },
@@ -14019,6 +14691,13 @@
           "kind": "Skin",
           "englishName": "Tender Summer Care",
           "japaneseName": "愛のサマーケア"
+        },
+        {
+          "id": 403143,
+          "paintingKey": "feiteliekaer_4",
+          "kind": "Skin",
+          "englishName": "The Midnight Channel",
+          "japaneseName": "ミッドナイト・チャンネル"
         }
       ]
     },
@@ -14047,6 +14726,27 @@
           "kind": "Default",
           "englishName": "Little Ägir",
           "japaneseName": "エーギルちゃん"
+        }
+      ]
+    },
+    {
+      "id": 40317,
+      "englishName": "Prinz Moritz",
+      "japaneseName": "プリンツ・モーリッツ",
+      "skins": [
+        {
+          "id": 403170,
+          "paintingKey": "molici",
+          "kind": "Default",
+          "englishName": "Prinz Moritz",
+          "japaneseName": "プリンツ・モーリッツ"
+        },
+        {
+          "id": 403171,
+          "paintingKey": "molici_2",
+          "kind": "Skin",
+          "englishName": "The Genie's Game",
+          "japaneseName": "ランプ魔人の願いゲーム"
         }
       ]
     },
@@ -14429,6 +15129,27 @@
       ]
     },
     {
+      "id": 40507,
+      "englishName": "Götz von Berlichingen",
+      "japaneseName": "ゲッツ・フォン・ベルリヒンゲン",
+      "skins": [
+        {
+          "id": 405070,
+          "paintingKey": "gezi",
+          "kind": "Default",
+          "englishName": "Götz von Berlichingen",
+          "japaneseName": "ゲッツ・フォン・ベルリヒンゲン"
+        },
+        {
+          "id": 405071,
+          "paintingKey": "gezi_2",
+          "kind": "Skin",
+          "englishName": "Rapture Beneath the Blood Moon",
+          "japaneseName": "紅月が幻夢を想い耽る"
+        }
+      ]
+    },
+    {
       "id": 40601,
       "englishName": "Weser",
       "japaneseName": "ヴェーザー",
@@ -14621,6 +15342,13 @@
           "kind": "Skin",
           "englishName": "Schwarzes Kaninchen",
           "japaneseName": "Schwarzes Kaninchen"
+        },
+        {
+          "id": 407042,
+          "paintingKey": "fulici_3",
+          "kind": "Skin",
+          "englishName": "Verabredung in the Night Breeze",
+          "japaneseName": "夜風のVerabredung"
         }
       ]
     },
@@ -15010,6 +15738,27 @@
       ]
     },
     {
+      "id": 40815,
+      "englishName": "U-2501",
+      "japaneseName": "U-2501",
+      "skins": [
+        {
+          "id": 408150,
+          "paintingKey": "u2501",
+          "kind": "Default",
+          "englishName": "U-2501",
+          "japaneseName": "U-2501"
+        },
+        {
+          "id": 408151,
+          "paintingKey": "u2501_2",
+          "kind": "Skin",
+          "englishName": "Treasure Behind the Water Curtain",
+          "japaneseName": "ウォーターカーテンのお宝"
+        }
+      ]
+    },
+    {
       "id": 49901,
       "englishName": "Roon",
       "japaneseName": "ローン",
@@ -15034,6 +15783,13 @@
           "kind": "Skin",
           "englishName": "Viridescent Lullaby",
           "japaneseName": "緑と蒼の安らぎ"
+        },
+        {
+          "id": 499013,
+          "paintingKey": "luoen_5",
+          "kind": "Skin",
+          "englishName": "Enticement in the Indigo Darkness",
+          "japaneseName": "黒と紺の昂ぶり"
         },
         {
           "id": 499018,
@@ -15202,6 +15958,13 @@
           "kind": "Skin",
           "englishName": "The Unhulde's Midday Respite",
           "japaneseName": "魔女の昼下がり"
+        },
+        {
+          "id": 499063,
+          "paintingKey": "aogusite_4",
+          "kind": "Skin",
+          "englishName": "Night Rendezvous with the Unhulde",
+          "japaneseName": "ウイッチ・スター・ランデヴー"
         }
       ]
     },
@@ -15300,6 +16063,20 @@
           "kind": "Skin",
           "englishName": "Branding Witchcraft",
           "japaneseName": "烙印のヘクセレイ"
+        }
+      ]
+    },
+    {
+      "id": 49911,
+      "englishName": "Max Immelmann",
+      "japaneseName": "マックス・インメルマン",
+      "skins": [
+        {
+          "id": 499110,
+          "paintingKey": "makesi",
+          "kind": "Default",
+          "englishName": "Max Immelmann",
+          "japaneseName": "マックス・インメルマン"
         }
       ]
     },
@@ -15580,6 +16357,13 @@
           "kind": "Skin",
           "englishName": "Pristine Leaves, Rich Warmth",
           "japaneseName": "清茶馥郁"
+        },
+        {
+          "id": 502013,
+          "paintingKey": "yixian_4",
+          "kind": "Skin",
+          "englishName": "Pristine Waves Embrace the Wind",
+          "japaneseName": "扶風の白浪"
         },
         {
           "id": 502018,
@@ -16079,6 +16863,13 @@
           "japaneseName": "翠園佳繍"
         },
         {
+          "id": 506018,
+          "paintingKey": "zhenhai_h",
+          "kind": "Oath",
+          "englishName": "A Night of Passion",
+          "japaneseName": "紅閨良夜"
+        },
+        {
           "id": 506019,
           "paintingKey": "zhenhai_g",
           "kind": "Retrofit",
@@ -16105,6 +16896,13 @@
           "kind": "Skin",
           "englishName": "The Festive Undead",
           "japaneseName": "霊幻艦船新春夜"
+        },
+        {
+          "id": 506022,
+          "paintingKey": "huajia_3",
+          "kind": "Skin",
+          "englishName": "As Lustrous as Lacquer",
+          "japaneseName": "若漆の輝き"
         },
         {
           "id": 506029,
@@ -16840,6 +17638,13 @@
           "kind": "Skin",
           "englishName": "Protector of Love and Beauty",
           "japaneseName": "愛と美のベスト・シークレット"
+        },
+        {
+          "id": 605082,
+          "paintingKey": "lafeier_3",
+          "kind": "Skin",
+          "englishName": "Magical Combo Masterpiece",
+          "japaneseName": "コンビ・アート・マジック"
         }
       ]
     },
@@ -16959,6 +17764,13 @@
           "kind": "Skin",
           "englishName": "Riverside Pirouette",
           "japaneseName": "ほとりに舞い立つ"
+        },
+        {
+          "id": 608022,
+          "paintingKey": "dafenqi_3",
+          "kind": "Skin",
+          "englishName": "Swinging Inventor Girl",
+          "japaneseName": "奇術ギシギシ発明ガール"
         }
       ]
     },
@@ -17001,6 +17813,13 @@
           "kind": "Skin",
           "englishName": "The Queen of Hearts",
           "japaneseName": "ラブリー・ミリオーネ"
+        },
+        {
+          "id": 699012,
+          "paintingKey": "makeboluo_3",
+          "kind": "Skin",
+          "englishName": "Ambitious Showcase",
+          "japaneseName": "アンビシャス・ショーダウン"
         }
       ]
     },
@@ -18216,6 +19035,27 @@
       ]
     },
     {
+      "id": 80106,
+      "englishName": "L'Intrépide",
+      "japaneseName": "ラントレピード",
+      "skins": [
+        {
+          "id": 801060,
+          "paintingKey": "wuju",
+          "kind": "Default",
+          "englishName": "L'Intrépide",
+          "japaneseName": "ラントレピード"
+        },
+        {
+          "id": 801061,
+          "paintingKey": "wuju_2",
+          "kind": "Skin",
+          "englishName": "Blazing Dash!",
+          "japaneseName": "フレームロード・ダッシュ！"
+        }
+      ]
+    },
+    {
       "id": 80107,
       "englishName": "Le Terrible",
       "japaneseName": "ル・テリブル",
@@ -18317,6 +19157,13 @@
           "kind": "Skin",
           "englishName": "Gilded Dance",
           "japaneseName": "ゴールデン・ダンス"
+        },
+        {
+          "id": 802014,
+          "paintingKey": "aimierbeierding_5",
+          "kind": "Skin",
+          "englishName": "Éclat Magique",
+          "japaneseName": "éclat magique"
         },
         {
           "id": 802019,
@@ -18608,6 +19455,27 @@
       ]
     },
     {
+      "id": 80602,
+      "englishName": "Arromanches",
+      "japaneseName": "アローマンシュ",
+      "skins": [
+        {
+          "id": 806020,
+          "paintingKey": "aluomangshi",
+          "kind": "Default",
+          "englishName": "Arromanches",
+          "japaneseName": "アローマンシュ"
+        },
+        {
+          "id": 806021,
+          "paintingKey": "aluomangshi_2",
+          "kind": "Skin",
+          "englishName": "Acrobatic Archery",
+          "japaneseName": "ダイナミック・アーチェリー"
+        }
+      ]
+    },
+    {
       "id": 80701,
       "englishName": "Béarn",
       "japaneseName": "ベアルン",
@@ -18685,6 +19553,27 @@
       ]
     },
     {
+      "id": 81801,
+      "englishName": "Cherbourg",
+      "japaneseName": "シェルブール",
+      "skins": [
+        {
+          "id": 818010,
+          "paintingKey": "sebao",
+          "kind": "Default",
+          "englishName": "Cherbourg",
+          "japaneseName": "シェルブール"
+        },
+        {
+          "id": 818011,
+          "paintingKey": "sebao_2",
+          "kind": "Skin",
+          "englishName": "What's Inside the Bear",
+          "japaneseName": "着ぐるみの中身は……？"
+        }
+      ]
+    },
+    {
       "id": 89901,
       "englishName": "Saint Louis",
       "japaneseName": "サン・ルイ",
@@ -18709,6 +19598,13 @@
           "kind": "Skin",
           "englishName": "Alluring Administrator",
           "japaneseName": "瑰麗なる執行者"
+        },
+        {
+          "id": 899013,
+          "paintingKey": "luyijiushi_4",
+          "kind": "Skin",
+          "englishName": "Holiness to Haziness",
+          "japaneseName": "聖謐の時間に微酔を"
         }
       ]
     },
@@ -18786,6 +19682,20 @@
           "kind": "Skin",
           "englishName": "The Most Treacherous Trial",
           "japaneseName": "ヴォーパル・クエスト"
+        }
+      ]
+    },
+    {
+      "id": 89905,
+      "englishName": "Orage",
+      "japaneseName": "オラージュ",
+      "skins": [
+        {
+          "id": 899050,
+          "paintingKey": "baofengyu",
+          "kind": "Default",
+          "englishName": "Orage",
+          "japaneseName": "オラージュ"
         }
       ]
     },
@@ -18982,6 +19892,20 @@
           "kind": "Skin",
           "englishName": "Olfactory Nursery Call",
           "japaneseName": "嗅診ナーサリーコール"
+        },
+        {
+          "id": 901073,
+          "paintingKey": "mojiaduoer_4",
+          "kind": "Skin",
+          "englishName": "Diving for Desire",
+          "japaneseName": "スウェティ・ダイビング"
+        },
+        {
+          "id": 901074,
+          "paintingKey": "mojiaduoer_5",
+          "kind": "Skin",
+          "englishName": "Diving for Desire",
+          "japaneseName": "スウェティ・ダイビング"
         }
       ]
     },
@@ -19199,6 +20123,13 @@
           "kind": "Skin",
           "englishName": "Red Queen's Decree",
           "japaneseName": "イエスユアマジェスティ"
+        },
+        {
+          "id": 903023,
+          "paintingKey": "aerjiliya_4",
+          "kind": "Skin",
+          "englishName": "The Strict Maid Isn't So Strict",
+          "japaneseName": "ムチメイドは甘やかしたがり"
         }
       ]
     },
@@ -19451,6 +20382,13 @@
           "kind": "Skin",
           "englishName": "Basking by the Window",
           "japaneseName": "窓辺の日向ぼっこ"
+        },
+        {
+          "id": 1101012,
+          "paintingKey": "aifosen_3",
+          "kind": "Skin",
+          "englishName": "Guardian Fae of the Mangroves",
+          "japaneseName": "マングローブの守護精霊"
         }
       ]
     },
@@ -19472,6 +20410,13 @@
           "kind": "Skin",
           "englishName": "Snuggling for Warmth",
           "japaneseName": "寄り添う温もり"
+        },
+        {
+          "id": 1102012,
+          "paintingKey": "qisheng_3",
+          "kind": "Skin",
+          "englishName": "Archangel of Wings Impure",
+          "japaneseName": "穢翼のアルケー"
         }
       ]
     },
@@ -19493,6 +20438,3331 @@
           "kind": "Skin",
           "englishName": "An Intimate Cleaning",
           "japaneseName": "慈愛の清め合いっこ"
+        }
+      ]
+    },
+    {
+      "id": 129901,
+      "englishName": "Valparaíso",
+      "japaneseName": "バルパライソ",
+      "skins": [
+        {
+          "id": 1299010,
+          "paintingKey": "waerpalaisuo",
+          "kind": "Default",
+          "englishName": "Valparaíso",
+          "japaneseName": "バルパライソ"
+        }
+      ]
+    },
+    {
+      "id": 960001,
+      "englishName": "Royal Fortune",
+      "japaneseName": "ロイヤル・フォーチュン",
+      "skins": [
+        {
+          "id": 9600010,
+          "paintingKey": "huangjiacaifu",
+          "kind": "Default",
+          "englishName": "Royal Fortune",
+          "japaneseName": "ロイヤル・フォーチュン"
+        },
+        {
+          "id": 9600011,
+          "paintingKey": "huangjiacaifu_2",
+          "kind": "Skin",
+          "englishName": "Treats from the Deep",
+          "japaneseName": "ディープワン・デリシャス"
+        },
+        {
+          "id": 9600012,
+          "paintingKey": "huangjiacaifu_3",
+          "kind": "Skin",
+          "englishName": "Eyes on the Prize",
+          "japaneseName": "海辺の掟約"
+        }
+      ]
+    },
+    {
+      "id": 960002,
+      "englishName": "São Martinho",
+      "japaneseName": "サン・マルチーニョ",
+      "skins": [
+        {
+          "id": 9600020,
+          "paintingKey": "shengmading",
+          "kind": "Default",
+          "englishName": "São Martinho",
+          "japaneseName": "サン・マルチーニョ"
+        },
+        {
+          "id": 9600021,
+          "paintingKey": "shengmading_2",
+          "kind": "Skin",
+          "englishName": "The Golden Shadow",
+          "japaneseName": "黒金の影"
+        }
+      ]
+    },
+    {
+      "id": 960003,
+      "englishName": "Golden Hind",
+      "japaneseName": "ゴールデン・ハインド",
+      "skins": [
+        {
+          "id": 9600030,
+          "paintingKey": "jinluhao",
+          "kind": "Default",
+          "englishName": "Golden Hind",
+          "japaneseName": "ゴールデン・ハインド"
+        },
+        {
+          "id": 9600031,
+          "paintingKey": "jinluhao_2",
+          "kind": "Skin",
+          "englishName": "Forlorn Femme Fatale",
+          "japaneseName": "古城のキラーレディ"
+        },
+        {
+          "id": 9600032,
+          "paintingKey": "jinluhao_3",
+          "kind": "Skin",
+          "englishName": "The Pale Phantom's Smile",
+          "japaneseName": "微笑む怪談の金鹿様"
+        },
+        {
+          "id": 9600033,
+          "paintingKey": "jinluhao_4",
+          "kind": "Skin",
+          "englishName": "The Pale Phantom's Smile",
+          "japaneseName": "微笑む怪談の金鹿様"
+        }
+      ]
+    },
+    {
+      "id": 960004,
+      "englishName": "Mary Celeste",
+      "japaneseName": "メアリー・セレスト",
+      "skins": [
+        {
+          "id": 9600040,
+          "paintingKey": "mali",
+          "kind": "Default",
+          "englishName": "Mary Celeste",
+          "japaneseName": "メアリー・セレスト"
+        },
+        {
+          "id": 9600041,
+          "paintingKey": "mali_2",
+          "kind": "Skin",
+          "englishName": "Grim Night's Reaper",
+          "japaneseName": "グリムナイト・リーパー"
+        }
+      ]
+    },
+    {
+      "id": 960005,
+      "englishName": "Whydah",
+      "japaneseName": "ウィダー",
+      "skins": [
+        {
+          "id": 9600050,
+          "paintingKey": "weida",
+          "kind": "Default",
+          "englishName": "Whydah",
+          "japaneseName": "ウィダー"
+        },
+        {
+          "id": 9600051,
+          "paintingKey": "weida_2",
+          "kind": "Skin",
+          "englishName": "Lazy Pirate Angel",
+          "japaneseName": "レイジー・パイレーツ・エンゲル"
+        }
+      ]
+    },
+    {
+      "id": 960006,
+      "englishName": "Adventure Galley",
+      "japaneseName": "アドヴェンチャー・ギャレー",
+      "skins": [
+        {
+          "id": 9600060,
+          "paintingKey": "jialimaoxian",
+          "kind": "Default",
+          "englishName": "Adventure Galley",
+          "japaneseName": "アドヴェンチャー・ギャレー"
+        },
+        {
+          "id": 9600061,
+          "paintingKey": "jialimaoxian_2",
+          "kind": "Skin",
+          "englishName": "Carnival Under the Blood Moon",
+          "japaneseName": "赤き月のカーニヴァル"
+        }
+      ]
+    },
+    {
+      "id": 960007,
+      "englishName": "Ganj-i-Sawai",
+      "japaneseName": "ガンズウェイ",
+      "skins": [
+        {
+          "id": 9600070,
+          "paintingKey": "gangyishawa",
+          "kind": "Default",
+          "englishName": "Ganj-i-Sawai",
+          "japaneseName": "ガンズウェイ"
+        },
+        {
+          "id": 9600071,
+          "paintingKey": "gangyishawa_2",
+          "kind": "Skin",
+          "englishName": "Mermaid in Distress",
+          "japaneseName": "封印のマーメイド"
+        },
+        {
+          "id": 9600072,
+          "paintingKey": "gangyishawa_3",
+          "kind": "Skin",
+          "englishName": "My Innermost Self",
+          "japaneseName": "トゥルー・マイセルフ"
+        }
+      ]
+    },
+    {
+      "id": 960008,
+      "englishName": "Fancy",
+      "japaneseName": "ファンシー",
+      "skins": [
+        {
+          "id": 9600080,
+          "paintingKey": "huanxianghao",
+          "kind": "Default",
+          "englishName": "Fancy",
+          "japaneseName": "ファンシー"
+        },
+        {
+          "id": 9600081,
+          "paintingKey": "huanxianghao_2",
+          "kind": "Skin",
+          "englishName": "Grave of Your Liking",
+          "japaneseName": "ファンシーハートホラー"
+        }
+      ]
+    },
+    {
+      "id": 960009,
+      "englishName": "Amity",
+      "japaneseName": "アミティ",
+      "skins": [
+        {
+          "id": 9600090,
+          "paintingKey": "hemuhao",
+          "kind": "Default",
+          "englishName": "Amity",
+          "japaneseName": "アミティ"
+        },
+        {
+          "id": 9600091,
+          "paintingKey": "hemuhao_2",
+          "kind": "Skin",
+          "englishName": "Friendly Franken",
+          "japaneseName": "フレンドリー・フランケン"
+        }
+      ]
+    },
+    {
+      "id": 960010,
+      "englishName": "Portsmouth Adventure",
+      "japaneseName": "ポーツマウス・アドベンチャー",
+      "skins": [
+        {
+          "id": 9600100,
+          "paintingKey": "pucimaosi",
+          "kind": "Default",
+          "englishName": "Portsmouth Adventure",
+          "japaneseName": "ポーツマウス・アドベンチャー"
+        },
+        {
+          "id": 9600101,
+          "paintingKey": "pucimaosi_2",
+          "kind": "Skin",
+          "englishName": "Adventurous Surprise",
+          "japaneseName": "サプライズ「アドベンチャー」"
+        }
+      ]
+    },
+    {
+      "id": 960011,
+      "englishName": "Dolphin",
+      "japaneseName": "ドルフィン",
+      "skins": [
+        {
+          "id": 9600110,
+          "paintingKey": "haitunhao",
+          "kind": "Default",
+          "englishName": "Dolphin",
+          "japaneseName": "ドルフィン"
+        },
+        {
+          "id": 9600111,
+          "paintingKey": "haitunhao_2",
+          "kind": "Skin",
+          "englishName": "Incantation of Revival",
+          "japaneseName": "蘇れマジックワード"
+        }
+      ]
+    },
+    {
+      "id": 960012,
+      "englishName": "Queen Anne's Revenge",
+      "japaneseName": "クイーン・アンズ・リベンジ",
+      "skins": [
+        {
+          "id": 9600120,
+          "paintingKey": "anninvwang",
+          "kind": "Default",
+          "englishName": "Queen Anne's Revenge",
+          "japaneseName": "クイーン・アンズ・リベンジ"
+        },
+        {
+          "id": 9600121,
+          "paintingKey": "anninvwang_2",
+          "kind": "Skin",
+          "englishName": "Call of the Creeping Embrace",
+          "japaneseName": "這い寄る抱擁の呼び声"
+        },
+        {
+          "id": 9600122,
+          "paintingKey": "anninvwang_3",
+          "kind": "Skin",
+          "englishName": "Seductive Wings of Dark Depravity",
+          "japaneseName": "誘い込む堕落の黒き翼"
+        }
+      ]
+    },
+    {
+      "id": 960013,
+      "englishName": "Lyme",
+      "japaneseName": "ライム",
+      "skins": [
+        {
+          "id": 9600130,
+          "paintingKey": "laimuhao",
+          "kind": "Default",
+          "englishName": "Lyme",
+          "japaneseName": "ライム"
+        },
+        {
+          "id": 9600131,
+          "paintingKey": "laimuhao_2",
+          "kind": "Skin",
+          "englishName": "Corrupting Trap",
+          "japaneseName": "デビライズ・トラップ"
+        }
+      ]
+    },
+    {
+      "id": 960014,
+      "englishName": "Pearl",
+      "japaneseName": "パール",
+      "skins": [
+        {
+          "id": 9600140,
+          "paintingKey": "zhenzhuhao",
+          "kind": "Default",
+          "englishName": "Pearl",
+          "japaneseName": "パール"
+        },
+        {
+          "id": 9600141,
+          "paintingKey": "zhenzhuhao_2",
+          "kind": "Skin",
+          "englishName": "Fallen Angel in the Dark Castle",
+          "japaneseName": "魔城の堕天使"
+        }
+      ]
+    },
+    {
+      "id": 960015,
+      "englishName": "Royal James",
+      "japaneseName": "ロイヤル・ジェームズ",
+      "skins": [
+        {
+          "id": 9600150,
+          "paintingKey": "huangjiazhanmusi",
+          "kind": "Default",
+          "englishName": "Royal James",
+          "japaneseName": "ロイヤル・ジェームズ"
+        },
+        {
+          "id": 9600151,
+          "paintingKey": "huangjiazhanmusi_2",
+          "kind": "Skin",
+          "englishName": "The Forbidden Slurp",
+          "japaneseName": "禁忌のチューイングボーン"
+        }
+      ]
+    },
+    {
+      "id": 960016,
+      "englishName": "Adventure",
+      "japaneseName": "アドベンチャー",
+      "skins": [
+        {
+          "id": 9600160,
+          "paintingKey": "maoxianhao",
+          "kind": "Default",
+          "englishName": "Adventure",
+          "japaneseName": "アドベンチャー"
+        },
+        {
+          "id": 9600161,
+          "paintingKey": "maoxianhao_2",
+          "kind": "Skin",
+          "englishName": "Master of the Safe House",
+          "japaneseName": "セーフハウス・ますたー"
+        }
+      ]
+    },
+    {
+      "id": 960017,
+      "englishName": "Merkuriy",
+      "japaneseName": "メルクーリィ",
+      "skins": [
+        {
+          "id": 9600170,
+          "paintingKey": "shuixinghao",
+          "kind": "Default",
+          "englishName": "Merkuriy",
+          "japaneseName": "メルクーリィ"
+        },
+        {
+          "id": 9600171,
+          "paintingKey": "shuixinghao_2",
+          "kind": "Skin",
+          "englishName": "Envoy Angel of Love",
+          "japaneseName": "愛恋天使メルクーリィ"
+        }
+      ]
+    },
+    {
+      "id": 960018,
+      "englishName": "Járnbarðinn",
+      "japaneseName": "ヤーンバアデン",
+      "skins": [
+        {
+          "id": 9600180,
+          "paintingKey": "tiejiaohao",
+          "kind": "Default",
+          "englishName": "Járnbarðinn",
+          "japaneseName": "ヤーンバアデン"
+        },
+        {
+          "id": 9600181,
+          "paintingKey": "tiejiaohao_2",
+          "kind": "Skin",
+          "englishName": "Fallen Angel Astray",
+          "japaneseName": "迷いし堕天使"
+        }
+      ]
+    },
+    {
+      "id": 960019,
+      "englishName": "Selimiye",
+      "japaneseName": "セリミエ",
+      "skins": [
+        {
+          "id": 9600190,
+          "paintingKey": "sailimiye",
+          "kind": "Default",
+          "englishName": "Selimiye",
+          "japaneseName": "セリミエ"
+        },
+        {
+          "id": 9600191,
+          "paintingKey": "sailimiye_2",
+          "kind": "Skin",
+          "englishName": "Seer in a Bind",
+          "japaneseName": "予見者は網にずぼーんと"
+        }
+      ]
+    },
+    {
+      "id": 960020,
+      "englishName": "Ormrinn Langi",
+      "japaneseName": "オーメン・ランゲ",
+      "skins": [
+        {
+          "id": 9600200,
+          "paintingKey": "changshehao",
+          "kind": "Default",
+          "englishName": "Ormrinn Langi",
+          "japaneseName": "オーメン・ランゲ"
+        },
+        {
+          "id": 9600201,
+          "paintingKey": "changshehao_2",
+          "kind": "Skin",
+          "englishName": "Pure-White Predator",
+          "japaneseName": "純白の捕食者"
+        }
+      ]
+    },
+    {
+      "id": 960021,
+      "englishName": "Riyala Bey",
+      "japaneseName": "リヤラ・ベイ",
+      "skins": [
+        {
+          "id": 9600210,
+          "paintingKey": "leiyierbei",
+          "kind": "Default",
+          "englishName": "Riyala Bey",
+          "japaneseName": "リヤラ・ベイ"
+        },
+        {
+          "id": 9600211,
+          "paintingKey": "leiyierbei_2",
+          "kind": "Skin",
+          "englishName": "Angelic Idol☆in Training",
+          "japaneseName": "特別試練☆アイドル天使"
+        }
+      ]
+    },
+    {
+      "id": 970101,
+      "englishName": "Hunter META",
+      "japaneseName": "ハンター(META)",
+      "skins": [
+        {
+          "id": 9701010,
+          "paintingKey": "lieren_alter",
+          "kind": "Default",
+          "englishName": "Hunter META",
+          "japaneseName": "ハンター(META)"
+        }
+      ]
+    },
+    {
+      "id": 970102,
+      "englishName": "Fortune META",
+      "japaneseName": "フォーチュン(META)",
+      "skins": [
+        {
+          "id": 9701020,
+          "paintingKey": "mingyunnvshen_alter",
+          "kind": "Default",
+          "englishName": "Fortune META",
+          "japaneseName": "フォーチュン(META)"
+        }
+      ]
+    },
+    {
+      "id": 970103,
+      "englishName": "Hatakaze META",
+      "japaneseName": "旗風(META)",
+      "skins": [
+        {
+          "id": 9701030,
+          "paintingKey": "qifeng_alter",
+          "kind": "Default",
+          "englishName": "Hatakaze META",
+          "japaneseName": "旗風(META)"
+        }
+      ]
+    },
+    {
+      "id": 970104,
+      "englishName": "Kimberly META",
+      "japaneseName": "キンバリー(META)",
+      "skins": [
+        {
+          "id": 9701040,
+          "paintingKey": "jinboli_alter",
+          "kind": "Default",
+          "englishName": "Kimberly META",
+          "japaneseName": "キンバリー(META)"
+        }
+      ]
+    },
+    {
+      "id": 970105,
+      "englishName": "Vampire META",
+      "japaneseName": "ヴァンパイア(META)",
+      "skins": [
+        {
+          "id": 9701050,
+          "paintingKey": "xixuegui_alter",
+          "kind": "Default",
+          "englishName": "Vampire META",
+          "japaneseName": "ヴァンパイア(META)"
+        }
+      ]
+    },
+    {
+      "id": 970106,
+      "englishName": "Kasumi META",
+      "japaneseName": "霞(META)",
+      "skins": [
+        {
+          "id": 9701060,
+          "paintingKey": "xia_alter",
+          "kind": "Default",
+          "englishName": "Kasumi META",
+          "japaneseName": "霞(META)"
+        }
+      ]
+    },
+    {
+      "id": 970107,
+      "englishName": "Grenville META",
+      "japaneseName": "グレンヴィル(META)",
+      "skins": [
+        {
+          "id": 9701070,
+          "paintingKey": "gelunweier_alter",
+          "kind": "Default",
+          "englishName": "Grenville META",
+          "japaneseName": "グレンヴィル(META)"
+        }
+      ]
+    },
+    {
+      "id": 970108,
+      "englishName": "Kawakaze META",
+      "japaneseName": "江風(META)",
+      "skins": [
+        {
+          "id": 9701080,
+          "paintingKey": "jiangfeng_alter",
+          "kind": "Default",
+          "englishName": "Kawakaze META",
+          "japaneseName": "江風(META)"
+        }
+      ]
+    },
+    {
+      "id": 970109,
+      "englishName": "Yuudachi META",
+      "japaneseName": "夕立(META)",
+      "skins": [
+        {
+          "id": 9701090,
+          "paintingKey": "xili_alter",
+          "kind": "Default",
+          "englishName": "Yuudachi META",
+          "japaneseName": "夕立(META)"
+        }
+      ]
+    },
+    {
+      "id": 970110,
+      "englishName": "Dewey META",
+      "japaneseName": "デューイ(META)",
+      "skins": [
+        {
+          "id": 9701100,
+          "paintingKey": "duwei_alter",
+          "kind": "Default",
+          "englishName": "Dewey META",
+          "japaneseName": "デューイ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970111,
+      "englishName": "Carabiniere META",
+      "japaneseName": "カラビニエーレ(META)",
+      "skins": [
+        {
+          "id": 9701110,
+          "paintingKey": "longqibing_alter",
+          "kind": "Default",
+          "englishName": "Carabiniere META",
+          "japaneseName": "カラビニエーレ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970112,
+      "englishName": "Bristol META",
+      "japaneseName": "ブリストル(META)",
+      "skins": [
+        {
+          "id": 9701120,
+          "paintingKey": "bulisituoer_alter",
+          "kind": "Default",
+          "englishName": "Bristol META",
+          "japaneseName": "ブリストル(META)"
+        }
+      ]
+    },
+    {
+      "id": 970113,
+      "englishName": "Soobrazitelny META",
+      "japaneseName": "ソオブラジーテリヌイ(META)",
+      "skins": [
+        {
+          "id": 9701130,
+          "paintingKey": "lingmin_alter",
+          "kind": "Default",
+          "englishName": "Soobrazitelny META",
+          "japaneseName": "ソオブラジーテリヌイ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970201,
+      "englishName": "Helena META",
+      "japaneseName": "ヘレナ(META)",
+      "skins": [
+        {
+          "id": 9702010,
+          "paintingKey": "hailunna_alter",
+          "kind": "Default",
+          "englishName": "Helena META",
+          "japaneseName": "ヘレナ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970202,
+      "englishName": "Memphis META",
+      "japaneseName": "メンフィス(META)",
+      "skins": [
+        {
+          "id": 9702020,
+          "paintingKey": "mengfeisi_alter",
+          "kind": "Default",
+          "englishName": "Memphis META",
+          "japaneseName": "メンフィス(META)"
+        }
+      ]
+    },
+    {
+      "id": 970203,
+      "englishName": "Sheffield META",
+      "japaneseName": "シェフィールド(META)",
+      "skins": [
+        {
+          "id": 9702030,
+          "paintingKey": "xiefeierde_alter",
+          "kind": "Default",
+          "englishName": "Sheffield META",
+          "japaneseName": "シェフィールド(META)"
+        }
+      ]
+    },
+    {
+      "id": 970204,
+      "englishName": "La Galissonnière META",
+      "japaneseName": "ラ・ガリソニエール(META)",
+      "skins": [
+        {
+          "id": 9702040,
+          "paintingKey": "jialisuoniye_alter",
+          "kind": "Default",
+          "englishName": "La Galissonnière META",
+          "japaneseName": "ラ・ガリソニエール(META)"
+        }
+      ]
+    },
+    {
+      "id": 970205,
+      "englishName": "Jintsuu META",
+      "japaneseName": "神通(META)",
+      "skins": [
+        {
+          "id": 9702050,
+          "paintingKey": "shentong_alter",
+          "kind": "Default",
+          "englishName": "Jintsuu META",
+          "japaneseName": "神通(META)"
+        }
+      ]
+    },
+    {
+      "id": 970206,
+      "englishName": "Kirov META",
+      "japaneseName": "キーロフ(META)",
+      "skins": [
+        {
+          "id": 9702060,
+          "paintingKey": "jiluofu_alter",
+          "kind": "Default",
+          "englishName": "Kirov META",
+          "japaneseName": "キーロフ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970207,
+      "englishName": "Pamiat' Merkuria META",
+      "japaneseName": "パーミャチ・メルクーリヤ(META)",
+      "skins": [
+        {
+          "id": 9702070,
+          "paintingKey": "shuixingjinian_alter",
+          "kind": "Default",
+          "englishName": "Pamiat' Merkuria META",
+          "japaneseName": "パーミャチ・メルクーリヤ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970208,
+      "englishName": "Boise META",
+      "japaneseName": "ボイシ(META)",
+      "skins": [
+        {
+          "id": 9702080,
+          "paintingKey": "boyixi_alter",
+          "kind": "Default",
+          "englishName": "Boise META",
+          "japaneseName": "ボイシ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970209,
+      "englishName": "Cleveland META",
+      "japaneseName": "クリーブランド(META)",
+      "skins": [
+        {
+          "id": 9702090,
+          "paintingKey": "kelifulan_alter",
+          "kind": "Default",
+          "englishName": "Cleveland META",
+          "japaneseName": "クリーブランド(META)"
+        }
+      ]
+    },
+    {
+      "id": 970210,
+      "englishName": "Köln META",
+      "japaneseName": "ケルン(META)",
+      "skins": [
+        {
+          "id": 9702100,
+          "paintingKey": "kelong_alter",
+          "kind": "Default",
+          "englishName": "Köln META",
+          "japaneseName": "ケルン(META)"
+        }
+      ]
+    },
+    {
+      "id": 970211,
+      "englishName": "Regensburg META",
+      "japaneseName": "レーゲンスブルク(META)",
+      "skins": [
+        {
+          "id": 9702110,
+          "paintingKey": "leigensibao_alter",
+          "kind": "Default",
+          "englishName": "Regensburg META",
+          "japaneseName": "レーゲンスブルク(META)"
+        }
+      ]
+    },
+    {
+      "id": 970212,
+      "englishName": "Königsberg META",
+      "japaneseName": "ケーニヒスベルク(META)",
+      "skins": [
+        {
+          "id": 9702120,
+          "paintingKey": "kenisibao_alter",
+          "kind": "Default",
+          "englishName": "Königsberg META",
+          "japaneseName": "ケーニヒスベルク(META)"
+        }
+      ]
+    },
+    {
+      "id": 970213,
+      "englishName": "Nürnberg META",
+      "japaneseName": "ニュルンベルク(META)",
+      "skins": [
+        {
+          "id": 9702130,
+          "paintingKey": "niulunbao_alter",
+          "kind": "Default",
+          "englishName": "Nürnberg META",
+          "japaneseName": "ニュルンベルク(META)"
+        }
+      ]
+    },
+    {
+      "id": 970301,
+      "englishName": "Trento META",
+      "japaneseName": "トレント(META)",
+      "skins": [
+        {
+          "id": 9703010,
+          "paintingKey": "teluntuo_alter",
+          "kind": "Default",
+          "englishName": "Trento META",
+          "japaneseName": "トレント(META)"
+        }
+      ]
+    },
+    {
+      "id": 970302,
+      "englishName": "Algérie META",
+      "japaneseName": "アルジェリー(META)",
+      "skins": [
+        {
+          "id": 9703020,
+          "paintingKey": "aerjiliya_alter",
+          "kind": "Default",
+          "englishName": "Algérie META",
+          "japaneseName": "アルジェリー(META)"
+        }
+      ]
+    },
+    {
+      "id": 970303,
+      "englishName": "Foch META",
+      "japaneseName": "フォッシュ(META)",
+      "skins": [
+        {
+          "id": 9703030,
+          "paintingKey": "fuxu_alter",
+          "kind": "Default",
+          "englishName": "Foch META",
+          "japaneseName": "フォッシュ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970304,
+      "englishName": "Wichita META",
+      "japaneseName": "ウィチタ(META)",
+      "skins": [
+        {
+          "id": 9703040,
+          "paintingKey": "weiqita_alter",
+          "kind": "Default",
+          "englishName": "Wichita META",
+          "japaneseName": "ウィチタ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970305,
+      "englishName": "Admiral Hipper META",
+      "japaneseName": "アドミラル・ヒッパー(META)",
+      "skins": [
+        {
+          "id": 9703050,
+          "paintingKey": "xipeierhaijunshangjiang_alter",
+          "kind": "Default",
+          "englishName": "Admiral Hipper META",
+          "japaneseName": "アドミラル・ヒッパー(META)"
+        }
+      ]
+    },
+    {
+      "id": 970306,
+      "englishName": "Bolzano META",
+      "japaneseName": "ボルツァーノ(META)",
+      "skins": [
+        {
+          "id": 9703060,
+          "paintingKey": "boerzhanuo_alter",
+          "kind": "Default",
+          "englishName": "Bolzano META",
+          "japaneseName": "ボルツァーノ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970401,
+      "englishName": "Gneisenau META",
+      "japaneseName": "グナイゼナウ(META)",
+      "skins": [
+        {
+          "id": 9704010,
+          "paintingKey": "genaisennao_alter",
+          "kind": "Default",
+          "englishName": "Gneisenau META",
+          "japaneseName": "グナイゼナウ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970402,
+      "englishName": "Scharnhorst META",
+      "japaneseName": "シャルンホルスト(META)",
+      "skins": [
+        {
+          "id": 9704020,
+          "paintingKey": "shaenhuosite_alter",
+          "kind": "Default",
+          "englishName": "Scharnhorst META",
+          "japaneseName": "シャルンホルスト(META)"
+        }
+      ]
+    },
+    {
+      "id": 970403,
+      "englishName": "Repulse META",
+      "japaneseName": "レパルス(META)",
+      "skins": [
+        {
+          "id": 9704030,
+          "paintingKey": "fanji_alter",
+          "kind": "Default",
+          "englishName": "Repulse META",
+          "japaneseName": "レパルス(META)"
+        }
+      ]
+    },
+    {
+      "id": 970404,
+      "englishName": "Renown META",
+      "japaneseName": "レナウン(META)",
+      "skins": [
+        {
+          "id": 9704040,
+          "paintingKey": "shengwang_alter",
+          "kind": "Default",
+          "englishName": "Renown META",
+          "japaneseName": "レナウン(META)"
+        }
+      ]
+    },
+    {
+      "id": 970405,
+      "englishName": "Hiei META",
+      "japaneseName": "比叡(META)",
+      "skins": [
+        {
+          "id": 9704050,
+          "paintingKey": "birui_alter",
+          "kind": "Default",
+          "englishName": "Hiei META",
+          "japaneseName": "比叡(META)"
+        }
+      ]
+    },
+    {
+      "id": 970406,
+      "englishName": "Dunkerque META",
+      "japaneseName": "ダンケルク(META)",
+      "skins": [
+        {
+          "id": 9704060,
+          "paintingKey": "dunkeerke_alter",
+          "kind": "Default",
+          "englishName": "Dunkerque META",
+          "japaneseName": "ダンケルク(META)"
+        }
+      ]
+    },
+    {
+      "id": 970501,
+      "englishName": "Fusou META",
+      "japaneseName": "扶桑(META)",
+      "skins": [
+        {
+          "id": 9705010,
+          "paintingKey": "fusang_alter",
+          "kind": "Default",
+          "englishName": "Fusou META",
+          "japaneseName": "扶桑(META)"
+        }
+      ]
+    },
+    {
+      "id": 970502,
+      "englishName": "Yamashiro META",
+      "japaneseName": "山城(META)",
+      "skins": [
+        {
+          "id": 9705020,
+          "paintingKey": "shancheng_alter",
+          "kind": "Default",
+          "englishName": "Yamashiro META",
+          "japaneseName": "山城(META)"
+        }
+      ]
+    },
+    {
+      "id": 970503,
+      "englishName": "Arizona META",
+      "japaneseName": "アリゾナ(META)",
+      "skins": [
+        {
+          "id": 9705030,
+          "paintingKey": "yalisangna_alter",
+          "kind": "Default",
+          "englishName": "Arizona META",
+          "japaneseName": "アリゾナ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970504,
+      "englishName": "Queen Elizabeth META",
+      "japaneseName": "クイーン・エリザベス(META)",
+      "skins": [
+        {
+          "id": 9705040,
+          "paintingKey": "yilishabai_alter",
+          "kind": "Default",
+          "englishName": "Queen Elizabeth META",
+          "japaneseName": "クイーン・エリザベス(META)"
+        }
+      ]
+    },
+    {
+      "id": 970505,
+      "englishName": "Rodney META",
+      "japaneseName": "ロドニー(META)",
+      "skins": [
+        {
+          "id": 9705050,
+          "paintingKey": "luodeni_alter",
+          "kind": "Default",
+          "englishName": "Rodney META",
+          "japaneseName": "ロドニー(META)"
+        }
+      ]
+    },
+    {
+      "id": 970506,
+      "englishName": "Nagato META",
+      "japaneseName": "長門(META)",
+      "skins": [
+        {
+          "id": 9705060,
+          "paintingKey": "changmen_alter",
+          "kind": "Default",
+          "englishName": "Nagato META",
+          "japaneseName": "長門(META)"
+        }
+      ]
+    },
+    {
+      "id": 970507,
+      "englishName": "Giulio Cesare META",
+      "japaneseName": "ジュリオ・チェザーレ(META)",
+      "skins": [
+        {
+          "id": 9705070,
+          "paintingKey": "kaisa_alter",
+          "kind": "Default",
+          "englishName": "Giulio Cesare META",
+          "japaneseName": "ジュリオ・チェザーレ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970508,
+      "englishName": "Andrea Doria META",
+      "japaneseName": "アンドレア・ドーリア(META)",
+      "skins": [
+        {
+          "id": 9705080,
+          "paintingKey": "andelieyaduoliya_alter",
+          "kind": "Default",
+          "englishName": "Andrea Doria META",
+          "japaneseName": "アンドレア・ドーリア(META)"
+        }
+      ]
+    },
+    {
+      "id": 970509,
+      "englishName": "Nevada META",
+      "japaneseName": "ネバダ(META)",
+      "skins": [
+        {
+          "id": 9705090,
+          "paintingKey": "neihuada_alter",
+          "kind": "Default",
+          "englishName": "Nevada META",
+          "japaneseName": "ネバダ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970510,
+      "englishName": "Gangut META",
+      "japaneseName": "ガングート(META)",
+      "skins": [
+        {
+          "id": 9705100,
+          "paintingKey": "gangute_alter",
+          "kind": "Default",
+          "englishName": "Gangut META",
+          "japaneseName": "ガングート(META)"
+        }
+      ]
+    },
+    {
+      "id": 970601,
+      "englishName": "Hiyou META",
+      "japaneseName": "飛鷹(META)",
+      "skins": [
+        {
+          "id": 9706010,
+          "paintingKey": "feiying_alter",
+          "kind": "Default",
+          "englishName": "Hiyou META",
+          "japaneseName": "飛鷹(META)"
+        }
+      ]
+    },
+    {
+      "id": 970602,
+      "englishName": "Junyou META",
+      "japaneseName": "隼鷹(META)",
+      "skins": [
+        {
+          "id": 9706020,
+          "paintingKey": "sunying_alter",
+          "kind": "Default",
+          "englishName": "Junyou META",
+          "japaneseName": "隼鷹(META)"
+        }
+      ]
+    },
+    {
+      "id": 970603,
+      "englishName": "Princeton META",
+      "japaneseName": "プリンストン(META)",
+      "skins": [
+        {
+          "id": 9706030,
+          "paintingKey": "pulinsidun_alter",
+          "kind": "Default",
+          "englishName": "Princeton META",
+          "japaneseName": "プリンストン(META)"
+        }
+      ]
+    },
+    {
+      "id": 970604,
+      "englishName": "Houshou META",
+      "japaneseName": "鳳翔(META)",
+      "skins": [
+        {
+          "id": 9706040,
+          "paintingKey": "fengxiang_alter",
+          "kind": "Default",
+          "englishName": "Houshou META",
+          "japaneseName": "鳳翔(META)"
+        }
+      ]
+    },
+    {
+      "id": 970605,
+      "englishName": "Elbe META",
+      "japaneseName": "エルベ(META)",
+      "skins": [
+        {
+          "id": 9706050,
+          "paintingKey": "yibei_alter",
+          "kind": "Default",
+          "englishName": "Elbe META",
+          "japaneseName": "エルベ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970701,
+      "englishName": "Hiryuu META",
+      "japaneseName": "飛龍(META)",
+      "skins": [
+        {
+          "id": 9707010,
+          "paintingKey": "feilong_alter",
+          "kind": "Default",
+          "englishName": "Hiryuu META",
+          "japaneseName": "飛龍(META)"
+        }
+      ]
+    },
+    {
+      "id": 970702,
+      "englishName": "Ark Royal META",
+      "japaneseName": "アーク・ロイヤル(META)",
+      "skins": [
+        {
+          "id": 9707020,
+          "paintingKey": "huangjiafangzhou_alter",
+          "kind": "Default",
+          "englishName": "Ark Royal META",
+          "japaneseName": "アーク・ロイヤル(META)"
+        }
+      ]
+    },
+    {
+      "id": 970703,
+      "englishName": "Souryuu META",
+      "japaneseName": "蒼龍(META)",
+      "skins": [
+        {
+          "id": 9707030,
+          "paintingKey": "canglong_alter",
+          "kind": "Default",
+          "englishName": "Souryuu META",
+          "japaneseName": "蒼龍(META)"
+        }
+      ]
+    },
+    {
+      "id": 970704,
+      "englishName": "Béarn META",
+      "japaneseName": "ベアルン(META)",
+      "skins": [
+        {
+          "id": 9707040,
+          "paintingKey": "beiyaen_alter",
+          "kind": "Default",
+          "englishName": "Béarn META",
+          "japaneseName": "ベアルン(META)"
+        }
+      ]
+    },
+    {
+      "id": 970705,
+      "englishName": "Taihou META",
+      "japaneseName": "大鳳(META)",
+      "skins": [
+        {
+          "id": 9707050,
+          "paintingKey": "dafeng_alter",
+          "kind": "Default",
+          "englishName": "Taihou META",
+          "japaneseName": "大鳳(META)"
+        }
+      ]
+    },
+    {
+      "id": 970706,
+      "englishName": "Hornet META",
+      "japaneseName": "ホーネット(META)",
+      "skins": [
+        {
+          "id": 9707060,
+          "paintingKey": "dahuangfeng_alter",
+          "kind": "Default",
+          "englishName": "Hornet META",
+          "japaneseName": "ホーネット(META)"
+        }
+      ]
+    },
+    {
+      "id": 970707,
+      "englishName": "Glorious META",
+      "japaneseName": "グロリアス(META)",
+      "skins": [
+        {
+          "id": 9707070,
+          "paintingKey": "guangrong_alter",
+          "kind": "Default",
+          "englishName": "Glorious META",
+          "japaneseName": "グロリアス(META)"
+        }
+      ]
+    },
+    {
+      "id": 970708,
+      "englishName": "Yorktown META",
+      "japaneseName": "ヨークタウン(META)",
+      "skins": [
+        {
+          "id": 9707080,
+          "paintingKey": "yuekecheng_alter",
+          "kind": "Default",
+          "englishName": "Yorktown META",
+          "japaneseName": "ヨークタウン(META)"
+        }
+      ]
+    },
+    {
+      "id": 970709,
+      "englishName": "Victorious META",
+      "japaneseName": "ヴィクトリアス(META)",
+      "skins": [
+        {
+          "id": 9707090,
+          "paintingKey": "shengli_alter",
+          "kind": "Default",
+          "englishName": "Victorious META",
+          "japaneseName": "ヴィクトリアス(META)"
+        }
+      ]
+    },
+    {
+      "id": 970710,
+      "englishName": "Saratoga META",
+      "japaneseName": "サラトガ(META)",
+      "skins": [
+        {
+          "id": 9707100,
+          "paintingKey": "salatuojia_alter",
+          "kind": "Default",
+          "englishName": "Saratoga META",
+          "japaneseName": "サラトガ(META)"
+        }
+      ]
+    },
+    {
+      "id": 970801,
+      "englishName": "U-556 META",
+      "japaneseName": "U-556(META)",
+      "skins": [
+        {
+          "id": 9708010,
+          "paintingKey": "u556_alter",
+          "kind": "Default",
+          "englishName": "U-556 META",
+          "japaneseName": "U-556(META)"
+        }
+      ]
+    },
+    {
+      "id": 971201,
+      "englishName": "Vestal META",
+      "japaneseName": "ヴェスタル(META)",
+      "skins": [
+        {
+          "id": 9712010,
+          "paintingKey": "zaoshen_alter",
+          "kind": "Default",
+          "englishName": "Vestal META",
+          "japaneseName": "ヴェスタル(META)"
+        }
+      ]
+    },
+    {
+      "id": 971301,
+      "englishName": "Erebus META",
+      "japaneseName": "エレバス(META)",
+      "skins": [
+        {
+          "id": 9713010,
+          "paintingKey": "heianjie_alter",
+          "kind": "Default",
+          "englishName": "Erebus META",
+          "japaneseName": "エレバス(META)"
+        }
+      ]
+    },
+    {
+      "id": 1010001,
+      "englishName": "Neptune",
+      "japaneseName": "ネプテューヌ",
+      "skins": [
+        {
+          "id": 10100010,
+          "paintingKey": "HDN101",
+          "kind": "Default",
+          "englishName": "Neptune",
+          "japaneseName": "ネプテューヌ"
+        }
+      ]
+    },
+    {
+      "id": 1010002,
+      "englishName": "Noire",
+      "japaneseName": "ノワール",
+      "skins": [
+        {
+          "id": 10100020,
+          "paintingKey": "HDN201",
+          "kind": "Default",
+          "englishName": "Noire",
+          "japaneseName": "ノワール"
+        }
+      ]
+    },
+    {
+      "id": 1010003,
+      "englishName": "Blanc",
+      "japaneseName": "ブラン",
+      "skins": [
+        {
+          "id": 10100030,
+          "paintingKey": "HDN301",
+          "kind": "Default",
+          "englishName": "Blanc",
+          "japaneseName": "ブラン"
+        }
+      ]
+    },
+    {
+      "id": 1010004,
+      "englishName": "Vert",
+      "japaneseName": "ベール",
+      "skins": [
+        {
+          "id": 10100040,
+          "paintingKey": "HDN401",
+          "kind": "Default",
+          "englishName": "Vert",
+          "japaneseName": "ベール"
+        }
+      ]
+    },
+    {
+      "id": 1010005,
+      "englishName": "Purple Heart",
+      "japaneseName": "パープルハート",
+      "skins": [
+        {
+          "id": 10100050,
+          "paintingKey": "HDN102_1",
+          "kind": "Default",
+          "englishName": "Purple Heart",
+          "japaneseName": "パープルハート"
+        },
+        {
+          "id": 10100051,
+          "paintingKey": "HDN102_2",
+          "kind": "Skin",
+          "englishName": "Goddesses' Promise",
+          "japaneseName": "女神との約束"
+        }
+      ]
+    },
+    {
+      "id": 1010006,
+      "englishName": "Black Heart",
+      "japaneseName": "ブラックハート",
+      "skins": [
+        {
+          "id": 10100060,
+          "paintingKey": "HDN202_1",
+          "kind": "Default",
+          "englishName": "Black Heart",
+          "japaneseName": "ブラックハート"
+        },
+        {
+          "id": 10100061,
+          "paintingKey": "HDN202_2",
+          "kind": "Skin",
+          "englishName": "Goddesses' Smile",
+          "japaneseName": "女神の微笑み"
+        }
+      ]
+    },
+    {
+      "id": 1010007,
+      "englishName": "White Heart",
+      "japaneseName": "ホワイトハート",
+      "skins": [
+        {
+          "id": 10100070,
+          "paintingKey": "HDN302_1",
+          "kind": "Default",
+          "englishName": "White Heart",
+          "japaneseName": "ホワイトハート"
+        },
+        {
+          "id": 10100071,
+          "paintingKey": "HDN302_2",
+          "kind": "Skin",
+          "englishName": "Goddesses' Humility",
+          "japaneseName": "女神の恥じらい"
+        }
+      ]
+    },
+    {
+      "id": 1010008,
+      "englishName": "Green Heart",
+      "japaneseName": "グリーンハート",
+      "skins": [
+        {
+          "id": 10100080,
+          "paintingKey": "HDN402_1",
+          "kind": "Default",
+          "englishName": "Green Heart",
+          "japaneseName": "グリーンハート"
+        },
+        {
+          "id": 10100081,
+          "paintingKey": "HDN402_2",
+          "kind": "Skin",
+          "englishName": "Goddesses' Moment",
+          "japaneseName": "女神とのひと時"
+        }
+      ]
+    },
+    {
+      "id": 1030001,
+      "englishName": null,
+      "japaneseName": "クオン",
+      "skins": [
+        {
+          "id": 10300010,
+          "paintingKey": "jiuyuan",
+          "kind": "Default",
+          "englishName": null,
+          "japaneseName": "クオン"
+        },
+        {
+          "id": 10300011,
+          "paintingKey": "jiuyuan_2",
+          "kind": "Skin",
+          "englishName": null,
+          "japaneseName": "クオン(うたわれるもの)"
+        }
+      ]
+    },
+    {
+      "id": 1030002,
+      "englishName": null,
+      "japaneseName": "ネコネ",
+      "skins": [
+        {
+          "id": 10300020,
+          "paintingKey": "maoyin",
+          "kind": "Default",
+          "englishName": null,
+          "japaneseName": "ネコネ"
+        },
+        {
+          "id": 10300021,
+          "paintingKey": "maoyin_2",
+          "kind": "Skin",
+          "englishName": null,
+          "japaneseName": "ネコネ(うたわれるもの)"
+        }
+      ]
+    },
+    {
+      "id": 1030003,
+      "englishName": null,
+      "japaneseName": "ルルティエ",
+      "skins": [
+        {
+          "id": 10300030,
+          "paintingKey": "lulutiye",
+          "kind": "Default",
+          "englishName": null,
+          "japaneseName": "ルルティエ"
+        },
+        {
+          "id": 10300031,
+          "paintingKey": "lulutiye_2",
+          "kind": "Skin",
+          "englishName": null,
+          "japaneseName": "ルルティエ(うたわれるもの)"
+        }
+      ]
+    },
+    {
+      "id": 1030004,
+      "englishName": null,
+      "japaneseName": "ウルゥル",
+      "skins": [
+        {
+          "id": 10300040,
+          "paintingKey": "wululu",
+          "kind": "Default",
+          "englishName": null,
+          "japaneseName": "ウルゥル"
+        },
+        {
+          "id": 10300041,
+          "paintingKey": "wululu_2",
+          "kind": "Skin",
+          "englishName": null,
+          "japaneseName": "ウルゥル(うたわれるもの)"
+        }
+      ]
+    },
+    {
+      "id": 1030005,
+      "englishName": null,
+      "japaneseName": "サラァナ",
+      "skins": [
+        {
+          "id": 10300050,
+          "paintingKey": "salana",
+          "kind": "Default",
+          "englishName": null,
+          "japaneseName": "サラァナ"
+        },
+        {
+          "id": 10300051,
+          "paintingKey": "salana_2",
+          "kind": "Skin",
+          "englishName": null,
+          "japaneseName": "サラァナ(うたわれるもの)"
+        }
+      ]
+    },
+    {
+      "id": 1030006,
+      "englishName": null,
+      "japaneseName": "フミルィル",
+      "skins": [
+        {
+          "id": 10300060,
+          "paintingKey": "fumilulu",
+          "kind": "Default",
+          "englishName": null,
+          "japaneseName": "フミルィル"
+        },
+        {
+          "id": 10300061,
+          "paintingKey": "fumilulu_2",
+          "kind": "Skin",
+          "englishName": null,
+          "japaneseName": "フミルィル(うたわれるもの)"
+        }
+      ]
+    },
+    {
+      "id": 1040001,
+      "englishName": "Kizuna AI",
+      "japaneseName": "キズナアイ",
+      "skins": [
+        {
+          "id": 10400010,
+          "paintingKey": "aijiangDD",
+          "kind": "Default",
+          "englishName": "Kizuna AI",
+          "japaneseName": "キズナアイ"
+        },
+        {
+          "id": 10400011,
+          "paintingKey": "aijiangDD_2",
+          "kind": "Skin",
+          "englishName": "Festive Kizuna AI",
+          "japaneseName": "Sakura Festival"
+        }
+      ]
+    },
+    {
+      "id": 1040002,
+      "englishName": "Elegant Kizuna AI",
+      "japaneseName": "キズナアイ・エレガント",
+      "skins": [
+        {
+          "id": 10400020,
+          "paintingKey": "aijiangCL",
+          "kind": "Default",
+          "englishName": "Elegant Kizuna AI",
+          "japaneseName": "キズナアイ・エレガント"
+        }
+      ]
+    },
+    {
+      "id": 1040003,
+      "englishName": "Anniversary Kizuna AI",
+      "japaneseName": "キズナアイ・アニバーサリー",
+      "skins": [
+        {
+          "id": 10400030,
+          "paintingKey": "aijiangCV",
+          "kind": "Default",
+          "englishName": "Anniversary Kizuna AI",
+          "japaneseName": "キズナアイ・アニバーサリー"
+        }
+      ]
+    },
+    {
+      "id": 1040004,
+      "englishName": "Super Gamer Kizuna AI",
+      "japaneseName": "キズナアイ・スーパーゲーマー",
+      "skins": [
+        {
+          "id": 10400040,
+          "paintingKey": "aijiangBB",
+          "kind": "Default",
+          "englishName": "Super Gamer Kizuna AI",
+          "japaneseName": "キズナアイ・スーパーゲーマー"
+        }
+      ]
+    },
+    {
+      "id": 1050001,
+      "englishName": "Shirakami Fubuki",
+      "japaneseName": "白上フブキ",
+      "skins": [
+        {
+          "id": 10500010,
+          "paintingKey": "vtuber_fubuki",
+          "kind": "Default",
+          "englishName": "Shirakami Fubuki",
+          "japaneseName": "白上フブキ"
+        },
+        {
+          "id": 10500011,
+          "paintingKey": "vtuber_fubuki_2",
+          "kind": "Skin",
+          "englishName": "Beachside Fox",
+          "japaneseName": "ビーチのキツネ"
+        }
+      ]
+    },
+    {
+      "id": 1050002,
+      "englishName": "Tokino Sora",
+      "japaneseName": "ときのそら",
+      "skins": [
+        {
+          "id": 10500020,
+          "paintingKey": "vtuber_sora",
+          "kind": "Default",
+          "englishName": "Tokino Sora",
+          "japaneseName": "ときのそら"
+        },
+        {
+          "id": 10500021,
+          "paintingKey": "vtuber_sora_2",
+          "kind": "Skin",
+          "englishName": "Under the Clear Sky",
+          "japaneseName": "晴れた夏空の下で"
+        }
+      ]
+    },
+    {
+      "id": 1050003,
+      "englishName": "Minato Aqua",
+      "japaneseName": "湊あくあ",
+      "skins": [
+        {
+          "id": 10500030,
+          "paintingKey": "vtuber_aqua",
+          "kind": "Default",
+          "englishName": "Minato Aqua",
+          "japaneseName": "湊あくあ"
+        },
+        {
+          "id": 10500031,
+          "paintingKey": "vtuber_aqua_2",
+          "kind": "Skin",
+          "englishName": "Marine Maid",
+          "japaneseName": "マリンメイド"
+        }
+      ]
+    },
+    {
+      "id": 1050004,
+      "englishName": "Natsuiro Matsuri",
+      "japaneseName": "夏色まつり",
+      "skins": [
+        {
+          "id": 10500040,
+          "paintingKey": "vtuber_matsuri",
+          "kind": "Default",
+          "englishName": "Natsuiro Matsuri",
+          "japaneseName": "夏色まつり"
+        },
+        {
+          "id": 10500041,
+          "paintingKey": "vtuber_matsuri_2",
+          "kind": "Skin",
+          "englishName": "Matsuri's Day Off",
+          "japaneseName": "まつりの休日"
+        }
+      ]
+    },
+    {
+      "id": 1050005,
+      "englishName": "Nakiri Ayame",
+      "japaneseName": "百鬼あやめ",
+      "skins": [
+        {
+          "id": 10500050,
+          "paintingKey": "vtuber_ayame",
+          "kind": "Default",
+          "englishName": "Nakiri Ayame",
+          "japaneseName": "百鬼あやめ"
+        },
+        {
+          "id": 10500051,
+          "paintingKey": "vtuber_ayame_2",
+          "kind": "Skin",
+          "englishName": "Summertime Nakiri",
+          "japaneseName": "夏の百鬼"
+        }
+      ]
+    },
+    {
+      "id": 1050006,
+      "englishName": "Murasaki Shion",
+      "japaneseName": "紫咲シオン",
+      "skins": [
+        {
+          "id": 10500060,
+          "paintingKey": "vtuber_shion",
+          "kind": "Default",
+          "englishName": "Murasaki Shion",
+          "japaneseName": "紫咲シオン"
+        },
+        {
+          "id": 10500061,
+          "paintingKey": "vtuber_shion_2",
+          "kind": "Skin",
+          "englishName": "Virtual Magician",
+          "japaneseName": "バーチャル魔法使い"
+        }
+      ]
+    },
+    {
+      "id": 1050007,
+      "englishName": "Ookami Mio",
+      "japaneseName": "大神ミオ",
+      "skins": [
+        {
+          "id": 10500070,
+          "paintingKey": "vtuber_mio",
+          "kind": "Default",
+          "englishName": "Ookami Mio",
+          "japaneseName": "大神ミオ"
+        },
+        {
+          "id": 10500071,
+          "paintingKey": "vtuber_mio_2",
+          "kind": "Skin",
+          "englishName": "Summer Vacation",
+          "japaneseName": "サマーバカンス"
+        }
+      ]
+    },
+    {
+      "id": 1060001,
+      "englishName": "Marie Rose",
+      "japaneseName": "マリー・ローズ",
+      "skins": [
+        {
+          "id": 10600010,
+          "paintingKey": "maliluosi_doa",
+          "kind": "Default",
+          "englishName": "Marie Rose",
+          "japaneseName": "マリー・ローズ"
+        },
+        {
+          "id": 10600011,
+          "paintingKey": "maliluosi_2_DOA",
+          "kind": "Skin",
+          "englishName": "Devilish Servant Against the Splashing Waves",
+          "japaneseName": "波しぶきと小悪魔サーバント"
+        },
+        {
+          "id": 10600012,
+          "paintingKey": "maliluosi_3_doa",
+          "kind": "Skin",
+          "englishName": "Steamy Venus",
+          "japaneseName": "湯けむりのヴィーナス"
+        }
+      ]
+    },
+    {
+      "id": 1060002,
+      "englishName": "Honoka",
+      "japaneseName": "ほのか",
+      "skins": [
+        {
+          "id": 10600020,
+          "paintingKey": "suixiang_doa",
+          "kind": "Default",
+          "englishName": "Honoka",
+          "japaneseName": "ほのか"
+        },
+        {
+          "id": 10600021,
+          "paintingKey": "suixiang_2_doa",
+          "kind": "Skin",
+          "englishName": "Summer Angel on the Shore",
+          "japaneseName": "岸辺のサマーエンジェル"
+        }
+      ]
+    },
+    {
+      "id": 1060003,
+      "englishName": "Kasumi",
+      "japaneseName": "かすみ",
+      "skins": [
+        {
+          "id": 10600030,
+          "paintingKey": "xia_DOA",
+          "kind": "Default",
+          "englishName": "Kasumi",
+          "japaneseName": "かすみ"
+        },
+        {
+          "id": 10600031,
+          "paintingKey": "xia_2_DOA",
+          "kind": "Skin",
+          "englishName": "Springside Mist",
+          "japaneseName": "水辺の霞光"
+        }
+      ]
+    },
+    {
+      "id": 1060004,
+      "englishName": "Misaki",
+      "japaneseName": "みさき",
+      "skins": [
+        {
+          "id": 10600040,
+          "paintingKey": "haixiao_DOA",
+          "kind": "Default",
+          "englishName": "Misaki",
+          "japaneseName": "みさき"
+        },
+        {
+          "id": 10600041,
+          "paintingKey": "haixiao_2_DOA",
+          "kind": "Skin",
+          "englishName": "Golden Photoshoot",
+          "japaneseName": "特別なゴールデンセッション"
+        },
+        {
+          "id": 10600042,
+          "paintingKey": "haixiao_3_DOA",
+          "kind": "Skin",
+          "englishName": "Blooms in the Night Sky",
+          "japaneseName": "夜空に咲く花"
+        }
+      ]
+    },
+    {
+      "id": 1060005,
+      "englishName": "Nagisa",
+      "japaneseName": "なぎさ",
+      "skins": [
+        {
+          "id": 10600050,
+          "paintingKey": "zhixiao_DOA",
+          "kind": "Default",
+          "englishName": "Nagisa",
+          "japaneseName": "なぎさ"
+        },
+        {
+          "id": 10600051,
+          "paintingKey": "zhixiao_2_DOA",
+          "kind": "Skin",
+          "englishName": "Blue Skies, Good Vibes",
+          "japaneseName": "青空と弾む気持ち"
+        }
+      ]
+    },
+    {
+      "id": 1060006,
+      "englishName": "Nyotengu",
+      "japaneseName": "女天狗",
+      "skins": [
+        {
+          "id": 10600060,
+          "paintingKey": "nvtiangou_DOA",
+          "kind": "Default",
+          "englishName": "Nyotengu",
+          "japaneseName": "女天狗"
+        },
+        {
+          "id": 10600061,
+          "paintingKey": "nvtiangou_2_DOA",
+          "kind": "Skin",
+          "englishName": "Scarlet-Tinged Hot Spring Vacation",
+          "japaneseName": "紅く染まる温泉バカンス"
+        }
+      ]
+    },
+    {
+      "id": 1060007,
+      "englishName": "Monica",
+      "japaneseName": "モニカ",
+      "skins": [
+        {
+          "id": 10600070,
+          "paintingKey": "monika_DOA",
+          "kind": "Default",
+          "englishName": "Monica",
+          "japaneseName": "モニカ"
+        },
+        {
+          "id": 10600071,
+          "paintingKey": "monika_2_DOA",
+          "kind": "Skin",
+          "englishName": "The Ace of Hearts",
+          "japaneseName": "格別なエースオブハーツ"
+        }
+      ]
+    },
+    {
+      "id": 1060008,
+      "englishName": "Luna",
+      "japaneseName": "ルナ",
+      "skins": [
+        {
+          "id": 10600080,
+          "paintingKey": "luna_doa",
+          "kind": "Default",
+          "englishName": "Luna",
+          "japaneseName": "ルナ"
+        },
+        {
+          "id": 10600081,
+          "paintingKey": "luna_2_doa",
+          "kind": "Skin",
+          "englishName": "Venus of the Beach",
+          "japaneseName": "ビーチの女神"
+        }
+      ]
+    },
+    {
+      "id": 1060009,
+      "englishName": "Tamaki",
+      "japaneseName": "たまき",
+      "skins": [
+        {
+          "id": 10600090,
+          "paintingKey": "huan_doa",
+          "kind": "Default",
+          "englishName": "Tamaki",
+          "japaneseName": "たまき"
+        },
+        {
+          "id": 10600091,
+          "paintingKey": "huan_2_doa",
+          "kind": "Skin",
+          "englishName": "Venus Shower Time",
+          "japaneseName": "ヴィーナス・シャワータイム"
+        }
+      ]
+    },
+    {
+      "id": 1060010,
+      "englishName": "Elise",
+      "japaneseName": "エリーゼ",
+      "skins": [
+        {
+          "id": 10600100,
+          "paintingKey": "yilisi_DOA",
+          "kind": "Default",
+          "englishName": "Elise",
+          "japaneseName": "エリーゼ"
+        },
+        {
+          "id": 10600101,
+          "paintingKey": "yilisi_2_DOA",
+          "kind": "Skin",
+          "englishName": "One Divine Afternoon",
+          "japaneseName": "とある女神の午後"
+        }
+      ]
+    },
+    {
+      "id": 1060011,
+      "englishName": "Shizuku",
+      "japaneseName": "しずく",
+      "skins": [
+        {
+          "id": 10600110,
+          "paintingKey": "na_DOA",
+          "kind": "Default",
+          "englishName": "Shizuku",
+          "japaneseName": "しずく"
+        },
+        {
+          "id": 10600111,
+          "paintingKey": "na_2_DOA",
+          "kind": "Skin",
+          "englishName": "Frolicking in the Tide",
+          "japaneseName": "汐遊びの少女"
+        }
+      ]
+    },
+    {
+      "id": 1060012,
+      "englishName": "Shandy",
+      "japaneseName": "シャンディ",
+      "skins": [
+        {
+          "id": 10600120,
+          "paintingKey": "xiangdi_DOA",
+          "kind": "Default",
+          "englishName": "Shandy",
+          "japaneseName": "シャンディ"
+        },
+        {
+          "id": 10600121,
+          "paintingKey": "xiangdi_2_DOA",
+          "kind": "Skin",
+          "englishName": "An Enchanting Sip",
+          "japaneseName": "魅惑のスペシャルドリンク"
+        }
+      ]
+    },
+    {
+      "id": 1060013,
+      "englishName": "Tsukushi",
+      "japaneseName": "つくし",
+      "skins": [
+        {
+          "id": 10600130,
+          "paintingKey": "zhuzi_DOA",
+          "kind": "Default",
+          "englishName": "Tsukushi",
+          "japaneseName": "つくし"
+        },
+        {
+          "id": 10600131,
+          "paintingKey": "zhuzi_2_DOA",
+          "kind": "Skin",
+          "englishName": "Dream Machine",
+          "japaneseName": "ドリームマシン"
+        }
+      ]
+    },
+    {
+      "id": 1060014,
+      "englishName": "Patty",
+      "japaneseName": "パティ",
+      "skins": [
+        {
+          "id": 10600140,
+          "paintingKey": "paidi_DOA",
+          "kind": "Default",
+          "englishName": "Patty",
+          "japaneseName": "パティ"
+        },
+        {
+          "id": 10600141,
+          "paintingKey": "paidi_2_DOA",
+          "kind": "Skin",
+          "englishName": "Fluffy-Wuffy Paradise",
+          "japaneseName": "もふもふあいらんど"
+        }
+      ]
+    },
+    {
+      "id": 1060015,
+      "englishName": "Yukino",
+      "japaneseName": "ゆきの",
+      "skins": [
+        {
+          "id": 10600150,
+          "paintingKey": "qiannai_DOA",
+          "kind": "Default",
+          "englishName": "Yukino",
+          "japaneseName": "ゆきの"
+        },
+        {
+          "id": 10600151,
+          "paintingKey": "qiannai_2_DOA",
+          "kind": "Skin",
+          "englishName": "Charming Beast",
+          "japaneseName": "キュートなアニマル"
+        }
+      ]
+    },
+    {
+      "id": 1070001,
+      "englishName": "Haruka Amami",
+      "japaneseName": "天海春香",
+      "skins": [
+        {
+          "id": 10700010,
+          "paintingKey": "chunxiang",
+          "kind": "Default",
+          "englishName": "Haruka Amami",
+          "japaneseName": "天海春香"
+        },
+        {
+          "id": 10700011,
+          "paintingKey": "chunxiang_2",
+          "kind": "Skin",
+          "englishName": "A Taste of Tranquility",
+          "japaneseName": "喧騒の中の安らぎ"
+        }
+      ]
+    },
+    {
+      "id": 1070002,
+      "englishName": "Chihaya Kisaragi",
+      "japaneseName": "如月千早",
+      "skins": [
+        {
+          "id": 10700020,
+          "paintingKey": "qianzao",
+          "kind": "Default",
+          "englishName": "Chihaya Kisaragi",
+          "japaneseName": "如月千早"
+        },
+        {
+          "id": 10700021,
+          "paintingKey": "qianzao_2",
+          "kind": "Skin",
+          "englishName": "Reflections of Heavenly Flowers",
+          "japaneseName": "天花（てんげ）の鏡"
+        }
+      ]
+    },
+    {
+      "id": 1070003,
+      "englishName": "Iori Minase",
+      "japaneseName": "水瀬伊織",
+      "skins": [
+        {
+          "id": 10700030,
+          "paintingKey": "yizhi",
+          "kind": "Default",
+          "englishName": "Iori Minase",
+          "japaneseName": "水瀬伊織"
+        },
+        {
+          "id": 10700031,
+          "paintingKey": "yizhi_2",
+          "kind": "Skin",
+          "englishName": "A Little Evening Secret",
+          "japaneseName": "秘密の夕べ"
+        }
+      ]
+    },
+    {
+      "id": 1070004,
+      "englishName": "Azusa Miura",
+      "japaneseName": "三浦あずさ",
+      "skins": [
+        {
+          "id": 10700040,
+          "paintingKey": "zi",
+          "kind": "Default",
+          "englishName": "Azusa Miura",
+          "japaneseName": "三浦あずさ"
+        },
+        {
+          "id": 10700041,
+          "paintingKey": "zi_2",
+          "kind": "Skin",
+          "englishName": "Midsummer Relaxation",
+          "japaneseName": "盛夏の休み処"
+        }
+      ]
+    },
+    {
+      "id": 1070005,
+      "englishName": "Ritsuko Akizuki",
+      "japaneseName": "秋月律子",
+      "skins": [
+        {
+          "id": 10700050,
+          "paintingKey": "lvzi",
+          "kind": "Default",
+          "englishName": "Ritsuko Akizuki",
+          "japaneseName": "秋月律子"
+        },
+        {
+          "id": 10700051,
+          "paintingKey": "lvzi_2",
+          "kind": "Skin",
+          "englishName": "Paddle Showdown - Summer Formation",
+          "japaneseName": "サマータイム・サービス"
+        }
+      ]
+    },
+    {
+      "id": 1070006,
+      "englishName": "Ami Futami",
+      "japaneseName": "双海亜美",
+      "skins": [
+        {
+          "id": 10700060,
+          "paintingKey": "yamei",
+          "kind": "Default",
+          "englishName": "Ami Futami",
+          "japaneseName": "双海亜美"
+        },
+        {
+          "id": 10700061,
+          "paintingKey": "yamei_2",
+          "kind": "Skin",
+          "englishName": "Summer Flowers and Sizzling Beats",
+          "japaneseName": "大太鼓と夏の華"
+        }
+      ]
+    },
+    {
+      "id": 1070007,
+      "englishName": "Mami Futami",
+      "japaneseName": "双海真美",
+      "skins": [
+        {
+          "id": 10700070,
+          "paintingKey": "zhenmei",
+          "kind": "Default",
+          "englishName": "Mami Futami",
+          "japaneseName": "双海真美"
+        },
+        {
+          "id": 10700071,
+          "paintingKey": "zhenmei_2",
+          "kind": "Skin",
+          "englishName": "Alluring Festival",
+          "japaneseName": "せくしー・ふぇすてぃばる！"
+        }
+      ]
+    },
+    {
+      "id": 1080001,
+      "englishName": "Rikka Takarada",
+      "japaneseName": "宝多六花",
+      "skins": [
+        {
+          "id": 10800010,
+          "paintingKey": "baoduoliuhua",
+          "kind": "Default",
+          "englishName": "Rikka Takarada",
+          "japaneseName": "宝多六花"
+        },
+        {
+          "id": 10800011,
+          "paintingKey": "baoduoliuhua_2",
+          "kind": "Skin",
+          "englishName": "Blue Sky Station",
+          "japaneseName": "ブルースカイ・ステーション"
+        },
+        {
+          "id": 10800012,
+          "paintingKey": "baoduoliuhua_3",
+          "kind": "Skin",
+          "englishName": "Bedroom Attire",
+          "japaneseName": "マイ・ルーム・ウェア"
+        }
+      ]
+    },
+    {
+      "id": 1080002,
+      "englishName": "Akane Shinjo",
+      "japaneseName": "新条アカネ",
+      "skins": [
+        {
+          "id": 10800020,
+          "paintingKey": "qian",
+          "kind": "Default",
+          "englishName": "Akane Shinjo",
+          "japaneseName": "新条アカネ"
+        },
+        {
+          "id": 10800021,
+          "paintingKey": "qian_2",
+          "kind": "Skin",
+          "englishName": "A Vacation Just for Two",
+          "japaneseName": "ふたりぼっちの休日"
+        },
+        {
+          "id": 10800022,
+          "paintingKey": "qian_3",
+          "kind": "Skin",
+          "englishName": "Room of Secrets",
+          "japaneseName": "シークレット・ルーム"
+        }
+      ]
+    },
+    {
+      "id": 1080003,
+      "englishName": "Hass",
+      "japaneseName": "はっす",
+      "skins": [
+        {
+          "id": 10800030,
+          "paintingKey": "lian",
+          "kind": "Default",
+          "englishName": "Hass",
+          "japaneseName": "はっす"
+        },
+        {
+          "id": 10800031,
+          "paintingKey": "lian_2",
+          "kind": "Skin",
+          "englishName": "Seaside Scoop!",
+          "japaneseName": "母港リポ配信中！"
+        }
+      ]
+    },
+    {
+      "id": 1080004,
+      "englishName": "Namiko",
+      "japaneseName": "なみこ",
+      "skins": [
+        {
+          "id": 10800040,
+          "paintingKey": "naimeizi",
+          "kind": "Default",
+          "englishName": "Namiko",
+          "japaneseName": "なみこ"
+        },
+        {
+          "id": 10800041,
+          "paintingKey": "naimeizi_2",
+          "kind": "Skin",
+          "englishName": "Miss Street-Wise",
+          "japaneseName": "ミーツ・イン・ストリート"
+        }
+      ]
+    },
+    {
+      "id": 1080005,
+      "englishName": "Yume Minami",
+      "japaneseName": "南夢芽",
+      "skins": [
+        {
+          "id": 10800050,
+          "paintingKey": "mengya",
+          "kind": "Default",
+          "englishName": "Yume Minami",
+          "japaneseName": "南夢芽"
+        },
+        {
+          "id": 10800051,
+          "paintingKey": "mengya_2",
+          "kind": "Skin",
+          "englishName": "A Dream Upon an Open Windowsill",
+          "japaneseName": "窓辺に開く夢"
+        },
+        {
+          "id": 10800052,
+          "paintingKey": "mengya_3",
+          "kind": "Skin",
+          "englishName": "Morning Routine",
+          "japaneseName": "モーニング・ルーティーン"
+        }
+      ]
+    },
+    {
+      "id": 1080006,
+      "englishName": "Chise Asukagawa",
+      "japaneseName": "飛鳥川ちせ",
+      "skins": [
+        {
+          "id": 10800060,
+          "paintingKey": "qianlai",
+          "kind": "Default",
+          "englishName": "Chise Asukagawa",
+          "japaneseName": "飛鳥川ちせ"
+        },
+        {
+          "id": 10800061,
+          "paintingKey": "qianlai_2",
+          "kind": "Skin",
+          "englishName": "Together, Swimming through the Sky",
+          "japaneseName": "君と泳ぐ空"
+        },
+        {
+          "id": 10800062,
+          "paintingKey": "qianlai_3",
+          "kind": "Skin",
+          "englishName": "Laundry Day",
+          "japaneseName": "ハッピー・ランドリー"
+        }
+      ]
+    },
+    {
+      "id": 1080007,
+      "englishName": "Mujina",
+      "japaneseName": "ムジナ",
+      "skins": [
+        {
+          "id": 10800070,
+          "paintingKey": "he",
+          "kind": "Default",
+          "englishName": "Mujina",
+          "japaneseName": "ムジナ"
+        },
+        {
+          "id": 10800071,
+          "paintingKey": "he_2",
+          "kind": "Skin",
+          "englishName": "Golden Promenade",
+          "japaneseName": "黄金色の遊歩道"
+        }
+      ]
+    },
+    {
+      "id": 1080008,
+      "englishName": "The 2nd",
+      "japaneseName": "2代目",
+      "skins": [
+        {
+          "id": 10800080,
+          "paintingKey": "erdaimu",
+          "kind": "Default",
+          "englishName": "The 2nd",
+          "japaneseName": "2代目"
+        },
+        {
+          "id": 10800081,
+          "paintingKey": "erdaimu_2",
+          "kind": "Skin",
+          "englishName": "Private Time",
+          "japaneseName": "プライベート・タイム"
+        }
+      ]
+    },
+    {
+      "id": 1080009,
+      "englishName": "Princess Hime",
+      "japaneseName": "ひめ",
+      "skins": [
+        {
+          "id": 10800090,
+          "paintingKey": "gongzhu",
+          "kind": "Default",
+          "englishName": "Princess Hime",
+          "japaneseName": "ひめ"
+        },
+        {
+          "id": 10800091,
+          "paintingKey": "gongzhu_2",
+          "kind": "Skin",
+          "englishName": "Nightcap Time",
+          "japaneseName": "ナイトキャップ・タイム"
+        }
+      ]
+    },
+    {
+      "id": 1090001,
+      "englishName": "Reisalin Stout",
+      "japaneseName": "ライザリン・シュタウト",
+      "skins": [
+        {
+          "id": 10900010,
+          "paintingKey": "laisha",
+          "kind": "Default",
+          "englishName": "Reisalin Stout",
+          "japaneseName": "ライザリン・シュタウト"
+        },
+        {
+          "id": 10900011,
+          "paintingKey": "laisha_2",
+          "kind": "Skin",
+          "englishName": "Late-Night Alchemist",
+          "japaneseName": "夜更かしアルケミスト"
+        },
+        {
+          "id": 10900012,
+          "paintingKey": "laisha_3",
+          "kind": "Skin",
+          "englishName": "New Culinary Horizons",
+          "japaneseName": "チャレンジクッキング"
+        }
+      ]
+    },
+    {
+      "id": 1090002,
+      "englishName": "Klaudia Valentz",
+      "japaneseName": "クラウディア・バレンツ",
+      "skins": [
+        {
+          "id": 10900020,
+          "paintingKey": "keluodiya",
+          "kind": "Default",
+          "englishName": "Klaudia Valentz",
+          "japaneseName": "クラウディア・バレンツ"
+        },
+        {
+          "id": 10900021,
+          "paintingKey": "keluodiya_2",
+          "kind": "Skin",
+          "englishName": "Bedtime Memories",
+          "japaneseName": "おやすみ前リコレクション"
+        }
+      ]
+    },
+    {
+      "id": 1090003,
+      "englishName": "Patricia Abelheim",
+      "japaneseName": "パトリツィア・アーベルハイム",
+      "skins": [
+        {
+          "id": 10900030,
+          "paintingKey": "patelixia",
+          "kind": "Default",
+          "englishName": "Patricia Abelheim",
+          "japaneseName": "パトリツィア・アーベルハイム"
+        },
+        {
+          "id": 10900031,
+          "paintingKey": "patelixia_2",
+          "kind": "Skin",
+          "englishName": "Rest Betwixt Dreams and Reality",
+          "japaneseName": "夢と現のリラックスタイム"
+        }
+      ]
+    },
+    {
+      "id": 1090004,
+      "englishName": "Lila Decyrus",
+      "japaneseName": "リラ・ディザイアス",
+      "skins": [
+        {
+          "id": 10900040,
+          "paintingKey": "lila",
+          "kind": "Default",
+          "englishName": "Lila Decyrus",
+          "japaneseName": "リラ・ディザイアス"
+        },
+        {
+          "id": 10900041,
+          "paintingKey": "lila_2",
+          "kind": "Skin",
+          "englishName": "Moonlit Encounter",
+          "japaneseName": "月下の邂逅"
+        }
+      ]
+    },
+    {
+      "id": 1090005,
+      "englishName": "Serri Glaus",
+      "japaneseName": "セリ・グロース",
+      "skins": [
+        {
+          "id": 10900050,
+          "paintingKey": "saili",
+          "kind": "Default",
+          "englishName": "Serri Glaus",
+          "japaneseName": "セリ・グロース"
+        },
+        {
+          "id": 10900051,
+          "paintingKey": "saili_2",
+          "kind": "Skin",
+          "englishName": "Fairy Dreamer Beneath the Starry Sky",
+          "japaneseName": "星月夜に夢見る妖精"
+        }
+      ]
+    },
+    {
+      "id": 1090006,
+      "englishName": "Kala Ideas",
+      "japaneseName": "カラ・イデアス",
+      "skins": [
+        {
+          "id": 10900060,
+          "paintingKey": "kala",
+          "kind": "Default",
+          "englishName": "Kala Ideas",
+          "japaneseName": "カラ・イデアス"
+        },
+        {
+          "id": 10900061,
+          "paintingKey": "kala_2",
+          "kind": "Skin",
+          "englishName": "Chief Turned Chef",
+          "japaneseName": "族長の料理人"
+        }
+      ]
+    },
+    {
+      "id": 1100001,
+      "englishName": "Asuka",
+      "japaneseName": "飛鳥",
+      "skins": [
+        {
+          "id": 11000010,
+          "paintingKey": "feiniao",
+          "kind": "Default",
+          "englishName": "Asuka",
+          "japaneseName": "飛鳥"
+        },
+        {
+          "id": 11000011,
+          "paintingKey": "feiniao_2",
+          "kind": "Skin",
+          "englishName": "Blue Oceans",
+          "japaneseName": "ブルーオーシャンズ"
+        }
+      ]
+    },
+    {
+      "id": 1100002,
+      "englishName": "Ikaruga",
+      "japaneseName": "斑鳩",
+      "skins": [
+        {
+          "id": 11000020,
+          "paintingKey": "banjiu",
+          "kind": "Default",
+          "englishName": "Ikaruga",
+          "japaneseName": "斑鳩"
+        },
+        {
+          "id": 11000021,
+          "paintingKey": "banjiu_2",
+          "kind": "Skin",
+          "englishName": "A Moment of Peace",
+          "japaneseName": "一時の安らぎ"
+        }
+      ]
+    },
+    {
+      "id": 1100003,
+      "englishName": "Homura",
+      "japaneseName": "焔",
+      "skins": [
+        {
+          "id": 11000030,
+          "paintingKey": "yan",
+          "kind": "Default",
+          "englishName": "Homura",
+          "japaneseName": "焔"
+        },
+        {
+          "id": 11000031,
+          "paintingKey": "yan_2",
+          "kind": "Skin",
+          "englishName": "The Shinobi Angler",
+          "japaneseName": "シノビアングラー"
+        }
+      ]
+    },
+    {
+      "id": 1100004,
+      "englishName": "Yumi",
+      "japaneseName": "雪泉",
+      "skins": [
+        {
+          "id": 11000040,
+          "paintingKey": "xuequan",
+          "kind": "Default",
+          "englishName": "Yumi",
+          "japaneseName": "雪泉"
+        },
+        {
+          "id": 11000041,
+          "paintingKey": "xuequan_2",
+          "kind": "Skin",
+          "englishName": "Afternoon Teatime",
+          "japaneseName": "アフタヌーン・ティータイム"
+        }
+      ]
+    },
+    {
+      "id": 1100005,
+      "englishName": "Fubuki",
+      "japaneseName": "雪不帰",
+      "skins": [
+        {
+          "id": 11000050,
+          "paintingKey": "xuebugui",
+          "kind": "Default",
+          "englishName": "Fubuki",
+          "japaneseName": "雪不帰"
+        },
+        {
+          "id": 11000051,
+          "paintingKey": "xuebugui_2",
+          "kind": "Skin",
+          "englishName": "Sunset Witch",
+          "japaneseName": "サンセット・ウィッチ"
+        }
+      ]
+    },
+    {
+      "id": 1100006,
+      "englishName": "Murasaki",
+      "japaneseName": "紫",
+      "skins": [
+        {
+          "id": 11000060,
+          "paintingKey": "zi_shanluan",
+          "kind": "Default",
+          "englishName": "Murasaki",
+          "japaneseName": "紫"
+        },
+        {
+          "id": 11000061,
+          "paintingKey": "zi_2_shanluan",
+          "kind": "Skin",
+          "englishName": "The Shut-In Princess's Lament",
+          "japaneseName": "囚われ姫君の憂鬱"
+        }
+      ]
+    },
+    {
+      "id": 1100007,
+      "englishName": "Yūyaki",
+      "japaneseName": "夕焼",
+      "skins": [
+        {
+          "id": 11000070,
+          "paintingKey": "xishao",
+          "kind": "Default",
+          "englishName": "Yūyaki",
+          "japaneseName": "夕焼"
+        },
+        {
+          "id": 11000071,
+          "paintingKey": "xishao_2",
+          "kind": "Skin",
+          "englishName": "Blue Sky Lagoon",
+          "japaneseName": "ブルースカイラグーン"
+        }
+      ]
+    },
+    {
+      "id": 1110001,
+      "englishName": "Lala Satalin Deviluke",
+      "japaneseName": "ララ・サタリン・デビルーク",
+      "skins": [
+        {
+          "id": 11100010,
+          "paintingKey": "lala_tolove",
+          "kind": "Default",
+          "englishName": "Lala Satalin Deviluke",
+          "japaneseName": "ララ・サタリン・デビルーク"
+        },
+        {
+          "id": 11100011,
+          "paintingKey": "lala_2_tolove",
+          "kind": "Skin",
+          "englishName": "A Princess Imprisoned",
+          "japaneseName": "囚われし王女さま"
+        }
+      ]
+    },
+    {
+      "id": 1110002,
+      "englishName": "Nana Astar Deviluke",
+      "japaneseName": "ナナ・アスタ・デビルーク",
+      "skins": [
+        {
+          "id": 11100020,
+          "paintingKey": "nana_tolove",
+          "kind": "Default",
+          "englishName": "Nana Astar Deviluke",
+          "japaneseName": "ナナ・アスタ・デビルーク"
+        },
+        {
+          "id": 11100021,
+          "paintingKey": "nana_2_tolove",
+          "kind": "Skin",
+          "englishName": "High Roller",
+          "japaneseName": "ゲームタイム！"
+        }
+      ]
+    },
+    {
+      "id": 1110003,
+      "englishName": "Momo Belia Deviluke",
+      "japaneseName": "モモ・ベリア・デビルーク",
+      "skins": [
+        {
+          "id": 11100030,
+          "paintingKey": "mengmeng_tolove",
+          "kind": "Default",
+          "englishName": "Momo Belia Deviluke",
+          "japaneseName": "モモ・ベリア・デビルーク"
+        },
+        {
+          "id": 11100031,
+          "paintingKey": "mengmeng_2_tolove",
+          "kind": "Skin",
+          "englishName": "A Waking Dream",
+          "japaneseName": "目覚めの「夢」"
+        }
+      ]
+    },
+    {
+      "id": 1110004,
+      "englishName": "Golden Darkness",
+      "japaneseName": "金色の闇",
+      "skins": [
+        {
+          "id": 11100040,
+          "paintingKey": "jinseanying_tolove",
+          "kind": "Default",
+          "englishName": "Golden Darkness",
+          "japaneseName": "金色の闇"
+        },
+        {
+          "id": 11100041,
+          "paintingKey": "jinseanying_2_tolove",
+          "kind": "Skin",
+          "englishName": "Pajama Status: On",
+          "japaneseName": "トモダチのパジャマ装備"
+        }
+      ]
+    },
+    {
+      "id": 1110005,
+      "englishName": "Haruna Sairenji",
+      "japaneseName": "西連寺春菜",
+      "skins": [
+        {
+          "id": 11100050,
+          "paintingKey": "xiliansi_tolove",
+          "kind": "Default",
+          "englishName": "Haruna Sairenji",
+          "japaneseName": "西連寺春菜"
+        },
+        {
+          "id": 11100051,
+          "paintingKey": "xiliansi_2_tolove",
+          "kind": "Skin",
+          "englishName": "On One Serene Night",
+          "japaneseName": "全ては静謐な夜に"
+        }
+      ]
+    },
+    {
+      "id": 1110006,
+      "englishName": "Yui Kotegawa",
+      "japaneseName": "古手川唯",
+      "skins": [
+        {
+          "id": 11100060,
+          "paintingKey": "gushouchuan_tolove",
+          "kind": "Default",
+          "englishName": "Yui Kotegawa",
+          "japaneseName": "古手川唯"
+        },
+        {
+          "id": 11100061,
+          "paintingKey": "gushouchuan_2_tolove",
+          "kind": "Skin",
+          "englishName": "The Disciplinarian's Day Off",
+          "japaneseName": "風紀委員の休日"
+        }
+      ]
+    },
+    {
+      "id": 1120001,
+      "englishName": "BLACK★ROCK SHOOTER",
+      "japaneseName": "ブラック★ロックシューター",
+      "skins": [
+        {
+          "id": 11200010,
+          "paintingKey": "heiyansheshou",
+          "kind": "Default",
+          "englishName": "BLACK★ROCK SHOOTER",
+          "japaneseName": "ブラック★ロックシューター"
+        },
+        {
+          "id": 11200011,
+          "paintingKey": "heiyansheshou_2",
+          "kind": "Skin",
+          "englishName": "Goddess in Black",
+          "japaneseName": "黒の女神"
+        }
+      ]
+    },
+    {
+      "id": 1120002,
+      "englishName": "DEAD MASTER",
+      "japaneseName": "デッドマスター",
+      "skins": [
+        {
+          "id": 11200020,
+          "paintingKey": "siwangzhuzai",
+          "kind": "Default",
+          "englishName": "DEAD MASTER",
+          "japaneseName": "デッドマスター"
+        },
+        {
+          "id": 11200021,
+          "paintingKey": "siwangzhuzai_2",
+          "kind": "Skin",
+          "englishName": "Warrior's Respite",
+          "japaneseName": "戦士の休息"
+        }
+      ]
+    },
+    {
+      "id": 1130001,
+      "englishName": "Yumia Liessfeldt",
+      "japaneseName": "ユミア・リースフェルト",
+      "skins": [
+        {
+          "id": 11300010,
+          "paintingKey": "youmiya",
+          "kind": "Default",
+          "englishName": "Yumia Liessfeldt",
+          "japaneseName": "ユミア・リースフェルト"
+        },
+        {
+          "id": 11300011,
+          "paintingKey": "youmiya_2",
+          "kind": "Skin",
+          "englishName": "Everyone's Favorite Patissier",
+          "japaneseName": "我が家のパティシエさん"
+        }
+      ]
+    },
+    {
+      "id": 1130002,
+      "englishName": "Isla von Duerer",
+      "japaneseName": "アイラ・フォン・デューラー",
+      "skins": [
+        {
+          "id": 11300020,
+          "paintingKey": "aila",
+          "kind": "Default",
+          "englishName": "Isla von Duerer",
+          "japaneseName": "アイラ・フォン・デューラー"
+        },
+        {
+          "id": 11300021,
+          "paintingKey": "aila_2",
+          "kind": "Skin",
+          "englishName": "Open-Air Vacationeer",
+          "japaneseName": "休日のアウトドア・スタイル"
+        }
+      ]
+    },
+    {
+      "id": 1130003,
+      "englishName": "Nina Friede",
+      "japaneseName": "ニーナ・フリーデ",
+      "skins": [
+        {
+          "id": 11300030,
+          "paintingKey": "nina",
+          "kind": "Default",
+          "englishName": "Nina Friede",
+          "japaneseName": "ニーナ・フリーデ"
+        },
+        {
+          "id": 11300031,
+          "paintingKey": "nina_2",
+          "kind": "Skin",
+          "englishName": "Café & Diner Mode",
+          "japaneseName": "Cafe & Diner mode"
+        }
+      ]
+    },
+    {
+      "id": 1130004,
+      "englishName": "Lenja",
+      "japaneseName": "レイニャ",
+      "skins": [
+        {
+          "id": 11300040,
+          "paintingKey": "leiniya",
+          "kind": "Default",
+          "englishName": "Lenja",
+          "japaneseName": "レイニャ"
+        },
+        {
+          "id": 11300041,
+          "paintingKey": "leiniya_2",
+          "kind": "Skin",
+          "englishName": "Summer Vacation Time",
+          "japaneseName": "サマーバケーション"
+        }
+      ]
+    },
+    {
+      "id": 1140001,
+      "englishName": "Hestia",
+      "japaneseName": "ヘスティア",
+      "skins": [
+        {
+          "id": 11400010,
+          "paintingKey": "hesitiya",
+          "kind": "Default",
+          "englishName": "Hestia",
+          "japaneseName": "ヘスティア"
+        },
+        {
+          "id": 11400011,
+          "paintingKey": "hesitiya_2",
+          "kind": "Skin",
+          "englishName": "Godly Vacation!",
+          "japaneseName": "ゴッド・バケーション"
+        }
+      ]
+    },
+    {
+      "id": 1140002,
+      "englishName": "Ryu Lion",
+      "japaneseName": "リュー・リオン",
+      "skins": [
+        {
+          "id": 11400020,
+          "paintingKey": "liuliang",
+          "kind": "Default",
+          "englishName": "Ryu Lion",
+          "japaneseName": "リュー・リオン"
+        },
+        {
+          "id": 11400021,
+          "paintingKey": "liuliang_2",
+          "kind": "Skin",
+          "englishName": "Night at the Pub",
+          "japaneseName": "夜の酒場にて"
+        }
+      ]
+    },
+    {
+      "id": 1150001,
+      "englishName": "Tohka Yatogami",
+      "japaneseName": "夜刀神十香",
+      "skins": [
+        {
+          "id": 11500010,
+          "paintingKey": "shixiang",
+          "kind": "Default",
+          "englishName": "Tohka Yatogami",
+          "japaneseName": "夜刀神十香"
+        },
+        {
+          "id": 11500011,
+          "paintingKey": "shixiang_2",
+          "kind": "Skin",
+          "englishName": "Break Time",
+          "japaneseName": "ブレイク・タイム"
+        }
+      ]
+    },
+    {
+      "id": 1150002,
+      "englishName": "Origami Tobiichi",
+      "japaneseName": "鳶一折紙",
+      "skins": [
+        {
+          "id": 11500020,
+          "paintingKey": "zhezhi",
+          "kind": "Default",
+          "englishName": "Origami Tobiichi",
+          "japaneseName": "鳶一折紙"
+        },
+        {
+          "id": 11500021,
+          "paintingKey": "zhezhi_2",
+          "kind": "Skin",
+          "englishName": "The Spirit of Allure",
+          "japaneseName": "魅惑を司る精霊"
+        }
+      ]
+    },
+    {
+      "id": 1150003,
+      "englishName": "Kotori Itsuka",
+      "japaneseName": "五河琴里",
+      "skins": [
+        {
+          "id": 11500030,
+          "paintingKey": "qinli",
+          "kind": "Default",
+          "englishName": "Kotori Itsuka",
+          "japaneseName": "五河琴里"
+        },
+        {
+          "id": 11500031,
+          "paintingKey": "qinli_2",
+          "kind": "Skin",
+          "englishName": "Waterside Goddess",
+          "japaneseName": "水辺の女神"
+        }
+      ]
+    },
+    {
+      "id": 1150004,
+      "englishName": "Yoshino",
+      "japaneseName": "四糸乃",
+      "skins": [
+        {
+          "id": 11500040,
+          "paintingKey": "sisinai",
+          "kind": "Default",
+          "englishName": "Yoshino",
+          "japaneseName": "四糸乃"
+        },
+        {
+          "id": 11500041,
+          "paintingKey": "sisinai_2",
+          "kind": "Skin",
+          "englishName": "Secret Base",
+          "japaneseName": "シークレットベース"
+        }
+      ]
+    },
+    {
+      "id": 1150005,
+      "englishName": "Kurumi Tokisaki",
+      "japaneseName": "時崎狂三",
+      "skins": [
+        {
+          "id": 11500050,
+          "paintingKey": "kuangsan",
+          "kind": "Default",
+          "englishName": "Kurumi Tokisaki",
+          "japaneseName": "時崎狂三"
+        },
+        {
+          "id": 11500051,
+          "paintingKey": "kuangsan_2",
+          "kind": "Skin",
+          "englishName": "Twin Rose",
+          "japaneseName": "ツインローズ"
+        }
+      ]
+    },
+    {
+      "id": 1150006,
+      "englishName": "Kaguya Yamai・Yuzuru Yamai",
+      "japaneseName": "八舞耶倶矢・八舞夕弦",
+      "skins": [
+        {
+          "id": 11500060,
+          "paintingKey": "bawu",
+          "kind": "Default",
+          "englishName": "Kaguya Yamai・Yuzuru Yamai",
+          "japaneseName": "八舞耶倶矢・八舞夕弦"
+        },
+        {
+          "id": 11500061,
+          "paintingKey": "bawu_2",
+          "kind": "Skin",
+          "englishName": "Blue Ocean Rendezvous",
+          "japaneseName": "ブルーオーシャン・ランデブー"
+        }
+      ]
+    },
+    {
+      "id": 1170001,
+      "englishName": "A2",
+      "japaneseName": "A2",
+      "skins": [
+        {
+          "id": 11700010,
+          "paintingKey": "A2",
+          "kind": "Default",
+          "englishName": "A2",
+          "japaneseName": "A2"
+        },
+        {
+          "id": 11700011,
+          "paintingKey": "A2_2",
+          "kind": "Skin",
+          "englishName": "fruit of tempt[A]tion",
+          "japaneseName": "禁断の果実"
+        }
+      ]
+    },
+    {
+      "id": 1170002,
+      "englishName": "2B",
+      "japaneseName": "2B",
+      "skins": [
+        {
+          "id": 11700020,
+          "paintingKey": "2B",
+          "kind": "Default",
+          "englishName": "2B",
+          "japaneseName": "2B"
+        },
+        {
+          "id": 11700021,
+          "paintingKey": "2B_2",
+          "kind": "Skin",
+          "englishName": "[B]rief respite",
+          "japaneseName": "休息のひととき"
         }
       ]
     }
