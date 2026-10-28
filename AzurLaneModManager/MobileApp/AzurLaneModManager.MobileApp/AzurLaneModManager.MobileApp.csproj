@@ -33,4 +33,11 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The suite's icon, shared with the desktop app. Android masks an adaptive icon to its own shape (often a circle),
+         so the letters are made smaller to stay whole inside it. -->
+    <MauiIcon Include="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appicon.svg"
+              ForegroundFile="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appiconfg.svg"
+              ForegroundScale="0.65" />
+  </ItemGroup>
 </Project>

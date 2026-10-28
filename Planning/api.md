@@ -41,8 +41,8 @@ write through it rather than holding their own independent copies of the truth. 
   for one directory up (`DesktopAppLocator`), as the two are packed; when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
-  only when it starts this copy of the program. Its icon is Windows' standard one for now
-  ([Backlog/app-icon.md](Backlog/app-icon.md)).
+  only when it starts this copy of the program. Its icon is the suite's, from its own `appicon.ico`
+  with every size, embedded and shown at Windows' small icon size ([Backlog/app-icon.md](Backlog/app-icon.md)).
 - Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
   `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
