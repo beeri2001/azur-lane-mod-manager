@@ -715,20 +715,28 @@
 
                     <!--#region Unused files -->
                     <!-- As the game files: each can be removed, and files dropped on the area below them, or chosen, are
-                         kept with the mod under their names; one of the same name gets the new content. -->
+                         kept with the mod under their names; one of the same name gets the new content. Without any, the
+                         title has a smaller drop area under it, with the button to choose some. -->
                     <Border Style="{StaticResource DetailsCard}"
                             IsEnabled="{Binding IsEditable}">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="{Binding UnusedFilesTitle}"
                                    Style="{StaticResource FieldName}" />
-                            <VerticalStackLayout Spacing="6"
-                                                 BindableLayout.ItemsSource="{Binding UnusedFiles}"
-                                                 BindableLayout.ItemTemplate="{StaticResource UnusedFileTemplate}" />
-                            <Border Padding="14,12"
+
+                            <!--#region Without unused files: a smaller drop area -->
+                            <Border Padding="14,8"
                                     Stroke="{x:Static theme:AppColors.DetailsLabelText}"
                                     StrokeThickness="1"
                                     StrokeDashArray="4,3"
                                     BackgroundColor="Transparent">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding HasUnusedFiles}"
+                                                 Value="True">
+                                        <Setter Property="IsVisible"
+                                                Value="False" />
+                                    </DataTrigger>
+                                </Border.Triggers>
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="10" />
                                 </Border.StrokeShape>
@@ -738,7 +746,7 @@
                                 </Border.GestureRecognizers>
                                 <Grid ColumnDefinitions="*,Auto"
                                       ColumnSpacing="10">
-                                    <Label Text="{x:Static texts:DisplayableText+ModEditing.UnusedFilesHint}"
+                                    <Label Text="{x:Static texts:DisplayableText+ModEditing.UnusedFilesDropHint}"
                                            FontSize="13"
                                            VerticalOptions="Center"
                                            TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
@@ -757,6 +765,49 @@
                                     </Border>
                                 </Grid>
                             </Border>
+                            <!--#endregion -->
+
+                            <!--#region With unused files: the list and the drop area -->
+                            <VerticalStackLayout Spacing="8"
+                                                 IsVisible="{Binding HasUnusedFiles}">
+                                <VerticalStackLayout Spacing="6"
+                                                     BindableLayout.ItemsSource="{Binding UnusedFiles}"
+                                                     BindableLayout.ItemTemplate="{StaticResource UnusedFileTemplate}" />
+                                <Border Padding="14,12"
+                                        Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                        StrokeThickness="1"
+                                        StrokeDashArray="4,3"
+                                        BackgroundColor="Transparent">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Border.GestureRecognizers>
+                                        <DropGestureRecognizer DragOver="OnNewFilesDragOver"
+                                                               Drop="OnUnusedFilesDrop" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="10">
+                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.UnusedFilesHint}"
+                                               FontSize="13"
+                                               VerticalOptions="Center"
+                                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                        <Border Grid.Column="1"
+                                                Style="{StaticResource BarButton}"
+                                                HeightRequest="32"
+                                                Padding="12,0"
+                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ChooseUnusedFilesCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
+                                                   FontSize="13"
+                                                   VerticalOptions="Center"
+                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+                            <!--#endregion -->
                         </VerticalStackLayout>
                     </Border>
                     <!--#endregion -->

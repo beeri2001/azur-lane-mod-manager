@@ -31,6 +31,7 @@ public static partial class DisplayableText
         public const string DropFilesHint = "Drop files or a mod's directory here to add them";
         public const string ChooseFiles = "Choose files";
         public const string UnusedFilesHint = "Files kept with the mod but never installed: notes, other images, archives. Drop files here to add them";
+        public const string UnusedFilesDropHint = "Drop additional files here";
         public const string DropAddCaption = "Add to the mod";
         public const string FilesNotAddedTitle = "Not added";
         public const string FilesNotAdded = "What was dropped or chosen could not be read.";

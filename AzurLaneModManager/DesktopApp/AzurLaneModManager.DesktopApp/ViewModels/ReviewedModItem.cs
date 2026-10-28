@@ -187,7 +187,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     }
 
     /// <summary>
-    /// "Included in mod directory, kept but not used", or "left out" once the user unticks them.
+    /// "Included in mod directory, kept as additional files but not used", or "left out" once the user unticks them.
     /// </summary>
     public string UnusedFilesTitle => KeepsUnusedFiles ? DisplayableText.Import.UnusedFilesKept : DisplayableText.Import.UnusedFilesLeftOut;
 
