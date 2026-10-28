@@ -35,4 +35,10 @@ public class ModDraft : ModMetadata
     /// The files the draft announced, each with what the Api stored once it has arrived.
     /// </summary>
     public List<ModDraftFile> Files { get; set; } = [];
+
+    /// <summary>
+    /// The unused files (see <see cref="Mod.UnusedFiles"/>) the draft announced, each with what the Api stored once it
+    /// has arrived.
+    /// </summary>
+    public List<ModDraftUnusedFile> UnusedFiles { get; set; } = [];
 }

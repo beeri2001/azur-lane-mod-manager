@@ -172,6 +172,89 @@ public sealed class ModDraftStoreTests
         Assert.Equal(ModInstallStatus.NotInstalled, storedMod.InstallState!.Status);
     }
 
+    [Fact]
+    public async Task AddsADraftWithItsAnnouncedUnusedFilesAndSavesThem()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModDraftStore store = fixture.ModDraftStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid draftId = Guid.NewGuid();
+        ModDraft draft = BuildDraft(draftId, "Draft mod", FilePath);
+        draft.UnusedFiles = [new ModDraftUnusedFile { Id = Guid.NewGuid(), Path = "readme.txt" }];
+        await store.AddDraftAsync(draft, cancellationToken);
+
+        ModDraft? storedDraft = await store.GetDraftAsync(draftId, cancellationToken);
+        ModDraftUnusedFile? savedFile = await store.SaveDraftUnusedFileAsync(draftId, "readme.txt", "hash", 4, cancellationToken);
+        ModDraftUnusedFile? unannouncedFile = await store.SaveDraftUnusedFileAsync(draftId, "other.txt", "hash", 4, cancellationToken);
+        ModDraft? draftAfterSave = await store.GetDraftAsync(draftId, cancellationToken);
+
+        Assert.NotNull(storedDraft);
+        ModDraftUnusedFile storedFile = Assert.Single(storedDraft.UnusedFiles);
+        Assert.Equal(draftId, storedFile.ModId);
+        Assert.False(storedFile.IsReceived);
+        Assert.NotNull(savedFile);
+        Assert.Equal("hash", savedFile.ContentHash);
+        Assert.Equal(4, savedFile.ContentLength);
+        Assert.Null(unannouncedFile);
+        Assert.NotNull(draftAfterSave);
+        Assert.True(Assert.Single(draftAfterSave.UnusedFiles).IsReceived);
+    }
+
+    [Fact]
+    public async Task AChangeKeepsTheUnusedFilesStillAnnouncedAndDropsTheOthers()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModDraftStore store = fixture.ModDraftStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid draftId = Guid.NewGuid();
+        ModDraft draft = BuildDraft(draftId, "Draft mod", FilePath);
+        draft.UnusedFiles =
+        [
+            new ModDraftUnusedFile { Id = Guid.NewGuid(), Path = "kept.txt" },
+            new ModDraftUnusedFile { Id = Guid.NewGuid(), Path = "dropped.txt" }
+        ];
+        await store.AddDraftAsync(draft, cancellationToken);
+        await store.SaveDraftUnusedFileAsync(draftId, "kept.txt", "hash", 4, cancellationToken);
+        ModDraft changedDraft = BuildDraft(draftId, "Draft mod", FilePath);
+        changedDraft.UnusedFiles =
+        [
+            new ModDraftUnusedFile { Path = "KEPT.txt" },
+            new ModDraftUnusedFile { Path = "added.png" }
+        ];
+
+        bool changed = await store.ChangeDraftAsync(changedDraft, cancellationToken);
+        ModDraft? storedDraft = await store.GetDraftAsync(draftId, cancellationToken);
+
+        Assert.True(changed);
+        Assert.NotNull(storedDraft);
+        Assert.Equal(new[] { "added.png", "kept.txt" }, storedDraft.UnusedFiles.Select(file => file.Path).Order(StringComparer.Ordinal));
+        Assert.True(Assert.Single(storedDraft.UnusedFiles, file => file.Path == "kept.txt").IsReceived);
+        Assert.False(Assert.Single(storedDraft.UnusedFiles, file => file.Path == "added.png").IsReceived);
+    }
+
+    [Fact]
+    public async Task CommitKeepsTheModsUnusedFiles()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModDraftStore store = fixture.ModDraftStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid draftId = Guid.NewGuid();
+        await store.AddDraftAsync(BuildDraft(draftId, "Draft mod", FilePath), cancellationToken);
+        Mod committedMod = new Mod
+        {
+            Id = draftId,
+            Name = "Committed mod",
+            Files = [new ModFile { Id = Guid.NewGuid(), TargetPath = FilePath, ContentHash = "abc", ContentLength = 1 }],
+            UnusedFiles = [new ModUnusedFile { Id = Guid.NewGuid(), Path = "readme.txt", ContentHash = "def", ContentLength = 2 }]
+        };
+
+        await store.CommitDraftAsync(committedMod, cancellationToken);
+        Mod? storedMod = await fixture.ModCatalogStore.GetModAsync(draftId, cancellationToken);
+
+        Assert.NotNull(storedMod);
+        Assert.Equal(draftId, Assert.Single(storedMod.UnusedFiles).ModId);
+    }
+
     private static ModDraft BuildDraft(Guid draftId, string name, string filePath) =>
         new ModDraft
         {

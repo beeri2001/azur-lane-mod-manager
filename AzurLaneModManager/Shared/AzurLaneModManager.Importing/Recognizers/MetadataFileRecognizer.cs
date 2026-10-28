@@ -9,7 +9,8 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// <summary>
 /// A mod directory in the suite's own format, as the desktop app exports a mod: a directory with a metadata file
 /// (<see cref="ModMetadataFile"/>). The mod is what the file says, and the importer looks for nothing else in the
-/// directory: every other file there is left out (<see cref="ImportIssueReason.NotInMetadataFile"/>). A metadata file
+/// directory: every other file there is no game file (<see cref="ImportIssueReason.NotInMetadataFile"/>, or
+/// <see cref="ImportIssueReason.UnusedInMetadataFile"/> for the unused files it lists). A metadata file
 /// that cannot be read or lists the files wrongly makes the directory an invalid mod. What changed since the export is
 /// a reason for a manual review: a listed file that is missing is left out, one that changed is taken as it is now, a
 /// missing preview leaves the mod without one, and a placement outside its limits is left for the middle.
@@ -22,7 +23,9 @@ internal sealed class MetadataFileRecognizer
         ModMetadataFileProblem.NoFiles,
         ModMetadataFileProblem.PathInvalid,
         ModMetadataFileProblem.PathListedTwice,
-        ModMetadataFileProblem.PreviewNameInvalid
+        ModMetadataFileProblem.PreviewNameInvalid,
+        ModMetadataFileProblem.UnusedPathInvalid,
+        ModMetadataFileProblem.UnusedPathListedTwice
     };
 
     private static readonly IReadOnlyDictionary<ModMetadataFileProblem, ManualReviewReason> ReviewReasonsByProblem = new Dictionary<ModMetadataFileProblem, ManualReviewReason>
@@ -119,7 +122,17 @@ internal sealed class MetadataFileRecognizer
 
         SortedSet<ManualReviewReason> reasons = new SortedSet<ManualReviewReason>(reasonQuery);
         plan.AddMod(ProposedMod.Factory.CreateFromMetadataFile(file, files, previewPath, directory.Path, [.. reasons], missingPaths));
-        ReportUnlistedFiles(directory, metadataFile, files, previewPath, plan);
+        ReportUnlistedFiles(directory, metadataFile, files, previewPath, ListUnusedFilePaths(directory.Path, file), plan);
+    }
+
+    // Where the metadata file's unused files are, in the mod's unused directory, by their full paths.
+    private static HashSet<string> ListUnusedFilePaths(string modDirectory, ModMetadataFile file)
+    {
+        IEnumerable<string> query =
+            from entry in file.UnusedFiles
+            select Path.GetFullPath(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(entry.Path)));
+
+        return query.ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     // The listed game path's file at its place in the mod's directory ("AssetBundles/painting/x" is "painting/x"). As in
@@ -149,8 +162,9 @@ internal sealed class MetadataFileRecognizer
             AddScannedFiles(subdirectory, scannedFiles);
     }
 
-    // Everything in the directory, at any depth, that is neither the metadata file, nor a file of the mod, nor its preview.
-    private static void ReportUnlistedFiles(ScannedDirectory directory, ScannedFile metadataFile, IReadOnlyList<ProposedFile> files, string? previewPath, ImportPlanBuilder plan)
+    // Everything in the directory, at any depth, that is neither the metadata file, nor a file of the mod, nor its preview:
+    // the listed unused files (unusedPaths) as such, the rest as not listed.
+    private static void ReportUnlistedFiles(ScannedDirectory directory, ScannedFile metadataFile, IReadOnlyList<ProposedFile> files, string? previewPath, HashSet<string> unusedPaths, ImportPlanBuilder plan)
     {
         HashSet<string> usedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.GetFullPath(metadataFile.Path) };
         foreach (ProposedFile file in files)
@@ -159,18 +173,21 @@ internal sealed class MetadataFileRecognizer
         if (previewPath is not null)
             usedPaths.Add(Path.GetFullPath(previewPath));
 
-        ReportUnlistedFiles(directory, usedPaths, plan);
+        ReportUnlistedFiles(directory, usedPaths, unusedPaths, plan);
     }
 
-    private static void ReportUnlistedFiles(ScannedDirectory directory, HashSet<string> usedPaths, ImportPlanBuilder plan)
+    private static void ReportUnlistedFiles(ScannedDirectory directory, HashSet<string> usedPaths, HashSet<string> unusedPaths, ImportPlanBuilder plan)
     {
         foreach (ScannedFile file in directory.Files)
         {
-            if (!usedPaths.Contains(Path.GetFullPath(file.Path)))
-                plan.AddIssue(file.Path, ImportIssueReason.NotInMetadataFile);
+            string fullPath = Path.GetFullPath(file.Path);
+            if (usedPaths.Contains(fullPath))
+                continue;
+
+            plan.AddIssue(file.Path, unusedPaths.Contains(fullPath) ? ImportIssueReason.UnusedInMetadataFile : ImportIssueReason.NotInMetadataFile);
         }
 
         foreach (ScannedDirectory subdirectory in directory.Directories)
-            ReportUnlistedFiles(subdirectory, usedPaths, plan);
+            ReportUnlistedFiles(subdirectory, usedPaths, unusedPaths, plan);
     }
 }

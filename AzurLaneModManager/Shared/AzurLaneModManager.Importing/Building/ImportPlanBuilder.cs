@@ -132,6 +132,7 @@ internal sealed class ImportPlanBuilder
             [ImportIssueReason.UnknownGameDirectory] = ImportIssueKind.Invalid,
             [ImportIssueReason.DirectoryInGameDirectory] = ImportIssueKind.Invalid,
             [ImportIssueReason.NotInMetadataFile] = ImportIssueKind.NotRecognized,
+            [ImportIssueReason.UnusedInMetadataFile] = ImportIssueKind.Ignored,
             [ImportIssueReason.MetadataFileUnreadable] = ImportIssueKind.Invalid,
             [ImportIssueReason.MetadataFileVersionUnknown] = ImportIssueKind.Invalid,
             [ImportIssueReason.MetadataFileInvalid] = ImportIssueKind.Invalid,

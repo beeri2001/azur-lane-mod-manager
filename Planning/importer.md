@@ -94,9 +94,24 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    without files is not proposed (user, 2026-10-22), and its preview gets an issue of its own (`PreviewWithoutMod`)
    unless a proposed mod shares it. A file that goes elsewhere than its name or directory says is
    marked (`ProposedFile.IsNamedOtherwise`), and the review notes it.
-5. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
+5. **What a mod's own directory holds besides its game files is kept with it** (`UnusedFileFinder`, user, 2026-10-28):
+   every file under the directory of a mod found as a whole directory (a mod directory, a variant, the suite's own
+   format) that is not a bundle or preview of a proposed mod, nor the metadata file, nor under another mod's own
+   directory, becomes one of the mod's unused files (`ProposedMod.UnusedFilePaths`, paths inside the directory), which
+   the draft announces: notes, other images, archives, files that cannot be a game file. A directory where several
+   mods were found is no single mod's (the skins of a dump), except a mod directory split by type, whose files the mod
+   that keeps the directory's name keeps (user, 2026-10-28); a loose bundle has no directory of its own. An exported
+   mod's `unused` directory gives its files back at their paths inside it, as the export wrote them, and those its
+   metadata file lists are found as such (`UnusedInMetadataFile`, "Listed in the mod's metadata file as kept but not
+   used"); each keeps where it is on disk (`ProposedMod.UnusedFileSourcePaths`, the failed uploads' schema 11). What lies
+   outside every mod's own directory (at the top of a mod pack) stays only left out. The findings stay as they are: a
+   kept file is still no game file. The review keeps them per mod unless the user leaves them out
+   (`ReviewedMod.KeepsUnusedFiles`), and the upload sends them. It lists them in the mod's details, "Included in
+   mod directory, kept but not used", each with its finding's reason, under a tick that leaves them out ("left out"
+   then); its "Left out by the importer" row no longer lists them, nor a directory whose files a mod keeps.
+6. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
    recognized). Nothing disappears silently.
-6. **The plan** lists the proposed mods and the findings. A finding carries a path and a reason as an enum value, never
+7. **The plan** lists the proposed mods and the findings. A finding carries a path and a reason as an enum value, never
    display text; the app that shows the plan decides the words (see `CLAUDE.md`).
 
 ### Bundle names (for splitting dumps)

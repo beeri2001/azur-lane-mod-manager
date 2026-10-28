@@ -5,7 +5,8 @@ namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// The suite's own description of a mod on disk, <see cref="FileName"/> in the mod's directory, which holds the mod as
-/// <see cref="ModDirectoryLayout"/> lays it out: the game files at their game paths, and the preview. The desktop app's
+/// <see cref="ModDirectoryLayout"/> lays it out: the game files at their game paths, the unused files in their own
+/// directory, and the preview. The desktop app's
 /// export writes it (<see cref="ModMetadataFileWriter"/>), and the import recognizes a mod by it and takes everything
 /// from it (<see cref="ModMetadataFileReader"/>), so an exported mod comes back as it was: its details, its files and
 /// how its preview is placed. Not kept: the card image (made again from the preview at the placement's crop), and the
@@ -51,6 +52,13 @@ public sealed class ModMetadataFile
     public List<ModMetadataFileEntry> Files { get; set; } = [];
 
     /// <summary>
+    /// The unused files, each in the unused directory at its path
+    /// (<see cref="ModDirectoryLayout.GetRelativeUnusedFilePath"/>). A file without the list, as written before there were
+    /// unused files, has none.
+    /// </summary>
+    public List<ModMetadataFileUnusedEntry> UnusedFiles { get; set; } = [];
+
+    /// <summary>
     /// The preview image's file name in the directory (for example "preview.png"), or null when the mod has none.
     /// </summary>
     public string? Preview { get; set; }
@@ -83,7 +91,13 @@ public sealed class ModMetadataFile
                 orderby file.TargetPath
                 select new ModMetadataFileEntry { TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
 
+            IEnumerable<ModMetadataFileUnusedEntry> unusedQuery =
+                from file in mod.UnusedFiles
+                orderby file.Path
+                select new ModMetadataFileUnusedEntry { Path = file.Path, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
+
             List<ModMetadataFileEntry> files = query.ToList();
+            List<ModMetadataFileUnusedEntry> unusedFiles = unusedQuery.ToList();
 
             return new ModMetadataFile
             {
@@ -96,6 +110,7 @@ public sealed class ModMetadataFile
                 ShipIds = mod.ShipIds.ToList(),
                 Tags = mod.Tags.ToList(),
                 Files = files,
+                UnusedFiles = unusedFiles,
                 Preview = previewFileName,
                 PreviewPlacement = mod.PreviewPlacement.Copy()
             };

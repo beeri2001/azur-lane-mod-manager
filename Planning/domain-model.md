@@ -86,6 +86,8 @@ A single importable mod, made of one or more target files.
 - `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: a "skin" is a
   combination of multiple bundles of different types (e.g. a `live2d` bundle plus a `spinepainting` one together).
   A future loading-screen mod might replace one or two files somewhere else entirely in the game's files.
+- `UnusedFiles` - list of `ModUnusedFile`, the files that came with the mod but are never installed (see "Unused
+  files" below).
 
 ## ModFile
 
@@ -118,6 +120,15 @@ are deliberately unrelated, which is what lets a 1-file mod (a loading-screen ba
 Actual file bytes are **never** embedded in this metadata - they're fetched separately (see
 [mobile-api-contract.md](mobile-api-contract.md)), since a mod's files can be tens of megabytes and the
 catalog listing needs to stay cheap to fetch.
+
+## Unused files
+
+Built 2026-10-28 (mod catalog schema 10; see
+[Backlog/export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): a `ModUnusedFile` is a file that
+came with a mod but is never written to the game, such as a note, another image, an archive, or a bundle the mod cannot
+use. It is kept so an export gives back everything the mod came with. It has an `Id`, its `Path` inside the mod's
+directory as it came (`notes/readme.txt`), and its `ContentHash` and `ContentLength`. A draft announces them as
+`ModDraftUnusedFile`s, which have no hash and length until they have arrived, as a `ModDraftFile` has none.
 
 ## Preview image
 

@@ -17,7 +17,7 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// All mods with their files and install state, ordered by name.
+    /// All mods with their files, unused files and install state, ordered by name.
     /// </summary>
     public async Task<IReadOnlyList<Mod>> GetModsAsync(CancellationToken cancellationToken = default)
     {
@@ -26,6 +26,7 @@ public sealed class ModCatalogStore
         IQueryable<Mod> query =
             from mod in database.Mods
                 .Include(entity => entity.Files)
+                .Include(entity => entity.UnusedFiles)
                 .Include(entity => entity.InstallState!)
                     .ThenInclude(state => state.Files)
                 .AsNoTracking()
@@ -43,7 +44,7 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// One mod with its files and install state, or null when there is no mod with that id.
+    /// One mod with its files, unused files and install state, or null when there is no mod with that id.
     /// </summary>
     public async Task<Mod?> GetModAsync(Guid modId, CancellationToken cancellationToken = default)
     {
@@ -52,6 +53,7 @@ public sealed class ModCatalogStore
         IQueryable<Mod> query =
             from mod in database.Mods
                 .Include(entity => entity.Files)
+                .Include(entity => entity.UnusedFiles)
                 .Include(entity => entity.InstallState!)
                     .ThenInclude(state => state.Files)
                 .AsNoTracking()
@@ -78,7 +80,23 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// One mod with its files, or null when there is no mod with that name.
+    /// One unused file of a mod, or null when the mod has no unused file with that id.
+    /// </summary>
+    public async Task<ModUnusedFile?> FindUnusedFileAsync(Guid modId, Guid fileId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModUnusedFile> query =
+            from file in database.ModUnusedFiles.AsNoTracking()
+            where file.ModId == modId
+            where file.Id == fileId
+            select file;
+
+        return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// One mod with its files and unused files, or null when there is no mod with that name.
     /// </summary>
     public async Task<Mod?> FindModByNameAsync(string name, CancellationToken cancellationToken = default)
     {
@@ -87,6 +105,7 @@ public sealed class ModCatalogStore
         IQueryable<Mod> query =
             from mod in database.Mods
                 .Include(entity => entity.Files)
+                .Include(entity => entity.UnusedFiles)
                 .AsNoTracking()
             where mod.Name == name
             select mod;
@@ -107,8 +126,8 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Add a mod. Its files and install state get the mod's <see cref="ModMetadata.Id"/>, and a mod without an install
-    /// state starts as "not installed, not wanted".
+    /// Add a mod. Its files, unused files and install state get the mod's <see cref="ModMetadata.Id"/>, and a mod without
+    /// an install state starts as "not installed, not wanted".
     /// </summary>
     public async Task AddModAsync(Mod newMod, CancellationToken cancellationToken = default)
     {
@@ -119,15 +138,17 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Bring a mod in line with a copy from the Api: add it when it is new, otherwise update its metadata and files and
-    /// leave this device's own install state alone.
+    /// Bring a mod in line with a copy from the Api: add it when it is new, otherwise update its metadata, files and unused
+    /// files and leave this device's own install state alone.
     /// </summary>
     public async Task UpsertModAsync(Mod updatedMod, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
 
         IQueryable<Mod> query =
-            from mod in database.Mods.Include(entity => entity.Files)
+            from mod in database.Mods
+                .Include(entity => entity.Files)
+                .Include(entity => entity.UnusedFiles)
             where mod.Id == updatedMod.Id
             select mod;
 
@@ -210,12 +231,15 @@ public sealed class ModCatalogStore
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    // Its files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
-    // Also used by the draft store, which adds the mod in the same step as it removes the draft.
+    // Its files, unused files and install state get the mod's id, and a mod without an install state starts as "not
+    // installed, not wanted". Also used by the draft store, which adds the mod in the same step as it removes the draft.
     internal static void AddMod(ModCatalogDbContext database, Mod newMod)
     {
         foreach (ModFile file in newMod.Files)
             file.ModId = newMod.Id;
+
+        foreach (ModUnusedFile unusedFile in newMod.UnusedFiles)
+            unusedFile.ModId = newMod.Id;
 
         newMod.InstallState ??= new ModInstallState();
         newMod.InstallState.ModId = newMod.Id;
@@ -240,9 +264,12 @@ public sealed class ModCatalogStore
         return installState;
     }
 
-    // Copies the metadata and the files of the new version onto the stored mod; its install state is not touched.
+    // Copies the metadata, the files and the unused files of the new version onto the stored mod; its install state is
+    // not touched.
     private static void UpdateMod(ModCatalogDbContext database, Mod existingMod, Mod updatedMod)
     {
+        UpdateUnusedFiles(database, existingMod, updatedMod);
+
         database.Entry(existingMod).CurrentValues.SetValues(updatedMod);
 
         foreach (ModFile removedFile in existingMod.Files.Where(file => updatedMod.Files.All(updatedFile => updatedFile.Id != file.Id)).ToList())
@@ -265,4 +292,24 @@ public sealed class ModCatalogStore
         }
     }
 
+    private static void UpdateUnusedFiles(ModCatalogDbContext database, Mod existingMod, Mod updatedMod)
+    {
+        existingMod.UnusedFiles.RemoveAll(file => updatedMod.UnusedFiles.All(updatedFile => updatedFile.Id != file.Id));
+
+        foreach (ModUnusedFile updatedFile in updatedMod.UnusedFiles)
+        {
+            updatedFile.ModId = updatedMod.Id;
+
+            ModUnusedFile? existingFile = existingMod.UnusedFiles.Find(file => file.Id == updatedFile.Id);
+            if (existingFile is null)
+            {
+                database.ModUnusedFiles.Add(updatedFile);
+                existingMod.UnusedFiles.Add(updatedFile);
+            }
+            else
+            {
+                database.Entry(existingFile).CurrentValues.SetValues(updatedFile);
+            }
+        }
+    }
 }

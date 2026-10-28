@@ -16,8 +16,9 @@ public static class DatabaseSchemas
     /// 6: the preview's placement on a draft. 7: the files an install wrote, with the install state. 8: removed the
     /// character, skin and skin file tables and the mod file's link to a skin file (never filled; the ships get a
     /// database of their own). 9: the ids of a mod's ships instead of the free-text ship or character, on mods and drafts.
+    /// 10: the unused files of mods and drafts.
     /// </summary>
-    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 9);
+    public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 10);
 
     /// <summary>
     /// The desktop app's failed uploads. 1: first version. 2: a failed upload goes by its proposal's id, and keeps which
@@ -25,9 +26,11 @@ public static class DatabaseSchemas
     /// placement. 5: a mod in the suite's own format keeps its missing files and which of its files changed since the
     /// export. 6: a mod keeps which files were named otherwise than their bundles and which were left out, and no longer a
     /// chosen game directory. 7: whether a mod's preview was created from its bundles. 8: the ids of the draft's ships
-    /// instead of the free-text ship or character.
+    /// instead of the free-text ship or character. 9: the paths of the draft's unused files. 10: the unused files a mod's
+    /// directory holds, whether the draft announces them or not. 11: where each unused file is on disk (an exported mod
+    /// keeps them in its unused directory).
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 8);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 11);
 
     /// <summary>
     /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy

@@ -19,10 +19,11 @@ public sealed class TestMod
         "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////" +
         "////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=");
 
-    private TestMod(ModDraftStart start, IReadOnlyDictionary<string, byte[]> files, byte[]? preview, byte[]? cardImage)
+    private TestMod(ModDraftStart start, IReadOnlyDictionary<string, byte[]> files, IReadOnlyDictionary<string, byte[]> unusedFiles, byte[]? preview, byte[]? cardImage)
     {
         Start = start;
         Files = files;
+        UnusedFiles = unusedFiles;
         Preview = preview;
         CardImage = cardImage;
     }
@@ -33,6 +34,11 @@ public sealed class TestMod
     /// The files by their game path, in the order they were announced.
     /// </summary>
     public IReadOnlyDictionary<string, byte[]> Files { get; }
+
+    /// <summary>
+    /// The unused files by their path inside the mod's directory, in the order they were announced.
+    /// </summary>
+    public IReadOnlyDictionary<string, byte[]> UnusedFiles { get; }
 
     public byte[]? Preview { get; }
 
@@ -63,7 +69,13 @@ public sealed class TestMod
         host.SendAsync(new UploadModDraftFileRequest(modId, targetPath, new MemoryStream(Files[targetPath])));
 
     /// <summary>
-    /// Start a draft, send every file, the preview and the card image, and commit. Returns the committed mod.
+    /// Send one of this mod's unused files to its draft.
+    /// </summary>
+    public Task<HttpResponseMessage> UploadUnusedFileAsync(ApiTestHost host, Guid modId, string path) =>
+        host.SendAsync(new UploadModDraftUnusedFileRequest(modId, path, new MemoryStream(UnusedFiles[path])));
+
+    /// <summary>
+    /// Start a draft, send every file, unused file, the preview and the card image, and commit. Returns the committed mod.
     /// </summary>
     public async Task<Mod> UploadAndCommitAsync(ApiTestHost host)
     {
@@ -72,6 +84,12 @@ public sealed class TestMod
         foreach (string targetPath in Files.Keys)
         {
             using HttpResponseMessage uploadResponse = await UploadFileAsync(host, modId, targetPath);
+            Assert.Equal(HttpStatusCode.OK, uploadResponse.StatusCode);
+        }
+
+        foreach (string path in UnusedFiles.Keys)
+        {
+            using HttpResponseMessage uploadResponse = await UploadUnusedFileAsync(host, modId, path);
             Assert.Equal(HttpStatusCode.OK, uploadResponse.StatusCode);
         }
 
@@ -101,9 +119,10 @@ public sealed class TestMod
     public static class Factory
     {
         /// <summary>
-        /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes.
+        /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes, and an unused file
+        /// of random bytes at each of <paramref name="unusedFilePaths"/>.
         /// </summary>
-        public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null, byte[]? cardImage = null)
+        public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null, byte[]? cardImage = null, IReadOnlyList<string>? unusedFilePaths = null)
         {
             string directoryName = name.Replace(' ', '_').ToLowerInvariant();
             Dictionary<string, byte[]> files = [];
@@ -115,16 +134,25 @@ public sealed class TestMod
                 files[$"AssetBundles/painting/{directoryName}_{fileIndex}"] = content;
             }
 
+            Dictionary<string, byte[]> unusedFiles = [];
+            foreach (string path in unusedFilePaths ?? [])
+            {
+                byte[] content = new byte[300];
+                Random.Shared.NextBytes(content);
+                unusedFiles[path] = content;
+            }
+
             ModDraftStart start = new ModDraftStart
             {
                 Name = name,
                 Category = "skin",
                 FilePaths = files.Keys.ToList(),
+                UnusedFilePaths = unusedFiles.Keys.ToList(),
                 HasPreviewImage = preview is not null,
                 HasCardImage = cardImage is not null
             };
 
-            return new TestMod(start, files, preview, cardImage);
+            return new TestMod(start, files, unusedFiles, preview, cardImage);
         }
     }
 }

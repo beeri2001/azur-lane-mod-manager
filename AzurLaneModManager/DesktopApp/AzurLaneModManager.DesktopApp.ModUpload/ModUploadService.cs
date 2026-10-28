@@ -234,6 +234,23 @@ public sealed class ModUploadService
             await _modDraftClient.UploadFileAsync(api, draftId, targetPath, content, CancellationToken.None);
         }
 
+        Dictionary<string, string> arrivedUnusedHashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ModDraftUnusedFile arrivedFile in leftDraft?.UnusedFiles ?? [])
+        {
+            if (arrivedFile.ContentHash is not null)
+                arrivedUnusedHashes[arrivedFile.Path] = arrivedFile.ContentHash;
+        }
+
+        foreach (string unusedFilePath in mod.Draft.UnusedFilePaths)
+        {
+            string sourcePath = mod.ProposedMod.GetUnusedFileSourcePath(unusedFilePath);
+            if (arrivedUnusedHashes.TryGetValue(unusedFilePath, out string? arrivedHash) && string.Equals(await HashFileAsync(sourcePath), arrivedHash, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            await using FileStream content = File.OpenRead(sourcePath);
+            await _modDraftClient.UploadUnusedFileAsync(api, draftId, unusedFilePath, content, CancellationToken.None);
+        }
+
         if (preview is not null)
             await _modDraftClient.UploadPreviewAsync(api, draftId, new MemoryStream(preview), CancellationToken.None);
 

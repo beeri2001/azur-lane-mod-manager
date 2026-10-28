@@ -304,7 +304,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       Explorer leaves the source alone). From the user's test (2026-10-18), the review got: a "Left out by the
       importer" row under the list, which shows in the details what the importer put in no mod and why, grouped by
       kind (`LeftOutGroup`, `LeftOutItem`); a mod's details list what was left out of its own directory too (a file
-      in a directory several mods share stays only under the importer's row); the "Import mod" tick in each row of the
+      in a directory several mods share stays only under the importer's row; since 2026-10-28 that list is the mod's
+      unused files, which the importer works out, kept with a tick, see [importer.md](importer.md)); the "Import mod" tick in each row of the
       list too, under its kind, and under the picture in the details; the list's rows tinted with a dynamic or Live2D
       skin's colour, as the library's cards are (`AppColors.SubTypeTintFor`, used by both); the Checked tick in the box of the problem that asks
       for it; the review's check boxes take back the room Windows leaves around their box, so they line up with the
@@ -410,6 +411,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       directory gives the files in the game directories below it, so a mod's whole directory can be dropped and its
       preview and notes are left out; since 2026-10-21 a file that is not a Unity bundle is neither added nor taken as
       a replacement, and the page names it ([game-file-signature-check.md](Backlog/game-file-signature-check.md)).
+      Since 2026-10-28 it holds the mod's unused files too (`EditedUnusedFile`), which the page lists under the game
+      files ("Kept but not used"), each with its size, a New or Replaced badge and remove; files chosen or dropped there
+      are added under their names, one of the same name gets the new content, and the edit names only the removed and
+      sent ones ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)).
       `ModEditService` sends the files and the preview with one progress step each
       (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
       be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each

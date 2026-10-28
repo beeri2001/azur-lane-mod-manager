@@ -6,13 +6,14 @@ namespace AzurLaneModManager.Mods;
 /// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,
 /// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to the
 /// <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of interest), and the preview
-/// image and the card image are next to them:
+/// image and the card image are next to them, and the unused files in a directory of their own:
 /// <code>
 /// Amagi - Throne of Fallen Petals [3f9a12bc]/
 ///     live2d/tiancheng_cv_2
 ///     painting/tiancheng_cv_2
 ///     preview.png
 ///     card.jpg
+///     unused/readme.txt
 /// </code>
 /// </summary>
 public static class ModDirectoryLayout
@@ -32,6 +33,13 @@ public static class ModDirectoryLayout
     /// can have this name as its first directory.
     /// </summary>
     public const string EditDirectoryName = ".edit";
+
+    /// <summary>
+    /// The directory inside a mod's directory that holds its unused files (see <see cref="ModUnusedFile"/>), each at its
+    /// path inside it; the same in the library and in an exported mod. No game file can have this name as its first
+    /// directory.
+    /// </summary>
+    public const string UnusedDirectoryName = "unused";
 
     private const string PngContentType = "image/png";
     private const string JpegContentType = "image/jpeg";
@@ -97,7 +105,8 @@ public static class ModDirectoryLayout
     /// "live2d/x").
     /// </summary>
     /// <exception cref="InvalidDataException">
-    /// The path would leave the mod's directory, or would be inside its <see cref="EditDirectoryName"/> directory.
+    /// The path would leave the mod's directory, or would be inside its <see cref="EditDirectoryName"/> or
+    /// <see cref="UnusedDirectoryName"/> directory.
     /// </exception>
     public static string GetRelativeFilePath(string targetPath)
     {
@@ -107,15 +116,41 @@ public static class ModDirectoryLayout
         if (segments.Length > 1 && string.Equals(segments[0], AzurLaneFileConstants.AssetBundlesDirectory, StringComparison.OrdinalIgnoreCase))
             segments = segments[1..];
 
-        // A control character (a NUL from a JSON file, say) is no file name on any system.
-        if (segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':') || segment.Any(char.IsControl)))
+        if (!AreValidSegments(segments))
             throw new InvalidDataException($"'{targetPath}' is not a valid path for a mod file.");
 
-        if (string.Equals(segments[0], EditDirectoryName, StringComparison.OrdinalIgnoreCase))
+        string firstSegment = segments[0];
+        if (string.Equals(firstSegment, EditDirectoryName, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"'{targetPath}' is inside the directory the Api keeps edits in.");
+
+        if (string.Equals(firstSegment, UnusedDirectoryName, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"'{targetPath}' is inside the directory of the mod's unused files.");
 
         return string.Join('/', segments);
     }
+
+    /// <summary>
+    /// An unused file's path (see <see cref="ModUnusedFile.Path"/>) with / between its directories ("notes\readme.txt"
+    /// gives "notes/readme.txt").
+    /// </summary>
+    /// <exception cref="InvalidDataException">The path is empty, or would leave the directory it is in.</exception>
+    public static string NormalizeUnusedFilePath(string path)
+    {
+        string[] segments = path.Replace('\\', '/').Split('/');
+
+        if (!AreValidSegments(segments))
+            throw new InvalidDataException($"'{path}' is not a valid path for an unused file.");
+
+        return string.Join('/', segments);
+    }
+
+    /// <summary>
+    /// The path of an unused file inside its mod's directory: its own path inside the <see cref="UnusedDirectoryName"/>
+    /// directory ("readme.txt" gives "unused/readme.txt").
+    /// </summary>
+    /// <exception cref="InvalidDataException">The path is empty, or would leave the directory it is in.</exception>
+    public static string GetRelativeUnusedFilePath(string path) =>
+        $"{UnusedDirectoryName}/{NormalizeUnusedFilePath(path)}";
 
     /// <summary>
     /// The extension for a preview image of this content type ("image/png" gives ".png").
@@ -150,6 +185,10 @@ public static class ModDirectoryLayout
         Directory.Exists(modDirectory)
             ? Directory.EnumerateFiles(modDirectory, $"{imageFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
             : null;
+
+    // A control character (a NUL from a JSON file, say) is no file name on any system.
+    private static bool AreValidSegments(string[] segments) =>
+        !segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':') || segment.Any(char.IsControl));
 
     private static string MakeSafeName(string name)
     {

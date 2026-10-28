@@ -10,8 +10,8 @@ namespace AzurLaneModManager.Mods.Data.Tests;
 public sealed class ModCatalogDatabaseTests
 {
     // The catalog's tables as DatabaseSchemas.ModCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 9;
-    private const string RecordedTablesFingerprint = "8DA550DB5D976DC4";
+    private const int RecordedVersion = 10;
+    private const string RecordedTablesFingerprint = "241006EA9D6D2F57";
 
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 

@@ -52,6 +52,48 @@ public sealed class ModUploadServiceTests
         Assert.Same(results, Assert.Single(published).Results);
     }
 
+    [Fact]
+    public async Task UploadsTheUnusedFilesInTheModsDirectory()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: true);
+        File.WriteAllText(Path.Combine(mods.Path, "Takao - Bunny", "readme.txt"), "a note");
+        Directory.CreateDirectory(Path.Combine(mods.Path, "Takao - Bunny", "screens"));
+        File.WriteAllBytes(Path.Combine(mods.Path, "Takao - Bunny", "screens", "1.png"), [1, 2, 3]);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
+
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), PlanMods(mods.Path));
+
+        Assert.Equal(ModUploadOutcome.Uploaded, Assert.Single(results).Outcome);
+        Mod takao = Assert.Single(await host.GetModsAsync());
+        Assert.Equal(["readme.txt", "screens/1.png"], takao.UnusedFiles.Select(file => file.Path).Order());
+        ModUnusedFile screenshot = takao.UnusedFiles.Single(file => file.Path == "screens/1.png");
+        using HttpResponseMessage response = await host.SendAsync(new GetModUnusedFileRequest(takao.Id, screenshot.Id));
+        Assert.Equal([1, 2, 3], await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task LeavesOutTheUnusedFilesTheUserDoesNotKeep()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
+        File.WriteAllText(Path.Combine(mods.Path, "Takao - Bunny", "readme.txt"), "a note");
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
+        ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
+        reviewedMod.KeepsUnusedFiles = false;
+
+        IReadOnlyList<ModUploadResult> results = await services.Upload.UploadAsync(CreateApi(host), [reviewedMod]);
+
+        Assert.Equal(ModUploadOutcome.Uploaded, Assert.Single(results).Outcome);
+        Assert.Empty(Assert.Single(await host.GetModsAsync()).UnusedFiles);
+    }
+
     // A mod imported from the suite's own format brings how its preview is placed.
     [Fact]
     public async Task MakesTheCardImageAtTheDraftsPlacementAndTheModKeepsIt()

@@ -97,6 +97,43 @@ public sealed class ModDirectoryLayoutTests
         Assert.Throws<InvalidDataException>(() => ModDirectoryLayout.GetRelativeFilePath(targetPath));
     }
 
+    // The unused files have that directory to themselves, as the Api's edits have theirs.
+    [Theory]
+    [InlineData("AssetBundles/unused/x")]
+    [InlineData("Unused/x")]
+    [InlineData("AssetBundles/.edit/x")]
+    public void ThrowsForATargetPathInADirectoryTheModKeepsForItself(string targetPath)
+    {
+        Assert.Throws<InvalidDataException>(() => ModDirectoryLayout.GetRelativeFilePath(targetPath));
+    }
+
+    [Theory]
+    [InlineData("readme.txt", "readme.txt")]
+    [InlineData("notes\\readme.txt", "notes/readme.txt")]
+    [InlineData("live2d/broken_bundle", "live2d/broken_bundle")]
+    public void NormalizesAnUnusedFilesPathAndPutsItInTheUnusedDirectory(string path, string expectedPath)
+    {
+        string normalizedPath = ModDirectoryLayout.NormalizeUnusedFilePath(path);
+        string relativePath = ModDirectoryLayout.GetRelativeUnusedFilePath(path);
+
+        Assert.Equal(expectedPath, normalizedPath);
+        Assert.Equal($"{ModDirectoryLayout.UnusedDirectoryName}/{expectedPath}", relativePath);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("../outside.txt")]
+    [InlineData("notes/./readme.txt")]
+    [InlineData("/readme.txt")]
+    [InlineData("notes/")]
+    [InlineData("notes//readme.txt")]
+    [InlineData("C:/readme.txt")]
+    [InlineData("read\u0000me.txt")]
+    public void ThrowsForAnInvalidUnusedFilePath(string path)
+    {
+        Assert.Throws<InvalidDataException>(() => ModDirectoryLayout.NormalizeUnusedFilePath(path));
+    }
+
     [Theory]
     [InlineData("image/png", ".png")]
     [InlineData("IMAGE/JPEG", ".jpg")]

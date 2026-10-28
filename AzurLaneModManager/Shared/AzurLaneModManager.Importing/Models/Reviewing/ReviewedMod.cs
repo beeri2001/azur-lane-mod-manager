@@ -6,8 +6,8 @@ namespace AzurLaneModManager.Importing.Models.Reviewing;
 /// <summary>
 /// A proposed mod as the user reviews it. They change its draft (<see cref="Draft"/>, the proposal's own
 /// <see cref="ProposedMod.ModDraft"/>, which is what is sent to the mod server): its name, ships, category and
-/// subcategory. Besides that, whether it is imported at all, and, for a mod that needs it (<see cref="NeedsCheck"/>),
-/// whether they checked it.
+/// subcategory. Besides that, whether it is imported at all, whether its unused files are kept with it
+/// (<see cref="KeepsUnusedFiles"/>), and, for a mod that needs it (<see cref="NeedsCheck"/>), whether they checked it.
 /// </summary>
 public sealed class ReviewedMod
 {
@@ -55,6 +55,21 @@ public sealed class ReviewedMod
     /// The mod's files, each where its bundle says it goes.
     /// </summary>
     public IReadOnlyList<ProposedFile> Files => ProposedMod.Files;
+
+    /// <summary>
+    /// Whether the mod's directory holds files it does not install (<see cref="ProposedMod.UnusedFilePaths"/>).
+    /// </summary>
+    public bool HasUnusedFiles => ProposedMod.UnusedFilePaths.Count > 0;
+
+    /// <summary>
+    /// Whether the mod's unused files are uploaded and kept with it; true until the user leaves them out, as a draft that
+    /// announces none of them says.
+    /// </summary>
+    public bool KeepsUnusedFiles
+    {
+        get => !HasUnusedFiles || Draft.UnusedFilePaths.Count > 0;
+        set => Draft.UnusedFilePaths = value ? ProposedMod.UnusedFilePaths.ToList() : [];
+    }
 
     public ReviewedMod(ProposedMod proposedMod)
     {

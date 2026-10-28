@@ -65,6 +65,42 @@ public sealed class OwnFormatTests
         Assert.Equal((0.25, 0.75, 1.5, 2.0), (draft.PreviewPlacement.CardCenterX, draft.PreviewPlacement.CardCenterY, draft.PreviewPlacement.CardZoom, draft.PreviewPlacement.DetailsZoom));
     }
 
+    // The export writes a mod's unused files into its "unused" directory and lists them (user, 2026-10-28): they come
+    // back at their own paths. A file the metadata file does not list is kept too, at its path in the mod's directory.
+    [Fact]
+    public async Task AnExportedModGetsItsUnusedFilesBack()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Image($"{BelfastDirectory}/preview.png")
+            .Text($"{BelfastDirectory}/unused/notes/readme.txt")
+            .Image($"{BelfastDirectory}/unused/p.png")
+            .Text($"{BelfastDirectory}/extra.txt");
+        ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2");
+        file.UnusedFiles = [CreateUnusedEntry(tree, BelfastDirectory, "notes/readme.txt"), CreateUnusedEntry(tree, BelfastDirectory, "p.png")];
+        await WriteAsync(tree, BelfastDirectory, file);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        IEnumerable<(string, ImportIssueKind, ImportIssueReason)> issueQuery =
+            from issue in plan.Issues
+            orderby issue.Path
+            select (issue.Path, issue.Kind, issue.Reason);
+
+        List<(string, ImportIssueKind, ImportIssueReason)> issues = issueQuery.ToList();
+
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal(["extra.txt", "notes/readme.txt", "p.png"], mod.UnusedFilePaths);
+        Assert.Equal(tree.GetFullPath($"{BelfastDirectory}/unused/notes/readme.txt"), Path.GetFullPath(mod.GetUnusedFileSourcePath("notes/readme.txt")));
+        Assert.Equal(
+        [
+            (tree.GetFullPath($"{BelfastDirectory}/extra.txt"), ImportIssueKind.NotRecognized, ImportIssueReason.NotInMetadataFile),
+            (tree.GetFullPath($"{BelfastDirectory}/unused/notes/readme.txt"), ImportIssueKind.Ignored, ImportIssueReason.UnusedInMetadataFile),
+            (tree.GetFullPath($"{BelfastDirectory}/unused/p.png"), ImportIssueKind.Ignored, ImportIssueReason.UnusedInMetadataFile)
+        ],
+        issues);
+    }
+
     // The user decided (2026-10-28): the type and the animation follow from the files, also in the suite's own format;
     // the tags are the user's own words, and stay as the metadata file has them.
     [Fact]
@@ -262,6 +298,19 @@ public sealed class OwnFormatTests
         return new ModMetadataFileEntry
         {
             TargetPath = $"AssetBundles/{relativePath}",
+            ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)),
+            ContentLength = content.Length
+        };
+    }
+
+    // An unused file at its place under the mod's "unused" directory, as it is now.
+    private static ModMetadataFileUnusedEntry CreateUnusedEntry(DirectoryTreeBuilder tree, string modDirectory, string path)
+    {
+        byte[] content = File.ReadAllBytes(tree.GetFullPath($"{modDirectory}/unused/{path}"));
+
+        return new ModMetadataFileUnusedEntry
+        {
+            Path = path,
             ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)),
             ContentLength = content.Length
         };

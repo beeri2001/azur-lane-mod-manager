@@ -91,18 +91,26 @@ write through it rather than holding their own independent copies of the truth. 
      preview (PNG or JPEG only, no size limit either, kept as `preview.<extension>`, no hash, `204`), and only when the
      draft announced one; a preview can be larger than the web server's default limit of 30 MB too (seen 2026-10-18). (The
      routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
+     `PUT /mods/{modId}/draft/unused-files/{path}` does the same for one of the unused files the start announced
+     (`ModDraftStart.UnusedFilePaths`, since 2026-10-28: files that came with the mod but are never installed, at their
+     path inside the mod's directory), answering a `ModDraftUnusedFile`. They are kept in the mod's `unused` directory
+     (`ModDirectoryLayout.UnusedDirectoryName`, which no game path may start with), and the start answers `400` for a
+     path that is empty or leaves that directory, or the same path twice ignoring letter case
+     (`UploadModDraftUnusedFileRequest`). `GET /mods/{modId}/unused-files/{fileId}` gives one back
+     (`GetModUnusedFileRequest`); the phone never asks for them, as they are not installed.
   `PUT /mods/{modId}/draft` with a `ModDraftStart` changes a draft's details after its start (since 2026-10-21, so a
      client can go on with a draft after the mod changed): checked as a start is, `204`. A file still announced keeps
      what arrived for it (its path matched ignoring letter case), a new one is missing until it is sent, and one no
      longer announced goes with what arrived for it; so do a preview and a card image no longer announced. A new name
      must not be a mod's or another draft's (`409`) and renames the draft's directory. `404` for an unknown draft;
      `409` while a file of it is being received, or it is being committed or changed (`UpdateModDraftRequest`).
-  3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
+  3. `POST /mods/{modId}/draft/commit` checks that every announced file and unused file (and the preview) has arrived and adds the mod
      to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
   files first, and when one cannot be deleted (in use) the mod stays in the catalog and the answer is `409`, so it can be sent
   again; `404` for an unknown mod. A mod exists in the catalog only after the commit. Drafts are **kept in the catalog
-  database**, in their own tables (`ModDrafts`, `ModDraftFiles`, apart from `Mods` and `ModFiles`), so a draft survives an Api
+  database**, in their own tables (`ModDrafts`, `ModDraftFiles`, `ModDraftUnusedFiles`, apart from `Mods`, `ModFiles` and
+  `ModUnusedFiles`), so a draft survives an Api
   restart and waits until it is committed or cancelled; drafts never expire. `Mod` and `ModDraft` share their description
   through an abstract `ModMetadata` (mapped as table per concrete type), so no query for mods can return a draft, and the
   stale-directory cleanup counts a draft's directory as pointed to, like a mod's. The commit is one database transaction: the mod
@@ -121,11 +129,16 @@ write through it rather than holding their own independent copies of the truth. 
   1. `POST /mods/{modId}/edit` with `ModEditStart`: the mod as it should be afterwards, its metadata (all of it, changed
      or not), the game paths of the files it keeps as they are (`KeptFilePaths`), the game paths of the files that get new
      content or are new (`UploadedFilePaths`), and what happens to the preview (`ModPreviewChange`: `Keep`, `Replace`,
-     `Remove`). Every file of the mod in neither list is removed. Answers `201`; `404` for an unknown mod; `409` when the mod
-     is already being edited or another mod or a draft has the name; `400` for no name, no category, no files, a kept path
-     the mod does not have, an uploaded path that is not valid, or a path both kept and uploaded.
-  2. `PUT /mods/{modId}/edit/files/{game path}` and `PUT /mods/{modId}/edit/preview` upload the new content, as for a draft
-     (answering a `ModEditFile` with the hash and length, and `204`). They wait in the mod's own directory, in its `.edit`
+     `Remove`). Every file of the mod in neither list is removed. The unused files work the other way round (since
+     2026-10-28): `RemovedUnusedFilePaths` names the ones the edit removes, `UploadedUnusedFilePaths` the ones that get new
+     content or are new, and every other unused file stays as it is, so a client that knows nothing of them never drops
+     them. Answers `201`; `404` for an unknown mod; `409` when the mod is already being edited or another mod or a draft
+     has the name; `400` for no name, no category, no files, a kept path the mod does not have, an uploaded path that is
+     not valid, or a path both kept and uploaded; and as much for the unused files (a removed path the mod does not have,
+     an uploaded path that would leave the `unused` directory or comes twice, a path both removed and uploaded).
+  2. `PUT /mods/{modId}/edit/files/{game path}`, `PUT /mods/{modId}/edit/unused-files/{path}` and
+     `PUT /mods/{modId}/edit/preview` upload the new content, as for a draft (answering a `ModEditFile` or a
+     `ModEditUnusedFile` with the hash and length, and `204`). They wait in the mod's own directory, in its `.edit`
      directory (`ModDirectoryLayout.EditDirectoryName`, which no game path may start with), so the mod stays as it is and
      phones can keep downloading it.
   3. `POST /mods/{modId}/edit/commit` applies the edit (`ModLibraryStorage.ApplyEdit`): the new files replace or join the
@@ -133,15 +146,15 @@ write through it rather than holding their own independent copies of the truth. 
      the mod's directory is renamed when its name changed (also when only the letter case changed). Then the catalog
      entry is updated with `Revision` + 1, so the phones fetch the mod again (their sync already renames the directory,
      downloads the changed files and deletes the removed ones). An uploaded file becomes a new `ModFile` (a new id); a kept
-     file keeps its id. Answers `200` with the `Mod`, or `409` with what is missing, when the name was taken in the
+     file keeps its id; the same goes for the unused files, and a duplicate copies them too. Answers `200` with the `Mod`, or `409` with what is missing, when the name was taken in the
      meantime, or when a file could not be changed (in use): every step checks whether it was done already, so the commit
      can simply be sent again.
   `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory
   only** (decided 2026-10-16): it takes minutes from one desktop session, and new tables would not reach existing
   databases (`EnsureCreated`, no migrations). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
   deleted when the mod is edited next. A mod has one edit at a time. The requests are `StartModEditRequest`,
-  `UploadModEditFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and `CancelModEditRequest`. Tested in
-  `Edits/EditTests` and `Edits/EditRefusalTests`. A mod installed on the phone whose files change is still installed with
+  `UploadModEditFileRequest`, `UploadModEditUnusedFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and
+  `CancelModEditRequest`. Tested in `Edits/EditTests`, `Edits/EditUnusedFileTests` and `Edits/EditRefusalTests`. A mod installed on the phone whose files change is still installed with
   the old ones: see [Backlog/installed-outdated-state.md](Backlog/installed-outdated-state.md).
 - **Duplicating a mod** (built 2026-10-16, so the desktop app can save an edited mod as a new mod: it duplicates the mod,
   then edits the copy): `POST /mods/{modId}/duplicate` with `ModDuplicate` (the copy's name) copies the mod's files and

@@ -312,6 +312,79 @@
                 </Grid>
             </Border>
         </DataTemplate>
+
+        <!-- An unused file: its path in the mod's directory and size, with its badge and remove on the same line; under it
+             where a new or replaced file comes from. -->
+        <DataTemplate x:Key="UnusedFileTemplate"
+                      x:DataType="viewModels:UnusedFileRow">
+            <Border Padding="12,8,6,8"
+                    StrokeThickness="0"
+                    BackgroundColor="{x:Static theme:AppColors.DetailsField}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,Auto,Auto"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="6"
+                      RowSpacing="2">
+                    <Label LineBreakMode="WordWrap"
+                           VerticalOptions="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding Name}"
+                                      FontSize="13"
+                                      FontFamily="Consolas"
+                                      TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                <Span Text="   "
+                                      FontSize="13" />
+                                <Span Text="{Binding Details}"
+                                      FontSize="12"
+                                      TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Grid.Row="1"
+                           Grid.ColumnSpan="3"
+                           Text="{Binding Source}"
+                           IsVisible="{Binding HasSource}"
+                           FontSize="11"
+                           LineBreakMode="CharacterWrap"
+                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+
+                    <!--#region Badge and remove -->
+                    <Border Grid.Column="1"
+                            Padding="8,2"
+                            VerticalOptions="Center"
+                            StrokeThickness="0"
+                            IsVisible="{Binding HasBadge}"
+                            BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="8" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding Badge}"
+                               FontSize="11"
+                               TextColor="{x:Static theme:AppColors.DetailsChangesDot}" />
+                    </Border>
+                    <Label Grid.Column="2"
+                           Text="{x:Static theme:AppIcons.X}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="16"
+                           WidthRequest="30"
+                           HeightRequest="30"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                           SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveFile}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding RemoveUnusedFileCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
+                                                  CommandParameter="{Binding}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <!--#endregion -->
+                </Grid>
+            </Border>
+        </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
 
@@ -628,6 +701,54 @@
                                             BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding ChooseNewFilesCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
+                                               FontSize="13"
+                                               VerticalOptions="Center"
+                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region Unused files -->
+                    <!-- As the game files: each can be removed, and files dropped on the area below them, or chosen, are
+                         kept with the mod under their names; one of the same name gets the new content. -->
+                    <Border Style="{StaticResource DetailsCard}"
+                            IsEnabled="{Binding IsEditable}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding UnusedFilesTitle}"
+                                   Style="{StaticResource FieldName}" />
+                            <VerticalStackLayout Spacing="6"
+                                                 BindableLayout.ItemsSource="{Binding UnusedFiles}"
+                                                 BindableLayout.ItemTemplate="{StaticResource UnusedFileTemplate}" />
+                            <Border Padding="14,12"
+                                    Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                    StrokeThickness="1"
+                                    StrokeDashArray="4,3"
+                                    BackgroundColor="Transparent">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <DropGestureRecognizer DragOver="OnNewFilesDragOver"
+                                                           Drop="OnUnusedFilesDrop" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="10">
+                                    <Label Text="{x:Static texts:DisplayableText+ModEditing.UnusedFilesHint}"
+                                           FontSize="13"
+                                           VerticalOptions="Center"
+                                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource BarButton}"
+                                            HeightRequest="32"
+                                            Padding="12,0"
+                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ChooseUnusedFilesCommand}" />
                                         </Border.GestureRecognizers>
                                         <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
                                                FontSize="13"

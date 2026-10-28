@@ -34,7 +34,9 @@ public enum ModDetailsField
 
     Files = 30,
 
-    Preview = 31
+    Preview = 31,
+
+    UnusedFiles = 32
 
     #endregion
 }

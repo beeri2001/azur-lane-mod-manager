@@ -50,7 +50,8 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
         return TypedResults.Created($"/mods/{copy.Id}", await modCatalogStore.GetModAsync(copy.Id, cancellationToken) ?? copy);
     }
 
-    // The same mod under a new id and name, as if it was just imported: its files are new entries with the same content.
+    // The same mod under a new id and name, as if it was just imported: its files and unused files are new entries with
+    // the same content.
     private static Mod CreateCopy(Mod mod, string name)
     {
         Guid copyId = Guid.NewGuid();
@@ -59,6 +60,10 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
         IEnumerable<ModFile> query =
             from file in mod.Files
             select new ModFile { Id = Guid.NewGuid(), ModId = copyId, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
+
+        IEnumerable<ModUnusedFile> unusedFileQuery =
+            from file in mod.UnusedFiles
+            select new ModUnusedFile { Id = Guid.NewGuid(), ModId = copyId, Path = file.Path, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
 
         return new Mod
         {
@@ -77,7 +82,8 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
             PreviewPlacement = mod.PreviewPlacement.Copy(),
             LastChangedAt = now,
             Revision = 1,
-            Files = query.ToList()
+            Files = query.ToList(),
+            UnusedFiles = unusedFileQuery.ToList()
         };
     }
 }

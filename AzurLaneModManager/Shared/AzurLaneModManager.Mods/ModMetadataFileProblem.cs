@@ -77,4 +77,18 @@ public enum ModMetadataFileProblem
     PreviewMissing = 31,
 
     #endregion
+
+    #region The unused files
+
+    /// <summary>
+    /// An unused file's path that is not one (empty, or it would leave the unused directory).
+    /// </summary>
+    UnusedPathInvalid = 40,
+
+    /// <summary>
+    /// The same unused file's path is listed twice, letter case ignored.
+    /// </summary>
+    UnusedPathListedTwice = 41,
+
+    #endregion
 }

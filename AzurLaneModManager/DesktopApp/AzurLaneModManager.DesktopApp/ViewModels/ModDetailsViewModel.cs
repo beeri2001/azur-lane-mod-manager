@@ -21,8 +21,9 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// edit the page's own copy of the details (<see cref="EditedModDetails"/>), which is checked as the import review checks
 /// a mod (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
 /// Files can be added, each to the game path its bundle names (replacing the mod's file with that path), game files
-/// removed, and the preview replaced or removed; files and images come from Windows' pickers or are dropped on the page
-/// (<see cref="AddFilesAsync"/>, <see cref="ReplacePreviewAsync"/>), and the preview can be pasted from the clipboard
+/// removed, unused files added and removed, and the preview replaced or removed; files and images come from Windows'
+/// pickers or are dropped on the page (<see cref="AddFilesAsync"/>, <see cref="AddUnusedFilesAsync"/>,
+/// <see cref="ReplacePreviewAsync"/>), and the preview can be pasted from the clipboard
 /// (<see cref="PastePreviewCommand"/>). A card says what changed, with Discard, Save as
 /// new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
 /// them as a copy of the mod, which the page shows then. Leaving with changes asks first
@@ -61,7 +62,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModDetailsField.Source] = DisplayableText.ModEditing.FieldSource,
         [ModDetailsField.Tags] = DisplayableText.ModEditing.FieldTags,
         [ModDetailsField.Files] = DisplayableText.ModEditing.FieldFiles,
-        [ModDetailsField.Preview] = DisplayableText.ModEditing.FieldPreview
+        [ModDetailsField.Preview] = DisplayableText.ModEditing.FieldPreview,
+        [ModDetailsField.UnusedFiles] = DisplayableText.ModEditing.FieldUnusedFiles
     };
 
     private static readonly IReadOnlyDictionary<ModEditOutcome, string> SaveFailureTexts = new Dictionary<ModEditOutcome, string>
@@ -158,6 +160,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private string? _saveFailure;
     private string _gameFilesTitle = string.Empty;
     private IReadOnlyList<GameFileRow> _gameFiles = [];
+    private string _unusedFilesTitle = string.Empty;
+    private IReadOnlyList<UnusedFileRow> _unusedFiles = [];
 
     /// <summary>
     /// The mod's card, for its name and its placeholder colour.
@@ -383,6 +387,24 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// "Kept but not used · 3": the files kept with the mod that are never installed.
+    /// </summary>
+    public string UnusedFilesTitle
+    {
+        get => _unusedFilesTitle;
+        private set => SetProperty(ref _unusedFilesTitle, value);
+    }
+
+    /// <summary>
+    /// The unused files the mod will have, by path.
+    /// </summary>
+    public IReadOnlyList<UnusedFileRow> UnusedFiles
+    {
+        get => _unusedFiles;
+        private set => SetProperty(ref _unusedFiles, value);
+    }
+
+    /// <summary>
     /// Back to the library: the design's back button on the preview.
     /// With unsaved changes, it asks first.
     /// </summary>
@@ -425,6 +447,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// Remove the <see cref="GameFileRow"/> it is given from the mod.
     /// </summary>
     public ICommand RemoveFileCommand { get; }
+
+    /// <summary>
+    /// Choose files to keep with the mod as unused files, with Windows' picker.
+    /// </summary>
+    public ICommand ChooseUnusedFilesCommand { get; }
+
+    /// <summary>
+    /// Remove the <see cref="UnusedFileRow"/> it is given from the mod.
+    /// </summary>
+    public ICommand RemoveUnusedFileCommand { get; }
 
     /// <summary>
     /// Choose the image that replaces the preview, with Windows' picker.
@@ -520,6 +552,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         RemoveTagCommand = CreateCommand<string>("Removing a tag", RemoveTag);
         ChooseNewFilesCommand = CreateAsyncCommand("Choosing files to add to a mod", ChooseNewFilesAsync);
         RemoveFileCommand = CreateCommand<GameFileRow>("Removing a mod's file", RemoveFile);
+        ChooseUnusedFilesCommand = CreateAsyncCommand("Choosing unused files to add to a mod", ChooseUnusedFilesAsync);
+        RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>("Removing a mod's unused file", RemoveUnusedFile);
         ChoosePreviewCommand = CreateAsyncCommand("Choosing a mod's preview", ChoosePreviewAsync);
         RemovePreviewCommand = CreateCommand("Removing a mod's preview", RemovePreview);
         Ships = new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
@@ -612,6 +646,27 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Keep the files in <paramref name="paths"/>, dropped on the unused files' card or chosen, with the mod as unused
+    /// files, each under its name (<see cref="EditedModDetails.AddUnusedFile"/>); directories are left out.
+    /// </summary>
+    public async Task AddUnusedFilesAsync(IReadOnlyList<string> paths)
+    {
+        EditedModDetails? details = _details;
+        if (details is null || !IsEditable)
+            return;
+
+        List<string> files = await Task.Run(() => FindExistingFiles(paths));
+        if (!IsStillEditing(details))
+            return;
+
+        foreach (string file in files)
+            details.AddUnusedFile(file);
+
+        ShowUnusedFiles();
+        CheckDetails();
+    }
+
+    /// <summary>
     /// The first file in <paramref name="paths"/>, dropped on the preview's card or chosen, becomes the preview, when it
     /// is an image.
     /// </summary>
@@ -683,6 +738,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         Tags = _details?.Tags.ToList() ?? [];
         ShowKind();
         ShowFiles();
+        ShowUnusedFiles();
         ShowPreview();
         CheckDetails();
     }
@@ -694,10 +750,22 @@ public sealed class ModDetailsViewModel : ViewModelBase
         IEnumerable<GameFileRow> rowQuery =
             from file in _details?.Files ?? []
             orderby file.GameDirectory, file.FileName
-            select new GameFileRow(file, ReadSourceLength(file));
+            select new GameFileRow(file, ReadSourceLength(file.SourcePath));
 
         GameFiles = rowQuery.ToList();
         GameFilesTitle = DisplayableText.DesktopLibrary.GameFiles(_gameFiles.Count);
+    }
+
+    // By path, so a row keeps its place when its file is replaced.
+    private void ShowUnusedFiles()
+    {
+        IEnumerable<UnusedFileRow> rowQuery =
+            from file in _details?.UnusedFiles ?? []
+            orderby file.Path
+            select new UnusedFileRow(file, ReadSourceLength(file.SourcePath));
+
+        UnusedFiles = rowQuery.ToList();
+        UnusedFilesTitle = DisplayableText.DesktopLibrary.UnusedFiles(_unusedFiles.Count);
     }
 
     // The image as the edit leaves it: the mod server's, the one replacing it, or none.
@@ -1046,6 +1114,23 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
+    private async Task ChooseUnusedFilesAsync()
+    {
+        IReadOnlyList<string> paths = await _pathPicker.ChooseFilesAsync();
+        if (paths.Count > 0)
+            await AddUnusedFilesAsync(paths);
+    }
+
+    private void RemoveUnusedFile(UnusedFileRow row)
+    {
+        if (_details is null || !IsEditable)
+            return;
+
+        _details.RemoveUnusedFile(row.File);
+        ShowUnusedFiles();
+        CheckDetails();
+    }
+
     // The clipboard's image is handed on as a file, as a chosen one is; a pasted picture's file goes again when it was not
     // used.
     private async Task PastePreviewAsync()
@@ -1263,22 +1348,33 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowPreview();
     }
 
-    // The size of the file on this PC that gives the game file its new content; null when there is none, or it was moved
-    // or cannot be read.
-    private static long? ReadSourceLength(EditedModFile file)
+    // The size of the file on this PC that gives a file its new content; null when there is none, or it was moved or
+    // cannot be read.
+    private static long? ReadSourceLength(string? sourcePath)
     {
-        if (file.SourcePath is null)
+        if (sourcePath is null)
             return null;
 
         try
         {
-            FileInfo source = new FileInfo(file.SourcePath);
+            FileInfo source = new FileInfo(sourcePath);
             return source.Exists ? source.Length : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             return null;
         }
+    }
+
+    // The paths that are files; directories, and what is gone, are left out.
+    private static List<string> FindExistingFiles(IReadOnlyList<string> paths)
+    {
+        IEnumerable<string> query =
+            from path in paths
+            where File.Exists(path)
+            select path;
+
+        return query.ToList();
     }
 
     private static List<string> SplitAuthors(string authors)

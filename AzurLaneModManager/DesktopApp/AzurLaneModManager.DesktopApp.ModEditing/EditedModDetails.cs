@@ -5,15 +5,16 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.DesktopApp.ModEditing;
 
 /// <summary>
-/// The details of a mod as its details page edits them, its files and preview among them: a copy of the catalog's, which
-/// stays as it is until the edit is saved. Says which details differ from the mod's (<see cref="FindChanges"/>), what
-/// keeps the files from being saved (<see cref="FindFileProblems"/>) and what to send to save them
-/// (<see cref="ToEditStart"/>). Spaces around the name and the source are not sent and are no change, and an empty source
+/// The details of a mod as its details page edits them, its files, unused files and preview among them: a copy of the
+/// catalog's, which stays as it is until the edit is saved. Says which details differ from the mod's
+/// (<see cref="FindChanges"/>), what keeps the files from being saved (<see cref="FindFileProblems"/>) and what to send to
+/// save them (<see cref="ToEditStart"/>). Spaces around the name and the source are not sent and are no change, and an empty source
 /// or subcategory is none.
 /// </summary>
 public sealed class EditedModDetails
 {
     private readonly List<EditedModFile> _files;
+    private readonly List<EditedUnusedFile> _unusedFiles;
 
     /// <summary>
     /// The mod as the catalog had it when the editing started.
@@ -43,6 +44,11 @@ public sealed class EditedModDetails
     /// The files the mod will have, in the order of the mod's, then the gained files in the order they were added.
     /// </summary>
     public IReadOnlyList<EditedModFile> Files => _files;
+
+    /// <summary>
+    /// The unused files the mod will have, in the order of the mod's, then the gained ones in the order they were added.
+    /// </summary>
+    public IReadOnlyList<EditedUnusedFile> UnusedFiles => _unusedFiles;
 
     public ModPreviewChange PreviewChange { get; private set; }
 
@@ -74,7 +80,12 @@ public sealed class EditedModDetails
             from file in mod.Files
             select EditedModFile.Factory.ForModFile(file);
 
+        IEnumerable<EditedUnusedFile> unusedFileQuery =
+            from file in mod.UnusedFiles
+            select EditedUnusedFile.Factory.ForModFile(file);
+
         _files = fileQuery.ToList();
+        _unusedFiles = unusedFileQuery.ToList();
     }
 
     /// <summary>
@@ -132,6 +143,36 @@ public sealed class EditedModDetails
 
     public void RemoveFile(EditedModFile file) =>
         _files.Remove(file);
+
+    /// <summary>
+    /// Add the file at <paramref name="sourcePath"/> on this PC as an unused file, under its name at the top of the mod's
+    /// unused files. One of that name, letter case ignored as the mod server does, gets its content instead and keeps its
+    /// spelling, also one of the mod's that was removed: the mod server takes no path as both removed and sent.
+    /// </summary>
+    public void AddUnusedFile(string sourcePath)
+    {
+        string path = Path.GetFileName(sourcePath);
+        EditedUnusedFile? existingFile = _unusedFiles.FirstOrDefault(file => string.Equals(file.Path, path, StringComparison.OrdinalIgnoreCase));
+        if (existingFile is not null)
+        {
+            existingFile.Replace(sourcePath);
+            return;
+        }
+
+        ModUnusedFile? removedFile = Mod.UnusedFiles.FirstOrDefault(file => string.Equals(file.Path, path, StringComparison.OrdinalIgnoreCase));
+        if (removedFile is null)
+        {
+            _unusedFiles.Add(EditedUnusedFile.Factory.ForSource(sourcePath));
+            return;
+        }
+
+        EditedUnusedFile restoredFile = EditedUnusedFile.Factory.ForModFile(removedFile);
+        restoredFile.Replace(sourcePath);
+        _unusedFiles.Add(restoredFile);
+    }
+
+    public void RemoveUnusedFile(EditedUnusedFile file) =>
+        _unusedFiles.Remove(file);
 
     /// <summary>
     /// Give a skin that has no ship the one its bundles name (<see cref="SkinShipFinder"/>), as the importer does; the
@@ -241,12 +282,16 @@ public sealed class EditedModDetails
         if (PreviewChange != ModPreviewChange.Keep)
             changes.Add(ModDetailsField.Preview);
 
+        if (_unusedFiles.Count != Mod.UnusedFiles.Count || _unusedFiles.Any(file => file.SourcePath is not null))
+            changes.Add(ModDetailsField.UnusedFiles);
+
         return changes;
     }
 
     /// <summary>
     /// The start of an edit that saves these details: the files kept as they are, those sent from this PC (a removed file
-    /// is in neither), and what happens to the preview and its placement.
+    /// is in neither), the unused files removed and those sent (the others stay), and what happens to the preview and its
+    /// placement.
     /// </summary>
     /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="FindFileProblems"/>).</exception>
     public ModEditStart ToEditStart()
@@ -262,8 +307,20 @@ public sealed class EditedModDetails
             where file.SourcePath is not null
             select file.TargetPath ?? throw new InvalidOperationException($"'{file.FileName}' is no usable game file.");
 
+        IEnumerable<string> removedUnusedPathQuery =
+            from original in Mod.UnusedFiles
+            where !_unusedFiles.Any(file => file.Original == original)
+            select original.Path;
+
+        IEnumerable<string> uploadedUnusedPathQuery =
+            from file in _unusedFiles
+            where file.SourcePath is not null
+            select file.Path;
+
         List<string> keptPaths = keptPathQuery.ToList();
         List<string> uploadedPaths = uploadedPathQuery.ToList();
+        List<string> removedUnusedPaths = removedUnusedPathQuery.ToList();
+        List<string> uploadedUnusedPaths = uploadedUnusedPathQuery.ToList();
 
         return new ModEditStart
         {
@@ -277,6 +334,8 @@ public sealed class EditedModDetails
             Tags = Tags.ToList(),
             KeptFilePaths = keptPaths,
             UploadedFilePaths = uploadedPaths,
+            RemovedUnusedFilePaths = removedUnusedPaths,
+            UploadedUnusedFilePaths = uploadedUnusedPaths,
             PreviewChange = PreviewChange,
             // The placement belongs to the preview: a new one starts filled and centred. The mod server removes the card
             // image with the preview it was made from.

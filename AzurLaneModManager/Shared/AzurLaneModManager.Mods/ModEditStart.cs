@@ -37,6 +37,18 @@ public class ModEditStart
     /// </summary>
     public List<string> UploadedFilePaths { get; set; } = [];
 
+    /// <summary>
+    /// The paths of the mod's unused files that the edit removes (see <see cref="ModUnusedFile.Path"/>). Unlike its files,
+    /// a mod's unused files that the edit does not name stay as they are.
+    /// </summary>
+    public List<string> RemovedUnusedFilePaths { get; set; } = [];
+
+    /// <summary>
+    /// The paths of the unused files that will be uploaded for the edit: a path the mod already has gets new content, any
+    /// other path is an unused file the mod gains. The edit can only be committed when every one of them has arrived.
+    /// </summary>
+    public List<string> UploadedUnusedFilePaths { get; set; } = [];
+
     public ModPreviewChange PreviewChange { get; set; } = ModPreviewChange.Keep;
 
     /// <summary>

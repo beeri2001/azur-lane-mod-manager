@@ -7,7 +7,7 @@ namespace AzurLaneModManager.Api.Edits;
 
 /// <summary>
 /// Changes a mod in steps, like a draft adds one: start an edit (the mod as it should be afterwards), one request per new
-/// file (and one each for a new preview and a new card image), then commit. Until the commit the mod stays as it is, so
+/// file and new unused file (and one each for a new preview and a new card image), then commit. Until the commit the mod stays as it is, so
 /// phones can keep downloading it; the new files wait in the mod's <see cref="ModDirectoryLayout.EditDirectoryName"/>
 /// directory. An edit is kept in memory only (an edit lost to a restart leaves the mod as it was), and a mod has one edit
 /// at a time.
@@ -42,10 +42,11 @@ public sealed class ModEditService
         ModEditStart checkedStart = CheckStart(start, mod);
         List<string> keptFilePaths = FindKeptFilePaths(mod, checkedStart.KeptFilePaths);
         List<string> removedFilePaths = FindRemovedFilePaths(mod, keptFilePaths, checkedStart.UploadedFilePaths);
+        List<string> removedUnusedFilePaths = FindRemovedUnusedFilePaths(mod, checkedStart.RemovedUnusedFilePaths);
 
         await CheckNameIsFreeAsync(modId, checkedStart.Name, cancellationToken);
 
-        ModEdit edit = new ModEdit(checkedStart, keptFilePaths, removedFilePaths);
+        ModEdit edit = new ModEdit(checkedStart, keptFilePaths, removedFilePaths, removedUnusedFilePaths);
         if (!_edits.TryAdd(modId, edit))
             throw new ModEditException(StatusCodes.Status409Conflict, $"'{mod.Name}' is already being edited.");
 
@@ -84,6 +85,37 @@ public sealed class ModEditService
             (string hash, long length) = await _modLibraryStorage.SaveEditFileAsync(mod, uploadedPath, content, cancellationToken);
             ModEditFile file = new ModEditFile { TargetPath = uploadedPath, ContentHash = hash, ContentLength = length };
             edit.MarkFileReceived(file);
+
+            return file;
+        }
+        finally
+        {
+            edit.Activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Store the content of one of the unused files the edit announced, hashing it while it is written. Sending a file again
+    /// replaces it.
+    /// </summary>
+    /// <exception cref="ModEditException">
+    /// The mod is not being edited (404), the edit did not announce the file (400), or it is being committed (409).
+    /// </exception>
+    public async Task<ModEditUnusedFile> SaveUnusedFileAsync(Guid modId, string path, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModEdit edit = GetEdit(modId);
+        string uploadedPath = edit.FindUploadedUnusedPath(path)
+            ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{path}' is not one of the unused files this edit announced.");
+        Mod mod = await GetModAsync(modId, cancellationToken);
+
+        edit.Activity.EnterRequest();
+        try
+        {
+            RefuseWhenCommitting(edit);
+
+            (string hash, long length) = await _modLibraryStorage.SaveEditUnusedFileAsync(mod, uploadedPath, content, cancellationToken);
+            ModEditUnusedFile file = new ModEditUnusedFile { Path = uploadedPath, ContentHash = hash, ContentLength = length };
+            edit.MarkUnusedFileReceived(file);
 
             return file;
         }
@@ -263,7 +295,15 @@ public sealed class ModEditService
     {
         try
         {
-            _modLibraryStorage.ApplyEdit(mod, edit.Start.Name, edit.Start.UploadedFilePaths, edit.RemovedFilePaths, edit.Start.PreviewChange, edit.Start.CardImageChange);
+            _modLibraryStorage.ApplyEdit(
+                mod,
+                edit.Start.Name,
+                edit.Start.UploadedFilePaths,
+                edit.RemovedFilePaths,
+                edit.Start.UploadedUnusedFilePaths,
+                edit.RemovedUnusedFilePaths,
+                edit.Start.PreviewChange,
+                edit.Start.CardImageChange);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -310,6 +350,14 @@ public sealed class ModEditService
                 throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is both kept and uploaded.");
         }
 
+        List<string> uploadedUnusedFilePaths = CheckUploadedUnusedFilePaths(start.UploadedUnusedFilePaths, mod);
+
+        foreach (string removedPath in start.RemovedUnusedFilePaths)
+        {
+            if (uploadedUnusedFilePaths.Contains(removedPath, StringComparer.OrdinalIgnoreCase))
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{removedPath}' is both removed and uploaded.");
+        }
+
         return new ModEditStart
         {
             Name = name,
@@ -322,6 +370,8 @@ public sealed class ModEditService
             Tags = start.Tags.ToList(),
             KeptFilePaths = start.KeptFilePaths.ToList(),
             UploadedFilePaths = uploadedFilePaths,
+            RemovedUnusedFilePaths = start.RemovedUnusedFilePaths.ToList(),
+            UploadedUnusedFilePaths = uploadedUnusedFilePaths,
             PreviewChange = start.PreviewChange,
             CardImageChange = cardImageChange,
             PreviewPlacement = start.PreviewPlacement.Copy()
@@ -353,6 +403,34 @@ public sealed class ModEditService
         return filePaths;
     }
 
+    // Like the uploaded files' paths, and each one is spelled as the mod has it when the mod has it already, so its new
+    // content takes the place of the old.
+    private static List<string> CheckUploadedUnusedFilePaths(IEnumerable<string> announcedPaths, Mod mod)
+    {
+        List<string> filePaths = [];
+
+        foreach (string announcedPath in announcedPaths)
+        {
+            string path;
+            try
+            {
+                path = ModDirectoryLayout.NormalizeUnusedFilePath(announcedPath);
+            }
+            catch (InvalidDataException exception)
+            {
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{announcedPath}' is not a valid path for an unused file: {exception.Message}");
+            }
+
+            if (filePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{announcedPath}' is announced twice.");
+
+            ModUnusedFile? existingFile = mod.UnusedFiles.FirstOrDefault(file => string.Equals(file.Path, path, StringComparison.OrdinalIgnoreCase));
+            filePaths.Add(existingFile?.Path ?? path);
+        }
+
+        return filePaths;
+    }
+
     // Each kept path must be one of the mod's files, once; it is spelled as the mod has it.
     private static List<string> FindKeptFilePaths(Mod mod, IEnumerable<string> keptPaths)
     {
@@ -367,6 +445,25 @@ public sealed class ModEditService
                 throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is kept twice.");
 
             filePaths.Add(file.TargetPath);
+        }
+
+        return filePaths;
+    }
+
+    // Each removed path must be one of the mod's unused files, once; it is spelled as the mod has it.
+    private static List<string> FindRemovedUnusedFilePaths(Mod mod, IEnumerable<string> removedPaths)
+    {
+        List<string> filePaths = [];
+
+        foreach (string removedPath in removedPaths)
+        {
+            ModUnusedFile file = mod.UnusedFiles.FirstOrDefault(unusedFile => string.Equals(unusedFile.Path, removedPath, StringComparison.OrdinalIgnoreCase))
+                ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{removedPath}' is not one of the mod's unused files, so it cannot be removed.");
+
+            if (filePaths.Contains(file.Path))
+                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{removedPath}' is removed twice.");
+
+            filePaths.Add(file.Path);
         }
 
         return filePaths;
@@ -391,7 +488,14 @@ public sealed class ModEditService
             where edit.FindReceivedFile(path) is null
             select path;
 
-        List<string> missing = query.ToList();
+        IEnumerable<string> unusedFileQuery =
+            from path in edit.Start.UploadedUnusedFilePaths
+            where edit.FindReceivedUnusedFile(path) is null
+            select path;
+
+        List<string> missing = query
+            .Concat(unusedFileQuery)
+            .ToList();
 
         if (edit.Start.PreviewChange == ModPreviewChange.Replace && !edit.IsPreviewReceived)
             missing.Add("the preview image");
@@ -421,6 +525,21 @@ public sealed class ModEditService
             .Concat(uploadedFiles)
             .ToList();
 
+        IEnumerable<ModUnusedFile> keptUnusedFiles =
+            from file in mod.UnusedFiles
+            where !edit.RemovedUnusedFilePaths.Contains(file.Path)
+            where !edit.Start.UploadedUnusedFilePaths.Contains(file.Path)
+            select file;
+
+        IEnumerable<ModUnusedFile> uploadedUnusedFiles =
+            from path in edit.Start.UploadedUnusedFilePaths
+            let received = edit.FindReceivedUnusedFile(path)!
+            select new ModUnusedFile { Id = Guid.NewGuid(), ModId = mod.Id, Path = path, ContentHash = received.ContentHash, ContentLength = received.ContentLength };
+
+        List<ModUnusedFile> unusedFiles = keptUnusedFiles
+            .Concat(uploadedUnusedFiles)
+            .ToList();
+
         return new Mod
         {
             Id = mod.Id,
@@ -448,7 +567,8 @@ public sealed class ModEditService
             PreviewPlacement = edit.Start.PreviewPlacement.Copy(),
             LastChangedAt = DateTime.UtcNow,
             Revision = mod.Revision + 1,
-            Files = files
+            Files = files,
+            UnusedFiles = unusedFiles
         };
     }
 

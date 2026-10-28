@@ -30,6 +30,7 @@ public static partial class DisplayableText
         public const string SizeUnknown = "size unknown";
         public const string DropFilesHint = "Drop files or a mod's directory here to add them";
         public const string ChooseFiles = "Choose files";
+        public const string UnusedFilesHint = "Files kept with the mod but never installed: notes, other images, archives. Drop files here to add them";
         public const string DropAddCaption = "Add to the mod";
         public const string FilesNotAddedTitle = "Not added";
         public const string FilesNotAdded = "What was dropped or chosen could not be read.";
@@ -72,6 +73,7 @@ public static partial class DisplayableText
         public const string FieldTags = "tags";
         public const string FieldFiles = "game files";
         public const string FieldPreview = "preview";
+        public const string FieldUnusedFiles = "unused files";
 
         public const string Discard = "Discard";
         public const string Save = "Save";

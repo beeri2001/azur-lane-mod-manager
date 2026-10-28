@@ -31,13 +31,13 @@ public sealed class ModDraftService
     /// a draft with this id and name is that start's, and stays as it is. Returns whether the draft was opened now.
     /// </summary>
     /// <exception cref="ModDraftException">
-    /// The id is empty, or the metadata misses a name, a category or files, names a file that is not a game path,
-    /// announces a card image without a preview, or places the preview outside its limits (400); the id is another
-    /// draft's or a mod's, or the name is taken by a mod or another draft (409).
+    /// The id is empty, or the metadata misses a name, a category or files, names a file that is not a game path or an
+    /// unused file whose path would leave its directory, announces a card image without a preview, or places the preview
+    /// outside its limits (400); the id is another draft's or a mod's, or the name is taken by a mod or another draft (409).
     /// </exception>
     public async Task<bool> StartAsync(Guid modId, ModDraftStart start, CancellationToken cancellationToken = default)
     {
-        (string name, ModPreviewPlacement placement, List<string> filePaths) = CheckStart(modId, start);
+        (string name, ModPreviewPlacement placement, List<string> filePaths, List<string> unusedFilePaths) = CheckStart(modId, start);
 
         ModDraft? existingDraft = await _modDraftStore.GetDraftAsync(modId, cancellationToken);
         if (existingDraft is not null)
@@ -71,7 +71,8 @@ public sealed class ModDraftService
             ExpectsCardImage = start.HasCardImage,
             PreviewPlacement = placement.Copy(),
             LastActivityUtc = now,
-            Files = CreateDraftFiles(filePaths)
+            Files = CreateDraftFiles(filePaths),
+            UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
         };
 
         await _modDraftStore.AddDraftAsync(draft, cancellationToken);
@@ -81,19 +82,20 @@ public sealed class ModDraftService
 
     /// <summary>
     /// Change a draft's details to <paramref name="start"/>, checked as a start is, so a client that changed the mod since
-    /// its draft started can go on with it. The files still announced keep what arrived for them, a newly announced file
-    /// is missing until it is sent, and a file no longer announced goes with what arrived for it; so do a preview and a
-    /// card image no longer announced. A new name renames the draft's directory in the library.
+    /// its draft started can go on with it. The files and unused files still announced keep what arrived for them, a
+    /// newly announced one is missing until it is sent, and one no longer announced goes with what arrived for it; so do
+    /// a preview and a card image no longer announced. A new name renames the draft's directory in the library.
     /// </summary>
     /// <exception cref="ModDraftException">
-    /// The details miss a name, a category or files, name a file that is not a game path, announce a card image without
-    /// a preview, or place the preview outside its limits (400); there is no such draft (404); the new name is a mod's
-    /// or another draft's, or another directory has it already, a file is being received, the draft is being committed
-    /// or changed, or what it no longer announces could not be deleted (409).
+    /// The details miss a name, a category or files, name a file that is not a game path or an unused file whose path
+    /// would leave its directory, announce a card image without a preview, or place the preview outside its limits
+    /// (400); there is no such draft (404); the new name is a mod's or another draft's, or another directory has it
+    /// already, a file is being received, the draft is being committed or changed, or what it no longer announces could
+    /// not be deleted (409).
     /// </exception>
     public async Task UpdateAsync(Guid modId, ModDraftStart start, CancellationToken cancellationToken = default)
     {
-        (string name, ModPreviewPlacement placement, List<string> filePaths) = CheckStart(modId, start);
+        (string name, ModPreviewPlacement placement, List<string> filePaths, List<string> unusedFilePaths) = CheckStart(modId, start);
         await GetDraftAsync(modId, cancellationToken);
         ModDraftActivity activity = ClaimForDetailsChange(modId);
 
@@ -111,13 +113,19 @@ public sealed class ModDraftService
                 where !filePaths.Contains(file.TargetPath, StringComparer.OrdinalIgnoreCase)
                 select file.TargetPath;
 
+            IEnumerable<string> removedUnusedPathQuery =
+                from file in draft.UnusedFiles
+                where !unusedFilePaths.Contains(file.Path, StringComparer.OrdinalIgnoreCase)
+                select file.Path;
+
             List<string> removedPaths = removedPathQuery.ToList();
+            List<string> removedUnusedPaths = removedUnusedPathQuery.ToList();
             ModPreviewChange previewChange = start.HasPreviewImage ? ModPreviewChange.Keep : ModPreviewChange.Remove;
             ModPreviewChange cardImageChange = start.HasCardImage ? ModPreviewChange.Keep : ModPreviewChange.Remove;
 
             try
             {
-                _modLibraryStorage.ChangeDraft(draft, name, removedPaths, previewChange, cardImageChange);
+                _modLibraryStorage.ChangeDraft(draft, name, removedPaths, removedUnusedPaths, previewChange, cardImageChange);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -138,7 +146,8 @@ public sealed class ModDraftService
                 ExpectsPreview = start.HasPreviewImage,
                 ExpectsCardImage = start.HasCardImage,
                 PreviewPlacement = placement.Copy(),
-                Files = CreateDraftFiles(filePaths)
+                Files = CreateDraftFiles(filePaths),
+                UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
             };
 
             if (!await _modDraftStore.ChangeDraftAsync(changedDraft, cancellationToken))
@@ -172,6 +181,33 @@ public sealed class ModDraftService
 
             return await _modDraftStore.SaveDraftFileAsync(modId, announcedPath, hash, length, cancellationToken)
                 ?? throw new ModDraftException(StatusCodes.Status404NotFound, "The draft is gone (it was committed or cancelled while the file was received).");
+        }
+        finally
+        {
+            activity.LeaveRequest();
+        }
+    }
+
+    /// <summary>
+    /// Store one of the announced unused files, hashing it while it is written. Sending a file again replaces it.
+    /// </summary>
+    /// <exception cref="ModDraftException">
+    /// There is no such draft (404), the draft did not announce the file (400), or it is being committed or changed (409).
+    /// </exception>
+    public async Task<ModDraftUnusedFile> SaveUnusedFileAsync(Guid modId, string path, Stream content, CancellationToken cancellationToken = default)
+    {
+        ModDraftActivity activity = await EnterRequestAsync(modId, cancellationToken);
+        try
+        {
+            ModDraft draft = await GetDraftAsync(modId, cancellationToken);
+            ModDraftUnusedFile announcedFile = draft.UnusedFiles.FirstOrDefault(file => string.Equals(file.Path, path, StringComparison.OrdinalIgnoreCase))
+                ?? throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{path}' is not one of the unused files this draft announced.");
+            string announcedPath = announcedFile.Path;
+
+            (string hash, long length) = await _modLibraryStorage.SaveUnusedFileAsync(draft, announcedPath, content, cancellationToken);
+
+            return await _modDraftStore.SaveDraftUnusedFileAsync(modId, announcedPath, hash, length, cancellationToken)
+                ?? throw DraftGone();
         }
         finally
         {
@@ -351,7 +387,16 @@ public sealed class ModDraftService
         return query.ToList();
     }
 
-    // The mod the draft becomes: the same metadata under the same id, with the files that arrived.
+    private static List<ModDraftUnusedFile> CreateDraftUnusedFiles(List<string> unusedFilePaths)
+    {
+        IEnumerable<ModDraftUnusedFile> query =
+            from path in unusedFilePaths
+            select new ModDraftUnusedFile { Id = Guid.NewGuid(), Path = path };
+
+        return query.ToList();
+    }
+
+    // The mod the draft becomes: the same metadata under the same id, with the files and unused files that arrived.
     private static Mod CreateMod(ModDraft draft)
     {
         DateTime now = DateTime.UtcNow;
@@ -375,6 +420,9 @@ public sealed class ModDraftService
             Revision = 1,
             Files = draft.Files
                 .Select(file => new ModFile { Id = Guid.NewGuid(), ModId = draft.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value })
+                .ToList(),
+            UnusedFiles = draft.UnusedFiles
+                .Select(file => new ModUnusedFile { Id = Guid.NewGuid(), ModId = draft.Id, Path = file.Path, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value })
                 .ToList()
         };
     }
@@ -391,8 +439,9 @@ public sealed class ModDraftService
     }
 
     // What a start (or a change of a draft's details) must hold before anything is stored: its trimmed name, its
-    // placement (the middle when none was sent, as a new mod has) and its checked game paths.
-    private static (string Name, ModPreviewPlacement Placement, List<string> FilePaths) CheckStart(Guid modId, ModDraftStart start)
+    // placement (the middle when none was sent, as a new mod has), its checked game paths and its unused files' checked
+    // paths.
+    private static (string Name, ModPreviewPlacement Placement, List<string> FilePaths, List<string> UnusedFilePaths) CheckStart(Guid modId, ModDraftStart start)
     {
         if (modId == Guid.Empty)
             throw new ModDraftException(StatusCodes.Status400BadRequest, "The mod needs an id.");
@@ -414,7 +463,34 @@ public sealed class ModDraftService
         if (!placement.IsWithinLimits())
             throw new ModDraftException(StatusCodes.Status400BadRequest, "The preview's placement is outside its limits.");
 
-        return (name, placement, CheckFilePaths(start.FilePaths));
+        return (name, placement, CheckFilePaths(start.FilePaths), CheckUnusedFilePaths(start.UnusedFilePaths));
+    }
+
+    // An unused file's path is kept with / between its directories; one that would leave the directory, or that is
+    // announced twice, is refused before anything is stored.
+    private static List<string> CheckUnusedFilePaths(IEnumerable<string> announcedPaths)
+    {
+        List<string> unusedFilePaths = [];
+
+        foreach (string announcedPath in announcedPaths)
+        {
+            string path;
+            try
+            {
+                path = ModDirectoryLayout.NormalizeUnusedFilePath(announcedPath);
+            }
+            catch (InvalidDataException exception)
+            {
+                throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{announcedPath}' is not a valid path for an unused file: {exception.Message}");
+            }
+
+            if (unusedFilePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
+                throw new ModDraftException(StatusCodes.Status400BadRequest, $"The unused file '{path}' is announced twice.");
+
+            unusedFilePaths.Add(path);
+        }
+
+        return unusedFilePaths;
     }
 
     // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
@@ -449,7 +525,12 @@ public sealed class ModDraftService
             where !file.IsReceived
             select file.TargetPath;
 
-        List<string> missing = query.ToList();
+        IEnumerable<string> unusedQuery =
+            from file in draft.UnusedFiles
+            where !file.IsReceived
+            select file.Path;
+
+        List<string> missing = query.Concat(unusedQuery).ToList();
 
         if (draft.ExpectsPreview && !draft.PreviewReceived)
             missing.Add("the preview image");
@@ -470,7 +551,12 @@ public sealed class ModDraftService
             where _modLibraryStorage.FindFile(mod, file) is null
             select file.TargetPath;
 
-        List<string> missing = query.ToList();
+        IEnumerable<string> unusedQuery =
+            from file in mod.UnusedFiles
+            where _modLibraryStorage.FindUnusedFile(mod, file) is null
+            select file.Path;
+
+        List<string> missing = query.Concat(unusedQuery).ToList();
 
         if (mod.HasPreviewImage && _modLibraryStorage.FindPreview(mod) is null)
             missing.Add("the preview image");
