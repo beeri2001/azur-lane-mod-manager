@@ -102,7 +102,11 @@ public static partial class DisplayableText
                 : $"Uploaded {uploadedCount} of {totalCount} mods.";
 
         public const string LeftOutTitle = "Left out by the importer";
-        public const string LeftOutOfMod = "In its directory, but not imported";
+        public const string LeftOutOfMod = "Left out of the mod";
+        public const string UnusedFilesKept = "Included in mod directory, kept but not used";
+        public const string UnusedFilesLeftOut = "Included in mod directory, left out";
+        public const string KeepUnusedFiles = "Keep these files with the mod";
+        public const string LeftOutNotGameFile = "Not one of the mod's game files";
         public const string LeftOutIntro = "The files and directories that are in none of the proposed mods, and why.";
         public const string LeftOutNotRecognized = "Not recognized";
         public const string LeftOutNotRecognizedHint = "The importer does not know what these are: check that nothing you need is among them.";
@@ -211,6 +215,15 @@ public static partial class DisplayableText
             count == 1
                 ? $"1 of its files is not a usable game file and is left out (see below). Tick '{Approved}' to upload it without."
                 : $"{count} of its files are not usable game files and are left out (see below). Tick '{Approved}' to upload it without them.";
+
+        /// <summary>
+        /// What a mod asks that keeps files that cannot be among its game files: "1 of its files is not a usable game file:
+        /// it is kept with the mod, but not installed (see below). Tick 'Approved' to upload it so."
+        /// </summary>
+        public static string ProblemFilesKept(int count) =>
+            count == 1
+                ? $"1 of its files is not a usable game file: it is kept with the mod, but not installed (see below). Tick '{Approved}' to upload it so."
+                : $"{count} of its files are not usable game files: they are kept with the mod, but not installed (see below). Tick '{Approved}' to upload them so.";
 
         /// <summary>
         /// A change since the export: "1 file changed", "3 files changed".

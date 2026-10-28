@@ -61,6 +61,7 @@ public sealed class ReviewedModItem : ObservableObject
     private bool _isSelected;
     private ImageSource? _thumbnail;
     private bool _isCreatingPreview;
+    private readonly IReadOnlyList<ReviewedMod> _leftOutFileKeepers;
 
     public ReviewedMod Mod { get; }
 
@@ -156,7 +157,39 @@ public sealed class ReviewedModItem : ObservableObject
         DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths);
 
     /// <summary>
-    /// What the importer left out of the mod's own directory (notes, other images), by path within it.
+    /// The files in the mod's own directory that it does not install (notes, other images, damaged bundles), by path
+    /// within it: kept with the mod as its unused files unless the user leaves them out (<see cref="KeepsUnusedFiles"/>).
+    /// </summary>
+    public IReadOnlyList<LeftOutItem> UnusedFiles { get; }
+
+    public bool HasUnusedFiles => UnusedFiles.Count > 0;
+
+    /// <summary>
+    /// Whether the mod keeps its unused files (<see cref="ReviewedMod.KeepsUnusedFiles"/>); on until the user unticks it.
+    /// </summary>
+    public bool KeepsUnusedFiles
+    {
+        get => Mod.KeepsUnusedFiles;
+        set
+        {
+            if (Mod.KeepsUnusedFiles == value)
+                return;
+
+            Mod.KeepsUnusedFiles = value;
+            OnPropertyChanged(nameof(KeepsUnusedFiles));
+            OnPropertyChanged(nameof(UnusedFilesTitle));
+            OnChanged();
+        }
+    }
+
+    /// <summary>
+    /// "Included in mod directory, kept but not used", or "left out" once the user unticks them.
+    /// </summary>
+    public string UnusedFilesTitle => KeepsUnusedFiles ? DisplayableText.Import.UnusedFilesKept : DisplayableText.Import.UnusedFilesLeftOut;
+
+    /// <summary>
+    /// The mod's files that cannot be among its game files and that it does not keep, for a mod without a directory of
+    /// its own: by path within <see cref="SourcePath"/>.
     /// </summary>
     public IReadOnlyList<LeftOutItem> LeftOutFiles { get; }
 
@@ -230,10 +263,14 @@ public sealed class ReviewedModItem : ObservableObject
         set => SetProperty(ref _isCreatingPreview, value);
     }
 
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> leftOutFiles, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
+    // leftOutFileKeepers: for each of the mod's files that cannot be among its game files and that a mod keeps as an
+    // unused file, that mod: this one, or the one that keeps the name of the directory it was split from.
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
+        UnusedFiles = unusedFiles;
         LeftOutFiles = leftOutFiles;
+        _leftOutFileKeepers = leftOutFileKeepers;
         LastFailure = lastFailure;
 
         Ships = new ShipPicker(shipChooser, shipNameFormatter, ships, errorReporter);
@@ -274,8 +311,8 @@ public sealed class ReviewedModItem : ObservableObject
         OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
-    // A check says what the mod is checked for: a mod split from a dump its game-code name, files left out how many, an
-    // exported mod what changed since the export, in one line.
+    // A check says what the mod is checked for: a mod split from a dump its game-code name, files that are no usable game
+    // files how many it keeps and how many are left out, an exported mod what changed since the export, in one line.
     private string DescribeProblem(ModReviewProblem problem)
     {
         if (problem != ModReviewProblem.NotChecked)
@@ -289,7 +326,15 @@ public sealed class ReviewedModItem : ObservableObject
             reasons.Add(DisplayableText.Import.ProblemSplitByType);
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.FilesLeftOut))
-            reasons.Add(DisplayableText.Import.ProblemFilesLeftOut(Mod.ProposedMod.LeftOutFilePaths.Count));
+        {
+            int keptCount = CountKeptLeftOutFiles();
+            int leftOutCount = Mod.ProposedMod.LeftOutFilePaths.Count - keptCount;
+            if (keptCount > 0)
+                reasons.Add(DisplayableText.Import.ProblemFilesKept(keptCount));
+
+            if (leftOutCount > 0)
+                reasons.Add(DisplayableText.Import.ProblemFilesLeftOut(leftOutCount));
+        }
 
         List<string> changes = ListChangesSinceExport();
         if (changes.Count > 0)
@@ -297,6 +342,10 @@ public sealed class ReviewedModItem : ObservableObject
 
         return string.Join(" ", reasons);
     }
+
+    // The files that cannot be among the mod's game files and that a mod keeps as unused files, while it keeps them.
+    private int CountKeptLeftOutFiles() =>
+        _leftOutFileKeepers.Count(keeper => keeper.KeepsUnusedFiles);
 
     // What changed in an exported mod since the export; nothing for any other mod.
     private List<string> ListChangesSinceExport()

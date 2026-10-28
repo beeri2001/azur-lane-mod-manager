@@ -679,7 +679,38 @@
                     </Border>
                     <!--#endregion -->
 
-                    <!--#region What in its directory is not imported -->
+                    <!--#region What in its directory is not installed -->
+                    <!-- Kept with the mod unless unticked; the list fades once it is left out. -->
+                    <Border Style="{StaticResource Card}"
+                            Padding="14,12"
+                            IsVisible="{Binding SelectedMod.HasUnusedFiles}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding SelectedMod.UnusedFilesTitle}"
+                                   Style="{StaticResource SecondaryLabel}" />
+                            <HorizontalStackLayout Spacing="4">
+                                <CheckBox IsChecked="{Binding SelectedMod.KeepsUnusedFiles}"
+                                          Color="{x:Static theme:AppColors.AccentAction}"
+                                          VerticalOptions="Center" />
+                                <Label Text="{x:Static texts:DisplayableText+Import.KeepUnusedFiles}"
+                                       FontSize="14"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <VerticalStackLayout Spacing="8"
+                                                 BindableLayout.ItemsSource="{Binding SelectedMod.UnusedFiles}"
+                                                 BindableLayout.ItemTemplate="{StaticResource LeftOutItemTemplate}">
+                                <VerticalStackLayout.Triggers>
+                                    <DataTrigger TargetType="VerticalStackLayout"
+                                                 Binding="{Binding SelectedMod.KeepsUnusedFiles}"
+                                                 Value="False">
+                                        <Setter Property="Opacity" Value="0.5" />
+                                    </DataTrigger>
+                                </VerticalStackLayout.Triggers>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+
+                    <!--#region What of the mod is left out -->
                     <Border Style="{StaticResource Card}"
                             Padding="14,12"
                             IsVisible="{Binding SelectedMod.HasLeftOutFiles}">
