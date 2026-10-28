@@ -56,15 +56,18 @@ public sealed class ImportPlanner
 
         _scannedBundleReader = new ScannedBundleReader(bundleReader);
         _invalidGameFileFilter = new InvalidGameFileFilter(bundleReader);
-        _skinShipFinder = new SkinShipFinder(bundleNameParser);
+        PaintingGroupFinder paintingGroupFinder = new PaintingGroupFinder(bundleNameParser);
+        BundleGrouper bundleGrouper = new BundleGrouper(bundleNameParser, paintingGroupFinder);
+
+        _skinShipFinder = new SkinShipFinder(paintingGroupFinder);
 
         _rootRecognizers =
         [
             new InvalidModDirectoryRecognizer(),
             new VariantsRecognizer(modDirectoryReader, looseBundleRecognizer),
-            new MergedDumpRecognizer(modDirectoryReader, bundleNameParser),
+            new MergedDumpRecognizer(modDirectoryReader, bundleGrouper),
             new ModDirectoryRecognizer(modDirectoryReader),
-            new LooseGameDirectoryRecognizer(bundleNameParser),
+            new LooseGameDirectoryRecognizer(bundleGrouper),
             looseBundleRecognizer
         ];
         _recognizers = [new DirectoryWithoutBundlesRecognizer(), .. _rootRecognizers];
@@ -115,7 +118,7 @@ public sealed class ImportPlanner
             throw CreateNotFoundException(fullPath);
 
         ScannedDirectory readDirectory = _scannedBundleReader.ReadBundles(directory, progress, cancellationToken);
-        PlanDirectory(readDirectory, _rootRecognizers, plan, cancellationToken);
+        PlanDirectory(readDirectory, _rootRecognizers, ships, plan, cancellationToken);
 
         // Every layout's mods go through these, in this order: the split needs every file to have a type, and the
         // previews are only known to be without a mod once both have removed and added mods.
@@ -144,7 +147,7 @@ public sealed class ImportPlanner
     }
 
     // What no recognizer claims is not a mod by itself: its files get an issue, its subdirectories are searched further.
-    private void PlanDirectory(ScannedDirectory directory, IReadOnlyList<IDirectoryRecognizer> recognizers, ImportPlanBuilder plan, CancellationToken cancellationToken)
+    private void PlanDirectory(ScannedDirectory directory, IReadOnlyList<IDirectoryRecognizer> recognizers, ShipIndex ships, ImportPlanBuilder plan, CancellationToken cancellationToken)
     {
         if (_metadataFileRecognizer.TryRecognize(directory, plan, cancellationToken))
             return;
@@ -153,7 +156,7 @@ public sealed class ImportPlanner
 
         foreach (IDirectoryRecognizer recognizer in recognizers)
         {
-            recognizer.Recognize(claim, plan);
+            recognizer.Recognize(claim, ships, plan);
 
             if (claim.IsWhollyClaimed)
                 break;
@@ -163,7 +166,7 @@ public sealed class ImportPlanner
             plan.AddFileIssue(file, isInGameDirectory: false);
 
         foreach (ScannedDirectory subdirectory in claim.UnclaimedDirectories)
-            PlanDirectory(subdirectory, _recognizers, plan, cancellationToken);
+            PlanDirectory(subdirectory, _recognizers, ships, plan, cancellationToken);
     }
 
     private static IOException CreateNotFoundException(string fullPath)

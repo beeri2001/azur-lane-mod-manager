@@ -18,7 +18,7 @@ public sealed class ShipReviewTests
     public void ASkinWithoutAShipIsInvalid()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/gaoxiong_99");
+            .Bundle("Takao - Bunny/painting/unknownship_1");
         ReviewedMod mod = PlanSingleMod(tree);
 
         IReadOnlyList<ModReviewProblem> problems = Validate(mod);
@@ -69,7 +69,7 @@ public sealed class ShipReviewTests
     public void ASkinWithoutAShipThatIsLeftOutHasNoProblem()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/gaoxiong_99");
+            .Bundle("Takao - Bunny/painting/unknownship_1");
         ReviewedMod mod = PlanSingleMod(tree);
         mod.IsIncluded = false;
 

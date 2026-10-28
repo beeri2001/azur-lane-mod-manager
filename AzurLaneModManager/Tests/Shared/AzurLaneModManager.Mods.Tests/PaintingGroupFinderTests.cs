@@ -1,0 +1,93 @@
+using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Tests.Support;
+
+namespace AzurLaneModManager.Mods.Tests;
+
+public sealed class PaintingGroupFinderTests
+{
+    private readonly PaintingGroupFinder _finder = new PaintingGroupFinder(new BundleNameParser());
+
+    [Theory]
+    [InlineData("lituoliao_5_tex", "lituoliao_5", TestShips.Littorio)]
+    [InlineData("GaoXiong_4_n", "gaoxiong_4", TestShips.Takao)]
+    [InlineData("gaoxiong_4_front_tex", "gaoxiong_4", TestShips.Takao)]
+    [InlineData("tiancheng_cv_2_wjz", "tiancheng_cv_2", TestShips.AmagiCv)]
+    [InlineData("gaoxiong_4_1", "gaoxiong_4", TestShips.Takao)]
+    public void ABundleBelongsToTheLongestKnownPaintingKeyItsNameStartsWith(string bundleName, string expectedKey, int expectedShipId)
+    {
+        PaintingGroup group = _finder.Find(bundleName, TestShips.Index);
+
+        Assert.Equal(expectedKey, group.Key);
+        Assert.Equal(expectedShipId, group.ShipId);
+    }
+
+    [Theory]
+    [InlineData("gaoxiong_9_tex", "gaoxiong_9")]
+    [InlineData("gaoxiong_9_front", "gaoxiong_9")]
+    public void ANumberAfterAShipsDefaultKeyIsANewSkinOfThatShip(string bundleName, string expectedKey)
+    {
+        PaintingGroup group = _finder.Find(bundleName, TestShips.Index);
+
+        Assert.Equal(expectedKey, group.Key);
+        Assert.Equal(TestShips.Takao, group.ShipId);
+    }
+
+    [Fact]
+    public void AStoryVersionOfASkinBelongsToThatSkin()
+    {
+        PaintingGroup group = _finder.Find("npcgaoxiong_4_tex", TestShips.Index);
+
+        Assert.Equal("gaoxiong_4", group.Key);
+        Assert.Equal(TestShips.Takao, group.ShipId);
+    }
+
+    [Theory]
+    [InlineData("lingyangzhe1_2_tex", "lingyangzhe1")]
+    [InlineData("shiyan_1", "shiyan")]
+    [InlineData("unknownship", "unknownship")]
+    public void ABundleNoKnownKeyStartsBelongsToItsCharacterWithoutAShip(string bundleName, string expectedKey)
+    {
+        PaintingGroup group = _finder.Find(bundleName, TestShips.Index);
+
+        Assert.Equal(expectedKey, group.Key);
+        Assert.Null(group.ShipId);
+    }
+
+    [Fact]
+    public void WithoutShipsABundleBelongsToItsBaseName()
+    {
+        PaintingGroup group = _finder.Find("gaoxiong_4_tex", new ShipIndex([]));
+
+        Assert.Equal("gaoxiong_4", group.Key);
+        Assert.Null(group.ShipId);
+    }
+
+    [Fact]
+    public void AnUnknownBundleJoinsTheOnlySkinNextToItWithTheSameFirstWord()
+    {
+        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tiancheng_cv_2", "tiancheng_pt"], TestShips.Index);
+
+        Assert.Equal("tiancheng_cv_2", groups["tiancheng_pt"].Key);
+        Assert.Equal(TestShips.AmagiCv, groups["tiancheng_pt"].ShipId);
+    }
+
+    [Fact]
+    public void AnUnknownBundleNextToTwoSkinsWithTheSameFirstWordStaysOnItsOwn()
+    {
+        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tiancheng_cv", "tiancheng_cv_2", "tiancheng_pt"], TestShips.Index);
+
+        Assert.Equal("tiancheng_pt", groups["tiancheng_pt"].Key);
+        Assert.Null(groups["tiancheng_pt"].ShipId);
+    }
+
+    [Fact]
+    public void AnUnknownBundleWithAnotherFirstWordStaysOnItsOwn()
+    {
+        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["gaoxiong_4", "lingyangzhe1_1"], TestShips.Index);
+
+        Assert.Equal("lingyangzhe1", groups["lingyangzhe1_1"].Key);
+        Assert.Null(groups["lingyangzhe1_1"].ShipId);
+    }
+}

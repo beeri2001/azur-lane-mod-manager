@@ -4,25 +4,27 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Importing.Rules;
+using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
 /// Game directories loose in a mod-pack (layout C), also with extra words in their names ("spinepainting -New5"): their
-/// bundles are taken together, across all of them, and split into a mod per base name. So a mod-pack sorted per game
-/// directory gives one mod per skin, with its bundles from every game directory. Their subdirectories follow the rules of
-/// a mod directory: one without bundles gets an issue of its own, one with bundles makes its loose game directory invalid.
+/// bundles are taken together, across all of them, and split into a mod per group (<see cref="BundleGrouper"/>). So a
+/// mod-pack sorted per game directory gives one mod per skin, with its bundles from every game directory. Their
+/// subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, one with bundles
+/// makes its loose game directory invalid.
 /// </summary>
 internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {
-    private readonly BundleNameParser _bundleNameParser;
+    private readonly BundleGrouper _bundleGrouper;
 
-    internal LooseGameDirectoryRecognizer(BundleNameParser bundleNameParser)
+    internal LooseGameDirectoryRecognizer(BundleGrouper bundleGrouper)
     {
-        _bundleNameParser = bundleNameParser;
+        _bundleGrouper = bundleGrouper;
     }
 
-    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ShipIndex ships, ImportPlanBuilder plan)
     {
         IEnumerable<(ScannedDirectory GameDirectory, string GameDirectoryName)> gameDirectoryQuery =
             from subdirectory in directory.UnclaimedDirectories
@@ -62,12 +64,7 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
             from subdirectory in gameDirectory.GameDirectory.Directories
             select subdirectory;
 
-        IEnumerable<IGrouping<string, ProposedFile>> skinQuery =
-            from file in bundleQuery
-            group file by _bundleNameParser.GetBaseName(file.FileName) into skin
-            select skin;
-
-        List<IGrouping<string, ProposedFile>> skins = skinQuery.ToList();
+        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery, ships);
         List<ScannedFile> otherFiles = otherFileQuery.ToList();
         List<ScannedDirectory> directoriesWithoutBundles = directoryWithoutBundlesQuery.ToList();
 

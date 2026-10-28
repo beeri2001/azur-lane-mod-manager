@@ -44,7 +44,7 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 1. **Variants become separate mods**, named `<mod> (<variant directory>)`, for example `Massachusetts Party Dress (v1)`.
    Only one can be installed at a time; the existing conflict check on install already enforces that. Grouping them is
    for later ([mod-groups.md](Backlog/mod-groups.md)).
-2. **Dumps are split per ship**: bundles are grouped by their base name (see "Bundle names" below), one proposed mod per
+2. **Dumps are split per ship**: bundles are grouped by the skin they belong to (see "Bundle names" below), one proposed mod per
    group, marked for review because the names are game codes, not readable names.
 3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
    any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
@@ -78,11 +78,11 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
      variant, named after the mod alone.
    - *Loose game directory* (C): a directory whose name starts with a game directory name (`spinepainting -New5`) and holds
      bundles. Its subdirectories follow the rules of a mod directory (user, 2026-10-04): one without bundles gets an
-     issue of its own, one with bundles makes the loose game directory invalid. Loose game directories side by side in one directory are taken together and split by base name across all of
+     issue of its own, one with bundles makes the loose game directory invalid. Loose game directories side by side in one directory are taken together and split per skin ("Bundle names") across all of
      them (user, 2026-10-02), so a mod-pack sorted per game directory (`live2d/amagi_cv`, `shipyardicon/amagi_cv`,
      `paintingface/amagi_cv`) gives one mod per skin, even when other mods sit next to those directories. Such a mod's
      source path is the directory that holds the game directories.
-   - *Merged dump* (D): a mod directory whose usable bundles have more than one base name. A file that is not a usable
+   - *Merged dump* (D): a mod directory whose usable bundles belong to more than one skin ("Bundle names"). A file that is not a usable
      bundle makes no skin of its own, so a stray copy or a broken file never splits a mod.
    - *Loose bundle* (E): a bundle file that is not inside a game directory.
 4. **What cannot be a game file is left out** (`InvalidGameFileFilter`): a file without an extension that is not a Unity bundle
@@ -126,6 +126,21 @@ these part endings removed from the end, repeatedly: `_n`, `_tex`, `_rw`, `_hx`,
 `hemuhao_2_res` has `hemuhao_2`. Endings such as `_h`, `_g`, `_alter`, `_idol`, `_doa`, `_tolove`, `_cv_2` are skins
 of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
 
+Mods hold many more part endings than these (`_wjz`, `_front`, `_ex`, `_middle`, `_pt`, `_rw1`, `_shadow`, ...), so a
+dump's skin bundles are grouped by the game's ships when the planner has them (`PaintingGroupFinder` in Mods, used by
+`BundleGrouper`; user, 2026-10-28):
+- A bundle belongs to the longest painting key of a known skin its base name is or starts with, followed by `_`
+  (`weida_2_front_tex` belongs to `weida_2`, `tiancheng_cv_2_wjz` to `tiancheng_cv_2`; `shiyan` does not start with `shi`).
+- A number after a ship's own (default) key is a new skin of that ship, one the ships do not know yet (`weida_9_tex` is
+  the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
+- A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
+- A bundle that no ship has is a story character's painting, grouped without its trailing number (`lingyangzhe1_1` and
+  `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
+  word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
+- Bundles of other types (`loadingbg`) keep their base names, and without the ships every bundle is grouped by its base
+  name.
+The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
+
 ### Other rules carried over from today
 
 - Mod name: the directory name without trailing `[tags]`. Those tags are not used (user, 2026-10-03/04): a directory name
@@ -137,8 +152,8 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
   files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
   name and the preview, the others get their type added to the name, `ManualReviewReason.SplitByType`); a file in any
   other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
-  as it is not a type the manager supports yet. A bundle with another base name than its neighbours is split off as a
-  skin first (layout D), so this only applies to files that share a base name. This holds in every layout, a mod in
+  as it is not a type the manager supports yet. A bundle of another skin than its neighbours is split off as a
+  skin first (layout D), so this only applies to files of one skin. This holds in every layout, a mod in
   the suite's own format included: its metadata file no longer decides the category and subcategory (user,
   2026-10-28, [mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
 - Tags: none (user, 2026-10-28). Tags are the user's own words; the importer added `live2d` and `dynamic` from the
@@ -338,9 +353,9 @@ only need the right extension and a size), and the plan it must give. They are m
   image in the mod directory itself is not used. The tests for now expect an `ImportIssue` with
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
-- **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle's
-  base name is looked up as a skin's painting key in the ships the planner is given, and the skin gets that ship when every
-  bundle that names a known skin names the same ship. Any other mod gets no ship, and a mod in the suite's own format keeps
+- **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle
+  belongs to a known skin, or a new skin of a known ship, by the rules in "Bundle names" (since 2026-10-28), and the skin
+  gets that ship when every bundle that belongs to a ship belongs to the same one. Any other mod gets no ship, and a mod in the suite's own format keeps
   the ships of its metadata file. The mod's name is no longer read for a ship. Planned without the ships (the planner's
   overloads without a `ShipIndex`), no mod gets one. The review then wants exactly one ship for a skin
   (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
