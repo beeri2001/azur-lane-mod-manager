@@ -28,6 +28,7 @@ public static class ModEndpoints
             new CancelModDraftEndpoint(),
             new StartModEditEndpoint(),
             new UploadModEditFileEndpoint(),
+            new UploadModEditUnusedFileEndpoint(),
             new UploadModEditPreviewEndpoint(),
             new UploadModEditCardImageEndpoint(),
             new CommitModEditEndpoint(),

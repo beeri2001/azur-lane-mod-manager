@@ -200,8 +200,9 @@ public sealed class ModDraftService
         try
         {
             ModDraft draft = await GetDraftAsync(modId, cancellationToken);
-            string announcedPath = draft.UnusedFiles.Select(file => file.Path).FirstOrDefault(announced => string.Equals(announced, path, StringComparison.OrdinalIgnoreCase))
+            ModDraftUnusedFile announcedFile = draft.UnusedFiles.FirstOrDefault(file => string.Equals(file.Path, path, StringComparison.OrdinalIgnoreCase))
                 ?? throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{path}' is not one of the unused files this draft announced.");
+            string announcedPath = announcedFile.Path;
 
             (string hash, long length) = await _modLibraryStorage.SaveUnusedFileAsync(draft, announcedPath, content, cancellationToken);
 
