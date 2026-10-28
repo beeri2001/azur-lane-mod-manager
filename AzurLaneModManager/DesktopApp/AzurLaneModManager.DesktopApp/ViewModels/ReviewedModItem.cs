@@ -61,7 +61,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     private string? _problem;
     private bool _isSelected;
     private ImageSource? _thumbnail;
-    private bool _isCreatingPreview;
+    private bool _isPictureLoading;
     private readonly IReadOnlyList<ReviewedMod> _leftOutFileKeepers;
 
     public ReviewedMod Mod { get; }
@@ -258,13 +258,13 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public bool IsPreviewCreated => Mod.ProposedMod.IsPreviewCreated;
 
     /// <summary>
-    /// Whether a preview is being created from the mod's bundles, until its small picture is there; its picture shows as
-    /// loading meanwhile.
+    /// Whether the mod's small picture is still to come: its preview was found and the small picture is not made yet, or
+    /// a preview is being created from its bundles. Its picture shows as loading meanwhile.
     /// </summary>
-    public bool IsCreatingPreview
+    public bool IsPictureLoading
     {
-        get => _isCreatingPreview;
-        set => SetProperty(ref _isCreatingPreview, value);
+        get => _isPictureLoading;
+        set => SetProperty(ref _isPictureLoading, value);
     }
 
     // leftOutFileKeepers: for each of the mod's files that cannot be among its game files and that a mod keeps as an
