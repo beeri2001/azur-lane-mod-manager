@@ -207,7 +207,7 @@ public sealed class ProposedMod
     }
 
     // The target paths of the files the planner placed; one it has not placed yet has none, and is left out of the mod
-    // once the recognizers are done (BundlePlacer).
+    // once the recognizers are done (InvalidGameFileFilter).
     private static List<string> GetKnownTargetPaths(IReadOnlyList<ProposedFile> files)
     {
         IEnumerable<string> query =

@@ -33,7 +33,7 @@ internal sealed class ModDirectoryShape
 
     /// <summary>
     /// The bundles directly in the game directories, each where it names, in their fixed order; also the files without
-    /// an extension that are not usable bundles, which the planner leaves out of the mod (<see cref="BundlePlacer"/>).
+    /// an extension that are not usable bundles, which the planner leaves out of the mod (<see cref="InvalidGameFileFilter"/>).
     /// </summary>
     internal IReadOnlyList<ProposedFile> Bundles { get; }
 
