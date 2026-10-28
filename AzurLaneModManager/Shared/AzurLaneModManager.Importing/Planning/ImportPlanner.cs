@@ -16,7 +16,8 @@ namespace AzurLaneModManager.Importing.Planning;
 /// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an
 /// <see cref="ImportPlan"/>. It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>),
 /// then finds the mods by the directories' names and the bundles' own names, each bundle where it names; what cannot be a
-/// game file is left out of its mod (<see cref="BundlePlacer"/>), and each skin gets the ship its bundles name
+/// game file is left out of its mod (<see cref="BundlePlacer"/>), what a mod's own directory holds besides its game files
+/// is kept with it as its unused files (<see cref="UnusedFileFinder"/>), and each skin gets the ship its bundles name
 /// (<see cref="SkinShipFinder"/>). A mod in the suite's own format has its metadata file and listed files read in full
 /// (<see cref="MetadataFileRecognizer"/>). It never changes anything on disk.
 /// </summary>
@@ -25,6 +26,7 @@ public sealed class ImportPlanner
     private static readonly ShipIndex NoShips = new ShipIndex([]);
 
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
+    private readonly UnusedFileFinder _unusedFileFinder = new UnusedFileFinder();
     private readonly SkinShipFinder _skinShipFinder;
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly BundlePlacer _bundlePlacer;
@@ -108,8 +110,10 @@ public sealed class ImportPlanner
         else
             throw CreateNotFoundException(fullPath);
 
-        PlanDirectory(_scannedBundleReader.ReadBundles(directory, progress, cancellationToken), _rootRecognizers, plan, cancellationToken);
+        ScannedDirectory readDirectory = _scannedBundleReader.ReadBundles(directory, progress, cancellationToken);
+        PlanDirectory(readDirectory, _rootRecognizers, plan, cancellationToken);
         _bundlePlacer.Place(plan, cancellationToken);
+        _unusedFileFinder.Find(readDirectory, plan);
         FindShips(plan, ships);
         return plan.Build();
     }

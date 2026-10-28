@@ -94,9 +94,19 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    without files is not proposed (user, 2026-10-22), and its preview gets an issue of its own (`PreviewWithoutMod`)
    unless a proposed mod shares it. A file that goes elsewhere than its name or directory says is
    marked (`ProposedFile.IsNamedOtherwise`), and the review notes it.
-5. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
+5. **What a mod's own directory holds besides its game files is kept with it** (`UnusedFileFinder`, user, 2026-10-28):
+   every file under the directory of a mod found as a whole directory (a mod directory, a variant, the suite's own
+   format) that is not a bundle or preview of a proposed mod, nor the metadata file, nor under another mod's own
+   directory, becomes one of the mod's unused files (`ProposedMod.UnusedFilePaths`, paths inside the directory), which
+   the draft announces: notes, other images, archives, files that cannot be a game file. A directory where several
+   mods were found is no single mod's (the skins of a dump), except a mod directory split by type, whose files the mod
+   that keeps the directory's name keeps (user, 2026-10-28); a loose bundle has no directory of its own. What lies
+   outside every mod's own directory (at the top of a mod pack) stays only left out. The findings stay as they are: a
+   kept file is still no game file. The review keeps them per mod unless the user leaves them out
+   (`ReviewedMod.KeepsUnusedFiles`), and the upload sends them.
+6. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
    recognized). Nothing disappears silently.
-6. **The plan** lists the proposed mods and the findings. A finding carries a path and a reason as an enum value, never
+7. **The plan** lists the proposed mods and the findings. A finding carries a path and a reason as an enum value, never
    display text; the app that shows the plan decides the words (see `CLAUDE.md`).
 
 ### Bundle names (for splitting dumps)

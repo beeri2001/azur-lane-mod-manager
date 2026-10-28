@@ -2,7 +2,9 @@
 
 - **Status:** Done 2026-10-20 (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's
   service (`ModExportService`) and its dialog in the library, and the import of it; the user tried the round trip on
-  an emptied mod server. Keeping the files the import does not use is decided (2026-10-28, below), not built yet
+  an emptied mod server. Keeping the files the import does not use is decided (2026-10-28, below) and being built:
+  steps 1 to 3 of its plan are done (catalog, Api, importer and upload), the review's checkbox, the details page and
+  the export are next
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -98,7 +100,8 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 - **What is kept:** every file inside a mod's own directory that the import does not install becomes one of the mod's
   unused files, instead of being left out: other images, notes, archives, and also damaged bundles and bundles no type
   claims. They are uploaded and stored with the mod, but never installed. A file outside any mod's own directory (at
-  the top of a mod pack or a dump) belongs to no single mod and is still left out.
+  the top of a mod pack or a dump) belongs to no single mod and is still left out. A mod directory split by type keeps
+  them with the mod that keeps the directory's name, not the mods split off it (user, 2026-10-28).
 - **The user decides:** the import review has a checkbox per mod, on by default, that keeps its unused files; unticked,
   they are left out as today. The review's list of them says "kept, not installed" instead of "left out".
 - **Stored:** each unused file's path inside the mod's directory, its size and its hash (a new catalog table, the upload
@@ -120,8 +123,10 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
    directory of their own in the mod's directory, never at a game path; a route that gives one back; an edit adds and
    removes them.
 3. The importer: a mod's files it does not install become its unused files instead of being left out, and the review
-   keeps them per mod (the checkbox); the failed uploads keep them too (a new schema).
-4. The desktop app's upload sends them, and the review shows the checkbox and "kept, not installed".
+   keeps them per mod (the checkbox); the failed uploads keep them too (a new schema). Done 2026-10-28
+   (`UnusedFileFinder`, `ReviewedMod.KeepsUnusedFiles`, the failed uploads' schema 10), with the upload sending them,
+   so no commit leaves an upload waiting for files it never sends.
+4. The review shows the checkbox and "kept, not installed".
 5. The details page lists them, adds and removes them.
 6. The export writes them into `unused`, the metadata file lists them, and its import gives them back.
 

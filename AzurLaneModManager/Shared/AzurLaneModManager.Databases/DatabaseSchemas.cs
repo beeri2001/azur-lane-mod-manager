@@ -26,9 +26,10 @@ public static class DatabaseSchemas
     /// placement. 5: a mod in the suite's own format keeps its missing files and which of its files changed since the
     /// export. 6: a mod keeps which files were named otherwise than their bundles and which were left out, and no longer a
     /// chosen game directory. 7: whether a mod's preview was created from its bundles. 8: the ids of the draft's ships
-    /// instead of the free-text ship or character. 9: the paths of the draft's unused files.
+    /// instead of the free-text ship or character. 9: the paths of the draft's unused files. 10: the unused files a mod's
+    /// directory holds, whether the draft announces them or not.
     /// </summary>
-    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 9);
+    public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 10);
 
     /// <summary>
     /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy

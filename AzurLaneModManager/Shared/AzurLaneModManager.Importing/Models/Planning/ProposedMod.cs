@@ -13,6 +13,7 @@ public sealed class ProposedMod
     private readonly List<ManualReviewReason> _manualReviewReasons;
     private readonly List<string> _missingFilePaths;
     private readonly List<string> _leftOutFilePaths;
+    private readonly List<string> _unusedFilePaths;
 
     /// <summary>
     /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod
@@ -68,7 +69,24 @@ public sealed class ProposedMod
     /// </summary>
     public IReadOnlyList<string> LeftOutFilePaths => _leftOutFilePaths;
 
-    public ProposedMod(ModDraftStart modDraft, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string>? missingFilePaths = null, IReadOnlyList<string>? leftOutFilePaths = null)
+    /// <summary>
+    /// The files in the mod's own directory that it does not install, which are kept with it as its unused files: their
+    /// paths inside <see cref="SourcePath"/>, separated by "/", in ordinal order. The draft announces them
+    /// (<see cref="ModDraftStart.UnusedFilePaths"/>) unless the user leaves them out. Empty for a mod that has no
+    /// directory of its own (a loose bundle, the skins of a dump).
+    /// </summary>
+    public IReadOnlyList<string> UnusedFilePaths => _unusedFilePaths;
+
+    public ProposedMod(
+        ModDraftStart modDraft,
+        IReadOnlyList<ProposedFile> files,
+        string? previewImagePath,
+        string sourcePath,
+        ModLayout layout,
+        IReadOnlyList<ManualReviewReason> manualReviewReasons,
+        IReadOnlyList<string>? missingFilePaths = null,
+        IReadOnlyList<string>? leftOutFilePaths = null,
+        IReadOnlyList<string>? unusedFilePaths = null)
     {
         ModDraft = modDraft;
         PreviewImagePath = previewImagePath;
@@ -80,6 +98,7 @@ public sealed class ProposedMod
         _manualReviewReasons = manualReviewReasons.ToList();
         _missingFilePaths = missingFilePaths?.ToList() ?? [];
         _leftOutFilePaths = leftOutFilePaths?.ToList() ?? [];
+        _unusedFilePaths = unusedFilePaths?.ToList() ?? [];
     }
 
     // For EF Core, which reads a kept proposal into the properties itself.
@@ -92,7 +111,14 @@ public sealed class ProposedMod
         _manualReviewReasons = [];
         _missingFilePaths = [];
         _leftOutFilePaths = [];
+        _unusedFilePaths = [];
     }
+
+    /// <summary>
+    /// Where one of the mod's unused files (<see cref="UnusedFilePaths"/>) is on disk.
+    /// </summary>
+    public string GetUnusedFileSourcePath(string unusedFilePath) =>
+        Path.Combine(SourcePath, unusedFilePath.Replace('/', Path.DirectorySeparatorChar));
 
     /// <summary>
     /// Give the mod, which has no preview of its own, the preview created from its bundles at <paramref name="path"/>; it
@@ -107,6 +133,17 @@ public sealed class ProposedMod
         PreviewImagePath = path;
         IsPreviewCreated = true;
         ModDraft.HasPreviewImage = true;
+    }
+
+    /// <summary>
+    /// Keeps the files at <paramref name="unusedFilePaths"/> (paths inside <see cref="SourcePath"/>, in their order) with
+    /// the mod as its unused files, and has the draft announce them.
+    /// </summary>
+    internal void KeepUnusedFiles(IReadOnlyList<string> unusedFilePaths)
+    {
+        _unusedFilePaths.Clear();
+        _unusedFilePaths.AddRange(unusedFilePaths);
+        ModDraft.UnusedFilePaths = unusedFilePaths.ToList();
     }
 
     /// <summary>

@@ -120,6 +120,23 @@ public sealed class FailedUploadStoreTests
         Assert.Equal([ManualReviewReason.FilesLeftOut], kept.ManualReviewReasons);
     }
 
+    // The draft announces none of them: the user unticked keeping them, which the next review shows again.
+    [Fact]
+    public async Task KeepsTheUnusedFilesAndWhetherTheDraftAnnouncesThem()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        ModDraftStart draft = new ModDraftStart { Name = "Takao - Bunny", Category = "skin", UnusedFilePaths = [] };
+        ProposedFile file = new ProposedFile(Path.Combine("C:", "Mods", "Takao", "painting", "gaoxiong_4"), "gaoxiong_4", "painting");
+        ProposedMod proposedMod = new ProposedMod(draft, [file], null, Path.Combine("C:", "Mods", "Takao"), ModLayout.ModDirectory, [], unusedFilePaths: ["readme.txt", "screens/1.png"]);
+
+        await fixture.CreateStore().SaveAsync([new FailedUpload(proposedMod, false, ModUploadOutcome.Failed, null, null, DateTime.UtcNow)], [], cancellationToken);
+        ProposedMod kept = Assert.Single(await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken)).ProposedMod;
+
+        Assert.Equal(["readme.txt", "screens/1.png"], kept.UnusedFilePaths);
+        Assert.Empty(kept.ModDraft.UnusedFilePaths);
+    }
+
     // A preview created from the mod's bundles is kept as the mod's preview, so its next upload sends it too.
     [Fact]
     public async Task KeepsAPreviewCreatedFromTheBundles()

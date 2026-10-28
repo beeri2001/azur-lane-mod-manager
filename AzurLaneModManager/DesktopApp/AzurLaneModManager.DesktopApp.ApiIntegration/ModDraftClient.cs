@@ -75,6 +75,26 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
+    /// Send one of the unused files the draft announced, at its path <paramref name="path"/> inside the mod's directory.
+    /// Sending a file again replaces it. Returns what the mod server stored, with the hash of what it received.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce the file;
+    /// <see cref="ModServerRefusal.Conflict"/>: the draft is being committed;
+    /// <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    /// <exception cref="JsonException">The answer was not a draft's unused file.</exception>
+    public async Task<ModDraftUnusedFile> UploadUnusedFileAsync(DiscoveredApi api, Guid modId, string path, Stream content, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendAsync(api, new UploadModDraftUnusedFileRequest(modId, path, content), cancellationToken);
+
+        return await response.Content.ReadFromJsonAsync<ModDraftUnusedFile>(_jsonOptions, cancellationToken)
+            ?? throw new JsonException("The answer held no unused file.");
+    }
+
+    /// <summary>
     /// Send the preview image the draft announced.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
