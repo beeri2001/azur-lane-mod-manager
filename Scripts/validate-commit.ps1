@@ -81,7 +81,11 @@ function Remove-WorktreeDirectory([string]$Path) {
         return
     }
 
-    git -C $repoRoot worktree remove --force $Path *> $null
+    # Windows PowerShell turns a native command's redirected error output into an error record, which the script's
+    # "Stop" preference makes terminating: git's "Filename too long" would end the script before the fallback below.
+    # So errors only continue within this function. core.longpaths lets git remove the deeply nested build output itself.
+    $ErrorActionPreference = "Continue"
+    git -C $repoRoot -c core.longpaths=true worktree remove --force $Path 2>&1 | Out-Null
     if (-not (Test-Path $Path)) {
         return
     }
