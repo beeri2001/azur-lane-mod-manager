@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Mods.Tests;
 
 public sealed class SkinShipFinderTests
 {
-    private readonly SkinShipFinder _finder = new SkinShipFinder(new BundleNameParser());
+    private readonly SkinShipFinder _finder = new SkinShipFinder(new PaintingGroupFinder(new BundleNameParser()));
 
     [Fact]
     public void TheBundlesForThePartsOfASkinGiveItsShipOnce()
@@ -35,7 +35,7 @@ public sealed class SkinShipFinderTests
     [Fact]
     public void BundlesNoSkinKnowsGiveNoShip()
     {
-        List<int> shipIds = _finder.FindShipIds(["gaoxiong_99"], TestShips.Index);
+        List<int> shipIds = _finder.FindShipIds(["unknownship_1"], TestShips.Index);
 
         Assert.Empty(shipIds);
     }

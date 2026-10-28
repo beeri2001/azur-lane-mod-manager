@@ -4,6 +4,7 @@ using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Importing.Readers;
 using AzurLaneModManager.Importing.Rules;
+using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -23,7 +24,7 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
         _looseBundleRecognizer = looseBundleRecognizer;
     }
 
-    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ShipIndex ships, ImportPlanBuilder plan)
     {
         ModDirectoryShape? shape = directory.ModDirectoryShape;
         if (shape is null || shape.Variants.Count == 0 || !directory.IsUntouched)

@@ -2,6 +2,7 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
+using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -12,7 +13,7 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// </summary>
 internal sealed class LooseBundleRecognizer : IDirectoryRecognizer
 {
-    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ShipIndex ships, ImportPlanBuilder plan)
     {
         IEnumerable<ScannedFile> query =
             from file in directory.UnclaimedFiles

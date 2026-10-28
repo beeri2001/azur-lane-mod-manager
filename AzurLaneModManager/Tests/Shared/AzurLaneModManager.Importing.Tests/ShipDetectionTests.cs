@@ -57,7 +57,7 @@ public sealed class ShipDetectionTests
     public void ASkinWhoseBundlesNoShipKnowsGetsNoShip()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/gaoxiong_99");
+            .Bundle("Takao - Bunny/painting/unknownship_1");
 
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 

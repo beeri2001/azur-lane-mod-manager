@@ -1,0 +1,79 @@
+using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
+
+namespace AzurLaneModManager.Importing.Tests;
+
+/// <summary>
+/// The skins a dump is split into, when the game's ships are known: a bundle belongs to the longest painting key its name
+/// starts with, a story painting to its character, and any other bundle to its base name.
+/// </summary>
+public sealed class PaintingGroupingTests
+{
+    [Fact]
+    public void AMergedDumpIsSplitPerKnownSkinNewSkinAndCharacter()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Dump/painting/gaoxiong_4")
+            .Bundle("Dump/painting/gaoxiong_4_front_tex")
+            .Bundle("Dump/painting/npcgaoxiong_4_n")
+            .Bundle("Dump/painting/aidang_9_tex")
+            .Bundle("Dump/painting/lingyangzhe1_1")
+            .Bundle("Dump/painting/lingyangzhe1_2");
+
+        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
+
+        Assert.Equal(["aidang_9", "gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal([1, 3, 2], mods.Select(mod => mod.Files.Count));
+        Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipIds);
+        Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipIds);
+        Assert.Empty(mods[2].ModDraft.ShipIds);
+    }
+
+    [Fact]
+    public void AStoryPaintingJoinsTheOnlySkinInItsDumpWithTheSameFirstWord()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Dump/painting/tiancheng_cv_2")
+            .Bundle("Dump/painting/tiancheng_pt_tex")
+            .Bundle("Dump/painting/aidang_4");
+
+        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
+
+        Assert.Equal(["aidang_4", "tiancheng_cv_2"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(2, mods[1].Files.Count);
+        Assert.Equal([TestShips.AmagiCv], mods[1].ModDraft.ShipIds);
+    }
+
+    [Fact]
+    public void BundlesThatAreNoSkinKeepTheirBaseNames()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("loadingbg/bg_10")
+            .Bundle("loadingbg/bg_4")
+            .Bundle("painting/lingyangzhe1_1");
+
+        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
+
+        Assert.Equal(["bg_10", "bg_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
+    }
+
+    [Fact]
+    public void ADirectoryWhoseBundlesAreOneSkinWithItsPartsIsOneMod()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Bunny/painting/gaoxiong_4")
+            .Bundle("Takao Bunny/painting/gaoxiong_4_wjz")
+            .Bundle("Takao Bunny/painting/npcgaoxiong_4");
+
+        ProposedMod mod = Assert.Single(Plan(tree).Mods);
+
+        Assert.Equal("Takao Bunny", mod.ModDraft.Name);
+        Assert.Equal(ModLayout.ModDirectory, mod.Layout);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+    }
+
+    private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
+        new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+}

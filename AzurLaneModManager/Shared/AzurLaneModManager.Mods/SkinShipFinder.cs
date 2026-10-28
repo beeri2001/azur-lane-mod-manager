@@ -1,35 +1,31 @@
-using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Mods;
 
 /// <summary>
-/// Finds a skin's ship from its bundles' names, the same for the importer and the details page: a bundle's base name
-/// (<see cref="BundleNameParser.GetBaseName"/>) is the painting key of one of the game's skins, and so names that skin's
-/// ship.
+/// Finds a skin's ship from its bundles' names, the same for the importer and the details page: each bundle belongs to
+/// a skin of one of the game's ships, or to a new skin of one, as <see cref="PaintingGroupFinder"/> finds it.
 /// </summary>
 public sealed class SkinShipFinder
 {
-    private readonly BundleNameParser _bundleNameParser;
+    private readonly PaintingGroupFinder _paintingGroupFinder;
 
-    public SkinShipFinder(BundleNameParser bundleNameParser)
+    public SkinShipFinder(PaintingGroupFinder paintingGroupFinder)
     {
-        _bundleNameParser = bundleNameParser;
+        _paintingGroupFinder = paintingGroupFinder;
     }
 
     /// <summary>
     /// The ship of a skin with the bundles <paramref name="bundleNames"/>, as a list of one id, when every bundle that
-    /// names a skin <paramref name="ships"/> knows names the same ship; an empty list otherwise.
+    /// belongs to a ship's skin in <paramref name="ships"/> belongs to the same ship; an empty list otherwise.
     /// </summary>
     public List<int> FindShipIds(IEnumerable<string> bundleNames, ShipIndex ships)
     {
-        IEnumerable<int> query =
+        IEnumerable<int?> query =
             from bundleName in bundleNames
-            let skin = ships.FindSkin(_bundleNameParser.GetBaseName(bundleName))
-            where skin is not null
-            select skin.ShipId;
+            select _paintingGroupFinder.Find(bundleName, ships).ShipId;
 
-        List<int> shipIds = query.Distinct().ToList();
+        List<int> shipIds = query.OfType<int>().Distinct().ToList();
 
         return shipIds.Count == 1 ? shipIds : [];
     }

@@ -1,5 +1,6 @@
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Recognizers;
+using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -9,7 +10,7 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// </summary>
 internal sealed class InvalidModDirectoryRecognizer : IDirectoryRecognizer
 {
-    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ShipIndex ships, ImportPlanBuilder plan)
     {
         ModDirectoryShape? shape = directory.ModDirectoryShape;
         if (shape is null)

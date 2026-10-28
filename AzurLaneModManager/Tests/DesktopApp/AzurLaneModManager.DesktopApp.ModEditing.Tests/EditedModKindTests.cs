@@ -7,7 +7,7 @@ namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 public sealed class EditedModKindTests
 {
     private readonly ModCategoryClassifier _categoryClassifier = new ModCategoryClassifier();
-    private readonly SkinShipFinder _shipFinder = new SkinShipFinder(new BundleNameParser());
+    private readonly SkinShipFinder _shipFinder = new SkinShipFinder(new PaintingGroupFinder(new BundleNameParser()));
     private readonly SkinAnimationClassifier _animationClassifier = new SkinAnimationClassifier();
 
     [Fact]
