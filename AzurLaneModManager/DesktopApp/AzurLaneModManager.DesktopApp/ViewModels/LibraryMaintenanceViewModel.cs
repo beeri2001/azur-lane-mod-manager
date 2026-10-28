@@ -1,0 +1,237 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using System.Windows.Input;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ui;
+using AzurLaneModManager.Ui.Services;
+
+namespace AzurLaneModManager.DesktopApp.ViewModels;
+
+/// <summary>
+/// The library's maintenance: the leftover directories in the mod server's library (its stale directories, see
+/// <see cref="StaleDirectoryClient"/>), listed on a page of their own and deleted all at once after the user agrees. The
+/// settings' row shows how many there are. The list is read whenever the settings or the page show.
+/// </summary>
+public sealed class LibraryMaintenanceViewModel : ViewModelBase
+{
+    private readonly StaleDirectoryClient _staleDirectoryClient;
+    private readonly DesktopApiDiscovery _discovery;
+    private readonly IDialogService _dialogService;
+    private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
+    private IReadOnlyList<LeftoverDirectoryItem> _directories = [];
+    private string _summary = DisplayableText.Desktop.LeftoverDirectoriesLoading;
+    private string _deleteText = string.Empty;
+    private int _count;
+    private long _totalBytes;
+    private bool _isDeleting;
+
+    public IReadOnlyList<LeftoverDirectoryItem> Directories
+    {
+        get => _directories;
+        private set
+        {
+            if (!SetProperty(ref _directories, value))
+                return;
+
+            OnPropertyChanged(nameof(HasDirectories));
+            OnPropertyChanged(nameof(CanDelete));
+        }
+    }
+
+    public bool HasDirectories => _directories.Count > 0;
+
+    /// <summary>
+    /// Whether the delete button can be used: there is something to delete, and no delete runs.
+    /// </summary>
+    public bool CanDelete => HasDirectories && !_isDeleting;
+
+    /// <summary>
+    /// How many leftover directories there are and their size, or that there are none, or why that is not known.
+    /// </summary>
+    public string Summary
+    {
+        get => _summary;
+        private set => SetProperty(ref _summary, value);
+    }
+
+    /// <summary>
+    /// The delete button's text: "Delete all 3 · 412 MB".
+    /// </summary>
+    public string DeleteText
+    {
+        get => _deleteText;
+        private set => SetProperty(ref _deleteText, value);
+    }
+
+    public bool IsDeleting
+    {
+        get => _isDeleting;
+        private set
+        {
+            if (SetProperty(ref _isDeleting, value))
+                OnPropertyChanged(nameof(CanDelete));
+        }
+    }
+
+    /// <summary>
+    /// Read the leftover directories again, for when the settings or the page show.
+    /// </summary>
+    public ICommand LoadCommand { get; }
+
+    /// <summary>
+    /// Show the leftover directories on a page of their own.
+    /// </summary>
+    public ICommand OpenCommand { get; }
+
+    /// <summary>
+    /// Ask, then delete all the leftover directories.
+    /// </summary>
+    public ICommand DeleteAllCommand { get; }
+
+    public ICommand BackCommand { get; }
+
+    public LibraryMaintenanceViewModel(
+        StaleDirectoryClient staleDirectoryClient,
+        DesktopApiDiscovery discovery,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        IErrorReporter errorReporter,
+        ICommandFailureHandler commandFailureHandler)
+        : base(errorReporter, commandFailureHandler)
+    {
+        _staleDirectoryClient = staleDirectoryClient;
+        _discovery = discovery;
+        _dialogService = dialogService;
+
+        LoadCommand = CreateAsyncCommand("Reading the leftover directories", LoadAsync);
+        OpenCommand = CreateAsyncCommand("Opening the library maintenance", navigationService.PushAsync<LibraryMaintenanceViewModel>);
+        DeleteAllCommand = CreateAsyncCommand("Deleting the leftover directories", DeleteAllAsync);
+        BackCommand = CreateAsyncCommand("Going back from the library maintenance", navigationService.PopAsync);
+    }
+
+    /// <summary>
+    /// Read the leftover directories from the mod server and show them.
+    /// </summary>
+    public async Task LoadAsync()
+    {
+        MainThreadGuard.ThrowIfNotOnMainThread();
+
+        // The settings and the page can ask close after each other; one read after the other, the last wins.
+        await _loadLock.WaitAsync();
+        try
+        {
+            await ReadAndShowAsync();
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
+
+    private async Task ReadAndShowAsync()
+    {
+        if (!TryGetApi(out DiscoveredApi? api))
+        {
+            Show([], DisplayableText.Desktop.LeftoverDirectoriesNotConnected);
+            return;
+        }
+
+        IReadOnlyList<StaleDirectoryInfo> staleDirectories;
+        try
+        {
+            staleDirectories = await _staleDirectoryClient.GetAsync(api, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+        {
+            Show([], DisplayableText.Desktop.LeftoverDirectoriesReadFailed);
+            return;
+        }
+
+        int count = staleDirectories.Count;
+        long totalBytes = staleDirectories.Sum(directory => directory.TotalBytes);
+        string summary = count == 0
+            ? DisplayableText.Desktop.LeftoverDirectoriesNone
+            : DisplayableText.Desktop.LeftoverDirectoriesSummary(count, totalBytes);
+
+        _count = count;
+        _totalBytes = totalBytes;
+        DeleteText = DisplayableText.Desktop.DeleteLeftovers(count, totalBytes);
+        Show(staleDirectories, summary);
+    }
+
+    private void Show(IReadOnlyList<StaleDirectoryInfo> staleDirectories, string summary)
+    {
+        IEnumerable<LeftoverDirectoryItem> query =
+            from staleDirectory in staleDirectories
+            orderby staleDirectory.Name
+            select new LeftoverDirectoryItem(staleDirectory);
+
+        List<LeftoverDirectoryItem> directories = query.ToList();
+
+        Directories = directories;
+        Summary = summary;
+    }
+
+    // The mod server deletes what is stale when it is asked, which is what the list showed unless something changed
+    // meanwhile; the list is read again afterwards either way.
+    private async Task DeleteAllAsync()
+    {
+        if (!CanDelete)
+            return;
+
+        bool agreed = await _dialogService.ConfirmAsync(
+            DisplayableText.Desktop.DeleteLeftoversTitle,
+            DisplayableText.Desktop.DeleteLeftoversMessage(_count, _totalBytes),
+            DisplayableText.Desktop.DeleteLeftoversAccept,
+            DisplayableText.Desktop.DeleteLeftoversCancel);
+
+        if (!agreed)
+            return;
+
+        IsDeleting = true;
+        try
+        {
+            await DeleteAndReportAsync();
+        }
+        finally
+        {
+            IsDeleting = false;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task DeleteAndReportAsync()
+    {
+        if (!TryGetApi(out DiscoveredApi? api))
+        {
+            await _dialogService.AlertAsync(DisplayableText.Desktop.LeftoversNotDeletedTitle, DisplayableText.Desktop.LeftoverDirectoriesNotConnected, DisplayableText.Common.Ok);
+            return;
+        }
+
+        DeleteStaleDirectoriesResult result;
+        try
+        {
+            result = await _staleDirectoryClient.DeleteAsync(api, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+        {
+            await _dialogService.AlertAsync(DisplayableText.Desktop.LeftoversNotDeletedTitle, DisplayableText.Desktop.LeftoversDeleteFailed, DisplayableText.Common.Ok);
+            return;
+        }
+
+        if (result.Failures.Count > 0)
+            await _dialogService.AlertAsync(DisplayableText.Desktop.LeftoversNotDeletedTitle, DisplayableText.Desktop.LeftoversPartlyDeleted(result.Failures.Count), DisplayableText.Common.Ok);
+    }
+
+    private bool TryGetApi([NotNullWhen(true)] out DiscoveredApi? api)
+    {
+        api = _discovery.Api;
+
+        return _discovery.State == ApiDiscoveryState.Found && api is not null;
+    }
+}

@@ -12,7 +12,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The settings. Appearance: the theme. The mod server: where it stands, its address, and whether it starts with
-/// Windows. About: the credits.
+/// Windows. Library: the maintenance. About: the credits.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -41,6 +41,11 @@ public sealed class SettingsViewModel : ViewModelBase
     /// The update check's card, which also skips a newer version.
     /// </summary>
     public UpdateCardViewModel Updates { get; }
+
+    /// <summary>
+    /// The library's maintenance: its row says how many leftover directories there are, and opens their page.
+    /// </summary>
+    public LibraryMaintenanceViewModel Maintenance { get; }
 
     /// <summary>
     /// The line under "Mod server address": the address the user typed in, or that there is none.
@@ -76,7 +81,8 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Read again what can change outside the page: the tray program's menu also switches starting with Windows.
+    /// Read again what can change outside the page: the tray program's menu also switches starting with Windows, and the
+    /// mod server's library gets or loses leftover directories.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
@@ -96,6 +102,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ThemeService themeService,
         ModServerCardViewModel modServerCard,
         UpdateCardViewModel updateCard,
+        LibraryMaintenanceViewModel maintenance,
         DesktopApiDiscovery discovery,
         ShippedApiLauncher shippedApiLauncher,
         WindowsStartupEntry startupEntry,
@@ -114,12 +121,20 @@ public sealed class SettingsViewModel : ViewModelBase
         ModServerCard = modServerCard.Card;
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
-        AppearingCommand = CreateCommand("Showing the settings", Refresh);
+        Maintenance = maintenance;
+        AppearingCommand = CreateAsyncCommand("Showing the settings", AppearAsync);
         EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
         ToggleStartWithWindowsCommand = CreateAsyncCommand("Switching starting with Windows", ToggleStartWithWindowsAsync);
         OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
 
         Refresh();
+    }
+
+    private Task AppearAsync()
+    {
+        Refresh();
+
+        return Maintenance.LoadAsync();
     }
 
     private void Refresh()
