@@ -1,5 +1,6 @@
 using AzurLaneModManager.Mods;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AzurLaneModManager.Mods.Data;
 
@@ -21,7 +22,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<IReadOnlyList<Mod>> GetModsAsync(CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        await using ModCatalogDbContext database = await _database.OpenForReadingAsync(cancellationToken);
 
         IQueryable<Mod> query =
             from mod in database.Mods
@@ -51,7 +52,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<Mod?> GetModAsync(Guid modId, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        await using ModCatalogDbContext database = await _database.OpenForReadingAsync(cancellationToken);
 
         IQueryable<Mod> query =
             from mod in database.Mods
@@ -103,7 +104,7 @@ public sealed class ModCatalogStore
     /// </summary>
     public async Task<Mod?> FindModByNameAsync(string name, CancellationToken cancellationToken = default)
     {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        await using ModCatalogDbContext database = await _database.OpenForReadingAsync(cancellationToken);
 
         IQueryable<Mod> query =
             from mod in database.Mods
@@ -147,6 +148,9 @@ public sealed class ModCatalogStore
     public async Task UpsertModAsync(Mod updatedMod, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        // From the read on: the mod and its lists are read by separate queries, and no other write may come between
+        // them or between the read and this one.
+        await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
         IQueryable<Mod> query =
             from mod in database.Mods
@@ -163,6 +167,7 @@ public sealed class ModCatalogStore
             UpdateMod(database, existingMod, updatedMod);
 
         await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     /// <summary>

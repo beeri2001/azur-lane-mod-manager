@@ -24,6 +24,8 @@ public sealed class ModCatalogFixture : IAsyncDisposable
 
     public string DatabasePath { get; }
 
+    public ModCatalogDatabase Database => _serviceProvider.GetRequiredService<ModCatalogDatabase>();
+
     public ModCatalogStore ModCatalogStore => _serviceProvider.GetRequiredService<ModCatalogStore>();
 
     public ModDraftStore ModDraftStore => _serviceProvider.GetRequiredService<ModDraftStore>();

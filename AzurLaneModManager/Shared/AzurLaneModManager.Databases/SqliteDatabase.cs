@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Databases;
@@ -55,6 +56,35 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
         finally
         {
             _initializeLock.Release();
+        }
+
+        return database;
+    }
+
+    /// <summary>
+    /// A new context for reading only, to be disposed by the caller. All its queries, also the several a split query
+    /// runs, see the database as it was at its first one, and it takes no write lock, so a writer is not held up.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The file is another kind of database, or one of this kind with other tables that may not be recreated.
+    /// </exception>
+    public async Task<TContext> OpenForReadingAsync(CancellationToken cancellationToken)
+    {
+        TContext database = await OpenAsync(cancellationToken);
+        try
+        {
+            // EF Core's own transactions on SQLite start with BEGIN IMMEDIATE, which takes the write lock; a deferred one
+            // takes nothing until its first query, and with WAL that query fixes what all later ones see. Disposing the
+            // context closes the connection, which ends the transaction.
+            await database.Database.OpenConnectionAsync(cancellationToken);
+            SqliteConnection connection = (SqliteConnection)database.Database.GetDbConnection();
+            SqliteTransaction transaction = connection.BeginTransaction(deferred: true);
+            await database.Database.UseTransactionAsync(transaction, cancellationToken);
+        }
+        catch
+        {
+            await database.DisposeAsync();
+            throw;
         }
 
         return database;
