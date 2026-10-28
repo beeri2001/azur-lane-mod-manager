@@ -17,7 +17,7 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// All mods with their files, unused files and install state, ordered by name.
+    /// All mods with their files, unused files and install state, ordered by name, ignoring letter case.
     /// </summary>
     public async Task<IReadOnlyList<Mod>> GetModsAsync(CancellationToken cancellationToken = default)
     {
@@ -30,10 +30,13 @@ public sealed class ModCatalogStore
                 .Include(entity => entity.InstallState!)
                     .ThenInclude(state => state.Files)
                 .AsNoTracking()
-            orderby mod.Name
             select mod;
 
-        return await query.ToListAsync(cancellationToken);
+        List<Mod> mods = await query.ToListAsync(cancellationToken);
+
+        // Ordered here, not by SQLite: its own case-insensitive order knows only the letters A to Z.
+        mods.Sort((first, second) => StringComparer.InvariantCultureIgnoreCase.Compare(first.Name, second.Name));
+        return mods;
     }
 
     public async Task<int> CountModsAsync(CancellationToken cancellationToken = default)

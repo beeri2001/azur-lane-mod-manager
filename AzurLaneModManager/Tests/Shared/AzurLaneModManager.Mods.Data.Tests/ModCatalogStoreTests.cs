@@ -49,6 +49,21 @@ public sealed class ModCatalogStoreTests
     }
 
     [Fact]
+    public async Task OrdersModsByNameIgnoringLetterCase()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await store.AddModAsync(BuildMod("zebra mod"), cancellationToken);
+        await store.AddModAsync(BuildMod("Belfast mod"), cancellationToken);
+        await store.AddModAsync(BuildMod("amagi mod"), cancellationToken);
+
+        IReadOnlyList<Mod> mods = await store.GetModsAsync(cancellationToken);
+
+        Assert.Equal(new[] { "amagi mod", "Belfast mod", "zebra mod" }, mods.Select(mod => mod.Name));
+    }
+
+    [Fact]
     public async Task UpsertAddsAModWithANewId()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
