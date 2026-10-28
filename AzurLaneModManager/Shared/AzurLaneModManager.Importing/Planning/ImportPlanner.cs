@@ -16,7 +16,9 @@ namespace AzurLaneModManager.Importing.Planning;
 /// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an
 /// <see cref="ImportPlan"/>. It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>),
 /// then finds the mods by the directories' names and the bundles' own names, each bundle where it names; what cannot be a
-/// game file is left out of its mod (<see cref="BundlePlacer"/>), what a mod's own directory holds besides its game files
+/// game file is left out of its mod (<see cref="InvalidGameFileFilter"/>), a mod of more than one type becomes one mod per
+/// type (<see cref="MixedTypeModSplitter"/>), the preview of a mod no longer proposed gets an issue of its own
+/// (<see cref="OrphanPreviewReporter"/>), what a mod's own directory holds besides its game files
 /// is kept with it as its unused files (<see cref="UnusedFileFinder"/>), and each skin gets the ship its bundles name
 /// (<see cref="SkinShipFinder"/>). A mod in the suite's own format has its metadata file and listed files read in full
 /// (<see cref="MetadataFileRecognizer"/>). It never changes anything on disk.
@@ -27,9 +29,11 @@ public sealed class ImportPlanner
 
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
     private readonly UnusedFileFinder _unusedFileFinder = new UnusedFileFinder();
+    private readonly MixedTypeModSplitter _mixedTypeModSplitter = new MixedTypeModSplitter();
+    private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
     private readonly SkinShipFinder _skinShipFinder;
     private readonly ScannedBundleReader _scannedBundleReader;
-    private readonly BundlePlacer _bundlePlacer;
+    private readonly InvalidGameFileFilter _invalidGameFileFilter;
 
     // Before any other layout: a directory with a metadata file is the mod it describes, and nothing else.
     private readonly MetadataFileRecognizer _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader());
@@ -51,7 +55,7 @@ public sealed class ImportPlanner
         BundleNameParser bundleNameParser = new BundleNameParser();
 
         _scannedBundleReader = new ScannedBundleReader(bundleReader);
-        _bundlePlacer = new BundlePlacer(bundleReader);
+        _invalidGameFileFilter = new InvalidGameFileFilter(bundleReader);
         _skinShipFinder = new SkinShipFinder(bundleNameParser);
 
         _rootRecognizers =
@@ -112,7 +116,13 @@ public sealed class ImportPlanner
 
         ScannedDirectory readDirectory = _scannedBundleReader.ReadBundles(directory, progress, cancellationToken);
         PlanDirectory(readDirectory, _rootRecognizers, plan, cancellationToken);
-        _bundlePlacer.Place(plan, cancellationToken);
+
+        // Every layout's mods go through these, in this order: the split needs every file to have a type, and the
+        // previews are only known to be without a mod once both have removed and added mods.
+        List<ProposedMod> foundMods = plan.Mods.ToList();
+        _invalidGameFileFilter.Filter(plan, cancellationToken);
+        _mixedTypeModSplitter.Split(plan);
+        _orphanPreviewReporter.Report(foundMods, plan);
         _unusedFileFinder.Find(readDirectory, plan);
         FindShips(plan, ships);
         return plan.Build();

@@ -1,6 +1,6 @@
 # Split by type as a step of its own in the importer
 
-- **Status:** Idea (2026-10-27), no priority
+- **Status:** Done (2026-10-28)
 - **Origin:** user, 2026-10-27, while building [mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md)
 - **Related:** [mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md), [../importer.md](../importer.md)
 
@@ -27,7 +27,19 @@ Two steps instead of one, in this order in `ImportPlanner.Plan`:
    that says so (`ModFileValidator` was suggested).
 4. The ships, as now.
 
-## Open
+## Decided and done (user, 2026-10-28)
 
-- Whether a file no type claims is better left out by the split (it cannot be put in a type) or by the validation.
-- The names: the user found `BundlePlacer`, and the first candidates for its new name, ambiguous.
+`BundlePlacer` became three internal classes in `Building/`, which `ImportPlanner.Plan` runs in this order after the
+recognizers:
+
+1. `InvalidGameFileFilter`: what `BundlePlacer` did besides the split. It reads the files the scan did not take for
+   bundles, leaves out the files that cannot be game files (not a usable bundle, a second file naming one game path,
+   a file no type claims), each with its issue, and drops mods left without files.
+2. `MixedTypeModSplitter`: one mod per type; the skin keeps the name and the preview.
+3. `OrphanPreviewReporter`: an issue for each preview of a mod no longer proposed, once both have removed and added
+   mods.
+
+The filter comes before the split, not after as the idea had it: a file no type claims is then left out by the filter
+(the question "can this be one of the mod's game files?"), and the split can count on every file having a type and
+a game directory. The names are the user's (`MixedTypeModSplitter` over `MultiToSingleTypeSplitter`). Nothing changed
+in what the importer does: its tests, which all go through `ImportPlanner`, pass unchanged.

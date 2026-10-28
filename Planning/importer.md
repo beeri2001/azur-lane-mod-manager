@@ -85,14 +85,16 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    - *Merged dump* (D): a mod directory whose usable bundles have more than one base name. A file that is not a usable
      bundle makes no skin of its own, so a stray copy or a broken file never splits a mod.
    - *Loose bundle* (E): a bundle file that is not inside a game directory.
-4. **What cannot be a game file is left out** (`BundlePlacer`): a file without an extension that is not a Unity bundle
+4. **What cannot be a game file is left out** (`InvalidGameFileFilter`): a file without an extension that is not a Unity bundle
    (`NotUnityBundle`), a damaged one or one that names no game path (`DamagedBundle`), one that could not be opened
    (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`, the one first
    by its path stays), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
    below). Each gets an issue (`NotRecognized`); its mod is proposed without it, keeps its path
    (`ProposedMod.LeftOutFilePaths`) and waits for the user's approval (`ManualReviewReason.FilesLeftOut`); a mod left
-   without files is not proposed (user, 2026-10-22), and its preview gets an issue of its own (`PreviewWithoutMod`)
-   unless a proposed mod shares it. A file that goes elsewhere than its name or directory says is
+   without files is not proposed (user, 2026-10-22). Then a mod of more than one type becomes one mod per type
+   (`MixedTypeModSplitter`, see "Category and subcategory" below), and last the preview of a mod no longer proposed
+   gets an issue of its own (`PreviewWithoutMod`, `OrphanPreviewReporter`) unless a proposed mod shares it. The filter
+   goes first so every file the split sees has a type (user, 2026-10-28). A file that goes elsewhere than its name or directory says is
    marked (`ProposedFile.IsNamedOtherwise`), and the review notes it.
 5. **What a mod's own directory holds besides its game files is kept with it** (`UnusedFileFinder`, user, 2026-10-28):
    every file under the directory of a mod found as a whole directory (a mod directory, a variant, the suite's own
@@ -132,7 +134,7 @@ of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
   it was imported from), by `ModCategoryClassifier` in Mods (user, 2026-10-27): a file in a skin's directories is a
   skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
   `login-screen` when its name starts with `login`, else a `loading-screen`. The mod's name decides nothing. A mod holds
-  files of one type: files of different types in one mod become one mod per type (`BundlePlacer`; the skin keeps the
+  files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
   name and the preview, the others get their type added to the name, `ManualReviewReason.SplitByType`); a file in any
   other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
   as it is not a type the manager supports yet. A bundle with another base name than its neighbours is split off as a
@@ -172,8 +174,10 @@ in with the functionality make it hard to read what each part does):
   `SkinAnimationClassifier` in Mods; the desktop app only shows both, they are not chosen there).
   A bundle's base name is `BundleNameParser` in AzurLaneFiles; the type of mod a file belongs to (`ModCategoryClassifier`)
   and a skin's ship (`SkinShipFinder`) are in Mods, for the desktop app's details page too.
-- `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts) and `BundlePlacer` (leaves out of
-  each mod what cannot be among its game files).
+- `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts), and the three steps after the
+  recognizers, in this order: `InvalidGameFileFilter` (leaves out of each mod what cannot be among its game files),
+  `MixedTypeModSplitter` (one mod per type) and `OrphanPreviewReporter` (an issue for each preview of a mod no longer
+  proposed).
 - `Models/Planning/`: the public shape: `ImportPlan`, `ProposedMod`, `ProposedFile`, `ImportIssue` and the enums.
   `ProposedMod.Factory` (internal) creates the proposed mods and their drafts, also the ones split off a dump or loose
   game directories.

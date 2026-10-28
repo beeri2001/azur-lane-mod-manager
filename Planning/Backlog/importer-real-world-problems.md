@@ -1,7 +1,9 @@
 # Problems found importing real downloaded mods
 
 - **Status:** Open notes; goal is importing real downloaded mods out of the box, no manual massaging first. The importer
-  is expected to change a lot for this: see [importer-format-detection.md](importer-format-detection.md)
+  is expected to change a lot for this: see [importer-format-detection.md](importer-format-detection.md). The points
+  below are all decided (2026-10-28); what is left is a fresh import of real mods through the desktop app, to find what
+  still goes wrong with today's importer
 - **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
   ("we would like to be able to import these out-of-the-box eventually")
 - **Related:** [pc-mod-library-and-api-import.md] (memory), the importer ([../importer.md](../importer.md); the old
@@ -40,6 +42,12 @@ file. Two things to account for later, when import and tracking of loading-backg
   disk; it has no idea the game might be showing a *different* bundle from the same rotation right now, so "installed"
   correctly means "our bytes are in that specific file", not "this is what the game is currently displaying". Whether that
   distinction needs to be visible to the user is undecided.
+
+**Decided (user, 2026-10-28):**
+- **Variants competing for one slot:** fine as it is; each variant stays a mod of its own.
+- **"Installed", not "showing":** the apps only say whether a mod's files are in the game ("installed"), never which of
+  several rotating files the game shows right now. Tracking rotating files (loading and login screens) would be a new
+  feature of its own, not part of this item.
 
 See also [assetbundles-directory-survey.md](assetbundles-directory-survey.md), which will give a fuller picture of which
 other directories behave like `loadingbg` (several files competing for one visible slot).
