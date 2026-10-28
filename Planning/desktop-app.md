@@ -411,6 +411,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       directory gives the files in the game directories below it, so a mod's whole directory can be dropped and its
       preview and notes are left out; since 2026-10-21 a file that is not a Unity bundle is neither added nor taken as
       a replacement, and the page names it ([game-file-signature-check.md](Backlog/game-file-signature-check.md)).
+      Since 2026-10-28 it holds the mod's unused files too (`EditedUnusedFile`), which the page lists under the game
+      files ("Kept but not used"), each with its size, a New or Replaced badge and remove; files chosen or dropped there
+      are added under their names, one of the same name gets the new content, and the edit names only the removed and
+      sent ones ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)).
       `ModEditService` sends the files and the preview with one progress step each
       (`ModEditProgressKind`; the progress window says "Saving a mod" and which file it sends), and a file that cannot
       be read any more ends the save as `FileUnreadable`. Tested against the real Api in-process. On the page, each

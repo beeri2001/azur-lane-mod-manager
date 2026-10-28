@@ -107,6 +107,45 @@ public sealed class ModEditServiceTests
     }
 
     [Fact]
+    public async Task SendsTheAddedAndReplacedUnusedFilesAndRemovesTheOthers()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory sources = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ProgressChanged> progress = [];
+        using IDisposable subscription = eventBus.Subscribe<ProgressChanged>(progress.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Edited notes", unusedFilePaths: ["notes/readme.txt", "p.png", "kept.txt"]).UploadAndCommitAsync(host);
+        byte[] replacement = [1, 2, 3, 4];
+        byte[] addition = [5, 6, 7];
+        EditedModDetails details = new EditedModDetails(mod);
+        details.AddUnusedFile(WriteFile(sources, "p.png", replacement));
+        details.AddUnusedFile(WriteFile(sources, "source.zip", addition));
+        details.RemoveUnusedFile(details.UnusedFiles.Single(file => file.Path == "notes/readme.txt"));
+
+        ModEditResult result = await service.SaveAsync(CreateApi(host), details);
+        Mod catalogMod = Assert.Single(await host.GetModsAsync());
+
+        IEnumerable<string> pathQuery =
+            from file in catalogMod.UnusedFiles
+            orderby file.Path
+            select file.Path;
+
+        List<string> paths = pathQuery.ToList();
+
+        Assert.Equal(ModEditOutcome.Saved, result.Outcome);
+        Assert.Equal(["kept.txt", "p.png", "source.zip"], paths);
+        Assert.Equal(mod.UnusedFiles.Single(file => file.Path == "kept.txt").ContentHash, catalogMod.UnusedFiles.Single(file => file.Path == "kept.txt").ContentHash);
+        Assert.Equal(TestMod.HashOf(replacement), catalogMod.UnusedFiles.Single(file => file.Path == "p.png").ContentHash);
+        Assert.Equal(TestMod.HashOf(addition), catalogMod.UnusedFiles.Single(file => file.Path == "source.zip").ContentHash);
+        Assert.Equal(mod.Files.Count, catalogMod.Files.Count);
+        ProgressSnapshot finalProgress = Assert.Single(progress, change => change.HasEnded).FinalSnapshot!;
+        Assert.Equal(2, finalProgress.DoneCount);
+        Assert.Equal(2, finalProgress.TotalCount);
+    }
+
+    [Fact]
     public async Task SavesThePlacementWithANewCardImageAndKeepsTheRest()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();

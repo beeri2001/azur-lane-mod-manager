@@ -263,6 +263,76 @@ public sealed class EditedModDetailsTests
         Assert.Empty(details.FindChanges());
     }
 
+    [Fact]
+    public void KeepsTheUnusedFilesWithoutNamingThemInTheEdit()
+    {
+        EditedModDetails details = new EditedModDetails(CreateModWithUnusedFiles());
+
+        ModEditStart start = details.ToEditStart();
+
+        Assert.Equal(["notes/README.txt", "p.png"], details.UnusedFiles.Select(file => file.Path));
+        Assert.All(details.UnusedFiles, file => Assert.Null(file.SourcePath));
+        Assert.Empty(details.FindChanges());
+        Assert.Empty(start.RemovedUnusedFilePaths);
+        Assert.Empty(start.UploadedUnusedFilePaths);
+    }
+
+    [Fact]
+    public void AddsAnUnusedFileByItsNameAndReplacesTheOneOfTheSameName()
+    {
+        EditedModDetails details = new EditedModDetails(CreateModWithUnusedFiles());
+        string replacementPath = Path.Combine("Downloads", "P.PNG");
+        string addedPath = Path.Combine("Downloads", "source.zip");
+
+        details.AddUnusedFile(replacementPath);
+        details.AddUnusedFile(addedPath);
+        ModEditStart start = details.ToEditStart();
+
+        Assert.Equal(["notes/README.txt", "p.png", "source.zip"], details.UnusedFiles.Select(file => file.Path));
+        EditedUnusedFile replaced = details.UnusedFiles[1];
+        Assert.True(replaced.IsReplaced);
+        Assert.Equal(replacementPath, replaced.SourcePath);
+        EditedUnusedFile added = details.UnusedFiles[2];
+        Assert.True(added.IsAdded);
+        Assert.Equal(addedPath, added.SourcePath);
+        Assert.Equal([ModDetailsField.UnusedFiles], details.FindChanges());
+        Assert.Empty(start.RemovedUnusedFilePaths);
+        Assert.Equal(["p.png", "source.zip"], start.UploadedUnusedFilePaths);
+    }
+
+    [Fact]
+    public void RemovesTheModsUnusedFilesAndForgetsAnAddedOne()
+    {
+        EditedModDetails details = new EditedModDetails(CreateModWithUnusedFiles());
+        details.AddUnusedFile(Path.Combine("Downloads", "source.zip"));
+
+        details.RemoveUnusedFile(details.UnusedFiles[0]);
+        details.RemoveUnusedFile(details.UnusedFiles[^1]);
+        ModEditStart start = details.ToEditStart();
+
+        Assert.Equal(["p.png"], details.UnusedFiles.Select(file => file.Path));
+        Assert.Equal([ModDetailsField.UnusedFiles], details.FindChanges());
+        Assert.Equal(["notes/README.txt"], start.RemovedUnusedFilePaths);
+        Assert.Empty(start.UploadedUnusedFilePaths);
+    }
+
+    [Fact]
+    public void AddingAnUnusedFileAgainAfterRemovingItReplacesIt()
+    {
+        EditedModDetails details = new EditedModDetails(CreateModWithUnusedFiles());
+        string sourcePath = Path.Combine("Downloads", "p.png");
+
+        details.RemoveUnusedFile(details.UnusedFiles[1]);
+        details.AddUnusedFile(sourcePath);
+        ModEditStart start = details.ToEditStart();
+
+        EditedUnusedFile file = Assert.Single(details.UnusedFiles, unusedFile => unusedFile.Path == "p.png");
+        Assert.True(file.IsReplaced);
+        Assert.Equal(sourcePath, file.SourcePath);
+        Assert.Empty(start.RemovedUnusedFilePaths);
+        Assert.Equal(["p.png"], start.UploadedUnusedFilePaths);
+    }
+
     private static Mod CreateMod() =>
         new Mod
         {
@@ -280,4 +350,16 @@ public sealed class EditedModDetailsTests
                 new ModFile { Id = Guid.NewGuid(), TargetPath = "AssetBundles/painting/beierfasite_2_tex" }
             ]
         };
+
+    private static Mod CreateModWithUnusedFiles()
+    {
+        Mod mod = CreateMod();
+        mod.UnusedFiles =
+        [
+            new ModUnusedFile { Id = Guid.NewGuid(), ModId = mod.Id, Path = "notes/README.txt", ContentHash = "aa", ContentLength = 12 },
+            new ModUnusedFile { Id = Guid.NewGuid(), ModId = mod.Id, Path = "p.png", ContentHash = "bb", ContentLength = 3400 }
+        ];
+
+        return mod;
+    }
 }

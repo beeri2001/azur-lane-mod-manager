@@ -63,6 +63,27 @@ public sealed class ModEditClient
     }
 
     /// <summary>
+    /// Send the content of one of the unused files the edit announced as uploaded, at its <paramref name="path"/> inside
+    /// the mod's directory. Sending a file again replaces it. Returns what the mod server stored, with the hash of what it
+    /// received.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">
+    /// <see cref="ModServerRefusal.Invalid"/>: the edit did not announce the file;
+    /// <see cref="ModServerRefusal.Conflict"/>: the edit is being committed;
+    /// <see cref="ModServerRefusal.NotFound"/>: the mod is not being edited, or it was deleted.
+    /// </exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
+    /// <exception cref="JsonException">The answer was not an edit's unused file.</exception>
+    public async Task<ModEditUnusedFile> UploadUnusedFileAsync(DiscoveredApi api, Guid modId, string path, Stream content, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _sender.SendAsync(api, new UploadModEditUnusedFileRequest(modId, path, content), cancellationToken);
+
+        return await response.Content.ReadFromJsonAsync<ModEditUnusedFile>(_jsonOptions, cancellationToken)
+            ?? throw new JsonException("The answer held no unused file.");
+    }
+
+    /// <summary>
     /// Send the new preview image of an edit that replaces the preview (<see cref="ModPreviewChange.Replace"/>).
     /// </summary>
     /// <exception cref="ModServerRefusedException">

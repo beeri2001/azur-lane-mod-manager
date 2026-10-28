@@ -317,8 +317,8 @@ public sealed class ModEditService
         }
     }
 
-    // The files with new content, then the new preview and card image, in one step; an edit that sends nothing reports
-    // no progress.
+    // The files with new content, then the unused files with new content, then the new preview and card image in one
+    // step; an edit that sends nothing reports no progress.
     private async Task SendFilesAsync(DiscoveredApi api, Guid modId, EditedModDetails details, byte[]? preview, byte[]? cardImage)
     {
         IEnumerable<EditedModFile> sentFileQuery =
@@ -326,15 +326,25 @@ public sealed class ModEditService
             where file.SourcePath is not null
             select file;
 
+        IEnumerable<EditedUnusedFile> sentUnusedFileQuery =
+            from file in details.UnusedFiles
+            where file.SourcePath is not null
+            select file;
+
         List<EditedModFile> sentFiles = sentFileQuery.ToList();
+        List<EditedUnusedFile> sentUnusedFiles = sentUnusedFileQuery.ToList();
         bool sendsImages = preview is not null || cardImage is not null;
-        if (sentFiles.Count == 0 && !sendsImages)
+        if (sentFiles.Count == 0 && sentUnusedFiles.Count == 0 && !sendsImages)
             return;
 
         using ProgressOperation operation = _progressService.StartOperation(ModEditProgressKind.Save, modId);
         List<ProgressStep> fileSteps = [];
         foreach (EditedModFile file in sentFiles)
             fileSteps.Add(operation.AddStep(modId, file.TargetPath));
+
+        List<ProgressStep> unusedFileSteps = [];
+        foreach (EditedUnusedFile file in sentUnusedFiles)
+            unusedFileSteps.Add(operation.AddStep(modId, file.Path));
 
         ProgressStep? previewStep = sendsImages ? operation.AddStep(modId) : null;
 
@@ -345,6 +355,17 @@ public sealed class ModEditService
             step.Start();
             await using (FileStream content = File.OpenRead(file.SourcePath!))
                 await _modEditClient.UploadFileAsync(api, modId, file.TargetPath!, content, CancellationToken.None);
+
+            step.Finish();
+        }
+
+        for (int index = 0; index < sentUnusedFiles.Count; index++)
+        {
+            EditedUnusedFile file = sentUnusedFiles[index];
+            ProgressStep step = unusedFileSteps[index];
+            step.Start();
+            await using (FileStream content = File.OpenRead(file.SourcePath!))
+                await _modEditClient.UploadUnusedFileAsync(api, modId, file.Path, content, CancellationToken.None);
 
             step.Finish();
         }

@@ -91,6 +91,9 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
     private void OnNewFilesDrop(object? sender, DropEventArgs eventArgs) =>
         _droppedPathReader.ReadDrop(eventArgs, _viewModel.AddFilesAsync, "Adding what was dropped to a mod");
 
+    private void OnUnusedFilesDrop(object? sender, DropEventArgs eventArgs) =>
+        _droppedPathReader.ReadDrop(eventArgs, _viewModel.AddUnusedFilesAsync, "Keeping what was dropped with a mod as unused files");
+
     private void OnPreviewDragOver(object? sender, DragEventArgs eventArgs) =>
         _droppedPathReader.AcceptDrag(eventArgs, DisplayableText.ModEditing.DropPreviewCaption);
 

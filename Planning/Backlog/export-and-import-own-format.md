@@ -3,8 +3,8 @@
 - **Status:** Done 2026-10-20 (step 6 of [desktop-app.md](../desktop-app.md)): the metadata file, the export's
   service (`ModExportService`) and its dialog in the library, and the import of it; the user tried the round trip on
   an emptied mod server. Keeping the files the import does not use is decided (2026-10-28, below) and being built:
-  steps 1 to 4 of its plan are done (catalog, Api, importer and upload, the review's checkbox), the details page and
-  the export are next
+  steps 1 to 5 of its plan are done (catalog, Api, importer and upload, the review's checkbox, the details page), the
+  export is next
 - **Origin:** user, 2026-09-27 (noted during the importing work: "design the suite's own import/export format so a
   future export feature can recognize files it wrote itself"), confirmed 2026-10-02
 - **Related:** [importer-format-detection.md](importer-format-detection.md), [../importer.md](../importer.md)
@@ -129,7 +129,9 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
 4. The review shows the checkbox and "kept, not installed". Done 2026-10-28: the mod's details list its unused files
    with the reasons the importer gave, under a tick that leaves them out; a damaged bundle it keeps asks for the
    "Approved" tick as kept, not installed; the importer's "Left out" row no longer lists what a mod keeps.
-5. The details page lists them, adds and removes them.
+5. The details page lists them, adds and removes them. Done 2026-10-28: a "Kept but not used" card under the game
+   files; a file chosen or dropped there is added under its name at the top of the unused files, or replaces the one
+   of that name (`EditedUnusedFile`, `ModEditService` sends them).
 6. The export writes them into `unused`, the metadata file lists them, and its import gives them back.
 
 ## Open
