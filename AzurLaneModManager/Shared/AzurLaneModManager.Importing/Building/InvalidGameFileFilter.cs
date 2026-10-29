@@ -43,9 +43,10 @@ internal sealed class InvalidGameFileFilter
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     private void FilterFiles(ProposedMod mod, ImportPlanBuilder plan, CancellationToken cancellationToken)
     {
-        // Of two files naming one game path, the one first by its path stays.
+        // Of two files naming one game path, the one named for it stays (the other is often another version, named "1"),
+        // and of two named alike, the one first by its path.
         List<ProposedFile> filesBySource = mod.Files.ToList();
-        filesBySource.Sort((first, second) => string.CompareOrdinal(ImportPlanBuilder.GetSortKey(first.SourcePath), ImportPlanBuilder.GetSortKey(second.SourcePath)));
+        filesBySource.Sort(CompareFiles);
 
         List<ProposedFile> gameFiles = [];
         List<string> leftOutFilePaths = [];
@@ -80,6 +81,12 @@ internal sealed class InvalidGameFileFilter
             plan.RemoveMod(mod);
         else
             mod.PlaceFiles(ImportPlanBuilder.SortFiles(gameFiles), leftOutFilePaths);
+
+        static int CompareFiles(ProposedFile first, ProposedFile second)
+        {
+            int byName = first.IsNamedOtherwise.CompareTo(second.IsNamedOtherwise);
+            return byName != 0 ? byName : string.CompareOrdinal(ImportPlanBuilder.GetSortKey(first.SourcePath), ImportPlanBuilder.GetSortKey(second.SourcePath));
+        }
     }
 
     // A file without a game directory is one the scan did not read as a usable bundle; reading it now says why, or, for a

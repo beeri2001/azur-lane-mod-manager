@@ -89,8 +89,9 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    - *Loose bundle* (E): a bundle file that is not inside a game directory.
 4. **What cannot be a game file is left out** (`InvalidGameFileFilter`): a file without an extension that is not a Unity bundle
    (`NotUnityBundle`), a damaged one or one that names no game path (`DamagedBundle`), one that could not be opened
-   (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`, the one first
-   by its path stays), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
+   (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`: the one
+   named for the game path stays, since 2026-10-29, as another version kept under a name of its own, such as `1`, is
+   not what the mod installs; of two named alike, the one first by its path), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
    below). Each gets an issue (`NotRecognized`); its mod is proposed without it, keeps its path
    (`ProposedMod.LeftOutFilePaths`) and waits for the user's approval (`ManualReviewReason.FilesLeftOut`); a mod left
    without files is not proposed (user, 2026-10-22). Then a mod of more than one type becomes one mod per type

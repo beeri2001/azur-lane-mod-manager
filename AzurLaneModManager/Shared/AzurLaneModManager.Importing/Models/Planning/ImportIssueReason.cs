@@ -126,7 +126,8 @@ public enum ImportIssueReason
     UnreadableFile = 62,
 
     /// <summary>
-    /// A file of a mod whose bundle names the same game path as another file of the mod, which comes first by its path;
+    /// A file of a mod whose bundle names the same game path as another file of the mod, which is named for that game
+    /// path where this one is not, or comes first by its path;
     /// the mod is proposed without it. <see cref="ImportIssue.Detail"/> is the game directory and file name both name
     /// ("painting/beierfasite_2").
     /// </summary>

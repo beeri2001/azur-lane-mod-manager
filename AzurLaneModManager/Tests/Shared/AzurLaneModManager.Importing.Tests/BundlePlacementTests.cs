@@ -95,7 +95,8 @@ public sealed class BundlePlacementTests
         ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
     }
 
-    // A mod has each game file once: of two files naming the same game path, the one first by its path stays.
+    // A mod has each game file once: of two files naming the same game path, the one named for it stays, and of two named
+    // alike, the one first by its path.
     [Fact]
     public void OfTwoFilesNamingOneGamePathTheSecondIsLeftOut()
     {
@@ -110,6 +111,24 @@ public sealed class BundlePlacementTests
             manualReviewReasons: [ManualReviewReason.FilesLeftOut],
             leftOut: [$"{BelfastDirectory}/painting/beierfasite_2_copy"]);
         ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2_copy", ImportIssueKind.NotRecognized, ImportIssueReason.SameGamePath, "painting/beierfasite_2");
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
+    }
+
+    // Some mods hold another version of a file under a name of its own ("1"), which comes first by its path.
+    [Fact]
+    public void OfTwoFilesNamingOneGamePathTheOneNamedForItStays()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/1", "painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = CreateBelfast(
+            [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
+            manualReviewReasons: [ManualReviewReason.FilesLeftOut],
+            leftOut: [$"{BelfastDirectory}/painting/1"]);
+        ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/1", ImportIssueKind.NotRecognized, ImportIssueReason.SameGamePath, "painting/beierfasite_2");
         ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
     }
 
