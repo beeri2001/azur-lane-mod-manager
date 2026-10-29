@@ -299,8 +299,10 @@ only need the right extension and a size), and the plan it must give. They are m
 17. A directory with only images (`Navi Sprites/`) gives no mod, and a finding.
 
 **Invalid**
-18. `Jean Bart Party Dress/shipyardicom/x` next to a correct `painting/`: the mod is invalid (unknown game directory
-    `shipyardicom`), the rest of the mod-pack still imports. `Painting/` (different case) is fine.
+18. `Jean Bart Party Dress/shipyardicom/x` next to a correct `painting/`: the bundle goes where it names
+    (`shipyardicon/x`), noted as named otherwise; until 2026-10-29 such a mod was invalid (user: its bundles name their
+    game paths, so the directory's name does not matter). `Painting/` (different case) is fine. A directory of other
+    versions (`old/x` naming `painting/x`) gives way to the bundle in the game directory.
 19. A game directory holding a subdirectory with bundles (`painting/extra/x`): the mod is invalid.
 
 **Plan-wide**
@@ -322,16 +324,15 @@ only need the right extension and a size), and the plan it must give. They are m
 ### Settled while writing the tests (user, 2026-10-02)
 
 - **Issue kinds:** `Ignored` for a note, a non-primary preview, an image in a game directory and an empty directory;
-  `NotRecognized` for an archive, a file of an unknown kind and a directory without bundles; `Invalid` for an unknown game
-  directory and a directory with bundles inside a game directory.
+  `NotRecognized` for an archive, a file of an unknown kind and a directory without bundles; `Invalid` for a directory
+  with bundles inside a game directory (and, until 2026-10-29, for an unknown game directory).
 - **Directories inside a mod directory are judged by what they hold, never by their name** (user, 2026-10-04): no special case
   for `Texture2D`, which is what one mod-pack maker chose, not a standard. A directory without bundles, next to the game
-  directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles that is not a game
-  directory (next to the game directories, or inside one) makes the mod invalid, for now; the import screen may later let the
-  user resolve it, and this may be redesigned then.
-- **An invalid mod** gets one issue on its mod directory, covering all its files. `Detail` is the unknown game directory's
-  name (`shipyardicom`), or the path of the directory inside the game directory, relative to the mod directory
-  (`painting/extra`).
+  directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles next to the game
+  directories is read like one, its bundles going where they name (2026-10-29); one inside a game directory makes the mod
+  invalid, for now; the import screen may later let the user resolve it, and this may be redesigned then.
+- **An invalid mod** gets one issue on its mod directory, covering all its files. `Detail` is the path of the directory
+  inside the game directory, relative to the mod directory (`painting/extra`).
 - **A directory whose only files are not bundles** (only a file of an unknown kind, only images) gets one `NoBundles` issue on the
   directory, and no issue of its own for each file in it.
 - **A shared preview:** a variant without an image of its own uses the mod directory's (scenario 10), so one image can be

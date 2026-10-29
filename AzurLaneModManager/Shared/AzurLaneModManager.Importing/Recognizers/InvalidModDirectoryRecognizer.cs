@@ -5,8 +5,8 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// A mod directory that breaks a rule (a misspelled game directory, a directory with bundles inside a game directory) is
-/// not proposed: one issue for the whole mod directory, with the first directory that broke a rule as its detail.
+/// A mod directory that breaks a rule (a directory with bundles inside a game directory) is not proposed: one issue for
+/// the whole mod directory, with the first directory that broke a rule as its detail.
 /// </summary>
 internal sealed class InvalidModDirectoryRecognizer : IDirectoryRecognizer
 {

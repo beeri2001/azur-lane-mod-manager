@@ -26,19 +26,26 @@ internal sealed class ModDirectoryShape
     internal IReadOnlyList<ModDirectoryShape> Variants { get; }
 
     /// <summary>
-    /// The other subdirectories, each holding only files: a misspelled game directory, or something that is not part of
-    /// the mod.
+    /// The other subdirectories that hold bundles, each holding only files: a misspelled game directory, or other versions
+    /// of the mod's files. Their bundles go where they name, like those in the game directories (user, 2026-10-29).
+    /// </summary>
+    internal IReadOnlyList<ScannedDirectory> OtherBundleDirectories { get; }
+
+    /// <summary>
+    /// The other subdirectories, each holding only files and no bundle: something that is not part of the mod.
     /// </summary>
     internal IReadOnlyList<ScannedDirectory> OtherDirectories { get; }
 
     /// <summary>
-    /// The bundles directly in the game directories, each where it names, in their fixed order; also the files without
-    /// an extension that are not usable bundles, which the planner leaves out of the mod (<see cref="InvalidGameFileFilter"/>).
+    /// The bundles directly in the game directories and the <see cref="OtherBundleDirectories"/>, each where it names, in
+    /// their fixed order; also the files without an extension that are not usable bundles, which the planner leaves out of
+    /// the mod (<see cref="InvalidGameFileFilter"/>).
     /// </summary>
     internal IReadOnlyList<ProposedFile> Bundles { get; }
 
     /// <summary>
-    /// The files directly in the game directories that are not bundles (images, notes, ...).
+    /// The files directly in the game directories and the <see cref="OtherBundleDirectories"/> that are not bundles
+    /// (images, notes, ...).
     /// </summary>
     internal IReadOnlyList<ScannedFile> OtherFiles { get; }
 
@@ -47,17 +54,40 @@ internal sealed class ModDirectoryShape
         Directory = directory;
         GameDirectories = gameDirectories;
         Variants = variants;
-        OtherDirectories = otherDirectories;
+
+        IEnumerable<ScannedDirectory> otherBundleDirectoryQuery =
+            from otherDirectory in otherDirectories
+            where otherDirectory.HasAnyBundleRecursive
+            select otherDirectory;
+
+        IEnumerable<ScannedDirectory> otherDirectoryQuery =
+            from otherDirectory in otherDirectories
+            where !otherDirectory.HasAnyBundleRecursive
+            select otherDirectory;
+
+        OtherBundleDirectories = otherBundleDirectoryQuery.ToList();
+        OtherDirectories = otherDirectoryQuery.ToList();
+
+        // A directory that is no game directory stands for the one its name says, so its bundles are named otherwise.
+        IEnumerable<(ScannedDirectory Directory, string? GameDirectory)> gameDirectoryQuery =
+            from gameDirectory in gameDirectories
+            select (gameDirectory, KnownGameDirectories.FindExactMatch(gameDirectory.Name));
+
+        IEnumerable<(ScannedDirectory Directory, string? GameDirectory)> namedDirectoryQuery =
+            from otherDirectory in OtherBundleDirectories
+            select (otherDirectory, (string?)otherDirectory.Name.ToLowerInvariant());
+
+        List<(ScannedDirectory Directory, string? GameDirectory)> bundleDirectories = [.. gameDirectoryQuery, .. namedDirectoryQuery];
 
         IEnumerable<ProposedFile> bundleQuery =
-            from gameDirectory in gameDirectories
-            from file in gameDirectory.Files
+            from bundleDirectory in bundleDirectories
+            from file in bundleDirectory.Directory.Files
             where file.Kind == FileKind.Bundle
-            select ProposedFile.Factory.FromScannedFile(file, KnownGameDirectories.FindExactMatch(gameDirectory.Name));
+            select ProposedFile.Factory.FromScannedFile(file, bundleDirectory.GameDirectory);
 
         IEnumerable<ScannedFile> otherFileQuery =
-            from gameDirectory in gameDirectories
-            from file in gameDirectory.Files
+            from bundleDirectory in bundleDirectories
+            from file in bundleDirectory.Directory.Files
             where file.Kind != FileKind.Bundle
             select file;
 
@@ -67,8 +97,7 @@ internal sealed class ModDirectoryShape
 
     /// <summary>
     /// What makes the mod directory invalid, in the directory itself or in one of its variants: a directory with bundles
-    /// that is not a game directory, or a directory with bundles inside a game directory. Empty when the mod directory is
-    /// valid.
+    /// inside a game directory. Empty when the mod directory is valid.
     /// </summary>
     internal List<ModDirectoryProblem> FindProblems() =>
         FindProblems(string.Empty);
@@ -76,11 +105,6 @@ internal sealed class ModDirectoryShape
     // The prefix is the path of a variant within the mod directory, so the detail says where the problem is.
     private List<ModDirectoryProblem> FindProblems(string prefix)
     {
-        IEnumerable<ModDirectoryProblem> unknownGameDirectoryQuery =
-            from otherDirectory in OtherDirectories
-            where otherDirectory.HasAnyBundleRecursive
-            select new ModDirectoryProblem(ImportIssueReason.UnknownGameDirectory, $"{prefix}{otherDirectory.Name}");
-
         IEnumerable<ModDirectoryProblem> directoryInGameDirectoryQuery =
             from gameDirectory in GameDirectories
             from subdirectory in gameDirectory.Directories
@@ -92,7 +116,7 @@ internal sealed class ModDirectoryShape
             from problem in variant.FindProblems($"{prefix}{variant.Directory.Name}/")
             select problem;
 
-        return [.. unknownGameDirectoryQuery, .. directoryInGameDirectoryQuery, .. variantProblemQuery];
+        return [.. directoryInGameDirectoryQuery, .. variantProblemQuery];
     }
 
     /// <summary>

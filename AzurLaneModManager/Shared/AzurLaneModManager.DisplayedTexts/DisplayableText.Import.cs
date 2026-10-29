@@ -125,13 +125,6 @@ public static partial class DisplayableText
         public const string LeftOutNoBundles = "Holds no bundles";
 
         /// <summary>
-        /// A mod directory that holds bundles in a directory the game does not have.
-        /// </summary>
-        /// <param name="directoryName">The directory's name.</param>
-        public static string LeftOutUnknownGameDirectory(string directoryName) =>
-            $"Holds bundles in \"{directoryName}\", which is not a game directory";
-
-        /// <summary>
         /// A mod directory whose game directory holds a directory with bundles.
         /// </summary>
         /// <param name="directoryPath">That directory's path within the mod directory.</param>

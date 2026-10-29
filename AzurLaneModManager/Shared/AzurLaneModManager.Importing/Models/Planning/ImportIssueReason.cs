@@ -56,12 +56,6 @@ public enum ImportIssueReason
     #region Mods that break a rule
 
     /// <summary>
-    /// A mod directory with a directory that holds bundles but is not a known game directory;
-    /// <see cref="ImportIssue.Detail"/> is its name.
-    /// </summary>
-    UnknownGameDirectory = 40,
-
-    /// <summary>
     /// A game directory holding a directory with bundles; <see cref="ImportIssue.Detail"/> is that directory's path
     /// within the mod directory.
     /// </summary>

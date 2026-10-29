@@ -45,8 +45,9 @@ internal sealed class ModDirectoryReader
     }
 
     /// <summary>
-    /// Issues for what is in a valid mod directory but not part of the mod: files in the game directories that are not
-    /// bundles, the directories without bundles (in the game directories, and next to them), and the notes, archives and
+    /// Issues for what is in a valid mod directory but not part of the mod: files that are not bundles in the game
+    /// directories and the other directories with bundles, the directories without bundles (in the game directories, and
+    /// next to them), and the notes, archives and
     /// unknown files directly in the mod directory. The images and bundles directly in the mod directory are left to the
     /// caller.
     /// </summary>
@@ -69,7 +70,8 @@ internal sealed class ModDirectoryReader
         foreach (ScannedFile file in shape.OtherFiles)
             plan.AddFileIssue(file, isInGameDirectory: true);
 
-        // A valid mod directory has bundles only in its game directories, so every other directory in it has none.
+        // A valid mod directory has no directory with bundles inside a game directory, and the other directories here
+        // hold none.
         foreach (ScannedDirectory directory in directoriesWithoutBundles)
             plan.AddIssue(directory.Path, directory.HasAnyFileRecursive ? ImportIssueReason.NoBundles : ImportIssueReason.EmptyDirectory);
 
