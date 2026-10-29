@@ -58,7 +58,8 @@ public sealed class ProposedFile
     {
         /// <summary>
         /// The mod's file for the scanned <paramref name="file"/>, found in a directory that names
-        /// <paramref name="directoryGameDirectory"/> (null when it names none): where its bundle says it goes, when it is a
+        /// <paramref name="directoryGameDirectory"/>, in lower case (a game directory, or the name of a directory that
+        /// stands for one, such as a misspelled one; null when it names none): where its bundle says it goes, when it is a
         /// usable bundle; otherwise in no game directory, for the planner to leave out (<see cref="InvalidGameFileFilter"/>).
         /// </summary>
         internal static ProposedFile FromScannedFile(ScannedFile file, string? directoryGameDirectory, bool isChangedSinceExport = false)

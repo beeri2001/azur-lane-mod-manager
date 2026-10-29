@@ -124,20 +124,6 @@ public static partial class DisplayableText
         public const string LeftOutEmptyDirectory = "An empty directory";
         public const string LeftOutNoBundles = "Holds no bundles";
 
-        /// <summary>
-        /// A mod directory that holds bundles in a directory the game does not have.
-        /// </summary>
-        /// <param name="directoryName">The directory's name.</param>
-        public static string LeftOutUnknownGameDirectory(string directoryName) =>
-            $"Holds bundles in \"{directoryName}\", which is not a game directory";
-
-        /// <summary>
-        /// A mod directory whose game directory holds a directory with bundles.
-        /// </summary>
-        /// <param name="directoryPath">That directory's path within the mod directory.</param>
-        public static string LeftOutDirectoryInGameDirectory(string directoryPath) =>
-            $"A game directory holds a directory with bundles: {directoryPath}";
-
         public const string LeftOutNotInMetadataFile = "Not listed in the mod's metadata file";
         public const string LeftOutUnusedInMetadataFile = "Listed in the mod's metadata file as kept but not used";
         public const string LeftOutMetadataFileUnreadable = "An exported mod whose metadata file cannot be read";

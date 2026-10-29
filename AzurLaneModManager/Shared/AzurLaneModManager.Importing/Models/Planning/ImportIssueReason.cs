@@ -53,22 +53,6 @@ public enum ImportIssueReason
 
     #endregion
 
-    #region Mods that break a rule
-
-    /// <summary>
-    /// A mod directory with a directory that holds bundles but is not a known game directory;
-    /// <see cref="ImportIssue.Detail"/> is its name.
-    /// </summary>
-    UnknownGameDirectory = 40,
-
-    /// <summary>
-    /// A game directory holding a directory with bundles; <see cref="ImportIssue.Detail"/> is that directory's path
-    /// within the mod directory.
-    /// </summary>
-    DirectoryInGameDirectory = 41,
-
-    #endregion
-
     #region Mods in the suite's own format
 
     /// <summary>
@@ -126,7 +110,8 @@ public enum ImportIssueReason
     UnreadableFile = 62,
 
     /// <summary>
-    /// A file of a mod whose bundle names the same game path as another file of the mod, which comes first by its path;
+    /// A file of a mod whose bundle names the same game path as another file of the mod, which is named for that game
+    /// path where this one is not, or comes first by its path;
     /// the mod is proposed without it. <see cref="ImportIssue.Detail"/> is the game directory and file name both name
     /// ("painting/beierfasite_2").
     /// </summary>

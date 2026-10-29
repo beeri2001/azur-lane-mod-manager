@@ -36,4 +36,39 @@ internal sealed class ScannedDirectory
         HasAnyFileRecursive = files.Count > 0 || directories.Any(directory => directory.HasAnyFileRecursive);
         HasAnyBundleRecursive = files.Any(file => file.Kind == FileKind.Bundle) || directories.Any(directory => directory.HasAnyBundleRecursive);
     }
+
+    /// <summary>
+    /// The directories at any depth under this one that have a bundle in them or under them, each before those under it.
+    /// </summary>
+    internal IEnumerable<ScannedDirectory> EnumerateInnerDirectoriesWithBundles()
+    {
+        foreach (ScannedDirectory directory in Directories)
+        {
+            if (!directory.HasAnyBundleRecursive)
+                continue;
+
+            yield return directory;
+
+            foreach (ScannedDirectory innerDirectory in directory.EnumerateInnerDirectoriesWithBundles())
+                yield return innerDirectory;
+        }
+    }
+
+    /// <summary>
+    /// The directories under this one without any bundle under them, each nearest this one: not those inside one of them.
+    /// </summary>
+    internal IEnumerable<ScannedDirectory> EnumerateInnerDirectoriesWithoutBundles()
+    {
+        foreach (ScannedDirectory directory in Directories)
+        {
+            if (!directory.HasAnyBundleRecursive)
+            {
+                yield return directory;
+                continue;
+            }
+
+            foreach (ScannedDirectory innerDirectory in directory.EnumerateInnerDirectoriesWithoutBundles())
+                yield return innerDirectory;
+        }
+    }
 }

@@ -63,7 +63,6 @@ public sealed class ImportPlanner
 
         _rootRecognizers =
         [
-            new InvalidModDirectoryRecognizer(),
             new VariantsRecognizer(modDirectoryReader, looseBundleRecognizer),
             new MergedDumpRecognizer(modDirectoryReader, bundleGrouper),
             new ModDirectoryRecognizer(modDirectoryReader),

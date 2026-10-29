@@ -12,8 +12,8 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// Game directories loose in a mod-pack (layout C), also with extra words in their names ("spinepainting -New5"): their
 /// bundles are taken together, across all of them, and split into a mod per group (<see cref="BundleGrouper"/>). So a
 /// mod-pack sorted per game directory gives one mod per skin, with its bundles from every game directory. Their
-/// subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, one with bundles
-/// makes its loose game directory invalid.
+/// subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, and the bundles in
+/// one with bundles go where they name, like the others (user, 2026-10-29).
 /// </summary>
 internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {
@@ -34,35 +34,34 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
             select (subdirectory, gameDirectoryName!);
 
         List<(ScannedDirectory GameDirectory, string GameDirectoryName)> gameDirectories = gameDirectoryQuery.ToList();
-        List<(ScannedDirectory GameDirectory, string GameDirectoryName)> validGameDirectories = [];
 
-        foreach ((ScannedDirectory gameDirectory, string gameDirectoryName) in gameDirectories)
-        {
+        foreach ((ScannedDirectory gameDirectory, _) in gameDirectories)
             directory.Claim(gameDirectory);
 
-            ScannedDirectory? directoryWithBundles = gameDirectory.Directories.FirstOrDefault(subdirectory => subdirectory.HasAnyBundleRecursive);
-            if (directoryWithBundles is not null)
-                plan.AddIssue(gameDirectory.Path, ImportIssueReason.DirectoryInGameDirectory, $"{gameDirectory.Name}/{directoryWithBundles.Name}");
-            else
-                validGameDirectories.Add((gameDirectory, gameDirectoryName));
-        }
+        // A directory inside a game directory stands for the one its name says, so its bundles are named otherwise.
+        IEnumerable<(ScannedDirectory Directory, string GameDirectory)> innerDirectoryQuery =
+            from gameDirectory in gameDirectories
+            from innerDirectory in gameDirectory.GameDirectory.EnumerateInnerDirectoriesWithBundles()
+            select (innerDirectory, innerDirectory.Name.ToLowerInvariant());
+
+        List<(ScannedDirectory Directory, string GameDirectory)> bundleDirectories = [.. gameDirectories, .. innerDirectoryQuery];
 
         IEnumerable<ProposedFile> bundleQuery =
-            from gameDirectory in validGameDirectories
-            from file in gameDirectory.GameDirectory.Files
+            from bundleDirectory in bundleDirectories
+            from file in bundleDirectory.Directory.Files
             where file.Kind == FileKind.Bundle
-            select ProposedFile.Factory.FromScannedFile(file, gameDirectory.GameDirectoryName);
+            select ProposedFile.Factory.FromScannedFile(file, bundleDirectory.GameDirectory);
 
         IEnumerable<ScannedFile> otherFileQuery =
-            from gameDirectory in validGameDirectories
-            from file in gameDirectory.GameDirectory.Files
+            from bundleDirectory in bundleDirectories
+            from file in bundleDirectory.Directory.Files
             where file.Kind != FileKind.Bundle
             select file;
 
         IEnumerable<ScannedDirectory> directoryWithoutBundlesQuery =
-            from gameDirectory in validGameDirectories
-            from subdirectory in gameDirectory.GameDirectory.Directories
-            select subdirectory;
+            from gameDirectory in gameDirectories
+            from innerDirectory in gameDirectory.GameDirectory.EnumerateInnerDirectoriesWithoutBundles()
+            select innerDirectory;
 
         List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery, ships);
         List<ScannedFile> otherFiles = otherFileQuery.ToList();

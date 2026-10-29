@@ -68,8 +68,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
         [ImportIssueReason.ImageInGameDirectory] = _ => DisplayableText.Import.LeftOutImageInGameDirectory,
         [ImportIssueReason.EmptyDirectory] = _ => DisplayableText.Import.LeftOutEmptyDirectory,
         [ImportIssueReason.NoBundles] = _ => DisplayableText.Import.LeftOutNoBundles,
-        [ImportIssueReason.UnknownGameDirectory] = detail => DisplayableText.Import.LeftOutUnknownGameDirectory(detail ?? string.Empty),
-        [ImportIssueReason.DirectoryInGameDirectory] = detail => DisplayableText.Import.LeftOutDirectoryInGameDirectory(detail ?? string.Empty),
         [ImportIssueReason.NotInMetadataFile] = _ => DisplayableText.Import.LeftOutNotInMetadataFile,
         [ImportIssueReason.UnusedInMetadataFile] = _ => DisplayableText.Import.LeftOutUnusedInMetadataFile,
         [ImportIssueReason.MetadataFileUnreadable] = _ => DisplayableText.Import.LeftOutMetadataFileUnreadable,

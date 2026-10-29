@@ -95,12 +95,39 @@ public sealed class NotPartOfAModTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
-            .File("Belfast Maid/shipyardicon/beierfasite_2.ys");
+            .File("Belfast Maid/shipyardicon/beierfasite_2.dat");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
-        ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/shipyardicon/beierfasite_2.ys", ImportIssueKind.NotRecognized, ImportIssueReason.UnknownFileKind);
+        ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/shipyardicon/beierfasite_2.dat", ImportIssueKind.NotRecognized, ImportIssueReason.UnknownFileKind);
         ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
+    }
+
+    // Some mods give a bundle an extension (".ys"); what is inside says it is a bundle all the same.
+    [Fact]
+    public void ABundleWithAnExtensionIsPartOfTheMod()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Belfast Maid/painting/beierfasite_2")
+            .Bundle("Belfast Maid/shipyardicon/beierfasite_2.ys", "shipyardicon/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        ExpectedMod expectedMod = new ExpectedMod
+        {
+            Name = "Belfast Maid",
+            Category = "skin",
+            SubCategory = "static",
+            Layout = ModLayout.ModDirectory,
+            Source = "Belfast Maid",
+            Files =
+            [
+                ("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2"),
+                ("Belfast Maid/shipyardicon/beierfasite_2.ys", "AssetBundles/shipyardicon/beierfasite_2")
+            ],
+            NamedOtherwise = ["Belfast Maid/shipyardicon/beierfasite_2.ys"]
+        };
+        ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }
 
     [Fact]

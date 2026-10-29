@@ -36,7 +36,7 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 | **D. A merged dump**: one directory with every game directory, holding many ships mixed together | `everytrhing [live2d] [dynamic]` (1,920 files) | 1 |
 | **E. Loose bundles** with no game directory around them | `Small Files/<date>/bg_10`, `beianpudunii_2` at a mod-pack's root | about 7 |
 | **F. Mod-packs inside mod-packs**, any depth | `Jan, Feb and Mar 2026/Shipgirls/<53 mods>`, `New directory/<mod>` | several |
-| **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, `.ys` files, screenshots such as `x-CAB-....png`, empty directories | throughout |
+| **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, screenshots such as `x-CAB-....png`, empty directories | throughout |
 | **H. Misspelled game directories** | `shipyardicom`, `pantingface` (and `Painting`, which only differs in case) | about 5 |
 
 ## Decisions (user, 2026-09-29)
@@ -53,8 +53,10 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    name, both get their directory's name added: `login (2026-09-19)` and `login (2026-09-24)`. Whether a name is already
    in the catalog is not the importer's concern; the DesktopApp checks it during the review, and the draft endpoint
    refuses it anyway (409).
-4. **Misspelled game directories stay invalid**: letter case is ignored (`Painting` is `painting`), anything else that is
-   not a known game directory makes that mod invalid; the rest of the mod-pack is still imported (today's rule).
+4. **Directory names do not place bundles** (user, 2026-10-29): each bundle names its own game path, so a bundle in a
+   misspelled game directory (`shipyardicom`) or in a directory inside a game directory (`painting/extra`) goes where it
+   names, noted as named otherwise. Until 2026-10-29 both made the mod invalid. Names still decide what a directory is
+   (a mod directory has a directory named like a game directory or a variant).
 5. The importer only **proposes**: it returns an import plan (the proposed mods plus findings). Uploading is a separate
    step, after the user has reviewed the plan (in the desktop app). It reads names and sizes, and what each bundle says
    about itself (since 2026-10-22), and a mod in the suite's own format's metadata file and listed files in full (for
@@ -68,7 +70,9 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 2. **Every bundle is read** (`ScannedBundleReader`, since 2026-10-22) for the game path it names inside it
    ("painting/beierfasite_2"), several at once, one per processor core (since 2026-10-28), with a count of how many
    are read so far for the screen (`ImportPlanningProgress`). A bundle goes to that game path, and its base name (see
-   "Bundle names") comes from that name, whatever the file is called and whatever directory it is in.
+   "Bundle names") comes from that name, whatever the file is called and whatever directory it is in. A file of the
+   "other" kind is read too, and is a bundle after all when it names a game path (2026-10-29): some mods give their
+   bundles an extension, such as the `.ys` files in `shipyardicon`.
 3. **Recognizers** look at a directory and either claim it, turning it into proposed mods and findings, or pass. They are
    tried from the most specific to the most general. A directory no recognizer claims is searched further, so mod-packs inside
    mod-packs (F) need nothing special. The recognizers are internal: only the plan is public, so they can change freely.
@@ -78,7 +82,8 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
      variant, named after the mod alone.
    - *Loose game directory* (C): a directory whose name starts with a game directory name (`spinepainting -New5`) and holds
      bundles. Its subdirectories follow the rules of a mod directory (user, 2026-10-04): one without bundles gets an
-     issue of its own, one with bundles makes the loose game directory invalid. Loose game directories side by side in one directory are taken together and split per skin ("Bundle names") across all of
+     issue of its own, and the bundles of one with bundles go where they name (until 2026-10-29 it made the loose game
+     directory invalid). Loose game directories side by side in one directory are taken together and split per skin ("Bundle names") across all of
      them (user, 2026-10-02), so a mod-pack sorted per game directory (`live2d/amagi_cv`, `shipyardicon/amagi_cv`,
      `paintingface/amagi_cv`) gives one mod per skin, even when other mods sit next to those directories. Such a mod's
      source path is the directory that holds the game directories.
@@ -87,8 +92,9 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    - *Loose bundle* (E): a bundle file that is not inside a game directory.
 4. **What cannot be a game file is left out** (`InvalidGameFileFilter`): a file without an extension that is not a Unity bundle
    (`NotUnityBundle`), a damaged one or one that names no game path (`DamagedBundle`), one that could not be opened
-   (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`, the one first
-   by its path stays), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
+   (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`: the one
+   named for the game path stays, since 2026-10-29, as another version kept under a name of its own, such as `1`, is
+   not what the mod installs; of two named alike, the one first by its path), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
    below). Each gets an issue (`NotRecognized`); its mod is proposed without it, keeps its path
    (`ProposedMod.LeftOutFilePaths`) and waits for the user's approval (`ManualReviewReason.FilesLeftOut`); a mod left
    without files is not proposed (user, 2026-10-22). Then a mod of more than one type becomes one mod per type
@@ -201,7 +207,7 @@ in with the functionality make it hard to read what each part does):
   game directories.
 - `Models/Scanning/`: `ScannedDirectory`, `ScannedFile` and `FileKind`.
 - `Models/Recognizers/`: `DirectoryClaim` (what of one directory is claimed), `ModDirectoryShape` (a directory read as
-  a mod directory) and `ModDirectoryProblem`.
+  a mod directory).
 - `Reviewing/` (2026-10-17): `ImportReviewValidator`, the checks of the review screen before anything is uploaded
   (see "The review" below).
 - `Previews/` (2026-10-23): `BundlePreviewCreator`, a preview from a mod's bundles for a mod without one; its models
@@ -290,14 +296,19 @@ only need the right extension and a size), and the plan it must give. They are m
     a `.txt` inside a game directory is ignored as a note; a screenshot `x-CAB-<hash>.png` inside `shipyardicon` is
     ignored.
 15. A `.rar` in a mod directory is reported as an archive that is not read, and the rest of the mod imports.
-16. A `.ys` file in `shipyardicon` is reported as not recognized; a mod left without bundles gets a finding instead of
-    becoming a mod.
+16. A file of an unknown kind (`.dat`) in `shipyardicon` is reported as not recognized; a mod left without bundles gets a
+    finding instead of becoming a mod. A `.ys` file that is a bundle is one of the mod's files, at the game path it names
+    (2026-10-29: in the real mods, every `.ys` file was a bundle).
 17. A directory with only images (`Navi Sprites/`) gives no mod, and a finding.
 
-**Invalid**
-18. `Jean Bart Party Dress/shipyardicom/x` next to a correct `painting/`: the mod is invalid (unknown game directory
-    `shipyardicom`), the rest of the mod-pack still imports. `Painting/` (different case) is fine.
-19. A game directory holding a subdirectory with bundles (`painting/extra/x`): the mod is invalid.
+**Bundles in directories the game does not have** (invalid until 2026-10-29)
+18. `Jean Bart Party Dress/shipyardicom/x` next to a correct `painting/`: the bundle goes where it names
+    (`shipyardicon/x`), noted as named otherwise; until 2026-10-29 such a mod was invalid (user: its bundles name their
+    game paths, so the directory's name does not matter). `Painting/` (different case) is fine. A directory of other
+    versions (`old/x` naming `painting/x`) gives way to the bundle in the game directory.
+19. A game directory holding a subdirectory with bundles (`painting/extra/x`): its bundles go where they name, noted as
+    named otherwise, and a copy there gives way to the bundle in the game directory; the same in a loose game directory
+    (`live2d/extra/x`).
 
 **Plan-wide**
 20. Two proposed mod directories with the same name (the same mod in two mod-packs): both are in the plan, each marked for
@@ -318,17 +329,15 @@ only need the right extension and a size), and the plan it must give. They are m
 ### Settled while writing the tests (user, 2026-10-02)
 
 - **Issue kinds:** `Ignored` for a note, a non-primary preview, an image in a game directory and an empty directory;
-  `NotRecognized` for an archive, a file of an unknown kind and a directory without bundles; `Invalid` for an unknown game
-  directory and a directory with bundles inside a game directory.
+  `NotRecognized` for an archive, a file of an unknown kind and a directory without bundles; `Invalid`, until
+  2026-10-29, for an unknown game directory and a directory with bundles inside a game directory (now only for a broken
+  metadata file).
 - **Directories inside a mod directory are judged by what they hold, never by their name** (user, 2026-10-04): no special case
   for `Texture2D`, which is what one mod-pack maker chose, not a standard. A directory without bundles, next to the game
-  directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles that is not a game
-  directory (next to the game directories, or inside one) makes the mod invalid, for now; the import screen may later let the
-  user resolve it, and this may be redesigned then.
-- **An invalid mod** gets one issue on its mod directory, covering all its files. `Detail` is the unknown game directory's
-  name (`shipyardicom`), or the path of the directory inside the game directory, relative to the mod directory
-  (`painting/extra`).
-- **A directory whose only files are not bundles** (only a `.ys` file, only images) gets one `NoBundles` issue on the
+  directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles, next to the
+  game directories or inside one, is read like a game directory, its bundles going where they name (user, 2026-10-29;
+  until then it made the mod invalid).
+- **A directory whose only files are not bundles** (only a file of an unknown kind, only images) gets one `NoBundles` issue on the
   directory, and no issue of its own for each file in it.
 - **A shared preview:** a variant without an image of its own uses the mod directory's (scenario 10), so one image can be
   the preview of several mods. It counts as accounted for once.
