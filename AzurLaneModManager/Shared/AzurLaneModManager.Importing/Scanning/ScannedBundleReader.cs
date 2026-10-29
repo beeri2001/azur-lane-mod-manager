@@ -9,7 +9,8 @@ namespace AzurLaneModManager.Importing.Scanning;
 /// <summary>
 /// Reads every bundle of a scanned directory for the game path it names inside it, before the recognizers look at the
 /// directory: a bundle goes where it names, and belongs to the skin its own name says, whatever the file is called
-/// (user, 2026-10-22).
+/// (user, 2026-10-22). A file of no known kind is read too, and is a bundle after all when it names a game path: some
+/// mods give their bundles an extension (".ys").
 /// </summary>
 internal sealed class ScannedBundleReader
 {
@@ -52,7 +53,7 @@ internal sealed class ScannedBundleReader
     {
         IEnumerable<string> pathQuery =
             from file in directory.Files
-            where file.Kind == FileKind.Bundle
+            where IsToBeRead(file)
             select file.Path;
 
         bundlePaths.AddRange(pathQuery);
@@ -61,18 +62,35 @@ internal sealed class ScannedBundleReader
             CollectBundlePaths(subdirectory, bundlePaths);
     }
 
-    // The same tree in the same order, with every bundle's reading.
+    private static bool IsToBeRead(ScannedFile file) =>
+        file.Kind == FileKind.Bundle || (file.Kind == FileKind.Other && file.Length > 0);
+
+    // The same tree in the same order, with every bundle's reading; a file of no known kind is a bundle only when it names
+    // a game path, and otherwise stays as it was.
     private static ScannedDirectory WithReadings(ScannedDirectory directory, IReadOnlyDictionary<string, UnityBundleReading> readings)
     {
         List<ScannedFile> files = [];
         foreach (ScannedFile file in directory.Files)
-            files.Add(file.Kind == FileKind.Bundle ? file.WithBundleReading(readings[file.Path]) : file);
+            files.Add(WithReading(file, readings));
 
         List<ScannedDirectory> subdirectories = [];
         foreach (ScannedDirectory subdirectory in directory.Directories)
             subdirectories.Add(WithReadings(subdirectory, readings));
 
         return new ScannedDirectory(directory.Path, directory.Name, subdirectories, files);
+    }
+
+    private static ScannedFile WithReading(ScannedFile file, IReadOnlyDictionary<string, UnityBundleReading> readings)
+    {
+        if (!IsToBeRead(file))
+            return file;
+
+        UnityBundleReading reading = readings[file.Path];
+        if (file.Kind == FileKind.Bundle)
+            return file.WithBundleReading(reading);
+
+        ScannedFile bundle = new ScannedFile(file.Path, file.Name, FileKind.Bundle, file.Length, reading);
+        return bundle.IsUsableBundle ? bundle : file;
     }
 
     /// <summary>

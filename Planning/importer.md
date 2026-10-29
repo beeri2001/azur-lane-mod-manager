@@ -36,7 +36,7 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 | **D. A merged dump**: one directory with every game directory, holding many ships mixed together | `everytrhing [live2d] [dynamic]` (1,920 files) | 1 |
 | **E. Loose bundles** with no game directory around them | `Small Files/<date>/bg_10`, `beianpudunii_2` at a mod-pack's root | about 7 |
 | **F. Mod-packs inside mod-packs**, any depth | `Jan, Feb and Mar 2026/Shipgirls/<53 mods>`, `New directory/<mod>` | several |
-| **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, `.ys` files, screenshots such as `x-CAB-....png`, empty directories | throughout |
+| **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, screenshots such as `x-CAB-....png`, empty directories | throughout |
 | **H. Misspelled game directories** | `shipyardicom`, `pantingface` (and `Painting`, which only differs in case) | about 5 |
 
 ## Decisions (user, 2026-09-29)
@@ -68,7 +68,9 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 2. **Every bundle is read** (`ScannedBundleReader`, since 2026-10-22) for the game path it names inside it
    ("painting/beierfasite_2"), several at once, one per processor core (since 2026-10-28), with a count of how many
    are read so far for the screen (`ImportPlanningProgress`). A bundle goes to that game path, and its base name (see
-   "Bundle names") comes from that name, whatever the file is called and whatever directory it is in.
+   "Bundle names") comes from that name, whatever the file is called and whatever directory it is in. A file of the
+   "other" kind is read too, and is a bundle after all when it names a game path (2026-10-29): some mods give their
+   bundles an extension, such as the `.ys` files in `shipyardicon`.
 3. **Recognizers** look at a directory and either claim it, turning it into proposed mods and findings, or pass. They are
    tried from the most specific to the most general. A directory no recognizer claims is searched further, so mod-packs inside
    mod-packs (F) need nothing special. The recognizers are internal: only the plan is public, so they can change freely.
@@ -290,8 +292,9 @@ only need the right extension and a size), and the plan it must give. They are m
     a `.txt` inside a game directory is ignored as a note; a screenshot `x-CAB-<hash>.png` inside `shipyardicon` is
     ignored.
 15. A `.rar` in a mod directory is reported as an archive that is not read, and the rest of the mod imports.
-16. A `.ys` file in `shipyardicon` is reported as not recognized; a mod left without bundles gets a finding instead of
-    becoming a mod.
+16. A file of an unknown kind (`.dat`) in `shipyardicon` is reported as not recognized; a mod left without bundles gets a
+    finding instead of becoming a mod. A `.ys` file that is a bundle is one of the mod's files, at the game path it names
+    (2026-10-29: in the real mods, every `.ys` file was a bundle).
 17. A directory with only images (`Navi Sprites/`) gives no mod, and a finding.
 
 **Invalid**
@@ -328,7 +331,7 @@ only need the right extension and a size), and the plan it must give. They are m
 - **An invalid mod** gets one issue on its mod directory, covering all its files. `Detail` is the unknown game directory's
   name (`shipyardicom`), or the path of the directory inside the game directory, relative to the mod directory
   (`painting/extra`).
-- **A directory whose only files are not bundles** (only a `.ys` file, only images) gets one `NoBundles` issue on the
+- **A directory whose only files are not bundles** (only a file of an unknown kind, only images) gets one `NoBundles` issue on the
   directory, and no issue of its own for each file in it.
 - **A shared preview:** a variant without an image of its own uses the mod directory's (scenario 10), so one image can be
   the preview of several mods. It counts as accounted for once.
