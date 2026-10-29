@@ -53,16 +53,6 @@ public enum ImportIssueReason
 
     #endregion
 
-    #region Mods that break a rule
-
-    /// <summary>
-    /// A game directory holding a directory with bundles; <see cref="ImportIssue.Detail"/> is that directory's path
-    /// within the mod directory.
-    /// </summary>
-    DirectoryInGameDirectory = 41,
-
-    #endregion
-
     #region Mods in the suite's own format
 
     /// <summary>

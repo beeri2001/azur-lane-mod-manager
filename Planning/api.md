@@ -240,9 +240,9 @@ directly, so the Api should not be running on the same catalog at the time:
   catalog. Every run prints the database and mod library it uses first.
 
 **Lenient, but not too lenient** (user, 2026-09-25): harmless things (notes, extra images, empty directories, odd
-casing, version and region subdirectories) are ignored, but something that is *wrong* (nested directories inside a game
-directory) is not imported and reported. A misspelled game directory such as `shipyardicom` was wrong too until
-2026-10-29; since then its bundles go where they name (user). The rules now live in the planner, see
+casing, version and region subdirectories) are ignored, but something that is *wrong* is not imported and reported. A
+misspelled game directory such as `shipyardicom` and nested directories inside a game directory were wrong until
+2026-10-29; since then their bundles go where they name (user). The rules now live in the planner, see
 [importer.md](importer.md).
 
 **Decided 2026-09-25 (user):** the same skin can be spread over sources (the Download directory has the Amagi skin's

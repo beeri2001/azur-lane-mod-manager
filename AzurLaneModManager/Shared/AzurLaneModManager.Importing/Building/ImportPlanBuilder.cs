@@ -129,7 +129,6 @@ internal sealed class ImportPlanBuilder
             [ImportIssueReason.ImageInGameDirectory] = ImportIssueKind.Ignored,
             [ImportIssueReason.EmptyDirectory] = ImportIssueKind.Ignored,
             [ImportIssueReason.NoBundles] = ImportIssueKind.NotRecognized,
-            [ImportIssueReason.DirectoryInGameDirectory] = ImportIssueKind.Invalid,
             [ImportIssueReason.NotInMetadataFile] = ImportIssueKind.NotRecognized,
             [ImportIssueReason.UnusedInMetadataFile] = ImportIssueKind.Ignored,
             [ImportIssueReason.MetadataFileUnreadable] = ImportIssueKind.Invalid,
