@@ -63,7 +63,12 @@ public sealed class BundlePreviewCreator
                 return new BundlePreview(_composer.Compose(reading.Painting), BundlePreviewSource.WholePainting);
         }
 
-        List<ProposedFile> otherLayers = layers.Where(layer => !_bundleNameParser.IsBackgroundLayer(layer.FileName)).ToList();
+        IEnumerable<ProposedFile> otherLayerQuery =
+            from layer in layers
+            where !_bundleNameParser.IsBackgroundLayer(layer.FileName)
+            select layer;
+
+        List<ProposedFile> otherLayers = otherLayerQuery.ToList();
         UnityPainting? largestLayer = ReadLargestLayer(otherLayers, cancellationToken) ?? ReadLargestLayer(layers, cancellationToken);
         if (largestLayer is not null)
             return new BundlePreview(_composer.Compose(largestLayer), BundlePreviewSource.PaintingLayer);

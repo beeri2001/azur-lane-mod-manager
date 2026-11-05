@@ -280,7 +280,14 @@ public sealed class ModCatalogStore
 
         database.Entry(existingMod).CurrentValues.SetValues(updatedMod);
 
-        foreach (ModFile removedFile in existingMod.Files.Where(file => updatedMod.Files.All(updatedFile => updatedFile.Id != file.Id)).ToList())
+        IEnumerable<ModFile> removedFileQuery =
+            from file in existingMod.Files
+            where updatedMod.Files.All(updatedFile => updatedFile.Id != file.Id)
+            select file;
+
+        List<ModFile> removedFiles = removedFileQuery.ToList();
+
+        foreach (ModFile removedFile in removedFiles)
             existingMod.Files.Remove(removedFile);
 
         foreach (ModFile updatedFile in updatedMod.Files)

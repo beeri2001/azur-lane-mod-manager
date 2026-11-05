@@ -16,8 +16,18 @@ const string RemoveCommand = "remove";
 
 // Every "--key=value" argument is a setting (such as --Storage:DataDirectory=...), and the arguments without "--" are the
 // command and its arguments.
-string[] settingArguments = args.Where(argument => argument.StartsWith("--")).ToArray();
-string[] commandArguments = args.Where(argument => !argument.StartsWith("--")).ToArray();
+IEnumerable<string> settingArgumentQuery =
+    from argument in args
+    where argument.StartsWith("--")
+    select argument;
+
+IEnumerable<string> commandArgumentQuery =
+    from argument in args
+    where !argument.StartsWith("--")
+    select argument;
+
+string[] settingArguments = settingArgumentQuery.ToArray();
+string[] commandArguments = commandArgumentQuery.ToArray();
 
 // The Api's settings in the Api's order, so both use the same catalog unless told otherwise: the Api's settings files (the
 // project reference copies them next to this program), then environment variables, then the command line.

@@ -174,7 +174,12 @@ public sealed class ModDraftService
         try
         {
             ModDraft draft = await GetDraftAsync(modId, cancellationToken);
-            string announcedPath = draft.Files.Select(file => file.TargetPath).FirstOrDefault(path => string.Equals(path, targetPath, StringComparison.OrdinalIgnoreCase))
+            IEnumerable<string> query =
+                from file in draft.Files
+                where string.Equals(file.TargetPath, targetPath, StringComparison.OrdinalIgnoreCase)
+                select file.TargetPath;
+
+            string announcedPath = query.FirstOrDefault()
                 ?? throw new ModDraftException(StatusCodes.Status400BadRequest, $"'{targetPath}' is not one of the files this draft announced.");
 
             (string hash, long length) = await _modLibraryStorage.SaveFileAsync(draft, announcedPath, content, cancellationToken);
@@ -401,6 +406,17 @@ public sealed class ModDraftService
     {
         DateTime now = DateTime.UtcNow;
 
+        IEnumerable<ModFile> fileQuery =
+            from file in draft.Files
+            select new ModFile { Id = Guid.NewGuid(), ModId = draft.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value };
+
+        IEnumerable<ModUnusedFile> unusedFileQuery =
+            from file in draft.UnusedFiles
+            select new ModUnusedFile { Id = Guid.NewGuid(), ModId = draft.Id, Path = file.Path, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value };
+
+        List<ModFile> files = fileQuery.ToList();
+        List<ModUnusedFile> unusedFiles = unusedFileQuery.ToList();
+
         return new Mod
         {
             Id = draft.Id,
@@ -418,12 +434,8 @@ public sealed class ModDraftService
             PreviewPlacement = draft.PreviewPlacement.Copy(),
             LastChangedAt = now,
             Revision = 1,
-            Files = draft.Files
-                .Select(file => new ModFile { Id = Guid.NewGuid(), ModId = draft.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value })
-                .ToList(),
-            UnusedFiles = draft.UnusedFiles
-                .Select(file => new ModUnusedFile { Id = Guid.NewGuid(), ModId = draft.Id, Path = file.Path, ContentHash = file.ContentHash!, ContentLength = file.ContentLength!.Value })
-                .ToList()
+            Files = files,
+            UnusedFiles = unusedFiles
         };
     }
 

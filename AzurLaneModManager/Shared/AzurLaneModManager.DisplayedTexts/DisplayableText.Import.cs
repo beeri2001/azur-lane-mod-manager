@@ -294,7 +294,7 @@ public static partial class DisplayableText
         }
 
         /// <summary>
-        /// While the chosen directory or file is read: "Reading D:\Mods\AL Modpack…".
+        /// While the chosen directory or file is read: "Reading D:\Mods\Belfast Maid…".
         /// </summary>
         /// <param name="path">The chosen directory or file.</param>
         public static string Reading(string path) =>

@@ -23,7 +23,12 @@ public sealed class ShipIndex
 
     public ShipIndex(IEnumerable<Ship> ships)
     {
-        Ships = ships.OrderBy(ship => ship.Id).ToList();
+        IEnumerable<Ship> query =
+            from ship in ships
+            orderby ship.Id
+            select ship;
+
+        Ships = query.ToList();
 
         _shipsById = Ships.ToDictionary(ship => ship.Id);
 

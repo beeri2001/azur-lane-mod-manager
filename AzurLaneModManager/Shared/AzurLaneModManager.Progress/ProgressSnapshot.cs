@@ -72,7 +72,13 @@ public sealed class ProgressSnapshot
     }
 
     // The nested groups have found theirs already, when they were made.
-    private ProgressStepSnapshot? FindStepInProgress() =>
-        Steps.FirstOrDefault(step => step.State == ProgressStepState.InProgress)
-            ?? Groups.Select(group => group.CurrentStep).FirstOrDefault(step => step is not null);
+    private ProgressStepSnapshot? FindStepInProgress()
+    {
+        IEnumerable<ProgressStepSnapshot?> query =
+            from snapshotGroup in Groups
+            where snapshotGroup.CurrentStep is not null
+            select snapshotGroup.CurrentStep;
+
+        return Steps.FirstOrDefault(step => step.State == ProgressStepState.InProgress) ?? query.FirstOrDefault();
+    }
 }

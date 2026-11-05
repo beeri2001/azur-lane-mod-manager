@@ -17,7 +17,12 @@ internal static class Program
         ApplicationConfiguration.Initialize();
 
         // Only "--key=value" settings, as the Api's own program takes them.
-        string[] settingArguments = args.Where(argument => argument.StartsWith("--")).ToArray();
+        IEnumerable<string> query =
+            from argument in args
+            where argument.StartsWith("--")
+            select argument;
+
+        string[] settingArguments = query.ToArray();
         string programPath = Environment.ProcessPath
             ?? throw new InvalidOperationException("The tray program's own path is not known.");
         WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);

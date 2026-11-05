@@ -234,7 +234,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
         Tags = mod.Tags.ToList();
-        Files = mod.Files.Select(file => file.TargetPath).ToList();
+        IEnumerable<string> query =
+            from file in mod.Files
+            select file.TargetPath;
+
+        Files = query.ToList();
         FileCountText = DisplayableText.ModDetails.GameFileCount(mod.Files.Count);
         IsFileListOpen = false;
     }

@@ -201,8 +201,18 @@ public sealed class ModSyncService
             await _modCatalogStore.UpsertModAsync(remoteMod);
         }
 
-        HashSet<Guid> remoteIds = remoteMods.Select(mod => mod.Id).ToHashSet();
-        List<Mod> removedMods = localMods.Values.Where(mod => !remoteIds.Contains(mod.Id)).ToList();
+        IEnumerable<Guid> remoteIdQuery =
+            from mod in remoteMods
+            select mod.Id;
+
+        HashSet<Guid> remoteIds = remoteIdQuery.ToHashSet();
+
+        IEnumerable<Mod> removedModQuery =
+            from mod in localMods.Values
+            where !remoteIds.Contains(mod.Id)
+            select mod;
+
+        List<Mod> removedMods = removedModQuery.ToList();
         foreach (Mod removedMod in removedMods)
         {
             await _modCatalogStore.RemoveModAsync(removedMod.Id);

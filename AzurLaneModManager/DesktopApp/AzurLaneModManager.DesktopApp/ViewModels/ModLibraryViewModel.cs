@@ -395,10 +395,18 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private void ShowMods(IReadOnlyList<Mod> mods, DiscoveredApi api)
     {
         Dictionary<Guid, ModCard> cardsById = _allCards.ToDictionary(card => card.Id);
-        _allCards = mods.Select(mod => ShowMod(mod, cardsById, api)).ToList();
+        IEnumerable<ModCard> cardQuery =
+            from mod in mods
+            select ShowMod(mod, cardsById, api);
+
+        _allCards = cardQuery.ToList();
         _unavailableReason = null;
 
-        HashSet<Guid> shownIds = _allCards.Select(card => card.Id).ToHashSet();
+        IEnumerable<Guid> shownIdQuery =
+            from card in _allCards
+            select card.Id;
+
+        HashSet<Guid> shownIds = shownIdQuery.ToHashSet();
         IEnumerable<Guid> query =
             from id in _previewUrisById.Keys
             where !shownIds.Contains(id)

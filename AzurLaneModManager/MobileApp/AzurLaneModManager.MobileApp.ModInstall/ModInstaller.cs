@@ -52,7 +52,11 @@ public sealed class ModInstaller
     /// </summary>
     public async Task<IReadOnlyList<Mod>> FindConflictsAsync(Mod mod, CancellationToken cancellationToken = default)
     {
-        HashSet<string> paths = mod.Files.Select(file => file.TargetPath).ToHashSet();
+        IEnumerable<string> pathQuery =
+            from file in mod.Files
+            select file.TargetPath;
+
+        HashSet<string> paths = pathQuery.ToHashSet();
         IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
 
         IEnumerable<Mod> query =
@@ -344,7 +348,11 @@ public sealed class ModInstaller
         if (mod.InstallState is null)
             return [];
 
-        HashSet<string> currentPaths = mod.Files.Select(file => file.TargetPath).ToHashSet();
+        IEnumerable<string> currentPathQuery =
+            from file in mod.Files
+            select file.TargetPath;
+
+        HashSet<string> currentPaths = currentPathQuery.ToHashSet();
 
         IEnumerable<InstalledModFile> query =
             from installedFile in mod.InstallState.Files
@@ -444,7 +452,11 @@ public sealed class ModInstaller
             foreach (InstalledModFile removedFile in GetFilesRemovedSinceInstall(mod))
                 await _fileWriter.DeleteAsync(GetGamePath(removedFile.TargetPath), cancellationToken: cancellationToken);
 
-            foreach (string directory in mod.Files.Select(file => GetParentDirectory(GetGamePath(file))).Distinct())
+            IEnumerable<string> directoryQuery =
+                from file in mod.Files
+                select GetParentDirectory(GetGamePath(file));
+
+            foreach (string directory in directoryQuery.Distinct())
                 await _fileWriter.CreateDirectoryAsync(directory, cancellationToken);
 
             foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))

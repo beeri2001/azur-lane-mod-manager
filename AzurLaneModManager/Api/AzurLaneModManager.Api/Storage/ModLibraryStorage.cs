@@ -321,9 +321,11 @@ public sealed class ModLibraryStorage
     /// </summary>
     public IReadOnlyList<StaleDirectory> FindStaleDirectories(IEnumerable<ModMetadata> mods)
     {
-        HashSet<string> modDirectories = mods
-            .Select(GetModDirectory)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        IEnumerable<string> modDirectoryQuery =
+            from mod in mods
+            select GetModDirectory(mod);
+
+        HashSet<string> modDirectories = modDirectoryQuery.ToHashSet(StringComparer.OrdinalIgnoreCase);
         DateTime staleBefore = DateTime.UtcNow - StaleAfter;
 
         IEnumerable<StaleDirectory> query =
@@ -348,12 +350,14 @@ public sealed class ModLibraryStorage
     }
 
     // The newest write to the directory itself or to anything inside it.
-    private static DateTime GetLastWriteTimeUtc(string directory) =>
-        new DirectoryInfo(directory)
-            .EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
-            .Select(entry => entry.LastWriteTimeUtc)
-            .Append(Directory.GetLastWriteTimeUtc(directory))
-            .Max();
+    private static DateTime GetLastWriteTimeUtc(string directory)
+    {
+        IEnumerable<DateTime> query =
+            from entry in new DirectoryInfo(directory).EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
+            select entry.LastWriteTimeUtc;
+
+        return query.Append(Directory.GetLastWriteTimeUtc(directory)).Max();
+    }
 
     private static StaleDirectory DescribeDirectory(string directory)
     {

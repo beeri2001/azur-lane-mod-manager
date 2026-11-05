@@ -19,9 +19,11 @@ public sealed class GetStaleDirectoriesEndpoint : ApiEndpoint
         IReadOnlyList<Mod> mods = await modCatalogStore.GetModsAsync(cancellationToken);
         IReadOnlyList<ModDraft> drafts = await modDraftStore.GetDraftsAsync(cancellationToken);
 
-        List<StaleDirectoryInfo> staleDirectories = modLibraryStorage.FindStaleDirectories([.. mods, .. drafts])
-            .Select(staleDirectory => staleDirectory.ToInfo())
-            .ToList();
+        IEnumerable<StaleDirectoryInfo> query =
+            from staleDirectory in modLibraryStorage.FindStaleDirectories([.. mods, .. drafts])
+            select staleDirectory.ToInfo();
+
+        List<StaleDirectoryInfo> staleDirectories = query.ToList();
 
         return TypedResults.Ok(staleDirectories);
     }

@@ -192,7 +192,11 @@ public static class ModDirectoryLayout
 
     private static string MakeSafeName(string name)
     {
-        string safeName = new(name.Select(character => char.IsControl(character) || ForbiddenCharacters.Contains(character) ? ReplacementCharacter : character).ToArray());
+        IEnumerable<char> query =
+            from character in name
+            select char.IsControl(character) || ForbiddenCharacters.Contains(character) ? ReplacementCharacter : character;
+
+        string safeName = new string(query.ToArray());
         safeName = safeName.Length > MaximumNameLength ? safeName[..MaximumNameLength] : safeName;
         safeName = safeName.TrimEnd('.', ' ').TrimStart();
 

@@ -46,6 +46,18 @@ public sealed class ApiAdvertiser : IHostedService
         return Task.CompletedTask;
     }
 
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        if (_serviceDiscovery is not null && _serviceProfile is not null)
+        {
+            // Tells the network the Api is gone, instead of leaving it listed until the advertisement expires.
+            _serviceDiscovery.Unadvertise(_serviceProfile);
+            _serviceDiscovery.Dispose();
+        }
+
+        return Task.CompletedTask;
+    }
+
     // The addresses of the networks that lead somewhere (have a gateway): advertising every adapter's address would also
     // list the virtual ones of Hyper-V, WSL, Docker or a VPN, which a phone cannot reach. Null (all addresses) when
     // no network has a gateway.
@@ -65,17 +77,5 @@ public sealed class ApiAdvertiser : IHostedService
         List<IPAddress> addresses = query.ToList();
 
         return addresses.Count > 0 ? addresses : null;
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken)
-    {
-        if (_serviceDiscovery is not null && _serviceProfile is not null)
-        {
-            // Tells the network the Api is gone, instead of leaving it listed until the advertisement expires.
-            _serviceDiscovery.Unadvertise(_serviceProfile);
-            _serviceDiscovery.Dispose();
-        }
-
-        return Task.CompletedTask;
     }
 }

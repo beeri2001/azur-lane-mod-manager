@@ -160,8 +160,17 @@ public sealed class ModListViewModel : ViewModelBase
 
         bool isGameInstalled = _gameLauncher.IsInstalled;
         Dictionary<Guid, ModListItem> itemsById = _allItems.ToDictionary(item => item.Id);
-        _allItems = mods.Select(mod => ShowMod(mod, itemsById, isGameInstalled)).ToList();
-        Filters.ShowOptionsOf(_allItems.Select(item => item.Card).ToList());
+        IEnumerable<ModListItem> itemQuery =
+            from mod in mods
+            select ShowMod(mod, itemsById, isGameInstalled);
+
+        _allItems = itemQuery.ToList();
+
+        IEnumerable<ModCard> cardQuery =
+            from item in _allItems
+            select item.Card;
+
+        Filters.ShowOptionsOf(cardQuery.ToList());
         ApplyFilters();
 
         Task<IReadOnlyList<Mod>> GetModsAsync() =>

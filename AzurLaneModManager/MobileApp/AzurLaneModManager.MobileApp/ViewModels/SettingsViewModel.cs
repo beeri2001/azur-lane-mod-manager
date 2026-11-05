@@ -169,7 +169,11 @@ public sealed class SettingsViewModel : ViewModelBase
         int sidewaysColumnCount = ModCardSizeService.GetColumnCount(size, longSide);
 
         CardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth / uprightColumnCount;
-        CardSizePreviewCards = Enumerable.Range(0, uprightColumnCount).Select(CreatePreviewCard).ToList();
+        IEnumerable<ModCardPreview> query =
+            from index in Enumerable.Range(0, uprightColumnCount)
+            select CreatePreviewCard(index);
+
+        CardSizePreviewCards = query.ToList();
         CardSizeDetail = DisplayableText.Settings.CardSizeColumns(uprightColumnCount, sidewaysColumnCount);
     }
 

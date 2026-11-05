@@ -73,7 +73,12 @@ public sealed class EventBus : IEventBus
             if (!_subscriptionsByType.TryGetValue(eventType, out Subscription[]? current))
                 return;
 
-            _subscriptionsByType[eventType] = current.Where(existing => existing != subscription).ToArray();
+            IEnumerable<Subscription> query =
+                from existing in current
+                where existing != subscription
+                select existing;
+
+            _subscriptionsByType[eventType] = query.ToArray();
         }
     }
 

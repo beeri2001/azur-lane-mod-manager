@@ -86,6 +86,45 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         RunInBackground(() => GiveUpAfterTimeoutAsync(searchId), "Giving up the search");
     }
 
+    /// <summary>
+    /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:5050"), for networks where the
+    /// automatic search cannot work. The address is remembered when it answers like the Api. Returns whether it did; an
+    /// Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
+    /// </summary>
+    public async Task<bool> UseAddressAsync(string address)
+    {
+        // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
+        Uri? baseUri = await _savedAddress.TryUseAsync(address, ApiIdentityChecker.DefaultTimeout);
+        if (baseUri is null)
+        {
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"The typed address '{address}' is not an address that answered like the Api.");
+            return false;
+        }
+
+        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, ApiIdentityChecker.DefaultTimeout);
+        if (buildMatch == ApiBuildMatch.NoAnswer)
+            return false;
+
+        if (buildMatch == ApiBuildMatch.OtherBuild)
+            _searchState.ReportOtherVersion();
+        else
+            _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
+
+        OnFound(AppIdentity.Name, baseUri, $"typed address, {buildMatch}");
+        return true;
+    }
+
+    /// <summary>
+    /// The address the user typed in last time, when there is one.
+    /// </summary>
+    public string? SavedAddress => _savedAddress.Saved;
+
+    /// <summary>
+    /// Whether <paramref name="baseUri"/> is the address the user typed in.
+    /// </summary>
+    public bool IsSavedAddress(Uri baseUri) =>
+        _savedAddress.IsSaved(baseUri);
+
     // Starts work that nobody waits for. A failure is logged, and does not disappear with the task.
     private static void RunInBackground(Func<Task> work, string description)
     {
@@ -197,45 +236,6 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         ResolveNext(searchId);
     }
 
-    /// <summary>
-    /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:5050"), for networks where the
-    /// automatic search cannot work. The address is remembered when it answers like the Api. Returns whether it did; an
-    /// Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
-    /// </summary>
-    public async Task<bool> UseAddressAsync(string address)
-    {
-        // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
-        Uri? baseUri = await _savedAddress.TryUseAsync(address, ApiIdentityChecker.DefaultTimeout);
-        if (baseUri is null)
-        {
-            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"The typed address '{address}' is not an address that answered like the Api.");
-            return false;
-        }
-
-        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, ApiIdentityChecker.DefaultTimeout);
-        if (buildMatch == ApiBuildMatch.NoAnswer)
-            return false;
-
-        if (buildMatch == ApiBuildMatch.OtherBuild)
-            _searchState.ReportOtherVersion();
-        else
-            _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
-
-        OnFound(AppIdentity.Name, baseUri, $"typed address, {buildMatch}");
-        return true;
-    }
-
-    /// <summary>
-    /// The address the user typed in last time, when there is one.
-    /// </summary>
-    public string? SavedAddress => _savedAddress.Saved;
-
-    /// <summary>
-    /// Whether <paramref name="baseUri"/> is the address the user typed in.
-    /// </summary>
-    public bool IsSavedAddress(Uri baseUri) =>
-        _savedAddress.IsSaved(baseUri);
-
     private async Task TrySavedAddressAsync(int searchId)
     {
         if (await _savedAddress.FindSavedApiAsync(ApiIdentityChecker.DefaultTimeout) is Uri baseUri)
@@ -295,7 +295,11 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
     private async Task AskAddressesAsync(int searchId, List<string> addresses, string route)
     {
-        List<Uri> candidates = addresses.Select(address => new Uri($"http://{address}:{ApiDiscovery.DefaultPort}")).ToList();
+        IEnumerable<Uri> query =
+            from address in addresses
+            select new Uri($"http://{address}:{ApiDiscovery.DefaultPort}");
+
+        List<Uri> candidates = query.ToList();
 
         using SemaphoreSlim limit = new(ScanParallelism);
         await Task.WhenAll(candidates.Select(AskCandidateAsync));
@@ -399,11 +403,11 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             ? serviceInfo.HostAddresses?.Cast<Java.Net.InetAddress?>() ?? []
             : [serviceInfo.Host];
 
-        return addresses
-            .OfType<Java.Net.Inet4Address>()
-            .Select(address => address.HostAddress)
-            .OfType<string>()
-            .ToList();
+        IEnumerable<string?> query =
+            from address in addresses.OfType<Java.Net.Inet4Address>()
+            select address.HostAddress;
+
+        return query.OfType<string>().ToList();
     }
 
     private async Task VerifyAsync(int searchId, NsdServiceInfo serviceInfo)

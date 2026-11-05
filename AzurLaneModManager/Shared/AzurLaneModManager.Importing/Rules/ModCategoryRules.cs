@@ -26,7 +26,11 @@ internal static class ModCategoryRules
         if (files.Any(file => file.GameDirectory is null))
             return (string.Empty, null);
 
-        List<string?> categories = files.Select(GetCategory).Distinct().ToList();
+        IEnumerable<string?> query =
+            from file in files
+            select GetCategory(file);
+
+        List<string?> categories = query.Distinct().ToList();
         if (categories.Count != 1 || categories[0] is null)
             return (string.Empty, null);
 
