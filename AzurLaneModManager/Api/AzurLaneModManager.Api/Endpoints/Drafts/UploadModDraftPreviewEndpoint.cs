@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// <summary>
 /// Receives the preview image of a draft that announced one (PNG or JPEG), streamed as the request's body.
 /// </summary>
-public sealed class UploadModDraftPreviewEndpoint : ApiEndpoint
+public sealed class UploadModDraftPreviewEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModDraftPreviewRequest.Route, HandleAsync);
@@ -23,7 +23,7 @@ public sealed class UploadModDraftPreviewEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

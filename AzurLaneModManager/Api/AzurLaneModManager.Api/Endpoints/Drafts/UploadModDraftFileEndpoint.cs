@@ -8,7 +8,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// <summary>
 /// Receives one of the files a draft announced, streamed as the request's body, and answers with its hash and length.
 /// </summary>
-public sealed class UploadModDraftFileEndpoint : ApiEndpoint
+public sealed class UploadModDraftFileEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModDraftFileRequest.Route, HandleAsync);
@@ -25,7 +25,7 @@ public sealed class UploadModDraftFileEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

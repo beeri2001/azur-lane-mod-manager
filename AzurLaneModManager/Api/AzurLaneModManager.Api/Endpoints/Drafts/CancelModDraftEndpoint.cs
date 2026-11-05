@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// <summary>
 /// Gives a draft that was not committed up: what it received is deleted.
 /// </summary>
-public sealed class CancelModDraftEndpoint : ApiEndpoint
+public sealed class CancelModDraftEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapDelete(CancelModDraftRequest.Route, HandleAsync);
@@ -21,7 +21,7 @@ public sealed class CancelModDraftEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

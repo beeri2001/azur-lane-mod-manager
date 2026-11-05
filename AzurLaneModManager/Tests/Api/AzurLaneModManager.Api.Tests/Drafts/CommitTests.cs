@@ -155,7 +155,7 @@ public sealed class CommitTests
         await receiving.WaitAsync(WaitTimeout, cancellationToken);
         Mod mod = await CommitAsync();
 
-        Assert.Equal(StatusCodes.Status409Conflict, refusal.StatusCode);
+        Assert.Equal(ModDraftRefusal.FileArriving, refusal.Refusal);
         Assert.Equal(modId, mod.Id);
 
         Task<Mod> CommitAsync() =>

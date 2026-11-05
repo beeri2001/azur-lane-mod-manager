@@ -7,7 +7,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// <summary>
 /// Finishes a draft: when every announced file has arrived, the mod is added to the catalog and answered with 201.
 /// </summary>
-public sealed class CommitModDraftEndpoint : ApiEndpoint
+public sealed class CommitModDraftEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPost(CommitModDraftRequest.Route, HandleAsync);
@@ -22,7 +22,7 @@ public sealed class CommitModDraftEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

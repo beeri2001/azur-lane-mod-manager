@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// Changes the details of a draft that started already, taking them as a start does; what arrived for a file still
 /// announced stays. Answers 204.
 /// </summary>
-public sealed class UpdateModDraftEndpoint : ApiEndpoint
+public sealed class UpdateModDraftEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UpdateModDraftRequest.Route, HandleAsync);
@@ -24,7 +24,7 @@ public sealed class UpdateModDraftEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

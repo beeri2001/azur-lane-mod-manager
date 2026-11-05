@@ -53,7 +53,7 @@ public sealed class CancelTests
         file.GoOn();
         await receiving.WaitAsync(WaitTimeout, cancellationToken);
 
-        Assert.Equal(StatusCodes.Status409Conflict, refusal.StatusCode);
+        Assert.Equal(ModDraftRefusal.Busy, refusal.Refusal);
         Assert.Single(await host.GetDraftsAsync());
 
         Task CancelAsync() =>

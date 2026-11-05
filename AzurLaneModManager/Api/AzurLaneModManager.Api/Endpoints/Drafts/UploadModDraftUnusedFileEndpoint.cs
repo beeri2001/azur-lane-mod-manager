@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// Receives one of the unused files a draft announced, streamed as the request's body, and answers with its hash and
 /// length.
 /// </summary>
-public sealed class UploadModDraftUnusedFileEndpoint : ApiEndpoint
+public sealed class UploadModDraftUnusedFileEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModDraftUnusedFileRequest.Route, HandleAsync);
@@ -26,7 +26,7 @@ public sealed class UploadModDraftUnusedFileEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

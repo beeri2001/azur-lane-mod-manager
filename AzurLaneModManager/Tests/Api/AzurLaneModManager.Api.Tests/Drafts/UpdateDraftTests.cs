@@ -132,7 +132,7 @@ public sealed class UpdateDraftTests
         await receiving.WaitAsync(WaitTimeout, cancellationToken);
         await UpdateAsync();
 
-        Assert.Equal(StatusCodes.Status409Conflict, refusal.StatusCode);
+        Assert.Equal(ModDraftRefusal.FileArriving, refusal.Refusal);
         ModDraft draft = Assert.Single(await host.GetDraftsAsync());
         Assert.Equal("Renamed while received", draft.Name);
         Assert.True(File.Exists(Path.Combine(host.GetModDirectory(modId, draft.Name), ModDirectoryLayout.GetRelativeFilePath(targetPath))));

@@ -105,7 +105,10 @@ write through it rather than holding their own independent copies of the truth. 
      must not be a mod's or another draft's (`409`) and renames the draft's directory. `404` for an unknown draft;
      `409` while a file of it is being received, or it is being committed or changed (`UpdateModDraftRequest`).
   3. `POST /mods/{modId}/draft/commit` checks that every announced file and unused file (and the preview) has arrived and adds the mod
-     to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
+     to the catalog: `201` with the `Mod`, or `409` with what is missing as a list named `missing` in the problem answer
+     (game paths, unused files' paths, `preview`, `card`), or when the name was taken in the meantime.
+  A refused draft request answers with its status and no text (since 2026-11-05): `ModDraftService` names the reason
+  (`ModDraftRefusal`), and the endpoints (`ModDraftEndpoint`) choose the status for it.
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
   files first, and when one cannot be deleted (in use) the mod stays in the catalog and the answer is `409`, so it can be sent
   again; `404` for an unknown mod. A mod exists in the catalog only after the commit. Drafts are **kept in the catalog

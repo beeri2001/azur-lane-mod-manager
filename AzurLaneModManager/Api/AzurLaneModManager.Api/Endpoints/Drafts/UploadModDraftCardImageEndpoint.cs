@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// <summary>
 /// Receives the card image of a draft that announced one (PNG or JPEG), streamed as the request's body.
 /// </summary>
-public sealed class UploadModDraftCardImageEndpoint : ApiEndpoint
+public sealed class UploadModDraftCardImageEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModDraftCardImageRequest.Route, HandleAsync);
@@ -21,7 +21,7 @@ public sealed class UploadModDraftCardImageEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

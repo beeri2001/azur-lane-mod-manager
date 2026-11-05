@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Endpoints.Drafts;
 /// Starts a draft with the id the client chose for the mod: takes the mod's metadata and the game paths of the files to
 /// expect, and answers 201, or 200 when that start arrived already.
 /// </summary>
-public sealed class StartModDraftEndpoint : ApiEndpoint
+public sealed class StartModDraftEndpoint : ModDraftEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPost(StartModDraftRequest.Route, HandleAsync);
@@ -24,7 +24,7 @@ public sealed class StartModDraftEndpoint : ApiEndpoint
         }
         catch (ModDraftException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }
