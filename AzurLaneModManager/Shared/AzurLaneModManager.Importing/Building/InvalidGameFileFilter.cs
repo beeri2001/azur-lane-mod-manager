@@ -1,4 +1,4 @@
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Importing.Rules;

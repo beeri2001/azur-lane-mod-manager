@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// A corner of a layer's mesh: where it is in the layer's raw size (bottom-left origin), and which point of the texture

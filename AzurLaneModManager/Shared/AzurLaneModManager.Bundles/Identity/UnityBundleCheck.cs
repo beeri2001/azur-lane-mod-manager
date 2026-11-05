@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
 /// What <see cref="UnityBundleSignatureChecker.Check"/> found for a file.

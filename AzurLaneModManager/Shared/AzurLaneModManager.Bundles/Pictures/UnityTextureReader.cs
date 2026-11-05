@@ -1,7 +1,8 @@
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
+using AzurLaneModManager.Bundles.Identity;
 
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Pictures;
 
 /// <summary>
 /// Reads the picture of a bundle that holds one as it is, such as a dock card (shipyardicon) or a loading screen's

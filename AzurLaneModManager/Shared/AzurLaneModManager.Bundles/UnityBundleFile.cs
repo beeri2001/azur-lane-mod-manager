@@ -1,6 +1,8 @@
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using AssetsTools.NET.Texture;
+using AzurLaneModManager.Bundles.Paintings;
+using AzurLaneModManager.Bundles.Pictures;
 
 namespace AzurLaneModManager.Bundles;
 

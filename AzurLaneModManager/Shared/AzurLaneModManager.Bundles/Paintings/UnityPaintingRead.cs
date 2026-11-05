@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// How <see cref="UnityPaintingReader"/> went for a file.

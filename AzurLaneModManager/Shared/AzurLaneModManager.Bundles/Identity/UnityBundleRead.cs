@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
 /// How <see cref="UnityBundleIdentityReader.Read"/> went for a file.

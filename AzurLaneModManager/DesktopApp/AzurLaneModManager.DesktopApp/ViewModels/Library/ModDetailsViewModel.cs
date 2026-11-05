@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.Services;

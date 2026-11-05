@@ -1,5 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;

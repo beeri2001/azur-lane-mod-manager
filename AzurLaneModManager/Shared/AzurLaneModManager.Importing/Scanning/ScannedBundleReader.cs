@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Scanning;
 

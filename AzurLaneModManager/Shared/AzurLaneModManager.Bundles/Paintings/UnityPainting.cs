@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// A painting as its bundle lays it out: its size (the root's rect, in the painting's units) and its layers, in the order

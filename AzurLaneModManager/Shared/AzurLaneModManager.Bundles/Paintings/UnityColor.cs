@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// A colour as Unity stores it, each part from 0 to 1; an Image's tint, white for none.

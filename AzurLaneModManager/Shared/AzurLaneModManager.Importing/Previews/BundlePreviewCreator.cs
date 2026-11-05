@@ -1,5 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Paintings;
+using AzurLaneModManager.Bundles.Pictures;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;

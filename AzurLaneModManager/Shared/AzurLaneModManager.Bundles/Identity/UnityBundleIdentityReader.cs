@@ -1,7 +1,7 @@
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
 /// Reads what a Unity bundle says about itself (<see cref="UnityBundleIdentity"/>): its game path, its CAB name, its Unity

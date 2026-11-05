@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
 /// Tells whether a file is a Unity asset bundle, which every game file is, by the bytes such a bundle starts with

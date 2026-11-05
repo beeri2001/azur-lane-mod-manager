@@ -1,4 +1,6 @@
-namespace AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Pictures;
+
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// One picture of a painting (<see cref="UnityPainting"/>): where it goes, in the painting's units with the origin at

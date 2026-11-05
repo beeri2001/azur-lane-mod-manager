@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
 /// What a Unity bundle says about itself, in its AssetBundle object: which game file it is and what it needs. A mod created

@@ -1,4 +1,4 @@
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Scanning;
 
 namespace AzurLaneModManager.Importing.Models.Scanning;

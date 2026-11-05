@@ -3,7 +3,7 @@ using System.IO.Compression;
 using System.IO.Hashing;
 using System.Text;
 
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Pictures;
 
 /// <summary>
 /// Writes a <see cref="UnityPicture"/> as a PNG file, with its transparency: 8-bit RGBA, each row filtered against the

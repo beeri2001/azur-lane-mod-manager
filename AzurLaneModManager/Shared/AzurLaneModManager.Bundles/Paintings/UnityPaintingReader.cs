@@ -1,7 +1,9 @@
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
+using AzurLaneModManager.Bundles.Identity;
+using AzurLaneModManager.Bundles.Pictures;
 
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// Reads a painting as the game shows it (<see cref="UnityPainting"/>). A painting's bundle holds a prefab: a tree of

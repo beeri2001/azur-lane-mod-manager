@@ -1,4 +1,5 @@
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Pictures;
+
 
 namespace AzurLaneModManager.Importing.Models.Previews;
 

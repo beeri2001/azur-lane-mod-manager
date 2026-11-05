@@ -1,4 +1,6 @@
-namespace AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Pictures;
+
+namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
 /// Puts a painting's layers together into one picture, as the game shows it: each layer's texture through its mesh

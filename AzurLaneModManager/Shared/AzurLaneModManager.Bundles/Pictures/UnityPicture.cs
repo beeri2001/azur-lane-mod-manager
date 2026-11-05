@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Bundles;
+namespace AzurLaneModManager.Bundles.Pictures;
 
 /// <summary>
 /// A picture read from, or put together from, the game's bundles: its size and its pixels, RGBA (one byte each,
