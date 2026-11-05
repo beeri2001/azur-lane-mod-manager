@@ -90,6 +90,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ReviewedModFilter _modFilter;
     private readonly ImportPlanner _importPlanner;
     private readonly ReimportScope _reimportScope;
+    private readonly LeftOutFileFinder _leftOutFileFinder;
     private readonly DirectoryOpener _directoryOpener;
     private readonly IDialogService _dialogService;
     private readonly ThumbnailCreator _thumbnailCreator;
@@ -456,6 +457,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ReviewedModFilter modFilter,
         ImportPlanner importPlanner,
         ReimportScope reimportScope,
+        LeftOutFileFinder leftOutFileFinder,
         DirectoryOpener directoryOpener,
         IDialogService dialogService,
         ThumbnailCreator thumbnailCreator,
@@ -478,6 +480,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modFilter = modFilter;
         _importPlanner = importPlanner;
         _reimportScope = reimportScope;
+        _leftOutFileFinder = leftOutFileFinder;
         _directoryOpener = directoryOpener;
         _dialogService = dialogService;
         _thumbnailCreator = thumbnailCreator;
@@ -515,7 +518,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        ShowMods(sourcePath, CreateItems(plan), FindLeftOutIssues(plan));
+        ShowMods(sourcePath, CreateItems(plan), _leftOutFileFinder.FindLeftOutIssues(plan));
     }
 
     /// <summary>
@@ -531,13 +534,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
             from mod in mods
             select mod.Mod;
 
-        Dictionary<string, ReviewedMod> keepersByPath = FindKeepers(reviewedQuery.ToList());
-
-        IEnumerable<ReviewedModItem> query =
+        IEnumerable<string> lastFailureQuery =
             from mod in mods
-            select CreateItem(mod.Mod, [], keepersByPath, mod.LastFailure);
+            select mod.LastFailure;
 
-        List<ReviewedModItem> items = query.ToList();
+        List<ReviewedModItem> items = CreateItems(reviewedQuery.ToList(), [], lastFailureQuery.ToList());
 
         ShowMods(title, items, []);
     }
@@ -545,10 +546,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     // Shown as the library shows its mods: by name, ignoring letter case. A rename does not move a mod.
     private List<ReviewedModItem> CreateItems(ImportPlan plan)
     {
-        Dictionary<string, ImportIssue> issuesByPath = new Dictionary<string, ImportIssue>(StringComparer.OrdinalIgnoreCase);
-        foreach (ImportIssue issue in plan.Issues)
-            issuesByPath.TryAdd(issue.Path, issue);
-
         IEnumerable<ReviewedMod> reviewedQuery =
             from proposedMod in plan.Mods
             select new ReviewedMod(proposedMod);
@@ -556,23 +553,24 @@ public sealed class ImportReviewViewModel : ViewModelBase
         IEnumerable<ReviewedMod> reviewedByNameQuery = reviewedQuery.OrderBy(reviewedMod => reviewedMod.Draft.Name, StringComparer.InvariantCultureIgnoreCase);
 
         List<ReviewedMod> reviewedMods = reviewedByNameQuery.ToList();
-        Dictionary<string, ReviewedMod> keepersByPath = FindKeepers(reviewedMods);
 
-        IEnumerable<ReviewedModItem> query =
-            from reviewedMod in reviewedMods
-            select CreateItem(reviewedMod, issuesByPath, keepersByPath, null);
-
-        return query.ToList();
+        return CreateItems(reviewedMods, plan.Issues, new string?[reviewedMods.Count]);
     }
 
-    private static List<ImportIssue> FindLeftOutIssues(ImportPlan plan)
+    // The mods with what the importer did not install of them, each with the reason the importer gave (issues, none for
+    // mods reviewed again), and why their last upload failed (lastFailures, in their order, null when none did).
+    private List<ReviewedModItem> CreateItems(
+        IReadOnlyList<ReviewedMod> mods,
+        IReadOnlyList<ImportIssue> issues,
+        IReadOnlyList<string?> lastFailures)
     {
-        IEnumerable<ImportIssue> query =
-            from issue in plan.Issues
-            where !IsKeptByMod(issue, plan.Mods)
-            select issue;
+        IReadOnlyList<ModLeftOutFiles> modFiles = _leftOutFileFinder.FindForMods(mods, issues);
 
-        return query.ToList();
+        List<ReviewedModItem> items = [];
+        for (int index = 0; index < mods.Count; index++)
+            items.Add(CreateItem(mods[index], modFiles[index], lastFailures[index]));
+
+        return items;
     }
 
     private void ShowMods(string sourcePath, IReadOnlyList<ReviewedModItem> mods, IReadOnlyList<ImportIssue> leftOutIssues)
@@ -736,7 +734,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             select issue;
 
         _mods = mods;
-        ShowLeftOutIssues([.. keptIssueQuery, .. FindLeftOutIssues(plan)]);
+        ShowLeftOutIssues([.. keptIssueQuery, .. _leftOutFileFinder.FindLeftOutIssues(plan)]);
         StartNewPictures(newMods);
         CheckMods();
 
@@ -999,83 +997,39 @@ public sealed class ImportReviewViewModel : ViewModelBase
         return groups;
     }
 
-    // The mod with what the importer did not install of it, each with the reason the importer gave (issuesByPath, empty
-    // for mods reviewed again): its unused files, and its files left out of it that no mod keeps (those of a mod without
-    // a directory of its own). A file one mod cannot use can be another's unused file: a mod split by type has its
-    // directory's files kept by the mod that keeps the name.
-    private ReviewedModItem CreateItem(ReviewedMod mod, Dictionary<string, ImportIssue> issuesByPath, Dictionary<string, ReviewedMod> keepersByPath, string? lastFailure)
+    private ReviewedModItem CreateItem(ReviewedMod mod, ModLeftOutFiles files, string? lastFailure)
     {
-        ProposedMod proposedMod = mod.ProposedMod;
+        string modPath = mod.ProposedMod.SourcePath;
 
         IEnumerable<LeftOutItem> unusedQuery =
-            from path in proposedMod.UnusedFilePaths
-            select new LeftOutItem(path, DescribeReason(issuesByPath, proposedMod.GetUnusedFileSourcePath(path), proposedMod.SourcePath));
+            from file in files.UnusedFiles
+            select new LeftOutItem(file.Path, DescribeReason(file.Issue));
 
         IEnumerable<LeftOutItem> leftOutQuery =
-            from path in proposedMod.LeftOutFilePaths
-            where !keepersByPath.ContainsKey(path)
-            select new LeftOutItem(DescribePath(proposedMod.SourcePath, path), DescribeReason(issuesByPath, path, proposedMod.SourcePath));
-
-        IEnumerable<ReviewedMod> keeperQuery =
-            from path in proposedMod.LeftOutFilePaths
-            where keepersByPath.ContainsKey(path)
-            select keepersByPath[path];
+            from file in files.LeftOutFiles
+            select new LeftOutItem(DescribePath(modPath, file.Path), DescribeReason(file.Issue));
 
         List<LeftOutItem> unusedFiles = unusedQuery.ToList();
         List<LeftOutItem> leftOutFiles = leftOutQuery.ToList();
-        List<ReviewedMod> leftOutFileKeepers = keeperQuery.ToList();
 
-        return new ReviewedModItem(mod, unusedFiles, leftOutFiles, leftOutFileKeepers, _shipService.Index, _shipChooser, _shipNameFormatter, _errorReporter, lastFailure);
+        return new ReviewedModItem(
+            mod,
+            unusedFiles,
+            leftOutFiles,
+            files.LeftOutFileKeepers,
+            _shipService.Index,
+            _shipChooser,
+            _shipNameFormatter,
+            _errorReporter,
+            lastFailure);
     }
 
-    // Each unused file on disk with the mod that keeps it.
-    private static Dictionary<string, ReviewedMod> FindKeepers(IReadOnlyList<ReviewedMod> mods)
-    {
-        Dictionary<string, ReviewedMod> keepersByPath = new Dictionary<string, ReviewedMod>(StringComparer.OrdinalIgnoreCase);
-        foreach (ReviewedMod mod in mods)
-        {
-            foreach (string path in mod.ProposedMod.UnusedFilePaths)
-                keepersByPath.TryAdd(mod.ProposedMod.GetUnusedFileSourcePath(path), mod);
-        }
-
-        return keepersByPath;
-    }
-
-    // The importer's reason for the file, or for the directory above it within the mod's that it reported whole.
-    private static string DescribeReason(Dictionary<string, ImportIssue> issuesByPath, string path, string modPath)
-    {
-        for (string? current = path; current is not null; current = Path.GetDirectoryName(current))
-        {
-            if (issuesByPath.TryGetValue(current, out ImportIssue? issue))
-                return LeftOutReasons[issue.Reason](issue.Detail);
-
-            if (string.Equals(current, modPath, StringComparison.OrdinalIgnoreCase))
-                break;
-        }
-
-        return DisplayableText.Import.LeftOutNotGameFile;
-    }
-
-    // A mod's unused files are its own, not left out: the files, by where they are on disk (an exported mod's lie in its
-    // unused directory), and a directory in the mod's own directory that the importer reported whole, once the mod keeps
-    // a file in it.
-    private static bool IsKeptByMod(ImportIssue issue, IReadOnlyList<ProposedMod> mods)
-    {
-        string directoryPrefix = Path.TrimEndingDirectorySeparator(issue.Path) + Path.DirectorySeparatorChar;
-        foreach (ProposedMod mod in mods)
-        {
-            if (!issue.Path.StartsWith(Path.TrimEndingDirectorySeparator(mod.SourcePath) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            if (mod.UnusedFileSourcePaths.Any(path => string.Equals(path, issue.Path, StringComparison.OrdinalIgnoreCase) || path.StartsWith(directoryPrefix, StringComparison.OrdinalIgnoreCase)))
-                return true;
-        }
-
-        return false;
-    }
+    // No issue: the file is no game file.
+    private static string DescribeReason(ImportIssue? issue) =>
+        issue is null ? DisplayableText.Import.LeftOutNotGameFile : LeftOutReasons[issue.Reason](issue.Detail);
 
     private static LeftOutItem CreateLeftOutItem(string rootPath, ImportIssue issue) =>
-        new LeftOutItem(DescribePath(rootPath, issue.Path), LeftOutReasons[issue.Reason](issue.Detail));
+        new LeftOutItem(DescribePath(rootPath, issue.Path), DescribeReason(issue));
 
     // Its path within rootPath; when rootPath is the file itself (an import of a single file), its name.
     private static string DescribePath(string rootPath, string path)
