@@ -247,6 +247,9 @@ public static partial class DisplayableText
         public static string InvalidCount(int count) =>
             $"{count} invalid";
 
+        public static string ExcludedCount(int count) =>
+            $"{count} excluded";
+
         /// <summary>
         /// The line in the review's bottom bar: "11 of 14 mods will be uploaded · 2 need a look · 1 cannot be uploaded yet".
         /// </summary>
