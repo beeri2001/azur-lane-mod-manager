@@ -74,8 +74,9 @@ own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `M
 build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
 `%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
 has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`, and
-`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles; names the Api's
-settings do not use). The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
+`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, and `LogDirectory`, for
+the error log's `logs`; names the Api's settings do not use). The error log has one file a day (`errors-<date>.log`)
+with every failure the app reports, and the files of the days before the last two weeks are deleted at the start. The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
 `Storage` directory, as the Api's is in its own): `appsettings.json` and the git-ignored `appsettings.Local.json` next
 to the program, environment variables (`Storage__DataDirectory`) and `--key=value` arguments. The environment variables
 are the Api's names, without a prefix: a `DataDirectory` set for the desktop app moves the Api's data too when the

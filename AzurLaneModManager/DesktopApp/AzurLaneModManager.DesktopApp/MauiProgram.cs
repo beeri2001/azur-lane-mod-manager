@@ -15,6 +15,7 @@ using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.DesktopApp.ViewModels;
+using AzurLaneModManager.ErrorLog;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
@@ -75,7 +76,9 @@ public static class MauiProgram
         StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration);
         storageLocations.CreateDirectories();
 
-        DebugErrorReporter errorReporter = new DebugErrorReporter();
+        ErrorLogStorage errorLogStorage = new ErrorLogStorage(storageLocations.LogDirectory);
+        FileErrorReporter errorReporter = new FileErrorReporter(errorLogStorage, TimeProvider.System);
+        builder.Services.AddSingleton(errorLogStorage);
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
         builder.Services.AddSingleton<ICommandFailureHandler, NoCommandFailureHandler>();
         builder.Services.AddSingleton<IEventBus>(new EventBus(
@@ -123,6 +126,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
         builder.Services.AddSingleton<IStartupWork, CreatedPreviewCleanup>();
         builder.Services.AddSingleton<IStartupWork, ShipCatalogLoading>();
+        builder.Services.AddSingleton<IStartupWork, ErrorLogCleanup>();
 
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
