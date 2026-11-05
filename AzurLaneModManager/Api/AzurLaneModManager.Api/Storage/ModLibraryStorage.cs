@@ -117,9 +117,10 @@ public sealed class ModLibraryStorage
 
     /// <summary>
     /// Apply an edit to the mod's directory: the files and unused files stored for the edit replace or join the mod's, the
-    /// removed ones are deleted, the preview and the card image are replaced or removed, and the directory takes the mod's
-    /// new name. Every step checks whether it was done already, so after a failure (a file in use) the same edit can be
-    /// applied again.
+    /// removed ones go, the preview and the card image are replaced or removed, and the directory takes the mod's new
+    /// name. Nothing is deleted yet: what the edit replaces or removes is moved into a backup, so the edit can be undone
+    /// with <see cref="RevertEdit"/> until <see cref="FinishEdit"/>. When a step fails, the steps done so far are undone
+    /// before the exception is thrown, and the same edit can be applied again.
     /// </summary>
     /// <param name="mod">The mod as it is before the edit.</param>
     /// <param name="newName">The mod's name after the edit.</param>
@@ -129,9 +130,9 @@ public sealed class ModLibraryStorage
     /// <param name="removedUnusedPaths">The paths of the mod's unused files the edit removes.</param>
     /// <param name="previewChange">What the edit does with the preview.</param>
     /// <param name="cardImageChange">What the edit does with the card image.</param>
-    /// <exception cref="IOException">A file could not be moved or deleted (in use, for example).</exception>
-    /// <exception cref="UnauthorizedAccessException">A file could not be moved or deleted.</exception>
-    public void ApplyEdit(
+    /// <exception cref="IOException">A file or the directory could not be moved (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">A file or the directory could not be moved.</exception>
+    public AppliedModEdit ApplyEdit(
         ModMetadata mod,
         string newName,
         IEnumerable<string> uploadedPaths,
@@ -143,57 +144,128 @@ public sealed class ModLibraryStorage
     {
         string modDirectory = GetModDirectory(mod);
         string renamedDirectory = Path.Combine(_libraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, newName));
-
-        // The rename is the last step, so a directory that has it already was edited completely on an earlier attempt.
-        bool isRenamed = !string.Equals(modDirectory, renamedDirectory, StringComparison.Ordinal);
-        if (isRenamed && !Directory.Exists(modDirectory) && Directory.Exists(renamedDirectory))
-            return;
-
         string editDirectory = GetEditDirectory(mod);
+        string backupDirectory = GetBackupDirectory(editDirectory);
+        List<(string Source, string Destination)> fileMoves = [];
 
-        foreach (string removedPath in removedPaths)
+        try
         {
-            string filePath = GetFilePath(mod, removedPath);
-            if (File.Exists(filePath))
-                File.Delete(filePath);
+            foreach (string removedPath in removedPaths)
+                BackUp(ModDirectoryLayout.GetRelativeFilePath(removedPath));
+
+            foreach (string removedUnusedPath in removedUnusedPaths)
+                BackUp(ModDirectoryLayout.GetRelativeUnusedFilePath(removedUnusedPath));
+
+            foreach (string uploadedPath in uploadedPaths)
+                MoveIn(ModDirectoryLayout.GetRelativeFilePath(uploadedPath));
+
+            foreach (string uploadedUnusedPath in uploadedUnusedPaths)
+                MoveIn(ModDirectoryLayout.GetRelativeUnusedFilePath(uploadedUnusedPath));
+
+            ChangeImage(ModDirectoryLayout.PreviewFileName, previewChange);
+            ChangeImage(ModDirectoryLayout.CardImageFileName, cardImageChange);
+
+            if (!string.Equals(modDirectory, renamedDirectory, StringComparison.Ordinal))
+                RenameDirectory(modDirectory, renamedDirectory);
+        }
+        catch
+        {
+            MoveBack(fileMoves);
+
+            throw;
         }
 
-        foreach (string removedUnusedPath in removedUnusedPaths)
+        return new AppliedModEdit(modDirectory, renamedDirectory, fileMoves);
+
+        void BackUp(string relativePath)
         {
-            string filePath = GetUnusedFilePath(mod, removedUnusedPath);
+            string filePath = Path.Combine(modDirectory, relativePath);
+
             if (File.Exists(filePath))
-                File.Delete(filePath);
+                Move(filePath, Path.Combine(backupDirectory, relativePath));
         }
 
-        foreach (string uploadedPath in uploadedPaths)
-            MoveStoredFile(editDirectory, modDirectory, ModDirectoryLayout.GetRelativeFilePath(uploadedPath));
+        // A file stored for the edit replaces or joins the mod's file at the same relative path.
+        void MoveIn(string relativePath)
+        {
+            string storedPath = Path.Combine(editDirectory, relativePath);
+            if (!File.Exists(storedPath))
+                return;
 
-        foreach (string uploadedUnusedPath in uploadedUnusedPaths)
-            MoveStoredFile(editDirectory, modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(uploadedUnusedPath));
+            BackUp(relativePath);
+            Move(storedPath, Path.Combine(modDirectory, relativePath));
+        }
 
-        ApplyImageChange(mod, ModDirectoryLayout.PreviewFileName, previewChange);
-        ApplyImageChange(mod, ModDirectoryLayout.CardImageFileName, cardImageChange);
-        DeleteEdit(mod);
-        DeleteEmptyDirectories(modDirectory);
+        void ChangeImage(string imageFileName, ModPreviewChange change)
+        {
+            string? storedImage = change == ModPreviewChange.Replace ? ModDirectoryLayout.FindImage(editDirectory, imageFileName) : null;
+            if (change != ModPreviewChange.Remove && storedImage is null)
+                return;
 
-        if (isRenamed)
-            RenameDirectory(modDirectory, renamedDirectory);
+            string? existingImage = ModDirectoryLayout.FindImage(modDirectory, imageFileName);
+            if (existingImage is not null)
+                Move(existingImage, Path.Combine(backupDirectory, Path.GetFileName(existingImage)));
+
+            if (storedImage is not null)
+                Move(storedImage, Path.Combine(modDirectory, Path.GetFileName(storedImage)));
+        }
+
+        void Move(string sourcePath, string destinationPath)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+            File.Move(sourcePath, destinationPath);
+            fileMoves.Add((sourcePath, destinationPath));
+        }
     }
 
     /// <summary>
-    /// Apply a change of a draft's details to what it received: the files and unused files it no longer announces are
-    /// deleted, a preview or card image it no longer announces is removed, and the directory takes the draft's new name.
-    /// A draft that received nothing yet has no directory, and nothing changes. Like an edit, it can be applied again
-    /// after a failure.
+    /// Undo an edit that was applied: the directory takes its old name back, the files stored for the edit go back to
+    /// it (so it can be applied again), and the mod's own files back to where they were.
     /// </summary>
-    /// <exception cref="IOException">A file could not be deleted, or the directory not renamed (in use, for example).</exception>
-    /// <exception cref="UnauthorizedAccessException">A file could not be deleted, or the directory not renamed.</exception>
-    public void ChangeDraft(ModMetadata draft, string newName, IEnumerable<string> removedPaths, IEnumerable<string> removedUnusedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
+    /// <exception cref="IOException">A file or the directory could not be moved back (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">A file or the directory could not be moved back.</exception>
+    public void RevertEdit(AppliedModEdit appliedEdit)
     {
-        if (!Directory.Exists(GetModDirectory(draft)))
+        if (!string.Equals(appliedEdit.ModDirectory, appliedEdit.RenamedDirectory, StringComparison.Ordinal))
+            RenameDirectory(appliedEdit.RenamedDirectory, appliedEdit.ModDirectory);
+
+        MoveBack(appliedEdit.FileMoves);
+    }
+
+    /// <summary>
+    /// Finish an edit that was applied, once the catalog matches it: the backup of what it replaced or removed is deleted
+    /// with the rest of what was stored for it, and so are the directories it left empty.
+    /// </summary>
+    /// <exception cref="IOException">Something could not be deleted (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">Something could not be deleted.</exception>
+    public void FinishEdit(AppliedModEdit appliedEdit)
+    {
+        string modDirectory = appliedEdit.RenamedDirectory;
+        if (!Directory.Exists(modDirectory))
             return;
 
-        ApplyEdit(draft, newName, [], removedPaths, [], removedUnusedPaths, previewChange, cardImageChange);
+        string editDirectory = Path.Combine(modDirectory, ModDirectoryLayout.EditDirectoryName);
+        if (Directory.Exists(editDirectory))
+            Directory.Delete(editDirectory, recursive: true);
+
+        DeleteEmptyDirectories(modDirectory);
+    }
+
+    /// <summary>
+    /// Apply a change of a draft's details to what it received, the way <see cref="ApplyEdit"/> applies an edit: the files
+    /// and unused files it no longer announces go, a preview or card image it no longer announces is removed, and the
+    /// directory takes the draft's new name. A draft that received nothing yet has no directory, and nothing changes.
+    /// </summary>
+    /// <exception cref="IOException">A file or the directory could not be moved (in use, for example).</exception>
+    /// <exception cref="UnauthorizedAccessException">A file or the directory could not be moved.</exception>
+    public AppliedModEdit ChangeDraft(ModMetadata draft, string newName, IEnumerable<string> removedPaths, IEnumerable<string> removedUnusedPaths, ModPreviewChange previewChange, ModPreviewChange cardImageChange)
+    {
+        string draftDirectory = GetModDirectory(draft);
+
+        if (!Directory.Exists(draftDirectory))
+            return new AppliedModEdit(draftDirectory, draftDirectory, []);
+
+        return ApplyEdit(draft, newName, [], removedPaths, [], removedUnusedPaths, previewChange, cardImageChange);
     }
 
     /// <summary>
@@ -406,35 +478,21 @@ public sealed class ModLibraryStorage
         return (Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(), length);
     }
 
-    // A file stored for an edit replaces or joins the mod's file at the same relative path; one moved on an earlier
-    // attempt is not there any more.
-    private static void MoveStoredFile(string editDirectory, string modDirectory, string relativePath)
-    {
-        string storedPath = Path.Combine(editDirectory, relativePath);
-        if (!File.Exists(storedPath))
-            return;
+    // Inside the edit's directory, under the one name none of the files stored there can have: a mod file's path never
+    // starts with the edit directory's name, an unused file's starts with the unused directory's, and the images have
+    // their own names.
+    private static string GetBackupDirectory(string editDirectory) =>
+        Path.Combine(editDirectory, ModDirectoryLayout.EditDirectoryName);
 
-        string destinationPath = Path.Combine(modDirectory, relativePath);
-        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
-        File.Move(storedPath, destinationPath, overwrite: true);
-    }
-
-    private void ApplyImageChange(ModMetadata mod, string imageFileName, ModPreviewChange change)
+    // The last move first, so a file that was backed up and then replaced is moved out of the way before it comes back.
+    private static void MoveBack(IReadOnlyList<(string Source, string Destination)> fileMoves)
     {
-        if (change == ModPreviewChange.Remove)
+        for (int index = fileMoves.Count - 1; index >= 0; index--)
         {
-            DeleteImage(GetModDirectory(mod), imageFileName);
-
-            return;
+            (string sourcePath, string destinationPath) = fileMoves[index];
+            Directory.CreateDirectory(Path.GetDirectoryName(sourcePath)!);
+            File.Move(destinationPath, sourcePath);
         }
-
-        string? storedImage = change == ModPreviewChange.Replace ? ModDirectoryLayout.FindImage(GetEditDirectory(mod), imageFileName) : null;
-        if (storedImage is null)
-            return;
-
-        string modDirectory = GetModDirectory(mod);
-        DeleteImage(modDirectory, imageFileName);
-        File.Move(storedImage, Path.Combine(modDirectory, Path.GetFileName(storedImage)));
     }
 
     // Removing a mod's files can leave the directories they were in empty; those go too.
@@ -454,7 +512,8 @@ public sealed class ModLibraryStorage
         }
     }
 
-    // A rename that only changes letter case goes through a temporary name, which Windows needs to see a change at all.
+    // A rename that only changes letter case goes through a temporary name, which Windows needs to see a change at all;
+    // when the second step fails, the directory gets its own name back.
     private static void RenameDirectory(string modDirectory, string renamedDirectory)
     {
         if (!string.Equals(modDirectory, renamedDirectory, StringComparison.OrdinalIgnoreCase))
@@ -466,7 +525,17 @@ public sealed class ModLibraryStorage
 
         string temporaryDirectory = modDirectory + RenameTemporarySuffix;
         Directory.Move(modDirectory, temporaryDirectory);
-        Directory.Move(temporaryDirectory, renamedDirectory);
+
+        try
+        {
+            Directory.Move(temporaryDirectory, renamedDirectory);
+        }
+        catch
+        {
+            Directory.Move(temporaryDirectory, modDirectory);
+
+            throw;
+        }
     }
 
     private static async Task SaveImageIntoAsync(string directory, string imageFileName, Stream source, CancellationToken cancellationToken)

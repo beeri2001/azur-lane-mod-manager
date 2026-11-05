@@ -142,19 +142,24 @@ write through it rather than holding their own independent copies of the truth. 
      directory (`ModDirectoryLayout.EditDirectoryName`, which no game path may start with), so the mod stays as it is and
      phones can keep downloading it.
   3. `POST /mods/{modId}/edit/commit` applies the edit (`ModLibraryStorage.ApplyEdit`): the new files replace or join the
-     mod's files, removed files (and the directories they leave empty) are deleted, the preview is replaced or removed, and
-     the mod's directory is renamed when its name changed (also when only the letter case changed). Then the catalog
-     entry is updated with `Revision` + 1, so the phones fetch the mod again (their sync already renames the directory,
-     downloads the changed files and deletes the removed ones). An uploaded file becomes a new `ModFile` (a new id); a kept
-     file keeps its id; the same goes for the unused files, and a duplicate copies them too. Answers `200` with the `Mod`, or `409` with what is missing, when the name was taken in the
-     meantime, or when a file could not be changed (in use): every step checks whether it was done already, so the commit
-     can simply be sent again.
+     mod's files, removed files go, the preview is replaced or removed, and the mod's directory is renamed when its name
+     changed (also when only the letter case changed). Nothing is deleted yet: what the edit replaces or removes is moved
+     into a backup inside the `.edit` directory. Then the catalog entry is updated with `Revision` + 1, so the phones fetch
+     the mod again (their sync already renames the directory, downloads the changed files and deletes the removed ones),
+     and only then are the backup and the directories the edit left empty deleted (`FinishEdit`). When a step fails (a
+     file in use) the steps done so far are undone, and when the catalog cannot be updated the whole edit is undone
+     (`RevertEdit`), so the mod's files always match its catalog entry and a cancel afterwards loses nothing. An uploaded
+     file becomes a new `ModFile` (a new id); a kept file keeps its id; the same goes for the unused files, and a
+     duplicate copies them too. Answers `200` with the `Mod`, or `409` with what is missing, when the name was taken in the
+     meantime, or when a file could not be changed (in use), after which the commit can simply be sent again. A draft's
+     change of details applies its removals the same way (`ModLibraryStorage.ChangeDraft`).
   `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory
   only** (decided 2026-10-16): it takes minutes from one desktop session, and new tables would not reach existing
   databases (`EnsureCreated`, no migrations). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
   deleted when the mod is edited next. A mod has one edit at a time. The requests are `StartModEditRequest`,
   `UploadModEditFileRequest`, `UploadModEditUnusedFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and
-  `CancelModEditRequest`. Tested in `Edits/EditTests`, `Edits/EditUnusedFileTests` and `Edits/EditRefusalTests`. A mod installed on the phone whose files change is still installed with
+  `CancelModEditRequest`. Tested in `Edits/EditTests`, `Edits/EditUnusedFileTests`, `Edits/EditRefusalTests` and (undoing an
+  applied edit) `Storage/ModLibraryStorageTests`. A mod installed on the phone whose files change is still installed with
   the old ones: see [Backlog/installed-outdated-state.md](Backlog/installed-outdated-state.md).
 - **Duplicating a mod** (built 2026-10-16, so the desktop app can save an edited mod as a new mod: it duplicates the mod,
   then edits the copy): `POST /mods/{modId}/duplicate` with `ModDuplicate` (the copy's name) copies the mod's files and

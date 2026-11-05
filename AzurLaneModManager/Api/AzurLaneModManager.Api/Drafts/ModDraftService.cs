@@ -16,13 +16,15 @@ public sealed class ModDraftService
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModDraftStore _modDraftStore;
     private readonly ModLibraryStorage _modLibraryStorage;
+    private readonly ILogger<ModDraftService> _logger;
     private readonly ConcurrentDictionary<Guid, ModDraftActivity> _activities = [];
 
-    public ModDraftService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage)
+    public ModDraftService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, ILogger<ModDraftService> logger)
     {
         _modCatalogStore = modCatalogStore;
         _modDraftStore = modDraftStore;
         _modLibraryStorage = modLibraryStorage;
+        _logger = logger;
     }
 
     /// <summary>
@@ -123,9 +125,10 @@ public sealed class ModDraftService
             ModPreviewChange previewChange = start.HasPreviewImage ? ModPreviewChange.Keep : ModPreviewChange.Remove;
             ModPreviewChange cardImageChange = start.HasCardImage ? ModPreviewChange.Keep : ModPreviewChange.Remove;
 
+            AppliedModEdit appliedChange;
             try
             {
-                _modLibraryStorage.ChangeDraft(draft, name, removedPaths, removedUnusedPaths, previewChange, cardImageChange);
+                appliedChange = _modLibraryStorage.ChangeDraft(draft, name, removedPaths, removedUnusedPaths, previewChange, cardImageChange);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -150,8 +153,19 @@ public sealed class ModDraftService
                 UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
             };
 
-            if (!await _modDraftStore.ChangeDraftAsync(changedDraft, cancellationToken))
-                throw DraftGone();
+            try
+            {
+                if (!await _modDraftStore.ChangeDraftAsync(changedDraft, cancellationToken))
+                    throw DraftGone();
+            }
+            catch
+            {
+                _modLibraryStorage.RevertEdit(appliedChange);
+
+                throw;
+            }
+
+            FinishFiles(appliedChange);
         }
         finally
         {
@@ -343,6 +357,20 @@ public sealed class ModDraftService
 
     private static ModDraftException DraftGone() =>
         new ModDraftException(StatusCodes.Status404NotFound, "There is no such draft (it may have been committed or cancelled).");
+
+    // The draft store has the change already, so it stands; what could not be deleted is in the draft's edit directory,
+    // which the mod's first edit deletes before it starts.
+    private void FinishFiles(AppliedModEdit appliedChange)
+    {
+        try
+        {
+            _modLibraryStorage.FinishEdit(appliedChange);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(exception, "A draft's details were changed, but what the change left in its directory could not be deleted.");
+        }
+    }
 
     // Callers find the draft first, so an unknown id never gets an activity.
     private ModDraftActivity GetActivity(Guid modId) =>

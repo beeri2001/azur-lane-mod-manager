@@ -36,7 +36,8 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
   an open item. Until then a schema version guards against a database made by another version: the Api refuses to
   start and says to delete the database and import again, the phone recreates its database (it is only a copy of the
-  Api's catalog). Since 2026-10-18 every database of the apps works this way through the shared
+  Api's catalog, except for the install state, which is lost then; see
+  [Backlog/keep-install-state-across-schema-changes.md](Backlog/keep-install-state-across-schema-changes.md)). Since 2026-10-18 every database of the apps works this way through the shared
   `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase` derives from): the kinds
   and their versions are kept together in `DatabaseSchemas`, and the SQLite header records both, the kind as its
   `application_id` and the version as its `user_version`. A file of another kind is never touched, only refused, so a

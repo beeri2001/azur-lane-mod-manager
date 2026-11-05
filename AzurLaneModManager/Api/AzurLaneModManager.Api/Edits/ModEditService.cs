@@ -17,13 +17,15 @@ public sealed class ModEditService
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModDraftStore _modDraftStore;
     private readonly ModLibraryStorage _modLibraryStorage;
+    private readonly ILogger<ModEditService> _logger;
     private readonly ConcurrentDictionary<Guid, ModEdit> _edits = [];
 
-    public ModEditService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage)
+    public ModEditService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, ILogger<ModEditService> logger)
     {
         _modCatalogStore = modCatalogStore;
         _modDraftStore = modDraftStore;
         _modLibraryStorage = modLibraryStorage;
+        _logger = logger;
     }
 
     /// <summary>
@@ -229,11 +231,22 @@ public sealed class ModEditService
             if (_modLibraryStorage.IsRenameBlocked(mod, edit.Start.Name))
                 throw new ModEditException(StatusCodes.Status409Conflict, $"The directory for the name '{edit.Start.Name}' is in use; delete the leftover directories first.");
 
-            ApplyToFiles(mod, edit);
-
+            AppliedModEdit appliedEdit = ApplyToFiles(mod, edit);
             Mod editedMod = CreateEditedMod(mod, edit);
-            await _modCatalogStore.UpsertModAsync(editedMod, cancellationToken);
+
+            try
+            {
+                await _modCatalogStore.UpsertModAsync(editedMod, cancellationToken);
+            }
+            catch
+            {
+                _modLibraryStorage.RevertEdit(appliedEdit);
+
+                throw;
+            }
+
             _edits.TryRemove(modId, out _);
+            FinishFiles(appliedEdit);
 
             return await _modCatalogStore.GetModAsync(modId, cancellationToken) ?? editedMod;
         }
@@ -291,11 +304,11 @@ public sealed class ModEditService
             throw new ModEditException(StatusCodes.Status409Conflict, $"A mod named '{name}' already exists, or is being drafted.");
     }
 
-    private void ApplyToFiles(Mod mod, ModEdit edit)
+    private AppliedModEdit ApplyToFiles(Mod mod, ModEdit edit)
     {
         try
         {
-            _modLibraryStorage.ApplyEdit(
+            return _modLibraryStorage.ApplyEdit(
                 mod,
                 edit.Start.Name,
                 edit.Start.UploadedFilePaths,
@@ -308,6 +321,20 @@ public sealed class ModEditService
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             throw new ModEditException(StatusCodes.Status409Conflict, $"Could not change the files of '{mod.Name}': {exception.Message}. Try the commit again when nothing uses them.");
+        }
+    }
+
+    // The catalog has the edit already, so the commit stands; what could not be deleted is in the edit's directory, which
+    // the mod's next edit deletes before it starts.
+    private void FinishFiles(AppliedModEdit appliedEdit)
+    {
+        try
+        {
+            _modLibraryStorage.FinishEdit(appliedEdit);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(exception, "An edit was committed, but what it left in the mod's directory could not be deleted.");
         }
     }
 
