@@ -59,6 +59,24 @@ public sealed class ShipIndex
         _skinsByPaintingKey.GetValueOrDefault(paintingKey);
 
     /// <summary>
+    /// The first, by id, of the skins of <paramref name="skin"/>'s ship with its English name: the game lists some skins,
+    /// such as a Dual-Form skin, twice, each time with a painting key of its own. <paramref name="skin"/> itself when it has no English name.
+    /// </summary>
+    public ShipSkin FindFirstSkinWithSameName(ShipSkin skin)
+    {
+        if (skin.EnglishName is null)
+            return skin;
+
+        IEnumerable<ShipSkin> query =
+            from otherSkin in _shipsById[skin.ShipId].Skins
+            where otherSkin.EnglishName == skin.EnglishName
+            orderby otherSkin.Id
+            select otherSkin;
+
+        return query.First();
+    }
+
+    /// <summary>
     /// The ships whose English or Japanese name contains every word of <paramref name="text"/>, in any order, with case,
     /// accents, kana type and width ignored: first those with a name that starts with the whole text, then the others,
     /// each by id. An empty text finds every ship.

@@ -31,6 +31,25 @@ public sealed class ShipIndexTests
     }
 
     [Fact]
+    public void FindsTheFirstSkinOfAShipWithTheSameEnglishName()
+    {
+        ShipSkin firstState = new ShipSkin { Id = 2, ShipId = 1, PaintingKey = "ship_3", EnglishName = "One Name" };
+        ShipSkin secondState = new ShipSkin { Id = 3, ShipId = 1, PaintingKey = "ship_4", EnglishName = "One Name" };
+        ShipSkin noName = new ShipSkin { Id = 1, ShipId = 1, PaintingKey = "ship_2" };
+        ShipSkin otherShip = new ShipSkin { Id = 4, ShipId = 2, PaintingKey = "other_2", EnglishName = "One Name" };
+        ShipIndex index = new ShipIndex(
+        [
+            new Ship { Id = 1, Skins = [secondState, noName, firstState] },
+            new Ship { Id = 2, Skins = [otherShip] }
+        ]);
+
+        Assert.Same(firstState, index.FindFirstSkinWithSameName(firstState));
+        Assert.Same(firstState, index.FindFirstSkinWithSameName(secondState));
+        Assert.Same(noName, index.FindFirstSkinWithSameName(noName));
+        Assert.Same(otherShip, index.FindFirstSkinWithSameName(otherShip));
+    }
+
+    [Fact]
     public void FindsTheEnglishNameOfAShipOrElseItsJapaneseName()
     {
         Assert.Equal("Takao", _index.FindName(30311));

@@ -151,6 +151,10 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   name.
 The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
 
+The game lists some skins twice, such as the Dual-Form skin `suweiaitongmeng_3` and `suweiaitongmeng_4`. Two painting keys
+of one ship with the same English name are one skin (user, 2026-11-05): their bundles are one mod, under the first key by
+the skin's id, so a directory with both is not split. A Live2D+ skin such as `ankeleiqi_4` has one painting key, so this does not touch it.
+
 A stray file does not split a mod directory (user, 2026-11-05). A directory is split only when each of its skins has a
 character texture (a painting's `_tex` layer, or a `live2d`, `spinepainting` or `paintings` bundle). When all its bundles
 are skins and some have one, the bundles of the skins without one are stray files: the directory stays one mod, which is invalid (`ModReviewProblem.FilesOfOtherSkin`) and cannot be

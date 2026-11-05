@@ -7,9 +7,10 @@ namespace AzurLaneModManager.Mods;
 /// <summary>
 /// Finds the skin a painting bundle belongs to from its name, the same for the importer and the details page: the longest
 /// painting key of the game's skins its base name (<see cref="BundleNameParser.GetBaseName"/>) starts with, whatever
-/// part ending follows. A number after a ship's own key is a new skin of that ship, which the ships do not know yet; a
-/// name that starts with "npc" is the story version of the skin it names. A bundle that no ship has is a story
-/// character's painting, named without its trailing number.
+/// part ending follows. Two keys of one ship with the same English name are one skin, such as a Dual-Form skin, grouped under the first
+/// (<see cref="ShipIndex.FindFirstSkinWithSameName"/>). A number after a ship's own key is a new skin of that ship, which the
+/// ships do not know yet; a name that starts with "npc" is the story version of the skin it names. A bundle that no ship
+/// has is a story character's painting, named without its trailing number.
 /// </summary>
 public sealed partial class PaintingGroupFinder
 {
@@ -85,7 +86,7 @@ public sealed partial class PaintingGroupFinder
             Match newSkinNumber = NewSkinNumberPattern().Match(baseName[length..]);
             return skin.Kind == ShipSkinKind.Default && newSkinNumber.Success
                 ? new PaintingGroup(baseName[..(length + newSkinNumber.Length)], skin.ShipId)
-                : new PaintingGroup(skin.PaintingKey, skin.ShipId);
+                : new PaintingGroup(ships.FindFirstSkinWithSameName(skin).PaintingKey, skin.ShipId);
         }
 
         return null;
