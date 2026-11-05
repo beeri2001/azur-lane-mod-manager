@@ -165,7 +165,8 @@ Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalo
 - `ShipSkin`: the game's id (such as 303114), `ShipId`, `PaintingKey` (the name the game's bundles use, such as
   `gaoxiong_4`; unique), `Kind` (`ShipSkinKind`: `Default`, `Skin`, `Oath`, `Retrofit`), `EnglishName`, `JapaneseName`,
   `Features` (`ShipSkinFeature`: what the game says the skin has, such as `Live2D` or `DualForm`) and `MainPaintingKey`
-  (on the second key of a skin the game lists under two keys, such as a Dual-Form skin). The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
+  (on the second key of a skin the game lists under two keys, such as a Dual-Form skin), and `HasSpineOffset` (the sign of a
+  Spine painting on a skin the game gives no features, see `FetchableResources/ships.json.shape.md`). The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
   kind.
 
 Decided 2026-10-23 (user): a mod refers to its ships by id only (`Mod.ShipIds`), in place of the free-text

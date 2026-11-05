@@ -7,8 +7,8 @@ namespace AzurLaneModManager.Ships.Data.Tests;
 public sealed class ShipCatalogStoreTests
 {
     // The catalog's tables as DatabaseSchemas.ShipCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 2;
-    private const string RecordedTablesFingerprint = "11DD1E587C967E87";
+    private const int RecordedVersion = 3;
+    private const string RecordedTablesFingerprint = "B402FB8CF7E7D40D";
 
     [Fact]
     public async Task ANewCatalogHasNoDataVersionAndNoShips()
@@ -66,6 +66,20 @@ public sealed class ShipCatalogStoreTests
         Assert.Equal("gaoxiong_4", storedSkin.MainPaintingKey);
         Assert.Empty(ships[0].Skins[1].Features);
         Assert.Null(ships[0].Skins[1].MainPaintingKey);
+    }
+
+    [Fact]
+    public async Task StoresWhetherASkinHasASpineOffset()
+    {
+        await using ShipCatalogFixture fixture = new ShipCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Ship ship = BuildShip(30311, "gaoxiong", "gaoxiong_4");
+        ship.Skins.Single(skin => skin.PaintingKey == "gaoxiong").HasSpineOffset = true;
+
+        await fixture.ShipCatalogStore.ReplaceAsync(BuildData("2026-10-23", ship), cancellationToken);
+        IReadOnlyList<Ship> ships = await fixture.ShipCatalogStore.GetShipsAsync(cancellationToken);
+
+        Assert.Equal([true, false], ships[0].Skins.Select(skin => skin.HasSpineOffset));
     }
 
     [Fact]

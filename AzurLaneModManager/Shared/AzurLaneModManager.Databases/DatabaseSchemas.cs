@@ -49,7 +49,8 @@ public static class DatabaseSchemas
     /// <list type="bullet">
     /// <item>1: first version.</item>
     /// <item>2: what a skin has, and its main painting key.</item>
+    /// <item>3: whether a skin has a Spine offset.</item>
     /// </list>
     /// </summary>
-    public static readonly DatabaseSchema ShipCatalog = new DatabaseSchema("ship catalog", 0x414C5348, 2);
+    public static readonly DatabaseSchema ShipCatalog = new DatabaseSchema("ship catalog", 0x414C5348, 3);
 }
