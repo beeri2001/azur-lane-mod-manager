@@ -105,6 +105,37 @@ public sealed class PaintingGroupingTests
         Assert.Equal([2, 1], mods.Select(mod => mod.Files.Count));
     }
 
+    // The game lists "_asmr" as a skin with a painting key of its own, but its files go with the skin they extend.
+    [Fact]
+    public void AnAsmrBundleOfAKnownKeyStaysInTheModOfItsSkin()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Bunny/painting/gaoxiong_4_tex")
+            .Bundle("Takao Bunny/spinepainting/gaoxiong_4_asmr")
+            .Bundle("Takao Bunny/spinepainting/gaoxiong_4_asmr_res");
+
+        ProposedMod mod = Assert.Single(Plan(tree).Mods);
+
+        Assert.Equal("Takao Bunny", mod.ModDraft.Name);
+        Assert.Equal(ModLayout.ModDirectory, mod.Layout);
+        Assert.Equal(3, mod.Files.Count);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+    }
+
+    [Fact]
+    public void AnAsmrBundleInADumpGoesToTheModOfItsSkin()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Dump/painting/gaoxiong_4_tex")
+            .Bundle("Dump/spinepainting/gaoxiong_4_asmr_res")
+            .Bundle("Dump/painting/aidang_4_tex");
+
+        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
+
+        Assert.Equal(["aidang_4", "gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal([1, 2], mods.Select(mod => mod.Files.Count));
+    }
+
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
         new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 }

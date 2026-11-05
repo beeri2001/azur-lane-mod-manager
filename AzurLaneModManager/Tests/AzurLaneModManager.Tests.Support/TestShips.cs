@@ -24,7 +24,7 @@ public static class TestShips
         CreateShip(Belfast, "Belfast", "ベルファスト", "beierfasite", "beierfasite_2"),
         CreateShip(Lion, "Lion", "ライオン", "shi", "shi_2"),
         CreateShip(Albion, "Albion", "アルビオン", "aerbien", "aerbien_4"),
-        CreateShip(Takao, "Takao", "高雄", "gaoxiong", "gaoxiong_4"),
+        CreateShip(Takao, "Takao", "高雄", "gaoxiong", "gaoxiong_4", "gaoxiong_4_asmr"),
         CreateShip(Atago, "Atago", "愛宕", "aidang", "aidang_4"),
         CreateShip(AmagiCv, "Amagi(CV)", "天城(空母)", "tiancheng_cv", "tiancheng_cv_2"),
         CreateShip(Littorio, "Littorio", "リットリオ", "lituoliao", "lituoliao_5")

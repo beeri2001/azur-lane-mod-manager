@@ -128,9 +128,10 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 The name is the one the bundle gives itself (the last part of its game path), not the file's name (since 2026-10-22).
 A bundle's name is `<ship code>[_<skin>]` followed by endings for the parts of one skin. The base name is the name with
 these part endings removed from the end, repeatedly: `_n`, `_tex`, `_rw`, `_hx`, `_bj`, `_bj<number>`, `_res`,
-`_shophx`, `-mesh`. Examples: `zengkehaijunshangjiang_2_n_rw_hx_tex`, `zengkehaijunshangjiang_2_hx` and
+`_shophx`, `_asmr`, `-mesh`. Examples: `zengkehaijunshangjiang_2_n_rw_hx_tex`, `zengkehaijunshangjiang_2_hx` and
 `zengkehaijunshangjiang_2` all have the base `zengkehaijunshangjiang_2`; `aersasi_bj1_tex` has `aersasi`;
-`hemuhao_2_res` has `hemuhao_2`. Endings such as `_h`, `_g`, `_alter`, `_idol`, `_doa`, `_tolove`, `_cv_2` are skins
+`hemuhao_2_res` has `hemuhao_2`; `aimudeng_5_asmr_res` has `aimudeng_5`, although the game lists `aimudeng_5_asmr` as a
+skin of its own, because its files go with that skin (user, 2026-11-05). Endings such as `_h`, `_g`, `_alter`, `_idol`, `_doa`, `_tolove`, `_cv_2` are skins
 of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
 
 Mods hold many more part endings than these (`_wjz`, `_front`, `_ex`, `_middle`, `_pt`, `_rw1`, `_shadow`, ...), so a

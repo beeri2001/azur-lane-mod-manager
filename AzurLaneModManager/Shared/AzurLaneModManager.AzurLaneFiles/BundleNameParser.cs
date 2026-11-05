@@ -36,7 +36,8 @@ public sealed partial class BundleNameParser
     // _bj      a background layer; _bj1, _bj2, ... when there are several
     // _res     resources of an animated (spine) painting
     // _shophx  the censored version shown in the shop
+    // _asmr    goes with the skin it follows, although the game lists it as a skin with a painting key of its own
     // -mesh    the mesh of a painting
-    [GeneratedRegex(@"(_n|_tex|_rw|_hx|_bj\d*|_res|_shophx|-mesh)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(_n|_tex|_rw|_hx|_bj\d*|_res|_shophx|_asmr|-mesh)$", RegexOptions.IgnoreCase)]
     private static partial Regex PartEndingPattern();
 }

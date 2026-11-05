@@ -17,6 +17,16 @@ public sealed class BundleNameParserTests
     }
 
     [Theory]
+    [InlineData("aimudeng_5_asmr", "aimudeng_5")]
+    [InlineData("aimudeng_5_asmr_res", "aimudeng_5")]
+    public void TheBaseNameLeavesOutTheAsmrEnding(string bundleName, string expectedBaseName)
+    {
+        string baseName = _parser.GetBaseName(bundleName);
+
+        Assert.Equal(expectedBaseName, baseName);
+    }
+
+    [Theory]
     [InlineData("gaoxiong_4_h")]
     [InlineData("aidang_alter")]
     [InlineData("_tex")]
