@@ -15,7 +15,12 @@ public sealed class DeleteModEndpoint : ApiEndpoint
     public override void Map(WebApplication app) =>
         app.MapDelete(DeleteModRequest.Route, HandleAsync);
 
-    private static async Task<IResult> HandleAsync(Guid modId, ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(
+        Guid modId,
+        ModCatalogStore modCatalogStore,
+        ModLibraryStorage modLibraryStorage,
+        ILogger<DeleteModEndpoint> logger,
+        CancellationToken cancellationToken)
     {
         Mod? mod = await modCatalogStore.GetModAsync(modId, cancellationToken);
         if (mod is null)
@@ -27,7 +32,9 @@ public sealed class DeleteModEndpoint : ApiEndpoint
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return TypedResults.Problem($"Could not delete the files of '{mod.Name}': {exception.Message}. The mod is still in the catalog; try again when nothing uses its files.", statusCode: StatusCodes.Status409Conflict);
+            logger.LogWarning(exception, "The files of a mod could not be deleted, so it stays in the catalog.");
+
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict);
         }
 
         await modCatalogStore.RemoveModAsync(mod.Id, cancellationToken);

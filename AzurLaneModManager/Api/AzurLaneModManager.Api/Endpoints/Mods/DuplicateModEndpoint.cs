@@ -22,6 +22,7 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
         ModCatalogStore modCatalogStore,
         ModDraftStore modDraftStore,
         ModLibraryStorage modLibraryStorage,
+        ILogger<DuplicateModEndpoint> logger,
         CancellationToken cancellationToken)
     {
         Mod? mod = await modCatalogStore.GetModAsync(modId, cancellationToken);
@@ -30,10 +31,10 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
 
         string name = duplicate.Name.Trim();
         if (name.Length == 0)
-            return TypedResults.Problem("The copy needs a name.", statusCode: StatusCodes.Status400BadRequest);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest);
 
         if (await modCatalogStore.ModNameExistsAsync(name, cancellationToken) || await modDraftStore.DraftNameExistsAsync(name, cancellationToken))
-            return TypedResults.Problem($"A mod named '{name}' already exists, or is being drafted.", statusCode: StatusCodes.Status409Conflict);
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict);
 
         Mod copy = CreateCopy(mod, name);
 
@@ -43,7 +44,9 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return TypedResults.Problem($"Could not copy the files of '{mod.Name}': {exception.Message}", statusCode: StatusCodes.Status409Conflict);
+            logger.LogWarning(exception, "The files of a mod could not be copied, so no copy was added.");
+
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict);
         }
 
         await modCatalogStore.AddModAsync(copy, cancellationToken);

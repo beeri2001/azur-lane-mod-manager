@@ -81,7 +81,6 @@ public sealed class StaleDirectoriesTests
 
         StaleDirectoryFailure failure = Assert.Single(result.Failures);
         Assert.Equal(Path.GetFileName(lockedDirectory), failure.Name);
-        Assert.NotEmpty(failure.Reason);
         Assert.Equal([Path.GetFileName(freeDirectory)], result.DeletedNames);
         Assert.False(Directory.Exists(freeDirectory));
     }

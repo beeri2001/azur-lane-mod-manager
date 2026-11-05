@@ -17,7 +17,12 @@ public sealed class DeleteStaleDirectoriesEndpoint : ApiEndpoint
     public override void Map(WebApplication app) =>
         app.MapDelete(DeleteStaleDirectoriesRequest.Route, HandleAsync);
 
-    private static async Task<IResult> HandleAsync(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(
+        ModCatalogStore modCatalogStore,
+        ModDraftStore modDraftStore,
+        ModLibraryStorage modLibraryStorage,
+        ILogger<DeleteStaleDirectoriesEndpoint> logger,
+        CancellationToken cancellationToken)
     {
         IReadOnlyList<Mod> mods = await modCatalogStore.GetModsAsync(cancellationToken);
         IReadOnlyList<ModDraft> drafts = await modDraftStore.GetDraftsAsync(cancellationToken);
@@ -34,7 +39,8 @@ public sealed class DeleteStaleDirectoriesEndpoint : ApiEndpoint
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                result.Failures.Add(new StaleDirectoryFailure { Name = name, Reason = exception.Message });
+                logger.LogWarning(exception, "A stale directory could not be deleted.");
+                result.Failures.Add(new StaleDirectoryFailure { Name = name });
             }
         }
 

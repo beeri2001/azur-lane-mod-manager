@@ -11,11 +11,9 @@ public class DeleteStaleDirectoriesResult
 }
 
 /// <summary>
-/// A stale directory that could not be deleted, and why.
+/// A stale directory that could not be deleted. Why is logged on the Api.
 /// </summary>
 public class StaleDirectoryFailure
 {
     public string Name { get; set; } = string.Empty;
-
-    public string Reason { get; set; } = string.Empty;
 }

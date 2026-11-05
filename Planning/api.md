@@ -65,7 +65,7 @@ write through it rather than holding their own independent copies of the truth. 
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
   file count and a size (the server's path is not exposed). `DELETE /stale-directories` deletes them; the request carries
   nothing, the Api decides itself, and it deletes exactly what the `GET` lists (both use `FindStaleDirectories`), so calling
-  it can only do what it is meant to. A directory that cannot be deleted (a file in use) is reported with its reason and
+  it can only do what it is meant to. A directory that cannot be deleted (a file in use) is reported by name (why is logged) and
   does not stop the others (`DeleteStaleDirectoriesResult`). The 10 minutes protect an import that is still running: its
   directory exists before its catalog entry does. A directory that was only partly deleted counts as recently written (deleting
   a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
@@ -109,7 +109,8 @@ write through it rather than holding their own independent copies of the truth. 
      (game paths, unused files' paths, `preview`, `card`), or when the name was taken in the meantime.
   A refused draft or edit request answers with its status and no text (since 2026-11-05): `ModDraftService` and
   `ModEditService` name the reason (`ModDraftRefusal`, `ModEditRefusal`), and the endpoints (`ModDraftEndpoint`,
-  `ModEditEndpoint`) choose the status for it.
+  `ModEditEndpoint`) choose the status for it. No answer carries an exception's message: a file that could not be
+  deleted, copied or changed is logged on the Api, and the answer only says that it failed.
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
   files first, and when one cannot be deleted (in use) the mod stays in the catalog and the answer is `409`, so it can be sent
   again; `404` for an unknown mod. A mod exists in the catalog only after the commit. Drafts are **kept in the catalog
