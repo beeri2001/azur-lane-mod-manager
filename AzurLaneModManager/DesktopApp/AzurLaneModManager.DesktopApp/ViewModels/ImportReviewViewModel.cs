@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
@@ -84,6 +85,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     private readonly INavigationService _navigationService;
     private readonly ImportReviewValidator _validator;
+    private readonly ReviewedModFilter _modFilter;
     private readonly ThumbnailMaker _thumbnailMaker;
     private readonly ModCatalogClient _modCatalogClient;
     private readonly ModDraftClient _modDraftClient;
@@ -118,13 +120,21 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private bool _isChangingSeveral;
     private string _sourcePath = string.Empty;
     private string _summary = string.Empty;
+    // Every mod of the review; the list shows those that pass the chips and the search (_shownMods).
     private IReadOnlyList<ReviewedModItem> _mods = [];
+    private readonly FilteredItems<ReviewedModItem> _shownMods = new FilteredItems<ReviewedModItem>();
+    private readonly HashSet<ModReviewState> _shownStates = [];
+    private string _searchText = string.Empty;
+    private string _resultSummary = string.Empty;
+    private string _emptyText = string.Empty;
+    private bool _hasNoShownMods;
     private ReviewedModItem? _selectedMod;
     private IReadOnlyList<LeftOutGroup> _leftOutGroups = [];
     private bool _isLeftOutShown;
     private string _readyText = string.Empty;
     private string _toCheckText = string.Empty;
     private string _invalidText = string.Empty;
+    private string _excludedText = string.Empty;
     private string _uploadSummary = string.Empty;
     private string _uploadText = string.Empty;
     private bool _canUpload;
@@ -149,11 +159,55 @@ public sealed class ImportReviewViewModel : ViewModelBase
         private set => SetProperty(ref _summary, value);
     }
 
-    public IReadOnlyList<ReviewedModItem> Mods
+    /// <summary>
+    /// The mods the chips and the search let through. Only what the list shows: a hidden mod is still imported.
+    /// </summary>
+    public ObservableCollection<ReviewedModItem> ShownMods => _shownMods.Items;
+
+    /// <summary>
+    /// What the search looks for, in every text a mod has.
+    /// </summary>
+    public string SearchText
     {
-        get => _mods;
-        private set => SetProperty(ref _mods, value);
+        get => _searchText;
+        set
+        {
+            if (SetProperty(ref _searchText, value ?? string.Empty))
+                ApplyFiltersAndKeepSelectionShown();
+        }
     }
+
+    /// <summary>
+    /// "3 of 5 mods", or "5 mods" when all show.
+    /// </summary>
+    public string ResultSummary
+    {
+        get => _resultSummary;
+        private set => SetProperty(ref _resultSummary, value);
+    }
+
+    /// <summary>
+    /// Why the list is empty: no mods were found, or none match.
+    /// </summary>
+    public string EmptyText
+    {
+        get => _emptyText;
+        private set => SetProperty(ref _emptyText, value);
+    }
+
+    public bool HasNoShownMods
+    {
+        get => _hasNoShownMods;
+        private set => SetProperty(ref _hasNoShownMods, value);
+    }
+
+    public bool IsReadyShown => _shownStates.Contains(ModReviewState.Ready);
+
+    public bool IsToCheckShown => _shownStates.Contains(ModReviewState.ToCheck);
+
+    public bool IsInvalidShown => _shownStates.Contains(ModReviewState.Invalid);
+
+    public bool IsExcludedShown => _shownStates.Contains(ModReviewState.Excluded);
 
     /// <summary>
     /// The mod whose details show, or null when there are none.
@@ -249,6 +303,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         private set => SetProperty(ref _invalidText, value);
     }
 
+    public string ExcludedText
+    {
+        get => _excludedText;
+        private set => SetProperty(ref _excludedText, value);
+    }
+
     /// <summary>
     /// "11 of 14 mods will be uploaded · 2 need a look · 1 cannot be uploaded yet".
     /// </summary>
@@ -328,6 +388,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand ShowLeftOutCommand { get; }
 
     /// <summary>
+    /// Show or hide the mods in the state it is given.
+    /// </summary>
+    public ICommand ToggleStateCommand { get; }
+
+    /// <summary>
     /// Tick every imported mod split from a dump as checked.
     /// </summary>
     public ICommand MarkAllCheckedCommand { get; }
@@ -352,6 +417,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ImportReviewViewModel(
         INavigationService navigationService,
         ImportReviewValidator validator,
+        ReviewedModFilter modFilter,
         ThumbnailMaker thumbnailMaker,
         ModCatalogClient modCatalogClient,
         ModDraftClient modDraftClient,
@@ -370,6 +436,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         _navigationService = navigationService;
         _validator = validator;
+        _modFilter = modFilter;
         _thumbnailMaker = thumbnailMaker;
         _modCatalogClient = modCatalogClient;
         _modDraftClient = modDraftClient;
@@ -385,6 +452,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
         ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
+        ToggleStateCommand = CreateCommand<ModReviewState>("Filtering the proposed mods", ToggleState);
         MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", CancelAsync);
@@ -472,7 +540,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         SourcePath = sourcePath;
         Summary = summary;
-        Mods = mods;
+        _mods = mods;
+        ShowEveryState();
+        _searchText = string.Empty;
+        OnPropertyChanged(nameof(SearchText));
         LeftOutGroups = leftOutGroups;
         // With no mods proposed, what was left out is all there is to see.
         if (mods.Count == 0 && HasLeftOut)
@@ -515,6 +586,61 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         foreach (ReviewedModItem mod in _mods)
             mod.ShowShips(shipsChanged.Index);
+
+        ApplyFilters();
+    }
+
+    private void ShowEveryState()
+    {
+        _shownStates.Clear();
+        _shownStates.UnionWith([ModReviewState.Ready, ModReviewState.ToCheck, ModReviewState.Invalid, ModReviewState.Excluded]);
+        OnShownStatesChanged();
+    }
+
+    private void ToggleState(ModReviewState state)
+    {
+        if (!_shownStates.Remove(state))
+            _shownStates.Add(state);
+
+        OnShownStatesChanged();
+        ApplyFiltersAndKeepSelectionShown();
+    }
+
+    private void OnShownStatesChanged()
+    {
+        OnPropertyChanged(nameof(IsReadyShown));
+        OnPropertyChanged(nameof(IsToCheckShown));
+        OnPropertyChanged(nameof(IsInvalidShown));
+        OnPropertyChanged(nameof(IsExcludedShown));
+    }
+
+    // A filter the user changed moves the details along, unless they show what was left out. A mod that only moved out of
+    // the list by an edit stays in the details: see ApplyFilters.
+    private void ApplyFiltersAndKeepSelectionShown()
+    {
+        ApplyFilters();
+        if (!IsLeftOutShown && (_selectedMod is null || !ShownMods.Contains(_selectedMod)))
+            SelectMod(ShownMods.FirstOrDefault());
+    }
+
+    // Also after every check, as an edit can change a mod's state; the details stay on an edited mod that leaves the list,
+    // so it can be edited on and its tick taken back.
+    private void ApplyFilters()
+    {
+        string searchQuery = _searchText.Trim();
+
+        IEnumerable<ReviewedModItem> query =
+            from mod in _mods
+            where _modFilter.IsShown(mod.Mod, mod.State, _shownStates, searchQuery, _shipService.Index)
+            select mod;
+
+        List<ReviewedModItem> matches = query.ToList();
+
+        _shownMods.Show(matches);
+
+        ResultSummary = matches.Count == _mods.Count ? DisplayableText.ModList.ModCount(_mods.Count) : DisplayableText.ModList.MatchCount(matches.Count, _mods.Count);
+        EmptyText = _mods.Count == 0 ? DisplayableText.Import.NoMods : DisplayableText.ModList.NoMatches;
+        HasNoShownMods = matches.Count == 0;
     }
 
     // A few at a time (PreviewsCreatedAtOnce). A mod whose files give no picture, or cannot be read, stays without one.
@@ -787,10 +913,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ReadyText = DisplayableText.Import.ReadyCount(readyCount);
         ToCheckText = DisplayableText.Import.ToCheckCount(toCheckCount);
         InvalidText = DisplayableText.Import.InvalidCount(invalidCount);
+        ExcludedText = DisplayableText.Import.ExcludedCount(stateCounts.GetValueOrDefault(ModReviewState.Excluded));
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
         UploadText = DisplayableText.Import.Upload(readyCount);
         CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted && !_isCreatingPreviews;
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
+        ApplyFilters();
     }
 
     // Only the mods that are ready go; the rest stay behind with the review.

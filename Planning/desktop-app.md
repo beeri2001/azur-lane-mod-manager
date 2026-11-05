@@ -187,8 +187,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists).
 5. **Import** ([importer.md](importer.md)): pick a directory or a file (or drop it on the window), the `ImportPlanner` proposes
    mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the category,
-   a name that is not unique, or approves a mod with files left out) and only valid mods can be accepted. Then the
-   upload: a draft per mod (`POST /mods/{modId}/draft`, the files and the preview, then the commit), with its progress in the
+   a name that is not unique, or approves a mod with files left out) and only valid mods can be accepted. The ready, to
+   check, invalid and excluded chips show or hide the mods in that state and a search bar narrows the list further;
+   neither changes what is imported. Then the upload: a draft per mod (`POST /mods/{modId}/draft`, the files and the preview, then the commit), with its progress in the
    progress window. Drafts left over from a cancelled upload are listed (`GET /mods/drafts`) to drop; resuming one is
    for later (user, 2026-10-17).
    Our own format comes first: a directory with `mod-metadata.almm.json` is read from that file and validated

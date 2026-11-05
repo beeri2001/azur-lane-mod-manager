@@ -4,6 +4,7 @@
      a bar along the bottom with what will be uploaded. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:reviewing="clr-namespace:AzurLaneModManager.Importing.Models.Reviewing;assembly=AzurLaneModManager.Importing"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
@@ -337,9 +338,21 @@
             <HorizontalStackLayout Grid.Column="1"
                                    Spacing="8"
                                    VerticalOptions="End">
+                <!-- Each chip shows or hides the mods in its state; its count stays the whole review's. -->
                 <Border Style="{StaticResource SecondaryButton}"
                         HeightRequest="32"
                         Padding="12,0">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsReadyShown}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleStateCommand}"
+                                              CommandParameter="{x:Static reviewing:ModReviewState.Ready}" />
+                    </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="8">
                         <BoxView WidthRequest="10"
                                  HeightRequest="10"
@@ -354,6 +367,17 @@
                 <Border Style="{StaticResource SecondaryButton}"
                         HeightRequest="32"
                         Padding="12,0">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsToCheckShown}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleStateCommand}"
+                                              CommandParameter="{x:Static reviewing:ModReviewState.ToCheck}" />
+                    </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="8">
                         <BoxView WidthRequest="10"
                                  HeightRequest="10"
@@ -368,6 +392,17 @@
                 <Border Style="{StaticResource SecondaryButton}"
                         HeightRequest="32"
                         Padding="12,0">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsInvalidShown}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleStateCommand}"
+                                              CommandParameter="{x:Static reviewing:ModReviewState.Invalid}" />
+                    </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="8">
                         <BoxView WidthRequest="10"
                                  HeightRequest="10"
@@ -375,6 +410,31 @@
                                  VerticalOptions="Center"
                                  Color="{x:Static theme:AppColors.StatusProblem}" />
                         <Label Text="{Binding InvalidText}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+                <Border Style="{StaticResource SecondaryButton}"
+                        HeightRequest="32"
+                        Padding="12,0">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsExcludedShown}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleStateCommand}"
+                                              CommandParameter="{x:Static reviewing:ModReviewState.Excluded}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="10"
+                                 HeightRequest="10"
+                                 CornerRadius="5"
+                                 VerticalOptions="Center"
+                                 Color="{x:Static theme:AppColors.StatusNotInstalled}" />
+                        <Label Text="{Binding ExcludedText}"
                                FontSize="13"
                                VerticalOptions="Center" />
                     </HorizontalStackLayout>
@@ -391,21 +451,55 @@
             <Border Grid.Column="0"
                     Style="{StaticResource Card}"
                     Padding="6">
-                <Grid RowDefinitions="*,Auto">
-                    <CollectionView Grid.Row="0"
-                                    ItemsSource="{Binding Mods}"
-                                    ItemTemplate="{StaticResource ProposedModTemplate}">
-                        <CollectionView.EmptyView>
-                            <Label Text="{x:Static texts:DisplayableText+Import.NoMods}"
-                                   Style="{StaticResource SecondaryLabel}"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                        </CollectionView.EmptyView>
-                    </CollectionView>
+                <Grid RowDefinitions="Auto,*,Auto"
+                      RowSpacing="6">
+                    <!-- The library's search bar. -->
+                    <Border Grid.Row="0"
+                            HeightRequest="40"
+                            Padding="16,0"
+                            StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="20" />
+                        </Border.StrokeShape>
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="10">
+                            <Label Grid.Column="0"
+                                   Text="{x:Static theme:AppIcons.Search}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="18"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                            <Entry Grid.Column="1"
+                                   Placeholder="{x:Static texts:DisplayableText+ModList.SearchPlaceholder}"
+                                   BackgroundColor="Transparent"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   ClearButtonVisibility="WhileEditing"
+                                   Text="{Binding SearchText}" />
+                            <Label Grid.Column="2"
+                                   Text="{Binding ResultSummary}"
+                                   FontSize="12"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        </Grid>
+                    </Border>
+
+                    <CollectionView Grid.Row="1"
+                                    ItemsSource="{Binding ShownMods}"
+                                    ItemTemplate="{StaticResource ProposedModTemplate}" />
+
+                    <!-- Over the empty list, not its EmptyView: on Windows the CollectionView did not draw that. -->
+                    <Label Grid.Row="1"
+                           Text="{Binding EmptyText}"
+                           IsVisible="{Binding HasNoShownMods}"
+                           Style="{StaticResource SecondaryLabel}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
 
                     <!-- Below the list, as a row like a mod's: it shows in the details when chosen. -->
                     <!-- The columns of a mod's row, the sign standing where the pictures stand. -->
-                    <Grid Grid.Row="1"
+                    <Grid Grid.Row="2"
                           ColumnDefinitions="56,*,Auto"
                           ColumnSpacing="10"
                           Padding="8,8,20,8"
