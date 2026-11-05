@@ -8,6 +8,8 @@ namespace AzurLaneModManager.Api.Tests.Mods;
 
 public sealed class DeleteTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task DeletesTheModWithItsDirectory()
     {
@@ -38,7 +40,7 @@ public sealed class DeleteTests
         TestMod testMod = TestMod.Factory.Create("Mod in use", fileCount: 1);
         Mod mod = await testMod.UploadAndCommitAsync(host);
         ModFile file = Assert.Single(mod.Files);
-        string filePath = Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryLayout.GetRelativeFilePath(file.TargetPath));
+        string filePath = Path.Combine(host.GetModDirectory(mod.Id, mod.Name), _modDirectoryLayout.GetRelativeFilePath(file.TargetPath));
 
         HttpStatusCode statusWhileOpen;
         await using (FileStream openFile = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.None))

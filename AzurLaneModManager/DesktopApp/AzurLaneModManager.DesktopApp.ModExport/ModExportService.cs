@@ -24,14 +24,20 @@ public sealed class ModExportService
     private readonly ModDownloadClient _modDownloadClient;
     private readonly ModMetadataFileWriter _metadataFileWriter;
     private readonly IProgressService _progressService;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
     // The names of the mods being exported, by the id their progress step carries, for the progress window.
     private readonly ConcurrentDictionary<Guid, string> _modNamesByStepId = new ConcurrentDictionary<Guid, string>();
 
-    public ModExportService(ModDownloadClient modDownloadClient, ModMetadataFileWriter metadataFileWriter, IProgressService progressService)
+    public ModExportService(
+        ModDownloadClient modDownloadClient,
+        ModMetadataFileWriter metadataFileWriter,
+        IProgressService progressService,
+        ModDirectoryLayout modDirectoryLayout)
     {
         _modDownloadClient = modDownloadClient;
         _metadataFileWriter = metadataFileWriter;
         _progressService = progressService;
+        _modDirectoryLayout = modDirectoryLayout;
     }
 
     /// <summary>
@@ -39,7 +45,7 @@ public sealed class ModExportService
     /// own for one mod, the mod pack <paramref name="modPackName"/>'s for several.
     /// </summary>
     public string GetExportDirectory(IReadOnlyList<Mod> mods, string destinationDirectory, string modPackName) =>
-        Path.Combine(destinationDirectory, ModDirectoryLayout.GetSafeName(mods.Count == 1 ? mods[0].Name : modPackName));
+        Path.Combine(destinationDirectory, _modDirectoryLayout.GetSafeName(mods.Count == 1 ? mods[0].Name : modPackName));
 
     /// <summary>
     /// Why an export of <paramref name="mods"/> into <paramref name="destinationDirectory"/> would not start
@@ -66,7 +72,7 @@ public sealed class ModExportService
         List<string> names = [];
         foreach (Mod mod in mods)
         {
-            string safeName = ModDirectoryLayout.GetSafeName(mod.Name);
+            string safeName = _modDirectoryLayout.GetSafeName(mod.Name);
             string name = safeName;
             for (int number = 2; !takenNames.Add(name); number++)
                 name = string.Format(DuplicateNameFormat, safeName, number);
@@ -211,7 +217,7 @@ public sealed class ModExportService
     // A file whose content is not what the catalog says is no export of the mod.
     private async Task DownloadFileAsync(DiscoveredApi api, Mod mod, ModFile file, string modDirectory)
     {
-        string path = Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeFilePath(file.TargetPath));
+        string path = Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeFilePath(file.TargetPath));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         string hash;
@@ -226,7 +232,7 @@ public sealed class ModExportService
     // metadata file.
     private async Task DownloadUnusedFileAsync(DiscoveredApi api, Mod mod, ModUnusedFile file, string modDirectory)
     {
-        string path = Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(file.Path));
+        string path = Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeUnusedFilePath(file.Path));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         string hash;
@@ -245,7 +251,7 @@ public sealed class ModExportService
         await using (FileStream destination = File.Create(temporaryPath))
             contentType = await _modDownloadClient.DownloadPreviewAsync(api, mod.Id, destination, CancellationToken.None);
 
-        string fileName = ModDirectoryLayout.PreviewFileName + ModDirectoryLayout.GetPreviewExtension(contentType);
+        string fileName = ModDirectoryNames.PreviewFileName + _modDirectoryLayout.GetPreviewExtension(contentType);
         File.Move(temporaryPath, Path.Combine(modDirectory, fileName));
 
         return fileName;

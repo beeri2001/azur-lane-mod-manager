@@ -18,10 +18,12 @@ public sealed class ModLibraryStorageTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        ModLibraryStorage storage = new ModLibraryStorage(new StorageLocations(
-            Path.Combine(directory.Path, "mod-catalog.db"),
-            Path.Combine(directory.Path, "Library"),
-            Path.Combine(directory.Path, "ship-catalog.db")));
+        ModLibraryStorage storage = new ModLibraryStorage(
+            new StorageLocations(
+                Path.Combine(directory.Path, "mod-catalog.db"),
+                Path.Combine(directory.Path, "Library"),
+                Path.Combine(directory.Path, "ship-catalog.db")),
+            new ModDirectoryLayout());
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Reverted edit" };
         await storage.SaveFileAsync(mod, KeptPath, new MemoryStream([1]), cancellationToken);
         await storage.SaveFileAsync(mod, ReplacedPath, new MemoryStream([2]), cancellationToken);

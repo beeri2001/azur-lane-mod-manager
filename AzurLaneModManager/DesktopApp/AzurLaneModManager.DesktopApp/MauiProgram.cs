@@ -148,6 +148,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
         builder.Services.AddSingleton<ModDownloadClient>();
+        builder.Services.AddSingleton<ModDirectoryLayout>();
         builder.Services.AddSingleton<ModMetadataFileWriter>();
         builder.Services.AddSingleton<ModExportService>();
 

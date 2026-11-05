@@ -16,6 +16,13 @@ public sealed class ModMetadataFileReader
     private const int HashBufferSize = 81920;
     private const string VersionPropertyName = "formatVersion";
 
+    private readonly ModDirectoryLayout _modDirectoryLayout;
+
+    public ModMetadataFileReader(ModDirectoryLayout modDirectoryLayout)
+    {
+        _modDirectoryLayout = modDirectoryLayout;
+    }
+
     /// <summary>
     /// Whether <paramref name="directory"/> holds a metadata file, that is, whether it is a mod in the suite's own format.
     /// </summary>
@@ -94,7 +101,7 @@ public sealed class ModMetadataFileReader
 
     // Each game path is given back as the catalog writes it ("AssetBundles/live2d/x"), and each hash in lowercase, so a
     // path written another way ("live2d\x") is the same file, and is found when it is listed twice.
-    private static void CheckFiles(string modDirectory, ModMetadataFile file, List<ModMetadataFileIssue> issues, CancellationToken cancellationToken)
+    private void CheckFiles(string modDirectory, ModMetadataFile file, List<ModMetadataFileIssue> issues, CancellationToken cancellationToken)
     {
         if (file.Files.Count == 0)
         {
@@ -114,7 +121,7 @@ public sealed class ModMetadataFileReader
             string relativePath;
             try
             {
-                relativePath = ModDirectoryLayout.GetRelativeFilePath(entry.TargetPath);
+                relativePath = _modDirectoryLayout.GetRelativeFilePath(entry.TargetPath);
             }
             catch (InvalidDataException)
             {
@@ -169,7 +176,7 @@ public sealed class ModMetadataFileReader
 
     // Only the paths: an unused file is never installed, so one missing or changed since the export is taken as the
     // directory has it. Each path is given back with "/" between its directories, and each hash in lowercase.
-    private static void CheckUnusedFiles(ModMetadataFile file, List<ModMetadataFileIssue> issues)
+    private void CheckUnusedFiles(ModMetadataFile file, List<ModMetadataFileIssue> issues)
     {
         HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (ModMetadataFileUnusedEntry? entry in file.UnusedFiles)
@@ -183,7 +190,7 @@ public sealed class ModMetadataFileReader
             string path;
             try
             {
-                path = ModDirectoryLayout.NormalizeUnusedFilePath(entry.Path);
+                path = _modDirectoryLayout.NormalizeUnusedFilePath(entry.Path);
             }
             catch (InvalidDataException)
             {

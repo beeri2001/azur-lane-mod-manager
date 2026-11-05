@@ -60,8 +60,8 @@ public sealed class EditUnusedFileTests
         }
 
         string modDirectory = host.GetModDirectory(mod.Id, start.Name);
-        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.UnusedDirectoryName, ImagePath)));
-        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryLayout.EditDirectoryName)));
+        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryNames.UnusedDirectoryName, ImagePath)));
+        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryNames.EditDirectoryName)));
     }
 
     [Fact]

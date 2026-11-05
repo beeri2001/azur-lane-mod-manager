@@ -40,10 +40,12 @@ internal sealed class MetadataFileRecognizer
     };
 
     private readonly ModMetadataFileReader _metadataFileReader;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
 
-    internal MetadataFileRecognizer(ModMetadataFileReader metadataFileReader)
+    internal MetadataFileRecognizer(ModMetadataFileReader metadataFileReader, ModDirectoryLayout modDirectoryLayout)
     {
         _metadataFileReader = metadataFileReader;
+        _modDirectoryLayout = modDirectoryLayout;
     }
 
     /// <summary>
@@ -76,7 +78,7 @@ internal sealed class MetadataFileRecognizer
         return true;
     }
 
-    private static void ProposeMod(ScannedDirectory directory, ScannedFile metadataFile, ModMetadataFile file, IReadOnlyList<ModMetadataFileIssue> issues, ImportPlanBuilder plan)
+    private void ProposeMod(ScannedDirectory directory, ScannedFile metadataFile, ModMetadataFile file, IReadOnlyList<ModMetadataFileIssue> issues, ImportPlanBuilder plan)
     {
         IEnumerable<string?> leftOutPathQuery =
             from issue in issues
@@ -127,11 +129,11 @@ internal sealed class MetadataFileRecognizer
     }
 
     // Where the metadata file's unused files are, in the mod's unused directory, by their full paths.
-    private static HashSet<string> ListUnusedFilePaths(string modDirectory, ModMetadataFile file)
+    private HashSet<string> ListUnusedFilePaths(string modDirectory, ModMetadataFile file)
     {
         IEnumerable<string> query =
             from entry in file.UnusedFiles
-            select Path.GetFullPath(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(entry.Path)));
+            select Path.GetFullPath(Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeUnusedFilePath(entry.Path)));
 
         return query.ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
@@ -140,9 +142,9 @@ internal sealed class MetadataFileRecognizer
     // any other layout, it goes where its bundle says; the directory it is in only names a game directory when it is one
     // of the game's (not for a file right in AssetBundles, or in a directory the game does not have). A listed file the
     // scan did not find as a bundle (one with an extension) is in no game directory, for the planner to leave out.
-    private static ProposedFile CreateFile(string modDirectory, string targetPath, bool isChangedSinceExport, Dictionary<string, ScannedFile> scannedFiles)
+    private ProposedFile CreateFile(string modDirectory, string targetPath, bool isChangedSinceExport, Dictionary<string, ScannedFile> scannedFiles)
     {
-        string relativePath = ModDirectoryLayout.GetRelativeFilePath(targetPath);
+        string relativePath = _modDirectoryLayout.GetRelativeFilePath(targetPath);
         string sourcePath = Path.GetFullPath(Path.Combine(modDirectory, relativePath));
         int separatorIndex = relativePath.LastIndexOf('/');
         string? directoryGameDirectory = separatorIndex < 0 ? null : KnownGameDirectories.FindExactMatch(relativePath[..separatorIndex]);

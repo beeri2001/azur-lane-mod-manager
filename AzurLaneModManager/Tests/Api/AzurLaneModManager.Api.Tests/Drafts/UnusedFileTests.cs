@@ -35,8 +35,8 @@ public sealed class UnusedFileTests
         Assert.Equal(testMod.UnusedFiles[NotePath], noteContent);
         Assert.Equal(2, storedMod.UnusedFiles.Count);
         string modDirectory = host.GetModDirectory(mod.Id, testMod.Start.Name);
-        Assert.True(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.UnusedDirectoryName, "notes", "readme.txt")));
-        Assert.True(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.UnusedDirectoryName, ImagePath)));
+        Assert.True(File.Exists(Path.Combine(modDirectory, ModDirectoryNames.UnusedDirectoryName, "notes", "readme.txt")));
+        Assert.True(File.Exists(Path.Combine(modDirectory, ModDirectoryNames.UnusedDirectoryName, ImagePath)));
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public sealed class UnusedFileTests
         Assert.Equal(HttpStatusCode.Created, commitResponse.StatusCode);
         Assert.Equal([ImagePath], mod.UnusedFiles.Select(file => file.Path));
         string modDirectory = host.GetModDirectory(modId, testMod.Start.Name);
-        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.UnusedDirectoryName, "notes", "readme.txt")));
-        Assert.True(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.UnusedDirectoryName, ImagePath)));
+        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryNames.UnusedDirectoryName, "notes", "readme.txt")));
+        Assert.True(File.Exists(Path.Combine(modDirectory, ModDirectoryNames.UnusedDirectoryName, ImagePath)));
     }
 }

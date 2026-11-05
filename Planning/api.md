@@ -94,7 +94,7 @@ write through it rather than holding their own independent copies of the truth. 
      `PUT /mods/{modId}/draft/unused-files/{path}` does the same for one of the unused files the start announced
      (`ModDraftStart.UnusedFilePaths`, since 2026-10-28: files that came with the mod but are never installed, at their
      path inside the mod's directory), answering a `ModDraftUnusedFile`. They are kept in the mod's `unused` directory
-     (`ModDirectoryLayout.UnusedDirectoryName`, which no game path may start with), and the start answers `400` for a
+     (`ModDirectoryNames.UnusedDirectoryName`, which no game path may start with), and the start answers `400` for a
      path that is empty or leaves that directory, or the same path twice ignoring letter case
      (`UploadModDraftUnusedFileRequest`). `GET /mods/{modId}/unused-files/{fileId}` gives one back
      (`GetModUnusedFileRequest`); the phone never asks for them, as they are not installed.
@@ -144,7 +144,7 @@ write through it rather than holding their own independent copies of the truth. 
   2. `PUT /mods/{modId}/edit/files/{game path}`, `PUT /mods/{modId}/edit/unused-files/{path}` and
      `PUT /mods/{modId}/edit/preview` upload the new content, as for a draft (answering a `ModEditFile` or a
      `ModEditUnusedFile` with the hash and length, and `204`). They wait in the mod's own directory, in its `.edit`
-     directory (`ModDirectoryLayout.EditDirectoryName`, which no game path may start with), so the mod stays as it is and
+     directory (`ModDirectoryNames.EditDirectoryName`, which no game path may start with), so the mod stays as it is and
      phones can keep downloading it.
   3. `POST /mods/{modId}/edit/commit` applies the edit (`ModLibraryStorage.ApplyEdit`): the new files replace or join the
      mod's files, removed files go, the preview is replaced or removed, and the mod's directory is renamed when its name
@@ -357,8 +357,8 @@ commit; a file changed on a branch reaches nobody until the tag is moved.
 ## Mod file storage
 
 The Api keeps every mod's files in **one directory of its own** in the mod library (decided 2026-09-25, user), so a
-mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Mods.ModDirectoryLayout`, and the phone
-uses exactly the same one:
+mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Mods.ModDirectoryLayout` (its fixed
+names in `ModDirectoryNames`), and the phone uses exactly the same one:
 
 ```
 <mod library>/

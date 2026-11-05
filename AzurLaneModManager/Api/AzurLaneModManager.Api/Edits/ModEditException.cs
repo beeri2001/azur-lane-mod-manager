@@ -12,8 +12,8 @@ public sealed class ModEditException : Exception
 
     /// <summary>
     /// For <see cref="ModEditRefusal.Incomplete"/>: what has not arrived, as a file's game path, an unused file's path, or
-    /// the name of the preview or the card image (<see cref="ModDirectoryLayout.PreviewFileName"/>,
-    /// <see cref="ModDirectoryLayout.CardImageFileName"/>). Empty for the other refusals.
+    /// the name of the preview or the card image (<see cref="ModDirectoryNames.PreviewFileName"/>,
+    /// <see cref="ModDirectoryNames.CardImageFileName"/>). Empty for the other refusals.
     /// </summary>
     public IReadOnlyList<string> MissingPaths { get; }
 

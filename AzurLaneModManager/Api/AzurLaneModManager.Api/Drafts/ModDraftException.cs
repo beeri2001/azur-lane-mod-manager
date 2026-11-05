@@ -13,7 +13,7 @@ public sealed class ModDraftException : Exception
     /// <summary>
     /// For <see cref="ModDraftRefusal.Incomplete"/> and <see cref="ModDraftRefusal.MissingFromLibrary"/>: what is missing,
     /// as a file's game path, an unused file's path, or the name of the preview or the card image
-    /// (<see cref="ModDirectoryLayout.PreviewFileName"/>, <see cref="ModDirectoryLayout.CardImageFileName"/>). Empty for
+    /// (<see cref="ModDirectoryNames.PreviewFileName"/>, <see cref="ModDirectoryNames.CardImageFileName"/>). Empty for
     /// the other refusals.
     /// </summary>
     public IReadOnlyList<string> MissingPaths { get; }

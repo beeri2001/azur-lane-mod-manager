@@ -16,6 +16,8 @@ public sealed class CommitTests
 {
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task RefusesADraftWithAFileMissingAndNamesTheFile()
     {
@@ -63,7 +65,7 @@ public sealed class CommitTests
             using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, targetPath);
         }
 
-        File.Delete(Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), ModDirectoryLayout.GetRelativeFilePath(targetPaths[1])));
+        File.Delete(Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), _modDirectoryLayout.GetRelativeFilePath(targetPaths[1])));
         using HttpResponseMessage response = await host.SendAsync(new CommitModDraftRequest(modId));
         string problem = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 

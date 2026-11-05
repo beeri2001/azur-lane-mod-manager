@@ -28,6 +28,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
     private const string DownloadsDirectoryName = "Downloads";
 
     private readonly ModExportService _modExportService;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly DesktopApiDiscovery _discovery;
     private readonly PathPicker _pathPicker;
     private readonly DirectoryOpener _directoryOpener;
@@ -124,6 +125,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
 
     public ModExportDialogViewModel(
         ModExportService modExportService,
+        ModDirectoryLayout modDirectoryLayout,
         DesktopApiDiscovery discovery,
         PathPicker pathPicker,
         DirectoryOpener directoryOpener,
@@ -134,6 +136,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _modExportService = modExportService;
+        _modDirectoryLayout = modDirectoryLayout;
         _discovery = discovery;
         _pathPicker = pathPicker;
         _directoryOpener = directoryOpener;
@@ -210,14 +213,14 @@ public sealed class ModExportDialogViewModel : ViewModelBase
 
         if (IsModPack)
         {
-            text.AppendLine(indent + ModDirectoryLayout.GetSafeName(modPackName) + DirectorySuffix);
+            text.AppendLine(indent + _modDirectoryLayout.GetSafeName(modPackName) + DirectorySuffix);
             IReadOnlyList<string> directoryNames = _modExportService.GetModDirectoryNames(_mods);
             for (int index = 0; index < _mods.Count; index++)
                 AppendMod(text, _mods[index], directoryNames[index], indent + Indent);
         }
         else
         {
-            AppendMod(text, _mods[0], ModDirectoryLayout.GetSafeName(_mods[0].Name), indent);
+            AppendMod(text, _mods[0], _modDirectoryLayout.GetSafeName(_mods[0].Name), indent);
         }
 
         return text.ToString().TrimEnd();
@@ -225,7 +228,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
 
     // The mod's directory with everything in it: its game files in their directories, its metadata file and its preview.
     // A game path the layout does not take is left out; the export reports that mod as not written.
-    private static void AppendMod(StringBuilder text, Mod mod, string directoryName, string indent)
+    private void AppendMod(StringBuilder text, Mod mod, string directoryName, string indent)
     {
         TreeDirectory modDirectory = new TreeDirectory();
         foreach (ModFile file in mod.Files)
@@ -256,11 +259,11 @@ public sealed class ModExportDialogViewModel : ViewModelBase
             text.AppendLine(indent + fileName);
     }
 
-    private static string? FindRelativePath(string targetPath)
+    private string? FindRelativePath(string targetPath)
     {
         try
         {
-            return ModDirectoryLayout.GetRelativeFilePath(targetPath);
+            return _modDirectoryLayout.GetRelativeFilePath(targetPath);
         }
         catch (InvalidDataException)
         {

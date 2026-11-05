@@ -17,6 +17,8 @@ namespace AzurLaneModManager.Api.Tests.Mods;
 /// </summary>
 public sealed class CardImageTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task ADraftWithACardImageGivesTheModOneWithTheDefaultPlacement()
     {
@@ -28,7 +30,7 @@ public sealed class CardImageTests
 
         Assert.True(mod.HasCardImage);
         Assert.Equal(TestMod.JpegImage, await DownloadCardImageAsync(host, mod.Id));
-        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryLayout.CardImageFileName + ".jpg")));
+        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryNames.CardImageFileName + ".jpg")));
         Assert.Equal(TestMod.PngImage, await DownloadAsync(host, new GetModPreviewRequest(mod.Id)));
         AssertPlacement(new ModPreviewPlacement(), Assert.Single(await host.GetModsAsync()).PreviewPlacement);
     }
@@ -143,7 +145,7 @@ public sealed class CardImageTests
         Assert.False(editedMod.HasCardImage);
         using HttpResponseMessage cardImageResponse = await host.SendAsync(new GetModCardImageRequest(mod.Id));
         Assert.Equal(HttpStatusCode.NotFound, cardImageResponse.StatusCode);
-        Assert.Null(ModDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
+        Assert.Null(_modDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
     }
 
     [Fact]
@@ -159,7 +161,7 @@ public sealed class CardImageTests
 
         Assert.False(editedMod.HasPreviewImage);
         Assert.False(editedMod.HasCardImage);
-        Assert.Null(ModDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
+        Assert.Null(_modDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
     }
 
     [Fact]

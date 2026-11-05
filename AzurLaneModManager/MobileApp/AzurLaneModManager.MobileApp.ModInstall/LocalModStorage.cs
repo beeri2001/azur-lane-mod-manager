@@ -12,25 +12,28 @@ namespace AzurLaneModManager.MobileApp.ModInstall;
 public sealed class LocalModStorage
 {
     private readonly string _modLibraryDirectory;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
 
     /// <param name="modLibraryDirectory">The directory that holds one directory per mod.</param>
-    public LocalModStorage(string modLibraryDirectory)
+    /// <param name="modDirectoryLayout">How a mod's directory is laid out.</param>
+    public LocalModStorage(string modLibraryDirectory, ModDirectoryLayout modDirectoryLayout)
     {
         _modLibraryDirectory = modLibraryDirectory;
+        _modDirectoryLayout = modDirectoryLayout;
     }
 
     /// <summary>
     /// The directory of a mod (which may not exist yet).
     /// </summary>
     public string GetModDirectory(Mod mod) =>
-        Path.Combine(_modLibraryDirectory, ModDirectoryLayout.GetDirectoryName(mod.Id, mod.Name));
+        Path.Combine(_modLibraryDirectory, _modDirectoryLayout.GetDirectoryName(mod.Id, mod.Name));
 
     /// <summary>
     /// Where a mod's file is (or will be) stored.
     /// </summary>
     /// <exception cref="InvalidDataException">The path would leave the mod's directory.</exception>
     public string GetFilePath(Mod mod, ModFile file) =>
-        Path.Combine(GetModDirectory(mod), ModDirectoryLayout.GetRelativeFilePath(file.TargetPath));
+        Path.Combine(GetModDirectory(mod), _modDirectoryLayout.GetRelativeFilePath(file.TargetPath));
 
     /// <summary>
     /// Whether every file of the mod is on the phone in full (the size the catalog says). A mod with a file whose path is
@@ -52,13 +55,13 @@ public sealed class LocalModStorage
     /// The mod's preview image, or null when it is not on the phone (yet).
     /// </summary>
     public string? FindPreview(Mod mod) =>
-        ModDirectoryLayout.FindPreview(GetModDirectory(mod));
+        _modDirectoryLayout.FindPreview(GetModDirectory(mod));
 
     /// <summary>
     /// The mod's card image (see <see cref="Mod.HasCardImage"/>), or null when it is not on the phone (yet).
     /// </summary>
     public string? FindCardImage(Mod mod) =>
-        ModDirectoryLayout.FindCardImage(GetModDirectory(mod));
+        _modDirectoryLayout.FindCardImage(GetModDirectory(mod));
 
     /// <summary>
     /// Give a preview or a card image that was just downloaded (preview.png, card.jpg) a name with the time it was
@@ -67,8 +70,8 @@ public sealed class LocalModStorage
     /// </summary>
     public void StampImages(Mod mod)
     {
-        StampImage(mod, ModDirectoryLayout.PreviewFileName);
-        StampImage(mod, ModDirectoryLayout.CardImageFileName);
+        StampImage(mod, ModDirectoryNames.PreviewFileName);
+        StampImage(mod, ModDirectoryNames.CardImageFileName);
     }
 
     public void DeleteModDirectory(Mod mod)
@@ -82,7 +85,7 @@ public sealed class LocalModStorage
     private void StampImage(Mod mod, string imageFileName)
     {
         string modDirectory = GetModDirectory(mod);
-        string? image = ModDirectoryLayout.FindImage(modDirectory, imageFileName);
+        string? image = _modDirectoryLayout.FindImage(modDirectory, imageFileName);
 
         if (image is null || Path.GetFileNameWithoutExtension(image) != imageFileName)
             return;

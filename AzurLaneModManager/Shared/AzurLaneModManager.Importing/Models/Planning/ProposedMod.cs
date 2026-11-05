@@ -83,7 +83,7 @@ public sealed class ProposedMod
     /// <summary>
     /// The files in the mod's own directory that it does not install, which are kept with it as its unused files: their
     /// paths with the mod, separated by "/", in ordinal order. That is their path inside <see cref="SourcePath"/>, except
-    /// for those an exported mod keeps in its unused directory (<see cref="ModDirectoryLayout.UnusedDirectoryName"/>),
+    /// for those an exported mod keeps in its unused directory (<see cref="ModDirectoryNames.UnusedDirectoryName"/>),
     /// whose path is inside that directory, as the export wrote them. The draft announces them
     /// (<see cref="ModDraftStart.UnusedFilePaths"/>) unless the user leaves them out. Empty for a mod that has no
     /// directory of its own (a loose bundle, the skins of a dump).

@@ -77,7 +77,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<MobileApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<MobileApiDiscovery>());
-        builder.Services.AddSingleton(new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
+        builder.Services.AddSingleton<ModDirectoryLayout>();
+        builder.Services.AddSingleton(services =>
+            new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();

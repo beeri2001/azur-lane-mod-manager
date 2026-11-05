@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Edits;
 /// <summary>
 /// Changes a mod in steps, like a draft adds one: start an edit (the mod as it should be afterwards), one request per new
 /// file and new unused file (and one each for a new preview and a new card image), then commit. Until the commit the mod stays as it is, so
-/// phones can keep downloading it; the new files wait in the mod's <see cref="ModDirectoryLayout.EditDirectoryName"/>
+/// phones can keep downloading it; the new files wait in the mod's <see cref="ModDirectoryNames.EditDirectoryName"/>
 /// directory. An edit is kept in memory only (an edit lost to a restart leaves the mod as it was), and a mod has one edit
 /// at a time.
 /// </summary>
@@ -18,14 +18,21 @@ public sealed class ModEditService
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModDraftStore _modDraftStore;
     private readonly ModLibraryStorage _modLibraryStorage;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly ILogger<ModEditService> _logger;
     private readonly ConcurrentDictionary<Guid, ModEdit> _edits = [];
 
-    public ModEditService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, ILogger<ModEditService> logger)
+    public ModEditService(
+        ModCatalogStore modCatalogStore,
+        ModDraftStore modDraftStore,
+        ModLibraryStorage modLibraryStorage,
+        ModDirectoryLayout modDirectoryLayout,
+        ILogger<ModEditService> logger)
     {
         _modCatalogStore = modCatalogStore;
         _modDraftStore = modDraftStore;
         _modLibraryStorage = modLibraryStorage;
+        _modDirectoryLayout = modDirectoryLayout;
         _logger = logger;
     }
 
@@ -348,7 +355,7 @@ public sealed class ModEditService
 
     // The metadata is checked as a draft's is; the files must be one or more, and none of them twice. A card image is
     // created from the preview, so a new one needs a preview, and one kept while its preview changes goes with it.
-    private static ModEditStart CheckStart(ModEditStart start, Mod mod)
+    private ModEditStart CheckStart(ModEditStart start, Mod mod)
     {
         string name = start.Name.Trim();
         if (name.Length == 0)
@@ -414,7 +421,7 @@ public sealed class ModEditService
     }
 
     // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
-    private static List<string> CheckUploadedFilePaths(IEnumerable<string> announcedPaths)
+    private List<string> CheckUploadedFilePaths(IEnumerable<string> announcedPaths)
     {
         List<string> filePaths = [];
 
@@ -422,7 +429,7 @@ public sealed class ModEditService
         {
             try
             {
-                ModDirectoryLayout.GetRelativeFilePath(path);
+                _modDirectoryLayout.GetRelativeFilePath(path);
             }
             catch (InvalidDataException exception)
             {
@@ -440,7 +447,7 @@ public sealed class ModEditService
 
     // Like the uploaded files' paths, and each one is spelled as the mod has it when the mod has it already, so its new
     // content takes the place of the old.
-    private static List<string> CheckUploadedUnusedFilePaths(IEnumerable<string> announcedPaths, Mod mod)
+    private List<string> CheckUploadedUnusedFilePaths(IEnumerable<string> announcedPaths, Mod mod)
     {
         List<string> filePaths = [];
 
@@ -449,7 +456,7 @@ public sealed class ModEditService
             string path;
             try
             {
-                path = ModDirectoryLayout.NormalizeUnusedFilePath(announcedPath);
+                path = _modDirectoryLayout.NormalizeUnusedFilePath(announcedPath);
             }
             catch (InvalidDataException exception)
             {
@@ -533,10 +540,10 @@ public sealed class ModEditService
             .ToList();
 
         if (edit.Start.PreviewChange == ModPreviewChange.Replace && !edit.IsPreviewReceived)
-            missing.Add(ModDirectoryLayout.PreviewFileName);
+            missing.Add(ModDirectoryNames.PreviewFileName);
 
         if (edit.Start.CardImageChange == ModPreviewChange.Replace && !edit.IsCardImageReceived)
-            missing.Add(ModDirectoryLayout.CardImageFileName);
+            missing.Add(ModDirectoryNames.CardImageFileName);
 
         if (missing.Count > 0)
             throw new ModEditException(ModEditRefusal.Incomplete, missing);

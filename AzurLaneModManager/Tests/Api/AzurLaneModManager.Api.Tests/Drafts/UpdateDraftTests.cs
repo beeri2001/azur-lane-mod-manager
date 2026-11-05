@@ -14,6 +14,8 @@ public sealed class UpdateDraftTests
 {
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task KeepsWhatArrivedForAFileStillAnnouncedAndRenamesItsDirectory()
     {
@@ -37,7 +39,7 @@ public sealed class UpdateDraftTests
         Assert.Equal(keptPath, keptFile.TargetPath);
         Assert.Equal(TestMod.HashOf(testMod.Files[keptPath]), keptFile.ContentHash);
         string renamedDirectory = host.GetModDirectory(modId, "New name");
-        Assert.True(File.Exists(Path.Combine(renamedDirectory, ModDirectoryLayout.GetRelativeFilePath(keptPath))));
+        Assert.True(File.Exists(Path.Combine(renamedDirectory, _modDirectoryLayout.GetRelativeFilePath(keptPath))));
         Assert.False(Directory.Exists(host.GetModDirectory(modId, "Old name")));
     }
 
@@ -63,7 +65,7 @@ public sealed class UpdateDraftTests
         Assert.Equal(HttpStatusCode.Created, commitResponse.StatusCode);
         Assert.Equal([targetPaths[0]], mod.Files.Select(file => file.TargetPath));
         string modDirectory = host.GetModDirectory(modId, testMod.Start.Name);
-        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeFilePath(targetPaths[1]))));
+        Assert.False(File.Exists(Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeFilePath(targetPaths[1]))));
     }
 
     [Fact]
@@ -89,7 +91,7 @@ public sealed class UpdateDraftTests
         Assert.False(draft.PreviewReceived);
         Assert.Equal(HttpStatusCode.Created, commitResponse.StatusCode);
         Assert.False(mod.HasPreviewImage);
-        Assert.Null(ModDirectoryLayout.FindPreview(host.GetModDirectory(modId, testMod.Start.Name)));
+        Assert.Null(_modDirectoryLayout.FindPreview(host.GetModDirectory(modId, testMod.Start.Name)));
     }
 
     [Fact]
@@ -135,7 +137,7 @@ public sealed class UpdateDraftTests
         Assert.Equal(ModDraftRefusal.FileArriving, refusal.Refusal);
         ModDraft draft = Assert.Single(await host.GetDraftsAsync());
         Assert.Equal("Renamed while received", draft.Name);
-        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(modId, draft.Name), ModDirectoryLayout.GetRelativeFilePath(targetPath))));
+        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(modId, draft.Name), _modDirectoryLayout.GetRelativeFilePath(targetPath))));
 
         Task UpdateAsync() =>
             drafts.UpdateAsync(modId, changedStart, cancellationToken);

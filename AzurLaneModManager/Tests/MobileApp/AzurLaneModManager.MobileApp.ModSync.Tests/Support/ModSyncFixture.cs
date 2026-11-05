@@ -41,7 +41,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         _phoneCatalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
         _httpClient = api.CreateClient(Handler);
-        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"), modDirectoryLayout);
         Discovery = new FakeApiDiscovery { State = ApiDiscoveryState.Found, Api = new DiscoveredApi("Test Api", _httpClient.BaseAddress!) };
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<SyncStateChanged>(RecordStatus);
@@ -49,7 +50,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, EventBus, ProgressService, _httpClient);
+        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, _httpClient);
     }
 
     public ApiTestHost Api { get; }

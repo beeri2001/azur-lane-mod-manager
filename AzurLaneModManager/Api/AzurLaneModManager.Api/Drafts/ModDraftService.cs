@@ -19,14 +19,21 @@ public sealed class ModDraftService
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModDraftStore _modDraftStore;
     private readonly ModLibraryStorage _modLibraryStorage;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly ILogger<ModDraftService> _logger;
     private readonly ConcurrentDictionary<Guid, ModDraftActivity> _activities = [];
 
-    public ModDraftService(ModCatalogStore modCatalogStore, ModDraftStore modDraftStore, ModLibraryStorage modLibraryStorage, ILogger<ModDraftService> logger)
+    public ModDraftService(
+        ModCatalogStore modCatalogStore,
+        ModDraftStore modDraftStore,
+        ModLibraryStorage modLibraryStorage,
+        ModDirectoryLayout modDirectoryLayout,
+        ILogger<ModDraftService> logger)
     {
         _modCatalogStore = modCatalogStore;
         _modDraftStore = modDraftStore;
         _modLibraryStorage = modLibraryStorage;
+        _modDirectoryLayout = modDirectoryLayout;
         _logger = logger;
     }
 
@@ -488,7 +495,7 @@ public sealed class ModDraftService
     // What a start (or a change of a draft's details) must hold before anything is stored: its trimmed name, its
     // placement (the middle when none was sent, as a new mod has), its checked game paths and its unused files' checked
     // paths.
-    private static (string Name, ModPreviewPlacement Placement, List<string> FilePaths, List<string> UnusedFilePaths) CheckStart(Guid modId, ModDraftStart start)
+    private (string Name, ModPreviewPlacement Placement, List<string> FilePaths, List<string> UnusedFilePaths) CheckStart(Guid modId, ModDraftStart start)
     {
         if (modId == Guid.Empty)
             throw new ModDraftException(ModDraftRefusal.MissingId);
@@ -515,7 +522,7 @@ public sealed class ModDraftService
 
     // An unused file's path is kept with / between its directories; one that would leave the directory, or that is
     // announced twice, is refused before anything is stored.
-    private static List<string> CheckUnusedFilePaths(IEnumerable<string> announcedPaths)
+    private List<string> CheckUnusedFilePaths(IEnumerable<string> announcedPaths)
     {
         List<string> unusedFilePaths = [];
 
@@ -524,7 +531,7 @@ public sealed class ModDraftService
             string path;
             try
             {
-                path = ModDirectoryLayout.NormalizeUnusedFilePath(announcedPath);
+                path = _modDirectoryLayout.NormalizeUnusedFilePath(announcedPath);
             }
             catch (InvalidDataException exception)
             {
@@ -541,7 +548,7 @@ public sealed class ModDraftService
     }
 
     // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
-    private static List<string> CheckFilePaths(IEnumerable<string> announcedPaths)
+    private List<string> CheckFilePaths(IEnumerable<string> announcedPaths)
     {
         List<string> filePaths = [];
 
@@ -549,7 +556,7 @@ public sealed class ModDraftService
         {
             try
             {
-                ModDirectoryLayout.GetRelativeFilePath(path);
+                _modDirectoryLayout.GetRelativeFilePath(path);
             }
             catch (InvalidDataException exception)
             {
@@ -580,10 +587,10 @@ public sealed class ModDraftService
         List<string> missing = query.Concat(unusedQuery).ToList();
 
         if (draft.ExpectsPreview && !draft.PreviewReceived)
-            missing.Add(ModDirectoryLayout.PreviewFileName);
+            missing.Add(ModDirectoryNames.PreviewFileName);
 
         if (draft.ExpectsCardImage && !draft.CardImageReceived)
-            missing.Add(ModDirectoryLayout.CardImageFileName);
+            missing.Add(ModDirectoryNames.CardImageFileName);
 
         if (missing.Count > 0)
             throw new ModDraftException(ModDraftRefusal.Incomplete, missing);
@@ -606,10 +613,10 @@ public sealed class ModDraftService
         List<string> missing = query.Concat(unusedQuery).ToList();
 
         if (mod.HasPreviewImage && _modLibraryStorage.FindPreview(mod) is null)
-            missing.Add(ModDirectoryLayout.PreviewFileName);
+            missing.Add(ModDirectoryNames.PreviewFileName);
 
         if (mod.HasCardImage && _modLibraryStorage.FindCardImage(mod) is null)
-            missing.Add(ModDirectoryLayout.CardImageFileName);
+            missing.Add(ModDirectoryNames.CardImageFileName);
 
         if (missing.Count > 0)
             throw new ModDraftException(ModDraftRefusal.MissingFromLibrary, missing);

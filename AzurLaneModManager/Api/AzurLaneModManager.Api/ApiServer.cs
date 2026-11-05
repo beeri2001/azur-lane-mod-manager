@@ -10,6 +10,7 @@ using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
@@ -117,6 +118,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<IFetchableResource>(services => services.GetRequiredService<ShipCatalogService>());
             builder.Services.AddFetchableResources(builder.Configuration);
             builder.Services.AddSingleton(storageLocations);
+            builder.Services.AddSingleton<ModDirectoryLayout>();
             builder.Services.AddSingleton<ModLibraryStorage>();
             builder.Services.AddSingleton<ModDraftService>();
             builder.Services.AddSingleton<ModEditService>();

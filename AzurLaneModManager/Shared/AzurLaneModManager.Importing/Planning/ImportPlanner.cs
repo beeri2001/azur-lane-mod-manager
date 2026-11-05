@@ -30,15 +30,15 @@ public sealed class ImportPlanner
     private static readonly ShipIndex NoShips = new ShipIndex([]);
 
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
-    private readonly UnusedFileFinder _unusedFileFinder = new UnusedFileFinder();
     private readonly MixedTypeModSplitter _mixedTypeModSplitter = new MixedTypeModSplitter();
     private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
+    private readonly UnusedFileFinder _unusedFileFinder;
     private readonly SkinShipFinder _skinShipFinder;
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly InvalidGameFileFilter _invalidGameFileFilter;
 
     // Before any other layout: a directory with a metadata file is the mod it describes, and nothing else.
-    private readonly MetadataFileRecognizer _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader());
+    private readonly MetadataFileRecognizer _metadataFileRecognizer;
 
     // Tried in this order on every directory until the directory is wholly claimed: first what makes a directory no mod
     // or an invalid one, then the mod directories from the most specific layout to the most general, then the parts of a
@@ -55,7 +55,10 @@ public sealed class ImportPlanner
         ModDirectoryReader modDirectoryReader = new ModDirectoryReader();
         LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer();
         BundleNameParser bundleNameParser = new BundleNameParser();
+        ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
 
+        _unusedFileFinder = new UnusedFileFinder(modDirectoryLayout);
+        _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader(modDirectoryLayout), modDirectoryLayout);
         _scannedBundleReader = new ScannedBundleReader(bundleReader);
         _invalidGameFileFilter = new InvalidGameFileFilter(bundleReader);
         PaintingGroupFinder paintingGroupFinder = new PaintingGroupFinder(bundleNameParser);

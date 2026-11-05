@@ -5,17 +5,19 @@ namespace AzurLaneModManager.MobileApp.ModInstall.Tests;
 
 public sealed class LocalModStorageTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public void KeepsAModInItsOwnDirectoryWithItsFilesAtTheirGamePaths()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
 
         string modDirectory = storage.GetModDirectory(mod);
         string filePath = storage.GetFilePath(mod, mod.Files[0]);
 
-        Assert.Equal(Path.Combine(directory.Path, ModDirectoryLayout.GetDirectoryName(mod.Id, mod.Name)), modDirectory);
+        Assert.Equal(Path.Combine(directory.Path, _modDirectoryLayout.GetDirectoryName(mod.Id, mod.Name)), modDirectory);
         Assert.Equal(Path.GetFullPath(Path.Combine(modDirectory, "painting", "test_1")), Path.GetFullPath(filePath));
     }
 
@@ -23,7 +25,7 @@ public sealed class LocalModStorageTests
     public void RefusesAFilePathThatLeavesTheModsDirectory()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/../../outside", 3);
 
         Assert.Throws<InvalidDataException>(() => storage.GetFilePath(mod, mod.Files[0]));
@@ -34,7 +36,7 @@ public sealed class LocalModStorageTests
     public void AModIsFullyPresentOnlyWhenEveryFileHasItsFullSize()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         string filePath = storage.GetFilePath(mod, mod.Files[0]);
 
@@ -54,7 +56,7 @@ public sealed class LocalModStorageTests
     public void StampsADownloadedPreviewOnceSoAReplacedPreviewGetsANewPath()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         Directory.CreateDirectory(storage.GetModDirectory(mod));
         File.WriteAllBytes(Path.Combine(storage.GetModDirectory(mod), "preview.png"), [1]);
@@ -73,7 +75,7 @@ public sealed class LocalModStorageTests
     public void StampsADownloadedCardImageApartFromThePreview()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         Directory.CreateDirectory(storage.GetModDirectory(mod));
         File.WriteAllBytes(Path.Combine(storage.GetModDirectory(mod), "preview.png"), [1]);
@@ -93,7 +95,7 @@ public sealed class LocalModStorageTests
     public void FindsNoPreviewForAModWithoutOne()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
 
         storage.StampImages(mod);
@@ -106,7 +108,7 @@ public sealed class LocalModStorageTests
     public void DeletesAModsDirectoryAndIgnoresOneThatIsNotThere()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        LocalModStorage storage = new LocalModStorage(directory.Path);
+        LocalModStorage storage = new LocalModStorage(directory.Path, _modDirectoryLayout);
         Mod mod = BuildMod("Mod", "AssetBundles/painting/test_1", 3);
         string filePath = storage.GetFilePath(mod, mod.Files[0]);
         Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);

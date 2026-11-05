@@ -13,11 +13,16 @@ public sealed class GetModPreviewEndpoint : ApiEndpoint
     public override void Map(WebApplication app) =>
         app.MapGet(GetModPreviewRequest.Route, HandleAsync);
 
-    private static async Task<IResult> HandleAsync(Guid modId, ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(
+        Guid modId,
+        ModCatalogStore modCatalogStore,
+        ModLibraryStorage modLibraryStorage,
+        ModDirectoryLayout modDirectoryLayout,
+        CancellationToken cancellationToken)
     {
         Mod? mod = await modCatalogStore.GetModAsync(modId, cancellationToken);
         string? path = mod is null || !mod.HasPreviewImage ? null : modLibraryStorage.FindPreview(mod);
 
-        return path is null ? TypedResults.NotFound() : TypedResults.PhysicalFile(path, ModDirectoryLayout.GetPreviewContentType(path));
+        return path is null ? TypedResults.NotFound() : TypedResults.PhysicalFile(path, modDirectoryLayout.GetPreviewContentType(path));
     }
 }

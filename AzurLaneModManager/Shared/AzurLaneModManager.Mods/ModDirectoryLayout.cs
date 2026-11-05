@@ -6,7 +6,8 @@ namespace AzurLaneModManager.Mods;
 /// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,
 /// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to the
 /// <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of interest), and the preview
-/// image and the card image are next to them, and the unused files in a directory of their own:
+/// image and the card image are next to them, and the unused files in a directory of their own (the fixed names are in
+/// <see cref="ModDirectoryNames"/>):
 /// <code>
 /// Amagi - Throne of Fallen Petals [3f9a12bc]/
 ///     live2d/tiancheng_cv_2
@@ -16,31 +17,8 @@ namespace AzurLaneModManager.Mods;
 ///     unused/readme.txt
 /// </code>
 /// </summary>
-public static class ModDirectoryLayout
+public sealed class ModDirectoryLayout
 {
-    /// <summary>
-    /// The name of the preview image inside a mod's directory, without an extension.
-    /// </summary>
-    public const string PreviewFileName = "preview";
-
-    /// <summary>
-    /// The name of the card image (see <see cref="Mod.HasCardImage"/>) inside a mod's directory, without an extension.
-    /// </summary>
-    public const string CardImageFileName = "card";
-
-    /// <summary>
-    /// The directory inside a mod's directory where the Api keeps the files of an edit until it is committed. No game file
-    /// can have this name as its first directory.
-    /// </summary>
-    public const string EditDirectoryName = ".edit";
-
-    /// <summary>
-    /// The directory inside a mod's directory that holds its unused files (see <see cref="ModUnusedFile"/>), each at its
-    /// path inside it; the same in the library and in an exported mod. No game file can have this name as its first
-    /// directory.
-    /// </summary>
-    public const string UnusedDirectoryName = "unused";
-
     private const string PngContentType = "image/png";
     private const string JpegContentType = "image/jpeg";
     private const string BinaryContentType = "application/octet-stream";
@@ -82,7 +60,7 @@ public static class ModDirectoryLayout
     /// The name of the mod's directory: the mod's name (readable when browsing) and the start of its id (which keeps two
     /// mods with the same name apart and never changes).
     /// </summary>
-    public static string GetDirectoryName(Guid modId, string modName) =>
+    public string GetDirectoryName(Guid modId, string modName) =>
         $"{CreateSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
@@ -91,7 +69,7 @@ public static class ModDirectoryLayout
     /// and a device name Windows keeps for itself given an underscore ("Con" gives "Con_"). An exported mod's or mod
     /// pack's directory is named so.
     /// </summary>
-    public static string GetSafeName(string name)
+    public string GetSafeName(string name)
     {
         string safeName = CreateSafeName(name);
         int dotIndex = safeName.IndexOf('.');
@@ -105,10 +83,11 @@ public static class ModDirectoryLayout
     /// "live2d/x").
     /// </summary>
     /// <exception cref="InvalidDataException">
-    /// The path would leave the mod's directory, or would be inside its <see cref="EditDirectoryName"/> or
-    /// <see cref="UnusedDirectoryName"/> directory.
+    /// The path would leave the mod's directory, or would be inside its
+    /// <see cref="ModDirectoryNames.EditDirectoryName"/> directory or its
+    /// <see cref="ModDirectoryNames.UnusedDirectoryName"/> directory.
     /// </exception>
-    public static string GetRelativeFilePath(string targetPath)
+    public string GetRelativeFilePath(string targetPath)
     {
         string[] segments = targetPath.Replace('\\', '/').Split('/');
 
@@ -120,10 +99,10 @@ public static class ModDirectoryLayout
             throw new InvalidDataException($"'{targetPath}' is not a valid path for a mod file.");
 
         string firstSegment = segments[0];
-        if (string.Equals(firstSegment, EditDirectoryName, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(firstSegment, ModDirectoryNames.EditDirectoryName, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"'{targetPath}' is inside the directory the Api keeps edits in.");
 
-        if (string.Equals(firstSegment, UnusedDirectoryName, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(firstSegment, ModDirectoryNames.UnusedDirectoryName, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"'{targetPath}' is inside the directory of the mod's unused files.");
 
         return string.Join('/', segments);
@@ -134,7 +113,7 @@ public static class ModDirectoryLayout
     /// gives "notes/readme.txt").
     /// </summary>
     /// <exception cref="InvalidDataException">The path is empty, or would leave the directory it is in.</exception>
-    public static string NormalizeUnusedFilePath(string path)
+    public string NormalizeUnusedFilePath(string path)
     {
         string[] segments = path.Replace('\\', '/').Split('/');
 
@@ -145,43 +124,43 @@ public static class ModDirectoryLayout
     }
 
     /// <summary>
-    /// The path of an unused file inside its mod's directory: its own path inside the <see cref="UnusedDirectoryName"/>
-    /// directory ("readme.txt" gives "unused/readme.txt").
+    /// The path of an unused file inside its mod's directory: its own path inside the
+    /// <see cref="ModDirectoryNames.UnusedDirectoryName"/> directory ("readme.txt" gives "unused/readme.txt").
     /// </summary>
     /// <exception cref="InvalidDataException">The path is empty, or would leave the directory it is in.</exception>
-    public static string GetRelativeUnusedFilePath(string path) =>
-        $"{UnusedDirectoryName}/{NormalizeUnusedFilePath(path)}";
+    public string GetRelativeUnusedFilePath(string path) =>
+        $"{ModDirectoryNames.UnusedDirectoryName}/{NormalizeUnusedFilePath(path)}";
 
     /// <summary>
     /// The extension for a preview image of this content type ("image/png" gives ".png").
     /// </summary>
-    public static string GetPreviewExtension(string? contentType) =>
+    public string GetPreviewExtension(string? contentType) =>
         contentType is not null && ExtensionsByContentType.TryGetValue(contentType, out string? extension) ? extension : UnknownImageExtension;
 
     /// <summary>
     /// The content type of a preview or card image, from its file name.
     /// </summary>
-    public static string GetPreviewContentType(string path) =>
+    public string GetPreviewContentType(string path) =>
         ContentTypesByExtension.GetValueOrDefault(Path.GetExtension(path), BinaryContentType);
 
     /// <summary>
     /// The preview image inside a mod's directory, or null when there is none.
     /// </summary>
-    public static string? FindPreview(string modDirectory) =>
-        FindImage(modDirectory, PreviewFileName);
+    public string? FindPreview(string modDirectory) =>
+        FindImage(modDirectory, ModDirectoryNames.PreviewFileName);
 
     /// <summary>
     /// The card image inside a mod's directory, or null when there is none.
     /// </summary>
-    public static string? FindCardImage(string modDirectory) =>
-        FindImage(modDirectory, CardImageFileName);
+    public string? FindCardImage(string modDirectory) =>
+        FindImage(modDirectory, ModDirectoryNames.CardImageFileName);
 
     /// <summary>
-    /// The image named <paramref name="imageFileName"/> (<see cref="PreviewFileName"/> or <see cref="CardImageFileName"/>)
-    /// inside a directory, with whatever extension it has, or null when there is none. A download that was not finished
-    /// ("preview.png.download") is not the image.
+    /// The image named <paramref name="imageFileName"/> (<see cref="ModDirectoryNames.PreviewFileName"/> or
+    /// <see cref="ModDirectoryNames.CardImageFileName"/>) inside a directory, with whatever extension it has, or null
+    /// when there is none. A download that was not finished ("preview.png.download") is not the image.
     /// </summary>
-    public static string? FindImage(string modDirectory, string imageFileName) =>
+    public string? FindImage(string modDirectory, string imageFileName) =>
         Directory.Exists(modDirectory)
             ? Directory.EnumerateFiles(modDirectory, $"{imageFileName}.*").FirstOrDefault(path => !path.EndsWith(IncompleteDownloadExtension, StringComparison.OrdinalIgnoreCase))
             : null;

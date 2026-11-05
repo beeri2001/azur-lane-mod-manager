@@ -18,6 +18,13 @@ internal sealed class UnusedFileFinder
 {
     private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant, ModLayout.MetadataFile };
 
+    private readonly ModDirectoryLayout _modDirectoryLayout;
+
+    internal UnusedFileFinder(ModDirectoryLayout modDirectoryLayout)
+    {
+        _modDirectoryLayout = modDirectoryLayout;
+    }
+
     /// <summary>
     /// Finds the unused files of the mods in <paramref name="plan"/>, whose files are placed, in the scanned
     /// <paramref name="root"/>.
@@ -100,9 +107,9 @@ internal sealed class UnusedFileFinder
     // same path lies elsewhere in the directory. Paths the mod server would refuse (see
     // ModDirectoryLayout.NormalizeUnusedFilePath), or that only differ in letter case from one kept already, are left out
     // with the rest.
-    private static List<(string Path, string SourcePath)> CollectUnusedFiles(ScannedDirectory modDirectory, HashSet<string> modFilePaths, HashSet<string> modDirectories, bool isExported)
+    private List<(string Path, string SourcePath)> CollectUnusedFiles(ScannedDirectory modDirectory, HashSet<string> modFilePaths, HashSet<string> modDirectories, bool isExported)
     {
-        string unusedDirectoryPrefix = ModDirectoryLayout.UnusedDirectoryName + "/";
+        string unusedDirectoryPrefix = ModDirectoryNames.UnusedDirectoryName + "/";
         List<(string Path, string SourcePath)> unusedDirectoryFiles = [];
         List<(string Path, string SourcePath)> otherFiles = [];
 
@@ -153,11 +160,11 @@ internal sealed class UnusedFileFinder
         }
     }
 
-    private static bool IsValidUnusedFilePath(string path)
+    private bool IsValidUnusedFilePath(string path)
     {
         try
         {
-            ModDirectoryLayout.NormalizeUnusedFilePath(path);
+            _modDirectoryLayout.NormalizeUnusedFilePath(path);
             return true;
         }
         catch (InvalidDataException)

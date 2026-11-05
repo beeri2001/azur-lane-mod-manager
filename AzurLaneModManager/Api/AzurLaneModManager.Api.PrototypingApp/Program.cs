@@ -45,6 +45,7 @@ ServiceCollection services = new ServiceCollection();
 services.AddModCatalog(storageLocations.DatabasePath);
 services.AddShipCatalog(storageLocations.ShipDatabasePath);
 services.AddSingleton(storageLocations);
+services.AddSingleton<ModDirectoryLayout>();
 services.AddSingleton<ModLibraryStorage>();
 services.AddSingleton<ImportPlanner>();
 services.AddSingleton<ModImporter>();

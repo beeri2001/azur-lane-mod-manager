@@ -57,19 +57,22 @@ While going through the code, also look for the other design rules in `CLAUDE.md
     `PushOnMainThreadAsync` and the like; now they say what they do (`PushViewModelPageAsync`, `ShowPromptAsync`).
   - Checked and nothing to change: no service uses the displayed texts, and every "one at a time" place has a single
     primitive (the per-mod gates of `ModInstaller`, the sync's and the library's serial locks).
+- 2026-11-05, with the whole-project review: `ModDirectoryLayout`, kept static until then, was split. Its fixed names
+  (preview, card image, `.edit` and `unused` directories) are the constants of `ModDirectoryNames`, which the request in
+  `ApiContract` refers to; its rules are an instance service, registered in the Api and both apps, and created by
+  `ImportPlanner` for the importer's parts as it creates its others.
 
 ## Kept static, and why
 
 - **Constants and lookups of constants:** the texts, `AppPalette`, `AppColors`, `AppIcons`, `AppAnimations`,
   `ModConstants`, `AzurLaneFileConstants`, `ImportingConstants`, `AzurLaneGame`, `AzurLaneGamePaths`,
-  `KnownGameDirectories`, `ApiDiscovery`, `AppIdentity`, `ThirdPartyCredits`, `ModInstallExceptionMessages`.
+  `KnownGameDirectories`, `ApiDiscovery`, `AppIdentity`, `ThirdPartyCredits`, `ModInstallExceptionMessages`,
+  `ModDirectoryNames`.
 - **Entry points and framework conventions:** `Program`, `MauiProgram`, `ModEndpoints` (maps the endpoints),
   `ModCatalogServiceCollectionExtensions` (registration).
 - **Conveniences on a type:** `SettingsStoreExtensions` (reading an enum setting), `SkinSubTypes` (an enum's stored
   text), `ShizukuStateExtensions` and `ModListStatusExtensions` (the label and colour of a state).
 - **`ApiJson`:** the JSON settings the Api and its clients share.
-- **`ModDirectoryLayout`:** the naming rules of a mod's directory, also used by a request in `ApiContract`, where
-  nothing is injected.
 - **`FirewallHelp`:** the text the Api's "firewall" command prints.
 - **Internal helpers of one public service:** the importer's `ModNameRules` and `ModCategoryRules`
   (behind `ImportPlanner`), and `ShizukuListingParser` and `ShizukuCommandFailure` (behind the Shizuku reader and

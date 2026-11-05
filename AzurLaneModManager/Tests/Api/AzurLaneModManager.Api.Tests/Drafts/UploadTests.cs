@@ -12,6 +12,8 @@ namespace AzurLaneModManager.Api.Tests.Drafts;
 
 public sealed class UploadTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task AcceptsOnlyTheFilesTheDraftAnnounced()
     {
@@ -157,7 +159,7 @@ public sealed class UploadTests
 
         await Assert.ThrowsAsync<IOException>(() => drafts.SaveFileAsync(modId, targetPath, new BreakingStream(content), TestContext.Current.CancellationToken));
 
-        string filePath = Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), ModDirectoryLayout.GetRelativeFilePath(targetPath));
+        string filePath = Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), _modDirectoryLayout.GetRelativeFilePath(targetPath));
         Assert.Equal(content, File.ReadAllBytes(filePath));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(filePath)!));
         Assert.Equal(TestMod.HashOf(content), Assert.Single((await GetDraftAsync(host, modId)).Files).ContentHash);

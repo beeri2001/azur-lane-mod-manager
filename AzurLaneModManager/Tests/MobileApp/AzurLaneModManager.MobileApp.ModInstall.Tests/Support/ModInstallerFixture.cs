@@ -31,7 +31,7 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         _catalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
 
-        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"), new ModDirectoryLayout());
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<ModInstallProgressChanged>(RecordProgress);
         ProgressService = new ProgressService(EventBus);

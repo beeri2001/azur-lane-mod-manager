@@ -82,7 +82,7 @@ public sealed class DuplicateTests
         using HttpResponseMessage response = await host.SendAsync(new DuplicateModRequest(mod.Id, new ModDuplicate { Name = "Copy without edit" }));
 
         Mod copy = await ApiTestHost.ReadJsonAsync<Mod>(response);
-        Assert.False(Directory.Exists(Path.Combine(host.GetModDirectory(copy.Id, copy.Name), ModDirectoryLayout.EditDirectoryName)));
+        Assert.False(Directory.Exists(Path.Combine(host.GetModDirectory(copy.Id, copy.Name), ModDirectoryNames.EditDirectoryName)));
         Assert.Equal(Assert.Single(mod.Files).ContentHash, Assert.Single(copy.Files).ContentHash);
     }
 
