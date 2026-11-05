@@ -106,7 +106,7 @@ public sealed class AsyncRelayCommand : ICommand
 
         try
         {
-            await _failureHandler.NotifyReportedAsync(exception);
+            await _failureHandler.NotifyReportedAsync(exception, _name);
         }
         catch (Exception notifyException)
         {

@@ -18,5 +18,7 @@ public interface ICommandFailureHandler
     /// Tell the user, when the app does, that the command failed with <paramref name="exception"/>, which was not handled
     /// and has been reported.
     /// </summary>
-    Task NotifyReportedAsync(Exception exception);
+    /// <param name="exception">The failure, as it was reported.</param>
+    /// <param name="commandName">The name of the command that failed, which says what the user was doing.</param>
+    Task NotifyReportedAsync(Exception exception, string commandName);
 }

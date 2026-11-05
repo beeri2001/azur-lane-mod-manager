@@ -105,7 +105,13 @@ public static partial class DisplayableText
         public const string StartWithWindowsNotChangedTitle = "Starting with Windows was not changed";
         public const string StartWithWindowsNotChangedMessage = "Windows did not allow the change.";
 
-        public const string CommandFailedTitle = "Something went wrong";
+        /// <summary>
+        /// The title of the dialog after an action failed: "Saving the mod's details failed".
+        /// </summary>
+        /// <param name="actionName">One of the names in <see cref="Actions"/>.</param>
+        public static string CommandFailedTitle(string actionName) =>
+            $"{actionName} failed";
+
         public const string OpenErrorLog = "Open the error log";
 
         public const string FailureServerUnreachable = "The mod server could not be reached.";

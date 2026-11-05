@@ -135,6 +135,19 @@ public sealed class AsyncRelayCommandTests
     }
 
     [Fact]
+    public async Task ANotificationIsGivenTheCommandsName()
+    {
+        RecordingErrorReporter errorReporter = new RecordingErrorReporter();
+        RecordingCommandFailureHandler failureHandler = new RecordingCommandFailureHandler();
+        TestViewModel viewModel = new TestViewModel(errorReporter, failureHandler);
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", () => Task.FromException(new InvalidOperationException("named boom")));
+
+        await command.ExecuteAsync(null);
+
+        Assert.Equal("Test command", Assert.Single(failureHandler.NotifiedCommandNames));
+    }
+
+    [Fact]
     public async Task AFailureTheHandlerHandlesIsNotNotified()
     {
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();

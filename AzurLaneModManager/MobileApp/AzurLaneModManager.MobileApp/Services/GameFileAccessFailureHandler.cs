@@ -29,6 +29,6 @@ public sealed class GameFileAccessFailureHandler : ICommandFailureHandler
         return true;
     }
 
-    public Task NotifyReportedAsync(Exception exception) =>
+    public Task NotifyReportedAsync(Exception exception, string commandName) =>
         Task.CompletedTask;
 }

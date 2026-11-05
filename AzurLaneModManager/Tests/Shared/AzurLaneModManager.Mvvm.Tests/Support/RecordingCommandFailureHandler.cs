@@ -8,10 +8,17 @@ internal sealed class RecordingCommandFailureHandler : ICommandFailureHandler
 {
     private readonly List<Exception> _failures = [];
     private readonly List<Exception> _notifiedFailures = [];
+    private readonly List<string> _notifiedCommandNames = [];
 
     public IReadOnlyList<Exception> Failures => _failures;
 
     public IReadOnlyList<Exception> NotifiedFailures => _notifiedFailures;
+
+    /// <summary>
+    /// The names of the commands whose failures the handler was told about, in the same order as
+    /// <see cref="NotifiedFailures"/>.
+    /// </summary>
+    public IReadOnlyList<string> NotifiedCommandNames => _notifiedCommandNames;
 
     /// <summary>
     /// The failures of this type (or a type derived from it) are handled; null handles none.
@@ -43,9 +50,10 @@ internal sealed class RecordingCommandFailureHandler : ICommandFailureHandler
         return Task.FromResult(HandledType is not null && HandledType.IsInstanceOfType(exception));
     }
 
-    public Task NotifyReportedAsync(Exception exception)
+    public Task NotifyReportedAsync(Exception exception, string commandName)
     {
         _notifiedFailures.Add(exception);
+        _notifiedCommandNames.Add(commandName);
         WhenNotified?.Invoke();
 
         if (OwnNotifyFailure is not null)

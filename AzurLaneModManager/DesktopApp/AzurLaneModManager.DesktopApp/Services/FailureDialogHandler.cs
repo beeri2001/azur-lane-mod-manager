@@ -39,10 +39,10 @@ public sealed class FailureDialogHandler : ICommandFailureHandler
     public Task<bool> TryHandleAsync(Exception exception) =>
         Task.FromResult(false);
 
-    public async Task NotifyReportedAsync(Exception exception)
+    public async Task NotifyReportedAsync(Exception exception, string commandName)
     {
         bool opensLog = await _dialogService.ConfirmAsync(
-            DisplayableText.Desktop.CommandFailedTitle,
+            DisplayableText.Desktop.CommandFailedTitle(commandName),
             DisplayableText.Desktop.CommandFailedMessage(FindReason(exception), _errorLogStorage.DirectoryPath),
             DisplayableText.Desktop.OpenErrorLog,
             DisplayableText.Common.Close);
