@@ -45,7 +45,10 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
    Only one can be installed at a time; the existing conflict check on install already enforces that. Grouping them is
    for later ([mod-groups.md](Backlog/mod-groups.md)).
 2. **Dumps are split per ship**: bundles are grouped by the skin they belong to (see "Bundle names" below), one proposed mod per
-   group, marked for review because the names are game codes, not readable names.
+   group, marked for review because the split and the name are worked out from the bundles' names. The mod is named after
+   its ship and skin (user, 2026-11-05), such as `Takao - School Romanza`; a default or retrofit skin's own name already says
+   the ship (`Takao`, `Takao (Retrofit)`). A skin the ships know no name of keeps its code after its ship (`Takao - gaoxiong_9`),
+   and what is no known ship's skin keeps its code (`bg_10`, a story character), as does everything when no ships are known.
 3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
    any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
    (user, 2026-10-04: a pattern per bundle type does not scale). Until 2026-10-22 the user picked a loose bundle's game

@@ -42,8 +42,8 @@ public sealed class ReviewedMod
     public bool IsChecked { get; set; }
 
     /// <summary>
-    /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name is the game's
-    /// code, or off a mod with files of more than one type, so its type is added to its name, some of its files were left
+    /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name comes from its
+    /// bundles, or off a mod with files of more than one type, so its type is added to its name, some of its files were left
     /// out, it is in the suite's own format and changed since it was exported, or it is a story painting
     /// (<see cref="CheckReasons"/>).
     /// </summary>

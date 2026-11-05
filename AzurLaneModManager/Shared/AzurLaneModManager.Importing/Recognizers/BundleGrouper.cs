@@ -7,12 +7,14 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// Groups the bundles of a dump into one group per mod, each keyed by the name its mod gets: a skin's bundles by the skin
-/// or story character they belong to (<see cref="PaintingGroupFinder.FindGroups"/>), any other bundle by its base name
-/// (<see cref="BundleNameParser.GetBaseName"/>).
+/// Groups the bundles of a dump into one group per mod: a skin's bundles by the skin or story character they belong to
+/// (<see cref="PaintingGroupFinder.FindGroups"/>), any other bundle by its base name
+/// (<see cref="BundleNameParser.GetBaseName"/>). <see cref="GetModName"/> gives the name of a group's mod.
 /// </summary>
 internal sealed class BundleGrouper
 {
+    private const string ShipAndSkinSeparator = " - ";
+
     private readonly BundleNameParser _bundleNameParser;
     private readonly PaintingGroupFinder _paintingGroupFinder;
 
@@ -38,6 +40,31 @@ internal sealed class BundleGrouper
             group bundle by IsSkinBundle(bundle) ? paintingGroups[bundle.FileName].Key : _bundleNameParser.GetBaseName(bundle.FileName);
 
         return groupQuery.ToList();
+    }
+
+    /// <summary>
+    /// The name of the mod of <paramref name="group"/> (<see cref="Group"/>): its ship and skin, such as "Takao - School
+    /// Romanza". A default or retrofit skin's own name already says the ship, so it is that name alone. A skin the ships know
+    /// no name of, or do not know yet, keeps its code after its ship. A group that is no known ship's skin keeps its code.
+    /// </summary>
+    internal string GetModName(IGrouping<string, ProposedFile> group, ShipIndex ships)
+    {
+        if (!group.Any(IsSkinBundle))
+            return group.Key;
+
+        int? shipId = _paintingGroupFinder.Find(group.Key, ships).ShipId;
+        string? shipName = shipId is null ? null : ships.FindName(shipId.Value);
+        if (shipName is null)
+            return group.Key;
+
+        ShipSkin? skin = ships.FindSkin(group.Key);
+        string? skinName = skin?.EnglishName ?? skin?.JapaneseName;
+        if (skinName is null)
+            return $"{shipName}{ShipAndSkinSeparator}{group.Key}";
+
+        return skin!.Kind is ShipSkinKind.Default or ShipSkinKind.Retrofit
+            ? skinName
+            : $"{shipName}{ShipAndSkinSeparator}{skinName}";
     }
 
     /// <summary>

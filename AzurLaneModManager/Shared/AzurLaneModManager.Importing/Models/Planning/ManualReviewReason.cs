@@ -8,7 +8,7 @@ public enum ManualReviewReason
     #region The name
 
     /// <summary>
-    /// The mod was split off a directory holding several skins, and is named after a game code.
+    /// The mod was split off a directory holding several skins, and its name is worked out from its bundles' names.
     /// </summary>
     SplitFromDump = 10,
 

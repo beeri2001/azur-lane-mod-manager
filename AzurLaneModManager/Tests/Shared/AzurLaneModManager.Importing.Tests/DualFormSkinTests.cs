@@ -56,7 +56,7 @@ public sealed class DualFormSkinTests
     }
 
     [Fact]
-    public void InADumpBothFormsOfASkinAreOneModUnderItsMainKey()
+    public void InADumpBothFormsOfASkinAreOneMod()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Dump/painting/suweiaitongmeng_3_tex")
@@ -66,8 +66,8 @@ public sealed class DualFormSkinTests
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
-        Assert.Equal(["gaoxiong", "suweiaitongmeng_2", "suweiaitongmeng_4"], mods.Select(mod => mod.ModDraft.Name));
-        Assert.Equal([1, 1, 2], mods.Select(mod => mod.Files.Count));
+        Assert.Equal(["Sovetsky Soyuz - Skyfall Agent", "Sovetsky Soyuz - Stringed Interrogation", "Takao"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal([1, 2, 1], mods.Select(mod => mod.Files.Count));
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
