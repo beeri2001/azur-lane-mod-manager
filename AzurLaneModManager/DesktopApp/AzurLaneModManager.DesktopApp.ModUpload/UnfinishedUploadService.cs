@@ -3,6 +3,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload;
 

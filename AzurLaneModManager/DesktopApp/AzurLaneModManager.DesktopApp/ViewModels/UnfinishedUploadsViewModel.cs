@@ -7,6 +7,7 @@ using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Theme;

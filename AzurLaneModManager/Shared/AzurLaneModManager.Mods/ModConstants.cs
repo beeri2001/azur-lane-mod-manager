@@ -1,3 +1,5 @@
+using AzurLaneModManager.Mods.Classification;
+
 namespace AzurLaneModManager.Mods;
 
 /// <summary>

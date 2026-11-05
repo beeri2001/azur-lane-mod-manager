@@ -4,7 +4,7 @@ namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The bytes of one of the unused files a draft announced, streamed as the request's body. The Api hashes what it
-/// receives and answers with a <see cref="Mods.ModDraftUnusedFile"/>. Sending the same file again replaces it, so a file
+/// receives and answers with a <see cref="Mods.Drafts.ModDraftUnusedFile"/>. Sending the same file again replaces it, so a file
 /// that failed can be retried. Only a draft takes files; a mod that is already committed answers 404.
 /// </summary>
 public sealed class UploadModDraftUnusedFileRequest : ApiRequest

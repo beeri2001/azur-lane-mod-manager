@@ -8,6 +8,8 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload;

@@ -15,6 +15,8 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui;

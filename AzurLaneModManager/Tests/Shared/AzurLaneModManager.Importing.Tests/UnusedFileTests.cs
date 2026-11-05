@@ -4,6 +4,7 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 
 namespace AzurLaneModManager.Importing.Tests;
 

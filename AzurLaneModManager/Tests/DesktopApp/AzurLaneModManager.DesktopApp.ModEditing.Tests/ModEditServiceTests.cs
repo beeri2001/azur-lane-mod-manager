@@ -6,6 +6,8 @@ using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 

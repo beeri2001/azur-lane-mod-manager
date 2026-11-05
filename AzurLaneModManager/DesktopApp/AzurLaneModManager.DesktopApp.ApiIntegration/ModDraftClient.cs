@@ -4,6 +4,7 @@ using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 

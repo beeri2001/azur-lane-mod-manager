@@ -3,6 +3,8 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing;

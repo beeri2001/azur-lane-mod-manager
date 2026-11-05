@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Previews;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 

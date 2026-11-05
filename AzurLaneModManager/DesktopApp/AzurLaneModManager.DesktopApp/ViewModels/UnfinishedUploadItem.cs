@@ -1,5 +1,6 @@
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 

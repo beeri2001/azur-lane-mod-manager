@@ -3,6 +3,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 

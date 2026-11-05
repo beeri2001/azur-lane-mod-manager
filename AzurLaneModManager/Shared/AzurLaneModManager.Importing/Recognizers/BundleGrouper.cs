@@ -2,6 +2,7 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Rules;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;

@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
-/// The drafts that were started and not committed yet, as a list of <see cref="Mods.ModDraft"/>, the one that was active
+/// The drafts that were started and not committed yet, as a list of <see cref="Mods.Drafts.ModDraft"/>, the one that was active
 /// last first.
 /// </summary>
 public sealed class GetModDraftsRequest : ApiRequest

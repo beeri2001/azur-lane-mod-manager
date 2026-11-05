@@ -5,6 +5,7 @@ using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 

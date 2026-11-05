@@ -1,5 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 
 namespace AzurLaneModManager.Mods.Tests;
 

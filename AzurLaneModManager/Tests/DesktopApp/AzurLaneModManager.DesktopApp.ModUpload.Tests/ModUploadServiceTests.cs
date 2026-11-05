@@ -9,6 +9,8 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 

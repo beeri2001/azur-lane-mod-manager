@@ -6,6 +6,7 @@ using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ui;

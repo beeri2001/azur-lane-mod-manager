@@ -1,5 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.MetadataFiles;
 
 namespace AzurLaneModManager.Importing.Tests.Support;
 

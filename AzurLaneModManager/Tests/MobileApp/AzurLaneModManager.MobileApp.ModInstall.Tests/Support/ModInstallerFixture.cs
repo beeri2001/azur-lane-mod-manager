@@ -4,6 +4,7 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 

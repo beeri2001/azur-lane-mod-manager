@@ -1,6 +1,8 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;

@@ -1,3 +1,5 @@
+using AzurLaneModManager.Mods.Drafts;
+
 namespace AzurLaneModManager.Mods;
 
 /// <summary>

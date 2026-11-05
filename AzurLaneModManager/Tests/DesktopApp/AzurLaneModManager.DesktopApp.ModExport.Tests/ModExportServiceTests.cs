@@ -3,6 +3,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 

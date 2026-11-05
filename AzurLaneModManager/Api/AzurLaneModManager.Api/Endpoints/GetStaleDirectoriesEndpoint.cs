@@ -3,6 +3,7 @@ using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.Api.Endpoints;
 

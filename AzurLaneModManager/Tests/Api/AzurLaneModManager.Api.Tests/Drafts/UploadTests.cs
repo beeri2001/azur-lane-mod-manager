@@ -4,6 +4,7 @@ using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -4,7 +4,7 @@ namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The content of one of the unused files an edit announced as uploaded, streamed as the request's body. The Api hashes
-/// what it receives and answers with a <see cref="Mods.ModEditUnusedFile"/>; sending the same file again replaces it. 404
+/// what it receives and answers with a <see cref="Mods.Edits.ModEditUnusedFile"/>; sending the same file again replaces it. 404
 /// when the mod is not being edited, 400 for a file the edit did not announce.
 /// </summary>
 public sealed class UploadModEditUnusedFileRequest : ApiRequest

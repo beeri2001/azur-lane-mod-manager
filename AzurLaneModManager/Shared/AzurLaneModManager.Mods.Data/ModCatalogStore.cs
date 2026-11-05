@@ -1,4 +1,5 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 

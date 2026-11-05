@@ -4,7 +4,7 @@ namespace AzurLaneModManager.ApiContract.Requests;
 
 /// <summary>
 /// The new content of one of the files an edit announced, streamed as the request's body. The Api hashes what it receives
-/// and answers with a <see cref="Mods.ModEditFile"/>; sending the same file again replaces it. 404 when the mod is not being
+/// and answers with a <see cref="Mods.Edits.ModEditFile"/>; sending the same file again replaces it. 404 when the mod is not being
 /// edited, 400 for a file the edit did not announce.
 /// </summary>
 public sealed class UploadModEditFileRequest : ApiRequest

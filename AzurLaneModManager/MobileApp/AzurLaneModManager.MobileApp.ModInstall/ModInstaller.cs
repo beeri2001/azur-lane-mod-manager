@@ -6,6 +6,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModInstall;

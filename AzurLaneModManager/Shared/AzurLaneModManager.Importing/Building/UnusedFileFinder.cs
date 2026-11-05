@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 
 namespace AzurLaneModManager.Importing.Building;
 

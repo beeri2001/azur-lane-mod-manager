@@ -2,6 +2,8 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Theme;

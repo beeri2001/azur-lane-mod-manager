@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.ViewModels;

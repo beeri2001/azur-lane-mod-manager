@@ -1,4 +1,6 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Install;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Mods.Data;

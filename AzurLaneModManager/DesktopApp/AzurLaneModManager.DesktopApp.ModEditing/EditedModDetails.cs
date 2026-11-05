@@ -1,5 +1,8 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing;

@@ -56,7 +56,7 @@ public enum ImportIssueReason
     #region Mods in the suite's own format
 
     /// <summary>
-    /// A file in a mod directory with a metadata file (<see cref="Mods.ModMetadataFile"/>) that the metadata file does
+    /// A file in a mod directory with a metadata file (<see cref="Mods.MetadataFiles.ModMetadataFile"/>) that the metadata file does
     /// not list.
     /// </summary>
     NotInMetadataFile = 50,

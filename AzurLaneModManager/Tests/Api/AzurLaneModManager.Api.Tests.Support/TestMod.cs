@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.Api.Tests.Support;
 
