@@ -49,6 +49,13 @@ public sealed class ProposedMod
     /// </summary>
     public string SourcePath { get; }
 
+    /// <summary>
+    /// The directory to read again to import this mod anew, with every other mod found in it: its own directory, or for a
+    /// variant the directory that holds the variants. Null for a mod in a place that is not one mod's (loose bundles, a
+    /// loose game directory), and for a mod reviewed again after a failed upload.
+    /// </summary>
+    public string? ReimportDirectoryPath { get; private set; }
+
     public ModLayout Layout { get; }
 
     /// <summary>
@@ -229,7 +236,7 @@ public sealed class ProposedMod
         /// A proposed mod with these <paramref name="files"/>, which must already be in their fixed order (see
         /// <see cref="ImportPlanBuilder.SortFiles"/>).
         /// </summary>
-        internal static ProposedMod Create(string name, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout)
+        internal static ProposedMod Create(string name, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, string? reimportDirectoryPath = null)
         {
             (string category, string? subCategory) = ModCategoryRules.Classify(files);
 
@@ -242,7 +249,7 @@ public sealed class ProposedMod
                 HasPreviewImage = previewImagePath is not null
             };
 
-            return new ProposedMod(draft, files, previewImagePath, sourcePath, layout, []);
+            return new ProposedMod(draft, files, previewImagePath, sourcePath, layout, []) { ReimportDirectoryPath = reimportDirectoryPath };
         }
 
         /// <summary>
@@ -269,16 +276,16 @@ public sealed class ProposedMod
                 PreviewPlacement = metadataFile.PreviewPlacement.IsWithinLimits() ? metadataFile.PreviewPlacement.Copy() : new ModPreviewPlacement()
             };
 
-            return new ProposedMod(draft, files, previewImagePath, sourcePath, ModLayout.MetadataFile, manualReviewReasons, missingFilePaths);
+            return new ProposedMod(draft, files, previewImagePath, sourcePath, ModLayout.MetadataFile, manualReviewReasons, missingFilePaths) { ReimportDirectoryPath = sourcePath };
         }
 
         /// <summary>
         /// A mod split off a directory that holds several skins (a merged dump, or loose game directories): without
         /// preview, and marked for a manual review because the split and its name are worked out from the bundles' names.
         /// </summary>
-        internal static ProposedMod CreateSplitMod(string name, IEnumerable<ProposedFile> files, string sourcePath, ModLayout layout)
+        internal static ProposedMod CreateSplitMod(string name, IEnumerable<ProposedFile> files, string sourcePath, ModLayout layout, string? reimportDirectoryPath = null)
         {
-            ProposedMod mod = Create(name, ImportPlanBuilder.SortFiles(files), null, sourcePath, layout);
+            ProposedMod mod = Create(name, ImportPlanBuilder.SortFiles(files), null, sourcePath, layout, reimportDirectoryPath);
             mod.AddManualReviewReason(ManualReviewReason.SplitFromDump);
             return mod;
         }
@@ -289,7 +296,7 @@ public sealed class ProposedMod
         /// </summary>
         internal static ProposedMod CreateSplitFromMixedTypeMod(ProposedMod source, string name, IReadOnlyList<ProposedFile> files)
         {
-            ProposedMod mod = Create(name, files, null, source.SourcePath, source.Layout);
+            ProposedMod mod = Create(name, files, null, source.SourcePath, source.Layout, source.ReimportDirectoryPath);
             mod.AddManualReviewReason(ManualReviewReason.SplitFromMixedTypeMod);
             return mod;
         }

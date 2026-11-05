@@ -47,7 +47,7 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
         }
 
         foreach (IGrouping<string, ProposedFile> skin in skins)
-            plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, ships), skin, shape.Directory.Path, ModLayout.MergedDump));
+            plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, ships), skin, shape.Directory.Path, ModLayout.MergedDump, shape.Directory.Path));
 
         _modDirectoryReader.ReportUnusedImages(shape.Directory, preview: null, plan);
         _modDirectoryReader.ReportLeftovers(shape, plan);

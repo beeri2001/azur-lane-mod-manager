@@ -21,6 +21,8 @@ internal sealed class ProposedModConfiguration : IEntityTypeConfiguration<Propos
         proposedMod.Property(entity => entity.IsPreviewCreated);
         proposedMod.Property(entity => entity.SourcePath);
         proposedMod.Property(entity => entity.Layout);
+        // A kept upload is reviewed again as it was, and not read from its directory again.
+        proposedMod.Ignore(entity => entity.ReimportDirectoryPath);
         proposedMod.PrimitiveCollection(entity => entity.ManualReviewReasons);
         proposedMod.PrimitiveCollection(entity => entity.MissingFilePaths);
         proposedMod.PrimitiveCollection(entity => entity.LeftOutFilePaths);

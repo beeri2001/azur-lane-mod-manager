@@ -22,6 +22,20 @@ public sealed class OwnFormatTests
     private readonly ModMetadataFileWriter _writer = new ModMetadataFileWriter();
 
     [Fact]
+    public async Task AnExportedModIsReadAgainFromItsOwnDirectory()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Image($"{BelfastDirectory}/preview.png");
+        ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2");
+        await WriteAsync(tree, BelfastDirectory, file);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+
+        Assert.Equal(tree.GetFullPath(BelfastDirectory), Assert.Single(plan.Mods).ReimportDirectoryPath);
+    }
+
+    [Fact]
     public async Task AnExportedModIsProposedAsItsMetadataFileDescribesIt()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()

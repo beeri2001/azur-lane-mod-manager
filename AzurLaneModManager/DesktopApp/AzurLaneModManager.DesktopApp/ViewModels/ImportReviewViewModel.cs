@@ -11,6 +11,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;
 using AzurLaneModManager.Importing.Models.Reviewing;
+using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods;
@@ -86,6 +87,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly ImportReviewValidator _validator;
     private readonly ReviewedModFilter _modFilter;
+    private readonly ImportPlanner _importPlanner;
+    private readonly ReimportScope _reimportScope;
+    private readonly DirectoryOpener _directoryOpener;
+    private readonly IDialogService _dialogService;
     private readonly ThumbnailMaker _thumbnailMaker;
     private readonly ModCatalogClient _modCatalogClient;
     private readonly ModDraftClient _modDraftClient;
@@ -106,8 +111,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private bool _isUploadStarted;
     // Whether previews are still being created from the bundles; nothing is uploaded meanwhile.
     private bool _isCreatingPreviews;
-    // How many of the shown review's mods without a preview are done, counted as their results arrive.
+    // How many of the shown review's mods without a preview are done, counted as their results arrive, and how many
+    // there are; importing a directory again can add to those while they are being created.
     private int _createdPreviewCount;
+    private int _previewsToCreateCount;
     private IReadOnlyCollection<string> _takenNames = [];
     // Counts the reviews shown, so what is read in the background for an earlier one is dropped.
     private int _reviewNumber;
@@ -116,6 +123,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     // How large the page shows the small pictures (in pixels), once it has said; 0 before.
     private uint _thumbnailSize;
     private string? _creatingPreviewsText;
+    private string? _reimportingText;
+    // What the importer put in no proposed mod, kept to replace a directory's part of it when that is imported again.
+    private IReadOnlyList<ImportIssue> _leftOutIssues = [];
     // While several mods change at once, they are checked once at the end instead of after each.
     private bool _isChangingSeveral;
     private string _sourcePath = string.Empty;
@@ -378,6 +388,21 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public bool IsCreatingPreviews => _creatingPreviewsText is not null;
 
     /// <summary>
+    /// Which directory is being read again ("Reading C:\Mods\Belfast…"); null otherwise.
+    /// </summary>
+    public string? ReimportingText
+    {
+        get => _reimportingText;
+        private set
+        {
+            if (SetProperty(ref _reimportingText, value))
+                OnPropertyChanged(nameof(IsReimporting));
+        }
+    }
+
+    public bool IsReimporting => _reimportingText is not null;
+
+    /// <summary>
     /// Show the details of the mod it is given.
     /// </summary>
     public ICommand SelectModCommand { get; }
@@ -391,6 +416,17 @@ public sealed class ImportReviewViewModel : ViewModelBase
     /// Show or hide the mods in the state it is given.
     /// </summary>
     public ICommand ToggleStateCommand { get; }
+
+    /// <summary>
+    /// Open the chosen mod's source directory in Explorer.
+    /// </summary>
+    public ICommand OpenSourceDirectoryCommand { get; }
+
+    /// <summary>
+    /// Read the chosen mod's directory again and, once the user has seen which mods that removes and adds, put the new
+    /// mods in the place of every mod from it.
+    /// </summary>
+    public ICommand ReimportCommand { get; }
 
     /// <summary>
     /// Tick every imported mod split from a dump as checked.
@@ -418,6 +454,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         INavigationService navigationService,
         ImportReviewValidator validator,
         ReviewedModFilter modFilter,
+        ImportPlanner importPlanner,
+        ReimportScope reimportScope,
+        DirectoryOpener directoryOpener,
+        IDialogService dialogService,
         ThumbnailMaker thumbnailMaker,
         ModCatalogClient modCatalogClient,
         ModDraftClient modDraftClient,
@@ -437,6 +477,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _navigationService = navigationService;
         _validator = validator;
         _modFilter = modFilter;
+        _importPlanner = importPlanner;
+        _reimportScope = reimportScope;
+        _directoryOpener = directoryOpener;
+        _dialogService = dialogService;
         _thumbnailMaker = thumbnailMaker;
         _modCatalogClient = modCatalogClient;
         _modDraftClient = modDraftClient;
@@ -453,6 +497,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
         ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
         ToggleStateCommand = CreateCommand<ModReviewState>("Filtering the proposed mods", ToggleState);
+        OpenSourceDirectoryCommand = CreateAsyncCommand("Opening a mod's source directory", OpenSourceDirectoryAsync);
+        ReimportCommand = CreateAsyncCommand("Importing a mod's directory again", ReimportAsync);
         MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", CancelAsync);
@@ -471,36 +517,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        Dictionary<string, ImportIssue> issuesByPath = new Dictionary<string, ImportIssue>(StringComparer.OrdinalIgnoreCase);
-        foreach (ImportIssue issue in plan.Issues)
-            issuesByPath.TryAdd(issue.Path, issue);
-
-        IEnumerable<ReviewedMod> reviewedQuery =
-            from proposedMod in plan.Mods
-            select new ReviewedMod(proposedMod);
-
-        // Shown as the library shows its mods: by name, ignoring letter case. A rename does not move a mod.
-        IEnumerable<ReviewedMod> reviewedByNameQuery = reviewedQuery.OrderBy(reviewedMod => reviewedMod.Draft.Name, StringComparer.InvariantCultureIgnoreCase);
-
-        List<ReviewedMod> reviewedMods = reviewedByNameQuery.ToList();
-        Dictionary<string, ReviewedMod> keepersByPath = FindKeepers(reviewedMods);
-
-        IEnumerable<ReviewedModItem> query =
-            from reviewedMod in reviewedMods
-            select CreateItem(reviewedMod, issuesByPath, keepersByPath, null);
-
-        List<ReviewedModItem> mods = query.ToList();
-
-        IEnumerable<ImportIssue> leftOutQuery =
-            from issue in plan.Issues
-            where !IsKeptByMod(issue, plan.Mods)
-            select issue;
-
-        IEnumerable<ImportIssue> leftOutByPathQuery = leftOutQuery.OrderBy(issue => issue.Path, StringComparer.InvariantCultureIgnoreCase);
-
-        List<ImportIssue> leftOutIssues = leftOutByPathQuery.ToList();
-
-        ShowMods(sourcePath, mods, DisplayableText.Import.Found(plan.Mods.Count, leftOutIssues.Count), CreateLeftOutGroups(sourcePath, leftOutIssues));
+        ShowMods(sourcePath, CreateItems(plan), FindLeftOutIssues(plan));
     }
 
     /// <summary>
@@ -524,10 +541,43 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         List<ReviewedModItem> items = query.ToList();
 
-        ShowMods(title, items, DisplayableText.Import.Found(items.Count, 0), []);
+        ShowMods(title, items, []);
     }
 
-    private void ShowMods(string sourcePath, IReadOnlyList<ReviewedModItem> mods, string summary, IReadOnlyList<LeftOutGroup> leftOutGroups)
+    // Shown as the library shows its mods: by name, ignoring letter case. A rename does not move a mod.
+    private List<ReviewedModItem> CreateItems(ImportPlan plan)
+    {
+        Dictionary<string, ImportIssue> issuesByPath = new Dictionary<string, ImportIssue>(StringComparer.OrdinalIgnoreCase);
+        foreach (ImportIssue issue in plan.Issues)
+            issuesByPath.TryAdd(issue.Path, issue);
+
+        IEnumerable<ReviewedMod> reviewedQuery =
+            from proposedMod in plan.Mods
+            select new ReviewedMod(proposedMod);
+
+        IEnumerable<ReviewedMod> reviewedByNameQuery = reviewedQuery.OrderBy(reviewedMod => reviewedMod.Draft.Name, StringComparer.InvariantCultureIgnoreCase);
+
+        List<ReviewedMod> reviewedMods = reviewedByNameQuery.ToList();
+        Dictionary<string, ReviewedMod> keepersByPath = FindKeepers(reviewedMods);
+
+        IEnumerable<ReviewedModItem> query =
+            from reviewedMod in reviewedMods
+            select CreateItem(reviewedMod, issuesByPath, keepersByPath, null);
+
+        return query.ToList();
+    }
+
+    private static List<ImportIssue> FindLeftOutIssues(ImportPlan plan)
+    {
+        IEnumerable<ImportIssue> query =
+            from issue in plan.Issues
+            where !IsKeptByMod(issue, plan.Mods)
+            select issue;
+
+        return query.ToList();
+    }
+
+    private void ShowMods(string sourcePath, IReadOnlyList<ReviewedModItem> mods, IReadOnlyList<ImportIssue> leftOutIssues)
     {
         int reviewNumber = ++_reviewNumber;
         DeleteUnuploadedCreatedPreviews();
@@ -539,12 +589,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
             mod.Changed += OnModChanged;
 
         SourcePath = sourcePath;
-        Summary = summary;
         _mods = mods;
         ShowEveryState();
         _searchText = string.Empty;
         OnPropertyChanged(nameof(SearchText));
-        LeftOutGroups = leftOutGroups;
+        ShowLeftOutIssues(leftOutIssues);
         // With no mods proposed, what was left out is all there is to see.
         if (mods.Count == 0 && HasLeftOut)
             ShowLeftOut();
@@ -554,7 +603,25 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _isUploadStarted = false;
         TakenNamesNote = null;
 
-        // Every picture is still to come: a found preview's small picture, or a preview created from the bundles.
+        _isCreatingPreviews = false;
+        List<ReviewedModItem> modsWithoutPreview = StartPictures(mods);
+
+        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        _api = api;
+        CheckMods();
+        if (api is null)
+            TakenNamesNote = DisplayableText.Import.NotConnected;
+        else
+            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
+
+        if (modsWithoutPreview.Count > 0)
+            Task.Run(() => CreatePreviews(modsWithoutPreview, reviewNumber));
+    }
+
+    // Every picture of these mods is still to come: a found preview's small picture, or a preview created from the
+    // bundles. Returns the mods that need one created, which now count as still to do.
+    private List<ReviewedModItem> StartPictures(IReadOnlyList<ReviewedModItem> mods)
+    {
         foreach (ReviewedModItem mod in mods)
             mod.IsPictureLoading = true;
 
@@ -565,20 +632,153 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         List<ReviewedModItem> modsWithoutPreview = withoutPreviewQuery.ToList();
 
-        _isCreatingPreviews = modsWithoutPreview.Count > 0;
-        _createdPreviewCount = 0;
-        CreatingPreviewsText = _isCreatingPreviews ? DisplayableText.Import.ExtractingPreviews(0, modsWithoutPreview.Count) : null;
+        if (!_isCreatingPreviews)
+        {
+            _createdPreviewCount = 0;
+            _previewsToCreateCount = 0;
+        }
 
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
-        _api = api;
+        _previewsToCreateCount += modsWithoutPreview.Count;
+        _isCreatingPreviews = _previewsToCreateCount > 0;
+        CreatingPreviewsText = _isCreatingPreviews ? DisplayableText.Import.ExtractingPreviews(_createdPreviewCount, _previewsToCreateCount) : null;
+        return modsWithoutPreview;
+    }
+
+    private void ShowLeftOutIssues(IReadOnlyList<ImportIssue> issues)
+    {
+        IEnumerable<ImportIssue> byPathQuery = issues.OrderBy(issue => issue.Path, StringComparer.InvariantCultureIgnoreCase);
+
+        _leftOutIssues = byPathQuery.ToList();
+        LeftOutGroups = CreateLeftOutGroups(SourcePath, _leftOutIssues);
+        Summary = DisplayableText.Import.Found(_mods.Count, _leftOutIssues.Count);
+    }
+
+    private async Task OpenSourceDirectoryAsync()
+    {
+        if (_selectedMod is not null && !await _directoryOpener.OpenAsync(_selectedMod.SourcePath))
+            await _dialogService.AlertAsync(DisplayableText.Import.SourceDirectoryNotOpenedTitle, DisplayableText.Import.NotFound, DisplayableText.Common.Ok);
+    }
+
+    // The directory is read first, and nothing changes until the user has seen what that removes and adds. The upload waits
+    // meanwhile, and a review that was left or replaced by then is not touched.
+    private async Task ReimportAsync()
+    {
+        string? directory = _selectedMod?.Mod.ProposedMod.ReimportDirectoryPath;
+        if (directory is null || IsReimporting || _isUploadStarted)
+            return;
+
+        int reviewNumber = _reviewNumber;
+        ShipIndex ships = _shipService.Index;
+        ReimportingText = DisplayableText.Import.Reading(directory);
         CheckMods();
-        if (api is null)
-            TakenNamesNote = DisplayableText.Import.NotConnected;
-        else
-            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
+        try
+        {
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, ships, null));
 
-        if (_isCreatingPreviews)
+            if (reviewNumber == _reviewNumber && await ConfirmReimportAsync(directory, plan) && reviewNumber == _reviewNumber)
+                ReplaceMods(directory, plan);
+        }
+        catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
+        {
+            await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NotFound, DisplayableText.Common.Ok);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.ReadFailed(directory), DisplayableText.Common.Ok);
+        }
+        finally
+        {
+            ReimportingText = null;
+            CheckMods();
+        }
+    }
+
+    // The user is told every mod that goes and every mod that comes, by name, also when it is only one.
+    private async Task<bool> ConfirmReimportAsync(string directory, ImportPlan plan)
+    {
+        IEnumerable<string> removedQuery =
+            from mod in _mods
+            where _reimportScope.Includes(directory, mod.SourcePath)
+            select mod.Name;
+
+        IEnumerable<string> importedQuery =
+            from mod in plan.Mods
+            orderby mod.ModDraft.Name
+            select mod.ModDraft.Name;
+
+        List<string> removedNames = removedQuery.ToList();
+        List<string> importedNames = importedQuery.ToList();
+
+        return await _dialogService.ConfirmAsync(DisplayableText.Import.ReimportConfirmTitle, DisplayableText.Import.ReimportConfirmation(directory, removedNames, importedNames), DisplayableText.Import.ReimportAccept, DisplayableText.Common.Cancel);
+    }
+
+    // The new mods take their place by name among the others, which stay where they are, and the first of them shows.
+    private void ReplaceMods(string directory, ImportPlan plan)
+    {
+        List<ReviewedModItem> mods = [];
+        foreach (ReviewedModItem mod in _mods)
+        {
+            if (_reimportScope.Includes(directory, mod.SourcePath))
+                RemoveMod(mod);
+            else
+                mods.Add(mod);
+        }
+
+        List<ReviewedModItem> newMods = CreateItems(plan);
+        foreach (ReviewedModItem newMod in newMods)
+        {
+            newMod.Changed += OnModChanged;
+            int index = mods.FindIndex(mod => string.Compare(mod.Name, newMod.Name, StringComparison.InvariantCultureIgnoreCase) > 0);
+            mods.Insert(index < 0 ? mods.Count : index, newMod);
+        }
+
+        IEnumerable<ImportIssue> keptIssueQuery =
+            from issue in _leftOutIssues
+            where !_reimportScope.Includes(directory, issue.Path)
+            select issue;
+
+        _mods = mods;
+        ShowLeftOutIssues([.. keptIssueQuery, .. FindLeftOutIssues(plan)]);
+        StartNewPictures(newMods);
+        CheckMods();
+
+        if (newMods.Count > 0)
+        {
+            SelectMod(newMods[0]);
+        }
+        else if (mods.Count == 0 && HasLeftOut)
+        {
+            ShowLeftOut();
+        }
+        else
+        {
+            SelectMod(null);
+            ApplyFiltersAndKeepSelectionShown();
+        }
+    }
+
+    // A preview created for it goes with it; one still on its way is dropped when it arrives (ShowCreatedPreview).
+    private void RemoveMod(ReviewedModItem mod)
+    {
+        mod.Changed -= OnModChanged;
+
+        ProposedMod proposedMod = mod.Mod.ProposedMod;
+        if (proposedMod.IsPreviewCreated && proposedMod.PreviewImagePath is string path)
+        {
+            _createdPreviewStorage.Delete(path);
+            _createdPreviewPaths.Remove(path);
+        }
+    }
+
+    private void StartNewPictures(IReadOnlyList<ReviewedModItem> newMods)
+    {
+        int reviewNumber = _reviewNumber;
+        List<ReviewedModItem> modsWithoutPreview = StartPictures(newMods);
+        if (modsWithoutPreview.Count > 0)
             Task.Run(() => CreatePreviews(modsWithoutPreview, reviewNumber));
+
+        if (_thumbnailSize > 0)
+            Task.Run(() => MakeThumbnailsAsync(newMods, reviewNumber, _thumbnailSize));
     }
 
     // New ships can name the mods' ships, which showed by id until then; the ships the importer found stay as they are.
@@ -667,7 +867,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             }
 
             string? path = CreatePreview(mod.Mod.ProposedMod);
-            MainThread.BeginInvokeOnMainThread(() => ShowCreatedPreview(reviewNumber, mod, path, mods.Count));
+            MainThread.BeginInvokeOnMainThread(() => ShowCreatedPreview(reviewNumber, mod, path));
         }
     }
 
@@ -688,8 +888,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
         }
     }
 
-    // The mod takes its created preview, and the count moves on; once the last is created, the review may be uploaded.
-    private void ShowCreatedPreview(int reviewNumber, ReviewedModItem mod, string? path, int count)
+    // The mod takes its created preview, unless importing its directory again removed it meanwhile, and the count moves
+    // on; once the last is created, the review may be uploaded.
+    private void ShowCreatedPreview(int reviewNumber, ReviewedModItem mod, string? path)
     {
         if (reviewNumber != _reviewNumber || !_isCreatingPreviews)
         {
@@ -703,6 +904,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         {
             mod.IsPictureLoading = false;
         }
+        else if (!_mods.Contains(mod))
+        {
+            _createdPreviewStorage.Delete(path);
+        }
         else
         {
             // It shows as loading until its small picture is there.
@@ -713,8 +918,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         }
 
         _createdPreviewCount++;
-        if (_createdPreviewCount < count)
-            CreatingPreviewsText = DisplayableText.Import.ExtractingPreviews(_createdPreviewCount, count);
+        if (_createdPreviewCount < _previewsToCreateCount)
+            CreatingPreviewsText = DisplayableText.Import.ExtractingPreviews(_createdPreviewCount, _previewsToCreateCount);
         else
             FinishCreatingPreviews(reviewNumber);
     }
@@ -916,7 +1121,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ExcludedText = DisplayableText.Import.ExcludedCount(stateCounts.GetValueOrDefault(ModReviewState.Excluded));
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
         UploadText = DisplayableText.Import.Upload(readyCount);
-        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted && !_isCreatingPreviews;
+        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted && !_isCreatingPreviews && !IsReimporting;
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
         ApplyFilters();
     }
