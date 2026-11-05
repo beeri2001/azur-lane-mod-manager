@@ -140,6 +140,7 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   (`weida_2_front_tex` belongs to `weida_2`, `tiancheng_cv_2_wjz` to `tiancheng_cv_2`; `shiyan` does not start with `shi`).
 - A number after a ship's own (default) key is a new skin of that ship, one the ships do not know yet (`weida_9_tex` is
   the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
+  A part ending may follow that number without a `_` (`dafeng_5f1_tex` belongs to `dafeng_5`).
 - A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
 - A bundle that no ship has is a story character's painting (a story painting, see "The story painting" below), grouped
   without its trailing number (`lingyangzhe1_1` and
