@@ -1,4 +1,4 @@
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.ErrorLog;
 using AzurLaneModManager.Mvvm;

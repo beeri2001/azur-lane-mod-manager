@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Progress;

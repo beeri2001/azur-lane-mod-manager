@@ -1,6 +1,7 @@
 using System.Security;
 using System.Windows.Input;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 using AzurLaneModManager.DesktopApp.ViewModels.Home;
 using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 using AzurLaneModManager.DisplayedTexts;

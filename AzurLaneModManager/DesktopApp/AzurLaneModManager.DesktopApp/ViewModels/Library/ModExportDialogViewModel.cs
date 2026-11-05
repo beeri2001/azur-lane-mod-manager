@@ -1,7 +1,7 @@
 using System.Text;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;

@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Downloads a mod's game files, unused files and preview from the mod server onto this PC (the export), streaming each

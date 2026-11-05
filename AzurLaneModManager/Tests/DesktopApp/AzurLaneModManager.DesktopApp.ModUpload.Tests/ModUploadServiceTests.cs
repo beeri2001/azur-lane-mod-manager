@@ -2,7 +2,7 @@ using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Mods;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Events;

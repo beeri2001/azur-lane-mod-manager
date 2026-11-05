@@ -2,6 +2,7 @@ using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.StaleDirectories;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

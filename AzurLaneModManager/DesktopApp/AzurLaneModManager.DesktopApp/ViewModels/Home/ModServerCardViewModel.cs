@@ -1,5 +1,5 @@
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;

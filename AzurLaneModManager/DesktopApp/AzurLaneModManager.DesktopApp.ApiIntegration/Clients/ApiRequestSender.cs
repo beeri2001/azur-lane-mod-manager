@@ -2,7 +2,7 @@ using System.Net;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Sends the steps of uploads, edits and downloads to a mod server (for <see cref="ModDraftClient"/>,

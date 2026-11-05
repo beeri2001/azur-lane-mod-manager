@@ -1,6 +1,6 @@
 using System.Text.Json;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.DesktopApp.ModEditing.Events;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;

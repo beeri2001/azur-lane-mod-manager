@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 
 /// <summary>
 /// Starts the Api that ships with the desktop app.

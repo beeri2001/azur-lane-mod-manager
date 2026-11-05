@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
 /// Asks the local network which Apis advertise themselves.

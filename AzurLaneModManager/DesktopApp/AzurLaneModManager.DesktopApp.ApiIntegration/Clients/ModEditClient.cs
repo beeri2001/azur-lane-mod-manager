@@ -7,7 +7,7 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Edits a mod on the mod server in steps, as an upload does (<see cref="ModDraftClient"/>): start the edit with the mod as

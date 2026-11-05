@@ -2,8 +2,9 @@ using System.Diagnostics;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
 /// Finds the Api for the desktop app: the address the user typed in last time, then this PC, then the Apis that

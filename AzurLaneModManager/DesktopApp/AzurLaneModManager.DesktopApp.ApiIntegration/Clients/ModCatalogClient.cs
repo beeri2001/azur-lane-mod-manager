@@ -5,7 +5,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Reads the mod server's catalog: every mod's metadata, where a mod's preview image is, and the image itself.

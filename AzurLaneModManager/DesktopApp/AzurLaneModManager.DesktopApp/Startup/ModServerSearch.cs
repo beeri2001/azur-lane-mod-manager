@@ -1,4 +1,5 @@
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+
 
 namespace AzurLaneModManager.DesktopApp.Startup;
 

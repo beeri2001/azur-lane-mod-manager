@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using AzurLaneModManager.ApiContract.Discovery;
 using Makaretu.Dns;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
 /// Finds the Apis that advertise themselves with mDNS/DNS-SD (as <see cref="ApiDiscovery.ServiceType"/>), the way the

@@ -2,7 +2,7 @@ using System.Net;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
 /// Where the desktop app looks for the Api on its own PC, and how long each part of the search takes.

@@ -7,7 +7,7 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Uploads mods to the mod server in steps, as drafts: start a draft with a mod's metadata (or change a draft's), send its

@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// The mod server answered, and refused a step of an upload or an edit for a reason it can name (<see cref="Refusal"/>).

@@ -5,7 +5,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests.StaleDirectories;
 using AzurLaneModManager.ApiContract.StaleDirectories;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// The stale directories in the mod server's library: directories no mod and no draft points to, which nothing has

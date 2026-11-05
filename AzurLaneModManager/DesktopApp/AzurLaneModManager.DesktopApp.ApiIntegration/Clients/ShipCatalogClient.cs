@@ -5,7 +5,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests.Ships;
 using AzurLaneModManager.Ships;
 
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Reads the mod server's ship catalog: the game's ships with their skins.

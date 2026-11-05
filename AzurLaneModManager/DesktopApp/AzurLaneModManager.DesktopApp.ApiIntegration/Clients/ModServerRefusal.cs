@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ApiIntegration;
+namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
 /// Why the mod server refused a step of an upload or an edit, a copy or a delete (<see cref="ModDraftClient"/>,
