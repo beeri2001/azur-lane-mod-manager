@@ -15,3 +15,4 @@ which is for developers and is in [AzurLaneModManager/README.md](../../AzurLaneM
 - Once there are releases, people download the latest release instead of building the solution. The README (or a
   separate "getting started" file it links to) then walks them through the setup: running the Api, installing the
   MobileApp, Shizuku, finding the Api on the network.
+- Look at how best to link to the other Markdown files; the way it is done now is probably not the best (user, 2026-11-05).
