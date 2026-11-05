@@ -152,15 +152,15 @@ turned out to be earlier mod installs, see above), and on 1,084 of the game's bu
 | Step | Own reader | The library (AssetsTools.NET) |
 |---|---|---|
 | 1. Identity | Every bundle, with the same results as the library: about 290 lines, plus an LZMA decoder (a package of 2.5 MB, or a ported decoder of several hundred lines). | Every bundle, a few lines of code. |
-| 2. Texture to PNG | Not attempted (ETC2 and ASTC decoders would be a project of their own). | ASTC 4×4, ASTC 6×6, ETC2 and RGBA32 all decoded correctly; 0.3 to 0.6 s for a 2048-pixel texture, 1.7 s for 4096×4096. |
-| 3. Painting from texture and mesh | Not attempted. | The rigging of a Duisburg painting (a mod's) rebuilt correctly from its packed texture and its mesh (about 100 lines of drawing triangles, 0.6 s). A whole painting also needs its layers (`_rw_tex`, the character; `_tex`, the rigging) put together as the painting's prefab lays them out: not done. |
+| 2. Texture to PNG | Not attempted (ETC2 and ASTC decoders would be a project of their own). | ASTC 4×4, ASTC 6×6, ETC2 and RGBA32 all decoded correctly, a large texture well within a second or two. |
+| 3. Painting from texture and mesh | Not attempted. | The rigging of a Duisburg painting (a mod's) rebuilt correctly from its packed texture and its mesh (about 100 lines of drawing triangles). A whole painting also needs its layers (`_rw_tex`, the character; `_tex`, the rigging) put together as the painting's prefab lays them out: not done. |
 | 4. Change a bundle | Out of scope. | A picture put into a `shipyardicon/duyisibao` bundle (a mod's) as RGBA32 and the bundle written again: it reads back with the same CAB name, bundle name and assets, and the game shows it on Duisburg's dock card (tried on MuMu with the user, 2026-10-22). Encoding to ETC2 or ASTC needs native libraries the package does not ship; RGBA32 needs none, and mods use it. |
 
-**Speed, on the 1,084 game bundles:** the library 4.3 s unpacking every bundle (about 4 ms a file); 0.7 s reading only the
-blocks it needs, which works for LZ4 and uncompressed bundles but not for LZMA (27% of these files), which have to be
-unpacked (about 17 ms each for the small ones here, 100 to 350 ms for a large `_rw_tex`). The own reader: 3.9 s. An
-import of a few thousand files therefore takes seconds to about half a minute, mostly in large LZMA textures; reading
-files in parallel would shorten it. Speed is no reason for an own reader.
+**Speed, on the 1,084 game bundles:** the library is several times faster when it reads only the blocks it needs instead
+of unpacking every bundle. That works for LZ4 and uncompressed bundles but not for LZMA (about a quarter of these files),
+which have to be unpacked, slowest for a large `_rw_tex`. The own reader is about as fast as the library unpacking
+everything. An import of a few thousand files therefore takes from seconds to a good part of a minute, mostly in large
+LZMA textures; reading files in parallel would shorten it. Speed is no reason for an own reader.
 
 **Size and platforms:** the library, its texture package and the texture decoder are about 0.5 MB, all managed .NET
 Standard 2.0 code under the MIT license, nothing native for reading or decoding. Running them in the phone app (Android)

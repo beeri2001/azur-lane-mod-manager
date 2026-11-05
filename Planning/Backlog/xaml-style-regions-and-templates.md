@@ -2,7 +2,7 @@
 
 - **Status:** Done (2026-09-27): every page swept; see [[feedback-xaml-regions-style]] for the how-to-apply memory
 - **Origin:** user, 2026-09-27
-- **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [feedback-csharp-syntax-style.md](feedback-csharp-syntax-style.md)
+- **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md)
 
 ## What
 

@@ -680,12 +680,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       The card's buttons were renamed with it (user, 2026-10-20): Replace is "Choose file", and Edit position is
       "Change preview display", a blue button across the bottom of the card. Tested in the Windows Sandbox (recorded).
    4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).
-      Done 2026-10-21: only a screen's first open in a run lags, and a Debug build is one and a half to two times
-      slower. The worst, Import's (0.44 to 0.71 s in Release), was mostly EF Core's first use of the failed uploads'
+      Done 2026-10-21: only a screen's first open in a run lags, and a Debug build is clearly
+      slower. The worst, Import's, was mostly EF Core's first use of the failed uploads'
       database on the window's thread; the database is now prepared in the background when the app starts
-      (`FailedUploadStore.PrepareAsync`), and Import's first open takes 0.2 s. What starts with the app is now an
-      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open (0.4 s) and
-      the details page's are left as they are (user, 2026-10-21). Measured in the Windows Sandbox.
+      (`FailedUploadStore.PrepareAsync`), and Import's first open is as quick as a later one. What starts with the app is now an
+      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open and
+      the details page's are left as they are (user, 2026-10-21). Timed in the Windows Sandbox.
    Four more, added by the user on 2026-10-21, each its own commit:
    5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).
       Done 2026-10-21, kept as it is: it is Windows 10's own one-pixel window border (Notepad has it too), which an app

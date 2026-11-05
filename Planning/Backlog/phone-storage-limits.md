@@ -6,7 +6,7 @@
 
 ## What
 
-The phone syncs the full library (the test library is about 6.3 GB; the real catalog is 138 mods, 2.9 GB). Limits, eviction
+The phone syncs the full library, which can be several gigabytes. Limits, eviction
 and free-space handling are explicitly left for later.
 
 ## Known limits today

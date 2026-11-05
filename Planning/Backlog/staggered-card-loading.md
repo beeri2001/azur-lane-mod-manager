@@ -5,7 +5,7 @@
 
 ## What
 
-Opening the library with the full catalog (138 mods) is fine on the emulator: about half a second of skipped frames in a
+Opening the library with a large catalog (over a hundred mods) is fine on the emulator: about half a second of skipped frames in a
 Debug build, none logged in a Release build (slowest frames about 90 ms), and scrolling is smooth. On the phone (Release)
 it was also fine (a couple of janky frames, the slowest around 100 to 200 ms). A weaker phone could struggle more.
 

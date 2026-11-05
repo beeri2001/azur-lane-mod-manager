@@ -245,8 +245,8 @@ misspelled game directory such as `shipyardicom` and nested directories inside a
 2026-10-29; since then their bundles go where they name (user). The rules now live in the planner, see
 [importer.md](importer.md).
 
-**Decided 2026-09-25 (user):** the same skin can be spread over sources (the Download directory has the Amagi skin's
-`live2d` only, the minori one has its `painting`/`shipyardicon`), and they stay **two separate mods**: mods from
+**Decided 2026-09-25 (user):** the same skin can be spread over sources (one pack has the Amagi skin's
+`live2d` only, another its `painting`/`shipyardicon`), and they stay **two separate mods**: mods from
 different packs are never merged at import. Later the application should be able to *recognize* that two mods belong
 to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/skin; both are left for later (see the
 epics table). Candidate hook for the recognition, not decided: their `ModFile` target paths name the same skin's
@@ -270,15 +270,13 @@ version, with a message to delete it and import again, and on a file that is not
 tables) needed exactly that, and the real catalog has to be recreated once; real migrations are an action point for later. The read endpoints
 return both `category` and `subCategory`.
 
-Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): the
-115 mods (2.75 GB) of `Third Party Mods/Discord/Download 2026-09-16` (70 `live2d`, 45 `dynamic`), the three
-login/background files of `Discord/Small Files`, and one example of each structure found in `AL Modpack v0.92`
-and `minori_uwu - f95zone` (20 mods, about 250 MB: static skins with `painting`/`paintingface`/`shipyardicon`
-in their combinations, live2d and dynamic combinations, the extra `herohrzicon`/`squareicon` directories, version and
-region subdirectories, a spinepainting-only mod, and two loading-screen mods). The catalog is now 138 mods and 204
-files, 14 with previews, 17 with several files. The rest of the modpack and the 62 GB minori collection are not
-imported; the modpack also has structures the format rejects on purpose (typo'd directories, nested `texture2d`,
-`.rar` archives), which would each need a fix in the pack or a new format.
+Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): one
+whole download of `live2d` and `dynamic` mods, a few login and background files, and one example of each structure
+found in two larger packs (static skins with `painting`/`paintingface`/`shipyardicon` in their combinations, live2d and
+dynamic combinations, the extra `herohrzicon`/`squareicon` directories, version and region subdirectories, a
+spinepainting-only mod, and two loading-screen mods). The rest of those packs is not imported; one of them also has
+structures the format rejects on purpose (typo'd directories, nested `texture2d`, `.rar` archives), which would each
+need a fix in the pack or a new format.
 
 ## Responsibilities (target)
 

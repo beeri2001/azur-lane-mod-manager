@@ -25,17 +25,18 @@ reasons must be dealt with before uploading. The planner only proposes; the revi
 
 ## Why
 
-Downloaded mods come in many layouts, and one download often mixes several. A survey of the user's library on
-2026-09-29 found these layouts; about 23,000 files, of which 19,700 are bundles (no extension) and 3,500 PNG images:
+Downloaded mods come in many layouts, and one download often mixes several. A survey of a large library
+of downloaded mods on 2026-09-29 found these layouts; most of its files are bundles (no extension), most of the rest PNG
+images:
 
 | Layout | Example from the library | How common |
 |---|---|---|
-| **A. Mod directory with game directories**: `<mod>/<game directory>/<bundles>`, often a preview image in the mod directory | almost all of `AL Modpack` and `minori`, all of `Download 2026-09-16` | about 95% |
+| **A. Mod directory with game directories**: `<mod>/<game directory>/<bundles>`, often a preview image in the mod directory | almost every mod | about 95% |
 | **B. Variants**: `<mod>/<variant>/<game directory>/...` with variant directories such as `v1`, `V2`, `CNJP`, `a`, `b`; sometimes next to game directories of the mod itself | `Amagi Red Kite Respite V2`, `Massachusetts Party Dress`, `Ibuki Default` (root plus `CNJP`) | about 30 |
 | **C. A loose game directory in a mod-pack**, holding bundles of several ships, sometimes with extra words in its name | `live2d/`, `spinepainting -New5/`, `loadingbg (don't know)/` | about 10 |
 | **D. A merged dump**: one directory with every game directory, holding many ships mixed together | `everytrhing [live2d] [dynamic]` (1,920 files) | 1 |
-| **E. Loose bundles** with no game directory around them | `Small Files/<date>/bg_10`, `beianpudunii_2` at a mod-pack's root | about 7 |
-| **F. Mod-packs inside mod-packs**, any depth | `Jan, Feb and Mar 2026/Shipgirls/<53 mods>`, `New directory/<mod>` | several |
+| **E. Loose bundles** with no game directory around them | `<date>/bg_10`, `beianpudunii_2` at a mod-pack's root | about 7 |
+| **F. Mod-packs inside mod-packs**, any depth | `<months>/Shipgirls/<mods>`, `New directory/<mod>` | several |
 | **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, screenshots such as `x-CAB-....png`, empty directories | throughout |
 | **H. Misspelled game directories** | `shipyardicom`, `pantingface` (and `Painting`, which only differs in case) | about 5 |
 
@@ -350,7 +351,7 @@ only need the right extension and a size), and the plan it must give. They are m
   2026-10-29, for an unknown game directory and a directory with bundles inside a game directory (now only for a broken
   metadata file).
 - **Directories inside a mod directory are judged by what they hold, never by their name** (user, 2026-10-04): no special case
-  for `Texture2D`, which is what one mod-pack maker chose, not a standard. A directory without bundles, next to the game
+  for `Texture2D`, which is what one mod-pack's creator chose, not a standard. A directory without bundles, next to the game
   directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles, next to the
   game directories or inside one, is read like a game directory, its bundles going where they name (user, 2026-10-29;
   until then it made the mod invalid).
