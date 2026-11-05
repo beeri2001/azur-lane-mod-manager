@@ -37,7 +37,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Tell a file's game file from what is inside the bundle](game-file-from-bundle-contents.md) | Done (2026-10-22): a file goes to the game path its bundle names, on the details page and in the import (which also splits dumps by the bundles' own names and leaves unusable files out, for the user's approval) |
 | [Create a preview from the bundles for a mod that has none](previews-from-bundles.md) | Done (2026-10-23): the import review creates one for each mod without one, from the whole painting (put together from its prefab and `_tex` bundles), else a layer, the dock card or the background |
 | [Split by type as a step of its own in the importer](importer-split-by-type-step.md) | Done (2026-10-28): `BundlePlacer` became `InvalidGameFileFilter`, `MixedTypeModSplitter` and `OrphanPreviewReporter`, run in that order after the recognizers; no change in behaviour |
-| [A root README for users](readme-for-users.md) | Idea, no priority: the layout to its own file; overview, screenshots and setup for users |
+| [A root README for users](readme-for-users.md) | Idea, no priority: the layout is moved (2026-11-05); overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Setting for the mod card size](mod-card-size-setting.md) | Done (2026-10-13): Small / Medium / Large in the settings screen, cards keep a square preview (3:4 made the cards too upright) |
