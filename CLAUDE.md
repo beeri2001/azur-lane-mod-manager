@@ -103,6 +103,7 @@ session works on a task.
   line when planning docs changed. A small single-purpose commit is just the one line.
 - A commit that fixes a fault in something already committed names, in its message, the full hash of the commit that
   introduced the fault (or the original functionality it corrects), so the history shows each mistake and its fix. The
-  hash goes on a line of its own after the first line, never in the first line: "Fixes the fault introduced in
-  <full hash>.", followed by the bullet list if there is one.
+  hash goes on a line of its own after the first line, never in the first line, and that line describes the mistake
+  the earlier commit made: "Fixes the fault introduced in <full hash>, which <what that commit did wrong>.", followed
+  by the bullet list if there is one. The first line still says the result of the fix.
 - No trailers of any kind: no `Co-Authored-By`, no `Claude-Session`, no other attribution.
