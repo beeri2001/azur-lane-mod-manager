@@ -15,7 +15,7 @@ public static partial class DisplayableText
         public const string DynamicBackground = "Animated background";
         public const string Effect = "Special effects";
         public const string BackgroundMusic = "Background music";
-        public const string Light = "Lighting effects";
+        public const string Light = "Adjustable lighting";
         public const string DualForm = "Dual-Form";
         public const string DoubleVoice = "Two voices";
         public const string Asmr = "ASMR";
