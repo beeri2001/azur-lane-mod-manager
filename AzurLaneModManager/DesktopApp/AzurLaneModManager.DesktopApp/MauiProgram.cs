@@ -123,12 +123,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<UpdateCheckService>();
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
-        builder.Services.AddSingleton<ModCatalogClient>();
+        builder.Services.AddSingleton(ModCatalogClient.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ShipNameFormatter>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModDraftClient>();
+        builder.Services.AddSingleton<TakenNameReader>();
         builder.Services.AddSingleton<ModEditClient>();
         builder.Services.AddSingleton<ShipCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();

@@ -12,11 +12,13 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 /// </summary>
 public sealed class ModCatalogClient
 {
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
-
     private readonly JsonSerializerOptions _jsonOptions = ApiJson.CreateOptions();
-    // Without the system's proxy, as the identity check: the mod server is on this PC or the local network.
-    private readonly HttpClient _httpClient = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout };
+    private readonly HttpClient _httpClient;
+
+    public ModCatalogClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
 
     /// <summary>
     /// Every mod in <paramref name="api"/>'s catalog.
@@ -56,4 +58,15 @@ public sealed class ModCatalogClient
     /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
     public Task<byte[]> GetPreviewAsync(Uri previewUri) =>
         _httpClient.GetByteArrayAsync(previewUri);
+
+    public static class Factory
+    {
+        private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// A client for a mod server on this PC or the local network: without the system's proxy, as the identity check.
+        /// </summary>
+        public static ModCatalogClient ForLocalNetwork() =>
+            new ModCatalogClient(new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout });
+    }
 }

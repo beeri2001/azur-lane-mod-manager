@@ -15,9 +15,7 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
-using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui;
@@ -95,8 +93,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly DirectoryOpener _directoryOpener;
     private readonly IDialogService _dialogService;
     private readonly ThumbnailCreator _thumbnailCreator;
-    private readonly ModCatalogClient _modCatalogClient;
-    private readonly ModDraftClient _modDraftClient;
+    private readonly TakenNameReader _takenNameReader;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
@@ -462,8 +459,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         DirectoryOpener directoryOpener,
         IDialogService dialogService,
         ThumbnailCreator thumbnailCreator,
-        ModCatalogClient modCatalogClient,
-        ModDraftClient modDraftClient,
+        TakenNameReader takenNameReader,
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
@@ -485,8 +481,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _directoryOpener = directoryOpener;
         _dialogService = dialogService;
         _thumbnailCreator = thumbnailCreator;
-        _modCatalogClient = modCatalogClient;
-        _modDraftClient = modDraftClient;
+        _takenNameReader = takenNameReader;
         _discovery = discovery;
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
@@ -1192,8 +1187,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         try
         {
-            IReadOnlyList<Mod> libraryMods = await _modCatalogClient.GetModsAsync(api);
-            IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
             IReadOnlyDictionary<Guid, Guid> leftDraftIds = await _failedUploadService.GetLeftDraftsAsync(api);
 
             IEnumerable<Guid> ownDraftIdQuery =
@@ -1202,21 +1195,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
                 select leftDraft.Value;
 
             HashSet<Guid> ownDraftIds = ownDraftIdQuery.ToHashSet();
-
-            IEnumerable<string> libraryNameQuery =
-                from mod in libraryMods
-                select mod.Name;
-
-            IEnumerable<string> draftNameQuery =
-                from draft in drafts
-                where !ownDraftIds.Contains(draft.Id)
-                select draft.Name;
-
-            IEnumerable<string> takenNameQuery = libraryNameQuery.Concat(draftNameQuery);
-            List<string> takenNames = takenNameQuery.ToList();
+            IReadOnlyList<string> takenNames = await _takenNameReader.ReadForNewModsAsync(api, ownDraftIds);
             MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(reviewNumber, takenNames, null));
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        catch (Exception exception)
+            when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
         {
             MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(reviewNumber, [], DisplayableText.Import.TakenNamesFailed));
         }

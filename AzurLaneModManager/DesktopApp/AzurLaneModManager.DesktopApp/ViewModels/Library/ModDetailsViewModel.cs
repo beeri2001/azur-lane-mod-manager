@@ -15,7 +15,6 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
-using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Mods.Validation;
@@ -117,7 +116,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
     private readonly ModCatalogClient _modCatalogClient;
-    private readonly ModDraftClient _modDraftClient;
+    private readonly TakenNameReader _takenNameReader;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModMetadataValidator _metadataValidator;
     private readonly ModEditService _modEditService;
@@ -519,7 +518,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         INavigationService navigationService,
         IDialogService dialogService,
         ModCatalogClient modCatalogClient,
-        ModDraftClient modDraftClient,
+        TakenNameReader takenNameReader,
         DesktopApiDiscovery discovery,
         ModMetadataValidator metadataValidator,
         ModEditService modEditService,
@@ -545,7 +544,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _navigationService = navigationService;
         _dialogService = dialogService;
         _modCatalogClient = modCatalogClient;
-        _modDraftClient = modDraftClient;
+        _takenNameReader = takenNameReader;
         _discovery = discovery;
         _metadataValidator = metadataValidator;
         _modEditService = modEditService;
@@ -1291,20 +1290,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             try
             {
-                IReadOnlyList<Mod> libraryMods = await _modCatalogClient.GetModsAsync(api);
-                IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
-
-                IEnumerable<string> libraryNameQuery =
-                    from mod in libraryMods
-                    where mod.Id != modId
-                    select mod.Name;
-
-                IEnumerable<string> draftNameQuery =
-                    from draft in drafts
-                    select draft.Name;
-
-                IEnumerable<string> takenNameQuery = libraryNameQuery.Concat(draftNameQuery);
-                List<string> takenNames = takenNameQuery.ToList();
+                IReadOnlyList<string> takenNames = await _takenNameReader.ReadForModAsync(api, modId);
                 MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(showNumber, takenNames, null));
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
