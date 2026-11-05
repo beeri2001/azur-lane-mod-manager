@@ -23,7 +23,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         [ModReviewProblem.NameUsedTwice] = DisplayableText.Import.ProblemNameUsedTwice,
         [ModReviewProblem.NameTaken] = DisplayableText.Import.ProblemNameTaken,
         [ModReviewProblem.ShipMissing] = DisplayableText.Import.ProblemShipMissing,
-        [ModReviewProblem.MoreThanOneShip] = DisplayableText.Import.ProblemMoreThanOneShip
+        [ModReviewProblem.MoreThanOneShip] = DisplayableText.Import.ProblemMoreThanOneShip,
+        [ModReviewProblem.FilesOfOtherSkin] = DisplayableText.Import.ProblemFilesOfOtherSkin
     };
 
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
@@ -396,7 +397,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     {
         IEnumerable<ReviewedFileLine> fileQuery =
             from file in files
-            select new ReviewedFileLine(DescribeFile(file), file.IsChangedSinceExport || file.IsNamedOtherwise);
+            select new ReviewedFileLine(DescribeFile(file), file.IsChangedSinceExport || file.IsNamedOtherwise || file.IsOfOtherSkin);
 
         IEnumerable<ReviewedFileLine> missingQuery =
             from path in missingFilePaths

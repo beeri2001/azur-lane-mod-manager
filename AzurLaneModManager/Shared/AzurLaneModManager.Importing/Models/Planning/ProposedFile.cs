@@ -42,6 +42,12 @@ public sealed class ProposedFile
     /// </summary>
     public bool IsNamedOtherwise { get; }
 
+    /// <summary>
+    /// Whether the file is a stray one of another skin than the rest of its mod, which keeps the mod from being uploaded
+    /// (<see cref="Reviewing.ModReviewProblem.FilesOfOtherSkin"/>); so a failed upload, which keeps its files, has none.
+    /// </summary>
+    public bool IsOfOtherSkin { get; private set; }
+
     public ProposedFile(string sourcePath, string fileName, string? gameDirectory, bool isChangedSinceExport = false, bool isNamedOtherwise = false)
     {
         SourcePath = sourcePath;
@@ -53,6 +59,9 @@ public sealed class ProposedFile
         Id = Guid.NewGuid();
         TargetPath = gameDirectory is null ? null : $"{AzurLaneFileConstants.AssetBundlesDirectory}/{gameDirectory}/{fileName}";
     }
+
+    internal void MarkAsOfOtherSkin() =>
+        IsOfOtherSkin = true;
 
     internal static class Factory
     {

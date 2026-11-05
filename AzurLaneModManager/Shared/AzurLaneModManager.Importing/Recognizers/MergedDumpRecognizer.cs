@@ -35,6 +35,17 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
         if (skins.Count(skin => skin.Any(file => file.GameDirectory is not null)) < 2)
             return;
 
+        // Stray files of another skin do not split it either: it stays one mod (ModDirectoryRecognizer), which cannot be
+        // uploaded until they are gone from its directory.
+        IReadOnlyList<ProposedFile> otherSkinFiles = _bundleGrouper.FindFilesOfOtherSkins(skins);
+        if (otherSkinFiles.Count > 0)
+        {
+            foreach (ProposedFile file in otherSkinFiles)
+                file.MarkAsOfOtherSkin();
+
+            return;
+        }
+
         foreach (IGrouping<string, ProposedFile> skin in skins)
             plan.AddMod(ProposedMod.Factory.CreateSplitMod(skin.Key, skin, shape.Directory.Path, ModLayout.MergedDump));
 

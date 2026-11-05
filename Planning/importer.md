@@ -140,6 +140,7 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   (`weida_2_front_tex` belongs to `weida_2`, `tiancheng_cv_2_wjz` to `tiancheng_cv_2`; `shiyan` does not start with `shi`).
 - A number after a ship's own (default) key is a new skin of that ship, one the ships do not know yet (`weida_9_tex` is
   the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
+  A part ending may follow that number without a `_` (`dafeng_5f1_tex` belongs to `dafeng_5`).
 - A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
 - A bundle that no ship has is a story character's painting (a story painting, see "The story painting" below), grouped
   without its trailing number (`lingyangzhe1_1` and
@@ -148,6 +149,11 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
 - Bundles of other types (`loadingbg`) keep their base names, and without the ships every bundle is grouped by its base
   name.
 The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
+
+A stray file does not split a mod directory (user, 2026-11-05). When all its bundles are skins and only one skin has a
+character texture (a painting's `_tex` layer, or a `live2d`, `spinepainting` or `paintings` bundle), the bundles of the
+other skins are stray files: the directory stays one mod, which is invalid (`ModReviewProblem.FilesOfOtherSkin`) and cannot be
+uploaded. That is a fault of the mod, so it is fixed in its directory, not in the app, and imported again.
 
 ### Other rules carried over from today
 

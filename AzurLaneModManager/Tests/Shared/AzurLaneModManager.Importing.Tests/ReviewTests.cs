@@ -116,7 +116,7 @@ public sealed class ReviewTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("everything/painting/aerbien_4")
             .Bundle("everything/painting/aerbien_4_tex")
-            .Bundle("everything/painting/shi_2");
+            .Bundle("everything/painting/shi_2_tex");
         ReviewedMod splitMod = PlanMods(tree)[0];
 
         ModReviewState stateBefore = GetState(splitMod, []);

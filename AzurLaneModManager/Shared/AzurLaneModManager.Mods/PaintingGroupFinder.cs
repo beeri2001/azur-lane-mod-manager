@@ -94,8 +94,8 @@ public sealed partial class PaintingGroupFinder
     private static string GetFirstWord(string key) =>
         key.Split('_', 2)[0];
 
-    // "_5" after a ship's own key, alone or followed by a part ending ("_5_front").
-    [GeneratedRegex(@"^_\d+(?=_|$)")]
+    // "_5" after a ship's own key, alone or followed by a part ending, with or without its "_" ("_5_front", "_5f1").
+    [GeneratedRegex(@"^_\d+(?=[_a-zA-Z]|$)")]
     private static partial Regex NewSkinNumberPattern();
 
     // The number of one of a story character's paintings ("lingyangzhe1_2").

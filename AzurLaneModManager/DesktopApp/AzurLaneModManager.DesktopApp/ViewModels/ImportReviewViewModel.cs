@@ -411,7 +411,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
             from proposedMod in plan.Mods
             select new ReviewedMod(proposedMod);
 
-        List<ReviewedMod> reviewedMods = reviewedQuery.ToList();
+        // Shown as the library shows its mods: by name, ignoring letter case. A rename does not move a mod.
+        IEnumerable<ReviewedMod> reviewedByNameQuery = reviewedQuery.OrderBy(reviewedMod => reviewedMod.Draft.Name, StringComparer.InvariantCultureIgnoreCase);
+
+        List<ReviewedMod> reviewedMods = reviewedByNameQuery.ToList();
         Dictionary<string, ReviewedMod> keepersByPath = FindKeepers(reviewedMods);
 
         IEnumerable<ReviewedModItem> query =
@@ -425,7 +428,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
             where !IsKeptByMod(issue, plan.Mods)
             select issue;
 
-        List<ImportIssue> leftOutIssues = leftOutQuery.ToList();
+        IEnumerable<ImportIssue> leftOutByPathQuery = leftOutQuery.OrderBy(issue => issue.Path, StringComparer.InvariantCultureIgnoreCase);
+
+        List<ImportIssue> leftOutIssues = leftOutByPathQuery.ToList();
 
         ShowMods(sourcePath, mods, DisplayableText.Import.Found(plan.Mods.Count, leftOutIssues.Count), CreateLeftOutGroups(sourcePath, leftOutIssues));
     }
@@ -646,7 +651,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         IsLeftOutShown = true;
     }
 
-    // One group per kind, in the plan's order (by path) within each.
+    // One group per kind, in the order of the issues within each.
     private static List<LeftOutGroup> CreateLeftOutGroups(string sourcePath, IReadOnlyList<ImportIssue> issues)
     {
         List<LeftOutGroup> groups = [];

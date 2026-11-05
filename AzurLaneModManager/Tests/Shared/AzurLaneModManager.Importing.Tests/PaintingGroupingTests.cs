@@ -37,7 +37,7 @@ public sealed class PaintingGroupingTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Dump/painting/tiancheng_cv_2")
             .Bundle("Dump/painting/tiancheng_pt_tex")
-            .Bundle("Dump/painting/aidang_4");
+            .Bundle("Dump/painting/aidang_4_tex");
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
@@ -72,6 +72,37 @@ public sealed class PaintingGroupingTests
         Assert.Equal("Takao Bunny", mod.ModDraft.Name);
         Assert.Equal(ModLayout.ModDirectory, mod.Layout);
         Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+    }
+
+    // Some parts have no "_" before their ending ("dafeng_5f1_tex"); they were split off as the ship's default skin.
+    [Fact]
+    public void APartWhoseEndingFollowsTheSkinNumberDirectlyStaysInItsMod()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Bunny/painting/gaoxiong_4")
+            .Bundle("Takao Bunny/painting/gaoxiong_4f1_tex")
+            .Bundle("Takao Bunny/painting/gaoxiong_4bg_tex");
+
+        ProposedMod mod = Assert.Single(Plan(tree).Mods);
+
+        Assert.Equal("Takao Bunny", mod.ModDraft.Name);
+        Assert.Equal(ModLayout.ModDirectory, mod.Layout);
+        Assert.Equal(3, mod.Files.Count);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+    }
+
+    [Fact]
+    public void APartWhoseEndingFollowsTheNumberOfANewSkinIsThatSkins()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Dump/painting/aidang_9")
+            .Bundle("Dump/painting/aidang_9bg_tex")
+            .Bundle("Dump/painting/gaoxiong_4f1_tex");
+
+        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
+
+        Assert.Equal(["aidang_9", "gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal([2, 1], mods.Select(mod => mod.Files.Count));
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
