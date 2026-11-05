@@ -51,6 +51,20 @@ public sealed class OtherSkinFileTests
     }
 
     [Fact]
+    public void ASkinWithOnlyABackgroundTextureNextToOneWithACharacterTextureStaysInTheModAsAStrayFile()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Default/painting/gaoxiong_tex")
+            .Bundle("Takao Default/painting/gaoxiong_4_bj_tex");
+
+        ProposedMod mod = Assert.Single(Plan(tree).Mods);
+
+        Assert.Equal("Takao Default", mod.ModDraft.Name);
+        ProposedFile strayFile = Assert.Single(mod.Files, file => file.IsOfOtherSkin);
+        Assert.Equal("AssetBundles/painting/gaoxiong_4_bj_tex", strayFile.TargetPath);
+    }
+
+    [Fact]
     public void AModWithAStrayFileNextToSeveralSkinsIsInvalid()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()

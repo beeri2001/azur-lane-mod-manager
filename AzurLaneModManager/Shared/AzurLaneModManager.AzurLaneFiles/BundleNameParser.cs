@@ -28,6 +28,15 @@ public sealed partial class BundleNameParser
         return baseName;
     }
 
+    /// <summary>
+    /// Whether the bundle is a background layer of a painting, going by its name: "aersasi_bj1_tex" or "aersasi_n_bj_tex".
+    /// </summary>
+    public bool IsBackgroundLayer(string bundleName) =>
+        BackgroundLayerPattern().IsMatch(bundleName);
+
+    [GeneratedRegex(@"_bj\d*(_n|_rw|_hx)*_tex$", RegexOptions.IgnoreCase)]
+    private static partial Regex BackgroundLayerPattern();
+
     // The endings for the parts of one skin, as seen in the game's bundle names:
     // _n       a variant of the painting (probably the one without background; not confirmed)
     // _tex     the painting's texture, next to the bundle that holds its layout

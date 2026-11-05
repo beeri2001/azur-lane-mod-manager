@@ -161,7 +161,8 @@ A Live2D+ skin such as `ankeleiqi_4` has one painting key, so this does not touc
 included, the two keys are two skins; the `_asmr` part ending does not depend on the link.
 
 A stray file does not split a mod directory (user, 2026-11-05). A directory is split only when each of its skins has a
-character texture (a painting's `_tex` layer, or a `live2d`, `spinepainting` or `paintings` bundle). When all its bundles
+painting texture (a painting's `_tex` layer other than a `_bj` background, or a `live2d`, `spinepainting` or `paintings`
+bundle). A plain `_tex` counts even though it can be the background, as its name does not say. When all its bundles
 are skins and some have one, the bundles of the skins without one are stray files: the directory stays one mod, which is invalid (`ModReviewProblem.FilesOfOtherSkin`) and cannot be
 uploaded. That is a fault of the mod, so it is fixed in its directory, not in the app, and imported again.
 
@@ -191,7 +192,7 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
   ([import-full-size-preview.md](Backlog/import-full-size-preview.md)). A variant without an image of its own uses
   the mod directory's. Other images are ignored (finding: not the preview). A mod without any image gets a preview
   created from its bundles, after the plan, in the desktop app's review (`BundlePreviewCreator`, since 2026-10-23): the
-  whole plain painting, else its largest layer, the dock card or a screen's background
+  whole plain painting, else its largest layer (a `_bj` background only when it brings no other), the dock card or a screen's background
   ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `herohrzicon`, `squareicon`, `storyicon`),
