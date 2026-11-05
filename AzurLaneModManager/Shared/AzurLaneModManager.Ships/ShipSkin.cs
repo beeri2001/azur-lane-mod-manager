@@ -29,4 +29,15 @@ public class ShipSkin
     /// The name on the Japanese server, when the skin is there.
     /// </summary>
     public string? JapaneseName { get; set; }
+
+    /// <summary>
+    /// What the game says the skin has.
+    /// </summary>
+    public List<ShipSkinFeature> Features { get; set; } = [];
+
+    /// <summary>
+    /// The painting key this skin belongs to when the game lists one skin under two keys, such as a Dual-Form skin, and this
+    /// is not the main one; null otherwise.
+    /// </summary>
+    public string? MainPaintingKey { get; set; }
 }

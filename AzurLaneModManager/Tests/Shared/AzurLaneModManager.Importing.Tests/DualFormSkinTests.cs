@@ -6,8 +6,8 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A skin the game lists twice, such as a Dual-Form skin (user, 2026-11-05): two painting keys of one ship with the same
-/// English name are one skin, and their bundles are one mod.
+/// A skin the game lists twice, such as a Dual-Form skin (user, 2026-11-05): two painting keys the game links are one skin,
+/// and their bundles are one mod, under the key the game calls the main one.
 /// </summary>
 public sealed class DualFormSkinTests
 {
@@ -24,7 +24,7 @@ public sealed class DualFormSkinTests
             [
                 new ShipSkin { Id = 705020, ShipId = SovetskySoyuz, PaintingKey = "suweiaitongmengNew", Kind = ShipSkinKind.Default, EnglishName = "Sovetsky Soyuz" },
                 new ShipSkin { Id = 705021, ShipId = SovetskySoyuz, PaintingKey = "suweiaitongmeng_2", Kind = ShipSkinKind.Skin, EnglishName = "Skyfall Agent" },
-                new ShipSkin { Id = 705022, ShipId = SovetskySoyuz, PaintingKey = "suweiaitongmeng_3", Kind = ShipSkinKind.Skin, EnglishName = "Stringed Interrogation" },
+                new ShipSkin { Id = 705022, ShipId = SovetskySoyuz, PaintingKey = "suweiaitongmeng_3", Kind = ShipSkinKind.Skin, EnglishName = "Stringed Interrogation", MainPaintingKey = "suweiaitongmeng_4" },
                 new ShipSkin { Id = 705023, ShipId = SovetskySoyuz, PaintingKey = "suweiaitongmeng_4", Kind = ShipSkinKind.Skin, EnglishName = "Stringed Interrogation" }
             ]
         },
@@ -56,7 +56,7 @@ public sealed class DualFormSkinTests
     }
 
     [Fact]
-    public void InADumpBothFormsOfASkinAreOneModUnderItsFirstKey()
+    public void InADumpBothFormsOfASkinAreOneModUnderItsMainKey()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Dump/painting/suweiaitongmeng_3_tex")
@@ -66,7 +66,7 @@ public sealed class DualFormSkinTests
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
-        Assert.Equal(["gaoxiong", "suweiaitongmeng_2", "suweiaitongmeng_3"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["gaoxiong", "suweiaitongmeng_2", "suweiaitongmeng_4"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([1, 1, 2], mods.Select(mod => mod.Files.Count));
     }
 

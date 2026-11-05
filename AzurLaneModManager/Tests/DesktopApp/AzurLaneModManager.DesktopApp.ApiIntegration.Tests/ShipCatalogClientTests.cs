@@ -41,6 +41,36 @@ public sealed class ShipCatalogClientTests
     }
 
     [Fact]
+    public async Task GetsWhatASkinHasAndItsMainPaintingKey()
+    {
+        const string json = """
+            {
+              "version": "2026-10-23",
+              "ships": [
+                {
+                  "id": 30311,
+                  "skins": [
+                    { "id": 303113, "paintingKey": "gaoxiong_3", "kind": "Skin", "features": [ "DualForm", "Live2D" ], "mainPaintingKey": "gaoxiong_4" },
+                    { "id": 303114, "paintingKey": "gaoxiong_4", "kind": "Skin", "features": [ "DualForm", "Dynamic" ] }
+                  ]
+                }
+              ]
+            }
+            """;
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await host.Services.GetRequiredService<ShipCatalogService>().ApplyAsync(new MemoryStream(Encoding.UTF8.GetBytes(json)), cancellationToken);
+        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(host.Client));
+
+        ShipData data = await client.GetShipsAsync(CreateApi(host), cancellationToken);
+
+        ShipSkin skin = Assert.Single(data.Ships).Skins[0];
+        Assert.Equal([ShipSkinFeature.DualForm, ShipSkinFeature.Live2D], skin.Features);
+        Assert.Equal("gaoxiong_4", skin.MainPaintingKey);
+    }
+
+    [Fact]
     public async Task GetsNoShipsFromAModServerThatHasNone()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();

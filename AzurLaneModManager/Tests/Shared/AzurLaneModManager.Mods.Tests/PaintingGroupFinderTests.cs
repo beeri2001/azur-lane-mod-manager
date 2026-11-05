@@ -92,13 +92,13 @@ public sealed class PaintingGroupFinderTests
     }
 
     [Theory]
-    [InlineData("gaoxiong_3_tex", "gaoxiong_3")]
-    [InlineData("gaoxiong_4", "gaoxiong_3")]
-    [InlineData("gaoxiong_4_rw_tex", "gaoxiong_3")]
+    [InlineData("gaoxiong_3_tex", "gaoxiong_4")]
+    [InlineData("gaoxiong_4", "gaoxiong_4")]
+    [InlineData("gaoxiong_3_rw_tex", "gaoxiong_4")]
     [InlineData("gaoxiong_5", "gaoxiong_5")]
     [InlineData("gaoxiong_6", "gaoxiong_6")]
     [InlineData("aidang_2", "aidang_2")]
-    public void TwoKeysOfOneShipWithOneEnglishNameAreOneSkin(string bundleName, string expectedKey)
+    public void TwoKeysTheGameLinksAreOneSkinUnderItsMainKey(string bundleName, string expectedKey)
     {
         ShipIndex ships = new ShipIndex(
         [
@@ -107,10 +107,10 @@ public sealed class PaintingGroupFinderTests
                 Id = TestShips.Takao,
                 Skins =
                 [
-                    new ShipSkin { Id = 1, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_3", Kind = ShipSkinKind.Skin, EnglishName = "One Name" },
+                    new ShipSkin { Id = 1, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_3", Kind = ShipSkinKind.Skin, EnglishName = "One Name", MainPaintingKey = "gaoxiong_4" },
                     new ShipSkin { Id = 2, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_4", Kind = ShipSkinKind.Skin, EnglishName = "One Name" },
-                    new ShipSkin { Id = 3, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_5", Kind = ShipSkinKind.Skin },
-                    new ShipSkin { Id = 4, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_6", Kind = ShipSkinKind.Skin }
+                    new ShipSkin { Id = 3, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_5", Kind = ShipSkinKind.Skin, EnglishName = "Another Name" },
+                    new ShipSkin { Id = 4, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_6", Kind = ShipSkinKind.Skin, EnglishName = "Another Name" }
                 ]
             },
             new Ship

@@ -301,13 +301,9 @@ are reference data of our own, in `FetchableResources/ships.json` at the reposit
 the public repository while it runs, as one of its fetchable resources (see "Fetchable resources" below); nothing of it
 is built into the Api (user, 2026-10-23):
 
-- The file holds a `version` (the date the data was built, kept as long as the data does not change) and the `ships`,
-  each with its game id (the ship group, such as 30311), English and Japanese name, and its `skins`: the game id (such
-  as 303114), the painting key the bundles use (`gaoxiong_4`, unique over all skins), the kind (`Default`, `Skin`,
-  `Oath`, `Retrofit`) and the English and Japanese name. A name is missing when the ship or skin is not on that server.
-  A variant such as Amagi (CV) is a ship of its own; a retrofit is a skin of its ship, as in the game's own data.
-  Enemy and story copies of ships are left out.
-- `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipData`) and `ShipDataReader`,
+- The file holds a `version` and the `ships`, each with its `skins`. Its fields and their values are described in
+  [ships.json.shape.md](../FetchableResources/ships.json.shape.md).
+- `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipSkinFeature`, `ShipData`) and `ShipDataReader`,
   which refuses a file that is not ship data (`InvalidDataException`). `AzurLaneModManager.Ships.Data` stores it in a
   database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
   ids, which stay the same across versions of the data. That database is only a copy, so a database of another schema
