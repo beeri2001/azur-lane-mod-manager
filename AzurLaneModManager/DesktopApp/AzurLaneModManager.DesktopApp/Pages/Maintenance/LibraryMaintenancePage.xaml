@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Maintenance"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.Maintenance.LibraryMaintenancePage"
+             x:DataType="viewModels:LibraryMaintenanceViewModel"
+             Title="{x:Static texts:DisplayableText+Desktop.LibraryMaintenance}"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="40,24"
+                             Spacing="14">
+            <!--#region Back and title -->
+            <!-- Windows' own back arrow is hidden (MauiProgram), so the page has one. -->
+            <HorizontalStackLayout Spacing="8">
+                <Border WidthRequest="44"
+                        HeightRequest="44"
+                        StrokeThickness="0"
+                        BackgroundColor="Transparent"
+                        SemanticProperties.Description="{x:Static texts:DisplayableText+Common.Back}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="22" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding BackCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="22"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="{x:Static texts:DisplayableText+Desktop.LibraryMaintenance}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <!--#endregion -->
+
+            <!-- A little wider than the settings' column, on the left (see SettingsPage). -->
+            <VerticalStackLayout Spacing="10"
+                                 WidthRequest="680"
+                                 HorizontalOptions="Start">
+                <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectories}"
+                       FontSize="13"
+                       TextTransform="Uppercase"
+                       CharacterSpacing="0.8"
+                       Margin="4,4,0,0"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectoriesExplanation}"
+                       FontSize="14"
+                       Margin="4,0,4,4"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+
+                <!--#region Directories -->
+                <!-- Without directories, the card says why: none, not connected, or not readable. -->
+                <Border StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="0">
+                        <Label Text="{Binding Summary}"
+                               FontSize="14"
+                               Padding="16,14">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding HasDirectories}"
+                                             Value="True">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Directories}"
+                                             Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:LeftoverDirectoryItem">
+                                    <VerticalStackLayout Spacing="2"
+                                                         Padding="16,12">
+                                        <Label Text="{Binding Name}"
+                                               FontSize="14"
+                                               MaxLines="1"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Detail}"
+                                               FontSize="12"
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <!--#endregion -->
+
+                <!--#region Delete all -->
+                <Border HeightRequest="44"
+                        Padding="20,0"
+                        StrokeThickness="0"
+                        HorizontalOptions="End"
+                        IsVisible="{Binding HasDirectories}"
+                        IsEnabled="{Binding CanDelete}"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteLight}, Dark={x:Static theme:AppColors.SelectionDeleteDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding DeleteAllCommand}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{x:Static theme:AppIcons.Trash2}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="16"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteTextLight}, Dark={x:Static theme:AppColors.SelectionDeleteTextDark}}" />
+                        <Label Text="{Binding DeleteText}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteTextLight}, Dark={x:Static theme:AppColors.SelectionDeleteTextDark}}" />
+                    </HorizontalStackLayout>
+                </Border>
+                <!--#endregion -->
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

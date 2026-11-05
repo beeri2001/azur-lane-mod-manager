@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:gestures="clr-namespace:AzurLaneModManager.DesktopApp.Gestures"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Library"
+             xmlns:views="clr-namespace:AzurLaneModManager.DesktopApp.Views"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.Library.ModLibraryPage"
+             x:DataType="viewModels:ModLibraryViewModel"
+             Title="{x:Static texts:DisplayableText+Desktop.ModLibrary}"
+             NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <!--#region Mod card template -->
+        <DataTemplate x:Key="ModCardTemplate"
+                      x:DataType="uiViewModels:ModCard">
+            <!-- The card is as wide as its column; its preview has the shape every card's has, in both apps (a saved
+                 preview position must look the same everywhere). The text area has a fixed height, so the cards of a row
+                 are equally tall. A click, a Ctrl+click and a Shift+click each run their command (the app's own
+                 ClickGestureRecognizer), and holding the card down selects it (LongPressGestureRecognizer). While cards are selected,
+                 each card has a check circle, and the ones not selected are dimmed. A selected card has a ring around it:
+                 every card lies in a frame a little larger than itself, see-through until the card is selected, so the
+                 card keeps its size. The frame's corners are a little tighter than the card's plus the frame, so no page
+                 shows through between the two in the corners. -->
+            <Border Padding="4"
+                    StrokeThickness="0"
+                    BackgroundColor="Transparent">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="19" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <gestures:ClickGestureRecognizer Command="{Binding ClickCardCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                     ControlCommand="{Binding ToggleCardCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                     ShiftCommand="{Binding SelectRangeCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                     CommandParameter="{Binding}" />
+                    <gestures:LongPressGestureRecognizer Command="{Binding SelectCardCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                                         CommandParameter="{Binding}" />
+                </Border.GestureRecognizers>
+
+                <!--#region Selected or dimmed -->
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding IsSelected}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SelectionRingLight}, Dark={x:Static theme:AppColors.SelectionRingDark}}" />
+                    </DataTrigger>
+                    <MultiTrigger TargetType="Border">
+                        <MultiTrigger.Conditions>
+                            <BindingCondition Binding="{Binding IsSelected}"
+                                              Value="False" />
+                            <BindingCondition Binding="{Binding IsSelecting, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}"
+                                              Value="True" />
+                        </MultiTrigger.Conditions>
+                        <Setter Property="Opacity" Value="{x:Static theme:AppColors.SelectionUnselectedOpacity}" />
+                    </MultiTrigger>
+                </Border.Triggers>
+                <!--#endregion -->
+
+                <!-- The card's background is on the grid inside, not on this border: clipped together with the preview,
+                     it does not show as a light line along the rounded edge against the ring. -->
+                <Border Padding="0"
+                        StrokeThickness="0"
+                        BackgroundColor="Transparent">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Grid RowDefinitions="Auto,72"
+                          BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                        <uiViews:AspectRatioView Grid.Row="0"
+                                                 HeightPerWidth="{x:Static uiViewModels:ModCard.PreviewHeightPerWidth}">
+                            <uiViews:ModPreviewView />
+                        </uiViews:AspectRatioView>
+                        <uiViews:ModCardTextView Grid.Row="1" />
+
+                        <!--#region Check circle -->
+                        <Border Grid.Row="0"
+                                Margin="10"
+                                WidthRequest="26"
+                                HeightRequest="26"
+                                HorizontalOptions="Start"
+                                VerticalOptions="Start"
+                                StrokeThickness="2"
+                                Stroke="{x:Static theme:AppColors.SelectionCheckEdge}"
+                                BackgroundColor="{x:Static theme:AppColors.SelectionCheckEmpty}"
+                                IsVisible="{Binding IsSelecting, Source={RelativeSource AncestorType={x:Type viewModels:ModLibraryViewModel}}, x:DataType=viewModels:ModLibraryViewModel}">
+                            <Border.StrokeShape>
+                                <Ellipse />
+                            </Border.StrokeShape>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding IsSelected}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.AccentAction}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{x:Static theme:AppIcons.Check}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="16"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   IsVisible="{Binding IsSelected}" />
+                        </Border>
+                        <!--#endregion -->
+                    </Grid>
+                </Border>
+            </Border>
+        </DataTemplate>
+        <!--#endregion -->
+
+        <Style x:Key="BarButton"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterButtonBackground"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="20" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,Auto,*"
+              RowSpacing="16"
+              Padding="32,24,32,0">
+            <!--#region Title and import -->
+            <!-- As tall as the selection bar that takes its place, so the cards do not move when selecting starts. -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,Auto"
+                  HeightRequest="56">
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid"
+                                 Binding="{Binding IsSelecting}"
+                                 Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </Grid.Triggers>
+                <Label Grid.Column="0"
+                       Text="{x:Static texts:DisplayableText+Desktop.ModLibrary}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+                <Border Grid.Column="1"
+                        HeightRequest="40"
+                        Padding="18,0"
+                        StrokeThickness="0"
+                        BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenImportCommand}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{x:Static theme:AppIcons.FolderInput}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="18"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               VerticalOptions="Center" />
+                        <Label Text="{x:Static texts:DisplayableText+Desktop.Import}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+            <!--#endregion -->
+
+            <!--#region Selection bar -->
+            <!-- Instead of the title while cards are selected, tinted as the home page's library tile: how many are
+                 selected, Select all, Add tag (which becomes a box for the tag with Add and Cancel), Export, Delete, and
+                 stop selecting. Nothing in it can be used while a tag is added or mods are deleted. -->
+            <Border Grid.Row="0"
+                    HeightRequest="56"
+                    Padding="18,0,8,0"
+                    StrokeThickness="0"
+                    IsVisible="{Binding IsSelecting}"
+                    IsEnabled="{Binding IsBarEnabled}"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentTileLight}, Dark={x:Static theme:AppColors.AccentTileDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
+                      ColumnSpacing="8">
+                    <Label Text="{Binding SelectedText}"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.BodyTextLight}, Dark={x:Static theme:AppColors.BodyTextDark}}" />
+                    <Border Grid.Column="1"
+                            Style="{StaticResource BarButton}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectAllCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{Binding SelectAllText}"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconLight}, Dark={x:Static theme:AppColors.AccentIconDark}}" />
+                    </Border>
+
+                    <!--#region Add tag -->
+                    <Border Grid.Column="2"
+                            Style="{StaticResource BarButton}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding IsAddingTag}"
+                                         Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding StartAddingTagCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static theme:AppIcons.Tag}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.AddTag}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <HorizontalStackLayout Grid.Column="2"
+                                           Spacing="6"
+                                           IsVisible="{Binding IsAddingTag}">
+                        <Border HeightRequest="40"
+                                WidthRequest="200"
+                                Padding="12,0"
+                                StrokeThickness="0"
+                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Entry x:Name="TagEntry"
+                                   Text="{Binding NewTag}"
+                                   Placeholder="{x:Static texts:DisplayableText+DesktopLibrary.TagPlaceholder}"
+                                   ReturnCommand="{Binding AddTagCommand}"
+                                   BackgroundColor="Transparent"
+                                   FontSize="14"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <Border Style="{StaticResource BarButton}"
+                                BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AddTagCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Add}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}" />
+                        </Border>
+                        <Border Style="{StaticResource BarButton}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CancelAddingTagCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Cancel}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        </Border>
+                    </HorizontalStackLayout>
+                    <!--#endregion -->
+
+                    <Border Grid.Column="3"
+                            Style="{StaticResource BarButton}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ExportSelectedCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static theme:AppIcons.FolderOutput}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+                            <Label Text="{x:Static texts:DisplayableText+Export.Open}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Grid.Column="4"
+                            Style="{StaticResource BarButton}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteLight}, Dark={x:Static theme:AppColors.SelectionDeleteDark}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DeleteSelectedCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static theme:AppIcons.Trash2}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteTextLight}, Dark={x:Static theme:AppColors.SelectionDeleteTextDark}}" />
+                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Delete}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteTextLight}, Dark={x:Static theme:AppColors.SelectionDeleteTextDark}}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Label Grid.Column="5"
+                           Text="{x:Static theme:AppIcons.X}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="20"
+                           WidthRequest="40"
+                           HeightRequest="40"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
+                           SemanticProperties.Description="{x:Static texts:DisplayableText+DesktopLibrary.StopSelecting}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ClearSelectionCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+            </Border>
+            <!--#endregion -->
+
+            <!--#region Search and filters -->
+            <!-- The search box is at most as wide as the design's and gives up width first in a small window; the filters
+                 follow it. The number of mods stands inside the search box. -->
+            <Grid Grid.Row="1"
+                  ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="10"
+                  MaximumWidthRequest="800"
+                  HorizontalOptions="Start">
+                <Border Grid.Column="0"
+                        HeightRequest="40"
+                        Padding="16,0"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SearchBackgroundLight}, Dark={x:Static theme:AppColors.SearchBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="{x:Static theme:AppIcons.Search}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="18"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        <Entry Grid.Column="1"
+                               Placeholder="{x:Static texts:DisplayableText+ModList.SearchPlaceholder}"
+                               BackgroundColor="Transparent"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               ClearButtonVisibility="WhileEditing"
+                               Text="{Binding Filters.SearchText}" />
+                        <Label Grid.Column="2"
+                               Text="{Binding Filters.ResultSummary}"
+                               FontSize="12"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1"
+                        Style="{StaticResource FilterButtonBackground}">
+                    <uiViews:FilterButtonView BindingContext="{Binding Filters.TypeFilter}" />
+                </Border>
+                <Border Grid.Column="2"
+                        Style="{StaticResource FilterButtonBackground}">
+                    <uiViews:FilterButtonView BindingContext="{Binding Filters.SubTypeFilter}" />
+                </Border>
+            </Grid>
+            <!--#endregion -->
+
+            <!--#region Mod cards -->
+            <CollectionView x:Name="CardList"
+                            Grid.Row="2"
+                            ItemsSource="{Binding Cards}"
+                            ItemTemplate="{StaticResource ModCardTemplate}"
+                            SizeChanged="OnCardListSizeChanged">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout x:Name="CardLayout"
+                                     Orientation="Vertical"
+                                     Span="4"
+                                     HorizontalItemSpacing="14"
+                                     VerticalItemSpacing="14" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24"
+                             Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+            <!--#endregion -->
+
+            <!--#region Instead of the cards: why there are none, or that it is not connected -->
+            <!-- Over the empty list, not its EmptyView: on Windows the CollectionView did not draw that. -->
+            <Grid Grid.Row="2"
+                  IsVisible="{Binding HasNoCards}">
+                <Label Text="{Binding EmptyText}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsNotConnected}"
+                                     Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <VerticalStackLayout HorizontalOptions="Center"
+                                     VerticalOptions="Center"
+                                     Spacing="10"
+                                     IsVisible="{Binding IsNotConnected}">
+                    <Label Text="{x:Static theme:AppIcons.Server}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="40"
+                           HorizontalOptions="Center"
+                           TextColor="{x:Static theme:AppColors.StatusWarning}" />
+                    <Label Text="{Binding NotConnectedTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="{Binding NotConnectedHint}"
+                           FontSize="14"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                    <Border HeightRequest="40"
+                            Padding="18,0"
+                            Margin="0,8,0,0"
+                            HorizontalOptions="Center"
+                            StrokeThickness="0"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SearchAgainCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static theme:AppIcons.RefreshCw}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="16"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   VerticalOptions="Center" />
+                            <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.SearchAgain}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{x:Static theme:AppColors.OnAccent}"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Grid>
+            <!--#endregion -->
+        </Grid>
+
+        <uiViews:FilterChooserView BindingContext="{Binding Filters.Chooser}" />
+        <views:ModExportDialogView BindingContext="{Binding ExportDialog}" />
+    </Grid>
+</ContentPage>

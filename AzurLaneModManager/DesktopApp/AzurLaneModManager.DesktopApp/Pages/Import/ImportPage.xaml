@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The import's start: a large area to drop a directory or a file on, with buttons to choose one instead. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Import"
+             x:Class="AzurLaneModManager.DesktopApp.Pages.Import.ImportPage"
+             x:DataType="viewModels:ImportViewModel"
+             Title="{x:Static texts:DisplayableText+Desktop.ImportMods}"
+             NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <!--#region Styles -->
+        <Style x:Key="ChooseButton"
+               TargetType="Border">
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Padding" Value="20,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--#endregion -->
+
+        <!--#region Templates -->
+        <DataTemplate x:Key="FailedUploadTemplate"
+                      x:DataType="viewModels:FailedUploadItem">
+            <Grid ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="10">
+                <BoxView Grid.Column="0"
+                         WidthRequest="10"
+                         HeightRequest="10"
+                         CornerRadius="5"
+                         VerticalOptions="Center"
+                         Color="{x:Static theme:AppColors.StatusWarning}" />
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="1"
+                                     VerticalOptions="Center">
+                    <Label Text="{Binding Name}"
+                           FontSize="14"
+                           LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Reason}"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                </VerticalStackLayout>
+                <Border Grid.Column="2"
+                        Style="{StaticResource ChooseButton}"
+                        HeightRequest="32"
+                        Padding="14,0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ForgetCommand, Source={RelativeSource AncestorType={x:Type viewModels:ImportViewModel}}, x:DataType=viewModels:ImportViewModel}"
+                                              CommandParameter="{Binding}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static texts:DisplayableText+Import.Forget}"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                           VerticalOptions="Center" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="UnfinishedUploadTemplate"
+                      x:DataType="viewModels:UnfinishedUploadItem">
+            <Grid ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="10">
+                <BoxView Grid.Column="0"
+                         WidthRequest="10"
+                         HeightRequest="10"
+                         CornerRadius="5"
+                         VerticalOptions="Center"
+                         Color="{x:Static theme:AppColors.StatusWarning}" />
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="1"
+                                     VerticalOptions="Center">
+                    <Label Text="{Binding Name}"
+                           FontSize="14"
+                           LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Details}"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                </VerticalStackLayout>
+                <Border Grid.Column="2"
+                        Style="{StaticResource ChooseButton}"
+                        HeightRequest="32"
+                        Padding="14,0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding UnfinishedUploads.DropCommand, Source={RelativeSource AncestorType={x:Type viewModels:ImportViewModel}}, x:DataType=viewModels:ImportViewModel}"
+                                              CommandParameter="{Binding}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static texts:DisplayableText+Import.Drop}"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                           VerticalOptions="Center" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <!--#endregion -->
+    </ContentPage.Resources>
+
+    <!-- The drop area takes the page's height; with mods not uploaded or unfinished uploads to list, it takes only what
+         it needs, and the lists take the rest and scroll. -->
+    <Grid RowDefinitions="Auto,*,Auto,Auto"
+          RowSpacing="20"
+          Padding="32,24,32,24">
+        <Grid.Triggers>
+            <DataTrigger TargetType="Grid"
+                         Binding="{Binding HasLists}"
+                         Value="True">
+                <Setter Property="RowDefinitions" Value="Auto,Auto,Auto,*" />
+            </DataTrigger>
+        </Grid.Triggers>
+
+        <!--#region Title -->
+        <VerticalStackLayout Grid.Row="0"
+                             Spacing="4">
+            <Label Text="{x:Static texts:DisplayableText+Desktop.ImportMods}"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+            <Label Text="{x:Static texts:DisplayableText+Import.Intro}"
+                   FontSize="14"
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </VerticalStackLayout>
+        <!--#endregion -->
+
+        <!--#region Drop area -->
+        <!-- The code-behind takes what is dropped from the Explorer and hands its path to the view model. -->
+        <Border Grid.Row="1"
+                Padding="24"
+                StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <DropGestureRecognizer DragOver="OnDragOver"
+                                       Drop="OnDrop" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="14"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center">
+                <Border WidthRequest="72"
+                        HeightRequest="72"
+                        HorizontalOptions="Center"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconTintLight}, Dark={x:Static theme:AppColors.AccentIconTintDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="22" />
+                    </Border.StrokeShape>
+                    <Label Text="{x:Static theme:AppIcons.FolderInput}"
+                           FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                           FontSize="36"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconLight}, Dark={x:Static theme:AppColors.AccentIconDark}}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="{x:Static texts:DisplayableText+Import.DropHere}"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="{x:Static texts:DisplayableText+Import.DropHint}"
+                       FontSize="14"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+
+                <!--#region Choose buttons -->
+                <HorizontalStackLayout Spacing="12"
+                                       Padding="0,8,0,0"
+                                       HorizontalOptions="Center">
+                    <Border Style="{StaticResource ChooseButton}"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseDirectoryCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Import.ChooseDirectory}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Border Style="{StaticResource ChooseButton}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseFileCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Import.ChooseFile}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                               VerticalOptions="Center" />
+                    </Border>
+                </HorizontalStackLayout>
+                <!--#endregion -->
+            </VerticalStackLayout>
+        </Border>
+        <!--#endregion -->
+
+        <!-- A status colour is on a dot beside the text, never on the text itself. -->
+        <VerticalStackLayout Grid.Row="2"
+                             Spacing="8">
+            <!--#region Reading and problems -->
+            <HorizontalStackLayout Spacing="10"
+                                   IsVisible="{Binding IsReading}">
+                <ActivityIndicator IsRunning="{Binding IsReading}"
+                                   WidthRequest="18"
+                                   HeightRequest="18"
+                                   Color="{x:Static theme:AppColors.AccentAction}" />
+                <VerticalStackLayout Spacing="2"
+                                     VerticalOptions="Center">
+                    <Label Text="{Binding ReadingText}"
+                           FontSize="14" />
+                    <Label Text="{Binding ReadingProgressText}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
+                           IsVisible="{Binding HasReadingProgress}" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="10"
+                                   IsVisible="{Binding HasProblem}">
+                <BoxView WidthRequest="10"
+                         HeightRequest="10"
+                         CornerRadius="5"
+                         VerticalOptions="Center"
+                         Color="{x:Static theme:AppColors.StatusProblem}" />
+                <Label Text="{Binding Problem}"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <!--#endregion -->
+
+            <!--#region How the last upload went -->
+            <HorizontalStackLayout Spacing="10"
+                                   IsVisible="{Binding HasUploadResult}">
+                <BoxView WidthRequest="10"
+                         HeightRequest="10"
+                         CornerRadius="5"
+                         VerticalOptions="Center"
+                         Color="{Binding UploadResultColor}" />
+                <Label Text="{Binding UploadResult}"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <!--#endregion -->
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="3"
+                    IsVisible="{Binding HasLists}">
+            <VerticalStackLayout Spacing="12">
+                <!--#region Not uploaded -->
+                <Border Padding="16,12"
+                        StrokeThickness="0"
+                        IsVisible="{Binding HasFailedUploads}"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="2">
+                                <Label Text="{x:Static texts:DisplayableText+Import.NotUploadedTitle}"
+                                       FontSize="15"
+                                       FontAttributes="Bold" />
+                                <Label Text="{x:Static texts:DisplayableText+Import.NotUploadedIntro}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1"
+                                    Style="{StaticResource ChooseButton}"
+                                    HeightRequest="36"
+                                    Padding="16,0"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding CheckAgainCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static texts:DisplayableText+Import.ReviewNotUploaded}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{x:Static theme:AppColors.OnAccent}"
+                                       VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                        <VerticalStackLayout Spacing="10"
+                                             BindableLayout.ItemsSource="{Binding FailedUploads}"
+                                             BindableLayout.ItemTemplate="{StaticResource FailedUploadTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
+                <!--#endregion -->
+
+                <!--#region Unfinished uploads -->
+                <Border Padding="16,12"
+                        StrokeThickness="0"
+                        IsVisible="{Binding UnfinishedUploads.HasUploads}"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Import.UnfinishedTitle}"
+                                   FontSize="15"
+                                   FontAttributes="Bold" />
+                            <Label Text="{x:Static texts:DisplayableText+Import.UnfinishedIntro}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="10"
+                                             BindableLayout.ItemsSource="{Binding UnfinishedUploads.Uploads}"
+                                             BindableLayout.ItemTemplate="{StaticResource UnfinishedUploadTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
+                <!--#endregion -->
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

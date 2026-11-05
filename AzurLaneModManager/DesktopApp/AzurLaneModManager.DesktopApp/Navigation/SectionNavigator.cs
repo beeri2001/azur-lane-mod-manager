@@ -1,4 +1,7 @@
 using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.DesktopApp.Pages.Home;
+using AzurLaneModManager.DesktopApp.Pages.Import;
+using AzurLaneModManager.DesktopApp.Pages.Library;
 
 namespace AzurLaneModManager.DesktopApp.Navigation;
 

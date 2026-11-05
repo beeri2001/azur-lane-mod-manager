@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using AzurLaneModManager.DesktopApp.Navigation;
+using AzurLaneModManager.DesktopApp.ViewModels.Home;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
