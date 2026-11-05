@@ -250,6 +250,30 @@ public static partial class DisplayableText
         public static string ExcludedCount(int count) =>
             $"{count} excluded";
 
+        public const string SourceDirectoryTitle = "Source directory";
+        public const string OpenInExplorer = "Open in Explorer";
+        public const string Reimport = "Import again";
+        public const string ReimportConfirmTitle = "Import this directory again?";
+        public const string ReimportAccept = "Reimport";
+        public const string SourceDirectoryNotOpenedTitle = "The directory could not be opened";
+
+        /// <summary>
+        /// Which directory importing a mod again reads, which can be the one above the mod's own.
+        /// </summary>
+        public static string ReimportHint(string directory) =>
+            $"Reads {directory} again and replaces every mod from it. Changes made to them here are lost.";
+
+        /// <summary>
+        /// Every mod importing a directory again removes from the review and every mod it adds, by name.
+        /// </summary>
+        public static string ReimportConfirmation(string directory, IReadOnlyList<string> removedNames, IReadOnlyList<string> importedNames)
+        {
+            string removed = string.Join('\n', removedNames.Select(name => $"• {name}"));
+            string imported = importedNames.Count == 0 ? "None: it holds no mods any more." : string.Join('\n', importedNames.Select(name => $"• {name}"));
+
+            return $"{directory}\n\nRemoved, with any changes made to them here ({removedNames.Count}):\n{removed}\n\nImported again ({importedNames.Count}):\n{imported}";
+        }
+
         /// <summary>
         /// The line in the review's bottom bar: "11 of 14 mods will be uploaded · 2 need a look · 1 cannot be uploaded yet".
         /// </summary>

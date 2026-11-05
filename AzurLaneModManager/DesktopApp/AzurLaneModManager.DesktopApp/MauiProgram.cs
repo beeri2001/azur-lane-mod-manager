@@ -153,6 +153,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(new CreatedPreviewStorage(storageLocations.CreatedPreviewsDirectory, new PngWriter()));
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<ReviewedModFilter>();
+        builder.Services.AddSingleton<ReimportScope>();
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<DroppedPathReader>();
         // A pasted picture is a file until its edit is done with it, in MAUI's cache; what an earlier run left goes now.

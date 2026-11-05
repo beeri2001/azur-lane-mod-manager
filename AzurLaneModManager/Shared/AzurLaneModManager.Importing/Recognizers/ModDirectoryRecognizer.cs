@@ -31,7 +31,7 @@ internal sealed class ModDirectoryRecognizer : IDirectoryRecognizer
         string name = ModNameRules.RemoveTags(modDirectory.Name);
         ScannedFile? preview = _modDirectoryReader.ChoosePreview(modDirectory);
 
-        plan.AddMod(ProposedMod.Factory.Create(name, shape.Bundles, preview?.Path, modDirectory.Path, ModLayout.ModDirectory));
+        plan.AddMod(ProposedMod.Factory.Create(name, shape.Bundles, preview?.Path, modDirectory.Path, ModLayout.ModDirectory, modDirectory.Path));
 
         _modDirectoryReader.ReportUnusedImages(modDirectory, preview, plan);
         _modDirectoryReader.ReportLeftovers(shape, plan);

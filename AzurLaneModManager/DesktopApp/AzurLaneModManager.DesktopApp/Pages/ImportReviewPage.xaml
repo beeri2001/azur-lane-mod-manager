@@ -666,6 +666,44 @@
                     </Border>
                     <!--#endregion -->
 
+                    <!--#region Its source directory: to look at it, and to read it again once it is fixed -->
+                    <Border Style="{StaticResource Card}"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{x:Static texts:DisplayableText+Import.SourceDirectoryTitle}"
+                                   Style="{StaticResource SecondaryLabel}" />
+                            <HorizontalStackLayout Spacing="10">
+                                <Border Style="{StaticResource SecondaryButton}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenSourceDirectoryCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{x:Static texts:DisplayableText+Import.OpenInExplorer}"
+                                           Style="{StaticResource SecondaryButtonText}" />
+                                </Border>
+                                <Border Style="{StaticResource SecondaryButton}"
+                                        IsVisible="{Binding SelectedMod.CanReimport}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding IsReimporting}"
+                                                     Value="True">
+                                            <Setter Property="Opacity" Value="0.45" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ReimportCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{x:Static texts:DisplayableText+Import.Reimport}"
+                                           Style="{StaticResource SecondaryButtonText}" />
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding SelectedMod.ReimportHint}"
+                                   Style="{StaticResource SecondaryLabel}"
+                                   IsVisible="{Binding SelectedMod.CanReimport}"
+                                   LineBreakMode="CharacterWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!--#endregion -->
+
                     <!--#region Fields -->
                     <Border Style="{StaticResource Card}"
                             Padding="14">
@@ -860,6 +898,11 @@
                     <Label Text="{Binding CreatingPreviewsText}"
                            Style="{StaticResource SecondaryLabel}"
                            IsVisible="{Binding IsCreatingPreviews}" />
+                    <!-- So does a directory being read again. -->
+                    <Label Text="{Binding ReimportingText}"
+                           Style="{StaticResource SecondaryLabel}"
+                           LineBreakMode="MiddleTruncation"
+                           IsVisible="{Binding IsReimporting}" />
                 </VerticalStackLayout>
                 <Border Grid.Column="1"
                         Style="{StaticResource SecondaryButton}"

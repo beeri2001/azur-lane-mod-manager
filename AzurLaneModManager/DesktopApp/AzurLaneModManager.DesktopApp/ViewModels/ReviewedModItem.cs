@@ -149,6 +149,17 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public string SourcePath => Mod.ProposedMod.SourcePath;
 
     /// <summary>
+    /// Whether the mod can be imported again from its directory (<see cref="ProposedMod.ReimportDirectoryPath"/>).
+    /// </summary>
+    public bool CanReimport => Mod.ProposedMod.ReimportDirectoryPath is not null;
+
+    /// <summary>
+    /// What importing the mod again reads and replaces; empty when it cannot be imported again.
+    /// </summary>
+    public string ReimportHint =>
+        Mod.ProposedMod.ReimportDirectoryPath is string directory ? DisplayableText.Import.ReimportHint(directory) : string.Empty;
+
+    /// <summary>
     /// "skin, live2d · 7 files", or that it has no category yet.
     /// </summary>
     public string Details =>
