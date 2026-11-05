@@ -1,7 +1,7 @@
 # AzurLaneModManager: rules for Claude Code
 
-This file is for Claude Code sessions working in this repository, both local and in the cloud. It holds the rules the
-code must follow, and how a cloud session works on a task.
+This file is for Claude Code sessions working in this repository. It holds the rules the code must follow, and how a
+session works on a task.
 
 ## The solution
 
@@ -12,24 +12,16 @@ code must follow, and how a cloud session works on a task.
 - `MobileApp/*`: `net10.0-android` (MAUI). Needs the Android SDK and a JDK.
 - `DesktopApp/*`: the desktop client.
 - `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
-  `Planning/Tasks/` holds the technical plans for tasks handed to cloud sessions.
+  `Planning/Tasks/` holds the technical plans worked out for larger tasks.
 - `Directory.Build.props` sets `TreatWarningsAsErrors=true`: a single warning fails the build. Suppress a specific
   warning only where it is raised, with a comment saying why. It also generates the documentation file, so a doc comment
   whose cref or param tag points at nothing fails the build.
 
-## Working in a cloud session
+## Working on a task
 
-- Your task is a file in `Planning/Tasks/`. Read it fully before starting. Its "Decisions" section is settled: do not
+- When a task has a plan in `Planning/Tasks/`, read it fully before starting. Its "Decisions" section is settled: do not
   change those decisions. If something in the task is unclear, contradicts the code, or needs a design decision the file
   does not make, stop and ask instead of guessing.
-- The cloud machine has no Android SDK, so do not build the whole solution and do not build `MobileApp/*` projects.
-  Build and test only the projects named in the task, for example
-  `dotnet build AzurLaneModManager/Shared/AzurLaneModManager.Mods` and
-  `dotnet test --project AzurLaneModManager/Tests/Shared/AzurLaneModManager.Mods.Tests`. Do not change `MobileApp/*`
-  code unless the task says so.
-- Work on the branch the task names (`cloud/feature/<name>`), created from `cloud/develop`, the base branch for all
-  cloud work. Push that branch; do not merge it into `cloud/develop`, `develop` or `main`, and do not open a pull request
-  unless asked.
 - Every commit must build on its own (not only the last one), and no commit contains temporary logging, experiments or
   commented-out code.
 - Finish with the task's "Done when" checks passing and zero warnings, then report what you did, anything you could not
