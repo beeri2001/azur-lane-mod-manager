@@ -142,9 +142,9 @@ public sealed class ModExportDialogViewModel : ViewModelBase
         // Before the first export, the user's Downloads directory.
         _destinationDirectory = _settingsStore.Read(Setting.ExportDirectory)
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), DownloadsDirectoryName);
-        BrowseCommand = CreateAsyncCommand("Choosing where to export to", BrowseAsync);
-        CancelCommand = CreateCommand("Cancelling an export", () => IsOpen = false);
-        _exportCommand = CreateAsyncCommand("Exporting mods", ExportAsync, () => CanExport);
+        BrowseCommand = CreateAsyncCommand(DisplayableText.Actions.Export.ChooseDestination, BrowseAsync);
+        CancelCommand = CreateCommand(DisplayableText.Actions.Export.Cancel, () => IsOpen = false);
+        _exportCommand = CreateAsyncCommand(DisplayableText.Actions.Export.ExportMods, ExportAsync, () => CanExport);
     }
 
     /// <summary>

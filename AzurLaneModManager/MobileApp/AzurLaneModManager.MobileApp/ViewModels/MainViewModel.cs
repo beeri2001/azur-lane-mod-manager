@@ -142,20 +142,20 @@ public sealed class MainViewModel : ViewModelBase
         _updateCard = updateCard;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
-        AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
-        _openGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch, () => _isGameInstalled);
-        OpenModLibraryCommand = CreateAsyncCommand("Opening the mod library", _navigationService.PushAsync<ModListViewModel>);
-        OpenSettingsCommand = CreateAsyncCommand("Opening the settings", _navigationService.PushAsync<SettingsViewModel>);
+        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Home.Start, AppearAsync);
+        _openGameCommand = CreateCommand(DisplayableText.Actions.Home.OpenAzurLane, _gameLauncher.Launch, () => _isGameInstalled);
+        OpenModLibraryCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenModLibrary, _navigationService.PushAsync<ModListViewModel>);
+        OpenSettingsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenSettings, _navigationService.PushAsync<SettingsViewModel>);
 
         ShizukuCard = new StatusCard(
             DisplayableText.Home.ShizukuTitle,
-            CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync));
+            CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, _shizukuFormLauncher.ShowAsync));
         ApiCard = new StatusCard(
             DisplayableText.Home.ApiTitle,
-            CreateAsyncCommand("Tapping the mod server's status", TapApiCardAsync));
+            CreateAsyncCommand(DisplayableText.Actions.Home.TapModServerStatus, TapApiCardAsync));
         SyncCard = new StatusCard(
             DisplayableText.Home.SyncTitle,
-            CreateAsyncCommand("Syncing the library", SyncAsync));
+            CreateAsyncCommand(DisplayableText.Actions.Home.SyncLibrary, SyncAsync));
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);

@@ -554,21 +554,21 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _previewEditorViewModel = previewEditorViewModel;
         _errorReporter = errorReporter;
 
-        _openPreviewEditorCommand = CreateAsyncCommand("Opening the preview editor", OpenPreviewEditorAsync, CanOpenEditor);
-        _pastePreviewCommand = CreateAsyncCommand("Pasting a mod's preview from the clipboard", PastePreviewAsync, () => _canPastePreview);
-        _backCommand = CreateAsyncCommand("Leaving the mod details", GoBackAsync, () => IsEditable);
-        _saveCommand = CreateAsyncCommand("Saving the mod's details", SaveAsync, CanSave);
-        _saveAsNewCommand = CreateAsyncCommand("Saving the mod's details as a new mod", SaveAsNewAsync, CanSaveAsNew);
-        _discardCommand = CreateCommand("Discarding the changes to a mod", Discard, () => IsEditable);
-        _deleteCommand = CreateAsyncCommand("Deleting a mod", DeleteAsync, () => IsEditable);
-        AddTagCommand = CreateCommand("Adding a tag", AddTag);
-        RemoveTagCommand = CreateCommand<string>("Removing a tag", RemoveTag);
-        ChooseNewFilesCommand = CreateAsyncCommand("Choosing files to add to a mod", ChooseNewFilesAsync);
-        RemoveFileCommand = CreateCommand<GameFileRow>("Removing a mod's file", RemoveFile);
-        ChooseUnusedFilesCommand = CreateAsyncCommand("Choosing unused files to add to a mod", ChooseUnusedFilesAsync);
-        RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>("Removing a mod's unused file", RemoveUnusedFile);
-        ChoosePreviewCommand = CreateAsyncCommand("Choosing a mod's preview", ChoosePreviewAsync);
-        RemovePreviewCommand = CreateCommand("Removing a mod's preview", RemovePreview);
+        _openPreviewEditorCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.OpenPreviewEditor, OpenPreviewEditorAsync, CanOpenEditor);
+        _pastePreviewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.PastePreview, PastePreviewAsync, () => _canPastePreview);
+        _backCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Leave, GoBackAsync, () => IsEditable);
+        _saveCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Save, SaveAsync, CanSave);
+        _saveAsNewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.SaveAsNewMod, SaveAsNewAsync, CanSaveAsNew);
+        _discardCommand = CreateCommand(DisplayableText.Actions.ModDetails.DiscardChanges, Discard, () => IsEditable);
+        _deleteCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Delete, DeleteAsync, () => IsEditable);
+        AddTagCommand = CreateCommand(DisplayableText.Actions.ModDetails.AddTag, AddTag);
+        RemoveTagCommand = CreateCommand<string>(DisplayableText.Actions.ModDetails.RemoveTag, RemoveTag);
+        ChooseNewFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseFilesToAdd, ChooseNewFilesAsync);
+        RemoveFileCommand = CreateCommand<GameFileRow>(DisplayableText.Actions.ModDetails.RemoveFile, RemoveFile);
+        ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
+        RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>(DisplayableText.Actions.ModDetails.RemoveUnusedFile, RemoveUnusedFile);
+        ChoosePreviewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChoosePreview, ChoosePreviewAsync);
+        RemovePreviewCommand = CreateCommand(DisplayableText.Actions.ModDetails.RemovePreview, RemovePreview);
         Ships = new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
         Ships.Changed += OnShipsChosen;
 

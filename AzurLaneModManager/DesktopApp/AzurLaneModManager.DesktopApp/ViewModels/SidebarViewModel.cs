@@ -34,7 +34,7 @@ public sealed class SidebarViewModel : ViewModelBase
         _sectionNavigator = sectionNavigator;
 
         ModServerCard = modServerCard.Card;
-        ICommand selectCommand = CreateAsyncCommand<SidebarItem>("Opening a section", OpenSectionAsync);
+        ICommand selectCommand = CreateAsyncCommand<SidebarItem>(DisplayableText.Actions.Navigation.OpenSection, OpenSectionAsync);
         Items =
         [
             new SidebarItem(DesktopSection.Home, DisplayableText.Desktop.Home, AppIcons.House, selectCommand),

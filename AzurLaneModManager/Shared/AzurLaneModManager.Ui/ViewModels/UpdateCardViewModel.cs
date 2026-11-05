@@ -70,8 +70,8 @@ public sealed class UpdateCardViewModel : ViewModelBase
         _discovery = discovery;
         _launcher = launcher;
 
-        Card = new StatusCard(DisplayableText.Updates.Title, CreateAsyncCommand("Opening the update's page", OpenAsync));
-        ToggleSkipVersionCommand = CreateCommand("Skipping a version", ToggleSkipVersion);
+        Card = new StatusCard(DisplayableText.Updates.Title, CreateAsyncCommand(DisplayableText.Actions.Updates.OpenPage, OpenAsync));
+        ToggleSkipVersionCommand = CreateCommand(DisplayableText.Actions.Updates.SkipVersion, ToggleSkipVersion);
 
         // The view model lives as long as the app, so the subscription is never removed.
         eventBus.Subscribe<UpdateStatusChanged>(change => Show(change.Status), EventDelivery.OnMainThread);

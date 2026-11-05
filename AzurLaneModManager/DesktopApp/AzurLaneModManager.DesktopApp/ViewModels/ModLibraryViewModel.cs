@@ -254,20 +254,20 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
         Filters = new ModFilters(modSearch, errorReporter);
         Filters.Changed += OnFiltersChanged;
-        LoadCommand = CreateAsyncCommand("Loading the mod library", LoadAsync);
-        ClickCardCommand = CreateAsyncCommand<ModCard>("Clicking a mod", ClickCardAsync);
-        ToggleCardCommand = CreateCommand<ModCard>("Selecting or deselecting a mod", ToggleSelection);
-        SelectRangeCommand = CreateCommand<ModCard>("Selecting a range of mods", SelectRange);
-        SelectCardCommand = CreateCommand<ModCard>("Selecting a mod", Select);
-        OpenImportCommand = CreateAsyncCommand("Opening the import", () => sectionNavigator.ShowAsync(DesktopSection.Import));
-        SelectAllCommand = CreateCommand("Selecting every mod shown", SelectAll);
-        ClearSelectionCommand = CreateCommand("Clearing the selected mods", ClearSelection);
-        StartAddingTagCommand = CreateCommand("Starting to add a tag to the selected mods", () => IsAddingTag = true);
-        AddTagCommand = CreateAsyncCommand("Adding a tag to the selected mods", AddTagAsync);
-        CancelAddingTagCommand = CreateCommand("Cancelling adding a tag", StopAddingTag);
-        DeleteSelectedCommand = CreateAsyncCommand("Deleting the selected mods", DeleteSelectedAsync);
-        ExportSelectedCommand = CreateCommand("Opening the export of the selected mods", ExportSelected);
-        SearchAgainCommand = CreateAsyncCommand("Searching for the mod server again", _discovery.SearchAsync);
+        LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.Load, LoadAsync);
+        ClickCardCommand = CreateAsyncCommand<ModCard>(DisplayableText.Actions.ModLibrary.ClickMod, ClickCardAsync);
+        ToggleCardCommand = CreateCommand<ModCard>(DisplayableText.Actions.ModLibrary.ToggleModSelection, ToggleSelection);
+        SelectRangeCommand = CreateCommand<ModCard>(DisplayableText.Actions.ModLibrary.SelectModRange, SelectRange);
+        SelectCardCommand = CreateCommand<ModCard>(DisplayableText.Actions.ModLibrary.SelectMod, Select);
+        OpenImportCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenImport, () => sectionNavigator.ShowAsync(DesktopSection.Import));
+        SelectAllCommand = CreateCommand(DisplayableText.Actions.ModLibrary.SelectAllShown, SelectAll);
+        ClearSelectionCommand = CreateCommand(DisplayableText.Actions.ModLibrary.ClearSelection, ClearSelection);
+        StartAddingTagCommand = CreateCommand(DisplayableText.Actions.ModLibrary.StartAddingTag, () => IsAddingTag = true);
+        AddTagCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.AddTagToSelected, AddTagAsync);
+        CancelAddingTagCommand = CreateCommand(DisplayableText.Actions.ModLibrary.CancelAddingTag, StopAddingTag);
+        DeleteSelectedCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.DeleteSelected, DeleteSelectedAsync);
+        ExportSelectedCommand = CreateCommand(DisplayableText.Actions.ModLibrary.OpenExportOfSelected, ExportSelected);
+        SearchAgainCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.SearchModServerAgain, _discovery.SearchAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);

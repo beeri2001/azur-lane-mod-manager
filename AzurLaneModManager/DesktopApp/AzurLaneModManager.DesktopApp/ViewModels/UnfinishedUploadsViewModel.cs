@@ -67,9 +67,9 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
         _unfinishedUploadService = unfinishedUploadService;
         _discovery = discovery;
 
-        Card = new StatusCard(DisplayableText.Desktop.UnfinishedUploads, CreateAsyncCommand("Opening the import", () => sectionNavigator.ShowAsync(DesktopSection.Import)));
-        LoadCommand = CreateAsyncCommand("Reading the unfinished uploads", LoadAsync);
-        DropCommand = CreateAsyncCommand<UnfinishedUploadItem>("Dropping an unfinished upload", DropAsync);
+        Card = new StatusCard(DisplayableText.Desktop.UnfinishedUploads, CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenImport, () => sectionNavigator.ShowAsync(DesktopSection.Import)));
+        LoadCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ReadUnfinishedUploads, LoadAsync);
+        DropCommand = CreateAsyncCommand<UnfinishedUploadItem>(DisplayableText.Actions.Import.DropUnfinishedUpload, DropAsync);
         ShowNotConnected();
 
         // The view model lives as long as the app, so the subscriptions are never removed.

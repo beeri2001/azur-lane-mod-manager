@@ -122,10 +122,10 @@ public sealed class SettingsViewModel : ViewModelBase
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
         Maintenance = maintenance;
-        AppearingCommand = CreateAsyncCommand("Showing the settings", AppearAsync);
-        EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
-        ToggleStartWithWindowsCommand = CreateAsyncCommand("Switching starting with Windows", ToggleStartWithWindowsAsync);
-        OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
+        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, AppearAsync);
+        EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
+        ToggleStartWithWindowsCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.SwitchStartWithWindows, ToggleStartWithWindowsAsync);
+        OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
 
         Refresh();
     }

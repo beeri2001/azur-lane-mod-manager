@@ -104,9 +104,9 @@ public sealed class ModListViewModel : ViewModelBase
         // The ships' names are on the cards and in what the search looks in.
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
 
-        LoadCommand = CreateAsyncCommand("Loading the mod list", LoadAsync);
-        VerifyInstalledCommand = CreateAsyncCommand("Checking the installed mods", VerifyInstalledAsync);
-        _openDetailsCommand = CreateAsyncCommand<ModListItem>("Opening the mod details", OpenDetailsAsync);
+        LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.Load, LoadAsync);
+        VerifyInstalledCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.CheckInstalledMods, VerifyInstalledAsync);
+        _openDetailsCommand = CreateAsyncCommand<ModListItem>(DisplayableText.Actions.ModList.OpenModDetails, OpenDetailsAsync);
 
         Filters = new ModFilters(modSearch, errorReporter);
         Filters.Changed += OnFiltersChanged;
@@ -267,7 +267,7 @@ public sealed class ModListViewModel : ViewModelBase
     private ModListItem CreateModListItem(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced, bool isGameInstalled)
     {
         ModListItem item = null!;
-        AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item), () => item.IsGameInstalled);
+        AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), () => item.IsGameInstalled);
         item = new ModListItem(mod, _shipService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipNameFormatter);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);

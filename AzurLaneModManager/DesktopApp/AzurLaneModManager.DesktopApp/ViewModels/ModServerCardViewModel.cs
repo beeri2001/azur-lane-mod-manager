@@ -39,7 +39,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
         _updateCheckService = updateCheckService;
         _updateCard = updateCard;
 
-        Card = new StatusCard(DisplayableText.Desktop.ModServer, CreateAsyncCommand("Clicking the mod server's status", OpenAsync));
+        Card = new StatusCard(DisplayableText.Desktop.ModServer, CreateAsyncCommand(DisplayableText.Actions.Home.ClickModServerStatus, OpenAsync));
 
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<UpdateStatusChanged>(_ => Show(_discovery.State, _discovery.Api), EventDelivery.OnMainThread);

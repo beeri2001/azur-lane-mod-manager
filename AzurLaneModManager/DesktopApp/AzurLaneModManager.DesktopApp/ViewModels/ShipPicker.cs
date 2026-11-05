@@ -103,9 +103,9 @@ public sealed class ShipPicker : ObservableObject
         _shipNameFormatter = shipNameFormatter;
         _ships = ships;
 
-        _chooseCommand = new RelayCommand(Choose, null, errorReporter, "Choosing a mod's ship");
-        _removeCommand = new RelayCommand(Remove, null, errorReporter, "Removing a mod's ship");
-        ChooseFirstCommand = new RelayCommand(ChooseFirst, null, errorReporter, "Choosing the first ship found");
+        _chooseCommand = new RelayCommand(Choose, null, errorReporter, DisplayableText.Actions.ModDetails.ChooseShip);
+        _removeCommand = new RelayCommand(Remove, null, errorReporter, DisplayableText.Actions.ModDetails.RemoveShip);
+        ChooseFirstCommand = new RelayCommand(ChooseFirst, null, errorReporter, DisplayableText.Actions.ModDetails.ChooseFirstShipFound);
     }
 
     /// <summary>

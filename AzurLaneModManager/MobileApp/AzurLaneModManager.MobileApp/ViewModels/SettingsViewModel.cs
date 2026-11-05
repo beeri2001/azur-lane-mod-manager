@@ -124,13 +124,13 @@ public sealed class SettingsViewModel : ViewModelBase
         _shizukuService = shizukuService;
         _dialogService = dialogService;
 
-        EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
-        OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
-        OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
+        EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
+        OpenShizukuFormCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, shizukuFormLauncher.ShowAsync);
+        OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
         ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
-        RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>("Choosing the mod card size", SelectCardSize);
+        RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>(DisplayableText.Actions.Settings.ChooseModCardSize, SelectCardSize);
         CardSizeChips =
         [
             new FilterChip(DisplayableText.Settings.CardSizeSmall, ModCardSize.Small, AppColors.AccentAction, selectCardSizeCommand),

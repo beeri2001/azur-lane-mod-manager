@@ -72,8 +72,8 @@ public sealed class ShizukuViewModel : ViewModelBase
         _shizukuService = shizukuService;
         _navigationService = navigationService;
 
-        ActionCommand = CreateAsyncCommand("Doing the Shizuku action", DoActionAsync);
-        CloseCommand = CreateAsyncCommand("Closing the Shizuku form", CloseAsync);
+        ActionCommand = CreateAsyncCommand(DisplayableText.Actions.Shizuku.DoAction, DoActionAsync);
+        CloseCommand = CreateAsyncCommand(DisplayableText.Actions.Shizuku.Close, CloseAsync);
 
         ShowState(_shizukuService.State);
         _shizukuService.StateChanged += OnShizukuStateChanged;

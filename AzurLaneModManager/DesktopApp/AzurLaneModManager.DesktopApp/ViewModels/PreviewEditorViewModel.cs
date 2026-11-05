@@ -150,13 +150,13 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         _discovery = discovery;
         _modEditService = modEditService;
 
-        ShowCardCommand = CreateCommand("Showing the card's preview position", () => ShowTab(true));
-        ShowDetailsCommand = CreateCommand("Showing the details page's preview zoom", () => ShowTab(false));
-        MoveCardCommand = CreateCommand<PointerDrag>("Moving the card's part of a preview", MoveCard);
-        WheelZoomCommand = CreateCommand<double>("Zooming a preview with the mouse wheel", notches => SetZoom(Zoom + (notches * ZoomPerWheelNotch)));
-        _resetCommand = CreateCommand("Resetting a preview's position", Reset, () => !_isSaving);
-        _saveCommand = CreateAsyncCommand("Saving a preview's position", SaveAsync, () => HasChanges && !_isSaving);
-        _backCommand = CreateAsyncCommand("Leaving the preview editor", GoBackAsync, () => !_isSaving);
+        ShowCardCommand = CreateCommand(DisplayableText.Actions.PreviewEditor.ShowCardPosition, () => ShowTab(true));
+        ShowDetailsCommand = CreateCommand(DisplayableText.Actions.PreviewEditor.ShowDetailsZoom, () => ShowTab(false));
+        MoveCardCommand = CreateCommand<PointerDrag>(DisplayableText.Actions.PreviewEditor.MoveCardPart, MoveCard);
+        WheelZoomCommand = CreateCommand<double>(DisplayableText.Actions.PreviewEditor.ZoomWithMouseWheel, notches => SetZoom(Zoom + (notches * ZoomPerWheelNotch)));
+        _resetCommand = CreateCommand(DisplayableText.Actions.PreviewEditor.ResetPosition, Reset, () => !_isSaving);
+        _saveCommand = CreateAsyncCommand(DisplayableText.Actions.PreviewEditor.SavePosition, SaveAsync, () => HasChanges && !_isSaving);
+        _backCommand = CreateAsyncCommand(DisplayableText.Actions.PreviewEditor.Leave, GoBackAsync, () => !_isSaving);
     }
 
     /// <summary>

@@ -494,15 +494,15 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _createdPreviewStorage = createdPreviewStorage;
         _errorReporter = errorReporter;
 
-        SelectModCommand = CreateCommand<ReviewedModItem>("Showing a proposed mod", SelectMod);
-        ShowLeftOutCommand = CreateCommand("Showing what the importer left out", ShowLeftOut);
-        ToggleStateCommand = CreateCommand<ModReviewState>("Filtering the proposed mods", ToggleState);
-        OpenSourceDirectoryCommand = CreateAsyncCommand("Opening a mod's source directory", OpenSourceDirectoryAsync);
-        ReimportCommand = CreateAsyncCommand("Importing a mod's directory again", ReimportAsync);
-        MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
-        UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
-        CancelCommand = CreateAsyncCommand("Leaving the import review", CancelAsync);
-        CreateThumbnailsCommand = CreateCommand<uint>("Creating the previews' small pictures", StartThumbnails);
+        SelectModCommand = CreateCommand<ReviewedModItem>(DisplayableText.Actions.ImportReview.ShowProposedMod, SelectMod);
+        ShowLeftOutCommand = CreateCommand(DisplayableText.Actions.ImportReview.ShowLeftOut, ShowLeftOut);
+        ToggleStateCommand = CreateCommand<ModReviewState>(DisplayableText.Actions.ImportReview.FilterProposedMods, ToggleState);
+        OpenSourceDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.OpenSourceDirectory, OpenSourceDirectoryAsync);
+        ReimportCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.ImportDirectoryAgain, ReimportAsync);
+        MarkAllCheckedCommand = CreateCommand(DisplayableText.Actions.ImportReview.MarkToCheckAsChecked, MarkAllChecked);
+        UploadCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.Upload, UploadAsync);
+        CancelCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.Leave, CancelAsync);
+        CreateThumbnailsCommand = CreateCommand<uint>(DisplayableText.Actions.ImportReview.CreateThumbnails, StartThumbnails);
 
         // The view model lives as long as the app, so the subscription is never removed.
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);

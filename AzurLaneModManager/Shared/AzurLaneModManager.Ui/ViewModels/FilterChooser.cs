@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 
 namespace AzurLaneModManager.Ui.ViewModels;
@@ -44,7 +45,7 @@ public sealed class FilterChooser : ObservableObject
 
     public FilterChooser(IErrorReporter errorReporter)
     {
-        CloseCommand = new RelayCommand(_ => Close(), null, errorReporter, "Closing the filter popup");
+        CloseCommand = new RelayCommand(_ => Close(), null, errorReporter, DisplayableText.Actions.Filters.ClosePopup);
     }
 
     /// <summary>

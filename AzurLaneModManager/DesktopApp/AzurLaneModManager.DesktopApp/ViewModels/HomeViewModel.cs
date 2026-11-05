@@ -60,9 +60,9 @@ public sealed class HomeViewModel : ViewModelBase
         ModServerCard = modServerCard.Card;
         UploadsCard = unfinishedUploads.Card;
         UpdatesCard = updateCard.Card;
-        OpenLibraryCommand = CreateSectionCommand("Opening the mod library", DesktopSection.ModLibrary);
-        OpenImportCommand = CreateSectionCommand("Opening the import", DesktopSection.Import);
-        OpenMaintenanceCommand = CreateAsyncCommand("Opening the maintenance", OpenMaintenanceAsync);
+        OpenLibraryCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenModLibrary, DesktopSection.ModLibrary);
+        OpenImportCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenImport, DesktopSection.Import);
+        OpenMaintenanceCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, OpenMaintenanceAsync);
         StorageCard = new StatusCard(DisplayableText.Desktop.LibraryStorage, OpenLibraryCommand);
 
         StorageCard.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.ComesLater, AppColors.StatusNotInstalled, needsAttention: false);

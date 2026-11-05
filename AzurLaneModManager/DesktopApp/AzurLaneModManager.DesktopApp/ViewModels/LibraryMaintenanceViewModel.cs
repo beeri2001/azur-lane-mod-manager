@@ -107,10 +107,10 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         _discovery = discovery;
         _dialogService = dialogService;
 
-        LoadCommand = CreateAsyncCommand("Reading the leftover directories", LoadAsync);
-        OpenCommand = CreateAsyncCommand("Opening the library maintenance", navigationService.PushAsync<LibraryMaintenanceViewModel>);
-        DeleteAllCommand = CreateAsyncCommand("Deleting the leftover directories", DeleteAllAsync);
-        BackCommand = CreateAsyncCommand("Going back from the library maintenance", navigationService.PopAsync);
+        LoadCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.ReadLeftovers, LoadAsync);
+        OpenCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, navigationService.PushAsync<LibraryMaintenanceViewModel>);
+        DeleteAllCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.DeleteLeftovers, DeleteAllAsync);
+        BackCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.GoBack, navigationService.PopAsync);
     }
 
     /// <summary>

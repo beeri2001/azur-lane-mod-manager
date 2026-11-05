@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
@@ -48,8 +49,8 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         _progressService = progressService;
         _progressTexts = progressTexts;
 
-        ExpandCommand = CreateCommand("Opening the progress window", Expand);
-        MinimiseCommand = CreateCommand("Minimising the progress window", Minimise);
+        ExpandCommand = CreateCommand(DisplayableText.Actions.Progress.OpenWindow, Expand);
+        MinimiseCommand = CreateCommand(DisplayableText.Actions.Progress.MinimiseWindow, Minimise);
         // The view model lives as long as the app, like its subscriptions, so the throttle is never disposed.
         _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, Refresh, exception => errorReporter.Report(exception, "Showing the progress"));
         eventBus.Subscribe<ProgressChanged>(OnProgressChanged, EventDelivery.OnMainThread);

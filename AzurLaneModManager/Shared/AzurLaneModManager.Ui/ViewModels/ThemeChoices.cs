@@ -24,7 +24,7 @@ public sealed class ThemeChoices
     {
         _themeService = themeService;
 
-        RelayCommand selectCommand = new RelayCommand(Select, null, errorReporter, "Choosing the theme");
+        RelayCommand selectCommand = new RelayCommand(Select, null, errorReporter, DisplayableText.Actions.Settings.ChooseTheme);
         Chips =
         [
             new FilterChip(followDeviceLabel, ThemeChoice.System, AppColors.FilterAll, selectCommand),

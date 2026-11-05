@@ -205,11 +205,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
 
-        _toggleInstallCommand = CreateAsyncCommand("Installing or removing a mod", ToggleInstallAsync, CanToggleInstall);
-        _uninstallCommand = CreateAsyncCommand("Removing a mod", UninstallAsync, CanToggleInstall);
-        ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
-        ToggleFileListCommand = CreateCommand("Showing the game files", ToggleFileList);
-        BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.CloseModalAsync<ModDetailsViewModel>);
+        _toggleInstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, ToggleInstallAsync, CanToggleInstall);
+        _uninstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.Remove, UninstallAsync, CanToggleInstall);
+        ReplaceCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.ReplaceInstalled, ReplaceAsync);
+        ToggleFileListCommand = CreateCommand(DisplayableText.Actions.ModDetails.ShowGameFiles, ToggleFileList);
+        BackCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Leave, _navigationService.CloseModalAsync<ModDetailsViewModel>);
 
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
     }

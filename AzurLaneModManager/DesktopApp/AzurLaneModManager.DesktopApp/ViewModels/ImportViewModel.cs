@@ -207,12 +207,12 @@ public sealed class ImportViewModel : ViewModelBase
         _failedUploadService = failedUploadService;
         _createdPreviewStorage = createdPreviewStorage;
 
-        ChooseDirectoryCommand = CreateAsyncCommand("Choosing a directory to import", () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
-        ChooseFileCommand = CreateAsyncCommand("Choosing a file to import", () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
-        OpenWaitingReviewCommand = CreateAsyncCommand("Opening the import review", OpenWaitingReviewAsync);
-        LoadFailedUploadsCommand = CreateAsyncCommand("Reading the mods that were not uploaded", LoadFailedUploadsAsync);
-        CheckAgainCommand = CreateAsyncCommand("Checking the mods that were not uploaded again", CheckAgainAsync);
-        ForgetCommand = CreateAsyncCommand<FailedUploadItem>("Forgetting a mod that was not uploaded", ForgetAsync);
+        ChooseDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseDirectory, () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
+        ChooseFileCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseFile, () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
+        OpenWaitingReviewCommand = CreateAsyncCommand(DisplayableText.Actions.Import.OpenReview, OpenWaitingReviewAsync);
+        LoadFailedUploadsCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ReadFailedUploads, LoadFailedUploadsAsync);
+        CheckAgainCommand = CreateAsyncCommand(DisplayableText.Actions.Import.CheckFailedUploadsAgain, CheckAgainAsync);
+        ForgetCommand = CreateAsyncCommand<FailedUploadItem>(DisplayableText.Actions.Import.ForgetFailedUpload, ForgetAsync);
 
         // The view model lives as long as the app, as does the unfinished uploads' one, so the subscriptions are never
         // removed.

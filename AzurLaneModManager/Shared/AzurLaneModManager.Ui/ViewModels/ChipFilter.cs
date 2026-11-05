@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 
@@ -69,8 +70,8 @@ public sealed class ChipFilter : ObservableObject
         _allLabel = allLabel;
         _chooser = chooser;
 
-        _selectCommand = new RelayCommand(Select, null, errorReporter, "Choosing a filter option");
-        OpenCommand = new RelayCommand(_ => _chooser.Open(this), null, errorReporter, "Opening a filter");
+        _selectCommand = new RelayCommand(Select, null, errorReporter, DisplayableText.Actions.Filters.ChooseOption);
+        OpenCommand = new RelayCommand(_ => _chooser.Open(this), null, errorReporter, DisplayableText.Actions.Filters.Open);
         _selectedChip = new FilterChip(_allLabel, null, AppColors.FilterAll, _selectCommand) { IsSelected = true };
         _chips = [_selectedChip];
     }
