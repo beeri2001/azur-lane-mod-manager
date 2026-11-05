@@ -1,7 +1,6 @@
 using AzurLaneModManager.Events;
-using AzurLaneModManager.Progress;
 
-namespace AzurLaneModManager.Mvvm;
+namespace AzurLaneModManager.Progress;
 
 /// <summary>
 /// Turns the stream of <see cref="ProgressChanged"/> events into main-thread refreshes, keeping at most one refresh
@@ -10,11 +9,9 @@ namespace AzurLaneModManager.Mvvm;
 /// </summary>
 public sealed class ProgressRefreshThrottle : IDisposable
 {
-    private const string RefreshName = "Showing the progress";
-
     private readonly Action<Action> _runOnMainThread;
     private readonly Action _refresh;
-    private readonly IErrorReporter _errorReporter;
+    private readonly Action<Exception> _reportFailure;
     private readonly IDisposable _subscription;
     private bool _isRefreshWaiting;
     private volatile bool _isDisposed;
@@ -24,12 +21,12 @@ public sealed class ProgressRefreshThrottle : IDisposable
     /// Runs the given action on the app's main thread, later (for example MAUI's MainThread.BeginInvokeOnMainThread).
     /// </param>
     /// <param name="refresh">Reads the progress from the <see cref="IProgressService"/> and shows it.</param>
-    /// <param name="errorReporter">Where a failure of <paramref name="refresh"/> is reported.</param>
-    public ProgressRefreshThrottle(IEventBus eventBus, Action<Action> runOnMainThread, Action refresh, IErrorReporter errorReporter)
+    /// <param name="reportFailure">Where a failure of <paramref name="refresh"/> is reported.</param>
+    public ProgressRefreshThrottle(IEventBus eventBus, Action<Action> runOnMainThread, Action refresh, Action<Exception> reportFailure)
     {
         _runOnMainThread = runOnMainThread;
         _refresh = refresh;
-        _errorReporter = errorReporter;
+        _reportFailure = reportFailure;
 
         // On the publishing thread: the handler only sets a flag, so it is cheap for the publisher.
         _subscription = eventBus.Subscribe<ProgressChanged>(OnProgressChanged, EventDelivery.OnPublishingThread);
@@ -67,7 +64,7 @@ public sealed class ProgressRefreshThrottle : IDisposable
         catch (Exception exception)
         {
             // It runs from the app's main loop, where nothing can catch it.
-            _errorReporter.Report(exception, RefreshName);
+            _reportFailure(exception);
         }
     }
 }

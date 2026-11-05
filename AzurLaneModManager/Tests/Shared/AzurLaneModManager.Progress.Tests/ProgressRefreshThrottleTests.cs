@@ -1,15 +1,14 @@
 using AzurLaneModManager.Events;
-using AzurLaneModManager.Mvvm.Tests.Support;
-using AzurLaneModManager.Progress;
+using AzurLaneModManager.Progress.Tests.Support;
 
-namespace AzurLaneModManager.Mvvm.Tests;
+namespace AzurLaneModManager.Progress.Tests;
 
 public sealed class ProgressRefreshThrottleTests
 {
     private readonly List<Exception> _handlerFailures = [];
     private readonly EventBus _eventBus;
     private readonly ManualMainThread _mainThread = new ManualMainThread();
-    private readonly RecordingErrorReporter _errorReporter = new RecordingErrorReporter();
+    private readonly List<Exception> _reportedFailures = [];
 
     public ProgressRefreshThrottleTests()
     {
@@ -147,9 +146,7 @@ public sealed class ProgressRefreshThrottleTests
         PublishProgressChanged();
         _mainThread.RunPending();
 
-        RecordingErrorReporter.ErrorReport report = Assert.Single(_errorReporter.Reports);
-        Assert.Same(thrown, report.Exception);
-        Assert.Equal("Showing the progress", report.What);
+        Assert.Same(thrown, Assert.Single(_reportedFailures));
 
         PublishProgressChanged();
 
@@ -158,7 +155,7 @@ public sealed class ProgressRefreshThrottleTests
         _mainThread.RunPending();
 
         Assert.Equal(2, refreshCount);
-        Assert.Single(_errorReporter.Reports);
+        Assert.Single(_reportedFailures);
 
         void Refresh()
         {
@@ -195,7 +192,7 @@ public sealed class ProgressRefreshThrottleTests
     }
 
     private ProgressRefreshThrottle CreateThrottle(Action refresh) =>
-        new ProgressRefreshThrottle(_eventBus, _mainThread.Post, refresh, _errorReporter);
+        new ProgressRefreshThrottle(_eventBus, _mainThread.Post, refresh, _reportedFailures.Add);
 
     private void PublishProgressChanged() =>
         _eventBus.Publish(new ProgressChanged(Guid.NewGuid(), TestKind.First, null));

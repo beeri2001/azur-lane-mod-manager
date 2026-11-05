@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.Mvvm.Tests.Support;
+namespace AzurLaneModManager.Progress.Tests.Support;
 
 /// <summary>
 /// A fake main thread that runs nothing by itself: <see cref="Post"/> queues an action, and a test decides when the

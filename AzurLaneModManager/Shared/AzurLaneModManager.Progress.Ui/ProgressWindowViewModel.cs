@@ -51,7 +51,7 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         ExpandCommand = CreateCommand("Opening the progress window", Expand);
         MinimiseCommand = CreateCommand("Minimising the progress window", Minimise);
         // The view model lives as long as the app, like its subscriptions, so the throttle is never disposed.
-        _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, Refresh, errorReporter);
+        _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, Refresh, exception => errorReporter.Report(exception, "Showing the progress"));
         eventBus.Subscribe<ProgressChanged>(OnProgressChanged, EventDelivery.OnMainThread);
     }
 
