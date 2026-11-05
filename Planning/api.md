@@ -107,8 +107,9 @@ write through it rather than holding their own independent copies of the truth. 
   3. `POST /mods/{modId}/draft/commit` checks that every announced file and unused file (and the preview) has arrived and adds the mod
      to the catalog: `201` with the `Mod`, or `409` with what is missing as a list named `missing` in the problem answer
      (game paths, unused files' paths, `preview`, `card`), or when the name was taken in the meantime.
-  A refused draft request answers with its status and no text (since 2026-11-05): `ModDraftService` names the reason
-  (`ModDraftRefusal`), and the endpoints (`ModDraftEndpoint`) choose the status for it.
+  A refused draft or edit request answers with its status and no text (since 2026-11-05): `ModDraftService` and
+  `ModEditService` name the reason (`ModDraftRefusal`, `ModEditRefusal`), and the endpoints (`ModDraftEndpoint`,
+  `ModEditEndpoint`) choose the status for it.
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
   files first, and when one cannot be deleted (in use) the mod stays in the catalog and the answer is `409`, so it can be sent
   again; `404` for an unknown mod. A mod exists in the catalog only after the commit. Drafts are **kept in the catalog
@@ -153,7 +154,8 @@ write through it rather than holding their own independent copies of the truth. 
      file in use) the steps done so far are undone, and when the catalog cannot be updated the whole edit is undone
      (`RevertEdit`), so the mod's files always match its catalog entry and a cancel afterwards loses nothing. An uploaded
      file becomes a new `ModFile` (a new id); a kept file keeps its id; the same goes for the unused files, and a
-     duplicate copies them too. Answers `200` with the `Mod`, or `409` with what is missing, when the name was taken in the
+     duplicate copies them too. Answers `200` with the `Mod`, or `409` with what is missing (the `missing` list, as for a
+     draft), when the name was taken in the
      meantime, or when a file could not be changed (in use), after which the commit can simply be sent again. A draft's
      change of details applies its removals the same way (`ModLibraryStorage.ChangeDraft`).
   `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory

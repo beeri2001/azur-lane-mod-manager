@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// <summary>
 /// Receives the new card image (PNG or JPEG) of an edit that replaces it, streamed as the request's body.
 /// </summary>
-public sealed class UploadModEditCardImageEndpoint : ApiEndpoint
+public sealed class UploadModEditCardImageEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModEditCardImageRequest.Route, HandleAsync);
@@ -21,7 +21,7 @@ public sealed class UploadModEditCardImageEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

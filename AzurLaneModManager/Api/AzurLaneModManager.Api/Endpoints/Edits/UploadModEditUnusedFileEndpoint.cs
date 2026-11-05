@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// Receives the content of one of the unused files an edit announced, streamed as the request's body, and answers with its
 /// hash and length.
 /// </summary>
-public sealed class UploadModEditUnusedFileEndpoint : ApiEndpoint
+public sealed class UploadModEditUnusedFileEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModEditUnusedFileRequest.Route, HandleAsync);
@@ -26,7 +26,7 @@ public sealed class UploadModEditUnusedFileEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

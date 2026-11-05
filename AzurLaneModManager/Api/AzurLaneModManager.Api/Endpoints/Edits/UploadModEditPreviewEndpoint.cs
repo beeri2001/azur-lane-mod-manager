@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// <summary>
 /// Receives the new preview image (PNG or JPEG) of an edit that replaces it, streamed as the request's body.
 /// </summary>
-public sealed class UploadModEditPreviewEndpoint : ApiEndpoint
+public sealed class UploadModEditPreviewEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModEditPreviewRequest.Route, HandleAsync);
@@ -23,7 +23,7 @@ public sealed class UploadModEditPreviewEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

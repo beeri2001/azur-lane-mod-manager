@@ -8,7 +8,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// <summary>
 /// Starts editing a mod: takes the mod as it should be afterwards, and answers 201.
 /// </summary>
-public sealed class StartModEditEndpoint : ApiEndpoint
+public sealed class StartModEditEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPost(StartModEditRequest.Route, HandleAsync);
@@ -23,7 +23,7 @@ public sealed class StartModEditEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

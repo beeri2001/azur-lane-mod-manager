@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// Receives the new content of one of the files an edit announced, streamed as the request's body, and answers with its
 /// hash and length.
 /// </summary>
-public sealed class UploadModEditFileEndpoint : ApiEndpoint
+public sealed class UploadModEditFileEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPut(UploadModEditFileRequest.Route, HandleAsync);
@@ -26,7 +26,7 @@ public sealed class UploadModEditFileEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

@@ -7,7 +7,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// <summary>
 /// Finishes an edit: when everything announced has arrived, the mod is changed and answered with 200.
 /// </summary>
-public sealed class CommitModEditEndpoint : ApiEndpoint
+public sealed class CommitModEditEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapPost(CommitModEditRequest.Route, HandleAsync);
@@ -22,7 +22,7 @@ public sealed class CommitModEditEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }

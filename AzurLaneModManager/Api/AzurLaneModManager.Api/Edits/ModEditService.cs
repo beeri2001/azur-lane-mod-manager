@@ -33,14 +33,15 @@ public sealed class ModEditService
     /// Check the mod as it should be afterwards and open an edit for it.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is unknown (404) or already being edited, the name is taken (409), or the edit is not valid (400).
+    /// The mod is unknown or already being edited, the name is taken, the edit is not valid, or what an earlier edit left
+    /// could not be deleted.
     /// </exception>
     public async Task StartAsync(Guid modId, ModEditStart start, CancellationToken cancellationToken = default)
     {
         Mod mod = await GetModAsync(modId, cancellationToken);
 
         if (_edits.ContainsKey(modId))
-            throw new ModEditException(StatusCodes.Status409Conflict, $"'{mod.Name}' is already being edited.");
+            throw new ModEditException(ModEditRefusal.AlreadyEdited);
 
         ModEditStart checkedStart = CheckStart(start, mod);
         List<string> keptFilePaths = FindKeptFilePaths(mod, checkedStart.KeptFilePaths);
@@ -51,7 +52,7 @@ public sealed class ModEditService
 
         ModEdit edit = new ModEdit(checkedStart, keptFilePaths, removedFilePaths, removedUnusedFilePaths);
         if (!_edits.TryAdd(modId, edit))
-            throw new ModEditException(StatusCodes.Status409Conflict, $"'{mod.Name}' is already being edited.");
+            throw new ModEditException(ModEditRefusal.AlreadyEdited);
 
         // What an edit lost to a restart had stored is in the way of this one.
         try
@@ -61,8 +62,9 @@ public sealed class ModEditService
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             _edits.TryRemove(modId, out _);
+            _logger.LogWarning(exception, "What an earlier edit of a mod left could not be deleted, so a new edit was refused.");
 
-            throw new ModEditException(StatusCodes.Status409Conflict, $"Could not delete what an earlier edit left: {exception.Message}");
+            throw new ModEditException(ModEditRefusal.FilesInUse, exception);
         }
     }
 
@@ -71,13 +73,13 @@ public sealed class ModEditService
     /// replaces it.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited (404), the edit did not announce the file (400), or it is being committed (409).
+    /// The mod is not being edited, the edit did not announce the file, or it is being committed.
     /// </exception>
     public async Task<ModEditFile> SaveFileAsync(Guid modId, string targetPath, Stream content, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
         string uploadedPath = edit.FindUploadedPath(targetPath)
-            ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{targetPath}' is not one of the files this edit announced.");
+            ?? throw new ModEditException(ModEditRefusal.NotAnnounced);
         Mod mod = await GetModAsync(modId, cancellationToken);
 
         edit.Activity.EnterRequest();
@@ -102,13 +104,13 @@ public sealed class ModEditService
     /// replaces it.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited (404), the edit did not announce the file (400), or it is being committed (409).
+    /// The mod is not being edited, the edit did not announce the file, or it is being committed.
     /// </exception>
     public async Task<ModEditUnusedFile> SaveUnusedFileAsync(Guid modId, string path, Stream content, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
         string uploadedPath = edit.FindUploadedUnusedPath(path)
-            ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{path}' is not one of the unused files this edit announced.");
+            ?? throw new ModEditException(ModEditRefusal.NotAnnounced);
         Mod mod = await GetModAsync(modId, cancellationToken);
 
         edit.Activity.EnterRequest();
@@ -132,15 +134,15 @@ public sealed class ModEditService
     /// Store the new preview image, when the edit replaces the preview.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited (404), the edit does not replace the preview or the image is not a PNG or a JPEG
-    /// (400), or it is being committed (409).
+    /// The mod is not being edited, the edit does not replace the preview or the image is not a PNG or a JPEG, or it is
+    /// being committed.
     /// </exception>
     public async Task SavePreviewAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
 
         if (edit.Start.PreviewChange != ModPreviewChange.Replace)
-            throw new ModEditException(StatusCodes.Status400BadRequest, "This edit does not replace the preview image.");
+            throw new ModEditException(ModEditRefusal.NotAnnounced);
 
         Mod mod = await GetModAsync(modId, cancellationToken);
 
@@ -154,7 +156,7 @@ public sealed class ModEditService
         }
         catch (InvalidDataException exception)
         {
-            throw new ModEditException(StatusCodes.Status400BadRequest, exception.Message);
+            throw new ModEditException(ModEditRefusal.InvalidImage, exception);
         }
         finally
         {
@@ -166,15 +168,15 @@ public sealed class ModEditService
     /// Store the new card image, when the edit replaces the card image.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited (404), the edit does not replace the card image or the image is not a PNG or a JPEG
-    /// (400), or it is being committed (409).
+    /// The mod is not being edited, the edit does not replace the card image or the image is not a PNG or a JPEG, or it
+    /// is being committed.
     /// </exception>
     public async Task SaveCardImageAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
 
         if (edit.Start.CardImageChange != ModPreviewChange.Replace)
-            throw new ModEditException(StatusCodes.Status400BadRequest, "This edit does not replace the card image.");
+            throw new ModEditException(ModEditRefusal.NotAnnounced);
 
         Mod mod = await GetModAsync(modId, cancellationToken);
 
@@ -188,7 +190,7 @@ public sealed class ModEditService
         }
         catch (InvalidDataException exception)
         {
-            throw new ModEditException(StatusCodes.Status400BadRequest, exception.Message);
+            throw new ModEditException(ModEditRefusal.InvalidImage, exception);
         }
         finally
         {
@@ -202,18 +204,18 @@ public sealed class ModEditService
     /// cannot be changed (in use), the edit stays open and the commit can be tried again.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited or is gone (404), or something is missing, the name was taken in the meantime, or a
-    /// file could not be changed (409).
+    /// The mod is not being edited or is gone, a file is still being received or the edit is being committed, something
+    /// is missing, the name or its directory was taken in the meantime, or a file could not be changed.
     /// </exception>
     public async Task<Mod> CommitAsync(Guid modId, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
 
         if (edit.Activity.IsBusy)
-            throw new ModEditException(StatusCodes.Status409Conflict, "A file of this edit is still being received.");
+            throw new ModEditException(ModEditRefusal.FileArriving);
 
         if (!edit.Activity.TryStartCommit())
-            throw new ModEditException(StatusCodes.Status409Conflict, "This edit is already being committed.");
+            throw new ModEditException(ModEditRefusal.Busy);
 
         try
         {
@@ -224,13 +226,13 @@ public sealed class ModEditService
             {
                 _edits.TryRemove(modId, out _);
 
-                throw new ModEditException(StatusCodes.Status404NotFound, "The mod was deleted while it was being edited.");
+                throw new ModEditException(ModEditRefusal.ModNotFound);
             }
 
             await CheckNameIsFreeAsync(modId, edit.Start.Name, cancellationToken);
 
             if (_modLibraryStorage.IsRenameBlocked(mod, edit.Start.Name))
-                throw new ModEditException(StatusCodes.Status409Conflict, $"The directory for the name '{edit.Start.Name}' is in use; delete the leftover directories first.");
+                throw new ModEditException(ModEditRefusal.DirectoryTaken);
 
             AppliedModEdit appliedEdit = ApplyToFiles(mod, edit);
             Mod editedMod = CreateEditedMod(mod, edit);
@@ -263,14 +265,15 @@ public sealed class ModEditService
     /// Give an edit up: what it received is deleted and the mod stays as it was.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited (404), or the edit is receiving a file or being committed (409).
+    /// The mod is not being edited, the edit is receiving a file or being committed, or what it received could not be
+    /// deleted.
     /// </exception>
     public async Task CancelAsync(Guid modId, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
 
         if (edit.Activity.IsBusy || edit.Activity.IsClaimed)
-            throw new ModEditException(StatusCodes.Status409Conflict, "This edit is receiving a file or being committed right now.");
+            throw new ModEditException(ModEditRefusal.Busy);
 
         Mod? mod = await _modCatalogStore.GetModAsync(modId, cancellationToken);
         if (mod is not null)
@@ -281,7 +284,9 @@ public sealed class ModEditService
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                throw new ModEditException(StatusCodes.Status409Conflict, $"Could not delete what this edit received: {exception.Message}");
+                _logger.LogWarning(exception, "What a cancelled edit received could not be deleted.");
+
+                throw new ModEditException(ModEditRefusal.FilesInUse, exception);
             }
         }
 
@@ -290,11 +295,11 @@ public sealed class ModEditService
 
     private async Task<Mod> GetModAsync(Guid modId, CancellationToken cancellationToken) =>
         await _modCatalogStore.GetModAsync(modId, cancellationToken)
-            ?? throw new ModEditException(StatusCodes.Status404NotFound, "There is no such mod.");
+            ?? throw new ModEditException(ModEditRefusal.ModNotFound);
 
     private ModEdit GetEdit(Guid modId) =>
         _edits.GetValueOrDefault(modId)
-            ?? throw new ModEditException(StatusCodes.Status404NotFound, "This mod is not being edited (the edit may have been committed or cancelled, or the Api restarted).");
+            ?? throw new ModEditException(ModEditRefusal.NotEdited);
 
     private async Task CheckNameIsFreeAsync(Guid modId, string name, CancellationToken cancellationToken)
     {
@@ -302,7 +307,7 @@ public sealed class ModEditService
         bool isTakenByMod = modWithName is not null && modWithName.Id != modId;
 
         if (isTakenByMod || await _modDraftStore.DraftNameExistsAsync(name, cancellationToken))
-            throw new ModEditException(StatusCodes.Status409Conflict, $"A mod named '{name}' already exists, or is being drafted.");
+            throw new ModEditException(ModEditRefusal.NameTaken);
     }
 
     private AppliedModEdit ApplyToFiles(Mod mod, ModEdit edit)
@@ -321,7 +326,9 @@ public sealed class ModEditService
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new ModEditException(StatusCodes.Status409Conflict, $"Could not change the files of '{mod.Name}': {exception.Message}. Try the commit again when nothing uses them.");
+            _logger.LogWarning(exception, "The files of an edited mod could not be changed; the edit stays for another commit.");
+
+            throw new ModEditException(ModEditRefusal.FilesInUse, exception);
         }
     }
 
@@ -345,37 +352,37 @@ public sealed class ModEditService
     {
         string name = start.Name.Trim();
         if (name.Length == 0)
-            throw new ModEditException(StatusCodes.Status400BadRequest, "The mod needs a name.");
+            throw new ModEditException(ModEditRefusal.MissingName);
 
         if (string.IsNullOrWhiteSpace(start.Category))
-            throw new ModEditException(StatusCodes.Status400BadRequest, "The mod needs a category.");
+            throw new ModEditException(ModEditRefusal.MissingCategory);
 
         if (!Enum.IsDefined(start.PreviewChange))
-            throw new ModEditException(StatusCodes.Status400BadRequest, "The preview change is not known.");
+            throw new ModEditException(ModEditRefusal.UnknownImageChange);
 
         if (!Enum.IsDefined(start.CardImageChange))
-            throw new ModEditException(StatusCodes.Status400BadRequest, "The card image change is not known.");
+            throw new ModEditException(ModEditRefusal.UnknownImageChange);
 
         if (start.PreviewPlacement is null || !start.PreviewPlacement.IsWithinLimits())
-            throw new ModEditException(StatusCodes.Status400BadRequest, "The preview's placement is outside its limits.");
+            throw new ModEditException(ModEditRefusal.PlacementOutOfLimits);
 
         bool hasPreviewAfterwards = start.PreviewChange == ModPreviewChange.Replace || (start.PreviewChange == ModPreviewChange.Keep && mod.HasPreviewImage);
         if (start.CardImageChange == ModPreviewChange.Replace && !hasPreviewAfterwards)
-            throw new ModEditException(StatusCodes.Status400BadRequest, "A card image is created from the preview, so the mod needs one.");
+            throw new ModEditException(ModEditRefusal.CardImageWithoutPreview);
 
         ModPreviewChange cardImageChange = start.PreviewChange != ModPreviewChange.Keep && start.CardImageChange == ModPreviewChange.Keep
             ? ModPreviewChange.Remove
             : start.CardImageChange;
 
         if (start.KeptFilePaths.Count + start.UploadedFilePaths.Count == 0)
-            throw new ModEditException(StatusCodes.Status400BadRequest, "A mod needs at least one file.");
+            throw new ModEditException(ModEditRefusal.NoFiles);
 
         List<string> uploadedFilePaths = CheckUploadedFilePaths(start.UploadedFilePaths);
 
         foreach (string keptPath in start.KeptFilePaths)
         {
             if (uploadedFilePaths.Contains(keptPath, StringComparer.OrdinalIgnoreCase))
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is both kept and uploaded.");
+                throw new ModEditException(ModEditRefusal.ContradictoryPaths);
         }
 
         List<string> uploadedUnusedFilePaths = CheckUploadedUnusedFilePaths(start.UploadedUnusedFilePaths, mod);
@@ -383,7 +390,7 @@ public sealed class ModEditService
         foreach (string removedPath in start.RemovedUnusedFilePaths)
         {
             if (uploadedUnusedFilePaths.Contains(removedPath, StringComparer.OrdinalIgnoreCase))
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{removedPath}' is both removed and uploaded.");
+                throw new ModEditException(ModEditRefusal.ContradictoryPaths);
         }
 
         return new ModEditStart
@@ -419,11 +426,11 @@ public sealed class ModEditService
             }
             catch (InvalidDataException exception)
             {
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{path}' is not a valid game path: {exception.Message}");
+                throw new ModEditException(ModEditRefusal.InvalidPath, exception);
             }
 
             if (filePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{path}' is announced twice.");
+                throw new ModEditException(ModEditRefusal.AnnouncedTwice);
 
             filePaths.Add(path);
         }
@@ -446,11 +453,11 @@ public sealed class ModEditService
             }
             catch (InvalidDataException exception)
             {
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{announcedPath}' is not a valid path for an unused file: {exception.Message}");
+                throw new ModEditException(ModEditRefusal.InvalidPath, exception);
             }
 
             if (filePaths.Contains(path, StringComparer.OrdinalIgnoreCase))
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{announcedPath}' is announced twice.");
+                throw new ModEditException(ModEditRefusal.AnnouncedTwice);
 
             ModUnusedFile? existingFile = mod.UnusedFiles.FirstOrDefault(file => string.Equals(file.Path, path, StringComparison.OrdinalIgnoreCase));
             filePaths.Add(existingFile?.Path ?? path);
@@ -467,10 +474,10 @@ public sealed class ModEditService
         foreach (string keptPath in keptPaths)
         {
             ModFile file = mod.Files.FirstOrDefault(modFile => string.Equals(modFile.TargetPath, keptPath, StringComparison.OrdinalIgnoreCase))
-                ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is not one of the mod's files, so it cannot be kept.");
+                ?? throw new ModEditException(ModEditRefusal.NotInMod);
 
             if (filePaths.Contains(file.TargetPath))
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{keptPath}' is kept twice.");
+                throw new ModEditException(ModEditRefusal.AnnouncedTwice);
 
             filePaths.Add(file.TargetPath);
         }
@@ -486,10 +493,10 @@ public sealed class ModEditService
         foreach (string removedPath in removedPaths)
         {
             ModUnusedFile file = mod.UnusedFiles.FirstOrDefault(unusedFile => string.Equals(unusedFile.Path, removedPath, StringComparison.OrdinalIgnoreCase))
-                ?? throw new ModEditException(StatusCodes.Status400BadRequest, $"'{removedPath}' is not one of the mod's unused files, so it cannot be removed.");
+                ?? throw new ModEditException(ModEditRefusal.NotInMod);
 
             if (filePaths.Contains(file.Path))
-                throw new ModEditException(StatusCodes.Status400BadRequest, $"'{removedPath}' is removed twice.");
+                throw new ModEditException(ModEditRefusal.AnnouncedTwice);
 
             filePaths.Add(file.Path);
         }
@@ -526,13 +533,13 @@ public sealed class ModEditService
             .ToList();
 
         if (edit.Start.PreviewChange == ModPreviewChange.Replace && !edit.IsPreviewReceived)
-            missing.Add("the preview image");
+            missing.Add(ModDirectoryLayout.PreviewFileName);
 
         if (edit.Start.CardImageChange == ModPreviewChange.Replace && !edit.IsCardImageReceived)
-            missing.Add("the card image");
+            missing.Add(ModDirectoryLayout.CardImageFileName);
 
         if (missing.Count > 0)
-            throw new ModEditException(StatusCodes.Status409Conflict, $"The edit is not complete, still missing: {string.Join(", ", missing)}.");
+            throw new ModEditException(ModEditRefusal.Incomplete, missing);
     }
 
     // The mod as the edit leaves it: kept files as they were, uploaded files with their new content (as new files, so
@@ -603,6 +610,6 @@ public sealed class ModEditService
     private static void RefuseWhenCommitting(ModEdit edit)
     {
         if (edit.Activity.IsClaimed)
-            throw new ModEditException(StatusCodes.Status409Conflict, "This edit is being committed.");
+            throw new ModEditException(ModEditRefusal.Busy);
     }
 }

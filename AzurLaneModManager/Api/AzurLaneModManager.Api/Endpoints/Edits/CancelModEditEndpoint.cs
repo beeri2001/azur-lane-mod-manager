@@ -6,7 +6,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 /// <summary>
 /// Gives an edit up: what it received is deleted, and the mod stays as it was.
 /// </summary>
-public sealed class CancelModEditEndpoint : ApiEndpoint
+public sealed class CancelModEditEndpoint : ModEditEndpoint
 {
     public override void Map(WebApplication app) =>
         app.MapDelete(CancelModEditRequest.Route, HandleAsync);
@@ -21,7 +21,7 @@ public sealed class CancelModEditEndpoint : ApiEndpoint
         }
         catch (ModEditException exception)
         {
-            return exception.ToResult();
+            return Refuse(exception);
         }
     }
 }
