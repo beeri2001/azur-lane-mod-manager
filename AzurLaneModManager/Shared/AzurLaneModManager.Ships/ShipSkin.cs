@@ -40,4 +40,11 @@ public class ShipSkin
     /// is not the main one; null otherwise.
     /// </summary>
     public string? MainPaintingKey { get; set; }
+
+    /// <summary>
+    /// Whether the game lists a placement for a Spine painting of this skin. The game only gives
+    /// <see cref="Features"/> to skins it sells, so for a default or retrofit skin this is the sign of a Spine painting, not
+    /// proof of one: a few have this without one, and so do a few other skins.
+    /// </summary>
+    public bool HasSpineOffset { get; set; }
 }

@@ -51,7 +51,7 @@ public sealed class ShipCatalogClientTests
                   "id": 30311,
                   "skins": [
                     { "id": 303113, "paintingKey": "gaoxiong_3", "kind": "Skin", "features": [ "DualForm", "Live2D" ], "mainPaintingKey": "gaoxiong_4" },
-                    { "id": 303114, "paintingKey": "gaoxiong_4", "kind": "Skin", "features": [ "DualForm", "Dynamic" ] }
+                    { "id": 303114, "paintingKey": "gaoxiong_4", "kind": "Skin", "features": [ "DualForm", "Dynamic" ], "hasSpineOffset": true }
                   ]
                 }
               ]
@@ -65,9 +65,11 @@ public sealed class ShipCatalogClientTests
 
         ShipData data = await client.GetShipsAsync(CreateApi(host), cancellationToken);
 
-        ShipSkin skin = Assert.Single(data.Ships).Skins[0];
+        Ship ship = Assert.Single(data.Ships);
+        ShipSkin skin = ship.Skins[0];
         Assert.Equal([ShipSkinFeature.DualForm, ShipSkinFeature.Live2D], skin.Features);
         Assert.Equal("gaoxiong_4", skin.MainPaintingKey);
+        Assert.Equal([false, true], ship.Skins.Select(otherSkin => otherSkin.HasSpineOffset));
     }
 
     [Fact]

@@ -124,6 +124,30 @@ public sealed class ShipDataReaderTests
     }
 
     [Fact]
+    public async Task ReadsWhetherASkinHasASpineOffset()
+    {
+        const string json = """
+            {
+              "version": "1",
+              "ships": [
+                {
+                  "id": 1,
+                  "skins": [
+                    { "id": 10, "paintingKey": "a", "kind": "Default", "hasSpineOffset": true },
+                    { "id": 11, "paintingKey": "a_2", "kind": "Skin", "hasSpineOffset": false },
+                    { "id": 12, "paintingKey": "a_3", "kind": "Skin" }
+                  ]
+                }
+              ]
+            }
+            """;
+
+        ShipData data = await ReadAsync(json);
+
+        Assert.Equal([true, false, false], data.Ships[0].Skins.Select(skin => skin.HasSpineOffset));
+    }
+
+    [Fact]
     public async Task ASkinWithoutFeaturesHasNone()
     {
         ShipData data = await ReadAsync(TwoShips);

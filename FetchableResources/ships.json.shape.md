@@ -29,6 +29,7 @@ anything below, and keeps the copy it has. It ignores a field it does not know.
 | `englishName` | text or null | No | The name on the English server; missing when the skin is not there |
 | `japaneseName` | text or null | No | The name on the Japanese server; missing when the skin is not there |
 | `features` | list of text, each one of a fixed list | No | What the game says the skin has; see "Features". Missing means none, null is refused |
+| `hasSpineOffset` | true or false | No | Whether the game lists a placement for a Spine painting of this skin; missing means false. See "Spine paintings" |
 | `mainPaintingKey` | text or null | No | Only on the second key of a skin the game lists under two keys, such as `suweiaitongmeng_3`: the key the game calls the main one, here `suweiaitongmeng_4`. It has to be the key of another skin of the same ship, which has no main key itself |
 
 ## Features
@@ -53,3 +54,20 @@ new member of that enum first, in a version of the suite that users then have to
 | `Light` | One skin has this tag now; what it does is not confirmed |
 
 Only skins with `DualForm`, `DoubleVoice` or `Asmr` can have a `mainPaintingKey`.
+
+## Spine paintings
+
+The game only gives these tags to skins it sells: a default or retrofit skin has no `features` at all, also when it has a
+Spine painting, as the default skins of the highest rarity do. For those skins, `hasSpineOffset` is the sign of one.
+
+It is a sign, not proof, because it only says the game lists a placement for one. Compared with the game's files on
+2026-11-05:
+
+| Skins with `hasSpineOffset` | How many | With a Spine painting in the game |
+|---|---|---|
+| Default | 51 | 47; not the 4 below the highest rarity |
+| Retrofit | 6 | 6 |
+| Other skins with the `Dynamic` feature | 168 | 168 |
+| Other skins without it | 12 | 0 |
+
+No default or retrofit skin without `hasSpineOffset` has a Spine painting in the game, and none has a Live2D painting.
