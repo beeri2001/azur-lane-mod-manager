@@ -1,7 +1,7 @@
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Events;
 
 /// <summary>
 /// Several mods were changed at once (<see cref="ModEditService.AddTagAsync"/>): the mod server's library holds

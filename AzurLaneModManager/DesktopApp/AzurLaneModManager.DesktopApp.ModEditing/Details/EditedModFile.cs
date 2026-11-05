@@ -1,7 +1,7 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// One game file of a mod as its details page edits it: one of the mod's files, kept as it is or replaced by a file on

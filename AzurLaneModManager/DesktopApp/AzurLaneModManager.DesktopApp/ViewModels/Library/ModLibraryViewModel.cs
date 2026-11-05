@@ -4,6 +4,8 @@ using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.ModEditing;
+using AzurLaneModManager.DesktopApp.ModEditing.Events;
+using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;

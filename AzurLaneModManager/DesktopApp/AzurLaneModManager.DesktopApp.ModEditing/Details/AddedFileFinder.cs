@@ -1,6 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
 
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// Finds the files to add to a mod in what the user dropped or chose on its details page: a file is itself; a directory

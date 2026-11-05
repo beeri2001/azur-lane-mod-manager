@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
 /// <summary>
 /// How a change to several mods at once ended (<see cref="ModEditService.AddTagAsync"/>,

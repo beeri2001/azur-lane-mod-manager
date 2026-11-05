@@ -3,6 +3,7 @@ using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
+using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Previews;

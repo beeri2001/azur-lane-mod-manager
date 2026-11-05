@@ -5,7 +5,7 @@ using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Ships;
 
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// The details of a mod as its details page edits them, its files, unused files and preview among them: a copy of the

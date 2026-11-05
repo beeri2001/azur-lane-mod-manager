@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
 /// <summary>
 /// How saving an edit of a mod ended (<see cref="ModEditService"/>).

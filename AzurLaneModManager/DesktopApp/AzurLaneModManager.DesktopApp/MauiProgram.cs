@@ -8,6 +8,7 @@ using AzurLaneModManager.Bundles.Pictures;
 using AzurLaneModManager.DesktopApp.ApiIntegration;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
+using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;

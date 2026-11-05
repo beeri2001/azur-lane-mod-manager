@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// Why a file added to a mod cannot be one of its game files (<see cref="EditedModFile.Problem"/>); the files are not

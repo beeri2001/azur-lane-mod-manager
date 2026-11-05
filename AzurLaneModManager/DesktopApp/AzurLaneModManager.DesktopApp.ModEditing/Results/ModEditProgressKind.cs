@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
 /// <summary>
 /// What saving an edit, or changing several mods at once, reports to the progress service; the app turns it into the

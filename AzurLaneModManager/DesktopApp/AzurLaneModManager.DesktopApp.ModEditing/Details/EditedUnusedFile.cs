@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// One unused file of a mod (see <see cref="ModUnusedFile"/>) as its details page edits it: one of the mod's, kept as it

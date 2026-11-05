@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// What keeps an edited mod's files from being saved (<see cref="EditedModDetails.FindFileProblems"/>).

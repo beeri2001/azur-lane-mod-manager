@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
 /// <summary>
 /// How deleting a mod ended (<see cref="ModEditService.DeleteAsync(AzurLaneModManager.ApiContract.Discovery.DiscoveredApi, Guid)"/>).

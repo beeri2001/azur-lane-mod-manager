@@ -1,6 +1,6 @@
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ModEditing;
+namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
 /// <summary>
 /// How saving an edit of a mod ended, with the mod as the catalog has it now when it was saved.

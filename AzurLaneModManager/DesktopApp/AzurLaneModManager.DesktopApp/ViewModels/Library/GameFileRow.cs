@@ -1,4 +1,4 @@
-using AzurLaneModManager.DesktopApp.ModEditing;
+using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.DisplayedTexts;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
