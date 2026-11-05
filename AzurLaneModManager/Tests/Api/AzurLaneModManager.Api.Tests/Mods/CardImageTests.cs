@@ -122,7 +122,7 @@ public sealed class CardImageTests
     }
 
     [Fact]
-    public async Task ReplacingThePreviewRemovesTheCardImageMadeFromIt()
+    public async Task ReplacingThePreviewRemovesTheCardImageCreatedFromIt()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
