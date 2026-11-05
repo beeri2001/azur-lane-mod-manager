@@ -72,6 +72,10 @@ public sealed class ImportReviewValidator
         if (!mod.IsIncluded)
             return problems;
 
+        // It has to be fixed in its directory and imported again, which replaces whatever is fixed here.
+        if (mod.Files.Any(file => file.IsOfOtherSkin))
+            return [ModReviewProblem.FilesOfOtherSkin];
+
         string name = _metadataValidator.NormalizeName(mod.Draft.Name);
         if (_metadataValidator.FindProblems(mod.Draft.Name).Contains(ModMetadataProblem.NameMissing))
             problems.Add(ModReviewProblem.NameMissing);
@@ -86,9 +90,6 @@ public sealed class ImportReviewValidator
 
         if (mod.NeedsCheck && !mod.IsChecked)
             problems.Add(ModReviewProblem.NotChecked);
-
-        if (mod.Files.Any(file => file.IsOfOtherSkin))
-            problems.Add(ModReviewProblem.FilesOfOtherSkin);
 
         return problems;
     }

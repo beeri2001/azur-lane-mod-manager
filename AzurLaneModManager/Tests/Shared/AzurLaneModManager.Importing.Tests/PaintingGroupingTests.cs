@@ -20,7 +20,7 @@ public sealed class PaintingGroupingTests
             .Bundle("Dump/painting/npcgaoxiong_4_n")
             .Bundle("Dump/painting/aidang_9_tex")
             .Bundle("Dump/painting/lingyangzhe1_1")
-            .Bundle("Dump/painting/lingyangzhe1_2");
+            .Bundle("Dump/painting/lingyangzhe1_2_tex");
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 

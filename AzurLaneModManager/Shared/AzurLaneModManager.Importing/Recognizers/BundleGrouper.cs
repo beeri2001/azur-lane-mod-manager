@@ -41,8 +41,9 @@ internal sealed class BundleGrouper
     }
 
     /// <summary>
-    /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and only one
-    /// has a character texture, the bundles of the others, which that mod's directory holds by mistake. Empty otherwise.
+    /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least
+    /// one has a character texture, the bundles of those without one, which that mod's directory holds by mistake. Empty
+    /// otherwise.
     /// </summary>
     internal IReadOnlyList<ProposedFile> FindFilesOfOtherSkins(IReadOnlyList<IGrouping<string, ProposedFile>> groups)
     {
@@ -55,18 +56,14 @@ internal sealed class BundleGrouper
         if (!placedBundleQuery.All(IsSkinBundle))
             return [];
 
-        IEnumerable<IGrouping<string, ProposedFile>> skinWithTextureQuery =
-            from skin in groups
-            where skin.Any(IsCharacterTexture)
-            select skin;
-
-        List<IGrouping<string, ProposedFile>> skinsWithTexture = skinWithTextureQuery.ToList();
-        if (skinsWithTexture.Count != 1)
+        if (!groups.Any(skin => skin.Any(IsCharacterTexture)))
             return [];
 
         IEnumerable<ProposedFile> strayFileQuery =
-            from bundle in placedBundleQuery
-            where !skinsWithTexture[0].Contains(bundle)
+            from skin in groups
+            where !skin.Any(IsCharacterTexture)
+            from bundle in skin
+            where bundle.GameDirectory is not null
             select bundle;
 
         return strayFileQuery.ToList();
