@@ -22,9 +22,9 @@ public sealed class PaintingGroupingTests
             .Bundle("Dump/painting/lingyangzhe1_1")
             .Bundle("Dump/painting/lingyangzhe1_2_tex");
 
-        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
+        List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name, StringComparer.Ordinal).ToList();
 
-        Assert.Equal(["aidang_9", "gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["Atago - aidang_9", "Takao - gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([1, 3, 2], mods.Select(mod => mod.Files.Count));
         Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipIds);
         Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipIds);
@@ -41,9 +41,9 @@ public sealed class PaintingGroupingTests
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
-        Assert.Equal(["aidang_4", "tiancheng_cv_2"], mods.Select(mod => mod.ModDraft.Name));
-        Assert.Equal(2, mods[1].Files.Count);
-        Assert.Equal([TestShips.AmagiCv], mods[1].ModDraft.ShipIds);
+        Assert.Equal(["Amagi(CV) - tiancheng_cv_2", "Atago - aidang_4"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(2, mods[0].Files.Count);
+        Assert.Equal([TestShips.AmagiCv], mods[0].ModDraft.ShipIds);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class PaintingGroupingTests
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
-        Assert.Equal(["aidang_9", "gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["Atago - aidang_9", "Takao - gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([2, 1], mods.Select(mod => mod.Files.Count));
     }
 
@@ -132,7 +132,7 @@ public sealed class PaintingGroupingTests
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
-        Assert.Equal(["aidang_4", "gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["Atago - aidang_4", "Takao - gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([1, 2], mods.Select(mod => mod.Files.Count));
     }
 

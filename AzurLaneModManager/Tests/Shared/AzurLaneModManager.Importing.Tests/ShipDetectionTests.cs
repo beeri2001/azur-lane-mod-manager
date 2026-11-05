@@ -48,7 +48,7 @@ public sealed class ShipDetectionTests
 
         IReadOnlyList<ProposedMod> mods = Plan(tree).Mods;
 
-        Assert.Equal(["aidang_4", "gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["Atago - aidang_4", "Takao - gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipIds);
         Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipIds);
     }
@@ -79,7 +79,7 @@ public sealed class ShipDetectionTests
 
         IReadOnlyList<ProposedMod> mods = Plan(tree).Mods;
 
-        Assert.Equal(["gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["Takao - gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal(ModConstants.Categories.Skin, mods[0].ModDraft.Category);
         Assert.Equal(ModConstants.Categories.StoryPainting, mods[1].ModDraft.Category);
         Assert.Equal([ManualReviewReason.SplitFromDump, ManualReviewReason.StoryPainting], mods[1].ManualReviewReasons);
