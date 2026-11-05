@@ -12,24 +12,24 @@ namespace AzurLaneModManager.DesktopApp.ModEditing;
 /// mods and deletes mods; it publishes <see cref="ModEdited"/>, <see cref="ModCopied"/>, <see cref="ModsEdited"/> and
 /// <see cref="ModsDeleted"/> when one of them is done.
 /// The files and the preview that change are sent from this PC, reported as progress, one step per file; a new preview
-/// goes with a card image made from it (<see cref="ICardImageMaker"/>). An edit that
+/// goes with a card image made from it (<see cref="ICardImageCreator"/>). An edit that
 /// did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel would
 /// make it refuse the next edit of the mod, so it is cancelled before that edit starts.
 /// </summary>
 public sealed class ModEditService
 {
     private readonly ModEditClient _modEditClient;
-    private readonly ICardImageMaker _cardImageMaker;
+    private readonly ICardImageCreator _cardImageCreator;
     private readonly IProgressService _progressService;
     private readonly IEventBus _eventBus;
     private readonly Lock _lock = new Lock();
     // The mods whose edit this app started and could not cancel: the mod server keeps such an edit until it restarts.
     private readonly HashSet<Guid> _modIdsWithLeftEdit = [];
 
-    public ModEditService(ModEditClient modEditClient, ICardImageMaker cardImageMaker, IProgressService progressService, IEventBus eventBus)
+    public ModEditService(ModEditClient modEditClient, ICardImageCreator cardImageCreator, IProgressService progressService, IEventBus eventBus)
     {
         _modEditClient = modEditClient;
-        _cardImageMaker = cardImageMaker;
+        _cardImageCreator = cardImageCreator;
         _progressService = progressService;
         _eventBus = eventBus;
     }
@@ -61,7 +61,7 @@ public sealed class ModEditService
         ModEditStart start = details.ToEditStart();
         start.PreviewPlacement = placement.Copy();
 
-        byte[]? cardImage = await _cardImageMaker.MakeAsync(preview, placement);
+        byte[]? cardImage = await _cardImageCreator.CreateAsync(preview, placement);
         start.CardImageChange = cardImage is not null ? ModPreviewChange.Replace : ModPreviewChange.Remove;
 
         ModEditResult result = await SendEditAsync(api, mod.Id, start, details, null, cardImage);
@@ -248,7 +248,7 @@ public sealed class ModEditService
         {
             string? previewPath = details.PreviewChange == ModPreviewChange.Replace ? details.PreviewSourcePath : null;
             preview = previewPath is null ? null : await File.ReadAllBytesAsync(previewPath);
-            cardImage = preview is null ? null : await _cardImageMaker.MakeAsync(preview, start.PreviewPlacement);
+            cardImage = preview is null ? null : await _cardImageCreator.CreateAsync(preview, start.PreviewPlacement);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

@@ -7,13 +7,13 @@ using Windows.Storage.Streams;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Makes card images with Windows' own imaging. The card's part of the preview is the placement's card crop
+/// Creates card images with Windows' own imaging. The card's part of the preview is the placement's card crop
 /// (<see cref="ModPreviewPlacement.FindCardCrop"/>): the largest square the zoom leaves (the shorter side divided by the
 /// zoom), as close to centred on the placement's centre point as fits in the image, as a card shows it. It is scaled down to at most
 /// <see cref="Size"/> pixels square (a smaller part keeps its size), and saved as a JPEG, or as a PNG when it has
 /// see-through pixels, which a JPEG would turn black.
 /// </summary>
-public sealed class WindowsCardImageMaker : ICardImageMaker
+public sealed class WindowsCardImageCreator : ICardImageCreator
 {
     /// <summary>
     /// How wide and tall a card image is at most: sharp on the largest cards of both apps, and small to send and decode.
@@ -25,7 +25,7 @@ public sealed class WindowsCardImageMaker : ICardImageMaker
     private const int BytesPerPixel = 4;
     private const byte Opaque = 255;
 
-    public async Task<byte[]?> MakeAsync(byte[] image, ModPreviewPlacement placement)
+    public async Task<byte[]?> CreateAsync(byte[] image, ModPreviewPlacement placement)
     {
         using MemoryStream inputStream = new MemoryStream(image);
         using IRandomAccessStream input = inputStream.AsRandomAccessStream();

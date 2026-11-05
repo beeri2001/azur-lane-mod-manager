@@ -114,7 +114,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShipCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
-        builder.Services.AddSingleton<ICardImageMaker, WindowsCardImageMaker>();
+        builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
@@ -161,7 +161,7 @@ public static class MauiProgram
         pastedImageStorage.DeleteAll();
         builder.Services.AddSingleton(pastedImageStorage);
         builder.Services.AddSingleton<ClipboardImageReader>();
-        builder.Services.AddSingleton<ThumbnailMaker>();
+        builder.Services.AddSingleton<ThumbnailCreator>();
         builder.Services.AddSingleton<DirectoryOpener>();
 
         // View models ask for pages and dialogs through these, and never touch a page themselves.

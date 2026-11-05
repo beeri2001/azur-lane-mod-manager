@@ -25,7 +25,7 @@ namespace AzurLaneModManager.DesktopApp.ModUpload;
 public sealed class ModUploadService
 {
     private readonly ModDraftClient _modDraftClient;
-    private readonly ICardImageMaker _cardImageMaker;
+    private readonly ICardImageCreator _cardImageCreator;
     private readonly IProgressService _progressService;
     private readonly IEventBus _eventBus;
     private readonly FailedUploadService _failedUploadService;
@@ -33,10 +33,10 @@ public sealed class ModUploadService
     // The names of the mods being uploaded, by the id their progress step carries, for the progress window.
     private readonly ConcurrentDictionary<Guid, string> _modNamesByStepId = new ConcurrentDictionary<Guid, string>();
 
-    public ModUploadService(ModDraftClient modDraftClient, ICardImageMaker cardImageMaker, IProgressService progressService, IEventBus eventBus, FailedUploadService failedUploadService, UnfinishedUploadService unfinishedUploadService)
+    public ModUploadService(ModDraftClient modDraftClient, ICardImageCreator cardImageCreator, IProgressService progressService, IEventBus eventBus, FailedUploadService failedUploadService, UnfinishedUploadService unfinishedUploadService)
     {
         _modDraftClient = modDraftClient;
-        _cardImageMaker = cardImageMaker;
+        _cardImageCreator = cardImageCreator;
         _progressService = progressService;
         _eventBus = eventBus;
         _failedUploadService = failedUploadService;
@@ -134,7 +134,7 @@ public sealed class ModUploadService
         {
             string? previewPath = mod.ProposedMod.PreviewImagePath;
             preview = previewPath is null ? null : await File.ReadAllBytesAsync(previewPath);
-            cardImage = preview is null ? null : await _cardImageMaker.MakeAsync(preview, mod.Draft.PreviewPlacement);
+            cardImage = preview is null ? null : await _cardImageCreator.CreateAsync(preview, mod.Draft.PreviewPlacement);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

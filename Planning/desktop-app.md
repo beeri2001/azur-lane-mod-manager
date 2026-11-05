@@ -273,7 +273,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
       mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
       when it is not connected or they cannot be read, the page says they are not checked. The small pictures are
-      made one after the other in the background (`ThumbnailMaker`, Windows' own imaging), so a large mod pack does
+      created one after the other in the background (`ThumbnailCreator`, Windows' own imaging), so a large mod pack does
       not decode every full-size preview. Windows' minimum width of a check box (120) is taken off in `MauiProgram`,
       as the app's check boxes have their label beside them. Checked in Windows Sandbox: the states and counts,
       choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
@@ -537,16 +537,16 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    2. The desktop app's card image: made from the preview at the crop, 512 by 512, and sent with the import's upload
       and with a preview replaced on the details page; the library's cards show it when the mod has one, and the
       details page applies the zoom.
-      Done 2026-10-20: `ICardImageMaker` (in Mods) makes a card image from a preview file and a placement;
-      `WindowsCardImageMaker` (the desktop app, Windows' imaging) crops the largest square the zoom leaves, as close to
+      Done 2026-10-20: `ICardImageCreator` (in Mods) creates a card image from a preview file and a placement;
+      `WindowsCardImageCreator` (the desktop app, Windows' imaging) crops the largest square the zoom leaves, as close to
       centred on the placement's centre as fits, scales it to at most 512 by 512, and saves a JPEG (quality 90), or a
       PNG when the crop has see-through pixels, which a JPEG would turn black. `ModUploadService` reads the preview
-      before the draft starts and announces a card image only when one was made (a preview Windows cannot read uploads
+      before the draft starts and announces a card image only when one was created (a preview Windows cannot read uploads
       without one); `ModEditService` does the same for a preview replaced on the details page, with the edit's
       placement (a new preview starts centred), sent in the preview's progress step. The library's cards load the card
       image when the mod has one (`ModCatalogClient.GetCardImageUri`), the whole preview otherwise; the details page
       enlarges its preview by the saved zoom around its middle (`ModDetailsViewModel.PreviewZoom`, the image's
-      `Scale` in a frame that clips it). The tests use `TestCardImageMaker` (in `DesktopApp.Tests.Support`). Checked in
+      `Scale` in a frame that clips it). The tests use `TestCardImageCreator` (in `DesktopApp.Tests.Support`). Checked in
       the Windows Sandbox (recorded): an import of 13 mods, Admiral Hipper's see-through preview getting a PNG card
       image (322 KB, next to its 761 KB preview) shown on its card, a preview chosen for a mod on its details page and
       saved, which made a JPEG card image (25 KB) the library showed, and a zoom of 2 set on the mod server shown on

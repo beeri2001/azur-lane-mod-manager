@@ -91,7 +91,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ReimportScope _reimportScope;
     private readonly DirectoryOpener _directoryOpener;
     private readonly IDialogService _dialogService;
-    private readonly ThumbnailMaker _thumbnailMaker;
+    private readonly ThumbnailCreator _thumbnailCreator;
     private readonly ModCatalogClient _modCatalogClient;
     private readonly ModDraftClient _modDraftClient;
     private readonly DesktopApiDiscovery _discovery;
@@ -445,10 +445,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand CancelCommand { get; }
 
     /// <summary>
-    /// Make the small pictures of the review's previews in the background, as large as it is given (in pixels), once
+    /// Create the small pictures of the review's previews in the background, as large as it is given (in pixels), once
     /// per review: when the page shows, which knows how large it shows them.
     /// </summary>
-    public ICommand MakeThumbnailsCommand { get; }
+    public ICommand CreateThumbnailsCommand { get; }
 
     public ImportReviewViewModel(
         INavigationService navigationService,
@@ -458,7 +458,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ReimportScope reimportScope,
         DirectoryOpener directoryOpener,
         IDialogService dialogService,
-        ThumbnailMaker thumbnailMaker,
+        ThumbnailCreator thumbnailCreator,
         ModCatalogClient modCatalogClient,
         ModDraftClient modDraftClient,
         DesktopApiDiscovery discovery,
@@ -481,7 +481,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _reimportScope = reimportScope;
         _directoryOpener = directoryOpener;
         _dialogService = dialogService;
-        _thumbnailMaker = thumbnailMaker;
+        _thumbnailCreator = thumbnailCreator;
         _modCatalogClient = modCatalogClient;
         _modDraftClient = modDraftClient;
         _discovery = discovery;
@@ -502,7 +502,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         MarkAllCheckedCommand = CreateCommand("Marking the mods to check as checked", MarkAllChecked);
         UploadCommand = CreateAsyncCommand("Uploading the reviewed mods", UploadAsync);
         CancelCommand = CreateAsyncCommand("Leaving the import review", CancelAsync);
-        MakeThumbnailsCommand = CreateCommand<uint>("Making the previews' small pictures", StartThumbnails);
+        CreateThumbnailsCommand = CreateCommand<uint>("Creating the previews' small pictures", StartThumbnails);
 
         // The view model lives as long as the app, so the subscription is never removed.
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
@@ -778,7 +778,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             Task.Run(() => CreatePreviews(modsWithoutPreview, reviewNumber));
 
         if (_thumbnailSize > 0)
-            Task.Run(() => MakeThumbnailsAsync(newMods, reviewNumber, _thumbnailSize));
+            Task.Run(() => CreateThumbnailsAsync(newMods, reviewNumber, _thumbnailSize));
     }
 
     // New ships can name the mods' ships, which showed by id until then; the ships the importer found stay as they are.
@@ -914,7 +914,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             mod.UseCreatedPreview(path);
             _createdPreviewPaths.Add(path);
             if (_thumbnailSize > 0)
-                Task.Run(() => MakeThumbnailsAsync([mod], reviewNumber, _thumbnailSize));
+                Task.Run(() => CreateThumbnailsAsync([mod], reviewNumber, _thumbnailSize));
         }
 
         _createdPreviewCount++;
@@ -1243,12 +1243,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
         IReadOnlyList<ReviewedModItem> mods = _mods;
         _thumbnailReviewNumber = reviewNumber;
         _thumbnailSize = size;
-        Task.Run(() => MakeThumbnailsAsync(mods, reviewNumber, size));
+        Task.Run(() => CreateThumbnailsAsync(mods, reviewNumber, size));
     }
 
     // One after the other, so a large mod pack does not decode all its previews at once. A preview that cannot be read
     // leaves its mod without a picture.
-    private async Task MakeThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, int reviewNumber, uint size)
+    private async Task CreateThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, int reviewNumber, uint size)
     {
         try
         {
@@ -1258,13 +1258,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
                 if (previewPath is null || reviewNumber != _reviewNumber)
                     continue;
 
-                byte[]? thumbnail = await MakeThumbnailAsync(previewPath, size);
+                byte[]? thumbnail = await CreateThumbnailAsync(previewPath, size);
                 MainThread.BeginInvokeOnMainThread(() => ShowThumbnail(mod, thumbnail));
             }
         }
         catch (Exception exception)
         {
-            _errorReporter.Report(exception, "Making the previews' small pictures");
+            _errorReporter.Report(exception, "Creating the previews' small pictures");
             MainThread.BeginInvokeOnMainThread(StopLoadingPictures);
         }
 
@@ -1289,11 +1289,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
         mod.IsPictureLoading = false;
     }
 
-    private async Task<byte[]?> MakeThumbnailAsync(string previewPath, uint size)
+    private async Task<byte[]?> CreateThumbnailAsync(string previewPath, uint size)
     {
         try
         {
-            return await _thumbnailMaker.MakeAsync(previewPath, size);
+            return await _thumbnailCreator.CreateAsync(previewPath, size);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

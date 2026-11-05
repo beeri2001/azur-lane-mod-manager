@@ -83,7 +83,7 @@ public static class ModDirectoryLayout
     /// mods with the same name apart and never changes).
     /// </summary>
     public static string GetDirectoryName(Guid modId, string modName) =>
-        $"{MakeSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
+        $"{CreateSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
     /// <paramref name="name"/> as a directory name that every system takes: the characters Windows does not allow in a
@@ -93,7 +93,7 @@ public static class ModDirectoryLayout
     /// </summary>
     public static string GetSafeName(string name)
     {
-        string safeName = MakeSafeName(name);
+        string safeName = CreateSafeName(name);
         int dotIndex = safeName.IndexOf('.');
         int baseLength = dotIndex >= 0 ? dotIndex : safeName.Length;
 
@@ -190,7 +190,7 @@ public static class ModDirectoryLayout
     private static bool AreValidSegments(string[] segments) =>
         !segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':') || segment.Any(char.IsControl));
 
-    private static string MakeSafeName(string name)
+    private static string CreateSafeName(string name)
     {
         IEnumerable<char> query =
             from character in name

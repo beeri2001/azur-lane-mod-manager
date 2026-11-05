@@ -22,13 +22,13 @@ public partial class ImportReviewPage : ContentPage
     private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
         ShipSearchEntry.Focus();
 
-    // The small pictures are made as large as the details show them, in the screen's own pixels, so they stay sharp.
+    // The small pictures are created as large as the details show them, in the screen's own pixels, so they stay sharp.
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
         double pictureSize = (double)Resources["DetailsPictureSize"];
         uint pixelSize = (uint)Math.Ceiling(pictureSize * DeviceDisplay.Current.MainDisplayInfo.Density);
-        _viewModel.MakeThumbnailsCommand.Execute(pixelSize);
+        _viewModel.CreateThumbnailsCommand.Execute(pixelSize);
     }
 }
