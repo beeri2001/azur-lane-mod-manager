@@ -44,7 +44,17 @@ public enum ModReviewProblem
     /// The mod needs the user's check (<see cref="ReviewedMod.CheckReasons"/>: split from a dump, so its name is the
     /// game's code, some of its files were left out, or changed since it was exported), and they have not checked it yet.
     /// </summary>
-    NotChecked = 40
+    NotChecked = 40,
+
+    #endregion
+
+    #region What has to be fixed in the mod's directory
+
+    /// <summary>
+    /// The mod's directory holds stray files of another skin (<see cref="Planning.ProposedFile.IsOfOtherSkin"/>); the mod can only
+    /// be imported once they are gone from it.
+    /// </summary>
+    FilesOfOtherSkin = 50
 
     #endregion
 }

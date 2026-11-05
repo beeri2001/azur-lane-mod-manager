@@ -12,8 +12,12 @@ public sealed class BundleNameTests
 {
     private const string DumpDirectory = "Dump";
 
-    // A second skin in every dump, so the directory holds more than one base name; it sorts after every expected base name.
-    private const string OtherBundle = "zzz_other";
+    // Two more skins with a character texture in every dump, so the directory holds more than one base name and no skin is
+    // a stray file next to the only one with such a texture; they sort after every expected base name.
+    private const string OtherBaseName = "zzz_other";
+    private const string OtherBundle = "zzz_other_tex";
+    private const string SecondBaseName = "zzz_second";
+    private const string SecondBundle = "zzz_second_tex";
 
     [Theory]
     [InlineData("zengkehaijunshangjiang_2_n_rw_hx_tex", "zengkehaijunshangjiang_2")]
@@ -35,14 +39,16 @@ public sealed class BundleNameTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{DumpDirectory}/painting/{bundleName}")
-            .Bundle($"{DumpDirectory}/painting/{OtherBundle}");
+            .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
+            .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
             BuildSplitMod(expectedBaseName, [bundleName]),
-            BuildSplitMod(OtherBundle, [OtherBundle])
+            BuildSplitMod(OtherBaseName, [OtherBundle]),
+            BuildSplitMod(SecondBaseName, [SecondBundle])
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
@@ -54,14 +60,16 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/zengkehaijunshangjiang_2")
             .Bundle($"{DumpDirectory}/painting/zengkehaijunshangjiang_2_hx")
             .Bundle($"{DumpDirectory}/painting/zengkehaijunshangjiang_2_n_rw_hx_tex")
-            .Bundle($"{DumpDirectory}/painting/{OtherBundle}");
+            .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
+            .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
             BuildSplitMod("zengkehaijunshangjiang_2", ["zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2_n_rw_hx_tex"]),
-            BuildSplitMod(OtherBundle, [OtherBundle])
+            BuildSplitMod(OtherBaseName, [OtherBundle]),
+            BuildSplitMod(SecondBaseName, [SecondBundle])
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }

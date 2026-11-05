@@ -40,6 +40,45 @@ internal sealed class BundleGrouper
         return groupQuery.ToList();
     }
 
+    /// <summary>
+    /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and only one
+    /// has a character texture, the bundles of the others, which that mod's directory holds by mistake. Empty otherwise.
+    /// </summary>
+    internal IReadOnlyList<ProposedFile> FindFilesOfOtherSkins(IReadOnlyList<IGrouping<string, ProposedFile>> groups)
+    {
+        IEnumerable<ProposedFile> placedBundleQuery =
+            from placedGroup in groups
+            from bundle in placedGroup
+            where bundle.GameDirectory is not null
+            select bundle;
+
+        if (!placedBundleQuery.All(IsSkinBundle))
+            return [];
+
+        IEnumerable<IGrouping<string, ProposedFile>> skinWithTextureQuery =
+            from skin in groups
+            where skin.Any(IsCharacterTexture)
+            select skin;
+
+        List<IGrouping<string, ProposedFile>> skinsWithTexture = skinWithTextureQuery.ToList();
+        if (skinsWithTexture.Count != 1)
+            return [];
+
+        IEnumerable<ProposedFile> strayFileQuery =
+            from bundle in placedBundleQuery
+            where !skinsWithTexture[0].Contains(bundle)
+            select bundle;
+
+        return strayFileQuery.ToList();
+    }
+
+    // A painting's texture, or a bundle of the Live2D, Spine painting or "paintings" directory; the other bundles of a skin
+    // only lay out or go with these.
+    private static bool IsCharacterTexture(ProposedFile bundle) =>
+        bundle.GameDirectory is AzurLaneFileConstants.BundleDirectories.Live2D or AzurLaneFileConstants.BundleDirectories.SpinePainting or AzurLaneFileConstants.BundleDirectories.Paintings
+        || (bundle.GameDirectory == AzurLaneFileConstants.BundleDirectories.Painting
+            && bundle.FileName.EndsWith(ImportingConstants.PaintingBundleSuffixes.Layer, StringComparison.OrdinalIgnoreCase));
+
     private static bool IsSkinBundle(ProposedFile bundle) =>
         bundle.GameDirectory is not null && ModCategoryRules.GetCategory(bundle) == ModConstants.Categories.Skin;
 }

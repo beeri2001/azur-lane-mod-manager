@@ -37,7 +37,7 @@ public sealed class PaintingGroupingTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Dump/painting/tiancheng_cv_2")
             .Bundle("Dump/painting/tiancheng_pt_tex")
-            .Bundle("Dump/painting/aidang_4");
+            .Bundle("Dump/painting/aidang_4_tex");
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 

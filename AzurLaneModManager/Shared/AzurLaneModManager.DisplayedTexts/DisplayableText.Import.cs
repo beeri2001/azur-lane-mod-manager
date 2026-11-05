@@ -190,6 +190,7 @@ public static partial class DisplayableText
         public const string ProblemNameTaken = "The mod server already has a mod, or an unfinished upload, with this name. Rename this one, or leave it out.";
         public const string ProblemShipMissing = "Choose the ship this skin is for.";
         public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
+        public const string ProblemFilesOfOtherSkin = "Its directory holds files of another skin. Remove them from the directory and import it again.";
         public const string ProblemNotChecked = "Split from a dump, so its name is the game's own code. Give it a readable name if you like, and tick 'Approved'.";
         public const string ProblemSplitFromMixedTypeMod = "Split from a mod with more than one kind of file, so its name has its kind added. Rename it if you like, and tick 'Approved'.";
         public const string ProblemStoryPainting = "No ship has a skin by this name, so it is taken as a story painting: a character that is no ship. Tick 'Approved' if it is one. If it is a skin of a ship newer than the ship list, leave it out and import it again once the ship list has that ship.";

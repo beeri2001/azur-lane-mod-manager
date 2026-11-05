@@ -150,6 +150,11 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   name.
 The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
 
+A stray file does not split a mod directory (user, 2026-11-05). When all its bundles are skins and only one skin has a
+character texture (a painting's `_tex` layer, or a `live2d`, `spinepainting` or `paintings` bundle), the bundles of the
+other skins are stray files: the directory stays one mod, which is invalid (`ModReviewProblem.FilesOfOtherSkin`) and cannot be
+uploaded. That is a fault of the mod, so it is fixed in its directory, not in the app, and imported again.
+
 ### Other rules carried over from today
 
 - Mod name: the directory name without trailing `[tags]`. Those tags are not used (user, 2026-10-03/04): a directory name

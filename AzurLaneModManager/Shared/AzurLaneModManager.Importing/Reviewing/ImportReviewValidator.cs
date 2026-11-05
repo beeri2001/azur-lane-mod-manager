@@ -87,6 +87,9 @@ public sealed class ImportReviewValidator
         if (mod.NeedsCheck && !mod.IsChecked)
             problems.Add(ModReviewProblem.NotChecked);
 
+        if (mod.Files.Any(file => file.IsOfOtherSkin))
+            problems.Add(ModReviewProblem.FilesOfOtherSkin);
+
         return problems;
     }
 }
