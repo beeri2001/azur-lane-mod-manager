@@ -312,7 +312,7 @@ public sealed class ModEditService
     }
 
     // The metadata is checked as a draft's is; the files must be one or more, and none of them twice. A card image is
-    // made from the preview, so a new one needs a preview, and one kept while its preview changes goes with it.
+    // created from the preview, so a new one needs a preview, and one kept while its preview changes goes with it.
     private static ModEditStart CheckStart(ModEditStart start, Mod mod)
     {
         string name = start.Name.Trim();
@@ -333,7 +333,7 @@ public sealed class ModEditService
 
         bool hasPreviewAfterwards = start.PreviewChange == ModPreviewChange.Replace || (start.PreviewChange == ModPreviewChange.Keep && mod.HasPreviewImage);
         if (start.CardImageChange == ModPreviewChange.Replace && !hasPreviewAfterwards)
-            throw new ModEditException(StatusCodes.Status400BadRequest, "A card image is made from the preview, so the mod needs one.");
+            throw new ModEditException(StatusCodes.Status400BadRequest, "A card image is created from the preview, so the mod needs one.");
 
         ModPreviewChange cardImageChange = start.PreviewChange != ModPreviewChange.Keep && start.CardImageChange == ModPreviewChange.Keep
             ? ModPreviewChange.Remove

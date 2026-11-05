@@ -339,7 +339,7 @@ public sealed class EditedModDetails
             UploadedUnusedFilePaths = uploadedUnusedPaths,
             PreviewChange = PreviewChange,
             // The placement belongs to the preview: a new one starts filled and centred. The mod server removes the card
-            // image with the preview it was made from.
+            // image with the preview it was created from.
             PreviewPlacement = PreviewChange == ModPreviewChange.Keep ? Mod.PreviewPlacement.Copy() : new ModPreviewPlacement()
         };
     }

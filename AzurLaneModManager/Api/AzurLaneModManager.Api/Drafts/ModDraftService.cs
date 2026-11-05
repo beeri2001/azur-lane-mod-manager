@@ -469,7 +469,7 @@ public sealed class ModDraftService
             throw new ModDraftException(StatusCodes.Status400BadRequest, "A mod needs at least one file.");
 
         if (start.HasCardImage && !start.HasPreviewImage)
-            throw new ModDraftException(StatusCodes.Status400BadRequest, "A card image is made from the preview, so it needs one.");
+            throw new ModDraftException(StatusCodes.Status400BadRequest, "A card image is created from the preview, so it needs one.");
 
         ModPreviewPlacement placement = start.PreviewPlacement ?? new ModPreviewPlacement();
         if (!placement.IsWithinLimits())

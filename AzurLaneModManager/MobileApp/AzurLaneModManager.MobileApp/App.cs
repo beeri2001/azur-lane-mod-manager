@@ -30,7 +30,7 @@ public class App : Application
         // The theme the user chose last time, before anything is shown.
         _themeService.Apply();
 
-        // Made only now, after the styles were added: a page made before them gets its page template afterwards, around
+        // Created only now, after the styles were added: a page created before them gets its page template afterwards, around
         // content that then no longer receives the page's view model.
         MainPage mainPage = _services.GetRequiredService<MainPage>();
 

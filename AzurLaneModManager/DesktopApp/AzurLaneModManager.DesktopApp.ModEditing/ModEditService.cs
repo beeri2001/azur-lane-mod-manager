@@ -12,7 +12,7 @@ namespace AzurLaneModManager.DesktopApp.ModEditing;
 /// mods and deletes mods; it publishes <see cref="ModEdited"/>, <see cref="ModCopied"/>, <see cref="ModsEdited"/> and
 /// <see cref="ModsDeleted"/> when one of them is done.
 /// The files and the preview that change are sent from this PC, reported as progress, one step per file; a new preview
-/// goes with a card image made from it (<see cref="ICardImageCreator"/>). An edit that
+/// goes with a card image created from it (<see cref="ICardImageCreator"/>). An edit that
 /// did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel would
 /// make it refuse the next edit of the mod, so it is cancelled before that edit starts.
 /// </summary>
@@ -51,7 +51,7 @@ public sealed class ModEditService
 
     /// <summary>
     /// Save how <paramref name="mod"/>'s preview is placed (the preview editor's crop and zoom) on <paramref name="api"/>,
-    /// with a new card image made from <paramref name="preview"/>, the mod's preview image file, at the new crop; the
+    /// with a new card image created from <paramref name="preview"/>, the mod's preview image file, at the new crop; the
     /// rest of the mod stays as it is. When the preview is not an image that can be read, the mod's card image is
     /// removed, so its cards show the whole preview.
     /// </summary>
@@ -93,7 +93,7 @@ public sealed class ModEditService
         {
             return new ModEditResult(ModEditOutcome.ModGone, null);
         }
-        // The copy may have been made without the answer arriving; the library shows it once it reads the catalog again.
+        // The copy may have been created without the answer arriving; the library shows it once it reads the catalog again.
         catch (Exception exception) when (IsServerFailure(exception))
         {
             return new ModEditResult(ModEditOutcome.Failed, null);
@@ -240,7 +240,7 @@ public sealed class ModEditService
     // Edits the mod with modId to start, sending the files and the preview of details that change.
     private async Task<ModEditResult> EditAsync(DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details)
     {
-        // A new preview gets a card image of its own, centred as the edit places it; it is made before the edit
+        // A new preview gets a card image of its own, centred as the edit places it; it is created before the edit
         // starts, which says whether one follows, and a preview Windows cannot read as an image gets none.
         byte[]? preview;
         byte[]? cardImage;

@@ -21,7 +21,7 @@ public abstract class ApiRequest
         new HttpRequestMessage(Method, new Uri(apiBaseUri, Path)) { Content = CreateContent() };
 
     /// <summary>
-    /// The body of the request, or null when it has none. A body can only be sent once, so every call makes a new one.
+    /// The body of the request, or null when it has none. A body can only be sent once, so every call creates a new one.
     /// </summary>
     protected virtual HttpContent? CreateContent() =>
         null;

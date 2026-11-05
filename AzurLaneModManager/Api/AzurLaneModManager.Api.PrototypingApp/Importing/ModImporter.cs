@@ -24,7 +24,7 @@ public sealed class ModImporter
     }
 
     /// <summary>
-    /// Imports the mods of a <paramref name="plan"/> made by <see cref="ImportPlanner"/>.
+    /// Imports the mods of a <paramref name="plan"/> created by <see cref="ImportPlanner"/>.
     /// </summary>
     /// <param name="plan">The plan whose mods are imported.</param>
     /// <param name="progress">Told the result of each mod as soon as it is known.</param>

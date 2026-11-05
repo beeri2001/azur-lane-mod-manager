@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>
-/// The texts the progress window shows for a job. Each app makes them, since only the app knows the kinds of jobs its
+/// The texts the progress window shows for a job. Each app creates them, since only the app knows the kinds of jobs its
 /// features report.
 /// </summary>
 public interface IProgressTexts

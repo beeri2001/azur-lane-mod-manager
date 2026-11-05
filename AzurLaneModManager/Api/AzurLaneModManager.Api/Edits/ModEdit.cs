@@ -18,7 +18,7 @@ public sealed class ModEdit
 
     /// <summary>
     /// The mod as it should be afterwards, with its name and category trimmed, its card image removed when the preview it
-    /// was made from changes, and its uploaded unused files' paths spelled as the mod has them when it has them already.
+    /// was created from changes, and its uploaded unused files' paths spelled as the mod has them when it has them already.
     /// </summary>
     public ModEditStart Start { get; }
 

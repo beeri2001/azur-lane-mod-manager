@@ -2,7 +2,7 @@ namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
 /// The base of the view models: property change notification (from <see cref="ObservableObject"/>) and the way commands are
-/// made.
+/// created.
 /// </summary>
 public abstract class ViewModelBase : ObservableObject
 {

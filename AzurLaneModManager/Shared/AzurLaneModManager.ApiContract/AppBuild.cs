@@ -9,8 +9,8 @@ namespace AzurLaneModManager.ApiContract;
 public sealed class AppBuild
 {
     /// <summary>
-    /// The commit this build was made from, as the build wrote it after the "+" of the informational version; null for
-    /// a build made outside a git repository.
+    /// The commit this build was created from, as the build wrote it after the "+" of the informational version; null for
+    /// a build created outside a git repository.
     /// </summary>
     public string? Commit { get; }
 

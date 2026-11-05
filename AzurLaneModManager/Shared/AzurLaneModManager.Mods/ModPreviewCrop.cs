@@ -2,7 +2,7 @@ namespace AzurLaneModManager.Mods;
 
 /// <summary>
 /// The part of an image that a frame filled with it shows: its left and top edge and its width and height, as
-/// fractions of the image's width and height (0 to 1). The card image is made from the card's crop, and the preview
+/// fractions of the image's width and height (0 to 1). The card image is created from the card's crop, and the preview
 /// editor shows the same one, so both always agree.
 /// </summary>
 public sealed class ModPreviewCrop

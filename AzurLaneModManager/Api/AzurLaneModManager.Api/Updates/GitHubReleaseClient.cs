@@ -73,7 +73,7 @@ public sealed class GitHubReleaseClient
     }
 
     /// <summary>
-    /// How the build made from <paramref name="buildCommit"/> compares with the release made from
+    /// How the build created from <paramref name="buildCommit"/> compares with the release created from
     /// <paramref name="releaseCommit"/>: <see cref="BuildFreshness.Unknown"/> when the two went separate ways. Null when
     /// GitHub gave no comparison: it does not know the build's commit (not pushed yet), or refused (a rate limit); that
     /// may change, so it is not an answer to keep.

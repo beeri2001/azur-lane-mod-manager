@@ -43,11 +43,11 @@ public sealed class PropertyTweener<TViewModel> : IDisposable where TViewModel :
         Register(new ValueRegistration<TValue>(property, value, tween));
 
     /// <summary>
-    /// Run the tween that <paramref name="createTween"/> makes for the new value whenever <paramref name="property"/>
+    /// Run the tween that <paramref name="createTween"/> creates for the new value whenever <paramref name="property"/>
     /// changes, for example to glide a bar to it.
     /// </summary>
     /// <param name="property">The property, as a lambda that reads it: viewModel => viewModel.Fraction.</param>
-    /// <param name="createTween">Makes the tween for a new value.</param>
+    /// <param name="createTween">Creates the tween for a new value.</param>
     /// <exception cref="ArgumentException"><paramref name="property"/> does not read a property of the view model.</exception>
     public PropertyTweener<TViewModel> OnChange<TValue>(Expression<Func<TViewModel, TValue>> property, Func<TValue, Tween> createTween) =>
         Register(new ChangeRegistration<TValue>(property, createTween));
@@ -209,7 +209,7 @@ public sealed class PropertyTweener<TViewModel> : IDisposable where TViewModel :
             EqualityComparer<TValue>.Default.Equals(value, _value);
     }
 
-    // A tween made for every new value of the property.
+    // A tween created for every new value of the property.
     private sealed class ChangeRegistration<TValue> : PropertyRegistration<TValue>
     {
         private readonly Func<TValue, Tween> _createTween;

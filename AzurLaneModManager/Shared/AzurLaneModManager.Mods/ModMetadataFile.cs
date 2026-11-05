@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Mods;
 /// directory, and the preview. The desktop app's
 /// export writes it (<see cref="ModMetadataFileWriter"/>), and the import recognizes a mod by it and takes everything
 /// from it (<see cref="ModMetadataFileReader"/>), so an exported mod comes back as it was: its details, its files and
-/// how its preview is placed. Not kept: the card image (made again from the preview at the placement's crop), and the
+/// how its preview is placed. Not kept: the card image (created again from the preview at the placement's crop), and the
 /// mod server's id and revision, which belong to one mod server.
 /// </summary>
 public sealed class ModMetadataFile
@@ -76,7 +76,7 @@ public sealed class ModMetadataFile
     };
 
     /// <summary>
-    /// Makes metadata files.
+    /// Creates metadata files.
     /// </summary>
     public static class Factory
     {

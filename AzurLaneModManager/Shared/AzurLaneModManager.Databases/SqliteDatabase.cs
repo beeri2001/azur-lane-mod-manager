@@ -100,7 +100,7 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
             return;
         }
 
-        // A file made before the kinds were marked carries no application id: it counts as this kind only when its
+        // A file created before the kinds were marked carries no application id: it counts as this kind only when its
         // version is this one's, and is marked then.
         bool isUnmarked = applicationId == 0;
         if (applicationId != _schema.ApplicationId && !(isUnmarked && version == _schema.Version))

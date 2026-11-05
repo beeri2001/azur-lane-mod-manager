@@ -996,7 +996,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowMod(result.EditedMod);
     }
 
-    // A new mod saved from the page: the page shows it with a card of its own (the library makes its own once it reads
+    // A new mod saved from the page: the page shows it with a card of its own (the library creates its own once it reads
     // the catalog again), and the original's name is taken now.
     private void ShowCopy(Mod copy)
     {

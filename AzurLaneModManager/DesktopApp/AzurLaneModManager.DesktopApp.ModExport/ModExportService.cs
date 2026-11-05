@@ -198,7 +198,7 @@ public sealed class ModExportService
             TryDeleteDirectory(modDirectory);
             return ModExportOutcome.Failed;
         }
-        // A path that cannot be made at all (ArgumentException, NotSupportedException, a game path the layout does not
+        // A path that cannot be created at all (ArgumentException, NotSupportedException, a game path the layout does not
         // take: InvalidDataException) counts as one not written too.
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or InvalidDataException)
         {

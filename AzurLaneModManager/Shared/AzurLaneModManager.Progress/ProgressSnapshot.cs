@@ -71,7 +71,7 @@ public sealed class ProgressSnapshot
         return ownCount + nestedCount;
     }
 
-    // The nested groups have found theirs already, when they were made.
+    // The nested groups have found theirs already, when they were created.
     private ProgressStepSnapshot? FindStepInProgress()
     {
         IEnumerable<ProgressStepSnapshot?> query =

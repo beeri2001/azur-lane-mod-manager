@@ -13,7 +13,7 @@
              Title="{x:Static texts:DisplayableText+Import.ReviewTitle}"
              NavigationPage.HasNavigationBar="False">
     <ContentPage.Resources>
-        <!-- The chosen mod's picture; the small pictures are made at this size (in the screen's pixels), and the list
+        <!-- The chosen mod's picture; the small pictures are created at this size (in the screen's pixels), and the list
              shows them smaller. -->
         <x:Double x:Key="DetailsPictureSize">192</x:Double>
 
@@ -111,7 +111,7 @@
                             <Image Source="{Binding Thumbnail}"
                                    IsVisible="{Binding HasThumbnail}"
                                    Aspect="AspectFill" />
-                            <!-- Until its small picture is there: made from a found preview, or one created from the bundles. -->
+                            <!-- Until its small picture is there: created from a found preview, or one created from the bundles. -->
                             <ActivityIndicator IsRunning="{Binding IsPictureLoading}"
                                                IsVisible="{Binding IsPictureLoading}"
                                                WidthRequest="22"

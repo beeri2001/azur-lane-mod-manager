@@ -46,7 +46,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AndroidProcessDumpReader>();
         builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
-        // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
+        // The phone's catalog is a copy that gets filled again from the Api, so a database created by another version of
         // the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
         builder.Services.AddShipCatalog(Path.Combine(FileSystem.AppDataDirectory, "ships.db"));

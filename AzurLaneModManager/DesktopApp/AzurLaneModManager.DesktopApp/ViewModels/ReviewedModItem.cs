@@ -250,7 +250,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public Color SelectionTint => _isSelected ? AppColors.AccentAction.WithAlpha(AppColors.SelectionTintAlpha) : Colors.Transparent;
 
     /// <summary>
-    /// A small copy of the mod's preview, once it is made; null before that, and for a mod without one.
+    /// A small copy of the mod's preview, once it is created; null before that, and for a mod without one.
     /// </summary>
     public ImageSource? Thumbnail
     {
@@ -270,7 +270,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public bool IsPreviewCreated => Mod.ProposedMod.IsPreviewCreated;
 
     /// <summary>
-    /// Whether the mod's small picture is still to come: its preview was found and the small picture is not made yet, or
+    /// Whether the mod's small picture is still to come: its preview was found and the small picture is not created yet, or
     /// a preview is being created from its bundles. Its picture shows as loading meanwhile.
     /// </summary>
     public bool IsPictureLoading

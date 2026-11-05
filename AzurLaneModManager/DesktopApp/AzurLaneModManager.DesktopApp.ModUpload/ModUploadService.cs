@@ -14,7 +14,7 @@ namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
 /// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview
-/// from this PC, and a card image made from the preview at the draft's placement, and is then committed,
+/// from this PC, and a card image created from the preview at the draft's placement, and is then committed,
 /// which adds the mod to the library. Each draft gets its id from the app, before it
 /// starts, so a draft the mod server opened without its answer arriving is known too. A mod that fails does not stop the
 /// others; it is kept with its draft to check again (<see cref="FailedUploadService"/>), and its next upload goes on with

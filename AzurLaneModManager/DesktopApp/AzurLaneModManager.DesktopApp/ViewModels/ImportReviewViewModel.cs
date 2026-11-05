@@ -118,7 +118,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private IReadOnlyCollection<string> _takenNames = [];
     // Counts the reviews shown, so what is read in the background for an earlier one is dropped.
     private int _reviewNumber;
-    // The review whose small pictures are being made, so showing the page again does not start them twice.
+    // The review whose small pictures are being created, so showing the page again does not start them twice.
     private int _thumbnailReviewNumber;
     // How large the page shows the small pictures (in pixels), once it has said; 0 before.
     private uint _thumbnailSize;
@@ -509,7 +509,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the review with the <paramref name="plan"/> the importer made for <paramref name="sourcePath"/>, before it is
+    /// Fill the review with the <paramref name="plan"/> the importer created for <paramref name="sourcePath"/>, before it is
     /// shown. Each proposed mod gets one reviewed mod for as long as the review shows: its edits go into the proposal's
     /// draft.
     /// </summary>
