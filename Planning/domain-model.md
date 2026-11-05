@@ -40,8 +40,7 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
   `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase` derives from): the kinds
   and their versions are kept together in `DatabaseSchemas`, and the SQLite header records both, the kind as its
   `application_id` and the version as its `user_version`. A file of another kind is never touched, only refused, so a
-  setting that points one app at another's database cannot cost it; a file made before the kinds were marked counts as
-  this kind only with this kind's version. Each database's tests record a fingerprint of its tables (EF's create
+  setting that points one app at another's database cannot cost it. Each database's tests record a fingerprint of its tables (EF's create
   script) with its version, and fail when the tables change without a new version.
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 - **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length

@@ -148,31 +148,6 @@ public sealed class ModCatalogDatabaseTests
     }
 
     [Fact]
-    public async Task MarksACatalogMadeBeforeTheKindsWereMarkedAndKeepsItsMods()
-    {
-        using TemporaryDirectory directory = new TemporaryDirectory();
-        string databasePath = Path.Combine(directory.Path, "catalog.db");
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        await using (ServiceProvider firstProvider = BuildProvider(databasePath))
-        {
-            await firstProvider.GetRequiredService<ModCatalogStore>().AddModAsync(BuildMod("Existing mod"), cancellationToken);
-            CatalogConnectionPool.Clear(firstProvider);
-        }
-
-        await ExecuteAsync(databasePath, "PRAGMA application_id = 0;", cancellationToken);
-
-        int modCount;
-        await using (ServiceProvider secondProvider = BuildProvider(databasePath))
-        {
-            modCount = await secondProvider.GetRequiredService<ModCatalogStore>().CountModsAsync(cancellationToken);
-            CatalogConnectionPool.Clear(secondProvider);
-        }
-
-        Assert.Equal(1, modCount);
-        Assert.Equal(DatabaseSchemas.ModCatalog.ApplicationId, await ReadNumberAsync(databasePath, "PRAGMA application_id", cancellationToken));
-    }
-
-    [Fact]
     public async Task LoadsAModsListsWithSplitQueries()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();

@@ -100,17 +100,11 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
             return;
         }
 
-        // A file created before the kinds were marked carries no application id: it counts as this kind only when its
-        // version is this one's, and is marked then.
-        bool isUnmarked = applicationId == 0;
-        if (applicationId != _schema.ApplicationId && !(isUnmarked && version == _schema.Version))
+        if (applicationId != _schema.ApplicationId)
             throw new InvalidOperationException($"The file at {database.Database.GetDbConnection().DataSource} is not the {_schema.Name} database, so it is left as it is. Point the setting at another file.");
 
         if (version == _schema.Version)
         {
-            if (isUnmarked)
-                await MarkAsync(database, cancellationToken);
-
             await EnableWalModeAsync(database, cancellationToken);
             return;
         }
