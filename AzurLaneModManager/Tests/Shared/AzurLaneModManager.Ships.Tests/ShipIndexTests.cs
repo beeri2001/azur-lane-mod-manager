@@ -31,22 +31,16 @@ public sealed class ShipIndexTests
     }
 
     [Fact]
-    public void FindsTheFirstSkinOfAShipWithTheSameEnglishName()
+    public void FindsTheMainSkinOfASkinTheGameListsUnderTwoKeys()
     {
-        ShipSkin firstState = new ShipSkin { Id = 2, ShipId = 1, PaintingKey = "ship_3", EnglishName = "One Name" };
-        ShipSkin secondState = new ShipSkin { Id = 3, ShipId = 1, PaintingKey = "ship_4", EnglishName = "One Name" };
-        ShipSkin noName = new ShipSkin { Id = 1, ShipId = 1, PaintingKey = "ship_2" };
-        ShipSkin otherShip = new ShipSkin { Id = 4, ShipId = 2, PaintingKey = "other_2", EnglishName = "One Name" };
-        ShipIndex index = new ShipIndex(
-        [
-            new Ship { Id = 1, Skins = [secondState, noName, firstState] },
-            new Ship { Id = 2, Skins = [otherShip] }
-        ]);
+        ShipSkin mainForm = new ShipSkin { Id = 3, ShipId = 1, PaintingKey = "ship_4", EnglishName = "One Name" };
+        ShipSkin otherForm = new ShipSkin { Id = 2, ShipId = 1, PaintingKey = "ship_3", EnglishName = "One Name", MainPaintingKey = "ship_4" };
+        ShipSkin sameNameUnlinked = new ShipSkin { Id = 4, ShipId = 1, PaintingKey = "ship_5", EnglishName = "One Name" };
+        ShipIndex index = new ShipIndex([new Ship { Id = 1, Skins = [otherForm, mainForm, sameNameUnlinked] }]);
 
-        Assert.Same(firstState, index.FindFirstSkinWithSameName(firstState));
-        Assert.Same(firstState, index.FindFirstSkinWithSameName(secondState));
-        Assert.Same(noName, index.FindFirstSkinWithSameName(noName));
-        Assert.Same(otherShip, index.FindFirstSkinWithSameName(otherShip));
+        Assert.Same(mainForm, index.FindMainSkin(mainForm));
+        Assert.Same(mainForm, index.FindMainSkin(otherForm));
+        Assert.Same(sameNameUnlinked, index.FindMainSkin(sameNameUnlinked));
     }
 
     [Fact]

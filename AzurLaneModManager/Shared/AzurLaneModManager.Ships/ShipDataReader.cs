@@ -11,7 +11,8 @@ namespace AzurLaneModManager.Ships;
 /// </summary>
 public sealed class ShipDataReader
 {
-    // The properties a file must have; only the names may be missing (a ship or skin not on that server).
+    // The properties a file must have. The names may be missing (a ship or skin not on that server), and so may what a skin
+    // has and its main key.
     private static readonly Dictionary<Type, HashSet<string>> RequiredProperties = new Dictionary<Type, HashSet<string>>
     {
         [typeof(ShipData)] = [nameof(ShipData.Version), nameof(ShipData.Ships)],
@@ -30,8 +31,8 @@ public sealed class ShipDataReader
     /// </summary>
     /// <exception cref="InvalidDataException">
     /// The stream is not ship data: not JSON of this shape, without a version or ships, with a ship without skins, with a
-    /// skin of no painting key or of an unknown kind, or with two ships or two skins of the same id, or two skins of the
-    /// same painting key.
+    /// skin of no painting key, of an unknown kind or with an unknown feature, with a main painting key that is not another
+    /// main skin of its ship, or with two ships or two skins of the same id, or two skins of the same painting key.
     /// </exception>
     public async Task<ShipData> ReadAsync(Stream stream, CancellationToken cancellationToken)
     {
@@ -73,11 +74,31 @@ public sealed class ShipDataReader
                 if (!paintingKeys.Add(skin.PaintingKey))
                     throw new InvalidDataException($"More than one skin has the painting key {skin.PaintingKey}.");
 
+                if (skin.Features is null)
+                    throw new InvalidDataException($"Skin {skin.PaintingKey} has empty features.");
+                if (!skin.Features.All(Enum.IsDefined))
+                    throw new InvalidDataException($"Skin {skin.PaintingKey} has an unknown feature.");
+
                 skin.ShipId = ship.Id;
             }
+
+            CheckMainPaintingKeys(ship);
         }
 
         return data;
+    }
+
+    private static void CheckMainPaintingKeys(Ship ship)
+    {
+        foreach (ShipSkin skin in ship.Skins)
+        {
+            if (skin.MainPaintingKey is null)
+                continue;
+
+            ShipSkin? mainSkin = ship.Skins.FirstOrDefault(otherSkin => otherSkin.PaintingKey == skin.MainPaintingKey);
+            if (mainSkin is null || mainSkin == skin || mainSkin.MainPaintingKey is not null)
+                throw new InvalidDataException($"Skin {skin.PaintingKey} has the main painting key {skin.MainPaintingKey}, which is not another main skin of its ship.");
+        }
     }
 
     private static void MarkRequiredProperties(JsonTypeInfo typeInfo)

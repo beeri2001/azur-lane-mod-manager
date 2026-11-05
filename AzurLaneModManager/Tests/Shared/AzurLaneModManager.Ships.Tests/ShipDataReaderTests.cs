@@ -97,6 +97,56 @@ public sealed class ShipDataReaderTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
+    [Fact]
+    public async Task ReadsWhatASkinHasAndItsMainPaintingKey()
+    {
+        const string json = """
+            {
+              "version": "1",
+              "ships": [
+                {
+                  "id": 1,
+                  "skins": [
+                    { "id": 10, "paintingKey": "a_3", "kind": "Skin", "features": [ "DualForm", "Live2D", "Background" ], "mainPaintingKey": "a_4" },
+                    { "id": 11, "paintingKey": "a_4", "kind": "Skin", "features": [ "DualForm", "Dynamic", "Background" ] }
+                  ]
+                }
+              ]
+            }
+            """;
+
+        ShipData data = await ReadAsync(json);
+
+        ShipSkin firstSkin = data.Ships[0].Skins[0];
+        Assert.Equal([ShipSkinFeature.DualForm, ShipSkinFeature.Live2D, ShipSkinFeature.Background], firstSkin.Features);
+        Assert.Equal("a_4", firstSkin.MainPaintingKey);
+        Assert.Null(data.Ships[0].Skins[1].MainPaintingKey);
+    }
+
+    [Fact]
+    public async Task ASkinWithoutFeaturesHasNone()
+    {
+        ShipData data = await ReadAsync(TwoShips);
+
+        Assert.All(data.Ships, ship => Assert.All(ship.Skins, skin => Assert.Empty(skin.Features)));
+    }
+
+    [Theory]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ "Unknown" ] } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ 1 ] } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ "Live2D,Dynamic" ] } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": null } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "mainPaintingKey": "b" } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "mainPaintingKey": "a" } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "mainPaintingKey": "b" } ] }, { "id": 2, "skins": [ { "id": 20, "paintingKey": "b", "kind": "Default" } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "mainPaintingKey": "b" }, { "id": 11, "paintingKey": "b", "kind": "Skin", "mainPaintingKey": "c" }, { "id": 12, "paintingKey": "c", "kind": "Skin" } ] } ] }""")]
+    public async Task RefusesAnUnknownFeatureOrAMainPaintingKeyThatIsNotAnotherMainSkinOfTheShip(string json)
+    {
+        Exception? exception = await Record.ExceptionAsync(() => ReadAsync(json));
+
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
     private static async Task<ShipData> ReadAsync(string json)
     {
         using MemoryStream stream = new MemoryStream(Encoding.UTF8.GetBytes(json));

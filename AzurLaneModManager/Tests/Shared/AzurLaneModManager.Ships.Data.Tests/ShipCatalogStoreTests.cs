@@ -7,8 +7,8 @@ namespace AzurLaneModManager.Ships.Data.Tests;
 public sealed class ShipCatalogStoreTests
 {
     // The catalog's tables as DatabaseSchemas.ShipCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 1;
-    private const string RecordedTablesFingerprint = "E2ADB5841E6FC05B";
+    private const int RecordedVersion = 2;
+    private const string RecordedTablesFingerprint = "11DD1E587C967E87";
 
     [Fact]
     public async Task ANewCatalogHasNoDataVersionAndNoShips()
@@ -46,6 +46,26 @@ public sealed class ShipCatalogStoreTests
         Assert.Equal(ShipSkinKind.Default, defaultSkin.Kind);
         Assert.Equal("Skin gaoxiong", defaultSkin.EnglishName);
         Assert.Null(defaultSkin.JapaneseName);
+    }
+
+    [Fact]
+    public async Task StoresWhatASkinHasAndItsMainPaintingKey()
+    {
+        await using ShipCatalogFixture fixture = new ShipCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Ship ship = BuildShip(30311, "gaoxiong", "gaoxiong_4");
+        ShipSkin otherForm = ship.Skins.Single(skin => skin.PaintingKey == "gaoxiong");
+        otherForm.Features = [ShipSkinFeature.DualForm, ShipSkinFeature.Live2D];
+        otherForm.MainPaintingKey = "gaoxiong_4";
+
+        await fixture.ShipCatalogStore.ReplaceAsync(BuildData("2026-10-23", ship), cancellationToken);
+        IReadOnlyList<Ship> ships = await fixture.ShipCatalogStore.GetShipsAsync(cancellationToken);
+
+        ShipSkin storedSkin = ships[0].Skins[0];
+        Assert.Equal([ShipSkinFeature.DualForm, ShipSkinFeature.Live2D], storedSkin.Features);
+        Assert.Equal("gaoxiong_4", storedSkin.MainPaintingKey);
+        Assert.Empty(ships[0].Skins[1].Features);
+        Assert.Null(ships[0].Skins[1].MainPaintingKey);
     }
 
     [Fact]
