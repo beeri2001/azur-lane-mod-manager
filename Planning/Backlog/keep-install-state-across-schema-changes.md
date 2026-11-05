@@ -18,4 +18,7 @@ forgets which mods are installed and what they wrote, while the files stay in th
 
 - Keep the install state apart from what may be recreated: a phone-only database of its own that is never recreated
   (with migrations, or refused like the Api's catalog), or real migrations for the phone's catalog.
+- A database of its own lets the install types (`ModInstallState`, `InstalledModFile`, `ModInstallStatus`) move from
+  the shared `Mods` project into the phone's `ModInstall` project, and `Mod` lose `InstallState`
+  ([design-rule-review.md](design-rule-review.md), "Kept in a shared project, and why").
 - Until then a test build that changes the schema loses the install state on the device it is installed on.

@@ -77,3 +77,11 @@ While going through the code, also look for the other design rules in `CLAUDE.md
 - **`MainThreadGuard`, twice** (in `Ui` and in `ShizukuAccess`): five lines each; sharing one would make the Shizuku
   library depend on the shared MAUI views.
 - **Test helpers:** `CatalogConnectionPool`, `SyncAssert`, `ImportPlanAssert`.
+
+## Kept in a shared project, and why
+
+- **The install state** (`ModInstallState`, `InstalledModFile`, `ModInstallStatus` in `Mods/Install`) is the phone's
+  own, but it stays in the shared `Mods` project: `Mod.InstallState` and the shared `ModCatalogDbContext` map it, and a
+  shared project cannot refer to a phone project's types. Moving it means a phone-only database of its own, which is
+  the open item [keep-install-state-across-schema-changes.md](keep-install-state-across-schema-changes.md); the move
+  goes with that item. Until then the Api's copy of the tables stays empty.
