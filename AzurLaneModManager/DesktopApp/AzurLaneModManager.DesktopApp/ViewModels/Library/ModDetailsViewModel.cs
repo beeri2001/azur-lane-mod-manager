@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Windows.Input;
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;

@@ -1,4 +1,4 @@
-namespace AzurLaneModManager.ApiContract.Discovery;
+namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
 /// An app's search for the Api: where it stands, and the Api it found. Every change is published as an

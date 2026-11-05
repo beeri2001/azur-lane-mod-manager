@@ -1,5 +1,4 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;

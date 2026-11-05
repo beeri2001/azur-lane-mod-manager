@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
 /// <summary>
-/// How deleting a mod ended (<see cref="ModEditService.DeleteAsync(AzurLaneModManager.ApiContract.Discovery.DiscoveredApi, Guid)"/>).
+/// How deleting a mod ended (<see cref="ModEditService.DeleteAsync(AzurLaneModManager.ApiSearch.DiscoveredApi, Guid)"/>).
 /// </summary>
 public enum ModDeleteOutcome
 {

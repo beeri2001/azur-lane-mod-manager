@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 

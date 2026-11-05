@@ -1,6 +1,6 @@
 using AzurLaneModManager.Events;
 
-namespace AzurLaneModManager.ApiContract.Discovery;
+namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
 /// The search for the Api changed state: it started, found the Api, or gave up.

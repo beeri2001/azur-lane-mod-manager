@@ -1,5 +1,5 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.ApiSearch.Tests;

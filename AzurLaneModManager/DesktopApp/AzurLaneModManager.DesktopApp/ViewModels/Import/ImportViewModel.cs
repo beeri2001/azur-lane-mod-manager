@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Windows.Input;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;

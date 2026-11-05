@@ -1,4 +1,3 @@
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.ApiSearch;

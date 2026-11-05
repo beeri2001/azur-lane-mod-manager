@@ -1,7 +1,7 @@
 using System.Text;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;

@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Windows.Input;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.StaleDirectories;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DisplayedTexts;
