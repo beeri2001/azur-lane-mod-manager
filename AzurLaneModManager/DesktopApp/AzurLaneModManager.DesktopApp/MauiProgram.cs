@@ -80,7 +80,7 @@ public static class MauiProgram
         FileErrorReporter errorReporter = new FileErrorReporter(errorLogStorage, TimeProvider.System);
         builder.Services.AddSingleton(errorLogStorage);
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
-        builder.Services.AddSingleton<ICommandFailureHandler, NoCommandFailureHandler>();
+        builder.Services.AddSingleton<ICommandFailureHandler, FailureDialogHandler>();
         builder.Services.AddSingleton<IEventBus>(new EventBus(
             MainThread.BeginInvokeOnMainThread,
             exception => errorReporter.Report(exception, "An event handler")));

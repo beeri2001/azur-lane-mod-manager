@@ -104,5 +104,23 @@ public static partial class DisplayableText
         public const string StartWithWindowsNotShipped = "The mod server is not next to this app";
         public const string StartWithWindowsNotChangedTitle = "Starting with Windows was not changed";
         public const string StartWithWindowsNotChangedMessage = "Windows did not allow the change.";
+
+        public const string CommandFailedTitle = "Something went wrong";
+        public const string OpenErrorLog = "Open the error log";
+
+        public const string FailureServerUnreachable = "The mod server could not be reached.";
+        public const string FailureServerRefused = "The mod server refused it.";
+        public const string FailureAccessDenied = "Windows did not allow access to a file or directory.";
+        public const string FailureFileMissing = "A file or directory it needed is not there.";
+        public const string FailureFileUnusable = "A file could not be read or written. It may be in use.";
+        public const string FailureUnexpected = "Something unexpected went wrong.";
+
+        /// <summary>
+        /// After an action failed: why, two empty lines, and where the error log is, with the path on a line of its own.
+        /// </summary>
+        /// <param name="reason">One of the failure texts, such as <see cref="FailureServerUnreachable"/>.</param>
+        /// <param name="logDirectory">The error log's directory.</param>
+        public static string CommandFailedMessage(string reason, string logDirectory) =>
+            $"{reason}\n\n\nThe details are in the error log:\n{logDirectory}";
     }
 }
