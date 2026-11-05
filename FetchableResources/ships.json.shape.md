@@ -7,7 +7,7 @@ anything below, and keeps the copy it has. It ignores a field it does not know.
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
-| `version` | text | Yes | The date the data was built, kept as long as the data does not change |
+| `version` | text | Yes | The date and time the data was built, kept as long as the data does not change. The Api takes in a file only when this differs from what it holds |
 | `ships` | list of ships | Yes | Every ship of the player, enemy and story copies left out |
 
 ## A ship
@@ -46,12 +46,12 @@ new member of that enum first, in a version of the suite that users then have to
 | `DynamicBackground` | Comes with an animated background |
 | `BackgroundMusic` | Comes with its own music |
 | `Dynamic` | A Spine painting, on a skin the game sells; see "Spine paintings" for the other skins |
-| `DynamicPlus` | A Spine painting with something more; what exactly is not confirmed |
+| `DynamicPlus` | A Spine painting with touch interaction; some `Dynamic` skins have that too, so what sets it apart is not confirmed |
 | `DualForm` | Changes between two forms, each under a painting key of its own |
 | `Live2DPlus` | Live2D with more scenes, all under one painting key |
 | `DoubleVoice` | Two states of the skin, each under a painting key of its own; what else it adds is not confirmed |
 | `Asmr` | An ASMR version of the skin, under a second painting key that usually ends in `_asmr` |
-| `Light` | One skin has this tag now; what it does is not confirmed |
+| `Light` | A control on the home screen changes the painting's lighting and particle effects; one skin has this tag now |
 
 Only skins with `DualForm`, `DoubleVoice` or `Asmr` can have a `mainPaintingKey`.
 
