@@ -12,8 +12,8 @@ public sealed class BundleNameTests
 {
     private const string DumpDirectory = "Dump";
 
-    // Two more skins with a character texture in every dump, so the directory holds more than one base name and no skin is
-    // a stray file next to the only one with such a texture; they sort after every expected base name.
+    // Two more skins with a character texture in every dump, so the directory holds more than one base name; they sort after
+    // every expected base name.
     private const string OtherBaseName = "zzz_other";
     private const string OtherBundle = "zzz_other_tex";
     private const string SecondBaseName = "zzz_second";
@@ -37,8 +37,13 @@ public sealed class BundleNameTests
     [InlineData("mingshi_tolove", "mingshi_tolove")]
     public void ABundleIsSplitOffUnderItsBaseName(string bundleName, string expectedBaseName)
     {
+        // Every skin needs a character texture to be split off, and the bundle itself does not have to be one.
+        string textureBundle = $"{expectedBaseName}_rw_tex";
+        List<string> skinBundles = [bundleName, textureBundle];
+        skinBundles.Sort(StringComparer.Ordinal);
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{DumpDirectory}/painting/{bundleName}")
+            .Bundle($"{DumpDirectory}/painting/{textureBundle}")
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
@@ -46,7 +51,7 @@ public sealed class BundleNameTests
 
         ExpectedMod[] expectedMods =
         [
-            BuildSplitMod(expectedBaseName, [bundleName]),
+            BuildSplitMod(expectedBaseName, skinBundles),
             BuildSplitMod(OtherBaseName, [OtherBundle]),
             BuildSplitMod(SecondBaseName, [SecondBundle])
         ];

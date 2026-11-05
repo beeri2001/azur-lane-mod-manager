@@ -9,7 +9,7 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A mod directory with a stray file of another skin (user, 2026-11-05): when only one of its skins has a character
+/// A mod directory with a stray file of another skin (user, 2026-11-05): when some of its skins have no character
 /// texture, it stays one mod, which is invalid: the stray files have to go from its directory, outside the app.
 /// </summary>
 public sealed class OtherSkinFileTests
@@ -31,6 +31,36 @@ public sealed class OtherSkinFileTests
         Assert.Equal(3, mod.Files.Count);
         ProposedFile strayFile = Assert.Single(mod.Files, file => file.IsOfOtherSkin);
         Assert.Equal("AssetBundles/painting/gaoxiong_4", strayFile.TargetPath);
+    }
+
+    [Fact]
+    public void ASkinWithoutACharacterTextureNextToSeveralWithOneStaysInTheModAsAStrayFile()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Default/painting/gaoxiong_tex")
+            .Bundle("Takao Default/painting/gaoxiong_4_tex")
+            .Bundle("Takao Default/painting/aidang");
+
+        ProposedMod mod = Assert.Single(Plan(tree).Mods);
+
+        Assert.Equal("Takao Default", mod.ModDraft.Name);
+        Assert.Equal(ModLayout.ModDirectory, mod.Layout);
+        Assert.Equal(3, mod.Files.Count);
+        ProposedFile strayFile = Assert.Single(mod.Files, file => file.IsOfOtherSkin);
+        Assert.Equal("AssetBundles/painting/aidang", strayFile.TargetPath);
+    }
+
+    [Fact]
+    public void AModWithAStrayFileNextToSeveralSkinsIsInvalid()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Default/painting/gaoxiong_tex")
+            .Bundle("Takao Default/painting/gaoxiong_4_tex")
+            .Bundle("Takao Default/painting/aidang");
+        ReviewedMod mod = new ReviewedMod(Assert.Single(Plan(tree).Mods));
+
+        Assert.Equal([ModReviewProblem.FilesOfOtherSkin], FindProblems(mod));
+        Assert.Equal(ModReviewState.Invalid, GetState(mod));
     }
 
     [Fact]

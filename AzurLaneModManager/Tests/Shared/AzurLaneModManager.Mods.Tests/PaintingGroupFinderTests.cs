@@ -90,4 +90,38 @@ public sealed class PaintingGroupFinderTests
         Assert.Equal("lingyangzhe1", groups["lingyangzhe1_1"].Key);
         Assert.Null(groups["lingyangzhe1_1"].ShipId);
     }
+
+    [Theory]
+    [InlineData("gaoxiong_3_tex", "gaoxiong_3")]
+    [InlineData("gaoxiong_4", "gaoxiong_3")]
+    [InlineData("gaoxiong_4_rw_tex", "gaoxiong_3")]
+    [InlineData("gaoxiong_5", "gaoxiong_5")]
+    [InlineData("gaoxiong_6", "gaoxiong_6")]
+    [InlineData("aidang_2", "aidang_2")]
+    public void TwoKeysOfOneShipWithOneEnglishNameAreOneSkin(string bundleName, string expectedKey)
+    {
+        ShipIndex ships = new ShipIndex(
+        [
+            new Ship
+            {
+                Id = TestShips.Takao,
+                Skins =
+                [
+                    new ShipSkin { Id = 1, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_3", Kind = ShipSkinKind.Skin, EnglishName = "One Name" },
+                    new ShipSkin { Id = 2, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_4", Kind = ShipSkinKind.Skin, EnglishName = "One Name" },
+                    new ShipSkin { Id = 3, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_5", Kind = ShipSkinKind.Skin },
+                    new ShipSkin { Id = 4, ShipId = TestShips.Takao, PaintingKey = "gaoxiong_6", Kind = ShipSkinKind.Skin }
+                ]
+            },
+            new Ship
+            {
+                Id = TestShips.Atago,
+                Skins = [new ShipSkin { Id = 5, ShipId = TestShips.Atago, PaintingKey = "aidang_2", Kind = ShipSkinKind.Skin, EnglishName = "One Name" }]
+            }
+        ]);
+
+        PaintingGroup group = _finder.Find(bundleName, ships);
+
+        Assert.Equal(expectedKey, group.Key);
+    }
 }
