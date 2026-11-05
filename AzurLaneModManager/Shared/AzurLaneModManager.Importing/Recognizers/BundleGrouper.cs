@@ -69,7 +69,7 @@ internal sealed class BundleGrouper
 
     /// <summary>
     /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least
-    /// one has a character texture, the bundles of those without one, which that mod's directory holds by mistake. Empty
+    /// one has a painting texture, the bundles of those without one, which that mod's directory holds by mistake. Empty
     /// otherwise.
     /// </summary>
     internal IReadOnlyList<ProposedFile> FindFilesOfOtherSkins(IReadOnlyList<IGrouping<string, ProposedFile>> groups)
@@ -83,12 +83,12 @@ internal sealed class BundleGrouper
         if (!placedBundleQuery.All(IsSkinBundle))
             return [];
 
-        if (!groups.Any(skin => skin.Any(IsCharacterTexture)))
+        if (!groups.Any(skin => skin.Any(IsPaintingTexture)))
             return [];
 
         IEnumerable<ProposedFile> strayFileQuery =
             from skin in groups
-            where !skin.Any(IsCharacterTexture)
+            where !skin.Any(IsPaintingTexture)
             from bundle in skin
             where bundle.GameDirectory is not null
             select bundle;
@@ -96,12 +96,14 @@ internal sealed class BundleGrouper
         return strayFileQuery.ToList();
     }
 
-    // A painting's texture, or a bundle of the Live2D, Spine painting or "paintings" directory; the other bundles of a skin
-    // only lay out or go with these.
-    private static bool IsCharacterTexture(ProposedFile bundle) =>
+    // A layer of a painting other than its background, or a bundle of the Live2D, Spine painting or "paintings" directory;
+    // the other bundles of a skin only lay out or go with these. A plain layer may be a background too, which its name
+    // does not say.
+    private bool IsPaintingTexture(ProposedFile bundle) =>
         bundle.GameDirectory is AzurLaneFileConstants.BundleDirectories.Live2D or AzurLaneFileConstants.BundleDirectories.SpinePainting or AzurLaneFileConstants.BundleDirectories.Paintings
         || (bundle.GameDirectory == AzurLaneFileConstants.BundleDirectories.Painting
-            && bundle.FileName.EndsWith(ImportingConstants.PaintingBundleSuffixes.Layer, StringComparison.OrdinalIgnoreCase));
+            && bundle.FileName.EndsWith(ImportingConstants.PaintingBundleSuffixes.Layer, StringComparison.OrdinalIgnoreCase)
+            && !_bundleNameParser.IsBackgroundLayer(bundle.FileName));
 
     private static bool IsSkinBundle(ProposedFile bundle) =>
         bundle.GameDirectory is not null && ModCategoryRules.GetCategory(bundle) == ModConstants.Categories.Skin;

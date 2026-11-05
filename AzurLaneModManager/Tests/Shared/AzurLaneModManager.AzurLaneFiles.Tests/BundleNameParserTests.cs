@@ -17,6 +17,19 @@ public sealed class BundleNameParserTests
     }
 
     [Theory]
+    [InlineData("aersasi_bj_tex", true)]
+    [InlineData("aersasi_bj1_tex", true)]
+    [InlineData("AERSASI_BJ_TEX", true)]
+    [InlineData("aersasi_n_bj_tex", true)]
+    [InlineData("aersasi_bj_hx_tex", true)]
+    [InlineData("aersasi_tex", false)]
+    [InlineData("aersasi_rw_tex", false)]
+    [InlineData("aersasi_bj", false)]
+    [InlineData("bjorn_tex", false)]
+    public void ABundleEndingInABackgroundAndTextureEndingIsABackgroundLayer(string bundleName, bool expected) =>
+        Assert.Equal(expected, _parser.IsBackgroundLayer(bundleName));
+
+    [Theory]
     [InlineData("aimudeng_5_asmr", "aimudeng_5")]
     [InlineData("aimudeng_5_asmr_res", "aimudeng_5")]
     public void TheBaseNameLeavesOutTheAsmrEnding(string bundleName, string expectedBaseName)

@@ -67,6 +67,50 @@ public sealed class BundlePreviewCreatorTests
     }
 
     [Fact]
+    public void TheLargestLayerIsNotABackgroundWhenTheModBringsAnotherLayer()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            RootLayer = new TestPaintingLayer { Name = "test_ship_bj", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(20, 20, 255, 0, 0) },
+            Layers =
+            [
+                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0) },
+                new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 10, 10), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }
+            ]
+        };
+        painting.Write(modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.PaintingLayer, preview.Source);
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 3, 3));
+    }
+
+    [Fact]
+    public void TheLargestLayerIsABackgroundWhenTheModBringsNoOtherLayer()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            RootLayer = new TestPaintingLayer { Name = "test_ship_bj", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0) },
+            Layers = [new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0), IsBundleWritten = false }]
+        };
+        painting.Write(modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.PaintingLayer, preview.Source);
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 1, 1));
+    }
+
+    [Fact]
     public void FallsBackToTheDockCardWithoutAPainting()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
