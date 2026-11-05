@@ -3,7 +3,7 @@ using AzurLaneModManager.ApiContract.Requests.Edits;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Edits;
 
 /// <summary>
 /// Receives the content of one of the unused files an edit announced, streamed as the request's body, and answers with its

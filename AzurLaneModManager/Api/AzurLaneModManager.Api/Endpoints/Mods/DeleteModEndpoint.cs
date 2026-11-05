@@ -3,7 +3,7 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
 /// Deletes a mod: its stored files first, then its catalog entry. When a file cannot be deleted (in use, for example while a

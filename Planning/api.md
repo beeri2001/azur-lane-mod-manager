@@ -43,8 +43,8 @@ write through it rather than holding their own independent copies of the truth. 
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
   only when it starts this copy of the program. Its icon is the suite's, from its own `appicon.ico`
   with every size, embedded and shown at Windows' small icon size ([Backlog/app-icon.md](Backlog/app-icon.md)).
-- Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
-  `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
+- Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints`, grouped by feature like
+  the requests (`Mods`, `Drafts`, `Edits`, `Ships`, `StaleDirectories`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
   range requests), `GET /mods/{modId}/preview` and `GET /mods/{modId}/card-image` (since 2026-10-20); 404 for unknown

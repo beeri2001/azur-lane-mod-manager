@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.ApiContract.Requests.Ships;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Ships;
 
 /// <summary>
 /// The game's ships with their skins, and which version of the ship data they are.

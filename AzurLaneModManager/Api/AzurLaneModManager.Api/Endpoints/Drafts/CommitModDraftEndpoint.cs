@@ -2,7 +2,7 @@ using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
 /// Finishes a draft: when every announced file has arrived, the mod is added to the catalog and answered with 201.

@@ -1,3 +1,8 @@
+using AzurLaneModManager.Api.Endpoints.Drafts;
+using AzurLaneModManager.Api.Endpoints.Edits;
+using AzurLaneModManager.Api.Endpoints.Mods;
+using AzurLaneModManager.Api.Endpoints.StaleDirectories;
+
 namespace AzurLaneModManager.Api.Endpoints;
 
 /// <summary>

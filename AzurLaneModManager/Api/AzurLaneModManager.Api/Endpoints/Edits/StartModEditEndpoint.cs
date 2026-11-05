@@ -3,7 +3,7 @@ using AzurLaneModManager.ApiContract.Requests.Edits;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Edits;
 
 /// <summary>
 /// Starts editing a mod: takes the mod as it should be afterwards, and answers 201.

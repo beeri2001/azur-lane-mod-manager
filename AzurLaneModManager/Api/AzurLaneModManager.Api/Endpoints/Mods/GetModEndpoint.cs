@@ -2,7 +2,7 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
 /// One mod's metadata.

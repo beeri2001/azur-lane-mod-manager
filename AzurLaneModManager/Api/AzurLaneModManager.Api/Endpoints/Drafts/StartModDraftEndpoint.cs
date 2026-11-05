@@ -3,24 +3,24 @@ using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
-/// Changes the details of a draft that started already, taking them as a start does; what arrived for a file still
-/// announced stays. Answers 204.
+/// Starts a draft with the id the client chose for the mod: takes the mod's metadata and the game paths of the files to
+/// expect, and answers 201, or 200 when that start arrived already.
 /// </summary>
-public sealed class UpdateModDraftEndpoint : ApiEndpoint
+public sealed class StartModDraftEndpoint : ApiEndpoint
 {
     public override void Map(WebApplication app) =>
-        app.MapPut(UpdateModDraftRequest.Route, HandleAsync);
+        app.MapPost(StartModDraftRequest.Route, HandleAsync);
 
     private static async Task<IResult> HandleAsync(Guid modId, ModDraftStart start, ModDraftService drafts, CancellationToken cancellationToken)
     {
         try
         {
-            await drafts.UpdateAsync(modId, start, cancellationToken);
+            bool isNew = await drafts.StartAsync(modId, start, cancellationToken);
 
-            return TypedResults.NoContent();
+            return isNew ? TypedResults.Created($"/mods/{modId}/draft") : TypedResults.Ok();
         }
         catch (ModDraftException exception)
         {

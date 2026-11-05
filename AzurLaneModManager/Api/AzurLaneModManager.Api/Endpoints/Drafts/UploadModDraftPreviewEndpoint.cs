@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
 /// Receives the preview image of a draft that announced one (PNG or JPEG), streamed as the request's body.

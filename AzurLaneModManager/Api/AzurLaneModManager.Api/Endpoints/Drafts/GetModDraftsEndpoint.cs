@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
 /// The drafts that were started and not committed yet, with what has arrived, so a client can find a draft again and carry

@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
 /// Gives a draft that was not committed up: what it received is deleted.

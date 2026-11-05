@@ -4,7 +4,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mods.Edits;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
 /// Copies a mod under another name: its files and preview into a directory of the copy's own, then the copy into the

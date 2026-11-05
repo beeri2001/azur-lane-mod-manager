@@ -1,7 +1,7 @@
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods.Data;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
 /// The whole catalog: every mod's metadata, without file bytes.

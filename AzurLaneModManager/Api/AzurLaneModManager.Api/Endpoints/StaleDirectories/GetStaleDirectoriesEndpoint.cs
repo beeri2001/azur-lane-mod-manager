@@ -5,7 +5,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mods.Drafts;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.StaleDirectories;
 
 /// <summary>
 /// The stale directories in the mod library: exactly the ones <see cref="DeleteStaleDirectoriesEndpoint"/> deletes.

@@ -3,20 +3,20 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
-/// A mod's card image.
+/// A mod's preview image.
 /// </summary>
-public sealed class GetModCardImageEndpoint : ApiEndpoint
+public sealed class GetModPreviewEndpoint : ApiEndpoint
 {
     public override void Map(WebApplication app) =>
-        app.MapGet(GetModCardImageRequest.Route, HandleAsync);
+        app.MapGet(GetModPreviewRequest.Route, HandleAsync);
 
     private static async Task<IResult> HandleAsync(Guid modId, ModCatalogStore modCatalogStore, ModLibraryStorage modLibraryStorage, CancellationToken cancellationToken)
     {
         Mod? mod = await modCatalogStore.GetModAsync(modId, cancellationToken);
-        string? path = mod is null || !mod.HasCardImage ? null : modLibraryStorage.FindCardImage(mod);
+        string? path = mod is null || !mod.HasPreviewImage ? null : modLibraryStorage.FindPreview(mod);
 
         return path is null ? TypedResults.NotFound() : TypedResults.PhysicalFile(path, ModDirectoryLayout.GetPreviewContentType(path));
     }

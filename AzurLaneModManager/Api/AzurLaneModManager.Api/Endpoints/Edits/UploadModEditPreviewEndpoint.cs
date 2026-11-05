@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.ApiContract.Requests.Edits;
 
-namespace AzurLaneModManager.Api.Endpoints;
+namespace AzurLaneModManager.Api.Endpoints.Edits;
 
 /// <summary>
 /// Receives the new preview image (PNG or JPEG) of an edit that replaces it, streamed as the request's body.
