@@ -118,6 +118,53 @@ public sealed class AsyncRelayCommandTests
     }
 
     [Fact]
+    public async Task AReportedFailureIsNotifiedAfterItIsReported()
+    {
+        RecordingErrorReporter errorReporter = new RecordingErrorReporter();
+        RecordingCommandFailureHandler failureHandler = new RecordingCommandFailureHandler();
+        int reportCountWhenNotified = 0;
+        failureHandler.WhenNotified = () => reportCountWhenNotified = errorReporter.Reports.Count;
+        TestViewModel viewModel = new TestViewModel(errorReporter, failureHandler);
+        InvalidOperationException thrown = new InvalidOperationException("reported boom");
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", () => Task.FromException(thrown));
+
+        await command.ExecuteAsync(null);
+
+        Assert.Same(thrown, Assert.Single(failureHandler.NotifiedFailures));
+        Assert.Equal(1, reportCountWhenNotified);
+    }
+
+    [Fact]
+    public async Task AFailureTheHandlerHandlesIsNotNotified()
+    {
+        RecordingErrorReporter errorReporter = new RecordingErrorReporter();
+        RecordingCommandFailureHandler failureHandler = new RecordingCommandFailureHandler { HandledType = typeof(TimeoutException) };
+        TestViewModel viewModel = new TestViewModel(errorReporter, failureHandler);
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", () => Task.FromException(new TimeoutException("handled boom")));
+
+        await command.ExecuteAsync(null);
+
+        Assert.Empty(failureHandler.NotifiedFailures);
+    }
+
+    [Fact]
+    public async Task AFailingNotificationIsReportedAfterTheFailureItWasAbout()
+    {
+        RecordingErrorReporter errorReporter = new RecordingErrorReporter();
+        InvalidOperationException notifyFailure = new InvalidOperationException("notify boom");
+        RecordingCommandFailureHandler failureHandler = new RecordingCommandFailureHandler { OwnNotifyFailure = notifyFailure };
+        TestViewModel viewModel = new TestViewModel(errorReporter, failureHandler);
+        InvalidOperationException thrown = new InvalidOperationException("command boom");
+        AsyncRelayCommand command = viewModel.CreateAsyncCommand("Test command", () => Task.FromException(thrown));
+
+        await command.ExecuteAsync(null);
+
+        Assert.Equal([thrown, notifyFailure], errorReporter.Reports.Select(report => report.Exception));
+        Assert.Equal(["Test command", "Telling the user about the failure of: Test command"], errorReporter.Reports.Select(report => report.What));
+        Assert.True(command.CanExecute(null));
+    }
+
+    [Fact]
     public async Task RaisesCanExecuteChangedWhenItStartsAndEnds()
     {
         RecordingErrorReporter errorReporter = new RecordingErrorReporter();

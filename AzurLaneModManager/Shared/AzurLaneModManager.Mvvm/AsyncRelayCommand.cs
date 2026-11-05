@@ -4,8 +4,8 @@ namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
 /// A command that runs asynchronous work. While it runs it cannot be started again (a second tap does nothing). A failure
-/// goes to the <see cref="ICommandFailureHandler"/> first, and is reported to the <see cref="IErrorReporter"/> when that
-/// does not handle it; it never escapes.
+/// goes to the <see cref="ICommandFailureHandler"/> first, and when that does not handle it, it is reported to the
+/// <see cref="IErrorReporter"/> and then the handler is told so; it never escapes.
 /// </summary>
 public sealed class AsyncRelayCommand : ICommand
 {
@@ -88,7 +88,8 @@ public sealed class AsyncRelayCommand : ICommand
         RaiseCanExecuteChanged();
     }
 
-    // A failure of the handler itself is reported too, together with the failure it was given.
+    // A failure of the handler itself is reported too, together with the failure it was given. The report comes before
+    // the handler tells the user, so it is written even while the user is being told.
     private async Task HandleFailureAsync(Exception exception)
     {
         try
@@ -102,5 +103,14 @@ public sealed class AsyncRelayCommand : ICommand
         }
 
         _errorReporter.Report(exception, _name);
+
+        try
+        {
+            await _failureHandler.NotifyReportedAsync(exception);
+        }
+        catch (Exception notifyException)
+        {
+            _errorReporter.Report(notifyException, $"Telling the user about the failure of: {_name}");
+        }
     }
 }

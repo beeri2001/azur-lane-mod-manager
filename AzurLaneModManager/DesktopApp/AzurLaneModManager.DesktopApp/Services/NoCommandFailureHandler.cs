@@ -9,4 +9,7 @@ public sealed class NoCommandFailureHandler : ICommandFailureHandler
 {
     public Task<bool> TryHandleAsync(Exception exception) =>
         Task.FromResult(false);
+
+    public Task NotifyReportedAsync(Exception exception) =>
+        Task.CompletedTask;
 }

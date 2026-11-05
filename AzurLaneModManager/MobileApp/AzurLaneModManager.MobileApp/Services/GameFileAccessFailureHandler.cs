@@ -7,8 +7,8 @@ namespace AzurLaneModManager.MobileApp.Services;
 /// <summary>
 /// The mobile app's <see cref="ICommandFailureHandler"/>: an action the user started that could not reach the game's files
 /// (Shizuku is not running or has not allowed the app) opens the Shizuku form, wherever the action was started. Every
-/// other failure is reported as before. Work the app starts by itself, such as the check of the installed mods, catches
-/// this failure itself and stays quiet.
+/// other failure is reported as before, and only logged. Work the app starts by itself, such as the check of the
+/// installed mods, catches this failure itself and stays quiet.
 /// </summary>
 public sealed class GameFileAccessFailureHandler : ICommandFailureHandler
 {
@@ -28,4 +28,7 @@ public sealed class GameFileAccessFailureHandler : ICommandFailureHandler
 
         return true;
     }
+
+    public Task NotifyReportedAsync(Exception exception) =>
+        Task.CompletedTask;
 }
