@@ -14,16 +14,13 @@ namespace AzurLaneModManager.DesktopApp.Services;
 /// </summary>
 public sealed class FailureDialogHandler : ICommandFailureHandler
 {
-    // Looked up by the exception's type, then by each of its base types in turn, so the closest one wins.
-    private static readonly IReadOnlyDictionary<Type, string> ReasonsByExceptionType = new Dictionary<Type, string>
-    {
-        { typeof(HttpRequestException), DisplayableText.Desktop.FailureServerUnreachable },
-        { typeof(ModServerRefusedException), DisplayableText.Desktop.FailureServerRefused },
-        { typeof(UnauthorizedAccessException), DisplayableText.Desktop.FailureAccessDenied },
-        { typeof(FileNotFoundException), DisplayableText.Desktop.FailureFileMissing },
-        { typeof(DirectoryNotFoundException), DisplayableText.Desktop.FailureFileMissing },
-        { typeof(IOException), DisplayableText.Desktop.FailureFileUnusable }
-    };
+    private static readonly ExceptionMessages Reasons = new ExceptionMessages(DisplayableText.Desktop.FailureUnexpected)
+        .Add<HttpRequestException>       (DisplayableText.Desktop.FailureServerUnreachable)
+        .Add<ModServerRefusedException>  (DisplayableText.Desktop.FailureServerRefused)
+        .Add<UnauthorizedAccessException>(DisplayableText.Desktop.FailureAccessDenied)
+        .Add<FileNotFoundException>      (DisplayableText.Desktop.FailureFileMissing)
+        .Add<DirectoryNotFoundException> (DisplayableText.Desktop.FailureFileMissing)
+        .Add<IOException>                (DisplayableText.Desktop.FailureFileUnusable);
 
     private readonly IDialogService _dialogService;
     private readonly DirectoryOpener _directoryOpener;
@@ -43,22 +40,11 @@ public sealed class FailureDialogHandler : ICommandFailureHandler
     {
         bool opensLog = await _dialogService.ConfirmAsync(
             DisplayableText.Desktop.CommandFailedTitle(commandName),
-            DisplayableText.Desktop.CommandFailedMessage(FindReason(exception), _errorLogStorage.DirectoryPath),
+            DisplayableText.Desktop.CommandFailedMessage(Reasons.Describe(exception), _errorLogStorage.DirectoryPath),
             DisplayableText.Desktop.OpenErrorLog,
             DisplayableText.Common.Close);
 
         if (opensLog)
             await _directoryOpener.OpenAsync(_errorLogStorage.DirectoryPath);
-    }
-
-    private static string FindReason(Exception exception)
-    {
-        for (Type? type = exception.GetType(); type is not null; type = type.BaseType)
-        {
-            if (ReasonsByExceptionType.TryGetValue(type, out string? reason))
-                return reason;
-        }
-
-        return DisplayableText.Desktop.FailureUnexpected;
     }
 }
