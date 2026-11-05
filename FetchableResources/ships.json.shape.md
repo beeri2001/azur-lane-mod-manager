@@ -45,7 +45,7 @@ new member of that enum first, in a version of the suite that users then have to
 | `Effect` | Special effects; no skin has this tag now |
 | `DynamicBackground` | Comes with an animated background |
 | `BackgroundMusic` | Comes with its own music |
-| `Dynamic` | A Spine painting |
+| `Dynamic` | A Spine painting, on a skin the game sells; see "Spine paintings" for the other skins |
 | `DynamicPlus` | A Spine painting with something more; what exactly is not confirmed |
 | `DualForm` | Changes between two forms, each under a painting key of its own |
 | `Live2DPlus` | Live2D with more scenes, all under one painting key |
@@ -57,8 +57,13 @@ Only skins with `DualForm`, `DoubleVoice` or `Asmr` can have a `mainPaintingKey`
 
 ## Spine paintings
 
-The game only gives these tags to skins it sells: a default or retrofit skin has no `features` at all, also when it has a
-Spine painting, as the default skins of the highest rarity do. For those skins, `hasSpineOffset` is the sign of one.
+A Spine painting works the same on every kind of skin: the files `spinepainting/<paintingKey>` and
+`spinepainting/<paintingKey>_res`, sometimes with more parts. Only how the game labels it differs. The game only gives these
+tags to skins it sells: a default or retrofit skin has no `features` at all, also when it has a Spine painting, as the default
+skins of the highest rarity do. For those skins, `hasSpineOffset` is the sign of one.
+
+This describes the game's own skin, not a mod of it. A mod's type comes from its own files: a mod with only the static
+painting of a skin with a Spine painting is a static mod, and the game keeps playing its own Spine painting where it shows one.
 
 It is a sign, not proof, because it only says the game lists a placement for one. Compared with the game's files on
 2026-11-05:
