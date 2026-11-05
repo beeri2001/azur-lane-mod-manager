@@ -1,6 +1,6 @@
 using System.Net;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Versions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;

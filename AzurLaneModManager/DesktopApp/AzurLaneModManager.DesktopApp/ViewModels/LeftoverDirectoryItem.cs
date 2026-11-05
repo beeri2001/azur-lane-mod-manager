@@ -1,4 +1,4 @@
-using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.StaleDirectories;
 using AzurLaneModManager.DisplayedTexts;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;

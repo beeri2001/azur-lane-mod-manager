@@ -1,6 +1,6 @@
 using AzurLaneModManager.Api.Storage;
-using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.StaleDirectories;
+using AzurLaneModManager.ApiContract.StaleDirectories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mods.Drafts;

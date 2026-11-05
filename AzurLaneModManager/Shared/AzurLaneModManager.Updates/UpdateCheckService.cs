@@ -2,7 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Settings;

@@ -118,7 +118,7 @@ public sealed class ModExportServiceTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         Mod gone = await TestMod.Factory.Create("Gone").UploadAndCommitAsync(host);
         Mod kept = await TestMod.Factory.Create("Kept").UploadAndCommitAsync(host);
-        using HttpResponseMessage deleteResponse = await host.SendAsync(new ApiContract.Requests.DeleteModRequest(gone.Id));
+        using HttpResponseMessage deleteResponse = await host.SendAsync(new ApiContract.Requests.Mods.DeleteModRequest(gone.Id));
 
         ModExportSummary summary = await CreateService(host).ExportAsync(CreateApi(host), [gone, kept], exports.Path, "Pack");
 
@@ -135,8 +135,8 @@ public sealed class ModExportServiceTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         Mod first = await TestMod.Factory.Create("First").UploadAndCommitAsync(host);
         Mod second = await TestMod.Factory.Create("Second").UploadAndCommitAsync(host);
-        using HttpResponseMessage firstDelete = await host.SendAsync(new ApiContract.Requests.DeleteModRequest(first.Id));
-        using HttpResponseMessage secondDelete = await host.SendAsync(new ApiContract.Requests.DeleteModRequest(second.Id));
+        using HttpResponseMessage firstDelete = await host.SendAsync(new ApiContract.Requests.Mods.DeleteModRequest(first.Id));
+        using HttpResponseMessage secondDelete = await host.SendAsync(new ApiContract.Requests.Mods.DeleteModRequest(second.Id));
 
         ModExportSummary summary = await CreateService(host).ExportAsync(CreateApi(host), [first, second], exports.Path, "Empty pack");
 

@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration;
 

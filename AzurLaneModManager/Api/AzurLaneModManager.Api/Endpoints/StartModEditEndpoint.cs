@@ -1,5 +1,5 @@
 using AzurLaneModManager.Api.Edits;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Edits;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 

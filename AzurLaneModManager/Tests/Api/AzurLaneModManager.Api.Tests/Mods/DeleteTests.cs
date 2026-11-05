@@ -1,6 +1,6 @@
 using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 

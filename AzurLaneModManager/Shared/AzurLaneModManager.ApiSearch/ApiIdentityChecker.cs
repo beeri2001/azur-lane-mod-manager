@@ -1,5 +1,5 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Versions;
 
 namespace AzurLaneModManager.ApiSearch;
 

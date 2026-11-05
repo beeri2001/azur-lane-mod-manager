@@ -7,7 +7,7 @@ using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Ships;

@@ -3,7 +3,7 @@ using System.Text;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.Logging.Abstractions;

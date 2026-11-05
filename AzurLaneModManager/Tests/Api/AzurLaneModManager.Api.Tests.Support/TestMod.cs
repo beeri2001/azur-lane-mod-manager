@@ -1,6 +1,6 @@
 using System.Net;
 using System.Security.Cryptography;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 
