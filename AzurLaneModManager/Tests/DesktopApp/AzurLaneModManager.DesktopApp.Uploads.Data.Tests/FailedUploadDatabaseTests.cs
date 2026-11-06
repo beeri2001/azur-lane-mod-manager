@@ -7,30 +7,39 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Tests;
 
 public sealed class FailedUploadDatabaseTests
 {
-    // The tables as DatabaseSchemas.FailedUploads' version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 11;
-    private const string RecordedTablesFingerprint = "2DD72B276F9F08BC";
-
     [Fact]
-    public void TheTablesHaveNotChangedWithoutANewVersion()
-    {
-        string fingerprint = DatabaseTables.Fingerprint<FailedUploadDbContext>(options => new FailedUploadDbContext(options));
+    public void TheModelHasNoChangesWithoutAMigration() =>
+        Assert.False(DatabaseMigrations.HasModelChangesWithoutAMigration<FailedUploadDbContext>(), "The failed uploads' model changed: add a migration (see DatabaseSchemas.FailedUploads).");
 
-        Assert.True(fingerprint == RecordedTablesFingerprint, $"The failed uploads' tables changed (now {fingerprint}): raise DatabaseSchemas.FailedUploads' version, and record both here.");
-        Assert.Equal(RecordedVersion, DatabaseSchemas.FailedUploads.Version);
+    // The rows are written straight into the tables of the first migration, which is all a file of the last version before the migrations has.
+    [Fact]
+    public async Task AdoptsFailedUploadsCreatedBeforeMigrations()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<FailedUploadDbContext>(fixture.DatabasePath, DatabaseSchemas.FailedUploads, cancellationToken);
+        Guid proposedModId = Guid.NewGuid();
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO ProposedMods VALUES ('{proposedModId}', '[]', '[]', 0, 0, 0.5, 0.5, 1, 1, 'Existing mod', '', '[]', NULL, 'Skin', NULL, '[]', '[]', NULL, 0, 'mods/Existing mod', 10, '[]', '[]', '[]', '[]', '[]');", cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO FailedUploads VALUES ('{proposedModId}', 1, 0, NULL, NULL, '2026-11-06 12:00:00');", cancellationToken);
+
+        IReadOnlyList<FailedUpload> failedUploads = await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken);
+
+        Assert.Equal(proposedModId, Assert.Single(failedUploads).ProposedMod.Id);
+        Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<FailedUploadDbContext>(fixture.DatabasePath, cancellationToken));
     }
 
+    // Only the last version before the migrations can be adopted; an older file is left as it is.
     [Fact]
-    public async Task RecreatesAnOutdatedDatabaseEmpty()
+    public async Task RefusesAnOlderFileWithoutMigrations()
     {
         await using FailedUploadFixture fixture = new FailedUploadFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await ExecuteAsync(fixture.DatabasePath, $"CREATE TABLE FailedUploads (Id TEXT); INSERT INTO FailedUploads VALUES ('old'); PRAGMA application_id = {DatabaseSchemas.FailedUploads.ApplicationId}; PRAGMA user_version = 0;", cancellationToken);
 
-        IReadOnlyList<FailedUpload> failedUploads = await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken);
+        Exception? exception = await Record.ExceptionAsync(() => fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
 
-        Assert.Empty(failedUploads);
-        Assert.Equal(DatabaseSchemas.FailedUploads.Version, await ReadNumberAsync(fixture.DatabasePath, "PRAGMA user_version", cancellationToken));
+        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM FailedUploads", cancellationToken));
     }
 
     // A setting that points the desktop app at the mod catalog must never cost the catalog.

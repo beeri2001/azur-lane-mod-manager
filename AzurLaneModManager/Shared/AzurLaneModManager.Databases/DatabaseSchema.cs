@@ -19,6 +19,8 @@ public sealed class DatabaseSchema
 
     /// <summary>
     /// The version of the tables, kept in the header's user version.
+    /// A migrated database keeps the version it had before its migrations: a file without migration history but with this version is adopted, and the history
+    ///  holds the version from then on.
     /// </summary>
     public int Version { get; }
 

@@ -161,7 +161,7 @@ write through it rather than holding their own independent copies of the truth. 
      change of details applies its removals the same way (`ModLibraryStorage.ChangeDraft`).
   `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory
   only** (decided 2026-10-16): it takes minutes from one desktop session, and new tables would not reach existing
-  databases (`EnsureCreated`, no migrations). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
+  databases (then `EnsureCreated`, no migrations; the catalog has them since 2026-11-06). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
   deleted when the mod is edited next. A mod has one edit at a time. The requests are `StartModEditRequest`,
   `UploadModEditFileRequest`, `UploadModEditUnusedFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and
   `CancelModEditRequest`. Tested in `Edits/EditTests`, `Edits/EditUnusedFileTests`, `Edits/EditRefusalTests` and (undoing an
@@ -275,11 +275,10 @@ each, and no other in-game mod type turned up in the user's sources. Since 2026-
 `story-painting`: the painting of a story character that is no ship, which the importer tells apart from a skin by the
 ship list.
 
-The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
-version, with a message to delete it and import again, and on a file that is not the catalog at all (see
-[domain-model.md](domain-model.md)). Version 3 (the drafts
-tables) needed exactly that, and the real catalog has to be recreated once; real migrations are an action point for later. The read endpoints
-return both `category` and `subCategory`.
+The catalog database is migrated since 2026-11-06: the Api brings a database of an older build up to date, and refuses
+to start on one with migrations it does not know, on a file of a version before the migrations other than the last,
+and on a file that is not the catalog at all (see [domain-model.md](domain-model.md)). The read endpoints return both
+`category` and `subCategory`.
 
 Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): one
 whole download of `live2d` and `dynamic` mods, a few login and background files, and one example of each structure
@@ -391,6 +390,7 @@ Implemented 2026-09-25.
 
 - ~~Process model~~: decided 2026-10-16, the Api is independent of the DesktopApp; on Windows a tray program runs it in
   its own process, and the DesktopApp only starts that program (see [desktop-app.md](desktop-app.md)).
-- Versioning/migration story for the catalog schema once it exists.
+- ~~Versioning/migration story for the catalog schema~~: decided 2026-11-06, EF Core migrations (see
+  [domain-model.md](domain-model.md)).
 - Whether the Api computes `ContentHash` itself on upload (authoritative) or trusts a client-supplied hash
   and just verifies it - leaning authoritative (Api always hashes what it actually stored) but not decided.

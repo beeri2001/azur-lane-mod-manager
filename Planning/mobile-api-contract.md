@@ -126,8 +126,8 @@ its source and confirmed rendering correctly in the game. See
   thing is small enough to always fetch in full.
 - MobileApp's local SQLite cache: the catalog part is built (the shared `Mod`/`ModFile`/install-state models
   mapped by `ModCatalogDbContext` in the shared `AzurLaneModManager.Mods.Data`; file bytes and preview images live as
-  files on the phone, not in SQLite). Still open: the sync markers per mod and real schema migrations
-  (`EnsureCreated` is used for now).
+  files on the phone, not in SQLite), migrated like the Api's (see [domain-model.md](domain-model.md)). Still open:
+  the sync markers per mod.
 - How changes flow in each direction and how conflicts are detected: `Mod.LastChangedAt` for display, the
   last-known file hashes, and an `Api` revision counter (decided) - see "Change tracking and conflicts" in
   [domain-model.md](domain-model.md). Conflicts are never resolved silently; the user chooses. Still needs

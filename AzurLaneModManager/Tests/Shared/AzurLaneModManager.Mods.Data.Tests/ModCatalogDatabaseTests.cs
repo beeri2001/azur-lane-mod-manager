@@ -9,10 +9,6 @@ namespace AzurLaneModManager.Mods.Data.Tests;
 
 public sealed class ModCatalogDatabaseTests
 {
-    // The catalog's tables as DatabaseSchemas.ModCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 10;
-    private const string RecordedTablesFingerprint = "0BBE47C7741E9551";
-
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
     [Fact]
@@ -39,8 +35,7 @@ public sealed class ModCatalogDatabaseTests
             int modCount = await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
             Assert.Equal(upsertCount, modCount);
 
-            long version = await ReadUserVersionAsync(fixture.DatabasePath, cancellationToken);
-            Assert.Equal(DatabaseSchemas.ModCatalog.Version, version);
+            Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, cancellationToken));
 
             // A third of the callers read the list, a third count, and a third add a mod.
             async Task CallAfterTheGateAsync(int callerIndex)
@@ -61,7 +56,7 @@ public sealed class ModCatalogDatabaseTests
     [Fact]
     public async Task FailsAllConcurrentCallersWhenTheSchemaCannotBeUsedAndReleasesTheLockAfterwards()
     {
-        await using ModCatalogFixture fixture = new ModCatalogFixture(recreateWhenSchemaChanges: false);
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await CreateOldSchemaDatabaseAsync(fixture.DatabasePath, cancellationToken);
         const int callerCount = 12;
@@ -92,19 +87,73 @@ public sealed class ModCatalogDatabaseTests
             fixture.ModCatalogStore.CountModsAsync(cancellationToken);
     }
 
+    // Every catalog of the last version before the migrations, the Api's and the phone's, keeps its mods and the phone's install state.
     [Fact]
-    public async Task RecreatesAnOutdatedDatabaseWhenAllowedTo()
+    public async Task AdoptsACatalogCreatedBeforeMigrationsWithItsMods()
     {
-        await using ModCatalogFixture fixture = new ModCatalogFixture(recreateWhenSchemaChanges: true);
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        await CreateOldSchemaDatabaseAsync(fixture.DatabasePath, cancellationToken);
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, DatabaseSchemas.ModCatalog, cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO Mods VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, '2026-11-06 12:00:00', 1, 0.5, 0.5, 1, 1, 'Existing mod', '', '[]', NULL, 'Skin', NULL, '[]', '[]');", cancellationToken);
 
         int modCount = await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
 
-        Assert.Equal(0, modCount);
+        Assert.Equal(1, modCount);
+        Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, cancellationToken));
+    }
 
-        long version = await ReadUserVersionAsync(fixture.DatabasePath, cancellationToken);
-        Assert.Equal(DatabaseSchemas.ModCatalog.Version, version);
+    // A migration that is cut off halfway, or one that loses data, can be undone by putting the copy back.
+    [Fact]
+    public async Task BacksUpACatalogAsItWasBeforeMigratingIt()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, DatabaseSchemas.ModCatalog, cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO Mods VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, '2026-11-06 12:00:00', 1, 0.5, 0.5, 1, 1, 'Existing mod', '', '[]', NULL, 'Skin', NULL, '[]', '[]');", cancellationToken);
+
+        await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
+
+        string backupPath = fixture.DatabasePath + ".bak";
+        Assert.True(File.Exists(backupPath));
+        Assert.Equal(1, await ReadNumberAsync(backupPath, "SELECT COUNT(*) FROM Mods", cancellationToken));
+        Assert.Equal(0, await ReadNumberAsync(backupPath, "SELECT COUNT(*) FROM sqlite_master WHERE name = '__EFMigrationsHistory'", cancellationToken));
+        Assert.Equal(DatabaseSchemas.ModCatalog.Version, await ReadNumberAsync(backupPath, "PRAGMA user_version", cancellationToken));
+    }
+
+    [Fact]
+    public async Task MakesNoBackupOfANewCatalogOrOfOneThatIsUpToDate()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using (ServiceProvider firstRun = BuildProvider(fixture.DatabasePath))
+        {
+            await firstRun.GetRequiredService<ModCatalogStore>().AddModAsync(BuildMod("Existing mod"), cancellationToken);
+            CatalogConnectionPool.Clear(firstRun);
+        }
+
+        await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
+
+        Assert.False(File.Exists(fixture.DatabasePath + ".bak"));
+    }
+
+    // A file a newer build migrated has tables this build does not know, so it is left as it is.
+    [Fact]
+    public async Task RefusesACatalogWithMigrationsThisBuildDoesNotKnow()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using (ServiceProvider firstRun = BuildProvider(fixture.DatabasePath))
+        {
+            await firstRun.GetRequiredService<ModCatalogStore>().AddModAsync(BuildMod("Existing mod"), cancellationToken);
+            CatalogConnectionPool.Clear(firstRun);
+        }
+
+        await ExecuteAsync(fixture.DatabasePath, "INSERT INTO \"__EFMigrationsHistory\" VALUES ('99991231235959_FromANewerBuild', '99.0.0');", cancellationToken);
+
+        Exception? exception = await Record.ExceptionAsync(() => fixture.ModCatalogStore.CountModsAsync(cancellationToken));
+
+        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM Mods", cancellationToken));
     }
 
     [Fact]
@@ -134,9 +183,9 @@ public sealed class ModCatalogDatabaseTests
     }
 
     [Fact]
-    public async Task NeverTouchesAFileOfAnotherKindOfDatabaseEvenWhenAllowedToRecreate()
+    public async Task NeverTouchesAFileOfAnotherKindOfDatabase()
     {
-        await using ModCatalogFixture fixture = new ModCatalogFixture(recreateWhenSchemaChanges: true);
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await ExecuteAsync(fixture.DatabasePath, $"CREATE TABLE Other (Id TEXT); INSERT INTO Other VALUES ('kept'); PRAGMA application_id = {DatabaseSchemas.FailedUploads.ApplicationId}; PRAGMA user_version = {DatabaseSchemas.FailedUploads.Version};", cancellationToken);
 
@@ -180,13 +229,8 @@ public sealed class ModCatalogDatabaseTests
     }
 
     [Fact]
-    public void TheTablesHaveNotChangedWithoutANewVersion()
-    {
-        string fingerprint = DatabaseTables.Fingerprint<ModCatalogDbContext>(options => new ModCatalogDbContext(options));
-
-        Assert.True(fingerprint == RecordedTablesFingerprint, $"The catalog's tables changed (now {fingerprint}): raise DatabaseSchemas.ModCatalog's version, and record both here.");
-        Assert.Equal(RecordedVersion, DatabaseSchemas.ModCatalog.Version);
-    }
+    public void TheModelHasNoChangesWithoutAMigration() =>
+        Assert.False(DatabaseMigrations.HasModelChangesWithoutAMigration<ModCatalogDbContext>(), "The catalog's model changed: add a migration (see DatabaseSchemas.ModCatalog).");
 
     private static Mod BuildMod(string name) =>
         new Mod { Id = Guid.NewGuid(), Name = name };
@@ -200,12 +244,9 @@ public sealed class ModCatalogDatabaseTests
         return services.BuildServiceProvider();
     }
 
-    // A catalog of this kind, but of an old version.
+    // A catalog of this kind, but of a version older than the last one before the migrations.
     private static Task CreateOldSchemaDatabaseAsync(string databasePath, CancellationToken cancellationToken) =>
         ExecuteAsync(databasePath, $"CREATE TABLE Mods (Id TEXT); PRAGMA application_id = {DatabaseSchemas.ModCatalog.ApplicationId}; PRAGMA user_version = 1;", cancellationToken);
-
-    private static Task<long> ReadUserVersionAsync(string databasePath, CancellationToken cancellationToken) =>
-        ReadNumberAsync(databasePath, "PRAGMA user_version", cancellationToken);
 
     // These connections are not pooled, so nothing of them keeps the file open once they are disposed.
     private static async Task ExecuteAsync(string databasePath, string sql, CancellationToken cancellationToken)

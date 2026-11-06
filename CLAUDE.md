@@ -16,6 +16,9 @@ session works on a task.
 - `Directory.Build.props` sets `TreatWarningsAsErrors=true`: a single warning fails the build. Suppress a specific
   warning only where it is raised, with a comment saying why. It also generates the documentation file, so a doc comment
   whose cref or param tag points at nothing fails the build.
+- The mod catalog and the desktop app's failed uploads are migrated: a change to their tables needs a migration
+  (`dotnet ef migrations add <Name> --project <the Data project>`, after `dotnet tool restore`), never a raised version.
+  The ship catalog is recreated instead, and raises its version in `DatabaseSchemas`.
 
 ## Working on a task
 
