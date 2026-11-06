@@ -8,6 +8,7 @@ namespace AzurLaneModManager.Tests.Support;
 /// </summary>
 public static class TestShips
 {
+    public const int Vicksburg = 10236;
     public const int NorthamptonII = 10326;
     public const int Massachusetts = 10519;
     public const int Belfast = 20212;
@@ -31,9 +32,22 @@ public static class TestShips
     /// <summary>
     /// The ships above, with their names and the painting keys the tests use.
     /// The import plans only with the game's ships, so every ship whose skins the tests import as skins is here.
+    /// Vicksburg's skins have their real names, as in the game, where the second form of a skin has its name too.
     /// </summary>
     public static readonly ShipIndex Index = new ShipIndex(
     [
+        new Ship
+        {
+            Id = Vicksburg,
+            EnglishName = "Vicksburg",
+            JapaneseName = "ヴィックスバーグ",
+            Skins =
+            [
+                CreateSkin(Vicksburg, 0, "weikesibao", ShipSkinKind.Default, "Vicksburg"),
+                CreateSkin(Vicksburg, 1, "weikesibao_2", ShipSkinKind.Skin, "Dazzling Diva of the Raceway"),
+                CreateSkin(Vicksburg, 2, "weikesibao_3", ShipSkinKind.Skin, "Dazzling Diva of the Raceway", mainPaintingKey: "weikesibao_2")
+            ]
+        },
         CreateShip(NorthamptonII, "Northampton II", "ノーザンプトンⅡ", "beianpudunII", "beianpudunII_2"),
         CreateShip(Massachusetts, "Massachusetts", "マサチューセッツ", "masazhusai", "masazhusai_2"),
         CreateShip(Belfast, "Belfast", "ベルファスト", "beierfasite", "beierfasite_2"),
@@ -60,14 +74,19 @@ public static class TestShips
     {
         IEnumerable<ShipSkin> skinQuery =
             from paintingKey in paintingKeys.Select((key, index) => (Key: key, Index: index))
-            select new ShipSkin
-            {
-                Id = id * 10 + paintingKey.Index,
-                ShipId = id,
-                PaintingKey = paintingKey.Key,
-                Kind = paintingKey.Index == 0 ? ShipSkinKind.Default : ShipSkinKind.Skin
-            };
+            select CreateSkin(id, paintingKey.Index, paintingKey.Key, paintingKey.Index == 0 ? ShipSkinKind.Default : ShipSkinKind.Skin, englishName: null);
 
         return new Ship { Id = id, EnglishName = englishName, JapaneseName = japaneseName, Skins = skinQuery.ToList() };
     }
+
+    private static ShipSkin CreateSkin(int shipId, int index, string paintingKey, ShipSkinKind kind, string? englishName, string? mainPaintingKey = null) =>
+        new ShipSkin
+        {
+            Id = shipId * 10 + index,
+            ShipId = shipId,
+            PaintingKey = paintingKey,
+            Kind = kind,
+            EnglishName = englishName,
+            MainPaintingKey = mainPaintingKey
+        };
 }

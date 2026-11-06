@@ -268,12 +268,12 @@ public sealed class ProposedMod
         }
 
         /// <summary>
-        /// A mod split off a directory that holds several skins (a merged dump, or loose game directories): without preview, and marked for a manual review because the
-        ///  split and its name are worked out from the bundles' names.
+        /// A mod split off a directory that holds several skins (a merged dump, or loose game directories), marked for a manual review because the split and its name
+        ///  are worked out from the bundles' names.
         /// </summary>
-        internal static ProposedMod CreateSplitMod(string name, IEnumerable<ProposedFile> files, string sourcePath, ModLayout layout, string? reimportDirectoryPath = null)
+        internal static ProposedMod CreateSplitMod(string name, IEnumerable<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, string? reimportDirectoryPath = null)
         {
-            ProposedMod mod = Create(name, ImportPlanBuilder.SortFiles(files), null, sourcePath, layout, reimportDirectoryPath);
+            ProposedMod mod = Create(name, ImportPlanBuilder.SortFiles(files), previewImagePath, sourcePath, layout, reimportDirectoryPath);
             mod.AddManualReviewReason(ManualReviewReason.SplitFromDump);
             return mod;
         }

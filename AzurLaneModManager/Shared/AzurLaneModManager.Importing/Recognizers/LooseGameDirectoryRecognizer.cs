@@ -65,7 +65,7 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
         List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery, ships);
 
         foreach (IGrouping<string, ProposedFile> skin in skins)
-            plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, ships), skin, directory.Directory.Path, ModLayout.LooseGameDirectory));
+            plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, ships), skin, previewImagePath: null, directory.Directory.Path, ModLayout.LooseGameDirectory));
 
         foreach (ScannedFile otherFile in otherFileQuery)
             plan.AddFileIssue(otherFile, isInGameDirectory: true);

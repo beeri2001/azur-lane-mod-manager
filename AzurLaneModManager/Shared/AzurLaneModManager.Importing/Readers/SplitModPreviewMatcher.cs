@@ -1,0 +1,89 @@
+using System.Text.RegularExpressions;
+using AzurLaneModManager.Importing.Models.Scanning;
+using AzurLaneModManager.Importing.Recognizers;
+using AzurLaneModManager.Ships;
+
+namespace AzurLaneModManager.Importing.Readers;
+
+/// <summary>
+/// Finds the previews of the mods split off a merged dump among the images in its directory, by their names (user, 2026-11-06).
+/// Names are compared on their letters and digits only, ignoring case.
+/// An image's name is compared with the names of the split mods and with the names every skin of the game gets as a mod (<see cref="BundleGrouper.GetSkinModNames"/>):
+///  the longest of them it starts with decides.
+/// The image belongs to the split mod of that name, as long as all that follows the name is "Default", a number and a "p" (of a small copy), each optional.
+/// It belongs to none when the name is that of a skin the dump does not hold, or one several split mods share, or when another word follows it: packs often name a skin's
+///  image after a word of their own ("Summer", "Bunny"), which says nothing of which skin it is.
+/// Among the images of one mod, the preview is chosen as for a mod directory (<see cref="ModDirectoryReader.ChoosePreview(IEnumerable{ScannedFile})"/>).
+/// </summary>
+internal sealed class SplitModPreviewMatcher
+{
+    private static readonly Regex RestOfImageNamePattern = new Regex("^(default)?[0-9]*p?$", RegexOptions.CultureInvariant);
+
+    private readonly ModDirectoryReader _modDirectoryReader;
+    private readonly BundleGrouper _bundleGrouper;
+
+    internal SplitModPreviewMatcher(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper)
+    {
+        _modDirectoryReader = modDirectoryReader;
+        _bundleGrouper = bundleGrouper;
+    }
+
+    /// <summary>
+    /// The preview of each split mod that has an image in <paramref name="directory"/>, by the mod's key; <paramref name="namesByKey"/> holds the split mods' names.
+    /// </summary>
+    internal IReadOnlyDictionary<string, ScannedFile> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey, ShipIndex ships)
+    {
+        // The keys of the split mods by their compared name.
+        IEnumerable<IGrouping<string, string>> splitModQuery =
+            from splitMod in namesByKey
+            let comparedName = GetComparedName(splitMod.Value)
+            where comparedName.Length > 0
+            group splitMod.Key by comparedName;
+
+        Dictionary<string, List<string>> keysByName = splitModQuery.ToDictionary(keys => keys.Key, keys => keys.ToList());
+
+        IEnumerable<string> knownNameQuery =
+            from name in _bundleGrouper.GetSkinModNames(ships)
+            let comparedName = GetComparedName(name)
+            where comparedName.Length > 0
+            select comparedName;
+
+        HashSet<string> knownNames = knownNameQuery.ToHashSet();
+        knownNames.UnionWith(keysByName.Keys);
+
+        IEnumerable<(string Key, ScannedFile Image)> imageQuery =
+            from file in directory.Files
+            where file.Kind == FileKind.Image
+            let key = FindKey(file, knownNames, keysByName)
+            where key is not null
+            select (Key: key!, Image: file);
+
+        IEnumerable<(string Key, ScannedFile Preview)> previewQuery =
+            from image in imageQuery
+            group image.Image by image.Key into images
+            select (Key: images.Key, Preview: _modDirectoryReader.ChoosePreview(images)!);
+
+        return previewQuery.ToDictionary(preview => preview.Key, preview => preview.Preview);
+    }
+
+    // The key of the split mod the image belongs to, or null when it belongs to none.
+    private static string? FindKey(ScannedFile image, IReadOnlySet<string> knownNames, IReadOnlyDictionary<string, List<string>> keysByName)
+    {
+        string imageName = GetComparedName(Path.GetFileNameWithoutExtension(image.Name));
+
+        IEnumerable<string> nameQuery =
+            from name in knownNames
+            where imageName.StartsWith(name, StringComparison.Ordinal)
+            orderby name.Length descending
+            select name;
+
+        string? longestName = nameQuery.FirstOrDefault();
+        if (longestName is null || !RestOfImageNamePattern.IsMatch(imageName[longestName.Length..]) || !keysByName.TryGetValue(longestName, out List<string>? keys))
+            return null;
+
+        return keys.Count == 1 ? keys[0] : null;
+    }
+
+    private static string GetComparedName(string name) =>
+        string.Concat(from character in name where char.IsLetterOrDigit(character) select char.ToLowerInvariant(character));
+}

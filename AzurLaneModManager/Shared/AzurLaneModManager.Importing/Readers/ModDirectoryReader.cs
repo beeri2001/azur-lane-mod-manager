@@ -15,10 +15,16 @@ internal sealed class ModDirectoryReader
     /// The mod details page shows the preview large, so the small one is not wanted, whatever its name.
     /// Null when the directory has no image.
     /// </summary>
-    internal ScannedFile? ChoosePreview(ScannedDirectory directory)
+    internal ScannedFile? ChoosePreview(ScannedDirectory directory) =>
+        ChoosePreview(directory.Files);
+
+    /// <summary>
+    /// The preview among the images in <paramref name="files"/>, chosen as for a directory (<see cref="ChoosePreview(ScannedDirectory)"/>).
+    /// </summary>
+    internal ScannedFile? ChoosePreview(IEnumerable<ScannedFile> files)
     {
         IEnumerable<ScannedFile> query =
-            from file in directory.Files
+            from file in files
             where file.Kind == FileKind.Image
             orderby file.Length descending
             select file;
@@ -29,12 +35,18 @@ internal sealed class ModDirectoryReader
     /// <summary>
     /// An issue for every image directly in the directory that is not <paramref name="preview"/>.
     /// </summary>
-    internal void ReportUnusedImages(ScannedDirectory directory, ScannedFile? preview, ImportPlanBuilder plan)
+    internal void ReportUnusedImages(ScannedDirectory directory, ScannedFile? preview, ImportPlanBuilder plan) =>
+        ReportUnusedImages(directory, preview is null ? [] : [preview], plan);
+
+    /// <summary>
+    /// An issue for every image directly in the directory that is none of the <paramref name="previews"/>.
+    /// </summary>
+    internal void ReportUnusedImages(ScannedDirectory directory, IReadOnlyCollection<ScannedFile> previews, ImportPlanBuilder plan)
     {
         IEnumerable<ScannedFile> query =
             from file in directory.Files
             where file.Kind == FileKind.Image
-            where file != preview
+            where !previews.Contains(file)
             select file;
 
         foreach (ScannedFile unusedImage in query)

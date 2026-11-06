@@ -61,14 +61,20 @@ internal sealed class BundleGrouper
             return group.Key;
 
         ShipSkin? skin = ships.FindSkin(group.Key);
-        string? skinName = skin?.EnglishName ?? skin?.JapaneseName;
-        if (skinName is null)
-            return $"{shipName}{ShipAndSkinSeparator}{group.Key}";
-
-        return skin!.Kind is ShipSkinKind.Default or ShipSkinKind.Retrofit
-            ? skinName
-            : $"{shipName}{ShipAndSkinSeparator}{skinName}";
+        return skin is null
+            ? $"{shipName}{ShipAndSkinSeparator}{group.Key}"
+            : GetSkinModName(shipName, skin, group.Key);
     }
+
+    /// <summary>
+    /// The name a mod of each skin of the <paramref name="ships"/> gets (<see cref="GetModName"/>), whether or not a dump holds it.
+    /// </summary>
+    internal IEnumerable<string> GetSkinModNames(ShipIndex ships) =>
+        from ship in ships.Ships
+        let shipName = ship.EnglishName ?? ship.JapaneseName
+        where shipName is not null
+        from skin in ship.Skins
+        select GetSkinModName(shipName!, skin, skin.PaintingKey);
 
     /// <summary>
     /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least one has a painting texture, the bundles of
@@ -110,4 +116,16 @@ internal sealed class BundleGrouper
 
     private static bool IsSkinBundle(ProposedFile bundle) =>
         bundle.GameDirectory is not null && ModCategoryRules.GetCategory(bundle) == ModConstants.Categories.Skin;
+
+    // A skin without a name keeps its key after its ship's name.
+    private static string GetSkinModName(string shipName, ShipSkin skin, string key)
+    {
+        string? skinName = skin.EnglishName ?? skin.JapaneseName;
+        if (skinName is null)
+            return $"{shipName}{ShipAndSkinSeparator}{key}";
+
+        return skin.Kind is ShipSkinKind.Default or ShipSkinKind.Retrofit
+            ? skinName
+            : $"{shipName}{ShipAndSkinSeparator}{skinName}";
+    }
 }

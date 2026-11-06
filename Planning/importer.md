@@ -190,7 +190,14 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
   that an image named `p`, `preview` or `*-pic` won, otherwise the smallest). Many mods come with a small `p.png` next
   to the full-size artwork, and the mod details page wants the full one
   ([import-full-size-preview.md](Backlog/import-full-size-preview.md)). A variant without an image of its own uses
-  the mod directory's. Other images are ignored (finding: not the preview). A mod without any image gets a preview
+  the mod directory's. Other images are ignored (finding: not the preview). A mod split off a merged dump (layout D)
+  gets the largest image named after it (`SplitModPreviewMatcher`, user, 2026-11-06,
+  [split-mod-previews-from-image-names.md](Backlog/split-mod-previews-from-image-names.md)): names compared on their
+  letters and digits only, ignoring case; of the split mods' names and the names every skin of the game gets as a mod,
+  the longest the image's name starts with decides, and only "Default", a number and a `p` may follow it. The image goes
+  to none when that name is a skin the dump does not hold or one several split mods share, or when another word follows
+  it: packs name images after words of their own ("Spring", "Bunny"), which do not say which skin they show. A mod
+  without any image gets a preview
   created from its bundles, after the plan, in the desktop app's review (`BundlePreviewCreator`, since 2026-10-23): the
   whole plain painting, else its largest layer (a `_bj` background only when it brings no other), the dock card or a screen's background
   ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
@@ -209,7 +216,7 @@ in with the functionality make it hard to read what each part does):
   found (through `UnityBundleIdentityReader` of the Bundles project).
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
-  is left over in a mod directory.
+  is left over in a mod directory; `SplitModPreviewMatcher`, which finds the previews of a merged dump's split mods.
 - `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `ModNameRules` (name and variant
   names), `ModCategoryRules` (category and subcategory from the bundles; how a skin is animated is
   `SkinAnimationClassifier` in Mods; the desktop app only shows both, they are not chosen there).

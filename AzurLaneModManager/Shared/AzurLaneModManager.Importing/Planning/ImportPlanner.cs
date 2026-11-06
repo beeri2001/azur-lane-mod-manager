@@ -65,7 +65,7 @@ public sealed class ImportPlanner
         _rootRecognizers =
         [
             new VariantsRecognizer(modDirectoryReader, looseBundleRecognizer),
-            new MergedDumpRecognizer(modDirectoryReader, bundleGrouper),
+            new MergedDumpRecognizer(modDirectoryReader, bundleGrouper, new SplitModPreviewMatcher(modDirectoryReader, bundleGrouper)),
             new ModDirectoryRecognizer(modDirectoryReader),
             new LooseGameDirectoryRecognizer(bundleGrouper),
             looseBundleRecognizer
