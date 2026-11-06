@@ -76,7 +76,10 @@ build their data directory the same way, with the shared `AzurLaneModManager.App
 has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`, and
 `CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, and `LogDirectory`, for
 the error log's `logs`; names the Api's settings do not use). The error log has one file a day (`errors-<date>.log`)
-with every failure the app reports, and the files of the days before the last two weeks are deleted at the start. When
+with every failure the app reports, and the files of the days before the last two weeks are deleted at the start. It
+also gets every exception nothing handled (WinUI's, the app domain's and an unobserved task's), written before the app
+ends, so a crash leaves its cause behind (2026-11-07); a failure WinUI ends the app for inside its own code may still
+leave only Windows' crash dump. When
 an action the user started fails, a dialog titled with the action ("Saving the mod's details failed") says why, in the app's own words for the kinds of failure it knows (the mod
 server not reached or refusing, a file in use or missing, access denied), and where the log is, and can open that
 directory; it never shows the exception's own text. Failures of work the app does by itself are only logged. The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
