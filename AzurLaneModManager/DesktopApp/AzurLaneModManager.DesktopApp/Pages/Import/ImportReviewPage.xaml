@@ -335,6 +335,17 @@
                            Style="{StaticResource SecondaryLabel}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="8"
+                                       IsVisible="{Binding IsShipListTooNew}">
+                    <BoxView WidthRequest="10"
+                             HeightRequest="10"
+                             CornerRadius="5"
+                             VerticalOptions="Center"
+                             Color="{x:Static theme:AppColors.StatusWarning}" />
+                    <Label Text="{x:Static texts:DisplayableText+Import.ShipListTooNew}"
+                           Style="{StaticResource SecondaryLabel}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </VerticalStackLayout>
             <HorizontalStackLayout Grid.Column="1"
                                    Spacing="8"

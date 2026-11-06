@@ -53,7 +53,6 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ModCatalogStore _modCatalogStore;
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
-    private readonly UpdateCheckService _updateCheckService;
     private readonly UpdateCardViewModel _updateCard;
     private readonly RelayCommand _openGameCommand;
     private bool _startupDone;
@@ -129,7 +128,6 @@ public sealed class MainViewModel : ViewModelBase
         ModCatalogStore modCatalogStore,
         INavigationService navigationService,
         IGameLauncher gameLauncher,
-        UpdateCheckService updateCheckService,
         UpdateCardViewModel updateCard,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -142,7 +140,6 @@ public sealed class MainViewModel : ViewModelBase
         _modCatalogStore = modCatalogStore;
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
-        _updateCheckService = updateCheckService;
         _updateCard = updateCard;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
@@ -186,10 +183,10 @@ public sealed class MainViewModel : ViewModelBase
         await RefreshLibraryCountsAsync();
     }
 
-    // With a newer version available the settings show it, scrolled to the update row; otherwise the mod server is searched for again.
+    // With a notice of the update check the settings show it, scrolled to the update row; otherwise the mod server is searched for again.
     private async Task TapApiCardAsync()
     {
-        if (_apiDiscovery.State == ApiDiscoveryState.Found && IsNewerVersionAvailable())
+        if (_apiDiscovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null)
         {
             _updateCard.RequestShow();
             await _navigationService.PushAsync<SettingsViewModel>();
@@ -198,9 +195,6 @@ public sealed class MainViewModel : ViewModelBase
 
         _apiDiscovery.Start();
     }
-
-    private bool IsNewerVersionAvailable() =>
-        _updateCheckService.Status.State == UpdateState.NewerVersion;
 
     // The sync hashes and copies files, which must not happen on the main thread.
     // It reports its own failures.
@@ -244,9 +238,9 @@ public sealed class MainViewModel : ViewModelBase
     {
         switch (state)
         {
-            // Whether to update is the user's choice, so the card is not a warning; a tap opens the settings, which say which version and open its page.
-            case ApiDiscoveryState.Found when api is not null && IsNewerVersionAvailable():
-                ApiCard.Show(DisplayableText.Home.ApiConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusAvailable, needsAttention: true);
+            // A tap opens the settings, which say which version (and open its page) or what the ship list means.
+            case ApiDiscoveryState.Found when api is not null && _updateCard.ModServerNotice is string notice:
+                ApiCard.Show(DisplayableText.Home.ApiConnected, notice, AppColors.StatusWarning, needsAttention: true);
                 break;
             case ApiDiscoveryState.Found when api is not null:
                 ApiCard.Show(DisplayableText.Home.ApiConnected, api.BaseUri.Authority, AppColors.StatusInstalled, needsAttention: false);

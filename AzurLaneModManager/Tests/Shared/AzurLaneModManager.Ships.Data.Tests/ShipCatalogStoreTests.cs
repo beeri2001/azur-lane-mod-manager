@@ -7,8 +7,8 @@ namespace AzurLaneModManager.Ships.Data.Tests;
 public sealed class ShipCatalogStoreTests
 {
     // The catalog's tables as DatabaseSchemas.ShipCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
-    private const int RecordedVersion = 3;
-    private const string RecordedTablesFingerprint = "B402FB8CF7E7D40D";
+    private const int RecordedVersion = 4;
+    private const string RecordedTablesFingerprint = "6470E41DE5061EA3";
 
     [Fact]
     public async Task ANewCatalogHasNoDataVersionAndNoShips()
@@ -16,10 +16,12 @@ public sealed class ShipCatalogStoreTests
         await using ShipCatalogFixture fixture = new ShipCatalogFixture();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-        string? version = await fixture.ShipCatalogStore.GetDataVersionAsync(cancellationToken);
+        ShipData data = await fixture.ShipCatalogStore.GetDataAsync(cancellationToken);
         IReadOnlyList<Ship> ships = await fixture.ShipCatalogStore.GetShipsAsync(cancellationToken);
 
-        Assert.Null(version);
+        Assert.Equal(string.Empty, data.Version);
+        Assert.False(data.HasUnknownValues);
+        Assert.Empty(data.Ships);
         Assert.Empty(ships);
     }
 
@@ -31,7 +33,7 @@ public sealed class ShipCatalogStoreTests
         ShipData data = BuildData("2026-10-23", BuildShip(40123, "z23", "z23_g"), BuildShip(30311, "gaoxiong", "gaoxiong_4"));
 
         await fixture.ShipCatalogStore.ReplaceAsync(data, cancellationToken);
-        string? version = await fixture.ShipCatalogStore.GetDataVersionAsync(cancellationToken);
+        string version = (await fixture.ShipCatalogStore.GetDataAsync(cancellationToken)).Version;
         IReadOnlyList<Ship> ships = await fixture.ShipCatalogStore.GetShipsAsync(cancellationToken);
 
         Assert.Equal("2026-10-23", version);
@@ -90,12 +92,51 @@ public sealed class ShipCatalogStoreTests
         await fixture.ShipCatalogStore.ReplaceAsync(BuildData("1", BuildShip(1, "old", "old_2"), BuildShip(2, "kept")), cancellationToken);
 
         await fixture.ShipCatalogStore.ReplaceAsync(BuildData("2", BuildShip(2, "kept", "kept_2"), BuildShip(3, "new")), cancellationToken);
-        string? version = await fixture.ShipCatalogStore.GetDataVersionAsync(cancellationToken);
+        string version = (await fixture.ShipCatalogStore.GetDataAsync(cancellationToken)).Version;
         IReadOnlyList<Ship> ships = await fixture.ShipCatalogStore.GetShipsAsync(cancellationToken);
 
         Assert.Equal("2", version);
         Assert.Equal(new[] { 2, 3 }, ships.Select(ship => ship.Id));
         Assert.Equal(new[] { "kept", "kept_2" }, ships[0].Skins.Select(skin => skin.PaintingKey));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HandsBackTheDataWithWhetherItHadUnknownValues(bool hasUnknownValues)
+    {
+        await using ShipCatalogFixture fixture = new ShipCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        ShipData data = BuildData("2026-10-23", BuildShip(1, "a", "a_2"));
+        data.HasUnknownValues = hasUnknownValues;
+
+        await fixture.ShipCatalogStore.ReplaceAsync(data, cancellationToken);
+        ShipData stored = await fixture.ShipCatalogStore.GetDataAsync(cancellationToken);
+
+        Assert.Equal("2026-10-23", stored.Version);
+        Assert.Equal(hasUnknownValues, stored.HasUnknownValues);
+        Assert.Equal(new[] { "a", "a_2" }, Assert.Single(stored.Ships).Skins.Select(skin => skin.PaintingKey));
+    }
+
+    [Fact]
+    public async Task HoldsACurrentCopyOnlyOfItsOwnVersionReadWithoutUnknownValues()
+    {
+        await using ShipCatalogFixture fixture = new ShipCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        bool isCurrentWhenEmpty = await fixture.ShipCatalogStore.HoldsCurrentCopyAsync("1", cancellationToken);
+
+        await fixture.ShipCatalogStore.ReplaceAsync(BuildData("1", BuildShip(1, "a")), cancellationToken);
+        bool isCurrentOfItsVersion = await fixture.ShipCatalogStore.HoldsCurrentCopyAsync("1", cancellationToken);
+        bool isCurrentOfAnotherVersion = await fixture.ShipCatalogStore.HoldsCurrentCopyAsync("2", cancellationToken);
+        ShipData withUnknownValues = BuildData("1", BuildShip(1, "a"));
+        withUnknownValues.HasUnknownValues = true;
+        await fixture.ShipCatalogStore.ReplaceAsync(withUnknownValues, cancellationToken);
+        bool isCurrentWithUnknownValues = await fixture.ShipCatalogStore.HoldsCurrentCopyAsync("1", cancellationToken);
+
+        Assert.False(isCurrentWhenEmpty);
+        Assert.True(isCurrentOfItsVersion);
+        Assert.False(isCurrentOfAnotherVersion);
+        Assert.False(isCurrentWithUnknownValues);
     }
 
     // The catalog is only ever a copy of the data the Api ships, so a database of another version is simply started anew.

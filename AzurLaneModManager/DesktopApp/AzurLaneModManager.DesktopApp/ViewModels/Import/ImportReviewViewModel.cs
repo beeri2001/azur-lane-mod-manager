@@ -19,6 +19,7 @@ using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
@@ -94,6 +95,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModShipChooser _shipChooser;
     private readonly ShipNameFormatter _shipNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
+    private readonly UpdateCheckService _updateCheckService;
     private readonly IErrorReporter _errorReporter;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
@@ -352,6 +354,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public bool HasTakenNamesNote => _takenNamesNote is not null;
 
     /// <summary>
+    /// Whether the mod server can no longer read the ship list (<see cref="UpdateStatus.IsShipListTooNew"/>), so mods of newer skins are not recognized.
+    /// </summary>
+    public bool IsShipListTooNew => _updateCheckService.Status.IsShipListTooNew;
+
+    /// <summary>
     /// How far the previews created from the bundles are ("Extracting previews: 3 of 10"), while they are created; null otherwise.
     /// </summary>
     public string? CreatingPreviewsText
@@ -445,6 +452,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
         ModCategoryNamer categoryNamer,
+        UpdateCheckService updateCheckService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -467,6 +475,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _shipChooser = shipChooser;
         _shipNameFormatter = shipNameFormatter;
         _categoryNamer = categoryNamer;
+        _updateCheckService = updateCheckService;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>(DisplayableText.Actions.ImportReview.ShowProposedMod, SelectMod);
@@ -481,6 +490,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<UpdateStatusChanged>(_ => OnPropertyChanged(nameof(IsShipListTooNew)), EventDelivery.OnMainThread);
         _pictureCreator.PreviewProgressChanged += OnPreviewProgressChanged;
     }
 

@@ -71,7 +71,7 @@ public sealed class ShipDataReaderTests
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [] }, { "id": 1, "skins": [] } ] }""")]
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default" }, { "id": 10, "paintingKey": "b", "kind": "Skin" } ] } ] }""")]
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "kind": "Default" } ] } ] }""")]
-    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Unknown" } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": 10 } ] } ] }""")]
     public async Task RefusesAFileThatIsNotShipData(string json)
     {
         Exception? exception = await Record.ExceptionAsync(() => ReadAsync(json));
@@ -156,9 +156,7 @@ public sealed class ShipDataReaderTests
     }
 
     [Theory]
-    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ "Unknown" ] } ] } ] }""")]
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ 1 ] } ] } ] }""")]
-    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ "Live2D,Dynamic" ] } ] } ] }""")]
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": null } ] } ] }""")]
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "mainPaintingKey": "b" } ] } ] }""")]
     [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "mainPaintingKey": "a" } ] } ] }""")]
@@ -169,6 +167,86 @@ public sealed class ShipDataReaderTests
         Exception? exception = await Record.ExceptionAsync(() => ReadAsync(json));
 
         Assert.IsType<InvalidDataException>(exception);
+    }
+
+    [Fact]
+    public async Task ReadsAFileOfAFormatItKnows()
+    {
+        const string json = """{ "format": 1, "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default" } ] } ] }""";
+
+        ShipData data = await ReadAsync(json);
+
+        Assert.Equal("a", data.Ships[0].Skins[0].PaintingKey);
+    }
+
+    [Fact]
+    public async Task RefusesAFileOfANewerFormatAsTooNewEvenWhenItsShapeHasChanged()
+    {
+        int newerFormat = ShipDataReader.HighestFormat + 1;
+        string json = $$"""{ "format": {{newerFormat}}, "release": "1", "vessels": [] }""";
+
+        Exception? exception = await Record.ExceptionAsync(() => ReadAsync(json));
+
+        ShipDataTooNewException tooNew = Assert.IsType<ShipDataTooNewException>(exception);
+        Assert.Equal(newerFormat, tooNew.Format);
+    }
+
+    [Theory]
+    [InlineData("""{ "format": "1", "version": "1", "ships": [] }""")]
+    [InlineData("""{ "format": 0, "version": "1", "ships": [] }""")]
+    [InlineData("""{ "format": 1.5, "version": "1", "ships": [] }""")]
+    [InlineData("""{ "format": null, "version": "1", "ships": [] }""")]
+    public async Task RefusesAFormatThatIsNotAPositiveWholeNumber(string json)
+    {
+        Exception? exception = await Record.ExceptionAsync(() => ReadAsync(json));
+
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    [Fact]
+    public async Task ReadsAnUnknownKindAsUnknownAndLeavesOutAnUnknownFeature()
+    {
+        const string json = """
+            {
+              "version": "1",
+              "ships": [
+                {
+                  "id": 1,
+                  "skins": [
+                    { "id": 10, "paintingKey": "a", "kind": "Default" },
+                    { "id": 11, "paintingKey": "a_2", "kind": "SomeNewKind", "features": [ "Live2D", "SomeNewFeature", "Live2D,Dynamic", "Background" ] }
+                  ]
+                }
+              ]
+            }
+            """;
+
+        ShipData data = await ReadAsync(json);
+
+        ShipSkin newSkin = data.Ships[0].Skins[1];
+        Assert.Equal(ShipSkinKind.Unknown, newSkin.Kind);
+        Assert.Equal([ShipSkinFeature.Live2D, ShipSkinFeature.Background], newSkin.Features);
+        Assert.True(data.HasUnknownValues);
+    }
+
+    [Theory]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "SomeNewKind" } ] } ] }""")]
+    [InlineData("""{ "version": "1", "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ "SomeNewFeature" ] } ] } ] }""")]
+    public async Task OneUnknownValueIsEnoughToHaveUnknownValues(string json)
+    {
+        ShipData data = await ReadAsync(json);
+
+        Assert.True(data.HasUnknownValues);
+    }
+
+    [Fact]
+    public async Task AFileOfOnlyKnownValuesHasNoUnknownValuesWhateverItSays()
+    {
+        const string json = """{ "version": "1", "hasUnknownValues": true, "ships": [ { "id": 1, "skins": [ { "id": 10, "paintingKey": "a", "kind": "Default", "features": [ "Live2D" ] } ] } ] }""";
+
+        ShipData data = await ReadAsync(json);
+
+        Assert.False(data.HasUnknownValues);
     }
 
     private static async Task<ShipData> ReadAsync(string json)

@@ -1,4 +1,5 @@
 using AzurLaneModManager.Api.FetchableResources;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 
@@ -19,30 +20,34 @@ public sealed class ShipCatalogService : IFetchableResource
         _shipDataReader = shipDataReader;
     }
 
-    public string FileName => "ships.json";
+    public string FileName => FetchableResourceNames.Ships;
 
     /// <summary>
-    /// The ship data the catalog holds: its version (empty before the first fetch), and every ship with its skins.
+    /// The ship data the catalog holds: its version (empty before the first fetch), whether it had unknown values, and every ship with its skins.
     /// </summary>
-    public async Task<ShipData> GetAsync(CancellationToken cancellationToken)
-    {
-        string? version = await _shipCatalogStore.GetDataVersionAsync(cancellationToken);
-        IReadOnlyList<Ship> ships = await _shipCatalogStore.GetShipsAsync(cancellationToken);
-
-        return new ShipData { Version = version ?? string.Empty, Ships = ships.ToList() };
-    }
+    public Task<ShipData> GetAsync(CancellationToken cancellationToken) =>
+        _shipCatalogStore.GetDataAsync(cancellationToken);
 
     /// <summary>
-    /// Replace what the catalog holds with the fetched ship data in <paramref name="content"/>, when it is another version.
+    /// Replace what the catalog holds with the fetched ship data in <paramref name="content"/>, unless it holds a current copy of that version
+    ///  (<see cref="ShipCatalogStore.HoldsCurrentCopyAsync"/>).
     /// </summary>
-    /// <returns>Whether the data was another version and is now stored.</returns>
+    /// <returns>Whether the data is now stored.</returns>
     /// <exception cref="InvalidDataException">The content is not ship data.</exception>
+    /// <exception cref="FetchableResourceTooNewException">The content is ship data of a newer format than this build reads.</exception>
     public async Task<bool> ApplyAsync(Stream content, CancellationToken cancellationToken)
     {
-        ShipData data = await _shipDataReader.ReadAsync(content, cancellationToken);
+        ShipData data;
+        try
+        {
+            data = await _shipDataReader.ReadAsync(content, cancellationToken);
+        }
+        catch (ShipDataTooNewException exception)
+        {
+            throw new FetchableResourceTooNewException(FileName, exception);
+        }
 
-        string? storedVersion = await _shipCatalogStore.GetDataVersionAsync(cancellationToken);
-        if (storedVersion == data.Version)
+        if (await _shipCatalogStore.HoldsCurrentCopyAsync(data.Version, cancellationToken))
             return false;
 
         await _shipCatalogStore.ReplaceAsync(data, cancellationToken);

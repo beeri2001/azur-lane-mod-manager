@@ -34,16 +34,7 @@ public enum Setting
     /// <summary>
     /// The directory the last export was saved to.
     /// </summary>
-    ExportDirectory = 30,
-
-    #endregion
-
-    #region Updates
-
-    /// <summary>
-    /// The tag of the release the user chose to skip: the app does not call it a newer version.
-    /// </summary>
-    SkippedVersion = 40
+    ExportDirectory = 30
 
     #endregion
 }

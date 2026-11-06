@@ -18,6 +18,9 @@ know them. A mod of such a skin then:
 
 - The import review's text for a story painting (2026-10-28) says to tick "Approved" only for a real story painting,
   and to leave a new ship's skin out and import it again once the ship list has that ship.
+- When the Api can no longer read a newer `ships.json` (2026-11-06), the apps say so and recommend updating, and the
+  import review says that mods of newer skins are not recognized
+  ([fetched-resources-and-older-versions.md](fetched-resources-and-older-versions.md)).
 
 ## Open points
 

@@ -24,26 +24,19 @@ public static partial class DisplayableText
         public const string DetailSeparator = " · ";
         public const string OpenRelease = "Click to open its page";
         public const string TapToOpenRelease = "Tap to open its page";
-        public const string ApiCardNewVersion = "Newer version available";
-        public const string SkipVersion = "Skip this version";
+        public const string ApiCardUpdateRecommended = "Update recommended";
+
+        // The mod server could not read the ship list it fetched last, as a hint on the update and mod server cards, and on its own row in the settings.
+        public const string ShipListTooNew = "Can no longer update the ship and skin lists";
+        public const string ShipListTitle = "Ship and skin lists";
+        public const string ShipListTooNewWithUpdate = "They can no longer be updated, which hinders importing and editing mods; updating fixes this";
+        public const string ShipListTooNewWithoutUpdate = "This version can no longer update them, which hinders importing and editing mods";
 
         /// <summary>
-        /// The user skipped a newer release: "v1.2 skipped".
+        /// A newer release is available: "Update to v1.2 recommended".
         /// </summary>
-        public static string Skipped(string releaseName) =>
-            $"{releaseName} skipped";
-
-        /// <summary>
-        /// What skipping a release does: "No notice for v1.2; a later release shows again".
-        /// </summary>
-        public static string SkipVersionHint(string releaseName) =>
-            $"No notice for {releaseName}; a later release shows again";
-
-        /// <summary>
-        /// A newer release is available: "v1.2 available".
-        /// </summary>
-        public static string NewerVersion(string releaseName) =>
-            $"{releaseName} available";
+        public static string UpdateRecommended(string releaseName) =>
+            $"Update to {releaseName} recommended";
 
         /// <summary>
         /// The release this build is: "Latest: v1.2".

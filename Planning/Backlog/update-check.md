@@ -34,6 +34,10 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   tap or click on it opens the settings, scrolled to the Updates row (`UpdateCardViewModel.RequestShow`, which the
   settings page takes when it appears, or at once when it shows already). A setting to skip one version is
   [skip-newer-version.md](skip-newer-version.md) (done 2026-10-28).
+- **Changed 2026-11-06** ([fetched-resources-and-older-versions.md](fetched-resources-and-older-versions.md)): updating
+  is recommended, as only an up-to-date Api can read the newest fetched files. A newer version is orange
+  (`Status.Warning`): "Update to v1.2 recommended" on the update card, "Update recommended" on the mod server card. The
+  setting to skip a version is removed.
 
 ## Done
 
@@ -52,8 +56,9 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   cannot.
 - **The apps** (`AzurLaneModManager.Updates`, a shared project): `UpdateCheckService` asks the mod server each time it
   is found, with the app's own commit, and publishes `UpdateStatusChanged` (`UpdateState`: not checked, checking, up to
-  date, newer version, no release, could not check, not comparable). `UpdateCardViewModel` (in `Ui`) shows it as a
-  status card; a click or tap opens the release's page with the system's browser, or asks again when there is none.
+  date, newer version, no release, could not check, not comparable), with whether the Api can no longer read the ship
+  list (`UpdateStatus.IsShipListTooNew`). `UpdateCardViewModel` (in `Ui`) shows it as a status card; a click or tap
+  opens the release's page with the system's browser, or asks again when there is none.
 - Checked against GitHub itself (2026-10-21): the private repository answers 404 (so "could not check"), and a public
   repository's release, tag commit and comparison read as expected.
 

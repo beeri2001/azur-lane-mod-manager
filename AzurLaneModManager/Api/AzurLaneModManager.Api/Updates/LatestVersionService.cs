@@ -1,12 +1,14 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Updates;
 
 namespace AzurLaneModManager.Api.Updates;
 
 /// <summary>
-/// The suite's latest release, as the Api tells the apps (<see cref="LatestVersion"/>): the Api is the only part of the suite that asks GitHub.
+/// The suite's latest release, as the Api tells the apps (<see cref="LatestVersion"/>) with the fetchable resources that were too new for it: the Api is the only part
+///  of the suite that asks GitHub.
 /// The release is kept for <see cref="UpdateSettings.CheckInterval"/> (an answer GitHub could not give, for <see cref="UpdateSettings.FailedCheckRetryInterval"/>),
 ///  and how a commit compares with a release for as long as the Api runs, since that never changes (a comparison GitHub did not give is asked again).
 /// Nothing is checked while nobody asks.
@@ -20,6 +22,7 @@ public sealed class LatestVersionService
     private readonly GitHubReleaseClient _gitHubReleaseClient;
     private readonly UpdateSettings _settings;
     private readonly AppBuild _appBuild;
+    private readonly TooNewResourceService _tooNewResourceService;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<LatestVersionService> _logger;
     // One look at GitHub at a time; the requests meanwhile wait for its answer.
@@ -27,17 +30,19 @@ public sealed class LatestVersionService
     private readonly ConcurrentDictionary<(string BuildCommit, string ReleaseCommit), BuildFreshness> _freshnessByCommits = [];
     private CachedLookup? _cachedLookup;
 
-    public LatestVersionService(GitHubReleaseClient gitHubReleaseClient, UpdateSettings settings, AppBuild appBuild, TimeProvider timeProvider, ILogger<LatestVersionService> logger)
+    public LatestVersionService(GitHubReleaseClient gitHubReleaseClient, UpdateSettings settings, AppBuild appBuild, TooNewResourceService tooNewResourceService, TimeProvider timeProvider, ILogger<LatestVersionService> logger)
     {
         _gitHubReleaseClient = gitHubReleaseClient;
         _settings = settings;
         _appBuild = appBuild;
+        _tooNewResourceService = tooNewResourceService;
         _timeProvider = timeProvider;
         _logger = logger;
     }
 
     /// <summary>
-    /// The latest release, and how the Api's build and the build with <paramref name="askedCommit"/> (when given) compare with it.
+    /// The latest release, how the Api's build and the build with <paramref name="askedCommit"/> (when given) compare with it, and the fetchable resources that were
+    ///  too new for the Api.
     /// </summary>
     /// <exception cref="OperationCanceledException">The request was cancelled; nothing it asked is kept.</exception>
     public async Task<LatestVersion> GetAsync(string? askedCommit, CancellationToken cancellationToken)
@@ -51,7 +56,8 @@ public sealed class LatestVersionService
             Lookup = lookup.Lookup,
             Release = lookup.Release,
             ApiBuild = apiBuild,
-            AskedBuild = askedBuild
+            AskedBuild = askedBuild,
+            TooNewResources = _tooNewResourceService.FileNames
         };
     }
 

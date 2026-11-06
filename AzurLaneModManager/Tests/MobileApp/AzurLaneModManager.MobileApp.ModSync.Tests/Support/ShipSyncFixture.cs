@@ -61,16 +61,23 @@ internal sealed class ShipSyncFixture : IAsyncDisposable
     /// </summary>
     public async Task SetShipsOnApiAsync(string version, params int[] shipIds)
     {
-        using MemoryStream content = new MemoryStream(Encoding.UTF8.GetBytes(BuildJson(version, shipIds)));
+        using MemoryStream content = new MemoryStream(Encoding.UTF8.GetBytes(BuildJson(version, "Default", shipIds)));
         await Api.Services.GetRequiredService<ShipCatalogService>().ApplyAsync(content, TestContext.Current.CancellationToken);
     }
 
     /// <summary>
     /// Give the phone's ship catalog the ship data <paramref name="version"/> with one ship of each of <paramref name="shipIds"/>, as an earlier sync would have.
     /// </summary>
-    public async Task SetShipsOnPhoneAsync(string version, params int[] shipIds)
+    public Task SetShipsOnPhoneAsync(string version, params int[] shipIds) =>
+        SetShipsOnPhoneAsync(version, "Default", shipIds);
+
+    /// <summary>
+    /// Give the phone's ship catalog the ship data <paramref name="version"/> with one ship of each of <paramref name="shipIds"/>, each with a skin of the
+    ///  <paramref name="kind"/>, as an earlier sync would have.
+    /// </summary>
+    public async Task SetShipsOnPhoneAsync(string version, string kind, params int[] shipIds)
     {
-        using MemoryStream content = new MemoryStream(Encoding.UTF8.GetBytes(BuildJson(version, shipIds)));
+        using MemoryStream content = new MemoryStream(Encoding.UTF8.GetBytes(BuildJson(version, kind, shipIds)));
         ShipData data = await new ShipDataReader().ReadAsync(content, TestContext.Current.CancellationToken);
         await PhoneCatalog.ReplaceAsync(data, TestContext.Current.CancellationToken);
     }
@@ -80,10 +87,9 @@ internal sealed class ShipSyncFixture : IAsyncDisposable
     /// </summary>
     public async Task<string> DescribePhoneShipsAsync()
     {
-        string? version = await PhoneCatalog.GetDataVersionAsync(TestContext.Current.CancellationToken);
-        IReadOnlyList<Ship> ships = await PhoneCatalog.GetShipsAsync(TestContext.Current.CancellationToken);
+        ShipData data = await PhoneCatalog.GetDataAsync(TestContext.Current.CancellationToken);
 
-        return $"{version}: {string.Join(", ", ships.Select(ship => ship.Id))}";
+        return $"{data.Version}: {string.Join(", ", data.Ships.Select(ship => ship.Id))}";
     }
 
     public async ValueTask DisposeAsync()
@@ -95,11 +101,11 @@ internal sealed class ShipSyncFixture : IAsyncDisposable
         _apiDirectory.Dispose();
     }
 
-    private static string BuildJson(string version, int[] shipIds)
+    private static string BuildJson(string version, string kind, int[] shipIds)
     {
         IEnumerable<string> ships =
             from shipId in shipIds
-            select $$"""{ "id": {{shipId}}, "englishName": "Ship {{shipId}}", "skins": [ { "id": {{shipId * 10}}, "paintingKey": "ship_{{shipId}}", "kind": "Default" } ] }""";
+            select $$"""{ "id": {{shipId}}, "englishName": "Ship {{shipId}}", "skins": [ { "id": {{shipId * 10}}, "paintingKey": "ship_{{shipId}}", "kind": "{{kind}}" } ] }""";
 
         return $$"""{ "version": "{{version}}", "ships": [ {{string.Join(", ", ships)}} ] }""";
     }

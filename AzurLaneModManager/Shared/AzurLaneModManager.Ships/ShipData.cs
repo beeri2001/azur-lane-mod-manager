@@ -10,5 +10,11 @@ public class ShipData
     /// </summary>
     public string Version { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Whether the data held values this build does not know, which <see cref="ShipDataReader"/> read as <see cref="ShipSkinKind.Unknown"/> or left out.
+    /// A newer build reads the same version more fully, so a copy with unknown values is replaced by the next one even of the same version.
+    /// </summary>
+    public bool HasUnknownValues { get; set; }
+
     public List<Ship> Ships { get; set; } = [];
 }

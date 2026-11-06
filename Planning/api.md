@@ -54,7 +54,8 @@ write through it rather than holding their own independent copies of the truth. 
   (`AppBuild.Commit`, which the build writes after the "+" of the informational version); an app only uses an Api of
   its own commit ([Backlog/version-match-check.md](Backlog/version-match-check.md)).
   `GET /latest-version?commit=…` (`GetLatestVersionRequest`, since 2026-10-21) answers a `LatestVersion`: the suite's
-  latest release on GitHub and how the Api's build and the given commit compare with it; the Api is the only part of
+  latest release on GitHub and how the Api's build and the given commit compare with it, and since 2026-11-06 which
+  fetched files are too new for the Api (see "Fetchable resources"); the Api is the only part of
   the suite that asks GitHub, and keeps the answer for six hours ([Backlog/update-check.md](Backlog/update-check.md)).
   These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
@@ -310,22 +311,29 @@ are reference data of our own, in `FetchableResources/ships.json` at the reposit
 the public repository while it runs, as one of its fetchable resources (see "Fetchable resources" below); nothing of it
 is built into the Api (user, 2026-10-23):
 
-- The file holds a `version` and the `ships`, each with its `skins`. Its fields and their values are described in
+- The file holds a `format`, a `version` and the `ships`, each with its `skins`. Its fields and their values, and how
+  the format keeps it readable by older versions of the suite, are described in
   [ships.json.shape.md](../FetchableResources/ships.json.shape.md).
 - `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipSkinFeature`, `ShipData`) and `ShipDataReader`,
-  which refuses a file that is not ship data (`InvalidDataException`). `AzurLaneModManager.Ships.Data` stores it in a
+  which refuses a file that is not ship data (`InvalidDataException`) and one of a format above
+  `ShipDataReader.HighestFormat` (`ShipDataTooNewException`, since 2026-11-06). It reads a skin kind it does not know as
+  `ShipSkinKind.Unknown` and leaves out a feature it does not know, and marks such data (`ShipData.HasUnknownValues`).
+  `AzurLaneModManager.Ships.Data` stores it in a
   database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
   ids, which stay the same across versions of the data. That database is only a copy, so a database of another schema
   version is started anew.
-- `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy only
-  when that is another version, and refuses a copy that is not ship data. Before the first fetch that succeeds,
+- `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy
+  unless the database holds a current copy of that version (`ShipCatalogStore.HoldsCurrentCopyAsync`): one read without
+  unknown values, so a copy with unknown values is read again by the next fetch, which after an update of the Api knows
+  more of them. It refuses a copy that is not ship data. Before the first fetch that succeeds,
   `GET /ships` answers no ships and an empty version.
 - The apps get the ships from `GET /ships` (built 2026-10-23, `feature/ship-selection`). Both hold them in a
   `ShipService` (`AzurLaneModManager.Ships`), whose `ShipIndex` finds a ship by id, a skin by painting key and ships by
   English or Japanese name; a new version publishes `ShipsChanged`. The desktop app reads them with `ShipCatalogClient`
   each time it finds the mod server (`ShipCatalogLoading`). The phone keeps a copy in a ship catalog of its own
   (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at start, and each time the Api is found copies
-  the Api's ships when they are another version; an Api without ships, or one that cannot be reached, leaves the phone's
+  the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with the Api's
+  `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's
   copy as it is. This is apart from the mods' sync, with no part in its status or progress.
 - A mod refers to its ships by id (`Mod.ShipIds`, since 2026-10-23; mod catalog schema 9), and the apps show their
   names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is
@@ -342,12 +350,18 @@ directory (its README lists them). They are published together by moving the `fe
 commit; a file changed on a branch reaches nobody until the tag is moved.
 
 - A feature takes part by registering an `IFetchableResource`: the file's name, and `ApplyAsync`, which reads a fetched
-  copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`).
+  copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`) or one
+  of a newer format than this build reads (`FetchableResourceTooNewException`, since 2026-11-06).
 - `FetchableResourceRefresher` (a background service, registered by `AddFetchableResources`) fetches every resource when
   the Api starts and every six hours after, through `FetchableResourceClient`. One resource failing does not keep the
   others from being fetched, and nothing that fails stops the Api; each fetch is logged with its
-  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`). When a file cannot be fetched or
-  is not valid, its resource keeps what it holds.
+  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`, `TooNew`). When a file cannot be
+  fetched, is not valid or is too new, its resource keeps what it holds.
+- `TooNewResourceService` holds which resources were too new at the last fetch that read their file (a fetch that could
+  not reach or read it changes nothing), and `GET /latest-version` lists them (`LatestVersion.TooNewResources`, by the
+  names in `ApiContract`'s `FetchableResourceNames`), so the apps can recommend updating. A higher format is only
+  published at the tag after a release that reads it, so only an Api that is not kept up to date (or a development
+  build) meets one.
 - `FetchableResourceSettings`: the "FetchableResources" section's `BaseAddress` (default
   `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/`, the repository being
   `AppIdentity.Repository`) and `RefreshInterval`. Raw files are not GitHub's REST API, so they do not count against its

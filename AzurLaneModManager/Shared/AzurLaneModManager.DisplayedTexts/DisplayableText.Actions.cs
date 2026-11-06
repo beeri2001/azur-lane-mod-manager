@@ -166,7 +166,6 @@ public static partial class DisplayableText
         public static class Updates
         {
             public const string OpenPage = "Opening the update's page";
-            public const string SkipVersion = "Skipping a version";
         }
 
         public static class Filters

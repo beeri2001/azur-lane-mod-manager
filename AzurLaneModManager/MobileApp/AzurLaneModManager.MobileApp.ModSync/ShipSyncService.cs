@@ -60,7 +60,7 @@ public sealed class ShipSyncService
     }
 
     /// <summary>
-    /// Copy the ships of the Api that discovery found, when they are another version than the phone's, and show them.
+    /// Copy the ships of the Api that discovery found, unless the phone holds a current copy of their version (<see cref="ShipCatalogStore.HoldsCurrentCopyAsync"/>), and show them.
     /// Waits for a sync or a load that is running.
     /// </summary>
     public async Task SyncAsync()
@@ -102,8 +102,8 @@ public sealed class ShipSyncService
         if (string.IsNullOrEmpty(data.Version))
             return;
 
-        string? storedVersion = await _shipCatalogStore.GetDataVersionAsync(CancellationToken.None);
-        if (storedVersion == data.Version)
+        // A copy with unknown values is copied again, as the Api reads it again after an update.
+        if (await _shipCatalogStore.HoldsCurrentCopyAsync(data.Version, CancellationToken.None))
             return;
 
         await _shipCatalogStore.ReplaceAsync(data, CancellationToken.None);
