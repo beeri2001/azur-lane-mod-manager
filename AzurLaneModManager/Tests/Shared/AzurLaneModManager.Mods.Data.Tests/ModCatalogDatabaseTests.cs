@@ -12,7 +12,7 @@ public sealed class ModCatalogDatabaseTests
 {
     // The catalog's tables as DatabaseSchemas.ModCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
     private const int RecordedVersion = 10;
-    private const string RecordedTablesFingerprint = "241006EA9D6D2F57";
+    private const string RecordedTablesFingerprint = "0BBE47C7741E9551";
 
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 

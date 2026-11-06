@@ -400,16 +400,8 @@ public sealed class ModEditService
                 throw new ModEditException(ModEditRefusal.ContradictoryPaths);
         }
 
-        return new ModEditStart
+        ModEditStart checkedStart = new ModEditStart
         {
-            Name = name,
-            Description = start.Description,
-            Authors = start.Authors.ToList(),
-            Source = start.Source,
-            Category = start.Category.Trim(),
-            SubCategory = start.SubCategory,
-            ShipIds = start.ShipIds.Distinct().ToList(),
-            Tags = start.Tags.ToList(),
             KeptFilePaths = start.KeptFilePaths.ToList(),
             UploadedFilePaths = uploadedFilePaths,
             RemovedUnusedFilePaths = start.RemovedUnusedFilePaths.ToList(),
@@ -418,6 +410,12 @@ public sealed class ModEditService
             CardImageChange = cardImageChange,
             PreviewPlacement = start.PreviewPlacement.Copy()
         };
+        checkedStart.CopyDetailsFrom(start);
+        checkedStart.Name = name;
+        checkedStart.Category = checkedStart.Category.Trim();
+        checkedStart.ShipIds = checkedStart.ShipIds.Distinct().ToList();
+
+        return checkedStart;
     }
 
     // A path that would leave the mod's directory, or that is announced twice, is refused before anything is stored.
@@ -582,17 +580,9 @@ public sealed class ModEditService
             .Concat(uploadedUnusedFiles)
             .ToList();
 
-        return new Mod
+        Mod editedMod = new Mod
         {
             Id = mod.Id,
-            Name = edit.Start.Name,
-            Description = edit.Start.Description,
-            Authors = edit.Start.Authors.ToList(),
-            Source = edit.Start.Source,
-            Category = edit.Start.Category,
-            SubCategory = edit.Start.SubCategory,
-            ShipIds = edit.Start.ShipIds.ToList(),
-            Tags = edit.Start.Tags.ToList(),
             ImportedAt = mod.ImportedAt,
             HasPreviewImage = edit.Start.PreviewChange switch
             {
@@ -612,6 +602,9 @@ public sealed class ModEditService
             Files = files,
             UnusedFiles = unusedFiles
         };
+        editedMod.CopyDetailsFrom(edit.Start);
+
+        return editedMod;
     }
 
     private static void RefuseWhenCommitting(ModEdit edit)

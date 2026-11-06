@@ -7,27 +7,8 @@ namespace AzurLaneModManager.Mods.Drafts;
 /// What a client tells the Api to start a draft of a mod: the mod's metadata, and which files (and whether a preview) will
 /// follow. The draft's id, chosen by the client, is sent with it, and is the id the mod gets when the draft is committed.
 /// </summary>
-public class ModDraftStart
+public class ModDraftStart : ModDetails
 {
-    public string Name { get; set; } = string.Empty;
-
-    public string Description { get; set; } = string.Empty;
-
-    public List<string> Authors { get; set; } = [];
-
-    public string? Source { get; set; }
-
-    public string Category { get; set; } = string.Empty;
-
-    public string? SubCategory { get; set; }
-
-    /// <summary>
-    /// See <see cref="ModMetadata.ShipIds"/>.
-    /// </summary>
-    public List<int> ShipIds { get; set; } = [];
-
-    public List<string> Tags { get; set; } = [];
-
     /// <summary>
     /// The game paths of the files that will be uploaded (see <see cref="ModFile.TargetPath"/>). The draft can only be
     /// committed when every one of them has arrived, and no other file is accepted.

@@ -27,8 +27,8 @@ public sealed class ProposedMod
 
     /// <summary>
     /// What is sent to start the mod's draft. <see cref="ModDraftStart.FilePaths"/> holds the target paths of the files
-    /// whose game directory is known. <see cref="ModDraftStart.Description"/>, <see cref="ModDraftStart.Source"/> and
-    /// <see cref="ModDraftStart.Authors"/> stay empty, and the preview is placed in the middle, except for a mod in the
+    /// whose game directory is known. <see cref="ModDetails.Description"/>, <see cref="ModDetails.Source"/> and
+    /// <see cref="ModDetails.Authors"/> stay empty, and the preview is placed in the middle, except for a mod in the
     /// suite's own format (<see cref="ModLayout.MetadataFile"/>), which takes them from its metadata file.
     /// </summary>
     public ModDraftStart ModDraft { get; }
@@ -266,18 +266,11 @@ public sealed class ProposedMod
         {
             ModDraftStart draft = new ModDraftStart
             {
-                Name = metadataFile.Name,
-                Description = metadataFile.Description,
-                Authors = metadataFile.Authors.ToList(),
-                Source = metadataFile.Source,
-                Category = metadataFile.Category,
-                SubCategory = metadataFile.SubCategory,
-                ShipIds = metadataFile.ShipIds.ToList(),
-                Tags = metadataFile.Tags.ToList(),
                 FilePaths = GetKnownTargetPaths(files),
                 HasPreviewImage = previewImagePath is not null,
                 PreviewPlacement = metadataFile.PreviewPlacement.IsWithinLimits() ? metadataFile.PreviewPlacement.Copy() : new ModPreviewPlacement()
             };
+            draft.CopyDetailsFrom(metadataFile);
 
             return new ProposedMod(draft, files, previewImagePath, sourcePath, ModLayout.MetadataFile, manualReviewReasons, missingFilePaths) { ReimportDirectoryPath = sourcePath };
         }

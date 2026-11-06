@@ -3,7 +3,7 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Mods.Classification;
 
 /// <summary>
-/// How a mod's ships (<see cref="ModMetadata.ShipIds"/>) are chosen, the same in the import review and on the details
+/// How a mod's ships (<see cref="ModDetails.ShipIds"/>) are chosen, the same in the import review and on the details
 /// page: a skin is for one ship, so a ship chosen for it replaces the one it has; any other mod gains each ship chosen for
 /// it, once. The ships offered are those the search finds that the mod does not have yet.
 /// </summary>

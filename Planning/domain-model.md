@@ -46,8 +46,11 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 - **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length
   stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from
-  the abstract `ModMetadata` (id, name, description, authors, source, category, sub-category, ship, tags, imported-at), so the
-  description exists once. The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
+  the abstract `ModMetadata` (id, imported-at, and the details), so the
+  description exists once.
+  The details (name, description, authors, source, category, sub-category, ships, tags) are the abstract `ModDetails` (since 2026-11-06), which `ModMetadata`, `ModDraftStart`, `ModEditStart` and `ModMetadataFile` extend; `CopyDetailsFrom` copies them from one to another.
+  It is not part of EF Core's model, which puts its columns last; tables created before keep their order, which makes no difference, as columns are found by name.
+  The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
   `Mod` itself would make every query for mods return drafts too, because EF queries cover the whole hierarchy whatever the
   tables are. Committing turns a draft into a `Mod` with the same id in one transaction (`ModDraftStore.CommitDraftAsync`, the only place
   where the two stores meet; see [api.md](api.md)). This was

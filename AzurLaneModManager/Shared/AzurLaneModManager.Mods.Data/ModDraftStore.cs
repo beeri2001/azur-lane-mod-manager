@@ -106,14 +106,7 @@ public sealed class ModDraftStore
         if (storedDraft is null)
             return false;
 
-        storedDraft.Name = changedDraft.Name;
-        storedDraft.Description = changedDraft.Description;
-        storedDraft.Authors = changedDraft.Authors.ToList();
-        storedDraft.Source = changedDraft.Source;
-        storedDraft.Category = changedDraft.Category;
-        storedDraft.SubCategory = changedDraft.SubCategory;
-        storedDraft.ShipIds = changedDraft.ShipIds.ToList();
-        storedDraft.Tags = changedDraft.Tags.ToList();
+        storedDraft.CopyDetailsFrom(changedDraft);
         storedDraft.PreviewPlacement = changedDraft.PreviewPlacement.Copy();
         storedDraft.ExpectsPreview = changedDraft.ExpectsPreview;
         storedDraft.ExpectsCardImage = changedDraft.ExpectsCardImage;

@@ -27,7 +27,7 @@ public sealed class EditedModDetails
     public string Name { get; set; }
 
     /// <summary>
-    /// The game's ids of the mod's ships (see <see cref="ModMetadata.ShipIds"/>).
+    /// The game's ids of the mod's ships (see <see cref="ModDetails.ShipIds"/>).
     /// </summary>
     public List<int> ShipIds { get; set; }
 

@@ -13,7 +13,7 @@ namespace AzurLaneModManager.Mods.MetadataFiles;
 /// how its preview is placed. Not kept: the card image (created again from the preview at the placement's crop), and the
 /// mod server's id and revision, which belong to one mod server.
 /// </summary>
-public sealed class ModMetadataFile
+public sealed class ModMetadataFile : ModDetails
 {
     /// <summary>
     /// The file's name in the mod's directory.
@@ -27,25 +27,6 @@ public sealed class ModMetadataFile
     public const int CurrentFormatVersion = 1;
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string Description { get; set; } = string.Empty;
-
-    public List<string> Authors { get; set; } = [];
-
-    public string? Source { get; set; }
-
-    public string Category { get; set; } = string.Empty;
-
-    public string? SubCategory { get; set; }
-
-    /// <summary>
-    /// See <see cref="ModMetadata.ShipIds"/>.
-    /// </summary>
-    public List<int> ShipIds { get; set; } = [];
-
-    public List<string> Tags { get; set; } = [];
 
     /// <summary>
     /// The game files, each at its place in the directory (<see cref="ModDirectoryLayout.GetRelativeFilePath"/>).
@@ -100,21 +81,16 @@ public sealed class ModMetadataFile
             List<ModMetadataFileEntry> files = query.ToList();
             List<ModMetadataFileUnusedEntry> unusedFiles = unusedQuery.ToList();
 
-            return new ModMetadataFile
+            ModMetadataFile metadataFile = new ModMetadataFile
             {
-                Name = mod.Name,
-                Description = mod.Description,
-                Authors = mod.Authors.ToList(),
-                Source = mod.Source,
-                Category = mod.Category,
-                SubCategory = mod.SubCategory,
-                ShipIds = mod.ShipIds.ToList(),
-                Tags = mod.Tags.ToList(),
                 Files = files,
                 UnusedFiles = unusedFiles,
                 Preview = previewFileName,
                 PreviewPlacement = mod.PreviewPlacement.Copy()
             };
+            metadataFile.CopyDetailsFrom(mod);
+
+            return metadataFile;
         }
     }
 }

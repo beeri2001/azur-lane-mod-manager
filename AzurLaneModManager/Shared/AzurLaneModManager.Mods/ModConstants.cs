@@ -18,7 +18,7 @@ public static class ModConstants
     };
 
     /// <summary>
-    /// The values of <see cref="ModMetadata.Category"/>.
+    /// The values of <see cref="ModDetails.Category"/>.
     /// </summary>
     public static class Categories
     {
@@ -35,7 +35,7 @@ public static class ModConstants
     }
 
     /// <summary>
-    /// The values of <see cref="ModMetadata.SubCategory"/> for a skin or a story painting: how it is animated (see
+    /// The values of <see cref="ModDetails.SubCategory"/> for a skin or a story painting: how it is animated (see
     /// <see cref="SkinSubType"/>).
     /// </summary>
     public static class SkinSubCategories

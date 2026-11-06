@@ -69,17 +69,9 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
             from file in mod.UnusedFiles
             select new ModUnusedFile { Id = Guid.NewGuid(), ModId = copyId, Path = file.Path, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
 
-        return new Mod
+        Mod copy = new Mod
         {
             Id = copyId,
-            Name = name,
-            Description = mod.Description,
-            Authors = mod.Authors.ToList(),
-            Source = mod.Source,
-            Category = mod.Category,
-            SubCategory = mod.SubCategory,
-            ShipIds = mod.ShipIds.ToList(),
-            Tags = mod.Tags.ToList(),
             ImportedAt = now,
             HasPreviewImage = mod.HasPreviewImage,
             HasCardImage = mod.HasCardImage,
@@ -89,5 +81,9 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
             Files = query.ToList(),
             UnusedFiles = unusedFileQuery.ToList()
         };
+        copy.CopyDetailsFrom(mod);
+        copy.Name = name;
+
+        return copy;
     }
 }

@@ -70,19 +70,12 @@ public sealed class ModImporter
         Mod mod = new Mod
         {
             Id = Guid.NewGuid(),
-            Name = draft.Name,
-            Description = draft.Description,
-            Authors = draft.Authors.ToList(),
-            Source = draft.Source,
-            Category = draft.Category,
-            SubCategory = draft.SubCategory,
-            ShipIds = draft.ShipIds.ToList(),
-            Tags = draft.Tags.ToList(),
             PreviewPlacement = draft.PreviewPlacement.Copy(),
             ImportedAt = now,
             LastChangedAt = now,
             Revision = 1
         };
+        mod.CopyDetailsFrom(draft);
 
         try
         {

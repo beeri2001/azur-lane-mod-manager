@@ -7,27 +7,8 @@ namespace AzurLaneModManager.Mods.Edits;
 /// changed or not; its files are the ones it keeps as they are plus the ones that get new content, and every file of the
 /// mod that is in neither list is removed.
 /// </summary>
-public class ModEditStart
+public class ModEditStart : ModDetails
 {
-    public string Name { get; set; } = string.Empty;
-
-    public string Description { get; set; } = string.Empty;
-
-    public List<string> Authors { get; set; } = [];
-
-    public string? Source { get; set; }
-
-    public string Category { get; set; } = string.Empty;
-
-    public string? SubCategory { get; set; }
-
-    /// <summary>
-    /// See <see cref="ModMetadata.ShipIds"/>.
-    /// </summary>
-    public List<int> ShipIds { get; set; } = [];
-
-    public List<string> Tags { get; set; } = [];
-
     /// <summary>
     /// The game paths of the mod's files that stay as they are (see <see cref="ModFile.TargetPath"/>).
     /// </summary>

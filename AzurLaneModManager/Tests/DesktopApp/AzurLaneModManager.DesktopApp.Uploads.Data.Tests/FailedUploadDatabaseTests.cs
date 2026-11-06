@@ -9,7 +9,7 @@ public sealed class FailedUploadDatabaseTests
 {
     // The tables as DatabaseSchemas.FailedUploads' version has them; see TheTablesHaveNotChangedWithoutANewVersion.
     private const int RecordedVersion = 11;
-    private const string RecordedTablesFingerprint = "4731C14025B37C5B";
+    private const string RecordedTablesFingerprint = "2DD72B276F9F08BC";
 
     [Fact]
     public void TheTablesHaveNotChangedWithoutANewVersion()

@@ -79,7 +79,7 @@ public static class AppPalette
             ColorsBySubType[subType];
 
         /// <summary>
-        /// The colour of a stored subtype (<see cref="ModMetadata.SubCategory"/>); one that is not a known skin subtype gets the
+        /// The colour of a stored subtype (<see cref="ModDetails.SubCategory"/>); one that is not a known skin subtype gets the
         /// neutral filter colour.
         /// </summary>
         public static string For(string? subType) =>

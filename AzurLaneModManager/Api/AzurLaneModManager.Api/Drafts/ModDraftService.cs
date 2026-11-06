@@ -394,24 +394,24 @@ public sealed class ModDraftService
     }
 
     // The draft a checked start describes, with every file and unused file still to arrive.
-    private static ModDraft CreateDraft(Guid modId, string name, ModDraftStart start, ModPreviewPlacement placement, List<string> filePaths, List<string> unusedFilePaths) =>
-        new ModDraft
+    private static ModDraft CreateDraft(Guid modId, string name, ModDraftStart start, ModPreviewPlacement placement, List<string> filePaths, List<string> unusedFilePaths)
+    {
+        ModDraft draft = new ModDraft
         {
             Id = modId,
-            Name = name,
-            Description = start.Description,
-            Authors = start.Authors.ToList(),
-            Source = start.Source,
-            Category = start.Category.Trim(),
-            SubCategory = start.SubCategory,
-            ShipIds = start.ShipIds.Distinct().ToList(),
-            Tags = start.Tags.ToList(),
             ExpectsPreview = start.HasPreviewImage,
             ExpectsCardImage = start.HasCardImage,
             PreviewPlacement = placement.Copy(),
             Files = CreateDraftFiles(filePaths),
             UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
         };
+        draft.CopyDetailsFrom(start);
+        draft.Name = name;
+        draft.Category = draft.Category.Trim();
+        draft.ShipIds = draft.ShipIds.Distinct().ToList();
+
+        return draft;
+    }
 
     private static List<ModDraftFile> CreateDraftFiles(List<string> filePaths)
     {
@@ -447,17 +447,9 @@ public sealed class ModDraftService
         List<ModFile> files = fileQuery.ToList();
         List<ModUnusedFile> unusedFiles = unusedFileQuery.ToList();
 
-        return new Mod
+        Mod mod = new Mod
         {
             Id = draft.Id,
-            Name = draft.Name,
-            Description = draft.Description,
-            Authors = draft.Authors.ToList(),
-            Source = draft.Source,
-            Category = draft.Category,
-            SubCategory = draft.SubCategory,
-            ShipIds = draft.ShipIds.ToList(),
-            Tags = draft.Tags.ToList(),
             ImportedAt = draft.ImportedAt,
             HasPreviewImage = draft.PreviewReceived,
             HasCardImage = draft.CardImageReceived,
@@ -467,6 +459,9 @@ public sealed class ModDraftService
             Files = files,
             UnusedFiles = unusedFiles
         };
+        mod.CopyDetailsFrom(draft);
+
+        return mod;
     }
 
     // A draft that changes its name keeps its id; the name must still be its own (a mod's or another draft's is taken),
