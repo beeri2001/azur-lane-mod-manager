@@ -37,7 +37,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    [central-shizuku-unavailable-handling.md](Backlog/central-shizuku-unavailable-handling.md)). Once the state becomes
    `Ready` the form can close.
    It can be dismissed: Shizuku is only required when actually touching the game's files (see Decisions).
-   **Built 2026-09-25** (`ShizukuPage`, XAML, bound to `ShizukuViewModel`, opened through `IShizukuFormLauncher` /
+   **Built 2026-09-25** (`ShizukuPage`, XAML, bound to `ShizukuViewModel`, opened through `ShizukuFormLauncher` /
    `INavigationService`) and verified on the MuMu
    emulator: opens at startup when Shizuku isn't running, follows the live state (stopping Shizuku while it
    is open switches it to "not running"), closes by itself when Shizuku becomes ready, and opens on demand

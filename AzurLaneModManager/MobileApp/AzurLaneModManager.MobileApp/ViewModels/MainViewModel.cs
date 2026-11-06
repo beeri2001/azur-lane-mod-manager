@@ -5,6 +5,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
+using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mods;
@@ -46,7 +47,7 @@ public sealed class MainViewModel : ViewModelBase
     };
 
     private readonly ShizukuService _shizukuService;
-    private readonly IShizukuFormLauncher _shizukuFormLauncher;
+    private readonly ShizukuFormLauncher _shizukuFormLauncher;
     private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ModSyncService _modSyncService;
     private readonly ModCatalogStore _modCatalogStore;
@@ -120,7 +121,7 @@ public sealed class MainViewModel : ViewModelBase
 
     public MainViewModel(
         ShizukuService shizukuService,
-        IShizukuFormLauncher shizukuFormLauncher,
+        ShizukuFormLauncher shizukuFormLauncher,
         MobileApiDiscovery apiDiscovery,
         ModSyncService modSyncService,
         ModCatalogStore modCatalogStore,

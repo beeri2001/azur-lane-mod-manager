@@ -98,7 +98,7 @@ public static class MauiProgram
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
         AddPage<ShizukuPage, ShizukuViewModel>();
-        builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
+        builder.Services.AddSingleton<ShizukuFormLauncher>();
         AddPage<MainPage, MainViewModel>();
 
         // The app avoids borders and lines, and Android draws an underline under every text field.

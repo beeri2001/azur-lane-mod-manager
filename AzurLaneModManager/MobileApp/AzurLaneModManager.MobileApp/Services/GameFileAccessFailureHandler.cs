@@ -1,5 +1,4 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
-using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mvvm;
 
 namespace AzurLaneModManager.MobileApp.Services;
@@ -12,9 +11,9 @@ namespace AzurLaneModManager.MobileApp.Services;
 /// </summary>
 public sealed class GameFileAccessFailureHandler : ICommandFailureHandler
 {
-    private readonly IShizukuFormLauncher _shizukuFormLauncher;
+    private readonly ShizukuFormLauncher _shizukuFormLauncher;
 
-    public GameFileAccessFailureHandler(IShizukuFormLauncher shizukuFormLauncher)
+    public GameFileAccessFailureHandler(ShizukuFormLauncher shizukuFormLauncher)
     {
         _shizukuFormLauncher = shizukuFormLauncher;
     }

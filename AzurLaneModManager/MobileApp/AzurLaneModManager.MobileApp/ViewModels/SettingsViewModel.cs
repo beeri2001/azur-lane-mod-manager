@@ -111,7 +111,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ModCardSizeService modCardSizeService,
         MobileApiDiscovery apiDiscovery,
         ShizukuService shizukuService,
-        IShizukuFormLauncher shizukuFormLauncher,
+        ShizukuFormLauncher shizukuFormLauncher,
         UpdateCardViewModel updateCard,
         IDialogService dialogService,
         INavigationService navigationService,
