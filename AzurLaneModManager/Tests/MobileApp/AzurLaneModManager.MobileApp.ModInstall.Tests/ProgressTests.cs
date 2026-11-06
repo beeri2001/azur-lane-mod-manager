@@ -6,8 +6,8 @@ using AzurLaneModManager.Progress;
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;
 
 /// <summary>
-/// What an install, an uninstall and the check of the installed mods report to the progress service: an operation with
-/// every step planned before the first one starts, which ends with the work.
+/// What an install, an uninstall and the check of the installed mods report to the progress service: an operation with every step planned before the first one
+///  starts, which ends with the work.
 /// </summary>
 public sealed class ProgressTests
 {

@@ -1,7 +1,6 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
-using AzurLaneModManager.Events;
+using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Progress;
@@ -23,10 +22,10 @@ public sealed class NormalSyncTests
         await fixture.AssertPhoneCatalogMatchesApiAsync();
         Assert.True(fixture.HasAllFilesOnPhone(withPreview));
         Assert.True(fixture.HasAllFilesOnPhone(withoutPreview));
-        string? preview = fixture.LocalModStorageService.FindPreview(withPreview);
+        string? preview = fixture.LocalModStorage.FindPreview(withPreview);
         Assert.NotNull(preview);
         Assert.Equal(TestMod.PngImage, File.ReadAllBytes(preview));
-        Assert.Null(fixture.LocalModStorageService.FindPreview(withoutPreview));
+        Assert.Null(fixture.LocalModStorage.FindPreview(withoutPreview));
         Assert.Empty(fixture.HandlerFailures);
     }
 

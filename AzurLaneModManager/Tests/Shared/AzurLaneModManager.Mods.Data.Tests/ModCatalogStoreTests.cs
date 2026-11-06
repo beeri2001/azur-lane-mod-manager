@@ -1,4 +1,4 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -46,6 +46,21 @@ public sealed class ModCatalogStoreTests
         Assert.Equal(new[] { "Amagi mod", "Zebra mod" }, mods.Select(mod => mod.Name));
         Assert.All(mods, mod => Assert.NotNull(mod.InstallState));
         Assert.All(mods, mod => Assert.Single(mod.Files));
+    }
+
+    [Fact]
+    public async Task OrdersModsByNameIgnoringLetterCase()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await store.AddModAsync(BuildMod("zebra mod"), cancellationToken);
+        await store.AddModAsync(BuildMod("Belfast mod"), cancellationToken);
+        await store.AddModAsync(BuildMod("amagi mod"), cancellationToken);
+
+        IReadOnlyList<Mod> mods = await store.GetModsAsync(cancellationToken);
+
+        Assert.Equal(new[] { "amagi mod", "Belfast mod", "zebra mod" }, mods.Select(mod => mod.Name));
     }
 
     [Fact]
@@ -238,6 +253,80 @@ public sealed class ModCatalogStoreTests
         Assert.False(exists);
     }
 
+    [Fact]
+    public async Task AddsAModWithItsUnusedFiles()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Mod newMod = BuildMod("Mod with notes");
+        newMod.UnusedFiles = [BuildUnusedFile(Guid.NewGuid(), "notes/readme.txt")];
+
+        await store.AddModAsync(newMod, cancellationToken);
+        Mod? storedMod = await store.GetModAsync(newMod.Id, cancellationToken);
+        IReadOnlyList<Mod> mods = await store.GetModsAsync(cancellationToken);
+
+        Assert.NotNull(storedMod);
+        ModUnusedFile storedFile = Assert.Single(storedMod.UnusedFiles);
+        Assert.Equal(newMod.Id, storedFile.ModId);
+        Assert.Equal("notes/readme.txt", storedFile.Path);
+        Assert.Equal("def", storedFile.ContentHash);
+        Assert.Equal(5, storedFile.ContentLength);
+        Assert.Single(Assert.Single(mods).UnusedFiles);
+    }
+
+    [Fact]
+    public async Task UpsertUpdatesAnExistingModsUnusedFiles()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid keptFileId = Guid.NewGuid();
+        Guid removedFileId = Guid.NewGuid();
+        Guid addedFileId = Guid.NewGuid();
+        Mod originalMod = BuildMod("Mod with notes");
+        originalMod.UnusedFiles = [BuildUnusedFile(keptFileId, "kept.txt"), BuildUnusedFile(removedFileId, "removed.txt")];
+        await store.AddModAsync(originalMod, cancellationToken);
+        Mod updatedMod = BuildMod("Mod with notes");
+        updatedMod.Id = originalMod.Id;
+        updatedMod.UnusedFiles = [BuildUnusedFile(keptFileId, "kept.txt", "new-hash", 7), BuildUnusedFile(addedFileId, "added.png")];
+
+        await store.UpsertModAsync(updatedMod, cancellationToken);
+        Mod? storedMod = await store.GetModAsync(originalMod.Id, cancellationToken);
+
+        Assert.NotNull(storedMod);
+        Assert.Equal(2, storedMod.UnusedFiles.Count);
+        Assert.DoesNotContain(storedMod.UnusedFiles, file => file.Id == removedFileId);
+        ModUnusedFile keptFile = Assert.Single(storedMod.UnusedFiles, file => file.Id == keptFileId);
+        Assert.Equal("new-hash", keptFile.ContentHash);
+        Assert.Equal(7, keptFile.ContentLength);
+        Assert.Contains(storedMod.UnusedFiles, file => file.Id == addedFileId);
+    }
+
+    [Fact]
+    public async Task FindsAnUnusedFileByModIdAndFileIdUntilTheModIsRemoved()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        ModCatalogStore store = fixture.ModCatalogStore;
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid fileId = Guid.NewGuid();
+        Mod mod = BuildMod("Mod with notes");
+        mod.UnusedFiles = [BuildUnusedFile(fileId, "readme.txt")];
+        await store.AddModAsync(mod, cancellationToken);
+        Mod otherMod = BuildMod("Other mod");
+        await store.AddModAsync(otherMod, cancellationToken);
+
+        ModUnusedFile? foundFile = await store.FindUnusedFileAsync(mod.Id, fileId, cancellationToken);
+        ModUnusedFile? notFoundFile = await store.FindUnusedFileAsync(otherMod.Id, fileId, cancellationToken);
+        await store.RemoveModAsync(mod.Id, cancellationToken);
+        ModUnusedFile? removedFile = await store.FindUnusedFileAsync(mod.Id, fileId, cancellationToken);
+
+        Assert.NotNull(foundFile);
+        Assert.Equal("readme.txt", foundFile.Path);
+        Assert.Null(notFoundFile);
+        Assert.Null(removedFile);
+    }
+
     private static Mod BuildMod(string name) =>
         new Mod
         {
@@ -248,4 +337,7 @@ public sealed class ModCatalogStoreTests
 
     private static ModFile BuildFile(Guid id, string targetPath, string contentHash = "abc", long contentLength = 10) =>
         new ModFile { Id = id, TargetPath = targetPath, ContentHash = contentHash, ContentLength = contentLength };
+
+    private static ModUnusedFile BuildUnusedFile(Guid id, string path, string contentHash = "def", long contentLength = 5) =>
+        new ModUnusedFile { Id = id, Path = path, ContentHash = contentHash, ContentLength = contentLength };
 }

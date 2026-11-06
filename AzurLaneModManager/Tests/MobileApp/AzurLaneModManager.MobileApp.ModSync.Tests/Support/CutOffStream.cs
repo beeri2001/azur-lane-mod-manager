@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 
 /// <summary>
-/// A download that breaks off: the stream gives the bytes it was made with, and then fails the way a dropped connection
-/// does instead of ending.
+/// A download that breaks off: the stream gives the bytes it was made with, and then fails the way a dropped connection does instead of ending.
 /// </summary>
 internal sealed class CutOffStream : Stream
 {

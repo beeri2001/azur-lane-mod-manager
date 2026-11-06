@@ -1,5 +1,5 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods;
 
@@ -41,7 +41,7 @@ public sealed class ApiChangeTests
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 0, removedModCount: 1, downloadedFileCount: 0, failedFileCount: 0);
         Mod phoneMod = Assert.Single(await fixture.GetPhoneModsAsync());
         Assert.Equal(kept.Id, phoneMod.Id);
-        Assert.False(Directory.Exists(fixture.LocalModStorageService.GetModDirectory(removed)));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(removed)));
         Assert.True(fixture.HasAllFilesOnPhone(kept));
         Assert.Equal([removed.Id], fixture.CatalogChanges[^1].RemovedMods.Select(mod => mod.Id));
     }
@@ -81,7 +81,7 @@ public sealed class ApiChangeTests
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
         Assert.Empty(DownloadsSince(fixture, requestCountBefore));
-        Assert.False(Directory.Exists(fixture.LocalModStorageService.GetModDirectory(mod)));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(mod)));
         Assert.True(fixture.HasAllFilesOnPhone(renamed));
         await fixture.AssertPhoneCatalogMatchesApiAsync();
     }
@@ -97,7 +97,7 @@ public sealed class ApiChangeTests
         ModSyncStatus status = await fixture.SyncAsync();
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 1, failedFileCount: 0);
-        string? preview = fixture.LocalModStorageService.FindPreview(mod);
+        string? preview = fixture.LocalModStorage.FindPreview(mod);
         Assert.NotNull(preview);
         Assert.Equal(TestMod.JpegImage, File.ReadAllBytes(preview));
     }
@@ -113,8 +113,42 @@ public sealed class ApiChangeTests
         ModSyncStatus status = await fixture.SyncAsync();
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
-        Assert.Null(fixture.LocalModStorageService.FindPreview(mod));
+        Assert.Null(fixture.LocalModStorage.FindPreview(mod));
         Assert.True(fixture.HasAllFilesOnPhone(mod));
+    }
+
+    [Fact]
+    public async Task ACardImageIsDownloadedAndReplacedWithItsMod()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod mod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod", preview: TestMod.PngImage, cardImage: TestMod.JpegImage));
+        await fixture.SyncAsync();
+        string? firstCardImage = fixture.LocalModStorage.FindCardImage(mod);
+        byte[] firstContent = firstCardImage is null ? [] : File.ReadAllBytes(firstCardImage);
+        await fixture.SetCardImageOnApiAsync(mod, TestMod.PngImage);
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        Assert.Equal(TestMod.JpegImage, firstContent);
+        // The changed mod's preview is fetched again with its card image.
+        SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 2, failedFileCount: 0);
+        string? cardImage = fixture.LocalModStorage.FindCardImage(mod);
+        Assert.NotNull(cardImage);
+        Assert.Equal(TestMod.PngImage, File.ReadAllBytes(cardImage));
+    }
+
+    [Fact]
+    public async Task ARemovedCardImageIsGoneFromThePhone()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod mod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod", preview: TestMod.PngImage, cardImage: TestMod.JpegImage));
+        await fixture.SyncAsync();
+        await fixture.SetCardImageOnApiAsync(mod, null);
+
+        await fixture.SyncAsync();
+
+        Assert.Null(fixture.LocalModStorage.FindCardImage(mod));
+        Assert.NotNull(fixture.LocalModStorage.FindPreview(mod));
     }
 
     // The file and preview requests since the given point; the mod list is asked for on every sync.

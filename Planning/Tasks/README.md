@@ -1,9 +1,9 @@
 # Tasks
 
-Technical plans for work that is handed to Claude Code cloud sessions (see [CLAUDE.md](../../CLAUDE.md), "Working in a
-cloud session"). Each plan is worked out with the user first and committed on `cloud/develop`. A cloud session then
-implements it on its own branch, `cloud/feature/<name>`, created from `cloud/develop`. The result is reviewed, built and
-tested locally before it is merged back into `cloud/develop`.
+Technical plans for larger tasks (see [CLAUDE.md](../../CLAUDE.md), "Working on a task"). Each plan is worked out with
+the user first, then implemented on its own branch. The first plans were written for Claude Code cloud sessions on
+`cloud/*` branches; that process ended on 2026-09-30, and the plans have been implemented locally since. The finished
+plans are kept as a record and use the project names of their time.
 
 A task comes from a backlog item in [../Backlog/](../Backlog/README.md); the backlog item links to its task plan.
 

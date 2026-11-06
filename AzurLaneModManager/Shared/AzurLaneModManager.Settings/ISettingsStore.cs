@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Settings;
 
 /// <summary>
-/// The one place that reads and writes the apps' settings. A value is kept as text; whoever owns a setting decides what
-/// the text means and what holds when nothing is saved.
+/// The one place that reads and writes the apps' settings.
+/// A value is kept as text; whoever owns a setting decides what the text means and what holds when nothing is saved.
 /// </summary>
 public interface ISettingsStore
 {

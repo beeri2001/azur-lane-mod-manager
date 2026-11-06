@@ -1,0 +1,51 @@
+using AzurLaneModManager.Api.Edits;
+
+namespace AzurLaneModManager.Api.Endpoints.Edits;
+
+/// <summary>
+/// An endpoint that hands a request to <see cref="ModEditService"/>, and answers a refused one with the HTTP status for its reason.
+/// </summary>
+public abstract class ModEditEndpoint : ApiEndpoint
+{
+    private const string MissingPathsKey = "missing";
+
+    private static readonly IReadOnlyDictionary<ModEditRefusal, int> StatusCodesByRefusal = new Dictionary<ModEditRefusal, int>
+    {
+        [ModEditRefusal.MissingName] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.MissingCategory] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.UnknownImageChange] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.PlacementOutOfLimits] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.CardImageWithoutPreview] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.NoFiles] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.InvalidPath] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.AnnouncedTwice] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.ContradictoryPaths] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.NotInMod] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.NotAnnounced] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.InvalidImage] = StatusCodes.Status400BadRequest,
+        [ModEditRefusal.ModNotFound] = StatusCodes.Status404NotFound,
+        [ModEditRefusal.NotEdited] = StatusCodes.Status404NotFound,
+        [ModEditRefusal.AlreadyEdited] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.Busy] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.FileArriving] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.Incomplete] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.FilesInUse] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.NameTaken] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.DirectoryTaken] = StatusCodes.Status409Conflict
+    };
+
+    /// <summary>
+    /// The answer to a refused request: the status for its reason, without a text (clients go by the status), and what is missing
+    ///  (<see cref="ModEditException.MissingPaths"/>) as a list named "missing" when something is.
+    /// </summary>
+    protected static IResult Refuse(ModEditException exception)
+    {
+        int statusCode = StatusCodesByRefusal[exception.Refusal];
+        if (exception.MissingPaths.Count == 0)
+            return TypedResults.Problem(statusCode: statusCode);
+
+        Dictionary<string, object?> extensions = new Dictionary<string, object?> { [MissingPathsKey] = exception.MissingPaths };
+
+        return TypedResults.Problem(statusCode: statusCode, extensions: extensions);
+    }
+}

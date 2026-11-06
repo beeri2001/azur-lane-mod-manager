@@ -12,6 +12,9 @@ public enum ModListStatus
     BrokenInstall = 12,
     NoLongerApplied = 13,
 
+    /// <summary>The mod is installed, but its files changed since (an edit on the Api): the game has the earlier version.</summary>
+    InstalledOutdated = 14,
+
     #endregion
 
     #region Not installable yet
@@ -34,8 +37,9 @@ public enum ModListStatus
     #region Not known
 
     /// <summary>
-    /// The check of the installed mods could not reach the game's files (Shizuku is not running or has not allowed the
-    /// app), so whether the game holds what the mod's state says is not known. Every card shows it until a check succeeds.
+    /// The check of the installed mods could not reach the game's files (Shizuku is not running or has not allowed the app), so whether the game holds what the mod's
+    ///  state says is not known.
+    /// Every card shows it until a check succeeds.
     /// </summary>
     Unknown = 40
 

@@ -37,7 +37,6 @@ public sealed class DumpTests
                 Name = "jianye_5",
                 Category = "skin",
                 SubCategory = "dynamic",
-                Tags = ["dynamic"],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -77,7 +76,6 @@ public sealed class DumpTests
                 Name = "tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -89,8 +87,9 @@ public sealed class DumpTests
         ImportPlanAssert.Matches(tree, plan, expectedMods, [expectedIssue]);
     }
 
+    // Its bundles name their game paths, so the directory they are in does not matter (user, 2026-10-29).
     [Fact]
-    public void ADirectoryWithBundlesInALooseGameDirectoryMakesItInvalid()
+    public void ABundleInADirectoryInsideALooseGameDirectoryGoesWhereItNames()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("live2d/tiancheng_cv_2")
@@ -99,12 +98,36 @@ public sealed class DumpTests
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
-        ExpectedIssue expectedIssue = new ExpectedIssue("live2d", ImportIssueKind.Invalid, ImportIssueReason.DirectoryInGameDirectory, "live2d/extra");
-        ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
+        ExpectedMod[] expectedMods =
+        [
+            new ExpectedMod
+            {
+                Name = "shi_2",
+                Category = "skin",
+                SubCategory = "live2d",
+                Layout = ModLayout.LooseGameDirectory,
+                Source = ".",
+                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
+                Files = [("live2d/extra/shi_2", "AssetBundles/live2d/shi_2")],
+                NamedOtherwise = ["live2d/extra/shi_2"]
+            },
+            new ExpectedMod
+            {
+                Name = "tiancheng_cv_2",
+                Category = "skin",
+                SubCategory = "live2d",
+                Layout = ModLayout.LooseGameDirectory,
+                Source = ".",
+                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
+                Files = [("live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
+            },
+            BelfastMod
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
 
     [Fact]
-    public void AMergedDumpIsSplitPerSkinWithTagsFromEachSkinsOwnBundles()
+    public void AMergedDumpIsSplitPerSkinWithTheAnimationOfEachSkinsOwnBundles()
     {
         const string dumpDirectory = "everything [live2d] [dynamic]";
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
@@ -149,7 +172,6 @@ public sealed class DumpTests
                 Name = "shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.MergedDump,
                 Source = dumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],

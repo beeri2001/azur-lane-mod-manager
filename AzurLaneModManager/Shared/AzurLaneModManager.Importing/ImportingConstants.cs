@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Importing;
 
 /// <summary>
-/// The names the importer recognizes in downloaded mods. The game's own names are in AzurLaneFiles and Mods
-/// (<see cref="AzurLaneFiles.AzurLaneFileConstants"/>, <see cref="Mods.ModConstants"/>).
+/// The names the importer recognizes in downloaded mods.
+/// The game's own names are in AzurLaneFiles and Mods (<see cref="AzurLaneFiles.AzurLaneFileConstants"/>, <see cref="Mods.ModConstants"/>).
 /// </summary>
 internal static class ImportingConstants
 {
@@ -26,11 +26,10 @@ internal static class ImportingConstants
     }
 
     /// <summary>
-    /// How the names of the bundles in the loading backgrounds directory start: login screens with "login" (login,
-    /// login_260924), the rest are loading screens.
+    /// How the bundles in the paintings directory end that hold a painting's pictures (its layers: "duyisibao_rw_tex"); the painting itself ("duyisibao") lays them out.
     /// </summary>
-    internal static class LoadingBackgroundPrefixes
+    internal static class PaintingBundleSuffixes
     {
-        internal const string Login = "login";
+        internal const string Layer = "_tex";
     }
 }

@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Mods;

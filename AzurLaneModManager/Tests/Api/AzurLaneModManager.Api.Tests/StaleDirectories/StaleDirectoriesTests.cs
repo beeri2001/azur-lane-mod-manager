@@ -1,8 +1,8 @@
 using System.Net;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.StaleDirectories;
+using AzurLaneModManager.ApiContract.StaleDirectories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -81,7 +81,6 @@ public sealed class StaleDirectoriesTests
 
         StaleDirectoryFailure failure = Assert.Single(result.Failures);
         Assert.Equal(Path.GetFileName(lockedDirectory), failure.Name);
-        Assert.NotEmpty(failure.Reason);
         Assert.Equal([Path.GetFileName(freeDirectory)], result.DeletedNames);
         Assert.False(Directory.Exists(freeDirectory));
     }

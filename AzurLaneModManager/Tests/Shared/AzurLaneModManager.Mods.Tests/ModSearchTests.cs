@@ -1,10 +1,12 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support;
 
-namespace AzurLaneModManager.ApiContract.Tests.Mods;
+namespace AzurLaneModManager.Mods.Tests;
 
 public sealed class ModSearchTests
 {
     private static readonly Guid ModId = Guid.Parse("3f9a12bc-1111-2222-3333-444455556666");
+
+    private readonly ModSearch _modSearch = new ModSearch();
 
     [Theory]
     [InlineData("")]
@@ -27,9 +29,9 @@ public sealed class ModSearchTests
     public void MatchesAQueryAgainstTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = ModSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
 
-        Assert.True(ModSearch.Matches(searchText, query));
+        Assert.True(_modSearch.Matches(searchText, query));
     }
 
     [Theory]
@@ -40,9 +42,9 @@ public sealed class ModSearchTests
     public void DoesNotMatchAQueryForSomethingNotInTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = ModSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
 
-        Assert.False(ModSearch.Matches(searchText, query));
+        Assert.False(_modSearch.Matches(searchText, query));
     }
 
     [Fact]
@@ -50,10 +52,22 @@ public sealed class ModSearchTests
     {
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen" };
 
-        string searchText = ModSearch.BuildSearchText(mod);
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
 
         Assert.Equal("Login screen", searchText);
-        Assert.True(ModSearch.Matches(searchText, "login"));
+        Assert.True(_modSearch.Matches(searchText, "login"));
+    }
+
+    // A ship the ships do not know (1) has no name to search.
+    [Fact]
+    public void SearchesTheShipsOfAModByTheirEnglishAndJapaneseNames()
+    {
+        Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen", ShipIds = [TestShips.Takao, 1, TestShips.Belfast] };
+
+        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
+
+        Assert.Equal("Login screen Takao 高雄 Belfast ベルファスト", searchText);
+        Assert.True(_modSearch.Matches(searchText, "高雄 belfast"));
     }
 
     private static Mod BuildMod() =>
@@ -61,7 +75,7 @@ public sealed class ModSearchTests
         {
             Id = ModId,
             Name = "Amagi(CV) - Throne of Fallen Petals Mod",
-            CharacterOrShip = "Amagi(CV)",
+            ShipIds = [TestShips.AmagiCv],
             Category = "skin",
             SubCategory = "live2d",
             Description = "A Live2D skin with new voice lines, Ünïcode café",

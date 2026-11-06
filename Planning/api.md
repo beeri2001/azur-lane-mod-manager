@@ -13,8 +13,11 @@ write through it rather than holding their own independent copies of the truth. 
 - SQLite catalog through the shared `AzurLaneModManager.Mods.Data` project (the same mapping the phone uses) and the
   mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
-  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath` and `ModLibraryDirectory`, which default to
-  `catalog.db` and `ModLibrary` inside the data directory but can each point anywhere (for example the mod files on another drive). Machine-specific values belong in
+  `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
+  `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
+  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory` and `ShipDatabasePath` (since
+  2026-10-23), which default to `catalog.db`, `ModLibrary` and `ships.db` inside the data directory but can each point
+  anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
   Environment variables inside a path, such as `%LocalAppData%`, are expanded. On the development PC the data
@@ -25,18 +28,44 @@ write through it rather than holding their own independent copies of the truth. 
   `GetModRequest`, `GetModFileRequest`, `GetModPreviewRequest`, `GetIdentityRequest`, and the draft, upload and delete requests
   below): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
-- Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints` (`GetModsEndpoint`, `GetModEndpoint`,
-  `GetModFileEndpoint`, `GetModPreviewEndpoint`); `ModEndpoints` only registers them. The database mapping in
+- The server itself (its settings, services and endpoints) is built by `ApiServer` (2026-10-16): `Program` runs it from
+  the command line (`ApiServer.Factory.Create`, settings files read from the current directory, as `dotnet run` does),
+  and another program can run it in its own process (`ApiServer.Factory.CreateIn`, settings files read from a given
+  directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program runs it (see below).
+- **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net10.0-windows`, so the Api
+  itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
+  own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
+  Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why
+  (the port is in use, or something else). A double-click opens the desktop app; the right-click menu has "Open the
+  desktop app", "Start with Windows" and "Stop" (which stops the Api and ends the program). The desktop app is looked
+  for one directory up (`DesktopAppLocator`), as the two are packed; when it is not there, the menu item is greyed
+  out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
+  `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
+  only when it starts this copy of the program. Its icon is the suite's, from its own `appicon.ico`
+  with every size, embedded and shown at Windows' small icon size ([Backlog/app-icon.md](Backlog/app-icon.md)).
+- Each endpoint is in its own file in `AzurLaneModManager/Api/AzurLaneModManager.Api/Endpoints`, grouped by feature like
+  the requests (`Mods`, `Drafts`, `Edits`, `Ships`, `StaleDirectories`); `ModEndpoints` only registers them. The database mapping in
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
-  range requests) and `GET /mods/{modId}/preview`; 404 for unknown ids. A downloaded file was byte-identical to the
+  range requests), `GET /mods/{modId}/preview` and `GET /mods/{modId}/card-image` (since 2026-10-20); 404 for unknown
+  ids, and for an image the mod does not have. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
+  `GET /version` (`GetVersionRequest`, since 2026-10-21) returns an `ApiVersion` with the commit the Api was built from
+  (`AppBuild.Commit`, which the build writes after the "+" of the informational version); an app only uses an Api of
+  its own commit ([Backlog/version-match-check.md](Backlog/version-match-check.md)).
+  `GET /latest-version?commit=…` (`GetLatestVersionRequest`, since 2026-10-21) answers a `LatestVersion`: the suite's
+  latest release on GitHub and how the Api's build and the given commit compare with it; the Api is the only part of
+  the suite that asks GitHub, and keeps the answer for six hours ([Backlog/update-check.md](Backlog/update-check.md)).
+  These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
+  only ever added to.
+- **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
+  ships with their skins and the version of that data; see "Ship catalog" below.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
   file count and a size (the server's path is not exposed). `DELETE /stale-directories` deletes them; the request carries
   nothing, the Api decides itself, and it deletes exactly what the `GET` lists (both use `FindStaleDirectories`), so calling
-  it can only do what it is meant to. A directory that cannot be deleted (a file in use) is reported with its reason and
+  it can only do what it is meant to. A directory that cannot be deleted (a file in use) is reported by name (why is logged) and
   does not stop the others (`DeleteStaleDirectoriesResult`). The 10 minutes protect an import that is still running: its
   directory exists before its catalog entry does. A directory that was only partly deleted counts as recently written (deleting
   a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
@@ -47,36 +76,119 @@ write through it rather than holding their own independent copies of the truth. 
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
-  1. `POST /mods/drafts` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors, source, the
-     game paths of the files to expect, and whether a preview follows) answers `201` with the id the mod will get,
-     a plain GUID as JSON. `409` when a mod with that name exists or is being drafted; `400` for no name, no
+  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
+     source, the game paths of the files to expect, whether a preview and a card image follow, and the preview's
+     placement) opens the draft and answers `201`.
+     The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering
+     with an id the Api chose), so it knows the draft also when the answer never arrived, and can cancel it or send the
+     start again: a draft with that id and name is that start's, and the answer is `200`. `409` when a mod with that
+     name exists or is being drafted, or the id is another draft's or a mod's; `400` for an empty id, no name, no
      category, no files, a game path that leaves the mod's directory, or the same path twice.
   2. `PUT /mods/{modId}/draft/files/{game path}` streams one announced file as the body (no size limit; the Api hashes
      while it writes, into the mod's directory in the library) and answers `200` with a `ModDraftFile` (game path, SHA-256,
      length), so the client can compare the hash with its own. The path is matched ignoring letter case; sending a file
      again replaces it; `400` for a file that was not announced. `PUT /mods/{modId}/draft/preview` does the same for the
-     preview (PNG or JPEG only, kept as `preview.<extension>`, no hash, `204`), and only when the draft announced one. (The
+     preview (PNG or JPEG only, no size limit either, kept as `preview.<extension>`, no hash, `204`), and only when the
+     draft announced one; a preview can be larger than the web server's default limit of 30 MB too (seen 2026-10-18). (The
      routes have no `/upload` at the end: the PUT is the upload, and nothing can follow the catch-all game path.)
-  3. `POST /mods/{modId}/draft/commit` checks that every announced file (and the preview) has arrived and adds the mod
-     to the catalog: `201` with the `Mod`, or `409` naming what is missing (or when the name was taken in the meantime).
+     `PUT /mods/{modId}/draft/unused-files/{path}` does the same for one of the unused files the start announced
+     (`ModDraftStart.UnusedFilePaths`, since 2026-10-28: files that came with the mod but are never installed, at their
+     path inside the mod's directory), answering a `ModDraftUnusedFile`. They are kept in the mod's `unused` directory
+     (`ModDirectoryNames.UnusedDirectoryName`, which no game path may start with), and the start answers `400` for a
+     path that is empty or leaves that directory, or the same path twice ignoring letter case
+     (`UploadModDraftUnusedFileRequest`). `GET /mods/{modId}/unused-files/{fileId}` gives one back
+     (`GetModUnusedFileRequest`); the phone never asks for them, as they are not installed.
+  `PUT /mods/{modId}/draft` with a `ModDraftStart` changes a draft's details after its start (since 2026-10-21, so a
+     client can go on with a draft after the mod changed): checked as a start is, `204`. A file still announced keeps
+     what arrived for it (its path matched ignoring letter case), a new one is missing until it is sent, and one no
+     longer announced goes with what arrived for it; so do a preview and a card image no longer announced. A new name
+     must not be a mod's or another draft's (`409`) and renames the draft's directory. `404` for an unknown draft;
+     `409` while a file of it is being received, or it is being committed or changed (`UpdateModDraftRequest`).
+  3. `POST /mods/{modId}/draft/commit` checks that every announced file and unused file (and the preview) has arrived and adds the mod
+     to the catalog: `201` with the `Mod`, or `409` with what is missing as a list named `missing` in the problem answer
+     (game paths, unused files' paths, `preview`, `card`), or when the name was taken in the meantime.
+  A refused draft or edit request answers with its status and no text (since 2026-11-05): `ModDraftService` and
+  `ModEditService` name the reason (`ModDraftRefusal`, `ModEditRefusal`), and the endpoints (`ModDraftEndpoint`,
+  `ModEditEndpoint`) choose the status for it. No answer carries an exception's message: a file that could not be
+  deleted, copied or changed is logged on the Api, and the answer only says that it failed.
   `DELETE /mods/{modId}/draft` cancels a draft and deletes what it received. `DELETE /mods/{modId}` deletes a mod: its
   files first, and when one cannot be deleted (in use) the mod stays in the catalog and the answer is `409`, so it can be sent
   again; `404` for an unknown mod. A mod exists in the catalog only after the commit. Drafts are **kept in the catalog
-  database**, in their own tables (`ModDrafts`, `ModDraftFiles`, apart from `Mods` and `ModFiles`), so a draft survives an Api
+  database**, in their own tables (`ModDrafts`, `ModDraftFiles`, `ModDraftUnusedFiles`, apart from `Mods`, `ModFiles` and
+  `ModUnusedFiles`), so a draft survives an Api
   restart and waits until it is committed or cancelled; drafts never expire. `Mod` and `ModDraft` share their description
   through an abstract `ModMetadata` (mapped as table per concrete type), so no query for mods can return a draft, and the
   stale-directory cleanup counts a draft's directory as pointed to, like a mod's. The commit is one database transaction: the mod
   is added and the draft removed together. `GET /mods/drafts` lists the drafts (`ModDraft`: the metadata, the announced files
   with their hashes once they have arrived, the preview state, the last activity), the one active last first. A client that lost the answer to
-  `start` (or restarted) finds its draft again by name, sends the files that are still missing and commits. The requests are
-  `StartModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
+  `start` (or restarted) finds its draft again by its id, sends the files that are still missing and commits. The requests are
+  `StartModDraftRequest`, `UpdateModDraftRequest`, `GetModDraftsRequest`, `UploadModDraftFileRequest`, `UploadModDraftPreviewRequest`,
   `CommitModDraftRequest`, `CancelModDraftRequest` and `DeleteModRequest` in ApiContract. Like all endpoints they have no login:
   everyone who can reach the Api can write (decided 2026-09-26, see [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
   Checked with a scratch client that read the test library with the importing formats and uploaded it (62 checks: hashes,
   previews, the failure cases above, a 100 MB file, cancel and delete, the draft list and finding a draft again), by
   restarting the Api in the middle of a draft, and by syncing the uploaded catalog to the app on MuMu. The checks are listed
   in [Backlog/api-draft-tests.md](Backlog/api-draft-tests.md), for when they become real tests.
-- Not built: editing a mod (`PUT /mods/{id}`), auth (none by decision). Not planned: a desired-state or reconcile
+- **Editing a mod** (built 2026-10-16, for the desktop app; `AzurLaneModManager/Api/AzurLaneModManager.Api/Edits` and the
+  `...ModEdit...` endpoints). Works like a draft, in steps, under the mod's own route `/mods/{modId}/edit`:
+  1. `POST /mods/{modId}/edit` with `ModEditStart`: the mod as it should be afterwards, its metadata (all of it, changed
+     or not), the game paths of the files it keeps as they are (`KeptFilePaths`), the game paths of the files that get new
+     content or are new (`UploadedFilePaths`), and what happens to the preview (`ModPreviewChange`: `Keep`, `Replace`,
+     `Remove`). Every file of the mod in neither list is removed. The unused files work the other way round (since
+     2026-10-28): `RemovedUnusedFilePaths` names the ones the edit removes, `UploadedUnusedFilePaths` the ones that get new
+     content or are new, and every other unused file stays as it is, so a client that knows nothing of them never drops
+     them. Answers `201`; `404` for an unknown mod; `409` when the mod is already being edited or another mod or a draft
+     has the name; `400` for no name, no category, no files, a kept path the mod does not have, an uploaded path that is
+     not valid, or a path both kept and uploaded; and as much for the unused files (a removed path the mod does not have,
+     an uploaded path that would leave the `unused` directory or comes twice, a path both removed and uploaded).
+  2. `PUT /mods/{modId}/edit/files/{game path}`, `PUT /mods/{modId}/edit/unused-files/{path}` and
+     `PUT /mods/{modId}/edit/preview` upload the new content, as for a draft (answering a `ModEditFile` or a
+     `ModEditUnusedFile` with the hash and length, and `204`). They wait in the mod's own directory, in its `.edit`
+     directory (`ModDirectoryNames.EditDirectoryName`, which no game path may start with), so the mod stays as it is and
+     phones can keep downloading it.
+  3. `POST /mods/{modId}/edit/commit` applies the edit (`ModLibraryStorage.ApplyEdit`): the new files replace or join the
+     mod's files, removed files go, the preview is replaced or removed, and the mod's directory is renamed when its name
+     changed (also when only the letter case changed). Nothing is deleted yet: what the edit replaces or removes is moved
+     into a backup inside the `.edit` directory. Then the catalog entry is updated with `Revision` + 1, so the phones fetch
+     the mod again (their sync already renames the directory, downloads the changed files and deletes the removed ones),
+     and only then are the backup and the directories the edit left empty deleted (`FinishEdit`). When a step fails (a
+     file in use) the steps done so far are undone, and when the catalog cannot be updated the whole edit is undone
+     (`RevertEdit`), so the mod's files always match its catalog entry and a cancel afterwards loses nothing. An uploaded
+     file becomes a new `ModFile` (a new id); a kept file keeps its id; the same goes for the unused files, and a
+     duplicate copies them too. Answers `200` with the `Mod`, or `409` with what is missing (the `missing` list, as for a
+     draft), when the name was taken in the
+     meantime, or when a file could not be changed (in use), after which the commit can simply be sent again. A draft's
+     change of details applies its removals the same way (`ModLibraryStorage.ChangeDraft`).
+  `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory
+  only** (decided 2026-10-16): it takes minutes from one desktop session, and new tables would not reach existing
+  databases (`EnsureCreated`, no migrations). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
+  deleted when the mod is edited next. A mod has one edit at a time. The requests are `StartModEditRequest`,
+  `UploadModEditFileRequest`, `UploadModEditUnusedFileRequest`, `UploadModEditPreviewRequest`, `CommitModEditRequest` and
+  `CancelModEditRequest`. Tested in `Edits/EditTests`, `Edits/EditUnusedFileTests`, `Edits/EditRefusalTests` and (undoing an
+  applied edit) `Storage/ModLibraryStorageTests`. A mod installed on the phone whose files change is still installed with
+  the old ones: see [Backlog/installed-outdated-state.md](Backlog/installed-outdated-state.md).
+- **Duplicating a mod** (built 2026-10-16, so the desktop app can save an edited mod as a new mod: it duplicates the mod,
+  then edits the copy): `POST /mods/{modId}/duplicate` with `ModDuplicate` (the copy's name) copies the mod's files and
+  preview into a directory of the copy's own (`ModLibraryStorage.CopyMod`; an edit in progress is not copied) and adds
+  the copy to the catalog: a new id, its first revision, its files as new entries with the same content. Answers `201`
+  with the copy; `404` for an unknown mod, `409` when a mod (the original too) or a draft has the name or the copy's
+  directory is in use, `400` for no name. When copying fails, what was copied is deleted and the catalog is not
+  touched. The request is `DuplicateModRequest`; tested in `Mods/DuplicateTests`.
+- **The card image and the preview's placement** (built 2026-10-20, for the desktop app's preview editor; see
+  [domain-model.md](domain-model.md), "Preview image"). A mod has `PreviewPlacement` (the card's centre point and zoom,
+  the details page's zoom) and `HasCardImage`, the card's part of the preview as a small image of its own, which the
+  desktop app makes. A draft announces a card image with `ModDraftStart.HasCardImage` (only with a preview, else `400`)
+  and sends it with `PUT /mods/{modId}/draft/card-image`; the commit waits for it as for the preview. A new mod's
+  placement is `ModDraftStart.PreviewPlacement` (since 2026-10-20, for the import of the suite's own format; `400` when
+  a value is outside its limits), by default centred at a zoom of 1; the draft keeps it (the catalog's schema 6). An edit sends the placement in `ModEditStart.PreviewPlacement`
+  (changed or not, as the metadata; `400` when a value is outside its limits) and what happens to the card image in
+  `CardImageChange` (`ModPreviewChange`), with `PUT /mods/{modId}/edit/card-image` for a new one (`400` when the mod
+  has no preview afterwards). The card image belongs to its preview: one kept while the preview is replaced or removed
+  goes with it. A duplicate copies both. The card image is a PNG or a JPEG, kept as `card.<extension>` next to the
+  preview. The requests are `GetModCardImageRequest`, `UploadModDraftCardImageRequest` and
+  `UploadModEditCardImageRequest`; tested in `Mods/CardImageTests`. The catalog's schema went to version 5 for it: an
+  older catalog is refused, and is deleted and filled again (user, 2026-10-20).
+- Not built: auth (none by decision). Not planned: a desired-state or reconcile
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
 
@@ -90,7 +202,7 @@ write through it rather than holding their own independent copies of the truth. 
   advertising every adapter's address also lists the virtual ones (Hyper-V, WSL, Docker, VPN) that a phone cannot
   reach (seen on the first phone test); the phone also tries every advertised address. If advertising fails the Api
   logs a warning and keeps serving.
-- The phone (`ApiDiscoveryService`, Android `NsdManager`) browses for that service. At the same time it tries the
+- The phone (`MobileApiDiscovery`, Android `NsdManager`) browses for that service. At the same time it tries the
   address the user typed last time and asks the gateway at the default port (two or three probes, no measurable load; on an
   emulator the gateway is the host computer). If mDNS finds nothing within 3 seconds (a router that blocks multicast, or the
   Api is not on the gateway) it also asks every other address on its own /24 at the default port. It accepts only an address
@@ -98,6 +210,10 @@ write through it rather than holding their own independent copies of the truth. 
   (mDNS does not work there) the Api is found through the gateway `10.0.2.2` right when the app starts (2026-09-26; before
   that it needed the 3-second delay and the scan), and on the real phone (Samsung, Android 16) through mDNS at the PC's LAN
   address (2026-09-25). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
+- The desktop app (`DesktopApiDiscovery`, built 2026-10-16) tries the address typed last time, then this PC at the
+  default port, then browses for the service for 3 seconds (`MulticastApiBrowser`, the same mDNS library); with no
+  answer it starts the tray program shipped next to it and waits for it. It has no subnet scan: an Api it cannot find
+  is typed in. Details in [desktop-app.md](desktop-app.md).
 - **Known limit:** the fallback scan only tries the default port, so a changed `Api:Port` is found through mDNS or
   the manual address only.
 - **Firewall:** the Api never changes it. `dotnet run --project AzurLaneModManager/Api/AzurLaneModManager.Api -- firewall` prints the
@@ -127,28 +243,26 @@ directly, so the Api should not be running on the same catalog at the time:
   skips mods whose name is already in the catalog. Mods the planner marks for a manual review are listed as
   `NEEDS REVIEW (not imported)`, and the planner's issues as `INVALID (not imported)` or `not recognized`; the rest of
   the directory still imports, and anything invalid, needing review or failed ends with exit code 1.
-- `--game-directory=<directory> --category=<category>` (always together) stand in for the review for files whose game
-  directory the planner cannot know: loose loading backgrounds (`bg_10` exists in `loadingbg` and in `gallerypic`).
-  Those files go to that directory and their mods get that category, but only mods whose sole review reason is the
-  unknown game directory. Loading and login screens therefore need separate runs, for example
-  `import "<...>/bg_10" --game-directory=loadingbg --category=loading-screen` and
-  `import "<...>/login" --game-directory=loadingbg --category=login-screen`.
+- Every bundle goes to the game path it names inside it, also a loose loading background (since 2026-10-22; until then
+  `--game-directory=<directory> --category=<category>` stood in for the review of those).
 - `remove "<mod name>"` deletes a mod's stored files, then takes it out of the catalog.
 - It reads the Api's settings files (the project reference copies them into its output), so by default it uses the
   same catalog as the Api; `--Storage:DataDirectory=<directory>` (or the other `Storage` settings) points it at a test
   catalog. Every run prints the database and mod library it uses first.
 
 **Lenient, but not too lenient** (user, 2026-09-25): harmless things (notes, extra images, empty directories, odd
-casing, version and region subdirectories) are ignored, but something that is *wrong* (a misspelled game directory such
-as `shipyardicom`, nested directories inside a game directory) is not imported and reported. The rules now live in the
-planner, see [importer.md](importer.md).
+casing, version and region subdirectories) are ignored, but something that is *wrong* is not imported and reported. A
+misspelled game directory such as `shipyardicom` and nested directories inside a game directory were wrong until
+2026-10-29; since then their bundles go where they name (user). The rules now live in the planner, see
+[importer.md](importer.md).
 
-**Decided 2026-09-25 (user):** the same skin can be spread over sources (the Download directory has the Amagi skin's
-`live2d` only, the minori one has its `painting`/`shipyardicon`), and they stay **two separate mods**: mods from
+**Decided 2026-09-25 (user):** the same skin can be spread over sources (one pack has the Amagi skin's
+`live2d` only, another its `painting`/`shipyardicon`), and they stay **two separate mods**: mods from
 different packs are never merged at import. Later the application should be able to *recognize* that two mods belong
 to the same skin, and to *consolidate* mods when a pack isn't grouped per ship/skin; both are left for later (see the
 epics table). Candidate hook for the recognition, not decided: their `ModFile` target paths name the same skin's
-bundles (`tiancheng_cv_2` in both), which ties in with `SkinFileId` and the character/skin catalog.
+bundles (`tiancheng_cv_2` in both), which ties in with the ships and their skins (see [domain-model.md](domain-model.md),
+"Ships").
 
 Import is a command, not an HTTP endpoint, on purpose: with no authentication, an endpoint that reads a directory
 path would let anyone on the network make the Api read arbitrary directories and serve them back. Uploading mod
@@ -157,22 +271,23 @@ bytes from the desktop app does not have that problem, and is built (see "Drafts
 The in-game mod types the user means (2026-09-25): live2d skin, dynamic skin, static skin, loading background and
 login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-screen`) and, for skins, a
 `SubCategory` (`live2d`, `dynamic`, `static`), so the apps can filter on either level. The catalog has several of
-each, and no other in-game mod type turned up in the user's sources.
+each, and no other in-game mod type turned up in the user's sources. Since 2026-10-28 there is one more `Category`,
+`story-painting`: the painting of a story character that is no ship, which the importer tells apart from a skin by the
+ship list.
 
 The catalog database has a schema version and no migrations yet: the Api refuses to start on a database of another
-version, with a message to delete it and import again (see [domain-model.md](domain-model.md)). Version 3 (the drafts
+version, with a message to delete it and import again, and on a file that is not the catalog at all (see
+[domain-model.md](domain-model.md)). Version 3 (the drafts
 tables) needed exactly that, and the real catalog has to be recreated once; real migrations are an action point for later. The read endpoints
 return both `category` and `subCategory`.
 
-Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): the
-115 mods (2.75 GB) of `Third Party Mods/Discord/Download 2026-09-16` (70 `live2d`, 45 `dynamic`), the three
-login/background files of `Discord/Small Files`, and one example of each structure found in `AL Modpack v0.92`
-and `minori_uwu - f95zone` (20 mods, about 250 MB: static skins with `painting`/`paintingface`/`shipyardicon`
-in their combinations, live2d and dynamic combinations, the extra `herohrzicon`/`squareicon` directories, version and
-region subdirectories, a spinepainting-only mod, and two loading-screen mods). The catalog is now 138 mods and 204
-files, 14 with previews, 17 with several files. The rest of the modpack and the 62 GB minori collection are not
-imported; the modpack also has structures the format rejects on purpose (typo'd directories, nested `texture2d`,
-`.rar` archives), which would each need a fix in the pack or a new format.
+Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): one
+whole download of `live2d` and `dynamic` mods, a few login and background files, and one example of each structure
+found in two larger packs (static skins with `painting`/`paintingface`/`shipyardicon` in their combinations, live2d and
+dynamic combinations, the extra `herohrzicon`/`squareicon` directories, version and region subdirectories, a
+spinepainting-only mod, and two loading-screen mods). The rest of those packs is not imported; one of them also has
+structures the format rejects on purpose (typo'd directories, nested `texture2d`, `.rar` archives), which would each
+need a fix in the pack or a new format.
 
 ## Responsibilities (target)
 
@@ -188,11 +303,62 @@ imported; the modpack also has structures the format rejects on purpose (typo'd 
 SQLite, single file. Decided 2026-09-23 (user): easy to manage, fast enough at this scale (one catalog,
 a handful of clients at most). Holds `Mod`/`ModFile` metadata only - never the file bytes themselves.
 
+## Ship catalog
+
+Built 2026-10-23 ([Backlog/ships-reference-data.md](Backlog/ships-reference-data.md)). The game's ships and their skins
+are reference data of our own, in `FetchableResources/ships.json` at the repository's root, which the Api fetches from
+the public repository while it runs, as one of its fetchable resources (see "Fetchable resources" below); nothing of it
+is built into the Api (user, 2026-10-23):
+
+- The file holds a `version` and the `ships`, each with its `skins`. Its fields and their values are described in
+  [ships.json.shape.md](../FetchableResources/ships.json.shape.md).
+- `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipSkinFeature`, `ShipData`) and `ShipDataReader`,
+  which refuses a file that is not ship data (`InvalidDataException`). `AzurLaneModManager.Ships.Data` stores it in a
+  database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
+  ids, which stay the same across versions of the data. That database is only a copy, so a database of another schema
+  version is started anew.
+- `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy only
+  when that is another version, and refuses a copy that is not ship data. Before the first fetch that succeeds,
+  `GET /ships` answers no ships and an empty version.
+- The apps get the ships from `GET /ships` (built 2026-10-23, `feature/ship-selection`). Both hold them in a
+  `ShipService` (`AzurLaneModManager.Ships`), whose `ShipIndex` finds a ship by id, a skin by painting key and ships by
+  English or Japanese name; a new version publishes `ShipsChanged`. The desktop app reads them with `ShipCatalogClient`
+  each time it finds the mod server (`ShipCatalogLoading`). The phone keeps a copy in a ship catalog of its own
+  (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at start, and each time the Api is found copies
+  the Api's ships when they are another version; an Api without ships, or one that cannot be reached, leaves the phone's
+  copy as it is. This is apart from the mods' sync, with no part in its status or progress.
+- A mod refers to its ships by id (`Mod.ShipIds`, since 2026-10-23; mod catalog schema 9), and the apps show their
+  names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is
+  the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
+  catalog, as the desktop app's import does.
+- The desktop app's import review and details page choose a mod's ships (since 2026-10-27; see
+  [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
+
+## Fetchable resources
+
+Built 2026-10-23, in a project of its own, `AzurLaneModManager.Api.FetchableResources` (user's choice). Data the Api keeps
+current while it runs, without a new release of the suite, is a file in the repository's `FetchableResources/`
+directory (its README lists them). They are published together by moving the `fetchable-resources` tag to the newest
+commit; a file changed on a branch reaches nobody until the tag is moved.
+
+- A feature takes part by registering an `IFetchableResource`: the file's name, and `ApplyAsync`, which reads a fetched
+  copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`).
+- `FetchableResourceRefresher` (a background service, registered by `AddFetchableResources`) fetches every resource when
+  the Api starts and every six hours after, through `FetchableResourceClient`. One resource failing does not keep the
+  others from being fetched, and nothing that fails stops the Api; each fetch is logged with its
+  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`). When a file cannot be fetched or
+  is not valid, its resource keeps what it holds.
+- `FetchableResourceSettings`: the "FetchableResources" section's `BaseAddress` (default
+  `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/`, the repository being
+  `AppIdentity.Repository`) and `RefreshInterval`. Raw files are not GitHub's REST API, so they do not count against its
+  limit of 60 questions an hour.
+- The Api's tests never fetch: their host leaves the refresher out, and the project's own tests use a stand-in server.
+
 ## Mod file storage
 
 The Api keeps every mod's files in **one directory of its own** in the mod library (decided 2026-09-25, user), so a
-mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Mods.ModDirectoryLayout`, and the phone
-uses exactly the same one:
+mod can be moved as a whole. The layout is defined once, in `AzurLaneModManager.Mods.ModDirectoryLayout` (its fixed
+names in `ModDirectoryNames`), and the phone uses exactly the same one:
 
 ```
 <mod library>/
@@ -201,6 +367,7 @@ uses exactly the same one:
         painting/tiancheng_cv_2
         shipyardicon/tiancheng_cv_2
         preview.png                                  <- the preview image, named for what it really is
+        card.jpg                                     <- the card image, when the mod has one
 ```
 
 - Inside a mod's directory the files sit at their `TargetPath` **without the `AssetBundles` level** (nothing outside
@@ -222,8 +389,8 @@ Implemented 2026-09-25.
 
 ## Open questions
 
-- Process model: does the Api run as a background/tray service that starts independently of the
-  DesktopApp, or does the DesktopApp launch/own the Api process?
+- ~~Process model~~: decided 2026-10-16, the Api is independent of the DesktopApp; on Windows a tray program runs it in
+  its own process, and the DesktopApp only starts that program (see [desktop-app.md](desktop-app.md)).
 - Versioning/migration story for the catalog schema once it exists.
 - Whether the Api computes `ContentHash` itself on upload (authoritative) or trusts a client-supplied hash
   and just verifies it - leaning authoritative (Api always hashes what it actually stored) but not decided.

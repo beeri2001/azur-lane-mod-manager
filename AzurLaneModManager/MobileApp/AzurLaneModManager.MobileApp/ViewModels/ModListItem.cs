@@ -2,25 +2,26 @@ using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// One card of the mod list: a mod, and how the list shows it. When the mod changes, <see cref="Update"/> reads it again, and
-/// only the properties whose value changed tell the card, so the card is never rebuilt.
+/// One card of the mod list: a mod, and how the list shows it, with its install status.
+/// When the mod changes, <see cref="Update"/> reads it again, and only the properties whose value changed tell the card, so the card is never rebuilt.
 /// </summary>
 public sealed class ModListItem : ObservableObject
 {
-    private const float SubTypeTintAlpha = 0.22f;
+    // What the card shows while something is being done to the mod, in place of its status; an activity that is not here shows the status (or, for the quiet check, nothing).
+    private static readonly Dictionary<ModInstallActivity, string> TextsByActivity = new Dictionary<ModInstallActivity, string>
+    {
+        [ModInstallActivity.CleaningUp] = DisplayableText.Mod.StatusCleaningUp
+    };
 
-    private string _name = string.Empty;
-    private string _category = string.Empty;
-    private string? _subCategory;
-    private string _initial = string.Empty;
-    private Color _placeholderColor = Colors.Transparent;
-    private string _subtitle = string.Empty;
     private string _statusText = string.Empty;
     private Color _statusColor = Colors.Transparent;
     private string _describedStatusText = string.Empty;
@@ -29,24 +30,30 @@ public sealed class ModListItem : ObservableObject
     private bool _isStatusVisible = true;
     private ModListStatus _status;
     private string? _previewPath;
-    private Color _subTypeTint = Colors.Transparent;
-    private string _searchText = string.Empty;
+    // The file the card shows: the card image, or the whole preview of a mod that has none yet.
+    private string? _cardPicturePath;
     private bool _isGameInstalled = true;
     private bool _isInstallStateUnknown;
 
     /// <summary>
+    /// What every mod card shows: the preview, the name and the line under it.
+    /// </summary>
+    public ModCard Card { get; }
+
+    /// <summary>
     /// The mod this card shows, as of the last <see cref="Update"/>.
     /// </summary>
-    public Mod Mod { get; private set; }
+    public Mod Mod => Card.Mod;
 
     /// <summary>
     /// The mod's id, which never changes and tells a reload which card is which.
     /// </summary>
-    public Guid Id => Mod.Id;
+    public Guid Id => Card.Id;
 
     /// <summary>
-    /// Tapping the card runs this. Each card has its own instance, so installing or removing this mod cannot be started
-    /// again while it runs, without blocking any other card. Does nothing while <see cref="IsGameInstalled"/> is false.
+    /// Tapping the card runs this.
+    /// Each card has its own instance, so installing or removing this mod cannot be started again while it runs, without blocking any other card.
+    /// Does nothing while <see cref="IsGameInstalled"/> is false.
     /// </summary>
     public AsyncRelayCommand CardTapCommand { get; }
 
@@ -56,52 +63,13 @@ public sealed class ModListItem : ObservableObject
     public ICommand OpenDetailsCommand { get; }
 
     /// <summary>
-    /// Whether Azur Lane is installed, as of the last <see cref="SetGameInstalled"/>. The card fades and stops reacting
-    /// to taps while it is not - the home page already says why (see <see cref="MainViewModel.GameButtonText"/>).
+    /// Whether Azur Lane is installed, as of the last <see cref="SetGameInstalled"/>.
+    /// The card fades and stops reacting to taps while it is not - the home page already says why (see <see cref="MainViewModel.GameButtonText"/>).
     /// </summary>
     public bool IsGameInstalled
     {
         get => _isGameInstalled;
         private set => SetProperty(ref _isGameInstalled, value);
-    }
-
-    public string Name
-    {
-        get => _name;
-        private set => SetProperty(ref _name, value);
-    }
-
-    public string Category
-    {
-        get => _category;
-        private set => SetProperty(ref _category, value);
-    }
-
-    public string? SubCategory
-    {
-        get => _subCategory;
-        private set => SetProperty(ref _subCategory, value);
-    }
-
-    /// <summary>
-    /// The first letter of the name, shown on the card until the mod's preview image is available.
-    /// </summary>
-    public string Initial
-    {
-        get => _initial;
-        private set => SetProperty(ref _initial, value);
-    }
-
-    public Color PlaceholderColor
-    {
-        get => _placeholderColor;
-        private set => SetProperty(ref _placeholderColor, value);
-    }
-
-    public string Subtitle
-    {
-        get => _subtitle;
-        private set => SetProperty(ref _subtitle, value);
     }
 
     public string StatusText
@@ -123,9 +91,9 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Whether the status chip shows. Hidden while <see cref="ModInstallActivity.Checking"/> runs, since that is the
-    /// library's own quiet check rather than something the user asked to watch; shown for everything else, including an
-    /// install or removal the user asked for.
+    /// Whether the status chip shows.
+    /// Hidden while <see cref="ModInstallActivity.Checking"/> runs, since that is the library's own quiet check rather than something the user asked to watch; shown
+    ///  for everything else, including an install or removal the user asked for.
     /// </summary>
     public bool IsStatusVisible
     {
@@ -134,62 +102,39 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// The file with the mod's preview image, or null when the mod has none on this phone (yet).
+    /// The file with the mod's whole preview image, or null when the mod has none on this phone (yet).
+    /// The details page shows it; the card shows the mod's card image instead, when it has one.
     /// </summary>
     public string? PreviewPath
     {
         get => _previewPath;
-        private set
-        {
-            if (!SetProperty(ref _previewPath, value))
-                return;
-
-            OnPropertyChanged(nameof(HasPreview));
-            OnPropertyChanged(nameof(HasPlaceholder));
-        }
-    }
-
-    public bool HasPreview => _previewPath is not null;
-
-    /// <summary>
-    /// Whether the card shows the letter placeholder, which it does until the mod's preview image is on the phone.
-    /// </summary>
-    public bool HasPlaceholder => _previewPath is null;
-
-    /// <summary>
-    /// A faint tint of the subtype's colour for the text area of the card; see-through when the mod has no subtype or is static.
-    /// </summary>
-    public Color SubTypeTint
-    {
-        get => _subTypeTint;
-        private set => SetProperty(ref _subTypeTint, value);
+        private set => SetProperty(ref _previewPath, value);
     }
 
     /// <summary>
-    /// The text the search box looks in (see <see cref="ModSearch"/>).
-    /// </summary>
-    public string SearchText
-    {
-        get => _searchText;
-        private set => SetProperty(ref _searchText, value);
-    }
-
-    /// <summary>
-    /// Whether every file of the mod is on this phone, as of the last <see cref="Update"/>. A mod that is not cannot be installed.
+    /// Whether every file of the mod is on this phone, as of the last <see cref="Update"/>.
+    /// A mod that is not cannot be installed.
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
-    public ModListItem(Mod mod, string? previewPath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand)
+    public ModListItem(Mod mod, ShipIndex ships, string? previewPath, string? cardImagePath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch, ShipNameFormatter shipNameFormatter)
     {
-        Mod = mod;
         CardTapCommand = cardTapCommand;
         OpenDetailsCommand = openDetailsCommand;
-        Update(mod, previewPath, isFullySynced);
+
+        Card = new ModCard(mod, ships, modSearch, shipNameFormatter);
+        Update(mod, ships, previewPath, cardImagePath, isFullySynced);
     }
 
     /// <summary>
-    /// Show what <see cref="ModInstaller"/> is doing to the mod right now, in place of its status, or the status again once
-    /// it is back to <see cref="ModInstallActivity.None"/>.
+    /// Show the names of the mod's ships as <paramref name="ships"/> has them.
+    /// </summary>
+    public void ShowShips(ShipIndex ships) =>
+        Card.Update(Card.Mod, ships);
+
+    /// <summary>
+    /// Show what <see cref="ModInstaller"/> is doing to the mod right now, in place of its status, or the status again once it is back to
+    ///  <see cref="ModInstallActivity.None"/>.
     /// </summary>
     public void SetActivity(ModInstallActivity activity)
     {
@@ -210,8 +155,8 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Tell the card whether the last check of the installed mods could not reach the game's files: while it could not,
-    /// the card shows <see cref="ModListStatus.Unknown"/> instead of the mod's state.
+    /// Tell the card whether the last check of the installed mods could not reach the game's files: while it could not, the card shows
+    ///  <see cref="ModListStatus.Unknown"/> instead of the mod's state.
     /// </summary>
     public void SetInstallStateUnknown(bool isInstallStateUnknown)
     {
@@ -223,28 +168,23 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again), its preview image, which is null when it is not on this phone, and
-    /// whether all of its files are on this phone.
+    /// Show the mod as it is now (the same mod, read again) with its ships' names as <paramref name="ships"/> has them, its preview image and its card image, each null
+    ///  when it is not on this phone, and whether all of its files are on this phone.
     /// </summary>
-    public void Update(Mod mod, string? previewPath, bool isFullySynced)
+    public void Update(Mod mod, ShipIndex ships, string? previewPath, string? cardImagePath, bool isFullySynced)
     {
-        Mod = mod;
+        Card.Update(mod, ships);
         IsFullySynced = isFullySynced;
-        Name = mod.Name;
-        Category = mod.Category;
-        SubCategory = mod.SubCategory;
-        Initial = mod.Name.Length > 0 ? mod.Name[..1].ToUpperInvariant() : DisplayableText.Mod.UnknownInitial;
-        // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name,
-        // so a mod always gets the same one.
-        PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
-        Subtitle = DescribeMod(mod);
         ShowDescribedStatus();
         PreviewPath = previewPath;
-        // Static skins are the plain case, so their cards look like every card without a subtype.
-        SubTypeTint = string.IsNullOrEmpty(mod.SubCategory) || (SkinSubTypes.TryParse(mod.SubCategory, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
-            ? Colors.Transparent
-            : AppColors.ForSubType(mod.SubCategory).WithAlpha(SubTypeTintAlpha);
-        SearchText = ModSearch.BuildSearchText(mod);
+
+        // The card image is the card's part of the preview already; while there is none, the card shows the whole preview, filled and centred.
+        string? cardPicturePath = cardImagePath ?? previewPath;
+        if (cardPicturePath == _cardPicturePath)
+            return;
+
+        _cardPicturePath = cardPicturePath;
+        Card.ShowPreview(cardPicturePath is null ? null : ImageSource.FromFile(cardPicturePath));
     }
 
     // The status follows from the mod's install state, unless the last check could not reach the game's files.
@@ -252,7 +192,7 @@ public sealed class ModListItem : ObservableObject
     {
         (ModListStatus status, string statusText) = _isInstallStateUnknown
             ? (ModListStatus.Unknown, ModListStatus.Unknown.ToLabel())
-            : DescribeStatus(Mod.InstallState, IsFullySynced);
+            : DescribeStatus(Mod, IsFullySynced);
 
         Status = status;
         _describedStatusText = statusText;
@@ -260,37 +200,23 @@ public sealed class ModListItem : ObservableObject
         ShowStatus();
     }
 
-    // While something is being done to the mod the chip says what, in the colour of "pending" - except the library's own quiet
-    // check, which shows nothing rather than a chip that would flash on every open.
+    // While something is being done to the mod the chip says what, in the colour of "pending" - except the library's own quiet check, which shows nothing rather than
+    //  a chip that would flash on every open.
     private void ShowStatus()
     {
-        string? activityText = DescribeActivity(_activity);
+        string? activityText = TextsByActivity.GetValueOrDefault(_activity);
 
         IsStatusVisible = _activity != ModInstallActivity.Checking;
         StatusText = activityText ?? _describedStatusText;
         StatusColor = activityText is null ? _describedStatusColor : AppColors.StatusPending;
     }
 
-    // What the chip says for an activity that shows one; null for None and for an activity that hides the chip instead.
-    private static string? DescribeActivity(ModInstallActivity activity) =>
-        activity switch
-        {
-            ModInstallActivity.CleaningUp => DisplayableText.Mod.StatusCleaningUp,
-            _ => null
-        };
-
-    private static string DescribeMod(Mod mod)
+    private static (ModListStatus Status, string Text) DescribeStatus(Mod mod, bool isFullySynced)
     {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : mod.SubCategory;
-        string subject = string.IsNullOrEmpty(mod.CharacterOrShip) ? kind : DisplayableText.Mod.Subject(mod.CharacterOrShip, kind);
+        ModInstallState? installState = mod.InstallState;
 
-        return DisplayableText.Mod.CardSubtitle(subject, DisplayableText.Mod.FileCount(mod.Files.Count));
-    }
-
-    private static (ModListStatus Status, string Text) DescribeStatus(ModInstallState? installState, bool isFullySynced)
-    {
-        // A mod that is not installed and cannot be yet is a sync matter, not an install one. An installed mod stays installed
-        // whatever the phone's own copy looks like.
+        // A mod that is not installed and cannot be yet is a sync matter, not an install one.
+        // An installed mod stays installed whatever the phone's own copy looks like.
         bool isInstalled = installState is not null && installState.Status != ModInstallStatus.NotInstalled;
         if (!isFullySynced && !isInstalled)
             return (ModListStatus.NotFullySynced, ModListStatus.NotFullySynced.ToLabel());
@@ -310,6 +236,9 @@ public sealed class ModListItem : ObservableObject
 
         if (installState.Status == ModInstallStatus.NoLongerApplied)
             return (ModListStatus.NoLongerApplied, ModListStatus.NoLongerApplied.ToLabel());
+
+        if (installState.IsOutdatedFor(mod.Files))
+            return (ModListStatus.InstalledOutdated, ModListStatus.InstalledOutdated.ToLabel());
 
         return installState.Status == ModInstallStatus.Installed
             ? (ModListStatus.Installed, ModListStatus.Installed.ToLabel())

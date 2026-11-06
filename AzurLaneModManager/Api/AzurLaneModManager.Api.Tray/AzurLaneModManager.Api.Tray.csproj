@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.Api\AzurLaneModManager.Api.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.WindowsStartup\AzurLaneModManager.WindowsStartup.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Windows only, unlike the Api itself: the tray icon is Windows' own (WinForms' NotifyIcon). On Linux the Api runs
+         without it. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- The same product as the Api it runs, which keeps its data by its own project's product. -->
+    <Company>AzurLaneModManager</Company>
+    <Product>Api</Product>
+    <!-- The suite's icon with all its sizes (the desktop app's is generated with one size only), for the program file;
+         the tray shows the same file, embedded. -->
+    <ApplicationIcon>appicon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="appicon.ico" LogicalName="appicon.ico" />
+  </ItemGroup>
+
+</Project>

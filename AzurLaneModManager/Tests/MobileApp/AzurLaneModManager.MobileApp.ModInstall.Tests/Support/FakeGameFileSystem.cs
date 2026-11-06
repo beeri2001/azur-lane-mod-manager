@@ -4,10 +4,9 @@ using AzurLaneModManager.AzurLaneFiles.Exceptions;
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 
 /// <summary>
-/// The game's files in memory, read and written the way the Shizuku reader and writer do it: a write needs its directory,
-/// a delete of something that is not there is no error, and every failure is an <see cref="AzurLaneFileAccessException"/>.
-/// A test can make single operations fail, change files behind the installer's back, and hold a write or a delete until it
-/// lets it go.
+/// The game's files in memory, read and written the way the Shizuku reader and writer do it: a write needs its directory, a delete of something that is not there
+///  is no error, and every failure is an <see cref="AzurLaneFileAccessException"/>.
+/// A test can make single operations fail, change files behind the installer's back, and hold a write or a delete until it lets it go.
 /// </summary>
 internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWriter
 {
@@ -119,8 +118,7 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
     }
 
     /// <summary>
-    /// The next write to this path waits, after reading its content, until the returned hold is released (or the write is
-    /// cancelled).
+    /// The next write to this path waits, after reading its content, until the returned hold is released (or the write is cancelled).
     /// </summary>
     public OperationHold HoldNextWriteTo(string path)
     {
@@ -286,8 +284,7 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
         path[(path.LastIndexOf('/') + 1)..];
 
     /// <summary>
-    /// A write or delete held on its way to the game: <see cref="Reached"/> completes when it gets to the hold, and it goes
-    /// on once <see cref="Release"/> is called.
+    /// A write or delete held on its way to the game: <see cref="Reached"/> completes when it gets to the hold, and it goes on once <see cref="Release"/> is called.
     /// </summary>
     internal sealed class OperationHold
     {

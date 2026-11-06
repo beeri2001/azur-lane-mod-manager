@@ -3,8 +3,7 @@ using System.Collections.Concurrent;
 namespace AzurLaneModManager.Events.Tests.Support;
 
 /// <summary>
-/// A fake app main thread for <see cref="AzurLaneModManager.Events.EventBus"/> tests: one dedicated thread that
-/// runs whatever is posted to it, in order.
+/// A fake app main thread for <see cref="AzurLaneModManager.Events.EventBus"/> tests: one dedicated thread that runs whatever is posted to it, in order.
 /// </summary>
 internal sealed class FakeMainThread : IDisposable
 {

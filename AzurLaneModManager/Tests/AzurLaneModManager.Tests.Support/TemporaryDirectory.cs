@@ -3,8 +3,8 @@ using System.Reflection;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// A directory under the system temp directory, unique to one test, deleted when disposed. Each test project's
-/// directories are grouped under a directory named after its test assembly.
+/// A directory under the system temp directory, unique to one test, deleted when disposed.
+/// Each test project's directories are grouped under a directory named after its test assembly.
 /// </summary>
 public sealed class TemporaryDirectory : IDisposable
 {

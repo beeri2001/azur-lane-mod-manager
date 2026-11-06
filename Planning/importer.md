@@ -2,7 +2,8 @@
 
 Design for the new importer ([backlog item](Backlog/importer-format-detection.md)). Status: **built: `ImportPlanner`
 (2026-10-04); the old formats are gone and the test import command uses the planner (2026-10-06); the DesktopApp's
-import screen is next** ([the tests](Tasks/importer-tests.md), [the implementation](Tasks/importer-implementation.md)).
+import screen and review (2026-10-17); every bundle is read for its game path (2026-10-22); a mod without a preview gets
+one created from its bundles (2026-10-23)** ([the tests](Tasks/importer-tests.md), [the implementation](Tasks/importer-implementation.md)).
 It replaced choosing one format per directory (`IModFolderFormat`, `import <format> <directory>`) with an importer that
 works out by itself what a directory holds.
 
@@ -13,28 +14,30 @@ The Api never reads a directory of mods. Until the review screen exists, test ca
 command of `AzurLaneModManager.Api.PrototypingApp`, which imports what the planner proposes, except the mods that need a
 review (see [api.md](api.md), "Importing mods for testing").
 
-Each proposed mod carries the `ModDraftStart` (Mods) that will be sent to `POST /mods/drafts`, so the plan, the review
+Each proposed mod carries the `ModDraftStart` (Mods) that will be sent to `POST /mods/{modId}/draft`, so the plan, the review
 screen and the upload all work on the same object.
 
 **The review screen must validate thoroughly** (user, 2026-09-29): the DesktopApp only lets the user accept a mod when
-everything is filled in correctly. Every file needs a known game directory, the name must not be empty or used twice in the
-plan or already in the catalog, and the category and subcategory must be valid values. Invalid mods and open review
+everything is filled in correctly. The name must not be empty or used twice in the plan or already in the catalog, and
+the category and subcategory must be valid values (since 2026-10-28 they always follow from the files, so there is
+nothing left to check). (Every file has its game path from its bundle since 2026-10-22.) Invalid mods and open review
 reasons must be dealt with before uploading. The planner only proposes; the review screen is where it is checked.
 
 ## Why
 
-Downloaded mods come in many layouts, and one download often mixes several. A survey of the user's library on
-2026-09-29 found these layouts; about 23,000 files, of which 19,700 are bundles (no extension) and 3,500 PNG images:
+Downloaded mods come in many layouts, and one download often mixes several. A survey of a large library
+of downloaded mods on 2026-09-29 found these layouts; most of its files are bundles (no extension), most of the rest PNG
+images:
 
 | Layout | Example from the library | How common |
 |---|---|---|
-| **A. Mod directory with game directories**: `<mod>/<game directory>/<bundles>`, often a preview image in the mod directory | almost all of `AL Modpack` and `minori`, all of `Download 2026-09-16` | about 95% |
+| **A. Mod directory with game directories**: `<mod>/<game directory>/<bundles>`, often a preview image in the mod directory | almost every mod | about 95% |
 | **B. Variants**: `<mod>/<variant>/<game directory>/...` with variant directories such as `v1`, `V2`, `CNJP`, `a`, `b`; sometimes next to game directories of the mod itself | `Amagi Red Kite Respite V2`, `Massachusetts Party Dress`, `Ibuki Default` (root plus `CNJP`) | about 30 |
 | **C. A loose game directory in a mod-pack**, holding bundles of several ships, sometimes with extra words in its name | `live2d/`, `spinepainting -New5/`, `loadingbg (don't know)/` | about 10 |
 | **D. A merged dump**: one directory with every game directory, holding many ships mixed together | `everytrhing [live2d] [dynamic]` (1,920 files) | 1 |
-| **E. Loose bundles** with no game directory around them | `Small Files/<date>/bg_10`, `beianpudunii_2` at a mod-pack's root | about 7 |
-| **F. Mod-packs inside mod-packs**, any depth | `Jan, Feb and Mar 2026/Shipgirls/<53 mods>`, `New directory/<mod>` | several |
-| **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, `.ys` files, screenshots such as `x-CAB-....png`, empty directories | throughout |
+| **E. Loose bundles** with no game directory around them | `<date>/bg_10`, `beianpudunii_2` at a mod-pack's root | about 7 |
+| **F. Mod-packs inside mod-packs**, any depth | `<months>/Shipgirls/<mods>`, `New directory/<mod>` | several |
+| **G. Things that are not part of a mod** | preview-only directories, `Texture2D/*.png` (sprites extracted from a bundle), `.txt` and `.ini` notes, `.rar`/`.7z` archives, screenshots such as `x-CAB-....png`, empty directories | throughout |
 | **H. Misspelled game directories** | `shipyardicom`, `pantingface` (and `Painting`, which only differs in case) | about 5 |
 
 ## Decisions (user, 2026-09-29)
@@ -42,27 +45,39 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
 1. **Variants become separate mods**, named `<mod> (<variant directory>)`, for example `Massachusetts Party Dress (v1)`.
    Only one can be installed at a time; the existing conflict check on install already enforces that. Grouping them is
    for later ([mod-groups.md](Backlog/mod-groups.md)).
-2. **Dumps are split per ship**: bundles are grouped by their base name (see "Bundle names" below), one proposed mod per
-   group, marked for review because the names are game codes, not readable names.
-3. **Loose bundles**: every loose bundle is proposed with its game directory unknown, and the user picks it when
-   reviewing the import. (Changed 2026-10-04 by the user: no name patterns such as `bg_*` or `login*`, since a pattern
-   per bundle type does not scale; once there is a way to recognize loose bundles correctly, that is used instead.)
-   A loose bundle's mod is named after the file alone (`bg_10`). Only when two proposals in one plan would get the same
+2. **Dumps are split per ship**: bundles are grouped by the skin they belong to (see "Bundle names" below), one proposed mod per
+   group, marked for review because the split and the name are worked out from the bundles' names. The mod is named after
+   its ship and skin (user, 2026-11-05), such as `Takao - School Romanza`; a default or retrofit skin's own name already says
+   the ship (`Takao`, `Takao (Retrofit)`). A skin the ships know no name of keeps its code after its ship (`Takao - gaoxiong_9`),
+   and what is no known ship's skin keeps its code (`bg_10`, a story character), as does everything when no ships are known.
+3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
+   any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
+   (user, 2026-10-04: a pattern per bundle type does not scale). Until 2026-10-22 the user picked a loose bundle's game
+   directory in the review. A loose bundle's mod is named after the file alone (`bg_10`). Only when two proposals in one plan would get the same
    name, both get their directory's name added: `login (2026-09-19)` and `login (2026-09-24)`. Whether a name is already
    in the catalog is not the importer's concern; the DesktopApp checks it during the review, and the draft endpoint
    refuses it anyway (409).
-4. **Misspelled game directories stay invalid**: letter case is ignored (`Painting` is `painting`), anything else that is
-   not a known game directory makes that mod invalid; the rest of the mod-pack is still imported (today's rule).
+4. **Directory names do not place bundles** (user, 2026-10-29): each bundle names its own game path, so a bundle in a
+   misspelled game directory (`shipyardicom`) or in a directory inside a game directory (`painting/extra`) goes where it
+   names, noted as named otherwise. Until 2026-10-29 both made the mod invalid. Names still decide what a directory is
+   (a mod directory has a directory named like a game directory or a variant).
 5. The importer only **proposes**: it returns an import plan (the proposed mods plus findings). Uploading is a separate
-   step, after the user has reviewed the plan (in the desktop app later). It reads names and sizes, never file contents,
-   and never changes anything on disk.
+   step, after the user has reviewed the plan (in the desktop app). It reads names and sizes, and what each bundle says
+   about itself (since 2026-10-22), and a mod in the suite's own format's metadata file and listed files in full (for
+   their hashes); it never changes anything on disk.
 
 ## How it works
 
 1. **One walk** over the chosen directory, or a single chosen file, records every file with what kind it is: bundle (no extension, not
    empty), image (`.png`, `.jpg`, `.jpeg`, `.webp`), note (`.txt`, `.ini`, `.md`), archive (`.rar`, `.7z`, `.zip`), or
    other.
-2. **Recognizers** look at a directory and either claim it, turning it into proposed mods and findings, or pass. They are
+2. **Every bundle is read** (`ScannedBundleReader`, since 2026-10-22) for the game path it names inside it
+   ("painting/beierfasite_2"), several at once, one per processor core (since 2026-10-28), with a count of how many
+   are read so far for the screen (`ImportPlanningProgress`). A bundle goes to that game path, and its base name (see
+   "Bundle names") comes from that name, whatever the file is called and whatever directory it is in. A file of the
+   "other" kind is read too, and is a bundle after all when it names a game path (2026-10-29): some mods give their
+   bundles an extension, such as the `.ys` files in `shipyardicon`.
+3. **Recognizers** look at a directory and either claim it, turning it into proposed mods and findings, or pass. They are
    tried from the most specific to the most general. A directory no recognizer claims is searched further, so mod-packs inside
    mod-packs (F) need nothing special. The recognizers are internal: only the plan is public, so they can change freely.
    - *Mod directory* (A): the directory's subdirectories are game directories (ignoring case), plus possibly variant directories.
@@ -71,42 +86,115 @@ Downloaded mods come in many layouts, and one download often mixes several. A su
      variant, named after the mod alone.
    - *Loose game directory* (C): a directory whose name starts with a game directory name (`spinepainting -New5`) and holds
      bundles. Its subdirectories follow the rules of a mod directory (user, 2026-10-04): one without bundles gets an
-     issue of its own, one with bundles makes the loose game directory invalid. Loose game directories side by side in one directory are taken together and split by base name across all of
+     issue of its own, and the bundles of one with bundles go where they name (until 2026-10-29 it made the loose game
+     directory invalid). Loose game directories side by side in one directory are taken together and split per skin ("Bundle names") across all of
      them (user, 2026-10-02), so a mod-pack sorted per game directory (`live2d/amagi_cv`, `shipyardicon/amagi_cv`,
      `paintingface/amagi_cv`) gives one mod per skin, even when other mods sit next to those directories. Such a mod's
      source path is the directory that holds the game directories.
-   - *Merged dump* (D): a mod directory whose bundles have more than one base name.
+   - *Merged dump* (D): a mod directory whose usable bundles belong to more than one skin ("Bundle names"). A file that is not a usable
+     bundle makes no skin of its own, so a stray copy or a broken file never splits a mod.
    - *Loose bundle* (E): a bundle file that is not inside a game directory.
-3. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
+4. **What cannot be a game file is left out** (`InvalidGameFileFilter`): a file without an extension that is not a Unity bundle
+   (`NotUnityBundle`), a damaged one or one that names no game path (`DamagedBundle`), one that could not be opened
+   (`UnreadableFile`), and the second of two files of a mod that name the same game path (`SameGamePath`: the one
+   named for the game path stays, since 2026-10-29, as another version kept under a name of its own, such as `1`, is
+   not what the mod installs; of two named alike, the one first by its path), and one whose game path no type of mod claims (`UnsupportedKind`, see "Category and subcategory"
+   below). Each gets an issue (`NotRecognized`); its mod is proposed without it, keeps its path
+   (`ProposedMod.LeftOutFilePaths`) and waits for the user's approval (`ManualReviewReason.FilesLeftOut`); a mod left
+   without files is not proposed (user, 2026-10-22). Then a mod of more than one type becomes one mod per type
+   (`MixedTypeModSplitter`, see "Category and subcategory" below), and last the preview of a mod no longer proposed
+   gets an issue of its own (`PreviewWithoutMod`, `OrphanPreviewReporter`) unless a proposed mod shares it. The filter
+   goes first so every file the split sees has a type (user, 2026-10-28). A file that goes elsewhere than its name or directory says is
+   marked (`ProposedFile.IsNamedOtherwise`), and the review notes it.
+5. **What a mod's own directory holds besides its game files is kept with it** (`UnusedFileFinder`, user, 2026-10-28):
+   every file under the directory of a mod found as a whole directory (a mod directory, a variant, the suite's own
+   format) that is not a bundle or preview of a proposed mod, nor the metadata file, nor under another mod's own
+   directory, becomes one of the mod's unused files (`ProposedMod.UnusedFilePaths`, paths inside the directory), which
+   the draft announces: notes, other images, archives, files that cannot be a game file. A directory where several
+   mods were found is no single mod's (the skins of a dump), except a mod directory split by type, whose files the mod
+   that keeps the directory's name keeps (user, 2026-10-28); a loose bundle has no directory of its own. An exported
+   mod's `unused` directory gives its files back at their paths inside it, as the export wrote them, and those its
+   metadata file lists are found as such (`UnusedInMetadataFile`, "Listed in the mod's metadata file as kept but not
+   used"); each keeps where it is on disk (`ProposedMod.UnusedFileSourcePaths`, the failed uploads' schema 11). What lies
+   outside every mod's own directory (at the top of a mod pack) stays only left out. The findings stay as they are: a
+   kept file is still no game file. The review keeps them per mod unless the user leaves them out
+   (`ReviewedMod.KeepsUnusedFiles`), and the upload sends them. It lists them in the mod's details, "Included in
+   mod directory, kept as additional files but not used" (the name the library's details give them), each with its
+   finding's reason, under a tick that leaves them out ("left out" then); its "Left out by the importer" row no longer
+   lists them, nor a directory whose files a mod keeps.
+6. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
    recognized). Nothing disappears silently.
-4. **The plan** lists the proposed mods and the findings. A finding carries a path and a reason as an enum value, never
+7. **The plan** lists the proposed mods and the findings. A finding carries a path and a reason as an enum value, never
    display text; the app that shows the plan decides the words (see `CLAUDE.md`).
 
 ### Bundle names (for splitting dumps)
 
+The name is the one the bundle gives itself (the last part of its game path), not the file's name (since 2026-10-22).
 A bundle's name is `<ship code>[_<skin>]` followed by endings for the parts of one skin. The base name is the name with
 these part endings removed from the end, repeatedly: `_n`, `_tex`, `_rw`, `_hx`, `_bj`, `_bj<number>`, `_res`,
-`_shophx`, `-mesh`. Examples: `zengkehaijunshangjiang_2_n_rw_hx_tex`, `zengkehaijunshangjiang_2_hx` and
+`_shophx`, `_asmr`, `-mesh`. Examples: `zengkehaijunshangjiang_2_n_rw_hx_tex`, `zengkehaijunshangjiang_2_hx` and
 `zengkehaijunshangjiang_2` all have the base `zengkehaijunshangjiang_2`; `aersasi_bj1_tex` has `aersasi`;
-`hemuhao_2_res` has `hemuhao_2`. Endings such as `_h`, `_g`, `_alter`, `_idol`, `_doa`, `_tolove`, `_cv_2` are skins
+`hemuhao_2_res` has `hemuhao_2`; `aimudeng_5_asmr_res` has `aimudeng_5`, although the game lists `aimudeng_5_asmr` as a
+skin of its own, because its files go with that skin (user, 2026-11-05). Endings such as `_h`, `_g`, `_alter`, `_idol`, `_doa`, `_tolove`, `_cv_2` are skins
 of their own and stay in the base (`mingshi_h_tex` has the base `mingshi_h`).
+
+Mods hold many more part endings than these (`_wjz`, `_front`, `_ex`, `_middle`, `_pt`, `_rw1`, `_shadow`, ...), so a
+dump's skin bundles are grouped by the game's ships when the planner has them (`PaintingGroupFinder` in Mods, used by
+`BundleGrouper`; user, 2026-10-28):
+- A bundle belongs to the longest painting key of a known skin its base name is or starts with, followed by `_`
+  (`weida_2_front_tex` belongs to `weida_2`, `tiancheng_cv_2_wjz` to `tiancheng_cv_2`; `shiyan` does not start with `shi`).
+- A number after a ship's own (default) key is a new skin of that ship, one the ships do not know yet (`weida_9_tex` is
+  the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
+  A part ending may follow that number without a `_` (`dafeng_5f1_tex` belongs to `dafeng_5`).
+- A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
+- A bundle that no ship has is a story character's painting (a story painting, see "The story painting" below), grouped
+  without its trailing number (`lingyangzhe1_1` and
+  `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
+  word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
+- Bundles of other types (`loadingbg`) keep their base names, and without the ships every bundle is grouped by its base
+  name.
+The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
+
+The game lists some skins twice, such as the Dual-Form skin `suweiaitongmeng_3` and `suweiaitongmeng_4`, and links the two
+keys (`ShipSkin.MainPaintingKey`). Two linked keys are one skin (user, 2026-11-05): their bundles are one mod, under the key
+the game calls the main one (`suweiaitongmeng_4`, which need not be the first by id), so a directory with both is not split.
+A Live2D+ skin such as `ankeleiqi_4` has one painting key, so this does not touch it. Without a link, ships of old data
+included, the two keys are two skins; the `_asmr` part ending does not depend on the link.
+
+A stray file does not split a mod directory (user, 2026-11-05). A directory is split only when each of its skins has a
+painting texture (a painting's `_tex` layer other than a `_bj` background, or a `live2d`, `spinepainting` or `paintings`
+bundle). A plain `_tex` counts even though it can be the background, as its name does not say. When all its bundles
+are skins and some have one, the bundles of the skins without one are stray files: the directory stays one mod, which is invalid (`ModReviewProblem.FilesOfOtherSkin`) and cannot be
+uploaded. That is a fault of the mod, so it is fixed in its directory, not in the app, and imported again.
 
 ### Other rules carried over from today
 
 - Mod name: the directory name without trailing `[tags]`. Those tags are not used (user, 2026-10-03/04): a directory name
   says nothing reliable about the files.
 - Category and subcategory, from the bundles only, by the game directory each bundle goes to (not the name of the directory
-  it was imported from): all in `loadingbg` make a `loading-screen` mod, or `login-screen` when the name or a file
-  starts with `login`; otherwise a skin: `live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else
-  `static`.
-- Tags, from the bundles in the same way (user, 2026-10-04): `live2d` with a live2d bundle, `dynamic` with a
-  spinepainting bundle, both when it has both, none otherwise. Split mods get them too, from their own bundles.
-- Ship: the part of the mod name before ` - `, when there is one.
+  it was imported from), by `ModCategoryClassifier` in Mods (user, 2026-10-27): a file in a skin's directories is a
+  skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
+  `login-screen` when its name starts with `login`, else a `loading-screen`. The mod's name decides nothing. A mod holds
+  files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
+  name and the preview, the others get their type added to the name and wait for the user's approval,
+  `ManualReviewReason.SplitFromMixedTypeMod`); a file in any
+  other game directory (a background in `bg`, for example) is left out with an issue (`UnsupportedKind`, `NotRecognized`),
+  as it is not a type the manager supports yet. A bundle of another skin than its neighbours is split off as a
+  skin first (layout D), so this only applies to files of one skin. This holds in every layout, a mod in
+  the suite's own format included: its metadata file no longer decides the category and subcategory (user,
+  2026-10-28, [mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
+- Tags: none (user, 2026-10-28). Tags are the user's own words; the importer added `live2d` and `dynamic` from the
+  bundles until then, which only repeated the subcategory. A mod in the suite's own format keeps its metadata file's.
+- Ships (since 2026-10-23): for a skin, the ship its bundles' names give (see "Open points", "The ship"); none otherwise.
+  Until then the part of the mod name before ` - ` was taken as free text.
 - Preview: in the mod (or variant) directory, the largest image file, whatever its name (since 2026-10-13; before
   that an image named `p`, `preview` or `*-pic` won, otherwise the smallest). Many mods come with a small `p.png` next
   to the full-size artwork, and the mod details page wants the full one
   ([import-full-size-preview.md](Backlog/import-full-size-preview.md)). A variant without an image of its own uses
-  the mod directory's. Other images are ignored (finding: not the preview).
+  the mod directory's. Other images are ignored (finding: not the preview). A mod without any image gets a preview
+  created from its bundles, after the plan, in the desktop app's review (`BundlePreviewCreator`, since 2026-10-23): the
+  whole plain painting, else its largest layer (a `_bj` background only when it brings no other), the dock card or a screen's background
+  ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `herohrzicon`, `squareicon`, `storyicon`),
   compared ignoring case.
@@ -118,26 +206,60 @@ all models are under `Models/`, in a subdirectory named after the part that uses
 in with the functionality make it hard to read what each part does):
 
 - `Planning/`: `ImportPlanner`, the entry point.
-- `Scanning/`: `DirectoryScanner`, the one walk over the disk.
+- `Scanning/`: `DirectoryScanner`, the one walk over the disk, and `ScannedBundleReader`, which reads every bundle it
+  found (through `UnityBundleIdentityReader` of the Bundles project).
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.
 - `Readers/`: `ModDirectoryReader`, which the mod-directory recognizers share: it chooses the preview and reports what
   is left over in a mod directory.
-- `Rules/`: the name rules, as static utilities: `BundleNameUtility` (base names), `ModNameUtility` (name, ship, variant
-  names), `ModCategoryUtility` (category, subcategory and tags from the bundles).
-- `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts).
+- `Rules/`: the name rules, as internal static classes behind `ImportPlanner`: `ModNameRules` (name and variant
+  names), `ModCategoryRules` (category and subcategory from the bundles; how a skin is animated is
+  `SkinAnimationClassifier` in Mods; the desktop app only shows both, they are not chosen there).
+  A bundle's base name is `BundleNameParser` in AzurLaneFiles; the type of mod a file belongs to (`ModCategoryClassifier`)
+  and a skin's ship (`SkinShipFinder`) are in Mods, for the desktop app's details page too.
+- `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts), and the three steps after the
+  recognizers, in this order: `InvalidGameFileFilter` (leaves out of each mod what cannot be among its game files),
+  `MixedTypeModSplitter` (one mod per type) and `OrphanPreviewReporter` (an issue for each preview of a mod no longer
+  proposed).
 - `Models/Planning/`: the public shape: `ImportPlan`, `ProposedMod`, `ProposedFile`, `ImportIssue` and the enums.
   `ProposedMod.Factory` (internal) creates the proposed mods and their drafts, also the ones split off a dump or loose
   game directories.
 - `Models/Scanning/`: `ScannedDirectory`, `ScannedFile` and `FileKind`.
 - `Models/Recognizers/`: `DirectoryClaim` (what of one directory is claimed), `ModDirectoryShape` (a directory read as
-  a mod directory) and `ModDirectoryProblem`.
-- `ImportingConstants`: the importer's own names (file extensions, preview names, the login screen prefix). The game's names
-  and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants`, `KnownGameDirectories` and `ModConstants`.
+  a mod directory).
+- `Reviewing/` (2026-10-17): `ImportReviewValidator`, the checks of the review screen before anything is uploaded
+  (see "The review" below).
+- `Previews/` (2026-10-23): `BundlePreviewCreator`, a preview from a mod's bundles for a mod without one; its models
+  (`BundlePreview`, `BundlePreviewSource`) in `Models/Previews/`.
+- `Models/Reviewing/`: `ReviewedMod` (a proposed mod as the user reviews it: it edits the proposal's own
+  `ModDraftStart`, no copy of its fields), `ModReviewProblem` and `ModReviewState`.
+- `ImportingConstants`: the importer's own names (file extensions, preview names). The game's names
+  and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants` (with the login screen prefix), `KnownGameDirectories` and `ModConstants`.
 
 The services (the scanner, the recognizers, `ModDirectoryReader`) are instances; `ImportPlanner` creates them and
 passes each what it needs. A single chosen file goes through the same recognizers, as the only file of the
 directory that holds it. The directory the planner is pointed at is planned without the directory-without-bundles
 recognizer, so it never gets that issue itself.
+
+## The review (2026-10-17)
+
+The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name and
+ships, chosen as `ModShipChooser` says; the category and subcategory are only shown since 2026-10-27), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
+checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once; called "Approved" since 2026-10-20). Until
+2026-10-22 the user also picked the game directory of a loose bundle there; its bundle gives it now.
+
+`ImportReviewValidator` names each problem of a mod that is imported (`ModReviewProblem`): no name, a name used twice
+among the imported mods or taken on the mod server (by a mod in its library or an unfinished upload, which it refuses
+too; surrounding spaces and letter case ignored, so the library never holds two mods told apart only by case), a skin
+without exactly one ship, and a mod to check (split from a dump, files left out, or changed
+since its export) not checked yet. (From 2026-10-21 to 2026-10-22 the review itself checked each file's first bytes for
+being a bundle; the planner reads the bundles now. Until 2026-10-28 it also named a missing or unknown category or
+subcategory; both follow from the files now.)
+The rules of the metadata itself (the name, a skin's one ship, and how names are compared) are
+`ModMetadataValidator` in Mods since 2026-10-18 (`ModMetadataProblem`), so the editing of a mod in the desktop app
+checks them the same way; `ImportReviewValidator` adds what only an import has.
+From the problems, a mod is ready, to check (only not checked yet), invalid, or left out (`ModReviewState`). Only ready
+mods are uploaded; `TrimDraft` leaves the spaces around the name out before a draft is sent. A skin needs exactly one ship
+(`ShipMissing`, `MoreThanOneShip`, since 2026-10-23).
 
 ## Test scenarios
 
@@ -146,15 +268,16 @@ only need the right extension and a size), and the plan it must give. They are m
 
 **Single mods**
 1. *One game directory*: `Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2` gives one mod
-   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, tag `live2d`, ship `Amagi(CV)`, target
+   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, no tags, no ship (planned without the ships), target
    `AssetBundles/live2d/tiancheng_cv_2`. The same when the planner is pointed at the mod directory itself instead of its
    parent.
 2. *Several bundles and game directories*: `Littorio Office Lady/` with `painting/` (4 bundles), `paintingface/lituoliao_5`,
    `shipyardicon/lituoliao_5`, an image `lituoliao_5_rw-pic.png` and a smaller image `00426-6355932.png` gives one
    static skin with 6 files; the larger image is the preview, the other image is ignored.
 3. *Dynamic without a tag*: a mod with `painting/` and `spinepainting/` gives a dynamic skin.
-4. *A loose bundle*: pointed at the file `bg_10`, `login` or `beianpudunii_2`: a mod named after the file, with its game
-   directory and category unknown (marked for review).
+4. *A loose bundle*: pointed at the file `bg_10`, `login` or `beianpudunii_2`: a mod named after the file, at the game
+   path its bundle names (`loadingbg/bg_10`, `loadingbg/login`, `painting/beianpudunii_2`), with the category that
+   gives (loading screen, login screen, static skin).
 
 **Mod-packs in one layout**
 5. *A mod-pack of mod directories*: three mod directories like scenario 1 plus an empty directory: three mods, and a finding for the
@@ -164,7 +287,7 @@ only need the right extension and a size), and the plan it must give. They are m
 7. *Loose backgrounds by date* (the real `Small Files` layout): `Small Files/2026-09-19/bg_10`,
    `Small Files/2026-09-19/login`, `Small Files/2026-09-24/login` (different content) and
    `Small Files/2026-09-27/login_260924`: four mods, `bg_10`, `login (2026-09-19)`, `login (2026-09-24)` and
-   `login_260924`, each with its game directory and category unknown (marked for review).
+   `login_260924`, each in `loadingbg` as its bundle names, a loading or login screen.
 
 **Mod-packs mixing layouts**
 8. One mod-pack with a mod directory (A), a mod with variants (B), a loose game directory `live2d/` with bundles of two ships (C),
@@ -191,14 +314,19 @@ only need the right extension and a size), and the plan it must give. They are m
     a `.txt` inside a game directory is ignored as a note; a screenshot `x-CAB-<hash>.png` inside `shipyardicon` is
     ignored.
 15. A `.rar` in a mod directory is reported as an archive that is not read, and the rest of the mod imports.
-16. A `.ys` file in `shipyardicon` is reported as not recognized; a mod left without bundles gets a finding instead of
-    becoming a mod.
+16. A file of an unknown kind (`.dat`) in `shipyardicon` is reported as not recognized; a mod left without bundles gets a
+    finding instead of becoming a mod. A `.ys` file that is a bundle is one of the mod's files, at the game path it names
+    (2026-10-29: in the real mods, every `.ys` file was a bundle).
 17. A directory with only images (`Navi Sprites/`) gives no mod, and a finding.
 
-**Invalid**
-18. `Jean Bart Party Dress/shipyardicom/x` next to a correct `painting/`: the mod is invalid (unknown game directory
-    `shipyardicom`), the rest of the mod-pack still imports. `Painting/` (different case) is fine.
-19. A game directory holding a subdirectory with bundles (`painting/extra/x`): the mod is invalid.
+**Bundles in directories the game does not have** (invalid until 2026-10-29)
+18. `Jean Bart Party Dress/shipyardicom/x` next to a correct `painting/`: the bundle goes where it names
+    (`shipyardicon/x`), noted as named otherwise; until 2026-10-29 such a mod was invalid (user: its bundles name their
+    game paths, so the directory's name does not matter). `Painting/` (different case) is fine. A directory of other
+    versions (`old/x` naming `painting/x`) gives way to the bundle in the game directory.
+19. A game directory holding a subdirectory with bundles (`painting/extra/x`): its bundles go where they name, noted as
+    named otherwise, and a copy there gives way to the bundle in the game directory; the same in a loose game directory
+    (`live2d/extra/x`).
 
 **Plan-wide**
 20. Two proposed mod directories with the same name (the same mod in two mod-packs): both are in the plan, each marked for
@@ -219,31 +347,30 @@ only need the right extension and a size), and the plan it must give. They are m
 ### Settled while writing the tests (user, 2026-10-02)
 
 - **Issue kinds:** `Ignored` for a note, a non-primary preview, an image in a game directory and an empty directory;
-  `NotRecognized` for an archive, a file of an unknown kind and a directory without bundles; `Invalid` for an unknown game
-  directory and a directory with bundles inside a game directory.
+  `NotRecognized` for an archive, a file of an unknown kind and a directory without bundles; `Invalid`, until
+  2026-10-29, for an unknown game directory and a directory with bundles inside a game directory (now only for a broken
+  metadata file).
 - **Directories inside a mod directory are judged by what they hold, never by their name** (user, 2026-10-04): no special case
-  for `Texture2D`, which is what one mod-pack maker chose, not a standard. A directory without bundles, next to the game
-  directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles that is not a game
-  directory (next to the game directories, or inside one) makes the mod invalid, for now; the import screen may later let the
-  user resolve it, and this may be redesigned then.
-- **An invalid mod** gets one issue on its mod directory, covering all its files. `Detail` is the unknown game directory's
-  name (`shipyardicom`), or the path of the directory inside the game directory, relative to the mod directory
-  (`painting/extra`).
-- **A directory whose only files are not bundles** (only a `.ys` file, only images) gets one `NoBundles` issue on the
+  for `Texture2D`, which is what one mod-pack's creator chose, not a standard. A directory without bundles, next to the game
+  directories or inside one, gets a `NoBundles` issue and the mod still imports. A directory with bundles, next to the
+  game directories or inside one, is read like a game directory, its bundles going where they name (user, 2026-10-29;
+  until then it made the mod invalid).
+- **A directory whose only files are not bundles** (only a file of an unknown kind, only images) gets one `NoBundles` issue on the
   directory, and no issue of its own for each file in it.
 - **A shared preview:** a variant without an image of its own uses the mod directory's (scenario 10), so one image can be
   the preview of several mods. It counts as accounted for once.
-- **Split mods** (dumps and loose game directories) take their category and tags from their own bundles, so
+- **Split mods** (dumps and loose game directories) take their category and subcategory from their own bundles, so
   `everything [live2d] [dynamic]` does not make `aerbien_4` a live2d skin. Every split mod is marked as split from a
   dump, also a login screen from `loadingbg (don't know)`.
 - **The base variant** (game directories directly in a mod directory that also has variants) has the layout `Variant`.
-- **A loose bundle** has an unknown game directory, an empty category and no subcategory; the review screen requires
-  the user to pick the game directory and the category (scenario 4). Since 2026-10-04 this holds for every loose
-  bundle, also `bg_*` and `login*` (decision 3).
+- **A loose bundle** goes where its bundle names, and gets its category from that (scenario 4; decision 3, since
+  2026-10-22). Before, it had an unknown game directory and the review asked for it.
 - **Which game directories are known:** only the ones the importer handles today (the ten in
   `AzurLaneFileConstants.BundleDirectories`), not the game's whole list (user, 2026-10-04). The game has many more, such
   as `loadingbg_hx`, `commonbg`, `paintingsother`, `effect` and `ui` (seen on MuMu, 2026-10-04); some login screens
-  also have bundles in `effect/` and `ui/`. Add one once the importer handles it.
+  also have bundles in `effect/` and `ui/`. Add one once the importer handles it. This list judges directory names
+  only: a bundle that names a game path in another directory (`commonbg/x`) goes there, as its bundle says (since
+  2026-10-22), and such a mod is a skin unless the user chooses otherwise.
 - **The source path** of a proposed mod is always a directory: for a loose bundle the directory holding it, also when the
   planner is pointed at the file.
 - **An empty directory** given to the planner gives no mods and no issues.
@@ -256,35 +383,42 @@ only need the right extension and a size), and the plan it must give. They are m
   image in the mod directory itself is not used. The tests for now expect an `ImportIssue` with
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
-- **The ship (`CharacterOrShip`)** comes only from a mod directory's name ("Amagi(CV) - ..." gives "Amagi(CV)"); split
-  mods and loose bundles never get one. The field may be replaced by a reference to a character or ship in the database
-  (by id), see the open point in [domain-model.md](domain-model.md), "Character catalog" (user, 2026-10-04). Not now.
-- **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): the `live2d` and `dynamic` tags now say the same
-  as the subcategory, so they might replace it for skins. That touches Mods (`SkinSubType`), the catalog, the Api and
-  the apps' filters, so it is a decision of its own, not part of the importer.
+- **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle
+  belongs to a known skin, or a new skin of a known ship, by the rules in "Bundle names" (since 2026-10-28), and the skin
+  gets that ship when every bundle that belongs to a ship belongs to the same one. Any other mod gets no ship, and a mod in the suite's own format keeps
+  the ships of its metadata file. The mod's name is no longer read for a ship. Planned without the ships (the planner's
+  overloads without a `ShipIndex`), no mod gets one. The review then wants exactly one ship for a skin
+  (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
+  [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
+- **The story painting** (user, 2026-10-28): a skin none of whose bundles belongs to a known skin, or to a new skin of
+  a known ship (`SkinShipFinder.NamesNoKnownSkin`), is a painting of a story character that is no ship, so its category
+  becomes `story-painting`. It keeps how it is animated (its subcategory), may have any number of ships, and always
+  waits for the user's approval (`ManualReviewReason.StoryPainting`): a skin of a ship newer than the ship list looks the
+  same. Planned without the ships, nothing tells the two apart, and it stays a skin. Its files go where a skin's go
+  (`ModCategoryClassifier.CanHold`), so the details page takes a skin's bundles for it and keeps it a story painting,
+  and an exported one is imported as a story painting again, with its ships and without a review.
+- **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): settled on 2026-10-28 the other way round: the
+  subcategory stays, worked out from the files, and the importer no longer adds the `live2d` and `dynamic` tags
+  ([mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
 - **Our own export format** ([export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): mods exported
   by the suite will carry a metadata file, `mod-metadata.almm.json` in the mod's root directory (decided 2026-10-16:
-  the game files, the preview and all the catalog's metadata). The importer must recognize such a directory before any
-  other layout, validate the file, and take the metadata from it instead of guessing it from names. Not built yet: the
-  file's exact fields are not designed.
+  the game files, the preview and all the catalog's metadata). Built 2026-10-20 (step 6, part 4 of
+  [desktop-app.md](desktop-app.md)): `MetadataFileRecognizer` runs on every directory before the other recognizers, and
+  a directory with the file is the mod it describes (`ModLayout.MetadataFile`), with every other file in it left out
+  (`ImportIssueReason.NotInMetadataFile`). It is the one place the planner reads files in full: the listed ones, for
+  their hashes. A broken file makes the directory an invalid mod, and what changed since the export asks for the user's
+  check; the details are in the backlog item. Tested in `OwnFormatTests`.
 - The public shape of the plan is fixed (2026-10-02): `ImportPlanner`, `ImportPlan`, `ProposedMod`, `ProposedFile`,
   `ImportIssue` and the enums `ModLayout`, `ManualReviewReason`, `ImportIssueKind` and `ImportIssueReason`;
   `ImportPlanner` is in `AzurLaneModManager/Shared/AzurLaneModManager.Importing/Planning/`, the rest in `Models/Planning/` (see "Code structure").
   The design's "findings" are `ImportIssue`s in the code.
 - ~~What happens to `IModFolderFormat` and the two formats~~: removed 2026-10-06. The test `import` command moved out of
-  the Api into `AzurLaneModManager.Api.PrototypingApp` and uses the planner; its `--game-directory` and `--category`
-  options stand in for the review of loose backgrounds, which the old `loading-backgrounds` format simply assumed were
-  in `loadingbg`.
+  the Api into `AzurLaneModManager.Api.PrototypingApp` and uses the planner. Its `--game-directory` and `--category`
+  options, which stood in for the review of loose backgrounds, went on 2026-10-22, when bundles started naming their
+  own game paths.
 - The game's own hash manifest ([game-hash-manifest-files.md](Backlog/game-hash-manifest-files.md)) could later confirm
-  that a target path exists in the game, and give a loose bundle its game directory. Not now.
-- **Reading the bundles themselves** (user, 2026-09-29, later): the files are Unity AssetBundles, which .NET can read,
-  for example with AssetsTools.NET, the library behind UABEA (the "Avalonia" edition of UABE, named after its Avalonia
-  UI). A bundle names the assets inside it with their paths in the game, so it could tell a loose bundle's game directory,
-  which ship and skin it belongs to, and hold images for a preview. That would make decision 3's "ask the user" rare and
-  could make dump splitting exact. Not now. First check that the game's bundles can be read at all (Azur Lane may
-  compress or protect them), then decide whether the importer reads contents. That would change decision 5, "names and
-  sizes only".
-  - A case for it (user, 2026-10-02): a loose bundle (scenario 4's `beianpudunii_2`; since 2026-10-04 every loose
-    bundle, see decision 3). The planner cannot know its game directory, and so not its category either: it proposes the mod
-    with an empty category and `ManualReviewReason.GameDirectoryUnknown`, and the user picks the directory. Reading the bundle
-    would give both.
+  that a target path exists in the game. Not now.
+- ~~**Reading the bundles themselves**~~: built 2026-10-22
+  ([game-file-from-bundle-contents.md](Backlog/game-file-from-bundle-contents.md)). The planner reads every bundle
+  through AssetsTools.NET (step 2 of "How it works"): its game path places it and names its skin, so a loose bundle needs
+  no review and dump splitting goes by the bundles' own names. Decision 5 changed with it.

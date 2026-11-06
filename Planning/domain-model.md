@@ -20,27 +20,37 @@ not in Mods. Same separation already used for the Shizuku file-access interfaces
 shape, the app-specific project wires it to real storage.
 
 **Built 2026-09-25:** the models are in `AzurLaneModManager.Mods` (`Mod`, `ModFile`, `ModInstallState`,
-`ModInstallStatus`; `Characters/`: `Character`, `CharacterSkin`, `SkinFile`; in Core until 2026-10-07). The phone's persistence is its own
+`ModInstallStatus`; in Core until 2026-10-07). The phone's persistence is its own
 project, `AzurLaneModManager.Mods.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
 Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-09-26) `ModDraftStore` those of the drafts;
 both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
 root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
 cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choices made while building it:
 - The install state is a separate class, referenced from `Mod.InstallState` (one per mod). It stores a `Status`
-  of `NotInstalled` / `Installed` / `Installing` / `Uninstalling` / `BrokenInstall` / `NoLongerApplied` - nothing
-  else (an earlier `DesiredInstalled` field and a derived "Pending" status were removed 2026-09-27: nothing ever
-  read them once the install state became phone-only and atomic, see decision 1 below).
+  of `NotInstalled` / `Installed` / `Installing` / `Uninstalling` / `BrokenInstall` / `NoLongerApplied` (an earlier
+  `DesiredInstalled` field and a derived "Pending" status were removed 2026-09-27: nothing ever read them once the
+  install state became phone-only and atomic, see decision 1 below), and since 2026-10-22 the files the last install
+  wrote into the game (`InstalledModFile`: path, hash, length; schema version 7).
 - Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
   for the Api's conflict counter.
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
-  an open item. Until then a schema version (`ModCatalogDatabase.SchemaVersion`, stored in SQLite's `user_version`)
-  guards against a database made by another version: the Api refuses to start and says to delete the database and
-  import again, the phone recreates its database (it is only a copy of the Api's catalog).
+  an open item. Until then a schema version guards against a database made by another version: the Api refuses to
+  start and says to delete the database and import again, the phone recreates its database (it is only a copy of the
+  Api's catalog, except for the install state, which is lost then; see
+  [Backlog/keep-install-state-across-schema-changes.md](Backlog/keep-install-state-across-schema-changes.md)). Since 2026-10-18 every database of the apps works this way through the shared
+  `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase` derives from): the kinds
+  and their versions are kept together in `DatabaseSchemas`, and the SQLite header records both, the kind as its
+  `application_id` and the version as its `user_version`. A file of another kind is never touched, only refused, so a
+  setting that points one app at another's database cannot cost it. Each database's tests record a fingerprint of its tables (EF's create
+  script) with its version, and fail when the tables change without a new version.
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 - **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length
   stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from
-  the abstract `ModMetadata` (id, name, description, authors, source, category, sub-category, ship, tags, imported-at), so the
-  description exists once. The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
+  the abstract `ModMetadata` (id, imported-at, and the details), so the
+  description exists once.
+  The details (name, description, authors, source, category, sub-category, ships, tags) are the abstract `ModDetails` (since 2026-11-06), which `ModMetadata`, `ModDraftStart`, `ModEditStart` and `ModMetadataFile` extend; `CopyDetailsFrom` copies them from one to another.
+  It is not part of EF Core's model, which puts its columns last; tables created before keep their order, which makes no difference, as columns are found by name.
+  The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
   `Mod` itself would make every query for mods return drafts too, because EF queries cover the whole hierarchy whatever the
   tables are. Committing turns a draft into a `Mod` with the same id in one transaction (`ModDraftStore.CommitDraftAsync`, the only place
   where the two stores meet; see [api.md](api.md)). This was
@@ -60,12 +70,18 @@ A single importable mod, made of one or more target files.
 - `HasPreviewImage` (bool) - whether a preview image exists for this mod. The image itself is fetched
   separately (see below and [mobile-api-contract.md](mobile-api-contract.md)), same reasoning as `ModFile`
   content: keeps the catalog listing cheap, and a mod without one yet is valid (older/incomplete imports).
+- `HasCardImage` (bool) - whether a card image exists: the card's part of the preview as a small square image of its
+  own, which the libraries' cards show instead of the whole preview (see "Preview image" below). Only with a preview.
+- `PreviewPlacement` (`ModPreviewPlacement`) - how the preview is placed: the card's centre point and zoom, and the
+  details page's zoom (see "Preview image" below). Stored as columns of the mod's own row.
 - `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
-  `"skin"`, `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a
-  file gets written.
-- `SubCategory` (optional, free-form string) - narrows the category; for skins it is how the skin is animated:
-  `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
-- `CharacterOrShip` (optional, free text - e.g. "Amagi")
+  `"skin"`, `"story-painting"` (a story character that is no ship; its files go where a skin's go),
+  `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a file gets written.
+- `SubCategory` (optional, free-form string) - narrows the category; for skins and story paintings it is how the
+  painting is animated: `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
+- `ShipIds` (list of the game's ship ids, see "Ships" below) - the ships the mod is for, each once: exactly one for a
+  skin (the import review insists on it), any number for other mods (the ships a loading screen shows). Its names come
+  from the ships of the app that shows it: English, else Japanese, else "Ship 30311".
 - `Tags` (list of strings)
 - `ImportedAt`
 - `LastChangedAt` (UTC timestamp) - when the mod's metadata or files last changed, on whichever side made the
@@ -73,6 +89,8 @@ A single importable mod, made of one or more target files.
 - `Files` - list of `ModFile`, the files it actually replaces. A mod is rarely just one file: a "skin" is a
   combination of multiple bundles of different types (e.g. a `live2d` bundle plus a `spinepainting` one together).
   A future loading-screen mod might replace one or two files somewhere else entirely in the game's files.
+- `UnusedFiles` - list of `ModUnusedFile`, the files that came with the mod but are never installed (see "Unused
+  files" below).
 
 ## ModFile
 
@@ -106,6 +124,15 @@ Actual file bytes are **never** embedded in this metadata - they're fetched sepa
 [mobile-api-contract.md](mobile-api-contract.md)), since a mod's files can be tens of megabytes and the
 catalog listing needs to stay cheap to fetch.
 
+## Unused files
+
+Built 2026-10-28 (mod catalog schema 10; see
+[Backlog/export-and-import-own-format.md](Backlog/export-and-import-own-format.md)): a `ModUnusedFile` is a file that
+came with a mod but is never written to the game, such as a note, another image, an archive, or a bundle the mod cannot
+use. It is kept so an export gives back everything the mod came with. It has an `Id`, its `Path` inside the mod's
+directory as it came (`notes/readme.txt`), and its `ContentHash` and `ContentLength`. A draft announces them as
+`ModDraftUnusedFile`s, which have no hash and length until they have arrived, as a `ModDraftFile` has none.
+
 ## Preview image
 
 Not a `ModFile` - it's never written to the game, so it doesn't belong in `Mod.Files`. One image per `Mod`
@@ -114,50 +141,40 @@ fetched via a dedicated endpoint keyed by the mod's own `Id` (see
 [mobile-api-contract.md](mobile-api-contract.md)), stored the same way as mod files in the Api's data
 directory (see [api.md](api.md)'s "Mod file storage" section).
 
-## Character catalog (for skin mods)
+**Placement and the card image** (2026-10-20, set in the desktop app's preview editor, see
+[Backlog/preview-image-display-settings.md](Backlog/preview-image-display-settings.md)): `ModPreviewPlacement` holds
+the card's centre point (`CardCenterX`, `CardCenterY`, fractions of the image from 0 to 1) and zoom (`CardZoom`), and
+the details page's zoom (`DetailsZoom`); a zoom goes from 1 (the image just fills its frame) to 5. Until the user sets
+them, the image is centred at a zoom of 1. The card's frame is the same square everywhere, so its part of the image is
+also kept as a small image of its own, the card image (`card.<extension>` next to the preview), which the cards show
+instead of decoding the full-size preview. The placement and the card image belong to the preview: a new preview starts
+centred, and its old card image goes.
 
-For skin mods - whether they rework a character's default appearance or an alternate skin - the app should
-*know* the character/skin -> bundle-file mapping itself, not just infer it after the fact from whatever
-`TargetPath` a particular imported mod happens to declare. Decided 2026-09-23 (user): this needs to be real
-reference data.
+## Ships (for skin mods)
 
-### Character
+For skin mods - whether they rework a ship's default appearance or an alternate skin - the app should *know* the
+game's ships and skins itself, not just infer them from whatever `TargetPath` an imported mod happens to declare.
+Decided 2026-09-23 (user): this needs to be real reference data.
 
-- `Id` (Guid)
-- `Name` - e.g. "Amagi"
-- `Skins` - list of `CharacterSkin`
+The first draft (`Character`, `CharacterSkin` and `SkinFile` with Guid ids, in the mod catalog, and an optional
+`ModFile.SkinFileId`) was never filled, and was removed on 2026-10-23 (catalog schema 8): the ships are reference data
+that is replaced as a whole when the game adds ships, so they get a database of their own, keyed by the game's own ids
+([Backlog/ships-reference-data.md](Backlog/ships-reference-data.md)).
 
-### CharacterSkin
+Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalog"):
 
-- `Id` (Guid)
-- `CharacterId`
-- `Name` - e.g. `"Default"`, `"Throne of Fallen Petals (CV)"`. The base/vanilla appearance is modeled as a
-  skin too, not a special case - a mod reworking a character's default look is still "a skin mod for this
-  `CharacterSkin`", same shape as an alternate-skin mod.
-- `Files` - list of `SkinFile`, the game's own canonical bundle files that make up this skin.
+- `Ship`: the game's id (its ship group, such as 30311 for Takao), `EnglishName`, `JapaneseName` (either may be missing
+  for a ship not on that server) and `Skins`. A variant such as Amagi (CV) is a ship of its own.
+- `ShipSkin`: the game's id (such as 303114), `ShipId`, `PaintingKey` (the name the game's bundles use, such as
+  `gaoxiong_4`; unique), `Kind` (`ShipSkinKind`: `Default`, `Skin`, `Oath`, `Retrofit`), `EnglishName`, `JapaneseName`,
+  `Features` (`ShipSkinFeature`: what the game says the skin has, such as `Live2D` or `DualForm`) and `MainPaintingKey`
+  (on the second key of a skin the game lists under two keys, such as a Dual-Form skin), and `HasSpineOffset` (the sign of a
+  Spine painting on a skin the game gives no features, see `FetchableResources/ships.json.shape.md`). The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
+  kind.
 
-### SkinFile
-
-- `Id` (Guid)
-- `TargetPath` - relative to the game's files root, same shape as `ModFile.TargetPath` (e.g.
-  `AssetBundles/live2d/tiancheng_cv_2`). This is the reference mapping itself: "this path is Amagi's CV
-  skin's live2d bundle", true independent of whether any mod currently touches it.
-
-### The link: `ModFile.SkinFileId`
-
-`ModFile` gains an optional `SkinFileId` (Guid?) - set when that file replaces a known character skin
-bundle, null for mods that aren't skins (loading screens, etc.). This is what makes the mapping something
-the app *knows*: a skin mod's files point at real `SkinFile` entries, rather than the relationship only
-existing implicitly because a mod's own declared `TargetPath` happens to match.
-
-**Open, not decided:** now that `Character` is a real entity, `Mod.CharacterOrShip` as free text sits
-oddly next to it (typos, `"Amagi"` vs `"amagi"` not matching, etc.). Natural follow-on is
-`Mod.CharacterId: Guid?` instead - resolvable even before every one of a mod's files has a precise
-`SkinFileId` link, since populating the skin catalog itself is a separate effort (see
-[use-cases-and-epics.md](use-cases-and-epics.md)). Not decided yet, just falls out of this change.
-(User, 2026-10-04: `CharacterOrShip` may well be unnecessary: characters and ships can be added to the database later
-and a mod would reference them by id. Not needed now. Today the importer fills `CharacterOrShip` only from the part of
-a mod directory's name before " - ", see [importer.md](importer.md).)
+Decided 2026-10-23 (user): a mod refers to its ships by id only (`Mod.ShipIds`), in place of the free-text
+`CharacterOrShip` it had until then (mod catalog schema 9). The importer finds a skin's ship from its bundles' names (see
+[importer.md](importer.md)); a mod refers to a ship, not to one of its skins.
 
 ## Change tracking and conflicts
 
@@ -218,9 +235,14 @@ progress instead of a stale value):
   the files that did get written). A single boolean can't express this.
 - **No longer applied** - the game updated and replaced a bundle the mod had written. Detected by a cheap
   check (see below), not a full hash scan.
+- **Installed - outdated** (built 2026-10-22; not a stored status but worked out by the phone) - the mod is installed,
+  but its files changed since (an edit on the Api, brought over by a sync), so the game still has the version that was
+  installed. The install state's record of the written files differs from the mod's files by path or hash; an edit of
+  only the details does not count. Installing it again takes out the files the edit removed and writes the new version.
 
 **Detecting a game update (built 2026-09-27, on the phone only):** the size and hash of the mod's file(s) on disk are
-compared against what the mod says it wrote; a mismatch (or a missing file) means "no longer applied". Run once for
+compared against what its install wrote (since 2026-10-22 the recorded files, so an edit since does not count as a
+game update); a mismatch (or a missing file) means "no longer applied". Run once for
 every installed mod whenever the library page opens. (The `mod-detection-via-ownership` memory's idea - telling a
 modded file from a genuine one by which uid wrote it - was considered but this is what got built; ownership is still a
 useful signal for other purposes, and Azur Lane's own `hashes*.csv` manifest files, found 2026-09-27, are a further

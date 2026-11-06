@@ -2,6 +2,7 @@ using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;
 
@@ -125,7 +126,7 @@ public sealed class InstallTests
     {
         await using ModInstallerFixture fixture = new ModInstallerFixture();
         Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
-        string localPath = fixture.LocalModStorageService.GetFilePath(mod, mod.Files[1]);
+        string localPath = fixture.LocalModStorage.GetFilePath(mod, mod.Files[1]);
         File.WriteAllBytes(localPath, [1]);
 
         await Assert.ThrowsAsync<ModNotFullySyncedException>(() => fixture.InstallAsync(mod));

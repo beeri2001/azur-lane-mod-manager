@@ -49,8 +49,8 @@ scenarios in [../importer.md](../importer.md)); they pass since the importer was
 [importer-format-detection.md](importer-format-detection.md)).
 
 `ModInstaller` is covered since 2026-10-06 (now `AzurLaneModManager.MobileApp.ModInstall.Tests`, 51 tests). To make that
-possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorageService` (was
-the static `LocalModStorage`), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
+possible, the ModInstall project is plain `net10.0` now: the phone's copy of the mods is `LocalModStorage` (a
+static class until 2026-10-06, now an instance service), which gets its directory from the app (`FileSystem.AppDataDirectory/ModLibrary`) and a
 temporary directory in the tests. The tests run the real installer over a real catalog database, with the game's files
 (`FakeGameFileSystem`, in memory, with failures, changes behind the installer's back and held writes), the process check
 and the launcher faked:
@@ -63,7 +63,7 @@ and the launcher faked:
   as busy, a removed mod's gate forgotten, two replace-installs of the same mods, a mod being uninstalled as a conflict
 - `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
   installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
-- `LocalModStorageService`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
+- `LocalModStorage`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
   too, until the texts moved into the MobileApp on 2026-10-08, where a plain `net10.0` test project cannot reach them
 
 Writing them found a race between two replace-installs, since fixed, see
@@ -72,7 +72,7 @@ installed (byte for byte, written by Shizuku as root) and uninstalled from its c
 
 The sync is covered since 2026-10-07 (`AzurLaneModManager.MobileApp.ModSync.Tests`, 25 tests,
 [task plan](../Tasks/tests-mod-sync.md)). The ModSync project became plain `net10.0` for it: discovery is reached through
-`IApiDiscovery` (in `AzurLaneModManager.ApiContract.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
+`IApiDiscovery` (now in `AzurLaneModManager.ApiSearch`), the app gives the sync its `HttpClient`, and the sync reports
 facts (`ModSyncStatus`) instead of text. The tests run the real `ModSyncService` against the real Api in-process
 (`ApiTestHost`), with the phone's catalog and its copy of the mods in temporary directories, discovery faked, and a
 `FaultInjectingHandler` between the two that breaks the requests a test names (an error status, an unreachable Api as

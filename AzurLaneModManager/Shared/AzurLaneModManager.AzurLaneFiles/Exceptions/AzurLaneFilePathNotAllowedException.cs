@@ -1,7 +1,8 @@
 namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
-/// The path is not inside the area the file operations are allowed to touch. Nothing was attempted.
+/// The path is not inside the area the file operations are allowed to touch.
+/// Nothing was attempted.
 /// </summary>
 public sealed class AzurLaneFilePathNotAllowedException : AzurLaneFileAccessException
 {

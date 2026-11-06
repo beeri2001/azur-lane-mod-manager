@@ -1,11 +1,12 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The colours all the apps share, as hex codes ("#RRGGBB", or "#AARRGGBB" with transparency), so any app
-/// can turn them into its own colour type. Colours that belong together are in a group of their own. Colours that differ
-/// between the light and dark theme come as a Light and a Dark pair.
+/// The colours all the apps share, as hex codes ("#RRGGBB", or "#AARRGGBB" with transparency), so any app can turn them into its own colour type.
+/// Colours that belong together are in a group of their own.
+/// Colours that differ between the light and dark theme come as a Light and a Dark pair.
 /// </summary>
 public static class AppPalette
 {
@@ -15,15 +16,12 @@ public static class AppPalette
         public const string OnAccent = "#FFFFFF";
         public const string NavigationBar = "#FFFFFF";
 
-        // The text on a page, and the hint in an empty text field. Set explicitly (not left to the platform's defaults) so they
-        // change together with the theme while the app is open.
+        // The text on a page, and the hint in an empty text field.
+        // Set explicitly (not left to the platform's defaults) so they change together with the theme while the app is open.
         public const string BodyLight = "#1F2933";
         public const string BodyDark = "#F1F3F5";
         public const string PlaceholderLight = "#7A8593";
         public const string PlaceholderDark = "#9AA3AE";
-
-        public const string ChipLight = "#1F2933";
-        public const string ChipDark = "#F1F3F5";
     }
 
     /// <summary>Install statuses: the same colour wherever a status shows.</summary>
@@ -34,6 +32,9 @@ public static class AppPalette
         public const string Warning = "#EF6C00";
         public const string Problem = "#C62828";
         public const string NotInstalled = "#616161";
+
+        /// <summary>Something new the user may take or leave, such as a newer version: no problem, so not a warning colour.</summary>
+        public const string Available = "#0288D1";
     }
 
     /// <summary>Shizuku states.</summary>
@@ -61,21 +62,24 @@ public static class AppPalette
         public const string Dynamic = "#87CEEB";
         public const string Live2D = "#F48FB1";
 
+        /// <summary>How see-through the tint of a mod's subtype behind its name is, on a card or in a list (0 to 1).</summary>
+        public const float TintAlpha = 0.22f;
+
+        private static readonly Dictionary<SkinSubType, string> ColorsBySubType = new Dictionary<SkinSubType, string>
+        {
+            [SkinSubType.Static] = Static,
+            [SkinSubType.Dynamic] = Dynamic,
+            [SkinSubType.Live2D] = Live2D
+        };
+
         /// <summary>
         /// The colour of a skin subtype.
         /// </summary>
         public static string For(SkinSubType subType) =>
-            subType switch
-            {
-                SkinSubType.Static => Static,
-                SkinSubType.Dynamic => Dynamic,
-                SkinSubType.Live2D => Live2D,
-                _ => Filter.All
-            };
+            ColorsBySubType[subType];
 
         /// <summary>
-        /// The colour of a stored subtype (<see cref="ModMetadata.SubCategory"/>); one that is not a known skin subtype gets the
-        /// neutral filter colour.
+        /// The colour of a stored subtype (<see cref="ModDetails.SubCategory"/>); one that is not a known skin subtype gets the neutral filter colour.
         /// </summary>
         public static string For(string? subType) =>
             SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) ? For(knownSubType) : Filter.All;
@@ -102,8 +106,8 @@ public static class AppPalette
         public const string CardDark = "#23272E";
 
         /// <summary>
-        /// Behind a mod's preview image on its card: a quiet grey, slightly darker than the card, so an image that does not
-        /// fill the area sits on a neutral background instead of a random colour.
+        /// Behind a mod's preview image on its card: a quiet grey, slightly darker than the card, so an image that does not fill the area sits on a neutral background
+        ///  instead of a random colour.
         /// </summary>
         public const string PreviewLight = "#E4E7EC";
         public const string PreviewDark = "#30353D";
@@ -119,8 +123,7 @@ public static class AppPalette
         public const string PopupBackdrop = "#80000000";
 
         /// <summary>
-        /// A window that floats above the page, such as the progress window: lighter than the page in the dark theme, and
-        /// lifted from it by a shadow in the light theme.
+        /// A window that floats above the page, such as the progress window: lighter than the page in the dark theme, and lifted from it by a shadow in the light theme.
         /// </summary>
         public const string FloatingLight = "#FFFFFF";
         public const string FloatingDark = "#1E2530";
@@ -148,8 +151,8 @@ public static class AppPalette
     }
 
     /// <summary>
-    /// The mod details page, which lies over the mod's preview image. It looks the same in the light and the dark
-    /// theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
+    /// The mod details page, which lies over the mod's preview image.
+    /// It looks the same in the light and the dark theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
     /// </summary>
     public static class Details
     {
@@ -158,7 +161,6 @@ public static class AppPalette
 
         /// <summary>The darkening over the image, from not at all to almost covering it.</summary>
         public const string ScrimClear = "#00121212";
-        public const string ScrimFaint = "#26121212";
         public const string ScrimLight = "#59121212";
         public const string ScrimStrong = "#D1121212";
         public const string ScrimFull = "#F0121212";
@@ -181,6 +183,67 @@ public static class AppPalette
         /// <summary>The card that says what stopped an install, and its warning icon.</summary>
         public const string ProblemCard = "#F03A2A1A";
         public const string ProblemIcon = "#FFB74D";
+
+        /// <summary>A text field on a card (the desktop's editing of a mod), darker than the card.</summary>
+        public const string Field = "#1B1E23";
+        /// <summary>The bar along the bottom that says what changed, with Discard and Save.</summary>
+        public const string ChangesBar = "#1A2A44";
+        /// <summary>The dot in that bar, and the text of its Discard button.</summary>
+        public const string ChangesDot = "#42A5F5";
+        public const string ChangesSecondaryText = "#B7C3D3";
+        /// <summary>The card with the button that deletes the mod: tinted red, as the changes bar is tinted blue.</summary>
+        public const string DeleteCard = "#3A1C20";
+
+        /// <summary>The preview editor (desktop, a page of the details' look): the area its frames lie on.</summary>
+        public const string EditorCanvas = "#0B0C0E";
+        /// <summary>The panel beside it with the whole image and the phone's views.</summary>
+        public const string EditorPanel = "#181A1F";
+        /// <summary>The line around a frame, and the part of the whole image the card shows.</summary>
+        public const string EditorFrame = ChangesDot;
+        /// <summary>The tabs' track.</summary>
+        public const string EditorTabs = "#23272E";
+    }
+
+    /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>
+    public static class Sidebar
+    {
+        public const string BackgroundLight = "#F2F4F7";
+        public const string BackgroundDark = "#181B20";
+
+        /// <summary>The background, see-through: the end of a fade out of the sidebar (the desktop's mod details).</summary>
+        public const string BackgroundClearLight = "#00F2F4F7";
+        public const string BackgroundClearDark = "#00181B20";
+
+        /// <summary>The text and icon of a section that is not the chosen one.</summary>
+        public const string ItemTextLight = "#3E4C59";
+        public const string ItemTextDark = "#C3CAD3";
+
+        /// <summary>The box at the bottom with the mod server's state.</summary>
+        public const string StatusLight = "#E6EAF0";
+        public const string StatusDark = "#1F2329";
+
+        /// <summary>How see-through the accent behind the chosen section is (0 to 1).</summary>
+        public const float SelectedTintAlpha = 0.32f;
+    }
+
+    /// <summary>
+    /// Selecting several mods in the desktop app's library: the selected card's ring and check mark, and the bar's Delete.
+    /// The bar itself is tinted as the home page's library tile (<see cref="Accent.TileLight"/>).
+    /// </summary>
+    public static class Selection
+    {
+        public const string RingLight = "#1565C0";
+        public const string RingDark = "#42A5F5";
+        /// <summary>The circle on a card that is not selected, over its preview, with a light edge.</summary>
+        public const string CheckEmpty = "#73121212";
+        public const string CheckEdge = "#F1F3F5";
+        public const string DeleteLight = "#FDE3E3";
+        public const string DeleteDark = "#38C62828";
+        public const string DeleteTextLight = "#B71C1C";
+        public const string DeleteTextDark = "#FFCDD2";
+
+        /// <summary>How visible a card that is not selected is while others are (0 to 1).</summary>
+        public const double UnselectedOpacity = 0.75;
     }
 
     public static class SecondaryButton

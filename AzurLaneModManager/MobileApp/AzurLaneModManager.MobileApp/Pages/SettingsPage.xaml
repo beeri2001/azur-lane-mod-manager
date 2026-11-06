@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<uiViews:SettingsPageBase xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
-             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsViewModel"
              Title="{x:Static texts:DisplayableText+Settings.Title}"
@@ -104,7 +103,7 @@
         <!--#endregion -->
     </ContentPage.Resources>
 
-    <ScrollView>
+    <ScrollView x:Name="SettingsScroll">
         <VerticalStackLayout Padding="16,20"
                              Spacing="10"
                              MaximumWidthRequest="520"
@@ -118,15 +117,7 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="{x:Static texts:DisplayableText+Settings.Theme}"
                            Style="{StaticResource EntryTitle}" />
-                    <Grid ColumnDefinitions="*,*,*"
-                          ColumnSpacing="8">
-                        <views:ChoiceView Grid.Column="0"
-                                          BindingContext="{Binding ThemeChips[0]}" />
-                        <views:ChoiceView Grid.Column="1"
-                                          BindingContext="{Binding ThemeChips[1]}" />
-                        <views:ChoiceView Grid.Column="2"
-                                          BindingContext="{Binding ThemeChips[2]}" />
-                    </Grid>
+                    <uiViews:ThemeChoicesView BindingContext="{Binding ThemeChoices}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -138,12 +129,12 @@
                            Style="{StaticResource EntryTitle}" />
                     <Grid ColumnDefinitions="*,*,*"
                           ColumnSpacing="8">
-                        <views:ChoiceView Grid.Column="0"
-                                          BindingContext="{Binding CardSizeChips[0]}" />
-                        <views:ChoiceView Grid.Column="1"
-                                          BindingContext="{Binding CardSizeChips[1]}" />
-                        <views:ChoiceView Grid.Column="2"
-                                          BindingContext="{Binding CardSizeChips[2]}" />
+                        <uiViews:ChoiceView Grid.Column="0"
+                                            BindingContext="{Binding CardSizeChips[0]}" />
+                        <uiViews:ChoiceView Grid.Column="1"
+                                            BindingContext="{Binding CardSizeChips[1]}" />
+                        <uiViews:ChoiceView Grid.Column="2"
+                                            BindingContext="{Binding CardSizeChips[2]}" />
                     </Grid>
                     <!-- One row of made-up cards, a column each. The row is as tall as the cards are: what the width
                          gives a card's preview, plus the text area's fixed height. So the section grows with the card
@@ -227,24 +218,93 @@
 
             <Border Style="{StaticResource SettingsCard}"
                     Padding="0">
-                <Grid ColumnDefinitions="*,Auto"
-                      ColumnSpacing="12"
-                      Padding="14">
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding OpenCreditsCommand}" />
-                    </Grid.GestureRecognizers>
-                    <VerticalStackLayout Grid.Column="0"
-                                         Spacing="2">
-                        <Label Text="{x:Static texts:DisplayableText+Settings.Credits}"
-                               Style="{StaticResource EntryTitle}" />
-                        <Label Text="{x:Static texts:DisplayableText+Settings.CreditsDetail}"
-                               Style="{StaticResource EntryDetail}" />
+                <VerticalStackLayout Spacing="0">
+                    <!--#region Updates -->
+                    <Grid x:Name="UpdatesRow"
+                          ColumnDefinitions="Auto,*"
+                          ColumnSpacing="14"
+                          Padding="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding UpdatesCard.TapCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Ellipse Grid.Column="0"
+                                 WidthRequest="10"
+                                 HeightRequest="10"
+                                 VerticalOptions="Center"
+                                 Fill="{Binding UpdatesCard.Color}" />
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Updates.Title}"
+                                   Style="{StaticResource EntryTitle}" />
+                            <Label Style="{StaticResource EntryDetail}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding UpdatesCard.State}" />
+                                        <Span Text="{x:Static texts:DisplayableText+Updates.DetailSeparator}" />
+                                        <Span Text="{Binding UpdatesCard.Hint}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Grid>
+                    <!--#endregion -->
+
+                    <!--#region Skip this version -->
+                    <!-- Only while a newer version is found. The whole row switches it; the switch only shows where it
+                         stands. -->
+                    <VerticalStackLayout Spacing="0"
+                                         IsVisible="{Binding Updates.CanSkipVersion}">
+                        <BoxView HeightRequest="1"
+                                 Margin="14,0"
+                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="12"
+                              Padding="14,8,14,8">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Updates.ToggleSkipVersionCommand}" />
+                            </Grid.GestureRecognizers>
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="2"
+                                                 VerticalOptions="Center">
+                                <Label Text="{x:Static texts:DisplayableText+Updates.SkipVersion}"
+                                       Style="{StaticResource EntryTitle}" />
+                                <Label Text="{Binding Updates.SkipVersionDetail}"
+                                       Style="{StaticResource EntryDetail}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding Updates.IsVersionSkipped, Mode=OneWay}"
+                                    InputTransparent="True"
+                                    OnColor="{x:Static theme:AppColors.AccentAction}"
+                                    VerticalOptions="Center" />
+                        </Grid>
                     </VerticalStackLayout>
-                    <Label Grid.Column="1"
-                           Style="{StaticResource EntryChevron}" />
-                </Grid>
+                    <!--#endregion -->
+
+                    <BoxView HeightRequest="1"
+                             Margin="14,0"
+                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />
+
+                    <!--#region Credits -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCreditsCommand}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Settings.Credits}"
+                                   Style="{StaticResource EntryTitle}" />
+                            <Label Text="{x:Static texts:DisplayableText+Settings.CreditsDetail}"
+                                   Style="{StaticResource EntryDetail}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Style="{StaticResource EntryChevron}" />
+                    </Grid>
+                    <!--#endregion -->
+                </VerticalStackLayout>
             </Border>
             <!--#endregion -->
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>
+</uiViews:SettingsPageBase>

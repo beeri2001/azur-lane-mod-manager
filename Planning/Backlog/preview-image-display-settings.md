@@ -1,6 +1,6 @@
 # Image display settings for the previews
 
-- **Status:** Designed (2026-10-08); the fixed card frame is built, as a square (2026-10-13, filled and centred, see [mod-card-size-setting.md](mod-card-size-setting.md)), the editor comes with the desktop app
+- **Status:** Done (2026-10-20, step 5 of the desktop app, [desktop-app.md](../desktop-app.md)): the fixed card frame is a square (2026-10-13, see [mod-card-size-setting.md](mod-card-size-setting.md)); the Api keeps the placement and a card image, the desktop app's preview editor sets them, and both apps' cards show the card image and their details pages apply the zoom; open: where the placement is stored (below)
 - **Origin:** user, 2026-09-26 ("I would like the cards and the detail page to show the preview in a manner that looks good, instead of the full image like now")
 - **Related:** [mod-card-size-setting.md](mod-card-size-setting.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [keep-scroll-position-on-reload.md](keep-scroll-position-on-reload.md)
 
@@ -86,4 +86,28 @@ use a smaller file?"
 - The full image stays: the details page shows it, with its zoom.
 - With that, the phone does not apply the card's centre point and zoom itself; the card image already is the crop.
 - Open: every mod needs a card image before anyone has edited its crop, so a default one (filled and centred) has to be
-  made by something: the import, or the phone when the preview arrives.
+  made by something: the import, or the phone when the preview arrives. Decided 2026-10-20 (user): the desktop app
+  makes a centred one whenever it sends a preview (an import, a replaced preview); a mod already on the mod server
+  shows its full preview until it gets one.
+
+## Built so far
+
+- 2026-10-20, the Api (step 5, part 1): `ModPreviewPlacement` and `HasCardImage` on a mod, the card image uploaded with
+  a draft and an edit and copied with a duplicate, `GET /mods/{id}/card-image`; a card image goes with the preview it
+  was made from ([api.md](../api.md), "The card image and the preview's placement").
+- 2026-10-20, the desktop app's card image (step 5, part 2): made with Windows' imaging whenever the app sends a
+  preview (an import, a replaced preview), at most 512 by 512, a JPEG or (with see-through pixels) a PNG; the library's
+  cards show it, and the details page applies the details zoom.
+- 2026-10-20, the editor (step 5, part 3): opened by Edit position on the preview's card of a mod's details page; the
+  Card tab (drag, the wheel and a slider to zoom, Reset) and the Details page tab (the zoom, upright and sideways), the
+  whole image with the card's part marked and the phone's small views; Save edits the mod with the placement and a new
+  card image. The redrawn mockup's layout, with a square card and a details zoom.
+- 2026-10-20, the phone (step 5, part 4): the sync downloads the card image (before the preview), the cards show it,
+  and the details page applies the zoom; checked on MuMu.
+
+## Open points
+
+- **Where the placement is stored** (user, 2026-10-20: kept like this for now): `ModPreviewPlacement` is four columns
+  of the mod's own row in `Mods` (an EF Core complex property), as every mod has exactly one and it is read and written
+  with the mod. When more per-mod display data comes, move it to a table of its own (a row per mod, by the mod's id,
+  deleted with it), which also lets a mod have none until it is set; that costs a join on every catalog read.

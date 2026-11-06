@@ -11,10 +11,25 @@ public static class ModListStatusExtensions
         [ModListStatus.Installed] = DisplayableText.Mod.StatusInstalled,
         [ModListStatus.BrokenInstall] = DisplayableText.Mod.StatusBrokenInstall,
         [ModListStatus.NoLongerApplied] = DisplayableText.Mod.StatusNoLongerApplied,
+        [ModListStatus.InstalledOutdated] = DisplayableText.Mod.StatusInstalledOutdated,
         [ModListStatus.NotFullySynced] = DisplayableText.Mod.StatusNotFullySynced,
         [ModListStatus.Installing] = DisplayableText.Mod.StatusInstalling,
         [ModListStatus.Uninstalling] = DisplayableText.Mod.StatusUninstalling,
         [ModListStatus.Unknown] = DisplayableText.Mod.StatusUnknown
+    };
+
+    private static readonly Dictionary<ModListStatus, Color> ColorsByStatus = new Dictionary<ModListStatus, Color>
+    {
+        [ModListStatus.NotInstalled] = AppColors.StatusNotInstalled,
+        [ModListStatus.Installed] = AppColors.StatusInstalled,
+        [ModListStatus.BrokenInstall] = AppColors.StatusProblem,
+        [ModListStatus.NoLongerApplied] = AppColors.StatusWarning,
+        // A newer version of the mod is news, not a problem: the earlier one still works.
+        [ModListStatus.InstalledOutdated] = AppColors.StatusAvailable,
+        [ModListStatus.NotFullySynced] = AppColors.StatusPending,
+        [ModListStatus.Installing] = AppColors.StatusPending,
+        [ModListStatus.Uninstalling] = AppColors.StatusPending,
+        [ModListStatus.Unknown] = AppColors.StatusNotInstalled
     };
 
     /// <summary>
@@ -27,12 +42,5 @@ public static class ModListStatusExtensions
     /// The colour of the status, the same on the cards and in the state filter.
     /// </summary>
     public static Color ToColor(this ModListStatus status) =>
-        status switch
-        {
-            ModListStatus.Installed => AppColors.StatusInstalled,
-            ModListStatus.NotFullySynced or ModListStatus.Installing or ModListStatus.Uninstalling => AppColors.StatusPending,
-            ModListStatus.NoLongerApplied => AppColors.StatusWarning,
-            ModListStatus.BrokenInstall => AppColors.StatusProblem,
-            _ => AppColors.StatusNotInstalled
-        };
+        ColorsByStatus[status];
 }

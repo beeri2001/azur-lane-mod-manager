@@ -14,9 +14,4 @@ public static class AzurLaneGamePaths
     /// The game's files directory: .../com.YoStarEN.AzurLane/files
     /// </summary>
     public const string GameFilesPath = $"{GamePackagePath}/{FilesSubdirectory}";
-
-    /// <summary>
-    /// The game's AssetBundles directory: .../com.YoStarEN.AzurLane/files/AssetBundles
-    /// </summary>
-    public const string AssetBundlesPath = $"{GameFilesPath}/{AzurLaneFileConstants.AssetBundlesDirectory}";
 }

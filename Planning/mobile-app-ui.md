@@ -37,7 +37,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    [central-shizuku-unavailable-handling.md](Backlog/central-shizuku-unavailable-handling.md)). Once the state becomes
    `Ready` the form can close.
    It can be dismissed: Shizuku is only required when actually touching the game's files (see Decisions).
-   **Built 2026-09-25** (`ShizukuPage`, XAML, bound to `ShizukuViewModel`, opened through `IShizukuFormLauncher` /
+   **Built 2026-09-25** (`ShizukuPage`, XAML, bound to `ShizukuViewModel`, opened through `ShizukuFormLauncher` /
    `INavigationService`) and verified on the MuMu
    emulator: opens at startup when Shizuku isn't running, follows the live state (stopping Shizuku while it
    is open switches it to "not running"), closes by itself when Shizuku becomes ready, and opens on demand
@@ -53,8 +53,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    fallback (see [architecture-overview.md](architecture-overview.md)), and a persistent "working offline
    from cache, last synced `<time>`" banner when the Api isn't currently reachable - the local SQLite cache
    means the rest of the UI should stay usable in that state, just not able to apply new changes.
-3. **Mod list (primary screen).** Reads from the local cache. Per mod: name, character/skin (if linked via
-   `ModFile.SkinFileId`) or `Category` otherwise, and install status (Not installed / Installed / Pending /
+3. **Mod list (primary screen).** Reads from the local cache. Per mod: name, ship/skin (once mods are linked
+   to the ships, see [domain-model.md](domain-model.md), "Ships") or `Category` otherwise, and install status (Not installed / Installed / Pending /
    Broken install / No longer applied - see the install states in [domain-model.md](domain-model.md)). When the
    library's check of the installed mods cannot reach the game's files, every card says "Unknown - Shizuku
    unavailable" instead, until a check succeeds (since 2026-10-15).

@@ -1,4 +1,4 @@
-using AzurLaneModManager.MobileApp.ViewModels;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.MobileApp.Pages;
 

@@ -4,24 +4,32 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// Commands that change the Api's catalog and mod library directly, while the Api does not run, to build test catalogs on
-// the PC. The apps never use them: they go through the Api's endpoints.
+// Commands that change the Api's catalog and mod library directly, while the Api does not run, to build test catalogs on the PC.
+// The apps never use them: they go through the Api's endpoints.
 const string ImportCommand = "import";
 const string RemoveCommand = "remove";
-const string GameDirectoryOption = "--game-directory=";
-const string CategoryOption = "--category=";
 
-// The import command's options; every other "--key=value" argument is a setting (such as --Storage:DataDirectory=...),
-// and the arguments without "--" are the command and its arguments.
-string[] optionArguments = args.Where(IsOption).ToArray();
-string[] settingArguments = args.Where(argument => argument.StartsWith("--") && !IsOption(argument)).ToArray();
-string[] commandArguments = args.Where(argument => !argument.StartsWith("--")).ToArray();
+// Every "--key=value" argument is a setting (such as --Storage:DataDirectory=...), and the arguments without "--" are the command and its arguments.
+IEnumerable<string> settingArgumentQuery =
+    from argument in args
+    where argument.StartsWith("--")
+    select argument;
 
-// The Api's settings in the Api's order, so both use the same catalog unless told otherwise: the Api's settings files (the
-// project reference copies them next to this program), then environment variables, then the command line.
+IEnumerable<string> commandArgumentQuery =
+    from argument in args
+    where !argument.StartsWith("--")
+    select argument;
+
+string[] settingArguments = settingArgumentQuery.ToArray();
+string[] commandArguments = commandArgumentQuery.ToArray();
+
+// The Api's settings in the Api's order, so both use the same catalog unless told otherwise: the Api's settings files (the project reference copies them next to
+//  this program), then environment variables, then the command line.
 IConfiguration configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
@@ -34,7 +42,9 @@ StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(c
 
 ServiceCollection services = new ServiceCollection();
 services.AddModCatalog(storageLocations.DatabasePath);
+services.AddShipCatalog(storageLocations.ShipDatabasePath);
 services.AddSingleton(storageLocations);
+services.AddSingleton<ModDirectoryLayout>();
 services.AddSingleton<ModLibraryStorage>();
 services.AddSingleton<ImportPlanner>();
 services.AddSingleton<ModImporter>();
@@ -49,42 +59,14 @@ else if (command == RemoveCommand)
 else
     PrintUsage();
 
-bool IsOption(string argument) =>
-    argument.StartsWith(GameDirectoryOption) || argument.StartsWith(CategoryOption);
-
-string? ReadOption(string option) =>
-    optionArguments.FirstOrDefault(argument => argument.StartsWith(option))?.Substring(option.Length);
-
 void PrintUsage()
 {
     Console.WriteLine("Usage:");
-    Console.WriteLine($"  {ImportCommand} <directory or file> [{GameDirectoryOption}<game directory> {CategoryOption}<category>]");
-    Console.WriteLine("      imports the mods the importer finds, except those that need a review; with both options, the files whose");
-    Console.WriteLine("      game directory is unknown go to that directory and their mods get that category (for example loose");
-    Console.WriteLine($"      backgrounds: {GameDirectoryOption}loadingbg {CategoryOption}loading-screen, or login-screen)");
+    Console.WriteLine($"  {ImportCommand} <directory or file>");
+    Console.WriteLine("      imports the mods the importer finds, except those that need a review");
     Console.WriteLine($"  {RemoveCommand} <mod name>");
     Console.WriteLine("      deletes a mod's files and takes it out of the catalog");
     Console.WriteLine("They use the Api's catalog; a setting such as --Storage:DataDirectory=<directory> chooses another one.");
-}
-
-// Both options or neither; null with neither. Prints what is wrong and returns false when they are not usable.
-bool TryReadGameDirectoryChoice(out GameDirectoryChoice? choice)
-{
-    string? gameDirectory = ReadOption(GameDirectoryOption);
-    string? category = ReadOption(CategoryOption);
-    choice = null;
-
-    if (gameDirectory is null && category is null)
-        return true;
-
-    if (gameDirectory is not null && category is not null)
-        choice = GameDirectoryChoice.Factory.Create(gameDirectory, category);
-
-    if (choice is not null)
-        return true;
-
-    Console.WriteLine($"{GameDirectoryOption} and {CategoryOption} go together, with a game directory (such as loadingbg) and a category (skin, loading-screen or login-screen).");
-    return false;
 }
 
 // import <directory or file>: the importer's planner recognizes the layout
@@ -98,20 +80,18 @@ async Task RunImportAsync()
 
     string path = commandArguments[1];
 
-    if (!TryReadGameDirectoryChoice(out GameDirectoryChoice? gameDirectoryChoice))
-    {
-        Environment.ExitCode = 1;
-        return;
-    }
-
     Console.WriteLine($"Importing '{path}'");
     Console.WriteLine($"  database: {storageLocations.DatabasePath}");
     Console.WriteLine($"  mod library: {storageLocations.ModLibraryDirectory}");
 
+    // The ships the Api fetched last, so each skin gets its ship; none when the Api has not fetched them yet.
+    IReadOnlyList<Ship> ships = await serviceProvider.GetRequiredService<ShipCatalogStore>().GetShipsAsync(CancellationToken.None);
+    Console.WriteLine($"  ships: {ships.Count}");
+
     ImportPlan plan;
     try
     {
-        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path);
+        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path, new ShipIndex(ships), null);
     }
     catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
     {
@@ -124,7 +104,7 @@ async Task RunImportAsync()
         PrintImportIssue(issue);
 
     storageLocations.CreateDirectories();
-    ImportReport report = await serviceProvider.GetRequiredService<ModImporter>().ImportAsync(plan, gameDirectoryChoice, new SynchronousProgress<ModImportResult>(PrintModImportResult));
+    ImportReport report = await serviceProvider.GetRequiredService<ModImporter>().ImportAsync(plan, new SynchronousProgress<ModImportResult>(PrintModImportResult));
 
     IEnumerable<Mod> importedModQuery =
         from result in report.Results
@@ -206,8 +186,8 @@ async Task RunRemoveAsync()
         return;
     }
 
-    // The files go first: when one cannot be deleted (in use, for example while a phone is downloading it) the mod stays
-    // in the catalog, so no directory is left behind without an entry, and the command can simply be run again.
+    // The files go first: when one cannot be deleted (in use, for example while a phone is downloading it) the mod stays in the catalog, so no directory is left
+    //  behind without an entry, and the command can simply be run again.
     try
     {
         serviceProvider.GetRequiredService<ModLibraryStorage>().DeleteMod(mod);

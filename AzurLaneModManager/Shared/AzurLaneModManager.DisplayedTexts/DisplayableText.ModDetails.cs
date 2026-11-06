@@ -12,6 +12,7 @@ public static partial class DisplayableText
 
         public const string Install = "Install";
         public const string Uninstall = "Uninstall";
+        public const string Update = "Update";
 
         public const string About = "About";
         public const string Authors = "Authors";
@@ -30,14 +31,13 @@ public static partial class DisplayableText
             $"{category}, {subCategory}";
 
         /// <summary>
-        /// The line under the mod's name: "Belfast · skin, live2d · 4 files", without the first part for a mod that is
-        /// not about a ship or character.
+        /// The line under the mod's name: "Belfast · skin, live2d · 4 files", without the first part for a mod that is not about any ship.
         /// </summary>
-        /// <param name="characterOrShip">The ship or character the mod is for, or null or empty when there is none.</param>
+        /// <param name="ships">The names of the ships the mod is for (<see cref="Mod.ShipNames"/>), or empty when there are none.</param>
         /// <param name="kind">The mod's type, with its subtype when it has one (<see cref="Kind"/>).</param>
         /// <param name="fileCount">The number of files (<see cref="Mod.FileCount"/>).</param>
-        public static string Summary(string? characterOrShip, string kind, string fileCount) =>
-            string.IsNullOrEmpty(characterOrShip) ? $"{kind} · {fileCount}" : $"{characterOrShip} · {kind} · {fileCount}";
+        public static string Summary(string ships, string kind, string fileCount) =>
+            string.IsNullOrEmpty(ships) ? $"{kind} · {fileCount}" : $"{ships} · {kind} · {fileCount}";
 
         /// <summary>
         /// What the files row says while the list is closed: "4 game files".

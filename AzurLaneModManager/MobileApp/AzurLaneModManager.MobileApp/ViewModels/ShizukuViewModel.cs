@@ -9,8 +9,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The single place for everything Shizuku: shows where the connection stands and offers the action for it. The form
-/// closes by itself when Shizuku becomes ready, and can always be dismissed.
+/// The single place for everything Shizuku: shows where the connection stands and offers the action for it.
+/// The form closes by itself when Shizuku becomes ready, and can always be dismissed.
 /// </summary>
 public sealed class ShizukuViewModel : ViewModelBase
 {
@@ -72,8 +72,8 @@ public sealed class ShizukuViewModel : ViewModelBase
         _shizukuService = shizukuService;
         _navigationService = navigationService;
 
-        ActionCommand = CreateAsyncCommand("Doing the Shizuku action", DoActionAsync);
-        CloseCommand = CreateAsyncCommand("Closing the Shizuku form", CloseAsync);
+        ActionCommand = CreateAsyncCommand(DisplayableText.Actions.Shizuku.DoAction, DoActionAsync);
+        CloseCommand = CreateAsyncCommand(DisplayableText.Actions.Shizuku.Close, CloseAsync);
 
         ShowState(_shizukuService.State);
         _shizukuService.StateChanged += OnShizukuStateChanged;

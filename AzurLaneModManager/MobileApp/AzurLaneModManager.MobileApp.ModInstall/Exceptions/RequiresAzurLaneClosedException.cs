@@ -3,8 +3,7 @@ using AzurLaneModManager.AzurLaneFiles;
 namespace AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
 /// <summary>
-/// Thrown wherever Azur Lane is expected to be closed (<see cref="IAzurLaneGameProcessChecker.IsGameRunningAsync"/>
-/// via <see cref="ModInstaller"/>) but is running.
+/// Thrown wherever Azur Lane is expected to be closed (<see cref="IAzurLaneGameProcessChecker.IsGameRunningAsync"/> via <see cref="ModInstaller"/>) but is running.
 /// </summary>
 public sealed class RequiresAzurLaneClosedException : Exception
 {

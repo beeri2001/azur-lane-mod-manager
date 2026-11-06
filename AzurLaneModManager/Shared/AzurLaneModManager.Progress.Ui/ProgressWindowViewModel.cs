@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
@@ -7,9 +8,9 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>
-/// The floating progress window that every page shows: the running jobs from the <see cref="IProgressService"/>, one entry
-/// each. It appears by itself when a job starts and can be minimised to a small pill, which a new job leaves minimised. A
-/// job that ended shows as done for a moment before its entry leaves.
+/// The floating progress window that every page shows: the running jobs from the <see cref="IProgressService"/>, one entry each.
+/// It appears by itself when a job starts and can be minimised to a small pill, which a new job leaves minimised.
+/// A job that ended shows as done for a moment before its entry leaves.
 /// </summary>
 public sealed class ProgressWindowViewModel : ViewModelBase
 {
@@ -48,10 +49,10 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         _progressService = progressService;
         _progressTexts = progressTexts;
 
-        ExpandCommand = CreateCommand("Opening the progress window", Expand);
-        MinimiseCommand = CreateCommand("Minimising the progress window", Minimise);
+        ExpandCommand = CreateCommand(DisplayableText.Actions.Progress.OpenWindow, Expand);
+        MinimiseCommand = CreateCommand(DisplayableText.Actions.Progress.MinimiseWindow, Minimise);
         // The view model lives as long as the app, like its subscriptions, so the throttle is never disposed.
-        _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, Refresh, errorReporter);
+        _progressRefreshThrottle = new ProgressRefreshThrottle(eventBus, MainThread.BeginInvokeOnMainThread, Refresh, exception => errorReporter.Report(exception, "Showing the progress"));
         eventBus.Subscribe<ProgressChanged>(OnProgressChanged, EventDelivery.OnMainThread);
     }
 
@@ -79,9 +80,9 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         OnVisibilityChanged();
     }
 
-    // The end of a job comes with its last snapshot, which the service no longer lists: the entry shows how far the job
-    // got (a step finished just before the end may not have been refreshed yet), then finishes. A job that ended before
-    // the window showed it gets no entry.
+    // The end of a job comes with its last snapshot, which the service no longer lists: the entry shows how far the job got (a step finished just before the end may
+    //  not have been refreshed yet), then finishes.
+    // A job that ended before the window showed it gets no entry.
     private void OnProgressChanged(ProgressChanged progressChanged)
     {
         if (progressChanged.FinalSnapshot is not ProgressSnapshot finalSnapshot)

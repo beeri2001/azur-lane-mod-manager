@@ -6,7 +6,8 @@ namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 internal static class SyncAssert
 {
     /// <summary>
-    /// The sync ended as synced. Returns what it did.
+    /// The sync ended as synced.
+    /// Returns what it did.
     /// </summary>
     public static ModSyncResult Synced(ModSyncStatus status)
     {
@@ -17,7 +18,8 @@ internal static class SyncAssert
     }
 
     /// <summary>
-    /// The sync ran to its end, but some files failed. Returns what it did.
+    /// The sync ran to its end, but some files failed.
+    /// Returns what it did.
     /// </summary>
     public static ModSyncResult FilesFailed(ModSyncStatus status)
     {

@@ -21,18 +21,17 @@ public sealed class MixedModPackTests
             new ExpectedMod
             {
                 Name = "beianpudunii_2",
-                Category = "",
+                Category = "skin",
+                SubCategory = "static",
                 Layout = ModLayout.LooseBundle,
                 Source = ".",
-                ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
-                Files = [("beianpudunii_2", null)]
+                Files = [("beianpudunii_2", "AssetBundles/painting/beianpudunii_2")]
             },
             new ExpectedMod
             {
                 Name = "shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -43,7 +42,6 @@ public sealed class MixedModPackTests
                 Name = "tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -92,8 +90,7 @@ public sealed class MixedModPackTests
     }
 
     /// <summary>
-    /// A mod directory, a mod with variants, a loose game directory with two skins, a loose bundle, a nested mod-pack and a
-    /// readme, all in the tree's root.
+    /// A mod directory, a mod with variants, a loose game directory with two skins, a loose bundle, a nested mod-pack and a readme, all in the tree's root.
     /// </summary>
     internal static DirectoryTreeBuilder BuildMixedModPack() =>
         new DirectoryTreeBuilder()
@@ -103,7 +100,7 @@ public sealed class MixedModPackTests
             .Bundle("Massachusetts Party Dress/v2/painting/masazhusai_3")
             .Bundle("live2d/tiancheng_cv_2")
             .Bundle("live2d/shi_2")
-            .Bundle("beianpudunii_2")
+            .Bundle("beianpudunii_2", "painting/beianpudunii_2")
             .Bundle("More/Cheshire Party/painting/chaijun_3")
             .Text("Read me.txt");
 }

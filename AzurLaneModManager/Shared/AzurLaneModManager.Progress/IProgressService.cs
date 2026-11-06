@@ -1,13 +1,14 @@
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// Keeps the progress of the running operations, counted in steps that are planned in groups, and publishes a
-/// <see cref="ProgressChanged"/> on every change. Any UI reads the snapshots when it refreshes.
+/// Keeps the progress of the running operations, counted in steps that are planned in groups, and publishes a <see cref="ProgressChanged"/> on every change.
+/// Any UI reads the snapshots when it refreshes.
 /// </summary>
 public interface IProgressService
 {
     /// <summary>
-    /// Start an operation and return its root group. Dispose it to end the operation, also when the work failed.
+    /// Start an operation and return its root group.
+    /// Dispose it to end the operation, also when the work failed.
     /// </summary>
     /// <param name="kind">
     /// What the operation is, as a value of the reporting feature's own enum: a fact, which the view model turns into text.

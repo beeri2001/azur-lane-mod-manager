@@ -5,8 +5,8 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Scenarios 20, 21 and 23 of the importer design: rules about the plan as a whole. Scenario 22 (every file exactly
-/// once) is checked by <see cref="ImportPlanAssert.Matches"/> in every scenario test.
+/// Scenarios 20, 21 and 23 of the importer design: rules about the plan as a whole.
+/// Scenario 22 (every file exactly once) is checked by <see cref="ImportPlanAssert.Matches"/> in every scenario test.
 /// </summary>
 public sealed class PlanTests
 {
@@ -94,7 +94,6 @@ public sealed class PlanTests
             Name = "Amagi Mod",
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d"],
             Layout = ModLayout.ModDirectory,
             Source = source,
             ManualReviewReasons = [ManualReviewReason.NameNotUnique],

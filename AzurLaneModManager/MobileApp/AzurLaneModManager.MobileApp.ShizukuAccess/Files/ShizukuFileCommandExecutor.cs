@@ -44,10 +44,9 @@ internal sealed class ShizukuFileCommandExecutor
     }
 
     /// <summary>
-    /// Turns an exception from talking to Shizuku into the matching file access exception, the same way
-    /// <see cref="ExecuteAsync{T}"/> does for the operation it runs. For exceptions from something ExecuteAsync
-    /// already returned, such as reading further from an already-open stream, where ExecuteAsync's own catch
-    /// blocks are no longer in scope.
+    /// Turns an exception from talking to Shizuku into the matching file access exception, the same way <see cref="ExecuteAsync{T}"/> does for the operation it runs.
+    /// For exceptions from something ExecuteAsync already returned, such as reading further from an already-open stream, where ExecuteAsync's own catch blocks are no
+    ///  longer in scope.
     /// </summary>
     public Exception Translate(Exception exception)
     {

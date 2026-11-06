@@ -1,9 +1,14 @@
+using AzurLaneModManager.Api.Endpoints.Drafts;
+using AzurLaneModManager.Api.Endpoints.Edits;
+using AzurLaneModManager.Api.Endpoints.Mods;
+using AzurLaneModManager.Api.Endpoints.StaleDirectories;
+
 namespace AzurLaneModManager.Api.Endpoints;
 
 /// <summary>
-/// The catalog's endpoints: the read side used by the phone and the desktop app, the draft (upload) and delete side used by
-/// the desktop app, and the stale-directory cleanup. Each endpoint is a class of its own; this is the one place that lists them
-/// and maps them, by hand for now.
+/// The catalog's endpoints: the read side used by the phone and the desktop app, the draft (upload), edit, duplicate and delete side used by the desktop app, and
+///  the stale-directory cleanup.
+/// Each endpoint is a class of its own; this is the one place that lists them and maps them, by hand for now.
 /// </summary>
 public static class ModEndpoints
 {
@@ -14,13 +19,26 @@ public static class ModEndpoints
             new GetModsEndpoint(),
             new GetModEndpoint(),
             new GetModFileEndpoint(),
+            new GetModUnusedFileEndpoint(),
             new GetModPreviewEndpoint(),
+            new GetModCardImageEndpoint(),
             new GetModDraftsEndpoint(),
             new StartModDraftEndpoint(),
+            new UpdateModDraftEndpoint(),
             new UploadModDraftFileEndpoint(),
+            new UploadModDraftUnusedFileEndpoint(),
             new UploadModDraftPreviewEndpoint(),
+            new UploadModDraftCardImageEndpoint(),
             new CommitModDraftEndpoint(),
             new CancelModDraftEndpoint(),
+            new StartModEditEndpoint(),
+            new UploadModEditFileEndpoint(),
+            new UploadModEditUnusedFileEndpoint(),
+            new UploadModEditPreviewEndpoint(),
+            new UploadModEditCardImageEndpoint(),
+            new CommitModEditEndpoint(),
+            new CancelModEditEndpoint(),
+            new DuplicateModEndpoint(),
             new DeleteModEndpoint(),
             new GetStaleDirectoriesEndpoint(),
             new DeleteStaleDirectoriesEndpoint()

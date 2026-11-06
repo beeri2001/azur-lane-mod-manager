@@ -1,22 +1,34 @@
 using System.ComponentModel;
 using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Services;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The details of one mod: what the catalog knows about it, its state with a button to install or uninstall it, and,
-/// when something stopped that, what the problem is. When the problem is that other installed mods use the same game
-/// files, the page offers to replace them.
+/// The details of one mod: what the catalog knows about it, its state with a button to install or uninstall it, and, when something stopped that, what the problem is.
+/// When the problem is that other installed mods use the same game files, the page offers to replace them.
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
+    // What the install button does in a status, when it is not to install.
+    private static readonly Dictionary<ModListStatus, string> InstallButtonTextsByStatus = new Dictionary<ModListStatus, string>
+    {
+        [ModListStatus.Installed] = DisplayableText.ModDetails.Uninstall,
+        [ModListStatus.InstalledOutdated] = DisplayableText.ModDetails.Update
+    };
+
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
+    private readonly ShipService _shipService;
+    private readonly ShipNameFormatter _shipNameFormatter;
     private readonly AsyncRelayCommand _toggleInstallCommand;
+    private readonly AsyncRelayCommand _uninstallCommand;
     private ModListItem? _item;
     private string? _problem;
     private IReadOnlyList<Mod> _conflicts = [];
@@ -55,7 +67,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool HasProblem => _problem is not null;
 
     /// <summary>
-    /// The line under the name: the ship or character, the kind of mod and the number of files.
+    /// The line under the name: the ships, the kind of mod and the number of files.
     /// </summary>
     public string Summary
     {
@@ -121,7 +133,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the list of game files shows under the files row. Closed each time a mod is shown.
+    /// Whether the list of game files shows under the files row.
+    /// Closed each time a mod is shown.
     /// </summary>
     public bool IsFileListOpen
     {
@@ -130,19 +143,25 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the page offers to replace the installed mods that are in the way. While it does, the plain install
-    /// button is left out: installing needs that answer first.
+    /// Whether the page offers to replace the installed mods that are in the way.
+    /// While it does, the plain install button is left out: installing needs that answer first.
     /// </summary>
     public bool CanReplace => _conflicts.Count > 0;
 
     public bool IsInstallButtonVisible => _conflicts.Count == 0;
 
     /// <summary>
-    /// "Uninstall" for an installed mod, "Install" for every other state.
+    /// "Uninstall" for an installed mod, "Update" for one that changed since it was installed, "Install" for every other state.
     /// </summary>
-    public string InstallButtonText => _item is not null && _item.Status == ModListStatus.Installed
-        ? DisplayableText.ModDetails.Uninstall
-        : DisplayableText.ModDetails.Install;
+    public string InstallButtonText => _item is null
+        ? DisplayableText.ModDetails.Install
+        : InstallButtonTextsByStatus.GetValueOrDefault(_item.Status, DisplayableText.ModDetails.Install);
+
+    /// <summary>
+    /// Whether the page has a separate uninstall button: only for a mod that changed since it was installed, whose install button updates it.
+    /// It stays while the page offers to replace other mods, as an update that is in their way can still be taken out.
+    /// </summary>
+    public bool IsUninstallButtonVisible => _item is not null && _item.Status == ModListStatus.InstalledOutdated;
 
     public string ReplaceText
     {
@@ -151,10 +170,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Install the mod, or uninstall it when it is installed. Cannot run while the mod is being installed or
-    /// uninstalled, or while Azur Lane is not installed.
+    /// Install the mod, or uninstall it when it is installed.
+    /// Cannot run while the mod is being installed or uninstalled, or while Azur Lane is not installed.
     /// </summary>
     public ICommand ToggleInstallCommand => _toggleInstallCommand;
+
+    /// <summary>
+    /// Uninstall the mod, next to the update of a mod that changed since it was installed.
+    /// Cannot run while the mod is being installed or uninstalled, or while Azur Lane is not installed.
+    /// </summary>
+    public ICommand UninstallCommand => _uninstallCommand;
 
     /// <summary>
     /// Remove the installed mods that are in the way and install this one.
@@ -171,19 +196,25 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
+        _shipService = shipService;
+        _shipNameFormatter = shipNameFormatter;
 
-        _toggleInstallCommand = CreateAsyncCommand("Installing or removing a mod", ToggleInstallAsync, CanToggleInstall);
-        ReplaceCommand = CreateAsyncCommand("Replacing installed mods", ReplaceAsync);
-        ToggleFileListCommand = CreateCommand("Showing the game files", ToggleFileList);
-        BackCommand = CreateAsyncCommand("Leaving the mod details", _navigationService.CloseModalAsync<ModDetailsViewModel>);
+        _toggleInstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, ToggleInstallAsync, CanToggleInstall);
+        _uninstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.Remove, UninstallAsync, CanToggleInstall);
+        ReplaceCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.ReplaceInstalled, ReplaceAsync);
+        ToggleFileListCommand = CreateCommand(DisplayableText.Actions.ModDetails.ShowGameFiles, ToggleFileList);
+        BackCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Leave, _navigationService.CloseModalAsync<ModDetailsViewModel>);
+
+        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
-    /// Fill the page with a mod, before it is shown. <paramref name="problem"/> is null when there is none.
+    /// Fill the page with a mod, before it is shown.
+    /// <paramref name="problem"/> is null when there is none.
     /// </summary>
     public void Show(ModListItem item, ModInstallProblem? problem)
     {
@@ -197,15 +228,32 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowProblem(problem);
         ShowInstallButton();
 
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
-        Summary = DisplayableText.ModDetails.Summary(mod.CharacterOrShip, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+        ShowSummary(mod, _shipService.Index);
         HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
         Tags = mod.Tags.ToList();
-        Files = mod.Files.Select(file => file.TargetPath).ToList();
+        IEnumerable<string> query =
+            from file in mod.Files
+            select file.TargetPath;
+
+        Files = query.ToList();
         FileCountText = DisplayableText.ModDetails.GameFileCount(mod.Files.Count);
         IsFileListOpen = false;
+    }
+
+    private void ShowSummary(Mod mod, ShipIndex ships)
+    {
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        string shipNames = _shipNameFormatter.FormatNames(mod.ShipIds, ships);
+        Summary = DisplayableText.ModDetails.Summary(shipNames, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
+    }
+
+    // New ships can name the mod's ships, which showed by id until then.
+    private void OnShipsChanged(ShipsChanged shipsChanged)
+    {
+        if (_item is not null)
+            ShowSummary(_item.Mod, shipsChanged.Index);
     }
 
     // The card changes when the mod was installed or uninstalled, also from elsewhere: the button follows it.
@@ -218,7 +266,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowInstallButton()
     {
         OnPropertyChanged(nameof(InstallButtonText));
+        OnPropertyChanged(nameof(IsUninstallButtonVisible));
         _toggleInstallCommand.RaiseCanExecuteChanged();
+        _uninstallCommand.RaiseCanExecuteChanged();
     }
 
     private void ShowProblem(ModInstallProblem? problem)
@@ -228,6 +278,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ReplaceText = _conflicts.Count == 0 ? string.Empty : DisplayableText.ModDetails.ReplaceAndInstall(DisplayableText.Common.QuotedNames(_conflicts.Select(conflict => conflict.Name)));
         OnPropertyChanged(nameof(CanReplace));
         OnPropertyChanged(nameof(IsInstallButtonVisible));
+        OnPropertyChanged(nameof(IsUninstallButtonVisible));
     }
 
     private bool CanToggleInstall() =>
@@ -240,6 +291,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
 
         ModInstallResult result = await _modInstallActions.ToggleAsync(_item);
+
+        if (result.IsDone || result.Problem is not null)
+            ShowProblem(result.Problem);
+    }
+
+    private async Task UninstallAsync()
+    {
+        if (_item is null)
+            return;
+
+        ModInstallResult result = await _modInstallActions.UninstallAsync(_item);
 
         if (result.IsDone || result.Problem is not null)
             ShowProblem(result.Problem);

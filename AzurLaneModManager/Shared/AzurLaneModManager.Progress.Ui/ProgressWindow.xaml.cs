@@ -1,31 +1,30 @@
 using AzurLaneModManager.Ui.Animations;
 using AzurLaneModManager.Ui.Theme;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>
-/// The floating progress window, laid over every page by the page template in <see cref="ProgressWindowResources"/>. Every
-/// page has its own copy, and all copies show the one <see cref="ProgressWindowViewModel"/>, so the window looks the same
-/// after navigating.
+/// The floating progress window, laid over every page by the page template in <see cref="ProgressWindowResources"/>.
+/// Every page has its own copy, and all copies show the one <see cref="ProgressWindowViewModel"/>, so the window looks the same after navigating.
 /// The view model says whether the window or the pill shows; this view slides them in and out, one after the other.
 /// </summary>
-public partial class ProgressWindow : ContentView
+public partial class ProgressWindow : Grid
 {
-    // In landscape the window sits in the bottom-right corner at this width; in portrait it spans the page.
-    private const double LandscapeWindowWidth = 340;
-    // The share of the page height the list of jobs may take before it scrolls, in either orientation.
-    private const double ListHeightShare = 0.35;
-    // How far below its place the window or pill starts when it slides in, if its height is not known yet; otherwise it
-    // starts just below the bottom of the page.
+    // How far below its place the window or pill starts when it slides in, if its height is not known yet; otherwise it starts just below the bottom of the page.
     private const double FallbackSlideDistance = 400;
 
     // Lives as long as the view and stops listening by itself while the view is off screen, so it is never disposed.
     private readonly PropertyTweener<ProgressWindowViewModel> _tweener;
+    // From the XAML's resources.
+    private readonly double _landscapeWindowWidth;
+    private readonly double _listHeightShare;
 
     public ProgressWindow()
     {
         InitializeComponent();
+
+        _landscapeWindowWidth = (double)Resources["LandscapeWindowWidth"];
+        _listHeightShare = (double)Resources["ListHeightShare"];
 
         // Set here, not inherited: inside the page template the page's own view model would be inherited instead.
         ProgressWindowViewModel viewModel = IPlatformApplication.Current!.Services.GetRequiredService<ProgressWindowViewModel>();
@@ -47,11 +46,12 @@ public partial class ProgressWindow : ContentView
 
         bool isLandscape = width > height;
         WindowBorder.HorizontalOptions = isLandscape ? LayoutOptions.End : LayoutOptions.Fill;
-        WindowBorder.WidthRequest = isLandscape ? LandscapeWindowWidth : -1;
-        EntryScrollView.MaximumHeightRequest = height * ListHeightShare;
+        WindowBorder.WidthRequest = isLandscape ? _landscapeWindowWidth : -1;
+        EntryScrollView.MaximumHeightRequest = height * _listHeightShare;
     }
 
-    // Slides up from below the page. No fading: while a view with a shadow is see-through, the shadow tints its fill.
+    // Slides up from below the page.
+    // No fading: while a view with a shadow is see-through, the shadow tints its fill.
     private static Tween CreateSlideIn(View view) =>
         new Tween(view)
             .BeforeStart(ShowBelowPage)
@@ -77,8 +77,8 @@ public partial class ProgressWindow : ContentView
         view.IsVisible = true;
     }
 
-    // Back to its place once hidden; sliding in sets its start itself. A view with a shadow that is given a translation
-    // before Android created it keeps that translation inside its shadow and shows only the shadow.
+    // Back to its place once hidden; sliding in sets its start itself.
+    // A view with a shadow that is given a translation before Android created it keeps that translation inside its shadow and shows only the shadow.
     private static void Hide(View view)
     {
         view.IsVisible = false;

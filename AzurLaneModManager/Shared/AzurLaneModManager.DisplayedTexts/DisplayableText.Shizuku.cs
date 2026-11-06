@@ -3,8 +3,8 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The Shizuku form: per state of the connection, its status, the explanation under it and the action button. Also
-    /// the short name of each state, for the other pages that show it.
+    /// The Shizuku form: per state of the connection, its status, the explanation under it and the action button.
+    /// Also the short name of each state, for the other pages that show it.
     /// </summary>
     public static class Shizuku
     {

@@ -6,16 +6,18 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
-/// Puts a synced mod into the game and takes it out again. A mod is installed by writing each of its files from the phone's
-/// own copy to its game path and reading it back to check the hash; it is removed by deleting them, which the game answers by
-/// downloading its own file again. What is installed is recorded in the mod's install state, which only the phone decides.
-/// Two mods' files never overlap by definition of "conflict" below, so their installs/removals can run at the same time;
-/// only operations that touch the *same* mod are ever serialized against each other.
+/// Puts a synced mod into the game and takes it out again.
+/// A mod is installed by writing each of its files from the phone's own copy to its game path and reading it back to check the hash; it is removed by deleting
+///  them, which the game answers by downloading its own file again.
+/// What is installed is recorded in the mod's install state, which only the phone decides.
+/// Two mods' files never overlap by definition of "conflict" below, so their installs/removals can run at the same time; only operations that touch the *same* mod
+///  are ever serialized against each other.
 /// </summary>
 public sealed class ModInstaller
 {
@@ -24,19 +26,19 @@ public sealed class ModInstaller
     private readonly IAzurLaneFileReader _fileReader;
     private readonly IAzurLaneFileWriter _fileWriter;
     private readonly ModCatalogStore _modCatalogStore;
-    private readonly LocalModStorageService _localModStorageService;
+    private readonly LocalModStorage _localModStorage;
     private readonly IGameLauncher _gameLauncher;
     private readonly IAzurLaneGameProcessChecker _gameProcessChecker;
     private readonly IEventBus _eventBus;
     private readonly IProgressService _progressService;
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _modGates = [];
 
-    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, LocalModStorageService localModStorageService, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus, IProgressService progressService)
+    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, LocalModStorage localModStorage, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus, IProgressService progressService)
     {
         _fileReader = fileReader;
         _fileWriter = fileWriter;
         _modCatalogStore = modCatalogStore;
-        _localModStorageService = localModStorageService;
+        _localModStorage = localModStorage;
         _gameLauncher = gameLauncher;
         _gameProcessChecker = gameProcessChecker;
         _eventBus = eventBus;
@@ -46,41 +48,46 @@ public sealed class ModInstaller
     }
 
     /// <summary>
-    /// The mods whose files may be in the game (installed, broken, or being installed or uninstalled right now) that
-    /// replace a game file this mod replaces too. Installing the mod takes these out.
+    /// The mods whose files may be in the game (installed, broken, or being installed or uninstalled right now) that replace a game file this mod replaces too.
+    /// Installing the mod takes these out.
+    /// An installed mod is compared by the files its install wrote, which an edit since does not change.
     /// </summary>
     public async Task<IReadOnlyList<Mod>> FindConflictsAsync(Mod mod, CancellationToken cancellationToken = default)
     {
-        HashSet<string> paths = mod.Files.Select(file => file.TargetPath).ToHashSet();
+        IEnumerable<string> pathQuery =
+            from file in mod.Files
+            select file.TargetPath;
+
+        HashSet<string> paths = pathQuery.ToHashSet();
         IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
 
         IEnumerable<Mod> query =
             from other in mods
             where other.Id != mod.Id
             where MayHaveGameFiles(other)
-            where other.Files.Any(file => paths.Contains(file.TargetPath))
+            where GetFilesInGame(other).Any(file => paths.Contains(file.TargetPath))
             select other;
 
         return query.ToList();
     }
 
     /// <summary>
-    /// Install a mod. Mods that replace one of the same game files are taken out first when <paramref name="replaceConflicts"/>
-    /// is true. A failed install deletes what it wrote.
+    /// Install a mod.
+    /// Mods that replace one of the same game files are taken out first when <paramref name="replaceConflicts"/> is true.
+    /// A failed install deletes what it wrote.
     /// </summary>
     /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
     /// <exception cref="RequiresAzurLaneClosedException">Azur Lane is running.</exception>
     /// <exception cref="ModConflictException">A mod that overlaps was not allowed to be replaced.</exception>
     /// <exception cref="ModNotFullySyncedException">A file of the mod is not completely on the phone.</exception>
     /// <exception cref="ModBusyException">
-    /// This mod (or one it would replace) is already being installed or uninstalled, or another mod got in the way while
-    /// this install waited for its turn.
+    /// This mod (or one it would replace) is already being installed or uninstalled, or another mod got in the way while this install waited for its turn.
     /// </exception>
     /// <exception cref="ModInstallFailedException">Whether Azur Lane is running could not be checked, or writing to the game failed.</exception>
     /// <exception cref="ModUninstallFailedException">A conflicting mod could not be uninstalled to make room for this one.</exception>
     /// <exception cref="AzurLaneFileAccessUnavailableException">
-    /// The game's files cannot be reached (Shizuku is not running or has not allowed the app), before or during the
-    /// install. What was written is deleted again where possible, as with any failed install.
+    /// The game's files cannot be reached (Shizuku is not running or has not allowed the app), before or during the install.
+    /// What was written is deleted again where possible, as with any failed install.
     /// </exception>
     public async Task InstallAsync(Mod mod, bool replaceConflicts, CancellationToken cancellationToken = default)
     {
@@ -95,8 +102,8 @@ public sealed class ModInstaller
             throw new ModInstallFailedException(mod, exception);
         }
 
-        // Another install or uninstall can change what is in the way while this one waits for the gates, so the conflicts
-        // are looked up again once the gates are held, and only that answer counts.
+        // Another install or uninstall can change what is in the way while this one waits for the gates, so the conflicts are looked up again once the gates are held, and
+        //  only that answer counts.
         IReadOnlyList<Mod> possibleConflicts = await FindConflictsAsync(mod, cancellationToken);
         List<Mod> modsToLock = [mod, .. possibleConflicts];
         IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync(modsToLock, cancellationToken);
@@ -120,15 +127,16 @@ public sealed class ModInstaller
     }
 
     /// <summary>
-    /// Remove a mod: delete its files from the game. A failure leaves the mod as a broken install, and can be repeated.
+    /// Remove a mod: delete its files from the game.
+    /// A failure leaves the mod as a broken install, and can be repeated.
     /// </summary>
     /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
     /// <exception cref="RequiresAzurLaneClosedException">Azur Lane is running.</exception>
     /// <exception cref="ModBusyException">This mod is already being installed or uninstalled.</exception>
     /// <exception cref="ModUninstallFailedException">Whether Azur Lane is running could not be checked, or deleting a file failed.</exception>
     /// <exception cref="AzurLaneFileAccessUnavailableException">
-    /// The game's files cannot be reached (Shizuku is not running or has not allowed the app). When that happens partway,
-    /// the mod is left as a broken install, as with any failed uninstall.
+    /// The game's files cannot be reached (Shizuku is not running or has not allowed the app).
+    /// When that happens partway, the mod is left as a broken install, as with any failed uninstall.
     /// </exception>
     public async Task UninstallAsync(Mod mod, CancellationToken cancellationToken = default)
     {
@@ -158,13 +166,14 @@ public sealed class ModInstaller
     }
 
     /// <summary>
-    /// Compare the game's files with what the installed mods should have put there. A mod whose file is gone or different (a game
-    /// update or repair replaced it) becomes "no longer applied". A mod that is actually being installed or removed right now is
-    /// left alone; one still marked that way with nothing actually running (the app was closed mid-way, for example) becomes
-    /// "broken install". Every mod's chip hides together at the start (see <see cref="ModInstallActivity.Checking"/>), including
-    /// a mod that is not installed and so has nothing to check, and each one comes back as soon as its own turn is done.
-    /// Does nothing while Azur Lane is not installed: there are no game files to compare against. When the game's files
-    /// cannot be reached, the check stops quietly and says so in its result; it never asks for Shizuku itself.
+    /// Compare the game's files with what the installed mods should have put there.
+    /// A mod whose file is gone or different (a game update or repair replaced it) becomes "no longer applied".
+    /// A mod that is actually being installed or removed right now is left alone; one still marked that way with nothing actually running (the app was closed mid-way,
+    ///  for example) becomes "broken install".
+    /// Every mod's chip hides together at the start (see <see cref="ModInstallActivity.Checking"/>), including a mod that is not installed and so has nothing to check,
+    ///  and each one comes back as soon as its own turn is done.
+    /// Does nothing while Azur Lane is not installed: there are no game files to compare against.
+    /// When the game's files cannot be reached, the check stops quietly and says so in its result; it never asks for Shizuku itself.
     /// </summary>
     public async Task<InstalledModsCheckResult> VerifyInstalledAsync(CancellationToken cancellationToken = default)
     {
@@ -176,8 +185,8 @@ public sealed class ModInstaller
         foreach (Mod mod in mods)
             Report(mod.Id, ModInstallActivity.Checking);
 
-        // Every mod the check looks at is planned before the first check. When it stops early, the steps it did not reach
-        // stay unfinished; the operation ends all the same.
+        // Every mod the check looks at is planned before the first check.
+        // When it stops early, the steps it did not reach stay unfinished; the operation ends all the same.
         using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.VerifyInstalled);
         IEnumerable<Mod> checkedModQuery =
             from mod in mods
@@ -216,9 +225,9 @@ public sealed class ModInstaller
         }
     }
 
-    // The actual install: no awareness of any gate at all, so it is safe to call directly (never through InstallAsync)
-    // while mod's and every one of conflicts' gates are already held. Its progress operation ends on every path; each
-    // conflict's uninstall is a nested group in it.
+    // The actual install: no awareness of any gate at all, so it is safe to call directly (never through InstallAsync) while mod's and every one of conflicts' gates
+    //  are already held.
+    // Its progress operation ends on every path; each conflict's uninstall is a nested group in it.
     private async Task InstallFilesAsync(Mod mod, IReadOnlyList<Mod> conflicts, CancellationToken cancellationToken)
     {
         EnsureFilesAreOnThePhone(mod);
@@ -241,13 +250,13 @@ public sealed class ModInstaller
         }
 
         await WriteFilesAsync(mod, operation, cancellationToken);
-        await SetStateAsync(mod.Id, ModInstallStatus.Installed);
+        await SetStateAsync(mod.Id, ModInstallStatus.Installed, ToInstalledFiles(mod));
     }
 
-    // The actual uninstall: no awareness of any gate at all, so it is safe to call directly (never through UninstallAsync)
-    // while mod's gate is already held - which is exactly what InstallFilesAsync does, replacing a conflict. It starts no
-    // progress operation of its own: progressGroup is the Uninstall operation of a plain uninstall, or the Uninstall group
-    // a replacing install adds for this conflict.
+    // The actual uninstall: no awareness of any gate at all, so it is safe to call directly (never through UninstallAsync) while mod's gate is already held - which is
+    //  exactly what InstallFilesAsync does, replacing a conflict.
+    // It starts no progress operation of its own: progressGroup is the Uninstall operation of a plain uninstall, or the Uninstall group a replacing install adds for
+    //  this conflict.
     private async Task UninstallFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
         await SetStateAsync(mod.Id, ModInstallStatus.Uninstalling);
@@ -270,9 +279,9 @@ public sealed class ModInstaller
         await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
     }
 
-    // An installed mod is compared against the game's files. A mod mid-install/removal is skipped when that is actually still
-    // running (its gate is held); when it is not, the mod was cut short and becomes a broken install. Anything else (not
-    // installed, or not fully synced) has nothing to check.
+    // An installed mod is compared against the files its install wrote.
+    // A mod mid-install/removal is skipped when that is actually still running (its gate is held); when it is not, the mod was cut short and becomes a broken install.
+    // Anything else (not installed, or not fully synced) has nothing to check.
     private async Task CheckOneAsync(Mod mod, CancellationToken cancellationToken)
     {
         if (mod.InstallState?.Status is ModInstallStatus.Installing or ModInstallStatus.Uninstalling)
@@ -313,12 +322,46 @@ public sealed class ModInstaller
     private static bool IsLookedAtByCheck(Mod mod) =>
         mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
 
-    // A step per file of mod in progressGroup, in the order of its files, each with mod's id and the file's path in the game.
-    private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Mod mod)
+    // A step per path in progressGroup, in their order, each with mod's id and the path in the game.
+    private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Guid modId, IEnumerable<string> targetPaths)
     {
         IEnumerable<ProgressStep> query =
+            from targetPath in targetPaths
+            select progressGroup.AddStep(modId, targetPath);
+
+        return query.ToList();
+    }
+
+    // The files of mod that may be in the game: what its last install wrote.
+    // A mod with no such record (one that is being installed for the first time, or a broken first install) may have any of its own files there.
+    private static IReadOnlyList<InstalledModFile> GetFilesInGame(Mod mod) =>
+        mod.InstallState is not null && mod.InstallState.Files.Count > 0 ? mod.InstallState.Files : ToInstalledFiles(mod);
+
+    private static IReadOnlyList<InstalledModFile> ToInstalledFiles(Mod mod)
+    {
+        IEnumerable<InstalledModFile> query =
             from file in mod.Files
-            select progressGroup.AddStep(mod.Id, file.TargetPath);
+            select new InstalledModFile { ModId = mod.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
+
+        return query.ToList();
+    }
+
+    // The files an earlier install of mod wrote, at paths its current version no longer has.
+    private static IReadOnlyList<InstalledModFile> GetFilesRemovedSinceInstall(Mod mod)
+    {
+        if (mod.InstallState is null)
+            return [];
+
+        IEnumerable<string> currentPathQuery =
+            from file in mod.Files
+            select file.TargetPath;
+
+        HashSet<string> currentPaths = currentPathQuery.ToHashSet();
+
+        IEnumerable<InstalledModFile> query =
+            from installedFile in mod.InstallState.Files
+            where !currentPaths.Contains(installedFile.TargetPath)
+            select installedFile;
 
         return query.ToList();
     }
@@ -326,9 +369,8 @@ public sealed class ModInstaller
     private SemaphoreSlim GetGate(Guid modId) =>
         _modGates.GetOrAdd(modId, static _ => new SemaphoreSlim(1, 1));
 
-    // Enters every one of modIds' gates together, in a fixed order (sorted by id) so two calls that need overlapping sets of
-    // mods can never deadlock against each other. Waits up to ExclusiveEnterTimeout before giving up, so two operations on
-    // unrelated mods, or two that briefly overlap, do not have to fail outright.
+    // Enters every one of modIds' gates together, in a fixed order (sorted by id) so two calls that need overlapping sets of mods can never deadlock against each other.
+    // Waits up to ExclusiveEnterTimeout before giving up, so two operations on unrelated mods, or two that briefly overlap, do not have to fail outright.
     private async Task<IReadOnlyList<SemaphoreSlim>> EnterExclusiveAsync(IReadOnlyList<Mod> mods, CancellationToken cancellationToken)
     {
         List<SemaphoreSlim> entered = [];
@@ -360,9 +402,8 @@ public sealed class ModInstaller
             gate.Release();
     }
 
-    // A mod removed by a sync (deleted on the Api) no longer needs its gate; otherwise the dictionary would grow for as
-    // long as the app runs. A gate that is currently held is not affected - only the dictionary entry is dropped, not the
-    // semaphore whoever is still holding it is using.
+    // A mod removed by a sync (deleted on the Api) no longer needs its gate; otherwise the dictionary would grow for as long as the app runs.
+    // A gate that is currently held is not affected - only the dictionary entry is dropped, not the semaphore whoever is still holding it is using.
     private void ForgetRemovedMods(ModCatalogChanged catalogChange)
     {
         foreach (Mod removedMod in catalogChange.RemovedMods)
@@ -372,46 +413,58 @@ public sealed class ModInstaller
     // The list does not offer an install for a mod that is not fully synced; this is for a file that went missing since.
     private void EnsureFilesAreOnThePhone(Mod mod)
     {
-        if (!_localModStorageService.IsFullyPresent(mod))
+        if (!_localModStorage.IsFullyPresent(mod))
             throw new ModNotFullySyncedException(mod);
     }
 
-    // Without this, Shizuku (running as root) would happily write or delete files under a game data directory that does not
-    // exist, leaving the mod marked installed with nothing real behind it.
+    // Without this, Shizuku (running as root) would happily write or delete files under a game data directory that does not exist, leaving the mod marked installed
+    //  with nothing real behind it.
     private void EnsureGameIsInstalled()
     {
         if (!_gameLauncher.IsInstalled)
             throw new RequiresAzurLaneInstalledException();
     }
 
-    // The game may have a bundle file open while it runs; replacing or deleting it from underneath the running
-    // process is unverified and not worth the risk, so the app asks the user to close it first instead (see
-    // rule-never-stop-azur-lane-from-the-app: the app itself must never stop the game).
-    // Left to each caller (InstallAsync/UninstallAsync) to wrap a failed check into its own exception type; this
-    // method only knows there is a check to make, not which operation it is being made for.
+    // The game may have a bundle file open while it runs; replacing or deleting it from underneath the running process is unverified and not worth the risk, so the
+    //  app asks the user to close it first instead (see rule-never-stop-azur-lane-from-the-app: the app itself must never stop the game).
+    // Left to each caller (InstallAsync/UninstallAsync) to wrap a failed check into its own exception type; this method only knows there is a check to make, not which
+    //  operation it is being made for.
     private async Task EnsureGameIsNotRunningAsync(CancellationToken cancellationToken)
     {
         if (await _gameProcessChecker.IsGameRunningAsync(cancellationToken))
             throw new RequiresAzurLaneClosedException();
     }
 
-    // Every file is planned as a step in progressGroup before the first one is written; a file's step finishes once its hash
-    // was checked. The clean-up after a failure reports no progress of its own.
+    // Every file is planned as a step in progressGroup before the first one is written; a file's step finishes once its hash was checked.
+    // The clean-up after a failure reports no progress of its own.
+    // Installed again over an earlier version (an edit since), the files that version wrote and this one no longer has are taken out first, and the game repairs them.
+    // Until the install is done, the record holds what may be in the game: the earlier version's files and this one's, so a failure or a closed app leaves nothing an
+    //  uninstall would not find.
     private async Task WriteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod);
+        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, mod.Files.Select(file => file.TargetPath));
+        IReadOnlyList<InstalledModFile> earlierFiles = mod.InstallState?.Files ?? [];
         List<string> writtenPaths = [];
+
+        await SetStateAsync(mod.Id, ModInstallStatus.Installing, [.. ToInstalledFiles(mod), .. GetFilesRemovedSinceInstall(mod)]);
 
         try
         {
-            foreach (string directory in mod.Files.Select(file => GetParentDirectory(GetGamePath(file))).Distinct())
+            foreach (InstalledModFile removedFile in GetFilesRemovedSinceInstall(mod))
+                await _fileWriter.DeleteAsync(GetGamePath(removedFile.TargetPath), cancellationToken: cancellationToken);
+
+            IEnumerable<string> directoryQuery =
+                from file in mod.Files
+                select GetParentDirectory(GetGamePath(file));
+
+            foreach (string directory in directoryQuery.Distinct())
                 await _fileWriter.CreateDirectoryAsync(directory, cancellationToken);
 
             foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))
             {
                 step.Start();
                 string gamePath = GetGamePath(file);
-                await using (FileStream source = File.OpenRead(_localModStorageService.GetFilePath(mod, file)))
+                await using (FileStream source = File.OpenRead(_localModStorage.GetFilePath(mod, file)))
                     await _fileWriter.WriteAsync(gamePath, source, cancellationToken);
 
                 writtenPaths.Add(file.TargetPath);
@@ -424,7 +477,7 @@ public sealed class ModInstaller
         }
         catch (Exception exception) when (exception is AzurLaneFileAccessException or IOException or ModInstallFailedException or OperationCanceledException)
         {
-            await CleanUpAfterFailedInstallAsync(mod, writtenPaths);
+            await CleanUpAfterFailedInstallAsync(mod, [.. writtenPaths, .. earlierFiles.Select(file => file.TargetPath)]);
 
             // The app asks for Shizuku on an unreachable game, so that one passes as it is too.
             if (exception is OperationCanceledException or ModInstallFailedException or AzurLaneFileAccessUnavailableException)
@@ -434,15 +487,16 @@ public sealed class ModInstaller
         }
     }
 
-    // What the failed attempt wrote is deleted again (the game repairs what it replaced). When even that fails, some files of the
-    // mod may still be in the game.
-    private async Task CleanUpAfterFailedInstallAsync(Mod mod, List<string> writtenPaths)
+    // What the failed attempt wrote is deleted again (the game repairs what it replaced), and so is what an earlier version of the mod wrote: that version is no
+    //  longer on the phone to put back.
+    // When even that fails, some files of the mod may still be in the game.
+    private async Task CleanUpAfterFailedInstallAsync(Mod mod, IReadOnlyList<string> pathsToDelete)
     {
         Report(mod.Id, ModInstallActivity.CleaningUp);
 
         try
         {
-            foreach (string targetPath in writtenPaths)
+            foreach (string targetPath in pathsToDelete.Distinct())
                 await _fileWriter.DeleteAsync(GetGamePath(targetPath));
 
             await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
@@ -453,28 +507,30 @@ public sealed class ModInstaller
         }
     }
 
+    // The files the mod's install wrote are deleted, also those an edit since took out of the mod.
     // Every file is planned as a step in progressGroup before the first one is deleted.
     private async Task DeleteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod);
+        IReadOnlyList<InstalledModFile> filesInGame = GetFilesInGame(mod);
+        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, filesInGame.Select(file => file.TargetPath));
 
-        foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))
+        foreach ((InstalledModFile file, ProgressStep step) in filesInGame.Zip(fileSteps))
         {
             step.Start();
-            await _fileWriter.DeleteAsync(GetGamePath(file), cancellationToken: cancellationToken);
+            await _fileWriter.DeleteAsync(GetGamePath(file.TargetPath), cancellationToken: cancellationToken);
             step.Finish();
         }
     }
 
-    // A file counts as intact when it has the mod's size and hash. The size comes from the directory listing, so most changed
-    // files are found without reading them.
+    // A file counts as intact when it has the size and hash the install wrote.
+    // The size comes from the directory listing, so most changed files are found without reading them.
     private async Task<bool> IsIntactAsync(Mod mod, CancellationToken cancellationToken)
     {
         Dictionary<string, IReadOnlyList<AzurLaneFileEntry>> listings = [];
 
-        foreach (ModFile file in mod.Files)
+        foreach (InstalledModFile file in GetFilesInGame(mod))
         {
-            string gamePath = GetGamePath(file);
+            string gamePath = GetGamePath(file.TargetPath);
             string directory = GetParentDirectory(gamePath);
 
             if (!listings.TryGetValue(directory, out IReadOnlyList<AzurLaneFileEntry>? entries))
@@ -526,6 +582,13 @@ public sealed class ModInstaller
     private async Task SetStateAsync(Guid modId, ModInstallStatus status)
     {
         await _modCatalogStore.SetInstallStateAsync(modId, status);
+        _eventBus.Publish(new ModInstallStateChanged(modId));
+    }
+
+    // filesInGame replaces the record of what may be in the game.
+    private async Task SetStateAsync(Guid modId, ModInstallStatus status, IReadOnlyList<InstalledModFile> filesInGame)
+    {
+        await _modCatalogStore.SetInstallStateAsync(modId, status, filesInGame);
         _eventBus.Publish(new ModInstallStateChanged(modId));
     }
 

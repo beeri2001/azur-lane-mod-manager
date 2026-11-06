@@ -4,13 +4,14 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              x:Class="AzurLaneModManager.MobileApp.Views.ModDetailsHeaderView"
              x:DataType="viewModels:ModDetailsViewModel">
     <VerticalStackLayout Spacing="14">
         <!--#region Name and summary -->
         <VerticalStackLayout Spacing="6">
-            <Label Text="{Binding Item.Name}"
+            <Label Text="{Binding Item.Card.Name}"
                    FontSize="26"
                    FontAttributes="Bold"
                    TextColor="{x:Static theme:AppColors.DetailsText}" />
@@ -20,8 +21,8 @@
         </VerticalStackLayout>
         <!--#endregion -->
 
-        <!--#region State and install button -->
-        <Grid ColumnDefinitions="*,Auto">
+        <!--#region State and install buttons -->
+        <Grid ColumnDefinitions="*,Auto,Auto">
             <!-- As tall as the install button next to it; the padding gives it about that height when the button is
                  left out. -->
             <Border Grid.Column="0"
@@ -44,9 +45,23 @@
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
+            <!-- Only for an installed mod that changed since: the install button then updates it, and this one still
+                 takes it out. -->
+            <Button Grid.Column="1"
+                    Margin="12,0,0,0"
+                    IsVisible="{Binding IsUninstallButtonVisible}"
+                    Text="{x:Static texts:DisplayableText+ModDetails.Uninstall}"
+                    Command="{Binding UninstallCommand}"
+                    HeightRequest="44"
+                    Padding="20,0"
+                    CornerRadius="14"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    BackgroundColor="{x:Static theme:AppColors.DetailsControl}"
+                    TextColor="{x:Static theme:AppColors.DetailsText}" />
             <!-- Left out while the page offers to replace other mods: installing needs that answer first. The space
                  between it and the state is its own margin, so the state reaches the edge when it is left out. -->
-            <Button Grid.Column="1"
+            <Button Grid.Column="2"
                     Margin="12,0,0,0"
                     IsVisible="{Binding IsInstallButtonVisible}"
                     Text="{Binding InstallButtonText}"

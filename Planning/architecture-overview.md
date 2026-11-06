@@ -49,10 +49,14 @@ an emulator that is the host computer), and when mDNS has found nothing within a
 multicast) it also asks the other addresses of its own subnet; a typed address remains as a last resort. Details in
 [api.md](api.md).
 
-What discovery reports is platform-neutral, in `AzurLaneModManager.ApiContract.Discovery` (since 2026-10-07): `IApiDiscovery`
-(its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the `ApiDiscoveryStateChanged` event. The
-Android search (`ApiDiscoveryService` in `MobileApp.ApiIntegration`) implements `IApiDiscovery`, and the sync only knows
-the interface, so the DesktopApp can find the Api the same way later.
+What discovery reports is platform-neutral, in `AzurLaneModManager.ApiSearch` (since 2026-11-05; before in
+`ApiContract`): `IApiDiscovery` (its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the
+`ApiDiscoveryStateChanged` event. Only what the Api advertises (the service type and the default port, `ApiDiscovery`)
+stays in `ApiContract.Discovery`, which the Api references too. What both apps search with is in the same project
+(since 2026-10-16): `ApiAddressParser` (a typed address), `ApiIdentityChecker` (whether an address answers like the Api),
+`SavedApiAddress` and `ApiSearchState` (the state of a search, published in order). The Android search (`MobileApiDiscovery` in `MobileApp.ApiIntegration`) and
+the desktop's (`DesktopApiDiscovery` in `DesktopApp.ApiIntegration`, which also starts the Api shipped with the desktop
+app; see [desktop-app.md](desktop-app.md)) implement `IApiDiscovery`, and the sync only knows the interface.
 
 Caveat: mDNS relies on multicast (UDP 224.0.0.251:5353), which a minority of routers or "AP isolation"
 guest networks block. A manual-IP fallback should exist for that case, but it's a fallback, not the primary
@@ -105,13 +109,14 @@ Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is me
   model) and `IDialogService` (prompt, alert); a view model never touches a page. `PageRegistry` maps a view model to its
   page, filled by `AddPage<TPage, TViewModel>()` in the mobile app's `MauiProgram`.
 - **`AzurLaneModManager.Ui`** (since 2026-10-06): the MAUI code both apps share, built for Android and Windows: the
-  theme (`AppColors`, `Styles.xaml`, `ThemeService`), the navigation and dialog services above, and `MainThreadGuard`.
+  theme (`AppColors`, `Styles.xaml`, `ThemeService`), the navigation and dialog services above, `MainThreadGuard`, and
+  the views both apps' pages place (the status card, a setting's choices, the theme's choices, the credits).
   App-specific UI (the mod cards with their install state, the colour of each Shizuku state) stays in each app.
 - **Settings go through one store: `ISettingsStore`** (`AzurLaneModManager/Shared/AzurLaneModManager.Settings`, since
   2026-10-13). `Setting` lists everything the apps remember on the device (the theme, the mod card size, the typed
-  server address); the store reads and writes a text value per setting, and `ReadChoice` / `WriteChoice` do that for
-  an enum, with a fallback when nothing valid is saved. The service that owns a setting decides its type and its
-  fallback (`ThemeService`, `ModCardSizeService`, `ApiDiscoveryService`). `PreferencesSettingsStore` in
+  server address, the desktop app's last export directory); the store reads and writes a text value per setting, and
+  `ReadChoice` / `WriteChoice` do that for an enum, with a fallback when nothing valid is saved. The service that owns a setting decides its type and its
+  fallback (`ThemeService`, `ModCardSizeService`, `MobileApiDiscovery`). `PreferencesSettingsStore` in
   `AzurLaneModManager.Ui` is the only class that touches MAUI's `Preferences`, and holds the stored key of each
   setting. Settings stay on the device: they are not in the mod catalog and not synced with the Api.
 

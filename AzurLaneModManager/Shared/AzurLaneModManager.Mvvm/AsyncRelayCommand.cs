@@ -3,9 +3,10 @@ using System.Windows.Input;
 namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
-/// A command that runs asynchronous work. While it runs it cannot be started again (a second tap does nothing). A failure
-/// goes to the <see cref="ICommandFailureHandler"/> first, and is reported to the <see cref="IErrorReporter"/> when that
-/// does not handle it; it never escapes.
+/// A command that runs asynchronous work.
+/// While it runs it cannot be started again (a second tap does nothing).
+/// A failure goes to the <see cref="ICommandFailureHandler"/> first, and when that does not handle it, it is reported to the <see cref="IErrorReporter"/> and then
+///  the handler is told so; it never escapes.
 /// </summary>
 public sealed class AsyncRelayCommand : ICommand
 {
@@ -42,8 +43,8 @@ public sealed class AsyncRelayCommand : ICommand
         !_isRunning && (_canExecute?.Invoke(parameter) ?? true);
 
     /// <summary>
-    /// The UI's entry point. It starts <see cref="ExecuteAsync"/> and does not wait for it, which is safe because
-    /// <see cref="ExecuteAsync"/> never throws.
+    /// The UI's entry point.
+    /// It starts <see cref="ExecuteAsync"/> and does not wait for it, which is safe because <see cref="ExecuteAsync"/> never throws.
     /// </summary>
     public void Execute(object? parameter) =>
         _lastExecution = ExecuteAsync(parameter);
@@ -54,7 +55,9 @@ public sealed class AsyncRelayCommand : ICommand
     public Task LastExecution => _lastExecution;
 
     /// <summary>
-    /// Run the command and wait for it to finish. Does nothing when it cannot run. Never throws: a failure is reported.
+    /// Run the command and wait for it to finish.
+    /// Does nothing when it cannot run.
+    /// Never throws: a failure is reported.
     /// </summary>
     public async Task ExecuteAsync(object? parameter)
     {
@@ -89,6 +92,7 @@ public sealed class AsyncRelayCommand : ICommand
     }
 
     // A failure of the handler itself is reported too, together with the failure it was given.
+    // The report comes before the handler tells the user, so it is written even while the user is being told.
     private async Task HandleFailureAsync(Exception exception)
     {
         try
@@ -102,5 +106,14 @@ public sealed class AsyncRelayCommand : ICommand
         }
 
         _errorReporter.Report(exception, _name);
+
+        try
+        {
+            await _failureHandler.NotifyReportedAsync(exception, _name);
+        }
+        catch (Exception notifyException)
+        {
+            _errorReporter.Report(notifyException, $"Telling the user about the failure of: {_name}");
+        }
     }
 }

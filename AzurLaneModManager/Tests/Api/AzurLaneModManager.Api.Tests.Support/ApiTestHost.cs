@@ -1,9 +1,15 @@
 using System.Net.Http.Json;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -13,16 +19,17 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AzurLaneModManager.Api.Tests.Support;
 
 /// <summary>
-/// The real Api, running in-process over one data directory. The Api reads its storage settings before its host is
-/// built, and a local settings file (not in git) may point at a real catalog, so the directory is passed the one way
-/// that wins over that file: environment variables, set only while the Api starts. After starting, the host checks where
-/// the Api really stores its data, and refuses to go on when that is not inside the given directory.
+/// The real Api, running in-process over one data directory.
+/// The Api reads its storage settings before its host is built, and a local settings file (not in git) may point at a real catalog, so the directory is passed the
+///  one way that wins over that file: environment variables, set only while the Api starts.
+/// After starting, the host checks where the Api really stores its data, and refuses to go on when that is not inside the given directory.
 /// </summary>
 public sealed class ApiTestHost : IAsyncDisposable
 {
     private const string DataDirectoryVariable = "Storage__DataDirectory";
     private const string DatabasePathVariable = "Storage__DatabasePath";
     private const string ModLibraryDirectoryVariable = "Storage__ModLibraryDirectory";
+    private const string ShipDatabasePathVariable = "Storage__ShipDatabasePath";
 
     // Environment variables are shared by the whole process: two hosts starting at the same time would mix them up.
     private static readonly SemaphoreSlim StartGate = new SemaphoreSlim(1, 1);
@@ -40,7 +47,7 @@ public sealed class ApiTestHost : IAsyncDisposable
     public IServiceProvider Services => _factory.Services;
 
     /// <summary>
-    /// Start an Api that keeps its database and its mod library in <paramref name="dataDirectory"/>.
+    /// Start an Api that keeps its databases and its mod library in <paramref name="dataDirectory"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The Api's storage is not inside <paramref name="dataDirectory"/>.
@@ -52,7 +59,8 @@ public sealed class ApiTestHost : IAsyncDisposable
         {
             [DataDirectoryVariable] = fullDataDirectory,
             [DatabasePathVariable] = Path.Combine(fullDataDirectory, "catalog.db"),
-            [ModLibraryDirectoryVariable] = Path.Combine(fullDataDirectory, "ModLibrary")
+            [ModLibraryDirectoryVariable] = Path.Combine(fullDataDirectory, "ModLibrary"),
+            [ShipDatabasePathVariable] = Path.Combine(fullDataDirectory, "ships.db")
         };
 
         await StartGate.WaitAsync(TestContext.Current.CancellationToken);
@@ -72,6 +80,7 @@ public sealed class ApiTestHost : IAsyncDisposable
                 StorageLocations storageLocations = factory.Services.GetRequiredService<StorageLocations>();
                 EnsureInside(fullDataDirectory, storageLocations.DatabasePath);
                 EnsureInside(fullDataDirectory, storageLocations.ModLibraryDirectory);
+                EnsureInside(fullDataDirectory, storageLocations.ShipDatabasePath);
             }
             catch
             {
@@ -92,8 +101,8 @@ public sealed class ApiTestHost : IAsyncDisposable
     }
 
     /// <summary>
-    /// A new client for this Api whose requests pass through <paramref name="handlers"/> first, in order. Its base address
-    /// is the same as <see cref="Client"/>'s.
+    /// A new client for this Api whose requests pass through <paramref name="handlers"/> first, in order.
+    /// Its base address is the same as <see cref="Client"/>'s.
     /// </summary>
     public HttpClient CreateClient(params DelegatingHandler[] handlers) =>
         _factory.CreateDefaultClient(handlers);
@@ -144,21 +153,25 @@ public sealed class ApiTestHost : IAsyncDisposable
     {
         Client.Dispose();
         CatalogConnectionPool.Clear(Services);
+        CatalogConnectionPool.Clear<ShipCatalogDbContext>(Services);
         await _factory.DisposeAsync();
     }
 
     private static void ConfigureHost(IWebHostBuilder builder) =>
-        builder.ConfigureTestServices(RemoveAdvertiser);
+        builder.ConfigureTestServices(KeepOffTheNetwork);
 
-    // No mDNS announcements from tests.
-    private static void RemoveAdvertiser(IServiceCollection services)
+    // No mDNS announcements from tests, and no questions to GitHub: its client answers as if GitHub could not be reached, and the ship data is not fetched (a test
+    //  fetches it itself, from a stand-in).
+    private static void KeepOffTheNetwork(IServiceCollection services)
     {
-        ServiceDescriptor? advertiser = services.FirstOrDefault(IsAdvertiser);
-        if (advertiser is not null)
-            services.Remove(advertiser);
+        ServiceDescriptor[] networkServices = services.Where(IsNetworkService).ToArray();
+        foreach (ServiceDescriptor networkService in networkServices)
+            services.Remove(networkService);
 
-        static bool IsAdvertiser(ServiceDescriptor descriptor) =>
-            descriptor.ImplementationType == typeof(ApiAdvertiser);
+        services.AddSingleton(new GitHubReleaseClient(new HttpClient(new UnreachableHandler())));
+
+        static bool IsNetworkService(ServiceDescriptor descriptor) =>
+            descriptor.ImplementationType == typeof(ApiAdvertiser) || descriptor.ImplementationType == typeof(FetchableResourceRefresher);
     }
 
     private static void EnsureInside(string dataDirectory, string path)
@@ -168,5 +181,11 @@ public sealed class ApiTestHost : IAsyncDisposable
 
         if (!fullPath.StartsWith(directoryWithSeparator, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"The Api stores data at '{fullPath}', outside the test's '{dataDirectory}'.");
+    }
+
+    private sealed class UnreachableHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new HttpRequestException("The tests do not reach GitHub.");
     }
 }

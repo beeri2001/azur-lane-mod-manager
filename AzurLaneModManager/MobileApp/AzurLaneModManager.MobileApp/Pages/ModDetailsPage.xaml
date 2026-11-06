@@ -24,19 +24,21 @@
              shows whole; an image too wide for the band fills the band and loses its sides.
              Behind a preview sits the same quiet grey as on the mod's card, which shows where the image is see-through.
              The code-behind puts the preview into the image: the page opens at once and the preview fades in when
-             PreviewImageLoader has loaded it. -->
+             PreviewImageLoader has loaded it. It also enlarges the image around its middle by the zoom saved in the
+             desktop app's preview editor; the frame cuts off what that pushes out. -->
         <Grid x:Name="PreviewBand">
             <Grid x:Name="PreviewFrame"
-                  BackgroundColor="{Binding Item.PlaceholderColor}">
+                  IsClippedToBounds="True"
+                  BackgroundColor="{Binding Item.Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
-                                 Binding="{Binding Item.HasPreview}"
+                                 Binding="{Binding Item.Card.HasPreview}"
                                  Value="True">
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
                 <Image x:Name="PreviewImage"
-                       IsVisible="{Binding Item.HasPreview}"
+                       IsVisible="{Binding Item.Card.HasPreview}"
                        Aspect="AspectFill" />
 
                 <!--#region Landscape: the frame's left and right edge fade into the page -->

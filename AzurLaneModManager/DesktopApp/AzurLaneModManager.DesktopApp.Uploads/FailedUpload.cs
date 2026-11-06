@@ -1,0 +1,71 @@
+using AzurLaneModManager.Importing.Models.Planning;
+using AzurLaneModManager.Importing.Models.Reviewing;
+
+namespace AzurLaneModManager.DesktopApp.Uploads;
+
+/// <summary>
+/// A reviewed mod whose upload failed, as it is kept on this PC to be checked and uploaded again: the proposal (its files and preview on this PC, and its draft
+///  with the user's edits), the rest of the review, why it failed, and the draft it left on a mod server, if any.
+/// A proposal has one failed upload at most, so the failed upload goes by the proposal's <see cref="ProposedMod.Id"/>: a mod that is uploaded again from it takes its place.
+/// </summary>
+public sealed class FailedUpload
+{
+    /// <summary>
+    /// The proposal, with the user's edits in its <see cref="ProposedMod.ModDraft"/>.
+    /// </summary>
+    public ProposedMod ProposedMod { get; }
+
+    public bool IsChecked { get; }
+
+    public ModUploadOutcome Outcome { get; }
+
+    /// <summary>
+    /// The draft the upload left on <see cref="LeftDraftServer"/>, which the mod's next upload there goes on with; null when it left none.
+    /// </summary>
+    public Guid? LeftDraftId { get; }
+
+    /// <summary>
+    /// The address of the mod server that holds <see cref="LeftDraftId"/>; only an upload there goes on with it.
+    /// </summary>
+    public Uri? LeftDraftServer { get; }
+
+    public DateTime FailedAtUtc { get; }
+
+    public FailedUpload(ProposedMod proposedMod, bool isChecked, ModUploadOutcome outcome, Guid? leftDraftId, Uri? leftDraftServer, DateTime failedAtUtc)
+    {
+        ProposedMod = proposedMod;
+        IsChecked = isChecked;
+        Outcome = outcome;
+        LeftDraftId = leftDraftId;
+        LeftDraftServer = leftDraftServer;
+        FailedAtUtc = failedAtUtc;
+    }
+
+    // For EF Core, which reads a kept failed upload into the properties itself.
+    private FailedUpload()
+    {
+        ProposedMod = null!;
+    }
+
+    /// <summary>
+    /// The mod as the review had it, to review again.
+    /// </summary>
+    public ReviewedMod Restore() =>
+        ReviewedMod.Factory.Restore(ProposedMod, isIncluded: true, IsChecked);
+
+    public static class Factory
+    {
+        /// <summary>
+        /// The failed upload of <paramref name="result"/>, an upload to <paramref name="modServer"/> that failed now.
+        /// When it left no draft there, the draft <paramref name="earlierFailedUpload"/> (the mod's failed upload before, if any) left is kept.
+        /// </summary>
+        public static FailedUpload Create(ModUploadResult result, Uri modServer, FailedUpload? earlierFailedUpload)
+        {
+            ReviewedMod mod = result.Mod;
+            if (result.LeftDraftId is not null)
+                return new FailedUpload(mod.ProposedMod, mod.IsChecked, result.Outcome, result.LeftDraftId, modServer, DateTime.UtcNow);
+
+            return new FailedUpload(mod.ProposedMod, mod.IsChecked, result.Outcome, earlierFailedUpload?.LeftDraftId, earlierFailedUpload?.LeftDraftServer, DateTime.UtcNow);
+        }
+    }
+}

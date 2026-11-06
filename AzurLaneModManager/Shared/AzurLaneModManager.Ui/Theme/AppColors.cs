@@ -1,8 +1,10 @@
+using AzurLaneModManager.Mods.Classification;
+
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI
-/// colours under flat names, for both apps. Code uses them directly and XAML through x:Static.
+/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI colours under flat names, for both apps.
+/// Code uses them directly and XAML through x:Static.
 /// </summary>
 public static class AppColors
 {
@@ -14,6 +16,7 @@ public static class AppColors
     public static readonly Color StatusWarning = FromHex(AppPalette.Status.Warning);
     public static readonly Color StatusProblem = FromHex(AppPalette.Status.Problem);
     public static readonly Color StatusNotInstalled = FromHex(AppPalette.Status.NotInstalled);
+    public static readonly Color StatusAvailable = FromHex(AppPalette.Status.Available);
 
     public static readonly Color ShizukuReady = FromHex(AppPalette.Shizuku.Ready);
     public static readonly Color ShizukuNeedsAttention = FromHex(AppPalette.Shizuku.NeedsAttention);
@@ -23,9 +26,6 @@ public static class AppColors
 
     public static readonly Color ThemeLight = FromHex(AppPalette.ThemeChoice.Light);
     public static readonly Color ThemeDark = FromHex(AppPalette.ThemeChoice.Dark);
-
-    public static readonly Color ChipTextLight = FromHex(AppPalette.Text.ChipLight);
-    public static readonly Color ChipTextDark = FromHex(AppPalette.Text.ChipDark);
 
     public static readonly Color PopupBackdrop = FromHex(AppPalette.Surface.PopupBackdrop);
 
@@ -59,7 +59,6 @@ public static class AppColors
 
     public static readonly Color DetailsPage = FromHex(AppPalette.Details.Page);
     public static readonly Color DetailsScrimClear = FromHex(AppPalette.Details.ScrimClear);
-    public static readonly Color DetailsScrimFaint = FromHex(AppPalette.Details.ScrimFaint);
     public static readonly Color DetailsScrimLight = FromHex(AppPalette.Details.ScrimLight);
     public static readonly Color DetailsScrimStrong = FromHex(AppPalette.Details.ScrimStrong);
     public static readonly Color DetailsScrimFull = FromHex(AppPalette.Details.ScrimFull);
@@ -72,14 +71,42 @@ public static class AppColors
     public static readonly Color DetailsBackButton = FromHex(AppPalette.Details.BackButton);
     public static readonly Color DetailsProblemCard = FromHex(AppPalette.Details.ProblemCard);
     public static readonly Color DetailsProblemIcon = FromHex(AppPalette.Details.ProblemIcon);
+    public static readonly Color DetailsField = FromHex(AppPalette.Details.Field);
+    public static readonly Color DetailsChangesBar = FromHex(AppPalette.Details.ChangesBar);
+    public static readonly Color DetailsChangesDot = FromHex(AppPalette.Details.ChangesDot);
+    public static readonly Color DetailsChangesSecondaryText = FromHex(AppPalette.Details.ChangesSecondaryText);
+    public static readonly Color DetailsDeleteCard = FromHex(AppPalette.Details.DeleteCard);
+    public static readonly Color DetailsEditorCanvas = FromHex(AppPalette.Details.EditorCanvas);
+    public static readonly Color DetailsEditorPanel = FromHex(AppPalette.Details.EditorPanel);
+    public static readonly Color DetailsEditorFrame = FromHex(AppPalette.Details.EditorFrame);
+    public static readonly Color DetailsEditorTabs = FromHex(AppPalette.Details.EditorTabs);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);
 
+    public static readonly Color SelectionRingLight = FromHex(AppPalette.Selection.RingLight);
+    public static readonly Color SelectionRingDark = FromHex(AppPalette.Selection.RingDark);
+    public static readonly Color SelectionCheckEmpty = FromHex(AppPalette.Selection.CheckEmpty);
+    public static readonly Color SelectionCheckEdge = FromHex(AppPalette.Selection.CheckEdge);
+    public static readonly Color SelectionDeleteLight = FromHex(AppPalette.Selection.DeleteLight);
+    public static readonly Color SelectionDeleteDark = FromHex(AppPalette.Selection.DeleteDark);
+    public static readonly Color SelectionDeleteTextLight = FromHex(AppPalette.Selection.DeleteTextLight);
+    public static readonly Color SelectionDeleteTextDark = FromHex(AppPalette.Selection.DeleteTextDark);
+    public const double SelectionUnselectedOpacity = AppPalette.Selection.UnselectedOpacity;
     public static readonly Color SecondaryButtonBackgroundLight = FromHex(AppPalette.SecondaryButton.BackgroundLight);
     public static readonly Color SecondaryButtonBackgroundDark = FromHex(AppPalette.SecondaryButton.BackgroundDark);
     public static readonly Color SecondaryButtonTextLight = FromHex(AppPalette.SecondaryButton.TextLight);
     public static readonly Color SecondaryButtonTextDark = FromHex(AppPalette.SecondaryButton.TextDark);
+
+    public static readonly Color SidebarBackgroundLight = FromHex(AppPalette.Sidebar.BackgroundLight);
+    public static readonly Color SidebarBackgroundDark = FromHex(AppPalette.Sidebar.BackgroundDark);
+    public static readonly Color SidebarBackgroundClearLight = FromHex(AppPalette.Sidebar.BackgroundClearLight);
+    public static readonly Color SidebarBackgroundClearDark = FromHex(AppPalette.Sidebar.BackgroundClearDark);
+    public static readonly Color SidebarItemTextLight = FromHex(AppPalette.Sidebar.ItemTextLight);
+    public static readonly Color SidebarItemTextDark = FromHex(AppPalette.Sidebar.ItemTextDark);
+    public static readonly Color SidebarStatusLight = FromHex(AppPalette.Sidebar.StatusLight);
+    public static readonly Color SidebarStatusDark = FromHex(AppPalette.Sidebar.StatusDark);
+    public static readonly Color SidebarSelectedTint = FromHex(AppPalette.Accent.Action).WithAlpha(AppPalette.Sidebar.SelectedTintAlpha);
 
     /// <summary>How see-through the tint of a selected filter or option is.</summary>
     public const float SelectionTintAlpha = AppPalette.Filter.SelectionTintAlpha;
@@ -92,6 +119,15 @@ public static class AppColors
     /// </summary>
     public static Color ForSubType(string subType) =>
         FromHex(AppPalette.SubType.For(subType));
+
+    /// <summary>
+    /// A faint tint of a mod's subtype behind its name, on a card or in a list; see-through when it has no subtype or is static, the plain case, so it looks like every
+    ///  mod without a subtype.
+    /// </summary>
+    public static Color SubTypeTintFor(string? subType) =>
+        string.IsNullOrEmpty(subType) || (SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)
+            ? Colors.Transparent
+            : ForSubType(subType).WithAlpha(AppPalette.SubType.TintAlpha);
 
     /// <summary>
     /// The colour of the placeholder on a mod's card, always the same one for the same mod name.

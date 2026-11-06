@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editing of mods on the mod server: the page's own copy of a mod's details, files and preview, and saving it.
+       Plain net10.0, without MAUI, so its tests run against the real Api, as DesktopApp.ModUpload's. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Bundles\AzurLaneModManager.Bundles.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ApiIntegration\AzurLaneModManager.DesktopApp.ApiIntegration.csproj" />
+  </ItemGroup>
+
+</Project>

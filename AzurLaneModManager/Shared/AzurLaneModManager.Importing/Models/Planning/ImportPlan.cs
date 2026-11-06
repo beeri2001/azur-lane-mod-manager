@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Importing.Models.Planning;
 
 /// <summary>
-/// What the planner found in a directory: the proposed mods, and an issue for everything that is not part of one. Both
-/// lists are in a fixed (ordinal) order, so a plan is the same on every system.
+/// What the planner found in a directory: the proposed mods, and an issue for everything that is not part of one.
+/// Both lists are in a fixed (ordinal) order, so a plan is the same on every system.
 /// </summary>
 public sealed class ImportPlan
 {

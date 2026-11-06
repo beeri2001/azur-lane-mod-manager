@@ -5,8 +5,7 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Scenarios 24 and 25 of the importer design: mod-packs sorted per game directory, where one skin's bundles are spread
-/// over several game directories.
+/// Scenarios 24 and 25 of the importer design: mod-packs sorted per game directory, where one skin's bundles are spread over several game directories.
 /// </summary>
 public sealed class PerGameDirectoryModPackTests
 {
@@ -24,7 +23,6 @@ public sealed class PerGameDirectoryModPackTests
             Name = "Amagi Pack",
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d"],
             Layout = ModLayout.ModDirectory,
             Source = "Amagi Pack",
             Files = BuildFiles("Amagi Pack", "tiancheng_cv_2")
@@ -92,7 +90,6 @@ public sealed class PerGameDirectoryModPackTests
             Name = bundleName,
             Category = "skin",
             SubCategory = "live2d",
-            Tags = ["live2d"],
             Layout = layout,
             Source = directory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],

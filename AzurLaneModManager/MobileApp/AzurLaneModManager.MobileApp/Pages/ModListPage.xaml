@@ -3,22 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
-             xmlns:services="clr-namespace:AzurLaneModManager.MobileApp.Services"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
-             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
+             xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
              x:DataType="viewModels:ModListViewModel"
              Title="{x:Static texts:DisplayableText+ModList.Title}">
     <ContentPage.Resources>
-        <Style x:Key="FilterButton"
-               TargetType="Border">
-            <Setter Property="StrokeThickness" Value="0" />
-            <Setter Property="StrokeShape">
-                <Setter.Value>
-                    <RoundRectangle CornerRadius="20" />
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!--#region Mod card template -->
         <DataTemplate x:Key="ModCardTemplate"
                       x:DataType="viewModels:ModListItem">
@@ -44,30 +35,9 @@
                         <TapGestureRecognizer Command="{Binding CardTapCommand}" />
                     </Grid.GestureRecognizers>
                     <views:AspectRatioView Grid.Row="0"
-                                           HeightPerWidth="{x:Static services:ModCardSizeService.PreviewHeightPerWidth}">
-                        <Grid BackgroundColor="{Binding PlaceholderColor}">
-                            <!--#region Preview or placeholder -->
-                            <!-- A card with a preview image sits on a quiet grey; the random colour is only for the letter placeholder. -->
-                            <Grid.Triggers>
-                                <DataTrigger x:DataType="viewModels:ModListItem"
-                                             TargetType="Grid"
-                                             Binding="{Binding HasPreview}"
-                                             Value="True">
-                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
-                                </DataTrigger>
-                            </Grid.Triggers>
-                            <Image Source="{Binding PreviewPath}"
-                                   IsVisible="{Binding HasPreview}"
-                                   Aspect="AspectFill" />
-                            <Label Text="{Binding Initial}"
-                                   IsVisible="{Binding HasPlaceholder}"
-                                   FontSize="44"
-                                   FontAttributes="Bold"
-                                   TextColor="{x:Static theme:AppColors.OnAccent}"
-                                   Opacity="0.85"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center" />
-                            <!--#endregion -->
+                                           HeightPerWidth="{x:Static uiViewModels:ModCard.PreviewHeightPerWidth}">
+                        <Grid>
+                            <views:ModPreviewView BindingContext="{Binding Card}" />
 
                             <!--#region Status chip -->
                             <Border BackgroundColor="{Binding StatusColor}"
@@ -119,59 +89,10 @@
                         </Grid>
                     </views:AspectRatioView>
 
-                    <!--#region Name and subtitle -->
-                    <VerticalStackLayout Grid.Row="1"
-                                         Padding="14,8"
-                                         Spacing="2"
-                                         BackgroundColor="{Binding SubTypeTint}">
-                        <Label Text="{Binding Name}"
-                               FontAttributes="Bold"
-                               FontSize="14"
-                               MaxLines="2"
-                               LineBreakMode="TailTruncation" />
-                        <Label Text="{Binding Subtitle}"
-                               FontSize="11"
-                               Opacity="0.7"
-                               MaxLines="1"
-                               LineBreakMode="TailTruncation" />
-                    </VerticalStackLayout>
-                    <!--#endregion -->
+                    <views:ModCardTextView Grid.Row="1"
+                                           BindingContext="{Binding Card}" />
                 </Grid>
             </Border>
-        </DataTemplate>
-        <!--#endregion -->
-
-        <!--#region Filter chooser option template -->
-        <DataTemplate x:Key="FilterChooserOptionTemplate"
-                      x:DataType="viewModels:FilterChip">
-            <Grid ColumnDefinitions="Auto,*"
-                  ColumnSpacing="14"
-                  Padding="20,12"
-                  BackgroundColor="{Binding SelectionTint}">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding SelectCommand}"
-                                          CommandParameter="{Binding}" />
-                </Grid.GestureRecognizers>
-                <BoxView Grid.Column="0"
-                         WidthRequest="14"
-                         HeightRequest="14"
-                         CornerRadius="7"
-                         Color="{Binding AccentColor}"
-                         VerticalOptions="Center" />
-                <Label Grid.Column="1"
-                       Text="{Binding Label}"
-                       FontSize="16"
-                       VerticalOptions="Center">
-                    <Label.Triggers>
-                        <DataTrigger x:DataType="viewModels:FilterChip"
-                                     TargetType="Label"
-                                     Binding="{Binding IsSelected}"
-                                     Value="True">
-                            <Setter Property="FontAttributes" Value="Bold" />
-                        </DataTrigger>
-                    </Label.Triggers>
-                </Label>
-            </Grid>
         </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
@@ -207,9 +128,9 @@
                                HeightRequest="40"
                                ReturnType="Search"
                                ClearButtonVisibility="WhileEditing"
-                               Text="{Binding SearchText}" />
+                               Text="{Binding Filters.SearchText}" />
                         <Label Grid.Column="1"
-                               Text="{Binding ResultSummary}"
+                               Text="{Binding Filters.ResultSummary}"
                                FontSize="12"
                                Opacity="0.7"
                                VerticalOptions="Center" />
@@ -219,89 +140,12 @@
                 <Grid x:Name="FilterBar"
                       ColumnDefinitions="*,*,*"
                       ColumnSpacing="8">
-                    <Border Grid.Column="0"
-                            Style="{StaticResource FilterButton}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenStateChooserCommand}" />
-                        </Border.GestureRecognizers>
-                        <!-- The tint is on the grid, not the border: a see-through fill on a rounded border is
-                             painted twice at its edge, which shows as a faint outline. -->
-                        <Grid ColumnDefinitions="Auto,*,Auto"
-                              ColumnSpacing="8"
-                              Padding="14,10"
-                              BackgroundColor="{Binding SelectedStateChip.SelectionTint}">
-                            <BoxView Grid.Column="0"
-                                     WidthRequest="10"
-                                     HeightRequest="10"
-                                     CornerRadius="5"
-                                     Color="{Binding SelectedStateChip.AccentColor}"
-                                     VerticalOptions="Center" />
-                            <Label Grid.Column="1"
-                                   Text="{Binding StateFilterText}"
-                                   FontSize="13"
-                                   VerticalOptions="Center"
-                                   LineBreakMode="TailTruncation" />
-                            <Label Grid.Column="2"
-                                   Text="v"
-                                   FontSize="12"
-                                   Opacity="0.6"
-                                   VerticalOptions="Center" />
-                        </Grid>
-                    </Border>
-                    <Border Grid.Column="1"
-                            Style="{StaticResource FilterButton}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenTypeChooserCommand}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto"
-                              ColumnSpacing="8"
-                              Padding="14,10"
-                              BackgroundColor="{Binding SelectedTypeChip.SelectionTint}">
-                            <BoxView Grid.Column="0"
-                                     WidthRequest="10"
-                                     HeightRequest="10"
-                                     CornerRadius="5"
-                                     Color="{Binding SelectedTypeChip.AccentColor}"
-                                     VerticalOptions="Center" />
-                            <Label Grid.Column="1"
-                                   Text="{Binding TypeFilterText}"
-                                   FontSize="13"
-                                   VerticalOptions="Center"
-                                   LineBreakMode="TailTruncation" />
-                            <Label Grid.Column="2"
-                                   Text="v"
-                                   FontSize="12"
-                                   Opacity="0.6"
-                                   VerticalOptions="Center" />
-                        </Grid>
-                    </Border>
-                    <Border Grid.Column="2"
-                            Style="{StaticResource FilterButton}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenSubTypeChooserCommand}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto"
-                              ColumnSpacing="8"
-                              Padding="14,10"
-                              BackgroundColor="{Binding SelectedSubTypeChip.SelectionTint}">
-                            <BoxView Grid.Column="0"
-                                     WidthRequest="10"
-                                     HeightRequest="10"
-                                     CornerRadius="5"
-                                     Color="{Binding SelectedSubTypeChip.AccentColor}"
-                                     VerticalOptions="Center" />
-                            <Label Grid.Column="1"
-                                   Text="{Binding SubTypeFilterText}"
-                                   FontSize="13"
-                                   VerticalOptions="Center"
-                                   LineBreakMode="TailTruncation" />
-                            <Label Grid.Column="2"
-                                   Text="v"
-                                   FontSize="12"
-                                   Opacity="0.6"
-                                   VerticalOptions="Center" />
-                        </Grid>
-                    </Border>
+                    <views:FilterButtonView Grid.Column="0"
+                                            BindingContext="{Binding StateFilter}" />
+                    <views:FilterButtonView Grid.Column="1"
+                                            BindingContext="{Binding Filters.TypeFilter}" />
+                    <views:FilterButtonView Grid.Column="2"
+                                            BindingContext="{Binding Filters.SubTypeFilter}" />
                 </Grid>
             </Grid>
             <!--#endregion -->
@@ -327,46 +171,7 @@
             <!--#endregion -->
         </Grid>
 
-        <!--#region Filter chooser popup -->
-        <!-- A dimmed backdrop that closes it, and the options on a card. The backdrop fills the whole screen; the card is
-             in a grid of its own, which keeps it clear of the camera cutout and the system bars. -->
-        <Grid IsVisible="{Binding IsChooserOpen}"
-              SafeAreaEdges="None">
-            <BoxView Color="{x:Static theme:AppColors.PopupBackdrop}">
-                <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding CloseChooserCommand}" />
-                </BoxView.GestureRecognizers>
-            </BoxView>
-            <Grid>
-                <Border MaximumWidthRequest="380"
-                        Margin="24"
-                        Padding="0,8"
-                        HorizontalOptions="Fill"
-                        VerticalOptions="Center"
-                        StrokeThickness="0"
-                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="20" />
-                    </Border.StrokeShape>
-                    <!-- The options get the height the title leaves, so they scroll when the page is not tall enough for
-                         all of them. Neither the grid nor the options fill the height: the popup is as tall as its options
-                         when they fit. -->
-                    <Grid RowDefinitions="Auto,*"
-                          VerticalOptions="Center">
-                        <Label Grid.Row="0"
-                               Text="{Binding ChooserTitle}"
-                               FontSize="18"
-                               FontAttributes="Bold"
-                               Padding="20,12,20,8" />
-                        <ScrollView Grid.Row="1"
-                                    VerticalOptions="Start">
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding ChooserChips}"
-                                                 BindableLayout.ItemTemplate="{StaticResource FilterChooserOptionTemplate}" />
-                        </ScrollView>
-                    </Grid>
-                </Border>
-            </Grid>
-        </Grid>
-        <!--#endregion -->
+        <views:FilterChooserView BindingContext="{Binding Filters.Chooser}"
+                                 SafeAreaEdges="None" />
     </Grid>
 </ContentPage>

@@ -1,13 +1,18 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Mods.Data.Tests;
 
 public sealed class ModCatalogDatabaseTests
 {
+    // The catalog's tables as DatabaseSchemas.ModCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
+    private const int RecordedVersion = 10;
+    private const string RecordedTablesFingerprint = "0BBE47C7741E9551";
+
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
     [Fact]
@@ -35,7 +40,7 @@ public sealed class ModCatalogDatabaseTests
             Assert.Equal(upsertCount, modCount);
 
             long version = await ReadUserVersionAsync(fixture.DatabasePath, cancellationToken);
-            Assert.Equal(ModCatalogDatabase.SchemaVersion, version);
+            Assert.Equal(DatabaseSchemas.ModCatalog.Version, version);
 
             // A third of the callers read the list, a third count, and a third add a mod.
             async Task CallAfterTheGateAsync(int callerIndex)
@@ -99,7 +104,7 @@ public sealed class ModCatalogDatabaseTests
         Assert.Equal(0, modCount);
 
         long version = await ReadUserVersionAsync(fixture.DatabasePath, cancellationToken);
-        Assert.Equal(ModCatalogDatabase.SchemaVersion, version);
+        Assert.Equal(DatabaseSchemas.ModCatalog.Version, version);
     }
 
     [Fact]
@@ -126,35 +131,98 @@ public sealed class ModCatalogDatabaseTests
         }
 
         Assert.Equal(1, modCount);
+    }
 
-        static ServiceProvider BuildProvider(string databasePath)
+    [Fact]
+    public async Task NeverTouchesAFileOfAnotherKindOfDatabaseEvenWhenAllowedToRecreate()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture(recreateWhenSchemaChanges: true);
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await ExecuteAsync(fixture.DatabasePath, $"CREATE TABLE Other (Id TEXT); INSERT INTO Other VALUES ('kept'); PRAGMA application_id = {DatabaseSchemas.FailedUploads.ApplicationId}; PRAGMA user_version = {DatabaseSchemas.FailedUploads.Version};", cancellationToken);
+
+        Exception? exception = await Record.ExceptionAsync(() => fixture.ModCatalogStore.CountModsAsync(cancellationToken));
+
+        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM Other", cancellationToken));
+    }
+
+    [Fact]
+    public async Task LoadsAModsListsWithSplitQueries()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using ModCatalogDbContext database = await fixture.Database.OpenAsync(cancellationToken);
+
+        RelationalOptionsExtension options = RelationalOptionsExtension.Extract(database.GetService<IDbContextOptions>());
+
+        Assert.Equal(QuerySplittingBehavior.SplitQuery, options.QuerySplittingBehavior);
+    }
+
+    [Fact]
+    public async Task AReadingContextSeesTheCatalogAsAtItsFirstQueryWithoutHoldingUpAWriter()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await fixture.ModCatalogStore.AddModAsync(BuildMod("First mod"), cancellationToken);
+
+        int countBeforeTheWrite;
+        int countAfterTheWrite;
+        await using (ModCatalogDbContext reading = await fixture.Database.OpenForReadingAsync(cancellationToken))
         {
-            ServiceCollection services = new ServiceCollection();
-            services.AddModCatalog(databasePath);
-
-            return services.BuildServiceProvider();
+            countBeforeTheWrite = await reading.Mods.CountAsync(cancellationToken);
+            await fixture.ModCatalogStore.AddModAsync(BuildMod("Second mod"), cancellationToken).WaitAsync(WaitTimeout, cancellationToken);
+            countAfterTheWrite = await reading.Mods.CountAsync(cancellationToken);
         }
+
+        Assert.Equal(1, countBeforeTheWrite);
+        Assert.Equal(1, countAfterTheWrite);
+        Assert.Equal(2, await fixture.ModCatalogStore.CountModsAsync(cancellationToken));
+    }
+
+    [Fact]
+    public void TheTablesHaveNotChangedWithoutANewVersion()
+    {
+        string fingerprint = DatabaseTables.Fingerprint<ModCatalogDbContext>(options => new ModCatalogDbContext(options));
+
+        Assert.True(fingerprint == RecordedTablesFingerprint, $"The catalog's tables changed (now {fingerprint}): raise DatabaseSchemas.ModCatalog's version, and record both here.");
+        Assert.Equal(RecordedVersion, DatabaseSchemas.ModCatalog.Version);
     }
 
     private static Mod BuildMod(string name) =>
         new Mod { Id = Guid.NewGuid(), Name = name };
 
+    // A restart closes every connection, so each provider's pool is cleared before it goes.
+    private static ServiceProvider BuildProvider(string databasePath)
+    {
+        ServiceCollection services = new ServiceCollection();
+        services.AddModCatalog(databasePath);
+
+        return services.BuildServiceProvider();
+    }
+
+    // A catalog of this kind, but of an old version.
+    private static Task CreateOldSchemaDatabaseAsync(string databasePath, CancellationToken cancellationToken) =>
+        ExecuteAsync(databasePath, $"CREATE TABLE Mods (Id TEXT); PRAGMA application_id = {DatabaseSchemas.ModCatalog.ApplicationId}; PRAGMA user_version = 1;", cancellationToken);
+
+    private static Task<long> ReadUserVersionAsync(string databasePath, CancellationToken cancellationToken) =>
+        ReadNumberAsync(databasePath, "PRAGMA user_version", cancellationToken);
+
     // These connections are not pooled, so nothing of them keeps the file open once they are disposed.
-    private static async Task CreateOldSchemaDatabaseAsync(string databasePath, CancellationToken cancellationToken)
+    private static async Task ExecuteAsync(string databasePath, string sql, CancellationToken cancellationToken)
     {
         await using SqliteConnection connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
         await connection.OpenAsync(cancellationToken);
         await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "CREATE TABLE Mods (Id TEXT); PRAGMA user_version = 1;";
+        command.CommandText = sql;
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private static async Task<long> ReadUserVersionAsync(string databasePath, CancellationToken cancellationToken)
+    private static async Task<long> ReadNumberAsync(string databasePath, string sql, CancellationToken cancellationToken)
     {
         await using SqliteConnection connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
         await connection.OpenAsync(cancellationToken);
         await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "PRAGMA user_version";
+        command.CommandText = sql;
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
     }

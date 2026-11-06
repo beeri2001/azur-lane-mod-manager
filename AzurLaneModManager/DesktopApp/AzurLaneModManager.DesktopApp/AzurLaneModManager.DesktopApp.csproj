@@ -1,9 +1,34 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.AppStorage\AzurLaneModManager.AppStorage.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Bundles\AzurLaneModManager.Bundles.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.ErrorLog\AzurLaneModManager.ErrorLog.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Importing\AzurLaneModManager.Importing.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mvvm\AzurLaneModManager.Mvvm.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress.Ui\AzurLaneModManager.Progress.Ui.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ui\AzurLaneModManager.Ui.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ui.Animations\AzurLaneModManager.Ui.Animations.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.WindowsStartup\AzurLaneModManager.WindowsStartup.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ApiIntegration\AzurLaneModManager.DesktopApp.ApiIntegration.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModEditing\AzurLaneModManager.DesktopApp.ModEditing.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModExport\AzurLaneModManager.DesktopApp.ModExport.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModUpload\AzurLaneModManager.DesktopApp.ModUpload.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads.Data\AzurLaneModManager.DesktopApp.Uploads.Data.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The suite's icon, shared with the phone's app: the window's, the taskbar's and the program file's. -->
+    <MauiIcon Include="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appicon.svg"
+              ForegroundFile="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appiconfg.svg" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The settings, next to the program (MauiProgram); a local appsettings.Local.json beside it is not committed. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
@@ -17,5 +42,57 @@
     <ApplicationId>com.beeri2001.azurlanemodmanager.desktopapp</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
+    <!-- The app's data goes into %LocalAppData%\AzurLaneModManager\DesktopApp\Data, next to the Api's
+         (AppStorageSettings). -->
+    <Company>AzurLaneModManager</Company>
+    <Product>DesktopApp</Product>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- MAUI puts its own files (the preferences, a cache) into %LocalAppData%\<Company>\<package name>; an unpackaged
+         app's package name is this value, or else the assembly's title. The product, so they all end up in one
+         directory. -->
+    <AssemblyMetadata Include="Microsoft.Maui.ApplicationModel.AppInfo.PackageName" Value="$(Product)" />
+  </ItemGroup>
+
+  <!-- The mod server ships with the desktop app: its Windows tray program goes into the "Api" directory next to the app's
+       program, where the app starts it from (ShippedApiLauncher) and the tray program finds the app again. -->
+  <PropertyGroup>
+    <ShippedApiProject>..\..\Api\AzurLaneModManager.Api.Tray\AzurLaneModManager.Api.Tray.csproj</ShippedApiProject>
+    <!-- Visual Studio's quick check would skip building the app when only the tray program or the Api changed, and with
+         it the copy below, so the app would start an old Api. MSBuild still only redoes what changed. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Restored and built with the app, in the same build (Visual Studio's, or the solution's), so it is built once. Its
+         files are not referenced or copied next to the app's own: the targets below put them into "Api". -->
+    <ProjectReference Include="$(ShippedApiProject)" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <!-- After a build: a copy of the tray program's build output. -->
+  <Target Name="CopyShippedApiIntoOutput" AfterTargets="Build">
+    <MSBuild Projects="$(ShippedApiProject)"
+             Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained">
+      <Output TaskParameter="TargetOutputs" ItemName="ShippedApiTargetPath" />
+    </MSBuild>
+    <PropertyGroup>
+      <ShippedApiOutputDirectory>%(ShippedApiTargetPath.RootDir)%(ShippedApiTargetPath.Directory)</ShippedApiOutputDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- Not what other builds of it left there: its publish directory, and the builds for one runtime (win-x64 and
+           the like; its own runtimes directory holds what it needs). -->
+      <ShippedApiFile Include="$(ShippedApiOutputDirectory)**\*"
+                      Exclude="$(ShippedApiOutputDirectory)publish\**;$(ShippedApiOutputDirectory)win-*\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ShippedApiFile)"
+          DestinationFiles="@(ShippedApiFile->'$(OutDir)Api\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!-- After "dotnet publish": the tray program published next to the published app. -->
+  <Target Name="PublishShippedApiIntoPublishDirectory" AfterTargets="Publish">
+    <MSBuild Projects="$(ShippedApiProject)"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)', 'Api'))"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained" />
+  </Target>
 </Project>

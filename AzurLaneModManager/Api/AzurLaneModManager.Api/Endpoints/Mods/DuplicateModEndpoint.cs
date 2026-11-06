@@ -1,0 +1,88 @@
+using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Edits;
+
+namespace AzurLaneModManager.Api.Endpoints.Mods;
+
+/// <summary>
+/// Copies a mod under another name: its files and preview into a directory of the copy's own, then the copy into the catalog.
+/// When copying fails, what was copied so far is deleted and the catalog is not touched.
+/// Answers 201 with the copy.
+/// </summary>
+public sealed class DuplicateModEndpoint : ApiEndpoint
+{
+    public override void Map(WebApplication app) =>
+        app.MapPost(DuplicateModRequest.Route, HandleAsync);
+
+    private static async Task<IResult> HandleAsync(
+        Guid modId,
+        ModDuplicate duplicate,
+        ModCatalogStore modCatalogStore,
+        ModDraftStore modDraftStore,
+        ModLibraryStorage modLibraryStorage,
+        ILogger<DuplicateModEndpoint> logger,
+        CancellationToken cancellationToken)
+    {
+        Mod? mod = await modCatalogStore.GetModAsync(modId, cancellationToken);
+        if (mod is null)
+            return TypedResults.NotFound();
+
+        string name = duplicate.Name.Trim();
+        if (name.Length == 0)
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest);
+
+        if (await modCatalogStore.ModNameExistsAsync(name, cancellationToken) || await modDraftStore.DraftNameExistsAsync(name, cancellationToken))
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict);
+
+        Mod copy = CreateCopy(mod, name);
+
+        try
+        {
+            modLibraryStorage.CopyMod(mod, copy);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(exception, "The files of a mod could not be copied, so no copy was added.");
+
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict);
+        }
+
+        await modCatalogStore.AddModAsync(copy, cancellationToken);
+
+        return TypedResults.Created($"/mods/{copy.Id}", await modCatalogStore.GetModAsync(copy.Id, cancellationToken) ?? copy);
+    }
+
+    // The same mod under a new id and name, as if it was just imported: its files and unused files are new entries with the same content.
+    private static Mod CreateCopy(Mod mod, string name)
+    {
+        Guid copyId = Guid.NewGuid();
+        DateTime now = DateTime.UtcNow;
+
+        IEnumerable<ModFile> query =
+            from file in mod.Files
+            select new ModFile { Id = Guid.NewGuid(), ModId = copyId, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
+
+        IEnumerable<ModUnusedFile> unusedFileQuery =
+            from file in mod.UnusedFiles
+            select new ModUnusedFile { Id = Guid.NewGuid(), ModId = copyId, Path = file.Path, ContentHash = file.ContentHash, ContentLength = file.ContentLength };
+
+        Mod copy = new Mod
+        {
+            Id = copyId,
+            ImportedAt = now,
+            HasPreviewImage = mod.HasPreviewImage,
+            HasCardImage = mod.HasCardImage,
+            PreviewPlacement = mod.PreviewPlacement.Copy(),
+            LastChangedAt = now,
+            Revision = 1,
+            Files = query.ToList(),
+            UnusedFiles = unusedFileQuery.ToList()
+        };
+        copy.CopyDetailsFrom(mod);
+        copy.Name = name;
+
+        return copy;
+    }
+}

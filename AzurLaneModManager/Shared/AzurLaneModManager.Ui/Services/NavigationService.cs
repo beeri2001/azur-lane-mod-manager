@@ -15,33 +15,39 @@ public sealed class NavigationService : INavigationService
 
     public Task PushAsync<TViewModel>() where TViewModel : ViewModelBase
     {
-        return MainThread.InvokeOnMainThreadAsync(PushOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PushViewModelPageAsync);
 
-        Task PushOnMainThreadAsync() =>
-            GetNavigation().PushAsync(GetPage<TViewModel>());
+        // Each page is one instance, so one already in the stack is not pushed again.
+        Task PushViewModelPageAsync()
+        {
+            INavigation navigation = GetNavigation();
+            Page page = GetPage<TViewModel>();
+
+            return navigation.NavigationStack.Contains(page) ? Task.CompletedTask : navigation.PushAsync(page);
+        }
     }
 
     public Task PushPageAsync<TPage>() where TPage : Page
     {
-        return MainThread.InvokeOnMainThreadAsync(PushOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PushRegisteredPageAsync);
 
-        Task PushOnMainThreadAsync() =>
+        Task PushRegisteredPageAsync() =>
             GetNavigation().PushAsync(_services.GetRequiredService<TPage>());
     }
 
     public Task PopAsync()
     {
-        return MainThread.InvokeOnMainThreadAsync(PopOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PopPageAsync);
 
-        Task PopOnMainThreadAsync() =>
+        Task PopPageAsync() =>
             GetNavigation().PopAsync();
     }
 
     public Task PushModalAsync<TViewModel>() where TViewModel : ViewModelBase
     {
-        return MainThread.InvokeOnMainThreadAsync(PushModalOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(PushModalPageAsync);
 
-        Task PushModalOnMainThreadAsync()
+        Task PushModalPageAsync()
         {
             INavigation navigation = GetNavigation();
             Page page = GetPage<TViewModel>();
@@ -52,9 +58,9 @@ public sealed class NavigationService : INavigationService
 
     public Task CloseModalAsync<TViewModel>() where TViewModel : ViewModelBase
     {
-        return MainThread.InvokeOnMainThreadAsync(CloseModalOnMainThreadAsync);
+        return MainThread.InvokeOnMainThreadAsync(CloseModalPageAsync);
 
-        async Task CloseModalOnMainThreadAsync()
+        async Task CloseModalPageAsync()
         {
             INavigation navigation = GetNavigation();
 
@@ -66,7 +72,12 @@ public sealed class NavigationService : INavigationService
     private Page GetPage<TViewModel>() where TViewModel : ViewModelBase =>
         (Page)_services.GetRequiredService(_pageRegistry.GetPageType(typeof(TViewModel)));
 
-    private static INavigation GetNavigation() =>
-        Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation
+    // A window with a sidebar (the desktop app's flyout page) navigates in the section it shows, so the sidebar stays.
+    private static INavigation GetNavigation()
+    {
+        Page page = Application.Current?.Windows.FirstOrDefault()?.Page
             ?? throw new InvalidOperationException("The app has no window with a page to navigate in yet.");
+
+        return page is FlyoutPage flyoutPage ? flyoutPage.Detail.Navigation : page.Navigation;
+    }
 }

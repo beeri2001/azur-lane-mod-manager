@@ -27,7 +27,6 @@ public sealed class ModPackTests
                 Name = "Amagi Mod",
                 Category = "skin",
                 SubCategory = "live2d",
-                Tags = ["live2d"],
                 Layout = ModLayout.ModDirectory,
                 Source = "Amagi Mod [live2d]",
                 Files = [("Amagi Mod [live2d]/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
@@ -94,32 +93,31 @@ public sealed class ModPackTests
     public void LooseBundlesByDateGiveAModPerBundleAndOnlyClashingNamesGetTheirDirectoryName()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Small Files/2026-09-19/bg_10")
-            .Bundle("Small Files/2026-09-19/login")
-            .Bundle("Small Files/2026-09-24/login")
-            .Bundle("Small Files/2026-09-27/login_260924");
+            .Bundle("Small Files/2026-09-19/bg_10", "loadingbg/bg_10")
+            .Bundle("Small Files/2026-09-19/login", "loadingbg/login")
+            .Bundle("Small Files/2026-09-24/login", "loadingbg/login")
+            .Bundle("Small Files/2026-09-27/login_260924", "loadingbg/login_260924");
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
-            BuildLooseBundle("bg_10", "Small Files/2026-09-19", "bg_10"),
-            BuildLooseBundle("login (2026-09-19)", "Small Files/2026-09-19", "login"),
-            BuildLooseBundle("login (2026-09-24)", "Small Files/2026-09-24", "login"),
-            BuildLooseBundle("login_260924", "Small Files/2026-09-27", "login_260924")
+            BuildLooseBundle("bg_10", "loading-screen", "Small Files/2026-09-19", "bg_10"),
+            BuildLooseBundle("login (2026-09-19)", "login-screen", "Small Files/2026-09-19", "login"),
+            BuildLooseBundle("login (2026-09-24)", "login-screen", "Small Files/2026-09-24", "login"),
+            BuildLooseBundle("login_260924", "login-screen", "Small Files/2026-09-27", "login_260924")
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
 
-    // A loose bundle's game directory and category are left to the user's review.
-    private static ExpectedMod BuildLooseBundle(string name, string source, string bundleName) =>
+    // A loose bundle goes where its bundle says, here the loading backgrounds, which makes its category.
+    private static ExpectedMod BuildLooseBundle(string name, string category, string source, string bundleName) =>
         new ExpectedMod
         {
             Name = name,
-            Category = "",
+            Category = category,
             Layout = ModLayout.LooseBundle,
             Source = source,
-            ManualReviewReasons = [ManualReviewReason.GameDirectoryUnknown],
-            Files = [($"{source}/{bundleName}", null)]
+            Files = [($"{source}/{bundleName}", $"AssetBundles/loadingbg/{bundleName}")]
         };
 }

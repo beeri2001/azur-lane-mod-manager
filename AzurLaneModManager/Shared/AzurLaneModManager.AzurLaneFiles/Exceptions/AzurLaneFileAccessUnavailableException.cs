@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
-/// The way of reaching the files is not available right now (for example Shizuku is not running or has not
-/// granted permission). Nothing was attempted on the files themselves.
+/// The way of reaching the files is not available right now (for example Shizuku is not running or has not granted permission).
+/// Nothing was attempted on the files themselves.
 /// </summary>
 public sealed class AzurLaneFileAccessUnavailableException : AzurLaneFileAccessException
 {

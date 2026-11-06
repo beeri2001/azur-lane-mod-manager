@@ -10,7 +10,7 @@ cleared and filled again, so the scroll position was lost.
 
 ## Done
 
-- **The list is updated in place** (`ModListViewModel.ShowMatches`): a card that is no longer shown is removed, a card that is
+- **The list is updated in place** (`ModListViewModel.ShowMatches`, since 2026-10-17 the shared `FilteredItems.Show`): a card that is no longer shown is removed, a card that is
   new (or now matches the filters) is inserted where it belongs, and every other card is not touched. Identical lists cause no
   change at all, so reopening the page or picking the filter that is already chosen leaves the list where it is.
 - **A card updates itself.** `ModListItem` wraps the mod it shows (`ModListItem(Mod mod, string? previewPath)`) and is an
@@ -34,10 +34,12 @@ the file first does not clear it; a fresh `ImageSource` for the same path does n
 cannot load local files on Android (Glide fails to load them).
 
 The fix is the usual one, a different path for a different picture, and it is kept out of the download code:
-`LocalModStorage.StampPreview` (`LocalModStorageService` since 2026-10-06) renames a just-downloaded `preview.png` to `preview.<UTC ticks>.png`, and `ModListViewModel`
+`LocalModStorage.StampPreview` (an instance method since 2026-10-06; `StampImages` since 2026-10-20, which stamps the card
+image the same way) renames a just-downloaded `preview.png` to `preview.<UTC ticks>.png`, and `ModListViewModel`
 calls it before it looks the preview up. The existing `preview.*` lookup still finds it and the sync's cleanup of an outdated
 preview still deletes it, so at most one preview file exists per mod (checked on the device). Because the path changes, the
-card's `PreviewPath` changes too, and the card updates in place without a blink.
+picture the card shows (its card image since 2026-10-20, the preview while there is none) changes path too, and the card
+updates in place without a blink.
 
 Checked on MuMu with the library open during a slow sync: no preview to a red one (the card turned red), red to blue (blue,
 never absent, no app restart), and removed (the placeholder, no file left).

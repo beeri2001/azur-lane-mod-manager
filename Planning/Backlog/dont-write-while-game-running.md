@@ -25,7 +25,7 @@ to close it themselves) fits best - the app already never kills the game itself.
 
 ## Done (2026-09-27)
 
-Option 1, built: `IAzurLaneGameProcessChecker` (Core), implemented by `AzurLaneGameProcessChecker_Shizuku`
+Option 1, built: `IAzurLaneGameProcessChecker` (Core), implemented by `ShizukuAzurLaneGameProcessChecker`
 (`MobileApp.ShizukuAccess`), runs `pidof <package>` through Shizuku's privileges (exit 0 with a pid = running, exit 1 =
 not) - an ordinary app cannot see another app's running processes on modern Android, so this needed Shizuku the same way
 the file reader/writer do. `ModInstaller.InstallAsync`/`UninstallAsync` both call a new `EnsureGameIsNotRunningAsync`

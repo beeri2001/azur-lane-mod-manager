@@ -1,24 +1,28 @@
 using System.Windows.Input;
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
+using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The home page: a status card each for the Shizuku connection, the mod server and the library sync, and the way to the
-/// mod library, the game and the settings. Searches for the Api when the app starts. A job's progress is not shown
-/// here: the floating progress window shows it on every page.
+/// The home page: a status card each for the Shizuku connection, the mod server and the library sync, and the way to the mod library, the game and the settings.
+/// Searches for the Api when the app starts.
+/// A job's progress is not shown here: the floating progress window shows it on every page.
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
@@ -43,12 +47,14 @@ public sealed class MainViewModel : ViewModelBase
     };
 
     private readonly ShizukuService _shizukuService;
-    private readonly IShizukuFormLauncher _shizukuFormLauncher;
-    private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly ShizukuFormLauncher _shizukuFormLauncher;
+    private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ModSyncService _modSyncService;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
+    private readonly UpdateCheckService _updateCheckService;
+    private readonly UpdateCardViewModel _updateCard;
     private readonly RelayCommand _openGameCommand;
     private bool _startupDone;
     private bool _isGameInstalled;
@@ -60,7 +66,8 @@ public sealed class MainViewModel : ViewModelBase
     public StatusCard ShizukuCard { get; }
 
     /// <summary>
-    /// Whether the mod server (the Api) was found; a tap searches for it again.
+    /// Whether the mod server (the Api) was found, and whether a newer version is available; a tap searches for it again, or with a newer version available opens the
+    ///  settings.
     /// </summary>
     public StatusCard ApiCard { get; }
 
@@ -70,7 +77,8 @@ public sealed class MainViewModel : ViewModelBase
     public StatusCard SyncCard { get; }
 
     /// <summary>
-    /// The line on the library tile: how many mods the library has and how many are installed. Empty until it was counted.
+    /// The line on the library tile: how many mods the library has and how many are installed.
+    /// Empty until it was counted.
     /// </summary>
     public string LibraryCountsText
     {
@@ -79,8 +87,8 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether Azur Lane is installed, checked each time the page appears. While it is not, the game button is disabled and
-    /// says so (<see cref="GameButtonText"/>).
+    /// Whether Azur Lane is installed, checked each time the page appears.
+    /// While it is not, the game button is disabled and says so (<see cref="GameButtonText"/>).
     /// </summary>
     public bool IsGameInstalled
     {
@@ -98,13 +106,14 @@ public sealed class MainViewModel : ViewModelBase
     public string GameButtonText => _isGameInstalled ? DisplayableText.Home.OpenAzurLane : DisplayableText.Home.AzurLaneNotInstalled;
 
     /// <summary>
-    /// What the page does whenever it appears: check whether the game is installed and count the library's mods. The first
-    /// time it also searches for the Api.
+    /// What the page does whenever it appears: check whether the game is installed and count the library's mods.
+    /// The first time it also searches for the Api.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
     /// <summary>
-    /// Start Azur Lane. Cannot run while the game is not installed (<see cref="IsGameInstalled"/>).
+    /// Start Azur Lane.
+    /// Cannot run while the game is not installed (<see cref="IsGameInstalled"/>).
     /// </summary>
     public ICommand OpenGameCommand => _openGameCommand;
 
@@ -114,48 +123,53 @@ public sealed class MainViewModel : ViewModelBase
 
     public MainViewModel(
         ShizukuService shizukuService,
-        IShizukuFormLauncher shizukuFormLauncher,
-        ApiDiscoveryService apiDiscoveryService,
+        ShizukuFormLauncher shizukuFormLauncher,
+        MobileApiDiscovery apiDiscovery,
         ModSyncService modSyncService,
         ModCatalogStore modCatalogStore,
         INavigationService navigationService,
         IGameLauncher gameLauncher,
+        UpdateCheckService updateCheckService,
+        UpdateCardViewModel updateCard,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
-        _apiDiscoveryService = apiDiscoveryService;
+        _apiDiscovery = apiDiscovery;
         _modSyncService = modSyncService;
         _modCatalogStore = modCatalogStore;
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
+        _updateCheckService = updateCheckService;
+        _updateCard = updateCard;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
-        AppearingCommand = CreateAsyncCommand("Starting the home page", AppearAsync);
-        _openGameCommand = CreateCommand("Opening Azur Lane", _gameLauncher.Launch, () => _isGameInstalled);
-        OpenModLibraryCommand = CreateAsyncCommand("Opening the mod library", _navigationService.PushAsync<ModListViewModel>);
-        OpenSettingsCommand = CreateAsyncCommand("Opening the settings", _navigationService.PushAsync<SettingsViewModel>);
+        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Home.Start, AppearAsync);
+        _openGameCommand = CreateCommand(DisplayableText.Actions.Home.OpenAzurLane, _gameLauncher.Launch, () => _isGameInstalled);
+        OpenModLibraryCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenModLibrary, _navigationService.PushAsync<ModListViewModel>);
+        OpenSettingsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenSettings, _navigationService.PushAsync<SettingsViewModel>);
 
         ShizukuCard = new StatusCard(
             DisplayableText.Home.ShizukuTitle,
-            CreateAsyncCommand("Opening the Shizuku form", _shizukuFormLauncher.ShowAsync));
+            CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, _shizukuFormLauncher.ShowAsync));
         ApiCard = new StatusCard(
             DisplayableText.Home.ApiTitle,
-            CreateCommand("Searching for the mod server", _apiDiscoveryService.Start));
+            CreateAsyncCommand(DisplayableText.Actions.Home.TapModServerStatus, TapApiCardAsync));
         SyncCard = new StatusCard(
             DisplayableText.Home.SyncTitle,
-            CreateAsyncCommand("Syncing the library", SyncAsync));
+            CreateAsyncCommand(DisplayableText.Actions.Home.SyncLibrary, SyncAsync));
 
         ShowShizukuState(_shizukuService.State);
-        ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
         ShowSyncStatus(_modSyncService.Status);
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModInstallStateChanged>(OnModInstallStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<UpdateStatusChanged>(_ => ShowApiState(_apiDiscovery.State, _apiDiscovery.Api), EventDelivery.OnMainThread);
     }
 
     private async Task AppearAsync()
@@ -166,13 +180,30 @@ public sealed class MainViewModel : ViewModelBase
         if (!_startupDone)
         {
             _startupDone = true;
-            _apiDiscoveryService.Start();
+            _apiDiscovery.Start();
         }
 
         await RefreshLibraryCountsAsync();
     }
 
-    // The sync hashes and copies files, which must not happen on the main thread. It reports its own failures.
+    // With a newer version available the settings show it, scrolled to the update row; otherwise the mod server is searched for again.
+    private async Task TapApiCardAsync()
+    {
+        if (_apiDiscovery.State == ApiDiscoveryState.Found && IsNewerVersionAvailable())
+        {
+            _updateCard.RequestShow();
+            await _navigationService.PushAsync<SettingsViewModel>();
+            return;
+        }
+
+        _apiDiscovery.Start();
+    }
+
+    private bool IsNewerVersionAvailable() =>
+        _updateCheckService.Status.State == UpdateState.NewerVersion;
+
+    // The sync hashes and copies files, which must not happen on the main thread.
+    // It reports its own failures.
     private Task SyncAsync() =>
         Task.Run(_modSyncService.SyncAsync);
 
@@ -213,11 +244,18 @@ public sealed class MainViewModel : ViewModelBase
     {
         switch (state)
         {
+            // Whether to update is the user's choice, so the card is not a warning; a tap opens the settings, which say which version and open its page.
+            case ApiDiscoveryState.Found when api is not null && IsNewerVersionAvailable():
+                ApiCard.Show(DisplayableText.Home.ApiConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusAvailable, needsAttention: true);
+                break;
             case ApiDiscoveryState.Found when api is not null:
                 ApiCard.Show(DisplayableText.Home.ApiConnected, api.BaseUri.Authority, AppColors.StatusInstalled, needsAttention: false);
                 break;
             case ApiDiscoveryState.NotFound:
                 ApiCard.Show(DisplayableText.Home.ApiNotFound, DisplayableText.Home.ApiNotFoundHint, AppColors.StatusWarning, needsAttention: true);
+                break;
+            case ApiDiscoveryState.OtherVersion:
+                ApiCard.Show(DisplayableText.Home.ApiVersionMismatch, DisplayableText.Home.ApiVersionMismatchHint, AppColors.StatusProblem, needsAttention: true);
                 break;
             default:
                 ApiCard.Show(DisplayableText.Home.ApiSearching, DisplayableText.Home.ApiSearchingHint, AppColors.StatusPending, needsAttention: false);
@@ -251,8 +289,14 @@ public sealed class MainViewModel : ViewModelBase
     private static string DescribeResult(ModSyncResult result) =>
         DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount + result.ChangedModCount + result.RemovedModCount, result.DownloadedFileCount);
 
-    private static string DescribeFailure(ModSyncFailure? failure) =>
-        failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? text)
+    // A sync finds no mod server when only one of another version answered; it says so then.
+    private string DescribeFailure(ModSyncFailure? failure)
+    {
+        if (failure == ModSyncFailure.NoApiFound && _apiDiscovery.State == ApiDiscoveryState.OtherVersion)
+            return DisplayableText.Home.SyncApiVersionMismatch;
+
+        return failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? text)
             ? text
             : DisplayableText.Home.SyncUnexpected;
+    }
 }

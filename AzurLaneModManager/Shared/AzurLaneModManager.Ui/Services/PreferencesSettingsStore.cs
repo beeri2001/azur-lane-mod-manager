@@ -3,17 +3,20 @@ using AzurLaneModManager.Settings;
 namespace AzurLaneModManager.Ui.Services;
 
 /// <summary>
-/// Keeps the settings in the device's preferences (on Android the app's private preferences file). The only class that
-/// touches the preferences.
+/// Keeps the settings in the device's preferences (on Android the app's private preferences file).
+/// The only class that touches the preferences.
 /// </summary>
 public sealed class PreferencesSettingsStore : ISettingsStore
 {
-    // The names the values are stored under. Changing one loses what users saved under the old name.
+    // The names the values are stored under.
+    // Changing one loses what users saved under the old name.
     private static readonly Dictionary<Setting, string> KeysBySetting = new Dictionary<Setting, string>
     {
         [Setting.Theme] = "AppTheme",
         [Setting.ModCardSize] = "ModCardSize",
-        [Setting.ApiAddress] = "ApiAddress"
+        [Setting.ApiAddress] = "ApiAddress",
+        [Setting.ExportDirectory] = "ExportDirectory",
+        [Setting.SkippedVersion] = "SkippedVersion"
     };
 
     public string? Read(Setting setting) =>

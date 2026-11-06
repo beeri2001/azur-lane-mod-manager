@@ -1,7 +1,7 @@
 # Credit the third-party work the apps use
 
-- **Status:** Done for the mobile app (2026-10-16): Lucide and Shizuku on a credits screen opened from the settings, and
-  in `Docs/Credits/`; the desktop app shows them once it has a settings screen
+- **Status:** Done (2026-10-16 for the mobile app, 2026-10-17 for the desktop app): a credits screen opened from each
+  app's settings, with only the works that app uses, and `Docs/Credits/`
 - **Origin:** user, 2026-10-08 (choosing Lucide as the icon set)
 - **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [readme-for-users.md](readme-for-users.md), [update-check.md](update-check.md)
 
@@ -39,10 +39,15 @@ its own in the repository's `Docs/`.
 Checked on MuMu (Release build): the settings show "About > Credits", the credits page shows both works, a licence opens
 and closes, and "Website" opens the browser.
 
+## Done (2026-10-17): the desktop app
+
+The desktop app's settings have the same "About > Credits", with Lucide only (it does not use Shizuku).
+`ThirdPartyCredits` holds each work and a list per app (`MobileApp`, `DesktopApp`); each app registers its own list as
+`CreditedWorks`. The credits themselves are one shared view (`CreditsView`, with `CreditsViewModel` and `CreditItem`,
+moved from the mobile app into `AzurLaneModManager.Ui`); each app's `CreditsPage` places it, the desktop's with a back
+arrow and the title as in the mockup. Checked in Windows Sandbox (the page, a licence, back) and on MuMu (unchanged,
+both works).
+
 ## Open points
 
-- **The desktop app needs the Lucide credit too** (it uses the same icons): give it a credits screen once it has a
-  settings or about screen. The list and the licence texts are already shared (`ThirdPartyCredits` in
-  `AzurLaneModManager.Ui`); what is missing is which app uses which work: the desktop app does not use Shizuku, so
-  `ThirdPartyCredit` gets the apps that use it, and each app shows only its own.
 - The look of the page: to judge by the user on the phone.

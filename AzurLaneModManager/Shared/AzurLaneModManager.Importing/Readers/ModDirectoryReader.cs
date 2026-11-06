@@ -6,15 +6,14 @@ using AzurLaneModManager.Importing.Models.Scanning;
 namespace AzurLaneModManager.Importing.Readers;
 
 /// <summary>
-/// What the mod-directory recognizers share: choosing the preview, and reporting everything in a mod directory that is
-/// not part of the mod.
+/// What the mod-directory recognizers share: choosing the preview, and reporting everything in a mod directory that is not part of the mod.
 /// </summary>
 internal sealed class ModDirectoryReader
 {
     /// <summary>
-    /// The preview among the images directly in the directory: the largest file, which is the full-size artwork when a
-    /// mod comes with a small "p.png" next to it. The mod details page shows the preview large, so the small one is not
-    /// wanted, whatever its name. Null when the directory has no image.
+    /// The preview among the images directly in the directory: the largest file, which is the full-size artwork when a mod comes with a small "p.png" next to it.
+    /// The mod details page shows the preview large, so the small one is not wanted, whatever its name.
+    /// Null when the directory has no image.
     /// </summary>
     internal ScannedFile? ChoosePreview(ScannedDirectory directory)
     {
@@ -38,42 +37,32 @@ internal sealed class ModDirectoryReader
             where file != preview
             select file;
 
-        List<ScannedFile> unusedImages = query.ToList();
-
-        foreach (ScannedFile unusedImage in unusedImages)
+        foreach (ScannedFile unusedImage in query)
             plan.AddFileIssue(unusedImage, isInGameDirectory: false);
     }
 
     /// <summary>
-    /// Issues for what is in a valid mod directory but not part of the mod: files in the game directories that are not
-    /// bundles, the directories without bundles (in the game directories, and next to them), and the notes, archives and
-    /// unknown files directly in the mod directory. The images and bundles directly in the mod directory are left to the
-    /// caller.
+    /// Issues for what is in a mod directory but not part of the mod: files that are not bundles in the directories with bundles, the directories without bundles (in
+    ///  the game directories, and next to them), and the notes, archives and unknown files directly in the mod directory.
+    /// The images and bundles directly in the mod directory are left to the caller.
     /// </summary>
     internal void ReportLeftovers(ModDirectoryShape shape, ImportPlanBuilder plan)
     {
-        IEnumerable<ScannedDirectory> directoryInGameDirectoryQuery =
-            from gameDirectory in shape.GameDirectories
-            from subdirectory in gameDirectory.Directories
-            select subdirectory;
-
         IEnumerable<ScannedFile> modDirectoryFileQuery =
             from file in shape.Directory.Files
             where file.Kind != FileKind.Bundle
             where file.Kind != FileKind.Image
             select file;
 
-        List<ScannedDirectory> directoriesWithoutBundles = [.. directoryInGameDirectoryQuery, .. shape.OtherDirectories];
-        List<ScannedFile> modDirectoryFiles = modDirectoryFileQuery.ToList();
+        List<ScannedDirectory> directoriesWithoutBundles = [.. shape.InnerDirectoriesWithoutBundles, .. shape.OtherDirectories];
 
         foreach (ScannedFile file in shape.OtherFiles)
             plan.AddFileIssue(file, isInGameDirectory: true);
 
-        // A valid mod directory has bundles only in its game directories, so every other directory in it has none.
         foreach (ScannedDirectory directory in directoriesWithoutBundles)
             plan.AddIssue(directory.Path, directory.HasAnyFileRecursive ? ImportIssueReason.NoBundles : ImportIssueReason.EmptyDirectory);
 
-        foreach (ScannedFile file in modDirectoryFiles)
+        foreach (ScannedFile file in modDirectoryFileQuery)
             plan.AddFileIssue(file, isInGameDirectory: false);
     }
 }

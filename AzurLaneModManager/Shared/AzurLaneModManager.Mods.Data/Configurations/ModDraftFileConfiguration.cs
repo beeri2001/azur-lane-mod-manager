@@ -1,4 +1,4 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

@@ -33,12 +33,17 @@ This also answers the "does MobileApp cache a local copy" open question from
    find what changed.
 2. **File content** - `GET /mods/{modId}/files/{fileId}`: streams one `ModFile`'s bytes (addressed by its
    own `Id`, not its path - see [domain-model.md](domain-model.md)), so `MobileApp` can write it to
-   `TargetPath` via the existing `AzurLaneFileWriter_Shizuku`. Downloaded per file during sync (the phone
+   `TargetPath` via the existing `ShizukuAzurLaneFileWriter`. Downloaded per file during sync (the phone
    keeps the full library locally, see the sync flow below), not bundled into the catalog response.
 3. **Preview image** - `GET /mods/{modId}/preview`: streams the mod's preview image if `HasPreviewImage` is
    true (see [domain-model.md](domain-model.md)). Same per-file shape as file content, also downloaded during
-   sync and cached on the phone.
-4. **Discovery** - not HTTP; mDNS/DNS-SD as decided in [architecture-overview.md](architecture-overview.md).
+   sync and cached on the phone. **Card image** (2026-10-20) - `GET /mods/{modId}/card-image`: the card's part of the
+   preview as a small image of its own, when `HasCardImage` is true; the phone's cards show it instead of the whole
+   preview, which only its details page shows (enlarged by `PreviewPlacement.DetailsZoom`).
+4. **Ships** (2026-10-23) - `GET /ships`: the game's ships with their skins and the data's version. Fetched each time
+   the Api is found, apart from the mods' sync, and kept in a ship catalog of the phone's own when it is another version,
+   so the ships' names show without the Api (see [api.md](api.md), "Ship catalog").
+5. **Discovery** - not HTTP; mDNS/DNS-SD as decided in [architecture-overview.md](architecture-overview.md).
 
 ## What Api needs from MobileApp
 
@@ -78,8 +83,8 @@ question; see "Change tracking and conflicts" in [domain-model.md](domain-model.
 
 The Api-to-phone direction of the sync: `ModSyncService` on the phone finds the Api (see [api.md](api.md)), reads
 `GET /mods`, adds/updates mods whose `Revision` differs and removes mods the Api no longer has (the phone's own install
-state is kept when a mod is updated), then downloads every preview image and every mod file that is not on the phone yet.
-Previews and mod files go through one download path: the request object (from `AzurLaneModManager/Shared/AzurLaneModManager.ApiContract/Requests`, the
+state is kept when a mod is updated), then downloads every card image, preview image and mod file that is not on the
+phone yet, in that order (an updated mod's images are fetched again). Images and mod files go through one download path: the request object (from `AzurLaneModManager/Shared/AzurLaneModManager.ApiContract/Requests`, the
 same route definitions the Api maps its endpoints from), streamed to a temporary file, checked against `ContentHash`
 when there is one (previews have none), and moved into place. Files live in the app's own storage
 (`ModLibrary/<mod name> [<short id>]/...`, the same per-mod directory layout as the Api's library, see [api.md](api.md)). A failed download does not stop the others and is tried again by the next
@@ -91,8 +96,8 @@ its hash (refused, nothing left behind, the retry completes); a truncated local 
 in the middle of a 400 MB download; the Api stopped altogether (the cached library still shows); repeated taps on the
 chip; and 12 mods with 14 MB previews (they render, scrolling is fine, about 85 MB Java heap). Not verified: the real
 phone, and a full-size catalog (about 2.75 GB). Known limits: a same-size corruption of a local file is not noticed,
-there is no resuming of a half-downloaded file, and full-size previews are downloaded and decoded as they are (a
-thumbnail from the Api would be lighter). Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
+there is no resuming of a half-downloaded file, and a mod without a card image yet still has its full-size preview
+decoded on its card. Not built yet: metadata conflicts, progress in bytes, a manual "sync now"
 outside the home page's sync card (a chip until 2026-10-13).
 
 Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the counts of a finished

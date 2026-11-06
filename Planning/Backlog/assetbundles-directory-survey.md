@@ -100,6 +100,11 @@ the game's spelling), `ui`, `chapter`, `extra_page`, `limitchallenge`, `artresou
 **What the mods in use target:** the 38 mods of the test catalog (59 files) use only `live2d` (19), `painting` (17),
 `spinepainting` (13), `paintingface` (4), `shipyardicon` (4) and `loadingbg` (2), all in the importer's known list.
 
+**Which files are Unity bundles** (MuMu, 2026-10-27, by each file's first bytes): all of them except those in `cue`
+(CRI audio, mostly ACB containers), `originsource` (CRI `.cpk` videos), `hybridclr` (DLLs), `sharecfgdata` (data
+tables), `splitpack` and `painting_filte` (text lists), and the shadow maps in `dorm3d` and `island`; see
+[mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md).
+
 **Candidates for further mod kinds**, from what the directories hold: `char` (chibi sprites), `shipmodels`, `cue`
 (voices), `bg` and `commonbg` (backgrounds), `gallerypic`, `mangapic`, `storyicon`. Not checked: whether the game
 accepts replaced files there the way it does for paintings.

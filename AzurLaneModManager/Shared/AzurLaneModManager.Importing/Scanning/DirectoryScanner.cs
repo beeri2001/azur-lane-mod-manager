@@ -3,8 +3,8 @@ using AzurLaneModManager.Importing.Models.Scanning;
 namespace AzurLaneModManager.Importing.Scanning;
 
 /// <summary>
-/// The planner's one walk: reads every directory once, recording each file's name, size and <see cref="FileKind"/>. It
-/// never opens a file.
+/// The planner's one walk: reads every directory once, recording each file's name, size and <see cref="FileKind"/>.
+/// It never opens a file.
 /// </summary>
 internal sealed class DirectoryScanner
 {

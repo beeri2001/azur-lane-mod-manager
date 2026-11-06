@@ -1,14 +1,19 @@
 using System.Net;
 using System.Security.Cryptography;
+using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Api.Tests.Drafts;
 
 public sealed class UploadTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task AcceptsOnlyTheFilesTheDraftAnnounced()
     {
@@ -95,8 +100,8 @@ public sealed class UploadTests
     [Fact]
     public async Task StoresAFileLargerThanTheDefaultRequestLimit()
     {
-        // Kestrel refuses request bodies over 30 MB unless the endpoint lifts the limit. The in-process test server has
-        // no such limit, so this proves that a large body is hashed and stored correctly, not that the limit is lifted.
+        // Kestrel refuses request bodies over 30 MB unless the endpoint lifts the limit.
+        // The in-process test server has no such limit, so this proves that a large body is hashed and stored correctly, not that the limit is lifted.
         const long largeLength = 40L * 1024 * 1024;
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
@@ -139,6 +144,44 @@ public sealed class UploadTests
             response.Dispose();
     }
 
+    // What arrived counts by its hash, so a client may skip the file next time; a broken transfer must not cut it off.
+    [Fact]
+    public async Task KeepsAFileThatArrivedWhenSendingItAgainBreaksOff()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        ModDraftService drafts = host.Services.GetRequiredService<ModDraftService>();
+        TestMod testMod = TestMod.Factory.Create("Mod sent again", fileCount: 1);
+        Guid modId = await testMod.StartDraftAsync(host);
+        string targetPath = testMod.Files.Keys.Single();
+        byte[] content = testMod.Files[targetPath];
+        using HttpResponseMessage firstResponse = await testMod.UploadFileAsync(host, modId, targetPath);
+
+        await Assert.ThrowsAsync<IOException>(() => drafts.SaveFileAsync(modId, targetPath, new BreakingStream(content), TestContext.Current.CancellationToken));
+
+        string filePath = Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), _modDirectoryLayout.GetRelativeFilePath(targetPath));
+        Assert.Equal(content, File.ReadAllBytes(filePath));
+        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(filePath)!));
+        Assert.Equal(TestMod.HashOf(content), Assert.Single((await GetDraftAsync(host, modId)).Files).ContentHash);
+    }
+
     private static async Task<ModDraft> GetDraftAsync(ApiTestHost host, Guid modId) =>
         Assert.Single(await host.GetDraftsAsync(), draft => draft.Id == modId);
+
+    // Gives the first byte of its content, then fails the way a dropped connection does.
+    private sealed class BreakingStream : MemoryStream
+    {
+        public BreakingStream(byte[] content)
+            : base(content)
+        {
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (Position > 0)
+                throw new IOException("The connection dropped (made by the test).");
+
+            return base.ReadAsync(buffer[..1], cancellationToken);
+        }
+    }
 }

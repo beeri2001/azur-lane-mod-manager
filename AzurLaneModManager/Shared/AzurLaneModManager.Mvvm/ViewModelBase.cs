@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
-/// The base of the view models: property change notification (from <see cref="ObservableObject"/>) and the way commands are
-/// made.
+/// The base of the view models: property change notification (from <see cref="ObservableObject"/>) and the way commands are created.
 /// </summary>
 public abstract class ViewModelBase : ObservableObject
 {
@@ -18,7 +17,8 @@ public abstract class ViewModelBase : ObservableObject
     }
 
     /// <summary>
-    /// A command that runs <paramref name="execute"/>. <paramref name="name"/> says what it does, for the failure report.
+    /// A command that runs <paramref name="execute"/>.
+    /// <paramref name="name"/> says what it does, for the failure report.
     /// </summary>
     protected RelayCommand CreateCommand(string name, Action execute, Func<bool>? canExecute = null) =>
         new RelayCommand(_ => execute(), canExecute is null ? null : _ => canExecute(), _errorReporter, name);

@@ -1,0 +1,38 @@
+using AzurLaneModManager.WindowsStartup;
+
+namespace AzurLaneModManager.Api.Tray;
+
+/// <summary>
+/// Starts the tray program, unless one already runs in this Windows session.
+/// </summary>
+internal static class Program
+{
+    [STAThread]
+    private static void Main(string[] args)
+    {
+        using SingleInstanceGate? gate = SingleInstanceGate.Factory.TryEnter(SingleInstanceGate.TrayProgramName);
+        if (gate is null)
+            return;
+
+        ApplicationConfiguration.Initialize();
+
+        // Only "--key=value" settings, as the Api's own program takes them.
+        IEnumerable<string> query =
+            from argument in args
+            where argument.StartsWith("--")
+            select argument;
+
+        string[] settingArguments = query.ToArray();
+        string programPath = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The tray program's own path is not known.");
+        WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);
+        string? desktopAppPath = new DesktopAppLocator().Find(AppContext.BaseDirectory);
+
+        using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath);
+        Application.Run(context);
+
+        // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends.
+        // Off this thread, so the Api's own awaits do not wait for a message loop that no longer runs.
+        Task.Run(context.ShutDownServerAsync).GetAwaiter().GetResult();
+    }
+}

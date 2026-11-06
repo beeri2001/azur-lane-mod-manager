@@ -1,4 +1,5 @@
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
@@ -12,14 +13,19 @@ using AzurLaneModManager.MobileApp.Views;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Data;
+using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 using Microsoft.Maui.Handlers;
-using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.MobileApp;
 
@@ -27,19 +33,20 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        var builder = MauiApp.CreateBuilder();
+        MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
         builder.ConfigureFonts(AppIcons.Register);
 
         builder.Services.AddSingleton<ShizukuService>();
         builder.Services.AddSingleton(new AzurLaneFilePathGuard(AzurLaneGamePaths.GameFilesPath));
-        builder.Services.AddSingleton<IAzurLaneFileReader, AzurLaneFileReader_Shizuku>();
-        builder.Services.AddSingleton<IAzurLaneFileWriter, AzurLaneFileWriter_Shizuku>();
-        builder.Services.AddSingleton<IAzurLaneGameProcessChecker, AzurLaneGameProcessChecker_Shizuku>();
+        builder.Services.AddSingleton<IAzurLaneFileReader, ShizukuAzurLaneFileReader>();
+        builder.Services.AddSingleton<IAzurLaneFileWriter, ShizukuAzurLaneFileWriter>();
+        builder.Services.AddSingleton<AndroidProcessDumpReader>();
+        builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
-        // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
-        // the schema is simply recreated.
+        // The phone's catalog is a copy that gets filled again from the Api, so a database created by another version of the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
+        builder.Services.AddShipCatalog(Path.Combine(FileSystem.AppDataDirectory, "ships.db"));
         AndroidErrorReporter errorReporter = new();
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
         builder.Services.AddSingleton<ICommandFailureHandler, GameFileAccessFailureHandler>();
@@ -58,23 +65,38 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton(Launcher.Default);
-        builder.Services.AddSingleton<ApiDiscoveryService>();
-        builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<ApiDiscoveryService>());
-        builder.Services.AddSingleton(new LocalModStorageService(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
+        builder.Services.AddSingleton<ApiAddressParser>();
+        builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<AppBuild>();
+        builder.Services.AddSingleton<ApiBuildChecker>();
+        builder.Services.AddSingleton<UpdateCheckService>();
+        builder.Services.AddSingleton<UpdateCardViewModel>();
+        builder.Services.AddSingleton<SavedApiAddress>();
+        builder.Services.AddSingleton<ApiSearchState>();
+        builder.Services.AddSingleton<MobileApiDiscovery>();
+        builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<MobileApiDiscovery>());
+        builder.Services.AddSingleton<ModDirectoryLayout>();
+        builder.Services.AddSingleton(services =>
+            new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
+        builder.Services.AddSingleton<ShipService>();
+        builder.Services.AddSingleton<ShipSyncService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();
+        builder.Services.AddSingleton<ModSearch>();
+        builder.Services.AddSingleton<ShipNameFormatter>();
+        builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.MobileApp));
 
         AddPage<ModListPage, ModListViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
         AddPage<ShizukuPage, ShizukuViewModel>();
-        builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
+        builder.Services.AddSingleton<ShizukuFormLauncher>();
         AddPage<MainPage, MainViewModel>();
 
         // The app avoids borders and lines, and Android draws an underline under every text field.
@@ -83,6 +105,7 @@ public static class MauiProgram
 
         MauiApp app = builder.Build();
         WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
+        LoadShips(app.Services.GetRequiredService<ShipSyncService>());
 
         return app;
 
@@ -94,9 +117,9 @@ public static class MauiProgram
             pageRegistry.Add<TViewModel, TPage>();
         }
 
-        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the
-        // query), so it happens now, in the background, and not when the user opens the mod library. The library reads
-        // the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
+        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the query), so it happens now, in the background, and
+        //  not when the user opens the mod library.
+        // The library reads the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
         void WarmUpModCatalog(ModCatalogStore modCatalogStore)
         {
             Task.Run(ReadCatalogAsync);
@@ -110,6 +133,24 @@ public static class MauiProgram
                 catch (Exception exception)
                 {
                     errorReporter.Report(exception, "Warming up the mod catalog");
+                }
+            }
+        }
+
+        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the first time the Api is found.
+        void LoadShips(ShipSyncService shipSyncService)
+        {
+            Task.Run(LoadAsync);
+
+            async Task LoadAsync()
+            {
+                try
+                {
+                    await shipSyncService.LoadAsync();
+                }
+                catch (Exception exception)
+                {
+                    errorReporter.Report(exception, "Loading the ships");
                 }
             }
         }

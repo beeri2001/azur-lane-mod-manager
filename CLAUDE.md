@@ -1,7 +1,7 @@
 # AzurLaneModManager: rules for Claude Code
 
-This file is for Claude Code sessions working in this repository, both local and in the cloud. It holds the rules the
-code must follow, and how a cloud session works on a task.
+This file is for Claude Code sessions working in this repository. It holds the rules the code must follow, and how a
+session works on a task.
 
 ## The solution
 
@@ -12,24 +12,16 @@ code must follow, and how a cloud session works on a task.
 - `MobileApp/*`: `net10.0-android` (MAUI). Needs the Android SDK and a JDK.
 - `DesktopApp/*`: the desktop client.
 - `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
-  `Planning/Tasks/` holds the technical plans for tasks handed to cloud sessions.
+  `Planning/Tasks/` holds the technical plans worked out for larger tasks.
 - `Directory.Build.props` sets `TreatWarningsAsErrors=true`: a single warning fails the build. Suppress a specific
   warning only where it is raised, with a comment saying why. It also generates the documentation file, so a doc comment
   whose cref or param tag points at nothing fails the build.
 
-## Working in a cloud session
+## Working on a task
 
-- Your task is a file in `Planning/Tasks/`. Read it fully before starting. Its "Decisions" section is settled: do not
+- When a task has a plan in `Planning/Tasks/`, read it fully before starting. Its "Decisions" section is settled: do not
   change those decisions. If something in the task is unclear, contradicts the code, or needs a design decision the file
   does not make, stop and ask instead of guessing.
-- The cloud machine has no Android SDK, so do not build the whole solution and do not build `MobileApp/*` projects.
-  Build and test only the projects named in the task, for example
-  `dotnet build AzurLaneModManager/Shared/AzurLaneModManager.Mods` and
-  `dotnet test --project AzurLaneModManager/Tests/Shared/AzurLaneModManager.Mods.Tests`. Do not change `MobileApp/*`
-  code unless the task says so.
-- Work on the branch the task names (`cloud/feature/<name>`), created from `cloud/develop`, the base branch for all
-  cloud work. Push that branch; do not merge it into `cloud/develop`, `develop` or `main`, and do not open a pull request
-  unless asked.
 - Every commit must build on its own (not only the last one), and no commit contains temporary logging, experiments or
   commented-out code.
 - Finish with the task's "Done when" checks passing and zero warnings, then report what you did, anything you could not
@@ -56,6 +48,12 @@ code must follow, and how a cloud session works on a task.
 - No property patterns (`x is { Task.IsCompleted: false }`); write the explicit checks (`x is not null && !x.Task.IsCompleted`).
 - A directory is called a directory, never a folder, in names, comments and docs (like .NET's `Directory`).
 - No abbreviations in names (`directoryPath`, not `dirPath`). Fields are `_camelCase`; async methods end in `Async`.
+- Type names say their role, the same way across the solution: a feature's stateful service ends in `Service`
+  (`ThemeService`); a single-purpose tool is named for what it does (`ApiAddressParser`, `ApiIdentityChecker`,
+  `ShippedApiLauncher`); a database or settings store ends in `Store`, a directory of files in `Storage`
+  (`ModLibraryStorage`, `LocalModStorage`). One implementation of an interface among several is named by
+  what it runs on, as a prefix (`ShizukuAzurLaneFileReader`, `MulticastApiBrowser`, `MobileApiDiscovery`), never with an
+  underscore suffix. No `Utility` or `Helper` names.
 - Explicit types instead of `var`. `new TypeName(...)` rather than target-typed `new(...)` for a returned object.
 - In a constructor, first the assignments that copy a parameter, then one blank line, then the values it calculates.
 - Member order in a type: fields and properties, then methods, then nested types. Public above private within each group.
@@ -70,6 +68,8 @@ code must follow, and how a cloud session works on a task.
   separate `where` clauses instead of `&&`, and materialize (`ToListAsync()`, `ToList()`) on its own line after building
   the query. A single call without a chain (`mods.Any(...)`) stays method syntax.
 - Prefer named local functions over multi-line lambdas; short one-expression lambdas are fine.
+- Utilities are instance services (a class with instance methods, registered and passed in through the constructor), not
+  static classes. Static classes are for constants and for the nested `Factory` classes.
 - Use `nameof()` when a string names a code element.
 - Do not index the same array position repeatedly (`parts[0]` ... `parts[0]`): read it once into a named local.
 - Fixed lookups (codes to values, known names) are `readonly` dictionary or set fields, not switch helper methods; a
@@ -80,6 +80,13 @@ code must follow, and how a cloud session works on a task.
   thread checks it and throws `InvalidOperationException`.
 - Doc comments: what makes a method throw goes in `<exception cref="...">` tags, not in the `<summary>`. Refer to code
   with `<see cref="..."/>` and to parameters with `<paramref name="..."/>`; no `<c>` and no `&lt;`/`&gt;` placeholders.
+- Comments (`//` and `///`) are not wrapped at a fixed width: each line holds one sentence. Only a sentence longer than
+  about 170 characters wraps, at about 160, and its continuation line gets one extra space after the `//` or `///`:
+  ```csharp
+  /// Reads the files.
+  /// A sentence that runs on for well over a hundred and seventy characters is the only kind that is wrapped, and the
+  ///  line that continues it starts with one extra space.
+  ```
 - Every enum member has an explicit value. Members are grouped by kind, each group in a `#region`, with a gap in the
   numbers between groups (10, 11, ... then 20, ...), so new members never renumber stored or sent values.
 - Services report facts (enums, typed values, typed exceptions), never UI text or display decisions; the view model
@@ -101,4 +108,9 @@ code must follow, and how a cloud session works on a task.
 - A commit with more than one distinct piece gets a blank line and then a bullet list, one short bullet per piece.
   Identifiers (types, methods, routes, file names) go in single backticks. The last bullet is a `Docs:` or `Backlog:`
   line when planning docs changed. A small single-purpose commit is just the one line.
+- A commit that fixes a fault in something already committed names, in its message, the full hash of the commit that
+  introduced the fault (or the original functionality it corrects), so the history shows each mistake and its fix. The
+  hash goes on a line of its own after the first line, never in the first line, and that line describes the mistake
+  the earlier commit made: "Fixes the fault introduced in <full hash>, which <what that commit did wrong>.", followed
+  by the bullet list if there is one. The first line still says the result of the fix.
 - No trailers of any kind: no `Co-Authored-By`, no `Claude-Session`, no other attribution.

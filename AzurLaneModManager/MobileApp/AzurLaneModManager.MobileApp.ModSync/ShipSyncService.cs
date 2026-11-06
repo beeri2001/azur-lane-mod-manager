@@ -1,0 +1,122 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.Requests.Ships;
+using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Events;
+using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Data;
+
+namespace AzurLaneModManager.MobileApp.ModSync;
+
+/// <summary>
+/// Copies the Api's ships to the phone's own ship catalog each time the Api is found, so the phone knows the ships' names without the Api, and shows them
+///  (<see cref="ShipService"/>).
+/// Separate from the mods' sync: the ships have no part in its status or progress.
+/// When the ships cannot be fetched, or the Api has none, the phone keeps the ships it has.
+/// </summary>
+public sealed class ShipSyncService
+{
+    private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
+
+    private readonly IApiDiscovery _apiDiscovery;
+    private readonly ShipCatalogStore _shipCatalogStore;
+    private readonly ShipService _shipService;
+    private readonly HttpClient _httpClient;
+    private readonly SemaphoreSlim _syncLock = new(1, 1);
+
+    /// <param name="apiDiscovery">Finds the Api to sync with.</param>
+    /// <param name="shipCatalogStore">The phone's ship catalog.</param>
+    /// <param name="shipService">Where the phone's ships are shown.</param>
+    /// <param name="eventBus">Tells when the Api is found.</param>
+    /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
+    public ShipSyncService(IApiDiscovery apiDiscovery, ShipCatalogStore shipCatalogStore, ShipService shipService, IEventBus eventBus, HttpClient httpClient)
+    {
+        _apiDiscovery = apiDiscovery;
+        _shipCatalogStore = shipCatalogStore;
+        _shipService = shipService;
+        _httpClient = httpClient;
+
+        eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
+    }
+
+    /// <summary>
+    /// Show the ships the phone's ship catalog holds, without the Api.
+    /// Waits for a sync that is running, so it never shows ships older than those the sync shows.
+    /// </summary>
+    public async Task LoadAsync()
+    {
+        await _syncLock.WaitAsync();
+        try
+        {
+            IReadOnlyList<Ship> ships = await _shipCatalogStore.GetShipsAsync(CancellationToken.None);
+            _shipService.Show(ships);
+        }
+        finally
+        {
+            _syncLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Copy the ships of the Api that discovery found, when they are another version than the phone's, and show them.
+    /// Waits for a sync or a load that is running.
+    /// </summary>
+    public async Task SyncAsync()
+    {
+        await _syncLock.WaitAsync();
+        try
+        {
+            if (_apiDiscovery.Api is DiscoveredApi api)
+                await SyncWithApiAsync(api);
+        }
+        finally
+        {
+            _syncLock.Release();
+        }
+    }
+
+    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
+    {
+        if (discoveryChange.State != ApiDiscoveryState.Found)
+            return;
+
+        await SyncAsync();
+    }
+
+    private async Task SyncWithApiAsync(DiscoveredApi api)
+    {
+        ShipData data;
+        try
+        {
+            data = await FetchShipsAsync(api);
+        }
+        // An error status is an HttpRequestException too; HttpIOException (an answer cut off) is an IOException.
+        catch (Exception exception) when (exception is HttpRequestException or HttpIOException or TaskCanceledException or WebException or JsonException)
+        {
+            return;
+        }
+
+        // An Api that has not fetched any ships yet has no version.
+        if (string.IsNullOrEmpty(data.Version))
+            return;
+
+        string? storedVersion = await _shipCatalogStore.GetDataVersionAsync(CancellationToken.None);
+        if (storedVersion == data.Version)
+            return;
+
+        await _shipCatalogStore.ReplaceAsync(data, CancellationToken.None);
+        _shipService.Show(data.Ships);
+    }
+
+    private async Task<ShipData> FetchShipsAsync(DiscoveredApi api)
+    {
+        using HttpRequestMessage request = new GetShipsRequest().ToHttpRequest(api.BaseUri);
+        using HttpResponseMessage response = await _httpClient.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<ShipData>(JsonOptions)
+            ?? throw new JsonException("The answer held no ship data.");
+    }
+}

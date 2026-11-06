@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
@@ -9,39 +9,39 @@ using AzurLaneModManager.MobileApp.Theme;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The settings. Appearance: the theme and the size of the mod cards, each offered as choices with the current one
-/// selected. Connections: the mod server's address and Shizuku, each with where it stands now under it.
+/// The settings.
+/// Appearance: the theme and the size of the mod cards, each offered as choices with the current one selected.
+/// Connections: the mod server's address and Shizuku, each with where it stands now under it.
+/// About: whether a newer version is available, and the credits.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
-    private readonly ThemeService _themeService;
     private readonly ModCardSizeService _modCardSizeService;
-    private readonly ApiDiscoveryService _apiDiscoveryService;
+    private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ShizukuService _shizukuService;
     private readonly IDialogService _dialogService;
     private IReadOnlyList<ModCardPreview> _cardSizePreviewCards = [];
-    private double _cardSizePreviewHeightPerWidth = ModCardSizeService.PreviewHeightPerWidth;
+    private double _cardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth;
     private string _cardSizeDetail = string.Empty;
     private string _serverAddressDetail = string.Empty;
     private string _shizukuDetail = string.Empty;
 
-    /// <summary>
-    /// Follow the phone, light and dark, in that order. Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
-    /// </summary>
-    public IList<FilterChip> ThemeChips { get; }
+    public ThemeChoices ThemeChoices { get; }
 
     /// <summary>
-    /// Small, medium and large, in that order. Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
+    /// Small, medium and large, in that order.
+    /// Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
     /// </summary>
     public IList<FilterChip> CardSizeChips { get; }
 
     /// <summary>
-    /// The preview of the chosen card size: one row of made-up cards ("Mod #1", "Mod #2", ...), one for every column
-    /// the library shows while the phone is held upright. Never real mods.
+    /// The preview of the chosen card size: one row of made-up cards ("Mod #1", "Mod #2", ...), one for every column the library shows while the phone is held upright.
+    /// Never real mods.
     /// </summary>
     public IReadOnlyList<ModCardPreview> CardSizePreviewCards
     {
@@ -50,8 +50,8 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The shape of the preview's row, as the height its width gives: as tall as one card's preview is at this number
-    /// of columns. The page adds the height of a card's text area, so the made-up cards show whole.
+    /// The shape of the preview's row, as the height its width gives: as tall as one card's preview is at this number of columns.
+    /// The page adds the height of a card's text area, so the made-up cards show whole.
     /// </summary>
     public double CardSizePreviewHeightPerWidth
     {
@@ -94,6 +94,16 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand OpenShizukuFormCommand { get; }
 
     /// <summary>
+    /// Whether a newer version is available; a tap opens the release's page.
+    /// </summary>
+    public StatusCard UpdatesCard { get; }
+
+    /// <summary>
+    /// The update check's card, which also skips a newer version.
+    /// </summary>
+    public UpdateCardViewModel Updates { get; }
+
+    /// <summary>
     /// Show the works of others the app uses, with their licences.
     /// </summary>
     public ICommand OpenCreditsCommand { get; }
@@ -101,32 +111,28 @@ public sealed class SettingsViewModel : ViewModelBase
     public SettingsViewModel(
         ThemeService themeService,
         ModCardSizeService modCardSizeService,
-        ApiDiscoveryService apiDiscoveryService,
+        MobileApiDiscovery apiDiscovery,
         ShizukuService shizukuService,
-        IShizukuFormLauncher shizukuFormLauncher,
+        ShizukuFormLauncher shizukuFormLauncher,
+        UpdateCardViewModel updateCard,
         IDialogService dialogService,
         INavigationService navigationService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
-        _themeService = themeService;
         _modCardSizeService = modCardSizeService;
-        _apiDiscoveryService = apiDiscoveryService;
+        _apiDiscovery = apiDiscovery;
         _shizukuService = shizukuService;
         _dialogService = dialogService;
 
-        EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
-        OpenShizukuFormCommand = CreateAsyncCommand("Opening the Shizuku form", shizukuFormLauncher.ShowAsync);
-        OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
-        RelayCommand selectThemeCommand = CreateCommand<FilterChip>("Choosing the theme", SelectTheme);
-        ThemeChips =
-        [
-            new FilterChip(DisplayableText.Settings.ThemeFollowPhone, ThemeChoice.System, AppColors.FilterAll, selectThemeCommand),
-            new FilterChip(DisplayableText.Settings.ThemeLight, ThemeChoice.Light, AppColors.ThemeLight, selectThemeCommand),
-            new FilterChip(DisplayableText.Settings.ThemeDark, ThemeChoice.Dark, AppColors.ThemeDark, selectThemeCommand)
-        ];
-        RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>("Choosing the mod card size", SelectCardSize);
+        EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
+        OpenShizukuFormCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, shizukuFormLauncher.ShowAsync);
+        OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
+        UpdatesCard = updateCard.Card;
+        Updates = updateCard;
+        ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
+        RelayCommand selectCardSizeCommand = CreateCommand<FilterChip>(DisplayableText.Actions.Settings.ChooseModCardSize, SelectCardSize);
         CardSizeChips =
         [
             new FilterChip(DisplayableText.Settings.CardSizeSmall, ModCardSize.Small, AppColors.AccentAction, selectCardSizeCommand),
@@ -134,29 +140,12 @@ public sealed class SettingsViewModel : ViewModelBase
             new FilterChip(DisplayableText.Settings.CardSizeLarge, ModCardSize.Large, AppColors.AccentAction, selectCardSizeCommand)
         ];
 
-        ShowChoice(_themeService.Choice);
         ShowCardSize(_modCardSizeService.Choice);
-        ShowApiState(_apiDiscoveryService.State, _apiDiscoveryService.Api);
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
         ShowShizukuState();
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
-    }
-
-    // The user tapped a theme: it is remembered and applied at once.
-    private void SelectTheme(FilterChip chip)
-    {
-        if (chip.Value is not ThemeChoice choice)
-            return;
-
-        _themeService.Choose(choice);
-        ShowChoice(choice);
-    }
-
-    private void ShowChoice(ThemeChoice choice)
-    {
-        foreach (FilterChip chip in ThemeChips)
-            chip.IsSelected = chip.Value is ThemeChoice chipChoice && chipChoice == choice;
     }
 
     // The user tapped a card size: it is remembered, and the library uses it the next time it appears.
@@ -181,8 +170,12 @@ public sealed class SettingsViewModel : ViewModelBase
         int uprightColumnCount = ModCardSizeService.GetColumnCount(size, shortSide);
         int sidewaysColumnCount = ModCardSizeService.GetColumnCount(size, longSide);
 
-        CardSizePreviewHeightPerWidth = ModCardSizeService.PreviewHeightPerWidth / uprightColumnCount;
-        CardSizePreviewCards = Enumerable.Range(0, uprightColumnCount).Select(CreatePreviewCard).ToList();
+        CardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth / uprightColumnCount;
+        IEnumerable<ModCardPreview> query =
+            from index in Enumerable.Range(0, uprightColumnCount)
+            select CreatePreviewCard(index);
+
+        CardSizePreviewCards = query.ToList();
         CardSizeDetail = DisplayableText.Settings.CardSizeColumns(uprightColumnCount, sidewaysColumnCount);
     }
 
@@ -201,19 +194,17 @@ public sealed class SettingsViewModel : ViewModelBase
             ServerAddressDetail = DescribeFoundServer(api.BaseUri);
         else if (state == ApiDiscoveryState.NotFound)
             ServerAddressDetail = DisplayableText.Settings.ServerNotFound;
+        else if (state == ApiDiscoveryState.OtherVersion)
+            ServerAddressDetail = DisplayableText.Settings.ServerVersionMismatch;
         else
             ServerAddressDetail = DisplayableText.Settings.ServerSearching;
     }
 
     // The server counts as entered by hand when it is at the address the user typed in, however this search reached it.
-    private string DescribeFoundServer(Uri baseUri)
-    {
-        bool isEnteredAddress = Uri.TryCreate(_apiDiscoveryService.SavedAddress, UriKind.Absolute, out Uri? savedUri) && savedUri == baseUri;
-
-        return isEnteredAddress
+    private string DescribeFoundServer(Uri baseUri) =>
+        _apiDiscovery.IsSavedAddress(baseUri)
             ? DisplayableText.Settings.ServerAtEnteredAddress(baseUri.Authority)
             : DisplayableText.Settings.ServerFoundAutomatically(baseUri.Authority);
-    }
 
     private void ShowShizukuState() =>
         ShizukuDetail = _shizukuService.State.ToLabel();
@@ -225,13 +216,13 @@ public sealed class SettingsViewModel : ViewModelBase
             DisplayableText.Settings.ServerAddressMessage,
             DisplayableText.Settings.Connect,
             DisplayableText.Common.Cancel,
-            _apiDiscoveryService.SavedAddress ?? string.Empty,
+            _apiDiscovery.SavedAddress ?? string.Empty,
             Keyboard.Url);
 
         if (address is null)
             return;
 
-        if (!await _apiDiscoveryService.UseAddressAsync(address))
+        if (!await _apiDiscovery.UseAddressAsync(address))
             await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
     }
 }

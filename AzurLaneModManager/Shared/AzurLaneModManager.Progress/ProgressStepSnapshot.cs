@@ -16,8 +16,7 @@ public sealed class ProgressStepSnapshot
     public ProgressStepState State { get; }
 
     /// <summary>
-    /// The kind of the group the step is in, which says what the step does (for example a download in a sync's group of
-    /// downloads).
+    /// The kind of the group the step is in, which says what the step does (for example a download in a sync's group of downloads).
     /// </summary>
     public Enum GroupKind { get; }
 
