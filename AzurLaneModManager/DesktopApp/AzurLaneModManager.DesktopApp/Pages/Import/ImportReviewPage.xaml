@@ -8,6 +8,7 @@
              xmlns:ships="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Ships"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Import"
              x:Class="AzurLaneModManager.DesktopApp.Pages.Import.ImportReviewPage"
              x:DataType="viewModels:ImportReviewViewModel"
@@ -109,18 +110,9 @@
                             <RoundRectangle CornerRadius="10" />
                         </Border.StrokeShape>
                         <Grid>
-                            <!-- Hidden while it loads: Windows keeps showing the image it had until the new one is loaded, which in a reused row is another mod's. -->
-                            <Image Source="{Binding Thumbnail}"
-                                   IsVisible="{Binding HasThumbnail}"
-                                   Aspect="AspectFill">
-                                <Image.Triggers>
-                                    <Trigger TargetType="Image"
-                                             Property="IsLoading"
-                                             Value="True">
-                                        <Setter Property="Opacity" Value="0" />
-                                    </Trigger>
-                                </Image.Triggers>
-                            </Image>
+                            <uiViews:FadingImage Source="{Binding Thumbnail}"
+                                                 IsVisible="{Binding HasThumbnail}"
+                                                 Aspect="AspectFill" />
                             <!-- Until its small picture is there: created from a found preview, or one created from the bundles. -->
                             <ActivityIndicator IsRunning="{Binding IsPictureLoading}"
                                                IsVisible="{Binding IsPictureLoading}"
@@ -590,9 +582,9 @@
                                 <RoundRectangle CornerRadius="14" />
                             </Border.StrokeShape>
                             <Grid>
-                                <Image Source="{Binding SelectedMod.Thumbnail}"
-                                       IsVisible="{Binding SelectedMod.HasThumbnail}"
-                                       Aspect="AspectFill" />
+                                <uiViews:FadingImage Source="{Binding SelectedMod.Thumbnail}"
+                                                     IsVisible="{Binding SelectedMod.HasThumbnail}"
+                                                     Aspect="AspectFill" />
                                 <ActivityIndicator IsRunning="{Binding SelectedMod.IsPictureLoading}"
                                                    IsVisible="{Binding SelectedMod.IsPictureLoading}"
                                                    WidthRequest="32"

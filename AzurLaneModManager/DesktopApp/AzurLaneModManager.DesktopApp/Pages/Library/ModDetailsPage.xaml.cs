@@ -3,7 +3,6 @@ using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels.Library;
 using AzurLaneModManager.DisplayedTexts;
-using AzurLaneModManager.Ui.Animations;
 using AzurLaneModManager.Ui.Theme;
 using Microsoft.Maui.Platform;
 
@@ -25,8 +24,6 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 
     private readonly ModDetailsViewModel _viewModel;
     private readonly DroppedPathReader _droppedPathReader;
-    private readonly Tween _previewFadeIn;
-    private readonly Tween _previewHide;
 
     public ModDetailsPage(ModDetailsViewModel viewModel, DroppedPathReader droppedPathReader)
     {
@@ -36,16 +33,8 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
         InitializeComponent();
         BindingContext = _viewModel;
 
-        _previewFadeIn = new Tween(PreviewImage)
-            .OpacityTo(1)
-            .Over(AppAnimations.ImageFade)
-            .Ease(AppAnimations.Easing);
-        _previewHide = new Tween(PreviewImage)
-            .OpacityTo(0);
-
-        // The page and its view model live as long as the app, so the subscriptions are never removed.
+        // The page and its view model live as long as the app, so the subscription is never removed.
         _viewModel.Preview.PropertyChanged += OnPreviewPropertyChanged;
-        PreviewImage.PropertyChanged += OnPreviewImagePropertyChanged;
     }
 
     public Task<bool> ConfirmLeaveAsync() =>
@@ -100,15 +89,6 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
     {
         if (eventArgs.PropertyName == nameof(ModDetailsPreview.WidthPerHeight))
             ShowBandForSize();
-    }
-
-    // A new image is hidden until it has loaded, and then fades in.
-    private void OnPreviewImagePropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
-    {
-        if (eventArgs.PropertyName == Image.SourceProperty.PropertyName)
-            _previewHide.Complete();
-        else if (eventArgs.PropertyName == Image.IsLoadingProperty.PropertyName && !PreviewImage.IsLoading && PreviewImage.Source is not null)
-            _previewFadeIn.Run();
     }
 
     // As the phone's details held sideways: the image is always as tall as the page.

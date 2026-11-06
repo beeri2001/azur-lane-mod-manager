@@ -8,6 +8,7 @@
              xmlns:ships="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Ships"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Library"
              x:Class="AzurLaneModManager.DesktopApp.Pages.Library.ModDetailsPage"
              x:DataType="viewModels:ModDetailsViewModel"
@@ -415,12 +416,10 @@
                     </DataTrigger>
                 </Grid.Triggers>
                 <!-- The saved zoom enlarges the image around its middle; the frame cuts off what it pushes out. -->
-                <Image x:Name="PreviewImage"
-                       Source="{Binding Preview.Image}"
-                       IsVisible="{Binding Preview.HasImage}"
-                       Scale="{Binding Preview.Zoom}"
-                       Opacity="0"
-                       Aspect="AspectFill" />
+                <uiViews:FadingImage Source="{Binding Preview.Image}"
+                                     IsVisible="{Binding Preview.HasImage}"
+                                     Scale="{Binding Preview.Zoom}"
+                                     Aspect="AspectFill" />
 
                 <!--#region The frame's left edge fades out of the sidebar, its right edge into the page -->
                 <BoxView WidthRequest="16"

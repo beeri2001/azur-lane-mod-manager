@@ -4,6 +4,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
              x:Class="AzurLaneModManager.Ui.Views.ModPreviewView"
              x:DataType="viewModels:ModCard">
@@ -17,18 +18,9 @@
                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
             </DataTrigger>
         </Grid.Triggers>
-        <!-- Hidden while it loads: Windows keeps showing the image it had until the new one is loaded, which in a reused card is another mod's. -->
-        <Image Source="{Binding Preview}"
-               IsVisible="{Binding HasPreview}"
-               Aspect="AspectFill">
-            <Image.Triggers>
-                <Trigger TargetType="Image"
-                         Property="IsLoading"
-                         Value="True">
-                    <Setter Property="Opacity" Value="0" />
-                </Trigger>
-            </Image.Triggers>
-        </Image>
+        <views:FadingImage Source="{Binding Preview}"
+                           IsVisible="{Binding HasPreview}"
+                           Aspect="AspectFill" />
         <Label Text="{Binding Initial}"
                IsVisible="{Binding HasPlaceholder}"
                FontSize="44"
