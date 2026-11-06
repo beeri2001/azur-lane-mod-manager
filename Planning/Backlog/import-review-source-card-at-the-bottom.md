@@ -1,6 +1,6 @@
 # The import review's source directory card goes to the bottom
 
-- **Status:** Open
+- **Status:** Done (2026-11-06): the card is now the last of the chosen mod's details, under what of the mod is left out
 - **Origin:** user, 2026-11-06, from the import of real mods
 - **Related:** [../desktop-app.md](../desktop-app.md)
 
