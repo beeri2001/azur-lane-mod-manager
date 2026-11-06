@@ -276,9 +276,12 @@ each, and no other in-game mod type turned up in the user's sources. Since 2026-
 ship list.
 
 The catalog database is migrated since 2026-11-06: the Api brings a database of an older build up to date, and refuses
-to start on one with migrations it does not know, on a file of a version before the migrations other than the last,
-and on a file that is not the catalog at all (see [domain-model.md](domain-model.md)). The read endpoints return both
-`category` and `subCategory`.
+one with migrations it does not know, a file of a version before the migrations other than the last, and a file that
+is not the catalog at all (see [domain-model.md](domain-model.md)). A refused catalog leaves the Api running: every
+request that needs it is answered 503 without a text, and only the log says why, while the identity, the version, the
+update check and the ships still answer, so the apps find the Api and say that it cannot open its catalog. The tray
+program opens the catalog as soon as the Api starts and shows a refused one on its icon, with a notification saying
+why. The read endpoints return both `category` and `subCategory`.
 
 Real data imported so far (2026-09-25), kept small for testing (the user does not want everything imported): one
 whole download of `live2d` and `dynamic` mods, a few login and background files, and one example of each structure

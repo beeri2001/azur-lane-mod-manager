@@ -45,7 +45,10 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
   desktop app's failed uploads) or recreated empty when its version changes (the ship catalog, a copy of fetched
   data), as `SchemaChangeHandling` says. A migrated database adopts a file of the last version before its migrations
   (catalog 10, failed uploads 11) as having had the first one, and refuses an older file and one with migrations the
-  build does not know. Before it migrates a file, it copies it to `<file>.bak` next to it (SQLite's backup, so what the
+  build does not know. A refused file is left as it is and every open of it throws a `DatabaseRefusedException` with
+  its `DatabaseRefusal` (another kind, older than the migrations, migrated by a newer build), which the apps turn into
+  what they show: the Api answers 503, the phone's home page says why on the library line, and the desktop app's failure
+  dialog says so. Before it migrates a file, it copies it to `<file>.bak` next to it (SQLite's backup, so what the
   write-ahead log holds is in it too), so a migration that was cut off or lost data can be undone by hand; the next
   migration replaces that copy. A recreated database's tests record a fingerprint of its tables (EF's create script) with its
   version, and fail when the tables change without a new version.

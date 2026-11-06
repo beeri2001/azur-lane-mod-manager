@@ -10,6 +10,7 @@ using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Ships;
@@ -64,6 +65,12 @@ public sealed class ApiServer : IAsyncDisposable
     /// </summary>
     public Task RunAsync() =>
         _application.RunAsync();
+
+    /// <summary>
+    /// Why the mod catalog is refused, or null when it opens; a refused catalog leaves the Api running, but every request that needs it is answered as unavailable.
+    /// </summary>
+    public Task<DatabaseRefusal?> CheckModCatalogAsync(CancellationToken cancellationToken) =>
+        _application.Services.GetRequiredService<ModCatalogDatabase>().CheckAsync(cancellationToken);
 
     public ValueTask DisposeAsync() =>
         _application.DisposeAsync();
@@ -129,6 +136,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<LatestVersionService>();
 
             WebApplication application = builder.Build();
+            application.Use(AnswerRefusedDatabaseAsUnavailableAsync);
             // These three stay the same in every version, so an app can ask them of an Api of another version too.
             application.MapGet(GetIdentityRequest.Route, () => AppIdentity.Name);
             application.MapGet(GetVersionRequest.Route, (AppBuild build) => new ApiVersion { BuildCommit = build.Commit });
@@ -137,6 +145,23 @@ public sealed class ApiServer : IAsyncDisposable
             new GetShipsEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
+        }
+
+        // A refused database (DatabaseRefusedException) stays refused until its file changes, so every request that needs it fails the same way: it is answered as
+        //  unavailable, without a text (clients go by the status), and only the log says why.
+        // The routes that need no database, such as the identity and the version, still answer, so the apps find the Api and can say what is wrong.
+        private static async Task AnswerRefusedDatabaseAsUnavailableAsync(HttpContext context, RequestDelegate next)
+        {
+            try
+            {
+                await next(context);
+            }
+            catch (DatabaseRefusedException exception) when (!context.Response.HasStarted)
+            {
+                ILogger<ApiServer> logger = context.RequestServices.GetRequiredService<ILogger<ApiServer>>();
+                logger.LogWarning(exception, "{Path} is unavailable: {Refusal}.", context.Request.Path, exception.Refusal);
+                await TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable).ExecuteAsync(context);
+            }
         }
 
         private static Task<LatestVersion> GetLatestVersionAsync(LatestVersionService latestVersions, [FromQuery(Name = GetLatestVersionRequest.CommitParameter)] string? commit, CancellationToken cancellationToken) =>

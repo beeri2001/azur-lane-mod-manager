@@ -2,8 +2,10 @@ using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods;
+using Microsoft.Data.Sqlite;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;
 
@@ -114,6 +116,45 @@ public sealed class FailureTests
 
         SyncAssert.Failed(ModSyncFailure.ApiError, status);
         Assert.Empty(await fixture.GetPhoneModsAsync());
+    }
+
+    // The Api answers so for every catalog route when it refuses its catalog.
+    [Fact]
+    public async Task AnUnavailableModListMeansTheApiCannotOpenItsCatalog()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
+        fixture.Handler.AnswerStatus(new GetModsRequest(), HttpStatusCode.ServiceUnavailable);
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        SyncAssert.Failed(ModSyncFailure.ApiCatalogUnavailable, status);
+        Assert.Empty(await fixture.GetPhoneModsAsync());
+    }
+
+    // The phone's catalog holds its install state, which exists nowhere else, so a catalog it refuses is left as it is.
+    [Fact]
+    public async Task ARefusedPhoneCatalogFailsTheSyncAndIsLeftAsItIs()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
+        await using (SqliteConnection connection = new SqliteConnection($"Data Source={fixture.PhoneCatalogPath};Pooling=False"))
+        {
+            await connection.OpenAsync(cancellationToken);
+            await using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = $"CREATE TABLE Other (Id TEXT); INSERT INTO Other VALUES ('kept'); PRAGMA application_id = {DatabaseSchemas.FailedUploads.ApplicationId};";
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        SyncAssert.Failed(ModSyncFailure.PhoneCatalogRefused, status);
+        await using SqliteConnection checkConnection = new SqliteConnection($"Data Source={fixture.PhoneCatalogPath};Pooling=False");
+        await checkConnection.OpenAsync(cancellationToken);
+        await using SqliteCommand countCommand = checkConnection.CreateCommand();
+        countCommand.CommandText = "SELECT COUNT(*) FROM Other";
+        Assert.Equal(1L, await countCommand.ExecuteScalarAsync(cancellationToken));
     }
 
     [Fact]

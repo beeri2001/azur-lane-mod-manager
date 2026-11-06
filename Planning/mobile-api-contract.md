@@ -102,7 +102,8 @@ outside the home page's sync card (a chip until 2026-10-13).
 
 Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the counts of a finished
 sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
-status, an unreadable answer, a local storage failure, some files failed, or unexpected). Its progress goes to the
+status, an unreadable answer, the Api cannot open its catalog (503, since 2026-11-06), a local storage failure, the
+phone's own catalog refused, some files failed, or unexpected). Its progress goes to the
 progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
 step per download, all planned before the first download starts. The app makes the texts: the home page's sync card
 for how a sync ended, and `ProgressTexts` for the floating progress window while it runs.

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Net;
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
@@ -50,12 +51,14 @@ public sealed class ModLibraryViewModel : ViewModelBase
         [UnavailableReason.NotConnected] = DisplayableText.DesktopLibrary.NotConnected,
         [UnavailableReason.OtherVersion] = DisplayableText.DesktopLibrary.VersionMismatch,
         [UnavailableReason.LoadFailed] = DisplayableText.DesktopLibrary.LoadFailed,
+        [UnavailableReason.CatalogUnavailable] = DisplayableText.DesktopLibrary.CatalogUnavailable,
     };
     // The heading and the line of the panel that says the library cannot be read from the mod server.
     private static readonly IReadOnlyDictionary<UnavailableReason, (string Title, string Hint)> NotConnectedTexts = new Dictionary<UnavailableReason, (string Title, string Hint)>
     {
         [UnavailableReason.NotConnected] = (DisplayableText.DesktopLibrary.NotConnectedTitle, DisplayableText.DesktopLibrary.NotConnectedHint),
-        [UnavailableReason.OtherVersion] = (DisplayableText.DesktopLibrary.VersionMismatchTitle, DisplayableText.DesktopLibrary.VersionMismatchHint)
+        [UnavailableReason.OtherVersion] = (DisplayableText.DesktopLibrary.VersionMismatchTitle, DisplayableText.DesktopLibrary.VersionMismatchHint),
+        [UnavailableReason.CatalogUnavailable] = (DisplayableText.DesktopLibrary.CatalogUnavailableTitle, DisplayableText.DesktopLibrary.CatalogUnavailableHint)
     };
     // Why the last load shows no mods although there may be some, or null when it read the catalog.
     private UnavailableReason? _unavailableReason;
@@ -107,7 +110,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The heading of the panel <see cref="IsNotConnected"/> shows: not connected, or the mod server is another version.
+    /// The heading of the panel <see cref="IsNotConnected"/> shows: not connected, the mod server is another version, or it cannot open its catalog.
     /// </summary>
     public string NotConnectedTitle
     {
@@ -377,6 +380,12 @@ public sealed class ModLibraryViewModel : ViewModelBase
         try
         {
             mods = await _modCatalogClient.GetModsAsync(api);
+        }
+        // The mod server answers so when it refuses its catalog; it is checked first, as it is an HttpRequestException too.
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.ServiceUnavailable)
+        {
+            ShowUnavailable(UnavailableReason.CatalogUnavailable);
+            return;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -708,6 +717,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         #region Reading the catalog
 
         LoadFailed = 20,
+        CatalogUnavailable = 21,
 
         #endregion
     }

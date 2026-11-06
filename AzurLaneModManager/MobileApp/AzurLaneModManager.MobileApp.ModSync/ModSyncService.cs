@@ -6,6 +6,7 @@ using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
@@ -150,7 +151,11 @@ public sealed class ModSyncService
             else
                 SetStatus(ModSyncStatus.Factory.Synced(result));
         }
-        // An error status is checked first: it is an HttpRequestException too.
+        // The error statuses are checked first: they are HttpRequestExceptions too.
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.ServiceUnavailable)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiCatalogUnavailable));
+        }
         catch (HttpRequestException exception) when (exception.StatusCode is not null)
         {
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiError));
@@ -168,6 +173,10 @@ public sealed class ModSyncService
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.LocalStorageFailed));
+        }
+        catch (DatabaseRefusedException)
+        {
+            SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.PhoneCatalogRefused));
         }
         catch (Exception)
         {

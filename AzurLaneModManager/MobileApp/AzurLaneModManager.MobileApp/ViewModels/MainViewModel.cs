@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ApiIntegration;
@@ -43,7 +44,17 @@ public sealed class MainViewModel : ViewModelBase
         [ModSyncFailure.ApiError] = DisplayableText.Home.SyncApiError,
         [ModSyncFailure.InvalidAnswer] = DisplayableText.Home.SyncInvalidAnswer,
         [ModSyncFailure.LocalStorageFailed] = DisplayableText.Home.SyncLocalStorageFailed,
+        [ModSyncFailure.ApiCatalogUnavailable] = DisplayableText.Home.SyncApiCatalogUnavailable,
+        [ModSyncFailure.PhoneCatalogRefused] = DisplayableText.Home.SyncPhoneCatalogRefused,
         [ModSyncFailure.Unexpected] = DisplayableText.Home.SyncUnexpected
+    };
+
+    // A refused catalog takes the place of the library's counts, as the line that says what is wrong with it; it was left as it is, so only the user can act.
+    private static readonly Dictionary<DatabaseRefusal, string> LibraryTextsByCatalogRefusal = new Dictionary<DatabaseRefusal, string>
+    {
+        [DatabaseRefusal.OtherKindOfDatabase] = DisplayableText.Home.LibraryCatalogOfAnotherKind,
+        [DatabaseRefusal.OlderThanMigrations] = DisplayableText.Home.LibraryCatalogTooOld,
+        [DatabaseRefusal.MigratedByNewerBuild] = DisplayableText.Home.LibraryCatalogFromNewerVersion
     };
 
     private readonly ShizukuService _shizukuService;
@@ -228,7 +239,17 @@ public sealed class MainViewModel : ViewModelBase
     // The catalog is a database, so it is read in the background.
     private async Task RefreshLibraryCountsAsync()
     {
-        IReadOnlyList<Mod> mods = await Task.Run(GetModsAsync);
+        IReadOnlyList<Mod> mods;
+        try
+        {
+            mods = await Task.Run(GetModsAsync);
+        }
+        catch (DatabaseRefusedException exception)
+        {
+            LibraryCountsText = LibraryTextsByCatalogRefusal[exception.Refusal];
+            return;
+        }
+
         int installedCount = mods.Count(mod => mod.InstallState is not null && mod.InstallState.Status == ModInstallStatus.Installed);
         LibraryCountsText = DisplayableText.Home.LibraryCounts(mods.Count, installedCount);
 

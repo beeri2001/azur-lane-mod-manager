@@ -36,7 +36,7 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
     /// A new context, to be disposed by the caller.
     /// The first call creates the database when it is new.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="DatabaseRefusedException">
     /// The file is another kind of database, or one of this kind that its migrations cannot bring up to date.
     /// </exception>
     public async Task<TContext> OpenAsync(CancellationToken cancellationToken)
@@ -72,7 +72,7 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
     /// A new context for reading only, to be disposed by the caller.
     /// All its queries, also the several a split query runs, see the database as it was at its first one, and it takes no write lock, so a writer is not held up.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="DatabaseRefusedException">
     /// The file is another kind of database, or one of this kind that its migrations cannot bring up to date.
     /// </exception>
     public async Task<TContext> OpenForReadingAsync(CancellationToken cancellationToken)
@@ -97,6 +97,23 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
         return database;
     }
 
+    /// <summary>
+    /// Why the file is refused, or null when it opens; the first call creates or migrates it, as <see cref="OpenAsync"/> does.
+    /// </summary>
+    public async Task<DatabaseRefusal?> CheckAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using TContext database = await OpenAsync(cancellationToken);
+
+            return null;
+        }
+        catch (DatabaseRefusedException exception)
+        {
+            return exception.Refusal;
+        }
+    }
+
     private async Task InitializeDatabaseAsync(TContext database, CancellationToken cancellationToken)
     {
         (bool hasTables, bool hasMigrationHistory, long applicationId, long version) = await ReadHeaderAsync(database, cancellationToken);
@@ -108,7 +125,7 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
         }
 
         if (applicationId != _schema.ApplicationId)
-            throw new InvalidOperationException($"The file at {database.Database.GetDbConnection().DataSource} is not the {_schema.Name} database, so it is left as it is. Point the setting at another file.");
+            throw new DatabaseRefusedException(DatabaseRefusal.OtherKindOfDatabase, $"The file at {database.Database.GetDbConnection().DataSource} is not the {_schema.Name} database, so it is left as it is. Point the setting at another file.");
 
         if (_schemaChangeHandling == SchemaChangeHandling.Migrate)
         {
@@ -142,7 +159,7 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
     private async Task MigrateAsync(TContext database, bool hasMigrationHistory, long version, CancellationToken cancellationToken)
     {
         if (!hasMigrationHistory && version != _schema.Version)
-            throw new InvalidOperationException($"The {_schema.Name} database has version {version}, which is older than the migrations this build has, so it is left as it is. Delete it and fill it again.");
+            throw new DatabaseRefusedException(DatabaseRefusal.OlderThanMigrations, $"The {_schema.Name} database has version {version}, which is older than the migrations this build has, so it is left as it is. Delete it and fill it again.");
 
         // Without a history table nothing counts as applied, so every migration is pending, the first one included.
         HashSet<string> appliedMigrations = (await database.Database.GetAppliedMigrationsAsync(cancellationToken)).ToHashSet();
@@ -154,7 +171,7 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
 
         List<string> unknownMigrations = unknownMigrationQuery.ToList();
         if (unknownMigrations.Count > 0)
-            throw new InvalidOperationException($"The {_schema.Name} database was migrated by a newer build ({string.Join(", ", unknownMigrations)}), so it is left as it is. Use that build or a newer one.");
+            throw new DatabaseRefusedException(DatabaseRefusal.MigratedByNewerBuild, $"The {_schema.Name} database was migrated by a newer build ({string.Join(", ", unknownMigrations)}), so it is left as it is. Use that build or a newer one.");
 
         if (appliedMigrations.SetEquals(knownMigrations))
             return;

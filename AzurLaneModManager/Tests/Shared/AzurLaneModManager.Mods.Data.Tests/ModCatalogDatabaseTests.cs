@@ -73,12 +73,12 @@ public sealed class ModCatalogDatabaseTests
         releaseGate.Set();
         Exception?[] results = await Task.WhenAll(tasks).WaitAsync(WaitTimeout, cancellationToken);
 
-        Assert.All(results, exception => Assert.IsType<InvalidOperationException>(exception));
+        Assert.All(results, exception => Assert.Equal(DatabaseRefusal.OlderThanMigrations, Assert.IsType<DatabaseRefusedException>(exception).Refusal));
 
         Exception? laterException = await Record.ExceptionAsync(CountAsync)
             .AsTask()
             .WaitAsync(WaitTimeout, cancellationToken);
-        Assert.IsType<InvalidOperationException>(laterException);
+        Assert.Equal(DatabaseRefusal.OlderThanMigrations, Assert.IsType<DatabaseRefusedException>(laterException).Refusal);
 
         async Task<Exception?> CountAfterTheGateAsync()
         {
@@ -156,7 +156,7 @@ public sealed class ModCatalogDatabaseTests
 
         Exception? exception = await Record.ExceptionAsync(() => fixture.ModCatalogStore.CountModsAsync(cancellationToken));
 
-        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(DatabaseRefusal.MigratedByNewerBuild, Assert.IsType<DatabaseRefusedException>(exception).Refusal);
         Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM Mods", cancellationToken));
     }
 
@@ -195,8 +195,23 @@ public sealed class ModCatalogDatabaseTests
 
         Exception? exception = await Record.ExceptionAsync(() => fixture.ModCatalogStore.CountModsAsync(cancellationToken));
 
-        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(DatabaseRefusal.OtherKindOfDatabase, Assert.IsType<DatabaseRefusedException>(exception).Refusal);
         Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM Other", cancellationToken));
+    }
+
+    [Fact]
+    public async Task CheckSaysWhyAFileIsRefusedAndNothingForOneThatOpens()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using ModCatalogFixture refusedFixture = new ModCatalogFixture();
+        await ExecuteAsync(refusedFixture.DatabasePath, $"CREATE TABLE Other (Id TEXT); PRAGMA application_id = {DatabaseSchemas.FailedUploads.ApplicationId};", cancellationToken);
+        await using ModCatalogFixture usableFixture = new ModCatalogFixture();
+
+        DatabaseRefusal? refusal = await refusedFixture.Database.CheckAsync(cancellationToken);
+        DatabaseRefusal? noRefusal = await usableFixture.Database.CheckAsync(cancellationToken);
+
+        Assert.Equal(DatabaseRefusal.OtherKindOfDatabase, refusal);
+        Assert.Null(noRefusal);
     }
 
     [Fact]

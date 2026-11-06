@@ -18,6 +18,11 @@ public static partial class DisplayableText
         public const string DesktopAppNotOpenedDetail = "Start it from where it is installed.";
         public const string StartWithWindowsNotChangedTitle = "Starting with Windows was not changed";
         public const string StartWithWindowsNotChangedDetail = "Windows did not allow the change.";
+        public const string CatalogUnavailable = "Mod server · Mod catalog unavailable";
+        public const string CatalogUnavailableTitle = "The mod server cannot open its mod catalog";
+        public const string CatalogOfAnotherKindDetail = "The file its settings name as the catalog is another kind of database, so it was left alone. Point the setting at the catalog.";
+        public const string CatalogTooOldDetail = "The catalog is from a version too old to bring up to date, so it was left alone. Move it away and import the mods again.";
+        public const string CatalogFromNewerVersionDetail = "A newer version of the mod server has updated the catalog, so this one leaves it alone. Install that version or a newer one.";
 
         /// <summary>
         /// The tooltip while the mod server runs: "Mod server · Running on port 5050".

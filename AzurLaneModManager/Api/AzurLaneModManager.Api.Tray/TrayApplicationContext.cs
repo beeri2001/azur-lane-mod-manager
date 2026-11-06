@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Security;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.WindowsStartup;
 using Microsoft.AspNetCore.Connections;
@@ -15,6 +16,12 @@ public sealed class TrayApplicationContext : ApplicationContext
 {
     private const int NotificationMilliseconds = 10000;
     private const string IconResourceName = "appicon.ico";
+    private static readonly IReadOnlyDictionary<DatabaseRefusal, TrayServerState> CatalogRefusalStates = new Dictionary<DatabaseRefusal, TrayServerState>
+    {
+        [DatabaseRefusal.OtherKindOfDatabase] = TrayServerState.CatalogOfAnotherKind,
+        [DatabaseRefusal.OlderThanMigrations] = TrayServerState.CatalogTooOld,
+        [DatabaseRefusal.MigratedByNewerBuild] = TrayServerState.CatalogFromNewerVersion
+    };
 
     private readonly string[] _settingArguments;
     private readonly WindowsStartupEntry _startupEntry;
@@ -130,9 +137,24 @@ public sealed class TrayApplicationContext : ApplicationContext
             return null;
         }
 
-        ShowState(TrayServerState.Running, port);
+        // The catalog is opened now, not at the first request, so a refused one shows on the icon before an app runs into it.
+        DatabaseRefusal? catalogRefusal = await CheckCatalogAsync(server);
+        ShowState(catalogRefusal is null ? TrayServerState.Running : CatalogRefusalStates[catalogRefusal.Value], port);
 
         return server;
+    }
+
+    // Another failure, such as a file another program holds, is not a refusal: it may pass, so the requests try again and report it themselves.
+    private static async Task<DatabaseRefusal?> CheckCatalogAsync(ApiServer server)
+    {
+        try
+        {
+            return await server.CheckModCatalogAsync(CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private void ShowState(TrayServerState state, int port)
@@ -165,6 +187,21 @@ public sealed class TrayApplicationContext : ApplicationContext
                 _notifyIcon.Text = DisplayableText.Tray.CouldNotStart;
                 ShowError(DisplayableText.Tray.StartFailedTitle, DisplayableText.Tray.StartFailedDetail);
                 break;
+            case TrayServerState.CatalogOfAnotherKind:
+                ShowCatalogUnavailable(DisplayableText.Tray.CatalogOfAnotherKindDetail);
+                break;
+            case TrayServerState.CatalogTooOld:
+                ShowCatalogUnavailable(DisplayableText.Tray.CatalogTooOldDetail);
+                break;
+            case TrayServerState.CatalogFromNewerVersion:
+                ShowCatalogUnavailable(DisplayableText.Tray.CatalogFromNewerVersionDetail);
+                break;
+        }
+
+        void ShowCatalogUnavailable(string detail)
+        {
+            _notifyIcon.Text = DisplayableText.Tray.CatalogUnavailable;
+            ShowError(DisplayableText.Tray.CatalogUnavailableTitle, detail);
         }
     }
 

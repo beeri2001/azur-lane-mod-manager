@@ -46,7 +46,7 @@ public sealed class FailedUploadDatabaseTests
 
         Exception? exception = await Record.ExceptionAsync(() => fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
 
-        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(DatabaseRefusal.OlderThanMigrations, Assert.IsType<DatabaseRefusedException>(exception).Refusal);
         Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM FailedUploads", cancellationToken));
     }
 
@@ -60,7 +60,7 @@ public sealed class FailedUploadDatabaseTests
 
         Exception? exception = await Record.ExceptionAsync(() => fixture.CreateStore().GetFailedUploadsAsync(cancellationToken));
 
-        Assert.IsType<InvalidOperationException>(exception);
+        Assert.Equal(DatabaseRefusal.OtherKindOfDatabase, Assert.IsType<DatabaseRefusedException>(exception).Refusal);
         Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM Mods", cancellationToken));
     }
 

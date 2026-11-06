@@ -44,6 +44,10 @@ forgot which mods are installed and what they wrote, while the files stayed in t
 - The tests: a migrated database's tests fail on a model change without a migration (in place of the tables
   fingerprint), adopt a file created before the migrations with its rows, and refuse an older file and one of a newer
   build.
+- A refused file throws a `DatabaseRefusedException` with its reason, and is no longer only logged: the Api answers the
+  catalog's routes 503 and its tray icon says why, the phone's sync and library line say so, and the desktop app's
+  library and failure dialog do (2026-11-06). A test fails when a migration drops a table or column that is not in the
+  database's `ApprovedDrops`.
 - Checked on MuMu with a Release build (so with the trimmer) installed over the earlier build: its version 10 catalog,
   with a mod marked installed and the file its install wrote, was adopted, and the app still showed the mod as
   installed. That catalog's columns were in another order than a new one's (the same columns, types and indexes);
