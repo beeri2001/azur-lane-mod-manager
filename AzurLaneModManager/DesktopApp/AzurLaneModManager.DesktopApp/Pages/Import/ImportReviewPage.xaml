@@ -109,9 +109,18 @@
                             <RoundRectangle CornerRadius="10" />
                         </Border.StrokeShape>
                         <Grid>
+                            <!-- Hidden while it loads: Windows keeps showing the image it had until the new one is loaded, which in a reused row is another mod's. -->
                             <Image Source="{Binding Thumbnail}"
                                    IsVisible="{Binding HasThumbnail}"
-                                   Aspect="AspectFill" />
+                                   Aspect="AspectFill">
+                                <Image.Triggers>
+                                    <Trigger TargetType="Image"
+                                             Property="IsLoading"
+                                             Value="True">
+                                        <Setter Property="Opacity" Value="0" />
+                                    </Trigger>
+                                </Image.Triggers>
+                            </Image>
                             <!-- Until its small picture is there: created from a found preview, or one created from the bundles. -->
                             <ActivityIndicator IsRunning="{Binding IsPictureLoading}"
                                                IsVisible="{Binding IsPictureLoading}"

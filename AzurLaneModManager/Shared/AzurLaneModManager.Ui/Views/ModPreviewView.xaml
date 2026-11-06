@@ -17,9 +17,18 @@
                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
             </DataTrigger>
         </Grid.Triggers>
+        <!-- Hidden while it loads: Windows keeps showing the image it had until the new one is loaded, which in a reused card is another mod's. -->
         <Image Source="{Binding Preview}"
                IsVisible="{Binding HasPreview}"
-               Aspect="AspectFill" />
+               Aspect="AspectFill">
+            <Image.Triggers>
+                <Trigger TargetType="Image"
+                         Property="IsLoading"
+                         Value="True">
+                    <Setter Property="Opacity" Value="0" />
+                </Trigger>
+            </Image.Triggers>
+        </Image>
         <Label Text="{Binding Initial}"
                IsVisible="{Binding HasPlaceholder}"
                FontSize="44"
