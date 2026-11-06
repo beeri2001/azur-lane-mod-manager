@@ -11,7 +11,7 @@ Every installed version of the Api fetches the newest file, so a file has to sta
   (treated like an ordinary skin), and a feature it does not know is left out. Such a copy is read again after the Api
   is updated, even when its `version` has not changed.
 - **Anything else raises `format`:** removing or renaming a field, or changing what a field or value means. An Api that
-  reads a lower format keeps its copy.
+  reads a lower format keeps its copy and tells the apps the file is too new for it.
 - **A higher format is only published after a release that reads it**, so a version that is kept up to date can always
   read the file.
 

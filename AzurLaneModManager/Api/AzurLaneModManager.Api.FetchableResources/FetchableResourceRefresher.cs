@@ -5,19 +5,21 @@ namespace AzurLaneModManager.Api.FetchableResources;
 
 /// <summary>
 /// Fetches every <see cref="IFetchableResource"/> when the Api starts, and again every
-/// <see cref="FetchableResourceSettings.RefreshInterval"/> while it runs.
+/// <see cref="FetchableResourceSettings.RefreshInterval"/> while it runs, and records which were too new in <see cref="TooNewResourceService"/>.
 /// </summary>
 public sealed class FetchableResourceRefresher : BackgroundService
 {
     private readonly IReadOnlyList<IFetchableResource> _resources;
     private readonly FetchableResourceClient _client;
+    private readonly TooNewResourceService _tooNewResourceService;
     private readonly FetchableResourceSettings _settings;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<FetchableResourceRefresher> _logger;
 
-    public FetchableResourceRefresher(IEnumerable<IFetchableResource> resources, FetchableResourceClient client, FetchableResourceSettings settings, TimeProvider timeProvider, ILogger<FetchableResourceRefresher> logger)
+    public FetchableResourceRefresher(IEnumerable<IFetchableResource> resources, FetchableResourceClient client, TooNewResourceService tooNewResourceService, FetchableResourceSettings settings, TimeProvider timeProvider, ILogger<FetchableResourceRefresher> logger)
     {
         _client = client;
+        _tooNewResourceService = tooNewResourceService;
         _settings = settings;
         _timeProvider = timeProvider;
         _logger = logger;
@@ -50,6 +52,7 @@ public sealed class FetchableResourceRefresher : BackgroundService
         try
         {
             FetchableResourceOutcome outcome = await _client.FetchAsync(resource, stoppingToken);
+            _tooNewResourceService.Record(resource.FileName, outcome);
             _logger.LogInformation("Fetchable resource {FileName}: {Outcome}.", resource.FileName, outcome);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

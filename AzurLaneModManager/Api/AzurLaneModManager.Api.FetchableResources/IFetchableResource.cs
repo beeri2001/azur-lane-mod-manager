@@ -16,5 +16,6 @@ public interface IFetchableResource
     /// </summary>
     /// <returns>Whether the copy was another version and is now stored.</returns>
     /// <exception cref="InvalidDataException">The content is not this resource.</exception>
+    /// <exception cref="FetchableResourceTooNewException">The content is of a newer format than this build reads.</exception>
     Task<bool> ApplyAsync(Stream content, CancellationToken cancellationToken);
 }

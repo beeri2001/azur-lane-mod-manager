@@ -1,4 +1,5 @@
 using System.Text;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Ships;
@@ -91,6 +92,22 @@ public sealed class ShipsTests
         ShipData served = await GetShipsAsync(host);
 
         Assert.IsType<InvalidDataException>(exception);
+        Assert.Equal("1", served.Version);
+        Assert.Equal(1, Assert.Single(served.Ships).Id);
+    }
+
+    [Fact]
+    public async Task RefusesAFileOfANewerFormatAsTooNewAndKeepsItsShips()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        await ApplyAsync(host, BuildJson("1", 1));
+
+        Exception? exception = await Record.ExceptionAsync(() => ApplyAsync(host, $$"""{ "format": {{ShipDataReader.HighestFormat + 1}}, "version": "2", "ships": [] }"""));
+        ShipData served = await GetShipsAsync(host);
+
+        FetchableResourceTooNewException tooNew = Assert.IsType<FetchableResourceTooNewException>(exception);
+        Assert.Equal("ships.json", tooNew.FileName);
         Assert.Equal("1", served.Version);
         Assert.Equal(1, Assert.Single(served.Ships).Id);
     }

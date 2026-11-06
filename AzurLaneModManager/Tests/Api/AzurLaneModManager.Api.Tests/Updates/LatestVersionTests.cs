@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
@@ -20,6 +21,7 @@ public sealed class LatestVersionTests
     private readonly AppBuild _appBuild = new AppBuild();
     private readonly FakeGitHub _gitHub = new FakeGitHub();
     private readonly ManualTimeProvider _time = new ManualTimeProvider();
+    private readonly TooNewResourceService _tooNewResources = new TooNewResourceService();
 
     [Fact]
     public async Task TellsTheLatestReleaseAndThatAnOlderBuildIsOutdated()
@@ -131,6 +133,20 @@ public sealed class LatestVersionTests
     }
 
     [Fact]
+    public async Task TellsWhichFetchableResourcesWereTooNewForTheApi()
+    {
+        LatestVersionService service = CreateService();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        LatestVersion beforeAny = await service.GetAsync(null, cancellationToken);
+        _tooNewResources.Record(FetchableResourceNames.Ships, FetchableResourceOutcome.TooNew);
+        LatestVersion afterTooNew = await service.GetAsync(null, cancellationToken);
+
+        Assert.Empty(beforeAny.TooNewResources);
+        Assert.Equal(new[] { FetchableResourceNames.Ships }, afterTooNew.TooNewResources);
+    }
+
+    [Fact]
     public async Task TheApiAnswersTheLatestVersionWithoutReachingGitHubInTests()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
@@ -156,6 +172,7 @@ public sealed class LatestVersionTests
             new GitHubReleaseClient(new HttpClient(_gitHub)),
             new UpdateSettings(Repository, CheckInterval, TimeSpan.FromMinutes(15)),
             _appBuild,
+            _tooNewResources,
             _time,
             NullLogger<LatestVersionService>.Instance);
 

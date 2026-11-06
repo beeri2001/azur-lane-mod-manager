@@ -70,6 +70,17 @@ public sealed class FetchableResourceClientTests
         Assert.Null(_resource.HeldContent);
     }
 
+    [Fact]
+    public async Task SaysWhenTheFileIsTooNewForItsResource()
+    {
+        _server.Serve(ShipsAddress, FakeResource.TooNewContent);
+
+        FetchableResourceOutcome outcome = await CreateClient().FetchAsync(_resource, TestContext.Current.CancellationToken);
+
+        Assert.Equal(FetchableResourceOutcome.TooNew, outcome);
+        Assert.Null(_resource.HeldContent);
+    }
+
     private FetchableResourceClient CreateClient() =>
         new FetchableResourceClient(new HttpClient(_server), new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6)));
 }

@@ -29,7 +29,12 @@ public enum FetchableResourceOutcome
     /// <summary>
     /// The file is not what its resource takes in.
     /// </summary>
-    NotValid = 21
+    NotValid = 21,
+
+    /// <summary>
+    /// The file is of a newer format than this build of its resource reads.
+    /// </summary>
+    TooNew = 22
 
     #endregion
 }

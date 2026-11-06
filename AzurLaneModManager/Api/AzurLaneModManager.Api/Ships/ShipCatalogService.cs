@@ -1,4 +1,5 @@
 using AzurLaneModManager.Api.FetchableResources;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 
@@ -19,7 +20,7 @@ public sealed class ShipCatalogService : IFetchableResource
         _shipDataReader = shipDataReader;
     }
 
-    public string FileName => "ships.json";
+    public string FileName => FetchableResourceNames.Ships;
 
     /// <summary>
     /// The ship data the catalog holds: its version (empty before the first fetch), whether it had unknown values, and every ship with its skins.
@@ -33,9 +34,18 @@ public sealed class ShipCatalogService : IFetchableResource
     /// </summary>
     /// <returns>Whether the data is now stored.</returns>
     /// <exception cref="InvalidDataException">The content is not ship data.</exception>
+    /// <exception cref="FetchableResourceTooNewException">The content is ship data of a newer format than this build reads.</exception>
     public async Task<bool> ApplyAsync(Stream content, CancellationToken cancellationToken)
     {
-        ShipData data = await _shipDataReader.ReadAsync(content, cancellationToken);
+        ShipData data;
+        try
+        {
+            data = await _shipDataReader.ReadAsync(content, cancellationToken);
+        }
+        catch (ShipDataTooNewException exception)
+        {
+            throw new FetchableResourceTooNewException(FileName, exception);
+        }
 
         if (await _shipCatalogStore.HoldsCurrentCopyAsync(data.Version, cancellationToken))
             return false;

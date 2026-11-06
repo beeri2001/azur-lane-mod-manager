@@ -54,7 +54,8 @@ write through it rather than holding their own independent copies of the truth. 
   (`AppBuild.Commit`, which the build writes after the "+" of the informational version); an app only uses an Api of
   its own commit ([Backlog/version-match-check.md](Backlog/version-match-check.md)).
   `GET /latest-version?commit=…` (`GetLatestVersionRequest`, since 2026-10-21) answers a `LatestVersion`: the suite's
-  latest release on GitHub and how the Api's build and the given commit compare with it; the Api is the only part of
+  latest release on GitHub and how the Api's build and the given commit compare with it, and since 2026-11-06 which
+  fetched files are too new for the Api (see "Fetchable resources"); the Api is the only part of
   the suite that asks GitHub, and keeps the answer for six hours ([Backlog/update-check.md](Backlog/update-check.md)).
   These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
@@ -349,12 +350,18 @@ directory (its README lists them). They are published together by moving the `fe
 commit; a file changed on a branch reaches nobody until the tag is moved.
 
 - A feature takes part by registering an `IFetchableResource`: the file's name, and `ApplyAsync`, which reads a fetched
-  copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`).
+  copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`) or one
+  of a newer format than this build reads (`FetchableResourceTooNewException`, since 2026-11-06).
 - `FetchableResourceRefresher` (a background service, registered by `AddFetchableResources`) fetches every resource when
   the Api starts and every six hours after, through `FetchableResourceClient`. One resource failing does not keep the
   others from being fetched, and nothing that fails stops the Api; each fetch is logged with its
-  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`). When a file cannot be fetched or
-  is not valid, its resource keeps what it holds.
+  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`, `TooNew`). When a file cannot be
+  fetched, is not valid or is too new, its resource keeps what it holds.
+- `TooNewResourceService` holds which resources were too new at the last fetch that read their file (a fetch that could
+  not reach or read it changes nothing), and `GET /latest-version` lists them (`LatestVersion.TooNewResources`, by the
+  names in `ApiContract`'s `FetchableResourceNames`), so the apps can recommend updating. A higher format is only
+  published at the tag after a release that reads it, so only an Api that is not kept up to date (or a development
+  build) meets one.
 - `FetchableResourceSettings`: the "FetchableResources" section's `BaseAddress` (default
   `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/`, the repository being
   `AppIdentity.Repository`) and `RefreshInterval`. Raw files are not GitHub's REST API, so they do not count against its

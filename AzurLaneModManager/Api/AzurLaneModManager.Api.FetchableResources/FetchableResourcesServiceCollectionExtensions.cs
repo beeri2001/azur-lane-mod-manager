@@ -20,6 +20,7 @@ public static class FetchableResourcesServiceCollectionExtensions
 
         services.AddSingleton(settings);
         services.AddSingleton(new FetchableResourceClient(new HttpClient { Timeout = DownloadTimeout }, settings));
+        services.AddSingleton<TooNewResourceService>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddHostedService<FetchableResourceRefresher>();
 
