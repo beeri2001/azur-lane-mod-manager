@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AzurLaneModManager.DesktopApp.ViewModels.Library;
+using AzurLaneModManager.DesktopApp.Views;
 
 namespace AzurLaneModManager.DesktopApp.Pages.Library;
 
@@ -16,6 +17,7 @@ public partial class ModLibraryPage : ContentPage
     private const double MinimumCardWidth = 180;
 
     private readonly ModLibraryViewModel _viewModel;
+    private readonly ScrollPositionKeeper _scrollPositionKeeper;
 
     public ModLibraryPage(ModLibraryViewModel viewModel)
     {
@@ -23,6 +25,7 @@ public partial class ModLibraryPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
+        _scrollPositionKeeper = new ScrollPositionKeeper(CardList);
 
         // The page and its view model live as long as the app, so the subscription is never removed.
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
