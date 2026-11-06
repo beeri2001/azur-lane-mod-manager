@@ -48,8 +48,8 @@ and the search waits up to 20 seconds for it (`ApiDiscoveryState.Starting`); wit
 step fails, the search ends as not found. A new search, or a typed address (`UseAddressAsync`, checked and remembered;
 the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
-(`ModServerCardViewModel`): searching, starting, connected (with the address, or light blue with "Newer version
-available" when the update check found one: no warning, as staying on a version is the user's choice) or not found;
+(`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with the update check's notice:
+"Update recommended", or that the ship and skin lists can no longer be updated) or not found;
 clicking it searches again when it was not found or is another version, and otherwise opens the settings. The mDNS
 browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
 the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);

@@ -11,14 +11,13 @@ using AzurLaneModManager.Updates;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Home;
 
 /// <summary>
-/// The mod server's status, shown both in the sidebar and on the home page, and whether a newer version is available.
+/// The mod server's status, shown both in the sidebar and on the home page, with what the update check found (<see cref="UpdateCardViewModel.ModServerNotice"/>).
 /// A click searches again when it was not found or was of another version (once the app is updated, it is used), otherwise opens the settings.
 /// </summary>
 public sealed class ModServerCardViewModel : ViewModelBase
 {
     private readonly DesktopApiDiscovery _discovery;
     private readonly SectionNavigator _sectionNavigator;
-    private readonly UpdateCheckService _updateCheckService;
     private readonly UpdateCardViewModel _updateCard;
 
     public StatusCard Card { get; }
@@ -26,7 +25,6 @@ public sealed class ModServerCardViewModel : ViewModelBase
     public ModServerCardViewModel(
         DesktopApiDiscovery discovery,
         SectionNavigator sectionNavigator,
-        UpdateCheckService updateCheckService,
         UpdateCardViewModel updateCard,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -35,7 +33,6 @@ public sealed class ModServerCardViewModel : ViewModelBase
     {
         _discovery = discovery;
         _sectionNavigator = sectionNavigator;
-        _updateCheckService = updateCheckService;
         _updateCard = updateCard;
 
         Card = new StatusCard(DisplayableText.Desktop.ModServer, CreateAsyncCommand(DisplayableText.Actions.Home.ClickModServerStatus, OpenAsync));
@@ -45,13 +42,13 @@ public sealed class ModServerCardViewModel : ViewModelBase
         Show(_discovery.State, _discovery.Api);
     }
 
-    // With a newer version available, the settings open scrolled to the update row.
+    // With a notice of the update check, the settings open scrolled to the update row.
     private Task OpenAsync()
     {
         if (_discovery.State is ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion)
             return _discovery.SearchAsync();
 
-        if (_discovery.State == ApiDiscoveryState.Found && _updateCheckService.Status.State == UpdateState.NewerVersion)
+        if (_discovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null)
             _updateCard.RequestShow();
 
         return _sectionNavigator.ShowAsync(DesktopSection.Settings);
@@ -64,9 +61,9 @@ public sealed class ModServerCardViewModel : ViewModelBase
     {
         switch (state)
         {
-            // Whether to update is the user's choice, so the card is not a warning; the settings say which version.
-            case ApiDiscoveryState.Found when api is not null && _updateCheckService.Status.State == UpdateState.NewerVersion:
-                Card.Show(DisplayableText.Desktop.ModServerConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusAvailable, needsAttention: true);
+            // The settings say which version, or what the ship list means.
+            case ApiDiscoveryState.Found when api is not null && _updateCard.ModServerNotice is string notice:
+                Card.Show(DisplayableText.Desktop.ModServerConnected, notice, AppColors.StatusWarning, needsAttention: true);
                 break;
             case ApiDiscoveryState.Found when api is not null:
                 Card.Show(DisplayableText.Desktop.ModServerConnected, api.BaseUri.Authority, AppColors.StatusInstalled, needsAttention: false);

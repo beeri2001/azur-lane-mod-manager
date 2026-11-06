@@ -1,4 +1,3 @@
-using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -11,8 +10,9 @@ namespace AzurLaneModManager.Ui.ViewModels;
 /// <summary>
 /// Whether a newer version of the suite is available (<see cref="UpdateCheckService"/>), as a status card: the desktop app shows it on its home page and in its
 ///  settings, the phone in its settings.
+/// A newer version is recommended, as only an up-to-date mod server can read the newest fetched files; when it can no longer read the ship list, the card and
+///  the settings say so.
 /// A tap opens the release's page when there is one, and otherwise asks the mod server again.
-/// The settings also skip a newer version.
 /// </summary>
 public sealed class UpdateCardViewModel : ViewModelBase
 {
@@ -20,34 +20,40 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private readonly IApiDiscovery _discovery;
     private readonly ILauncher _launcher;
     private bool _isShowRequested;
-    private bool _canSkipVersion;
-    private bool _isVersionSkipped;
-    private string _skipVersionDetail = string.Empty;
+    private string? _shipListNote;
 
     public StatusCard Card { get; }
 
     /// <summary>
-    /// Whether a newer version was found, which the user can skip (<see cref="ToggleSkipVersionCommand"/>).
+    /// What it means that the mod server can no longer read the ship list, for the settings; null while it can.
     /// </summary>
-    public bool CanSkipVersion
+    public string? ShipListNote
     {
-        get => _canSkipVersion;
-        private set => SetProperty(ref _canSkipVersion, value);
+        get => _shipListNote;
+        private set
+        {
+            if (SetProperty(ref _shipListNote, value))
+                OnPropertyChanged(nameof(HasShipListNote));
+        }
     }
 
-    public bool IsVersionSkipped
-    {
-        get => _isVersionSkipped;
-        private set => SetProperty(ref _isVersionSkipped, value);
-    }
+    public bool HasShipListNote => _shipListNote is not null;
 
-    public string SkipVersionDetail
+    /// <summary>
+    /// What the mod server cards add to "Connected" for the update check (a newer version, or a ship list the mod server can no longer read), or null.
+    /// Read from the update check's status each time, so it holds also for a card that hears of a change before this view model does.
+    /// </summary>
+    public string? ModServerNotice
     {
-        get => _skipVersionDetail;
-        private set => SetProperty(ref _skipVersionDetail, value);
-    }
+        get
+        {
+            UpdateStatus status = _updateCheckService.Status;
+            if (status.State == UpdateState.NewerVersion)
+                return DisplayableText.Updates.ApiCardUpdateRecommended;
 
-    public ICommand ToggleSkipVersionCommand { get; }
+            return status.IsShipListTooNew ? DisplayableText.Updates.ShipListTooNew : null;
+        }
+    }
 
     /// <summary>
     /// The settings were asked to bring the update row into view (<see cref="RequestShow"/>).
@@ -72,7 +78,6 @@ public sealed class UpdateCardViewModel : ViewModelBase
         _launcher = launcher;
 
         Card = new StatusCard(DisplayableText.Updates.Title, CreateAsyncCommand(DisplayableText.Actions.Updates.OpenPage, OpenAsync));
-        ToggleSkipVersionCommand = CreateCommand(DisplayableText.Actions.Updates.SkipVersion, ToggleSkipVersion);
 
         // The view model lives as long as the app, so the subscription is never removed.
         eventBus.Subscribe<UpdateStatusChanged>(change => Show(change.Status), EventDelivery.OnMainThread);
@@ -96,7 +101,7 @@ public sealed class UpdateCardViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's "Newer version available" just before the settings open: the page
+    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's notice (<see cref="ModServerNotice"/>) just before the settings open: the page
     ///  takes the request when it appears (<see cref="TryTakeShowRequest"/>), or at once when it shows already (<see cref="ShowRequested"/>).
     /// </summary>
     public void RequestShow()
@@ -115,9 +120,6 @@ public sealed class UpdateCardViewModel : ViewModelBase
 
         return isShowRequested;
     }
-
-    private void ToggleSkipVersion() =>
-        _updateCheckService.SetVersionSkipped(!IsVersionSkipped);
 
     private DiscoveredApi? FindApi() =>
         _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
@@ -139,37 +141,47 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private void Show(UpdateStatus status)
     {
         string? releaseName = status.Release?.Name;
-        CanSkipVersion = releaseName is not null && status.State is UpdateState.NewerVersion or UpdateState.SkippedVersion;
-        IsVersionSkipped = status.State == UpdateState.SkippedVersion;
-        SkipVersionDetail = releaseName is null ? string.Empty : DisplayableText.Updates.SkipVersionHint(releaseName);
+        bool isNewerVersion = status.State == UpdateState.NewerVersion && releaseName is not null;
+        ShipListNote = !status.IsShipListTooNew ? null
+            : isNewerVersion ? DisplayableText.Updates.ShipListTooNewWithUpdate
+            : DisplayableText.Updates.ShipListTooNewWithoutUpdate;
         switch (status.State)
         {
             case UpdateState.NewerVersion when releaseName is not null:
-                // Whether to update is the user's choice, so not a warning.
-                Card.Show(DisplayableText.Updates.NewerVersion(releaseName), OpenReleaseHint, AppColors.StatusAvailable, needsAttention: true);
-                break;
-            case UpdateState.SkippedVersion when releaseName is not null:
-                Card.Show(DisplayableText.Updates.Skipped(releaseName), OpenReleaseHint, AppColors.StatusNotInstalled, needsAttention: false);
+                // Only an up-to-date mod server can read the newest fetched files, so a warning.
+                Card.Show(DisplayableText.Updates.UpdateRecommended(releaseName), status.IsShipListTooNew ? DisplayableText.Updates.ShipListTooNew : OpenReleaseHint, AppColors.StatusWarning, needsAttention: true);
                 break;
             case UpdateState.UpToDate when releaseName is not null:
-                Card.Show(DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);
+                ShowChecked(status, DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);
                 break;
             case UpdateState.Checking:
                 Card.Show(DisplayableText.Updates.Checking, DisplayableText.Updates.CheckingHint, AppColors.StatusPending, needsAttention: false);
                 break;
             case UpdateState.NoRelease:
-                Card.Show(DisplayableText.Updates.NoRelease, DisplayableText.Updates.NoReleaseHint, AppColors.StatusNotInstalled, needsAttention: false);
+                ShowChecked(status, DisplayableText.Updates.NoRelease, DisplayableText.Updates.NoReleaseHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
             case UpdateState.CouldNotCheck:
-                Card.Show(DisplayableText.Updates.CouldNotCheck, DisplayableText.Updates.CouldNotCheckHint, AppColors.StatusNotInstalled, needsAttention: false);
+                ShowChecked(status, DisplayableText.Updates.CouldNotCheck, DisplayableText.Updates.CouldNotCheckHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
             case UpdateState.NotComparable:
-                Card.Show(DisplayableText.Updates.NotComparable, DisplayableText.Updates.NotComparableHint, AppColors.StatusNotInstalled, needsAttention: false);
+                ShowChecked(status, DisplayableText.Updates.NotComparable, DisplayableText.Updates.NotComparableHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
             default:
                 Card.Show(DisplayableText.Updates.NotChecked, DisplayableText.Updates.NotCheckedHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
         }
+    }
+
+    // Without a newer version to recommend, a ship list the mod server can no longer read is what the card says.
+    private void ShowChecked(UpdateStatus status, string state, string hint, Color color, bool needsAttention)
+    {
+        if (status.IsShipListTooNew)
+        {
+            Card.Show(state, DisplayableText.Updates.ShipListTooNew, AppColors.StatusWarning, needsAttention: true);
+            return;
+        }
+
+        Card.Show(state, hint, color, needsAttention);
     }
 
     // The app and the mod server are of one build, but a mod server of an older build says so all the same.

@@ -182,6 +182,7 @@ public static partial class DisplayableText
 
         public const string NotConnected = "Not connected to the mod server: names already on it are not checked.";
         public const string TakenNamesFailed = "The mod server's names could not be read, so they are not checked.";
+        public const string ShipListTooNew = "The ship and skin lists can no longer be updated, so mods of newer skins are not recognized.";
 
         public const string ProblemNameMissing = "Give the mod a name.";
         public const string ProblemNameUsedTwice = "Another mod in this import has the same name; give one of them another name.";

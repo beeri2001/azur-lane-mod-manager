@@ -32,7 +32,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Review the whole project](review-the-whole-project.md) | Open: go through every project for workarounds, rarely used services and unused code; not planned yet |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
-| [Fetched resources and older versions of the suite](fetched-resources-and-older-versions.md) | Planned (2026-11-06): a format number with tolerant reading, a too-new outcome the apps show, updating recommended in orange and skipping a version removed |
+| [Fetched resources and older versions of the suite](fetched-resources-and-older-versions.md) | Done (2026-11-06): a format number with tolerant reading, a too-new outcome the apps show, updating recommended in orange and skipping a version removed |
 | [What is inside Azur Lane's bundles](bundle-contents-research.md) | Researched and prototyped (2026-10-22): a bundle names its own game path and its dependencies; mods keep the game path, and either the rest of the identity (edited in place) or none of it (rebuilt); read through AssetsTools.NET (decided) |
 | [Tell a file's game file from what is inside the bundle](game-file-from-bundle-contents.md) | Done (2026-10-22): a file goes to the game path its bundle names, on the details page and in the import (which also splits dumps by the bundles' own names and leaves unusable files out, for the user's approval) |
 | [Create a preview from the bundles for a mod that has none](previews-from-bundles.md) | Done (2026-10-23): the import review creates one for each mod without one, from the whole painting (put together from its prefab and `_tex` bundles), else a layer, the dock card or the background |
@@ -52,7 +52,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Update check](update-check.md) | Done (2026-10-21): the Api reads the latest GitHub release (`GET /latest-version`, cached), the apps say when a newer version is available and link to it; updating itself is still open |
-| [Skip a newer version](skip-newer-version.md) | Done (2026-10-28): a "Skip this version" switch in both apps' settings, kept per app; a skipped release shows as "v1.2 skipped", and the next one shows again |
+| [Skip a newer version](skip-newer-version.md) | Removed (2026-11-06): the "Skip this version" switch of 2026-10-28 is gone, as updating is now recommended |
 | [Version match check (apps and Api)](version-match-check.md) | Done (2026-10-21): an app only uses an Api built from its own commit (`GET /version`); otherwise its card says "Version mismatch" |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
 | [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |

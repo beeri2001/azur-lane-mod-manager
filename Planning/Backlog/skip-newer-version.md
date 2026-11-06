@@ -1,6 +1,7 @@
 # Skip a newer version
 
-- **Status:** Done (2026-10-28): a "Skip this version" switch in both apps' settings, kept per app
+- **Status:** Removed (2026-11-06): updating is now recommended, see
+  [fetched-resources-and-older-versions.md](fetched-resources-and-older-versions.md)
 - **Origin:** user, 2026-10-22, while deciding how the apps show a newer version
 - **Related:** [update-check.md](update-check.md), [version-match-check.md](version-match-check.md)
 
@@ -22,11 +23,16 @@ a setting next to the Updates row skips the version that is available now, and t
   Updates card on the home page) says "v1.2 skipped" in a neutral colour, and still opens the release's page.
 - **The toggle** is a "Skip this version" switch under the Updates row, shown only while a newer version is found.
 
-## Done
+## Done (2026-10-28)
 
-- `Setting.SkippedVersion` keeps the skipped release's tag. `UpdateCheckService` calls a newer release with that tag
-  `UpdateState.SkippedVersion` instead of `NewerVersion`, and `SetVersionSkipped` saves the choice and tells the apps
-  at once; it does nothing while no newer version is found.
-- `UpdateCardViewModel` shows the skipped state and the switch (`CanSkipVersion`, `IsVersionSkipped`,
-  `ToggleSkipVersionCommand`); the mod server cards only react to `NewerVersion`, so they need no change.
-- Not seen in the apps yet: the repository is private and has no release, so no app finds a newer version.
+- `Setting.SkippedVersion` kept the skipped release's tag. `UpdateCheckService` called a newer release with that tag
+  `UpdateState.SkippedVersion` instead of `NewerVersion`, and `SetVersionSkipped` saved the choice and told the apps
+  at once; it did nothing while no newer version was found.
+- `UpdateCardViewModel` showed the skipped state and the switch; the mod server cards only reacted to `NewerVersion`.
+- Not seen in the apps: the repository was private and had no release, so no app found a newer version.
+
+## Removed (user, 2026-11-06)
+
+Every installed Api fetches the newest files in `FetchableResources/`, and only an up-to-date one is sure to read them.
+So updating is recommended, not a choice to hide: the setting, `Setting.SkippedVersion`, `UpdateState.SkippedVersion`
+and `SetVersionSkipped` are gone. A tag saved under the setting's old name stays unused in the app's preferences.

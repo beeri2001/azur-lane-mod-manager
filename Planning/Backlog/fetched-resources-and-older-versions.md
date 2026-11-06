@@ -1,6 +1,6 @@
 # Fetched resources and older versions of the suite
 
-- **Status:** Planned (2026-11-06): see "Decided"; no temporary changes or quick fixes for this (user, 2026-11-05)
+- **Status:** Done (2026-11-06): see "Decided" and "Done"; how to publish a new ship list faster is apart from this
 - **Origin:** user, 2026-11-05, while planning new fields in `ships.json`
 - **Related:** [ships-reference-data.md](ships-reference-data.md), [ship-list-lags-behind-the-game.md](ship-list-lags-behind-the-game.md),
   [update-check.md](update-check.md), [version-match-check.md](version-match-check.md), [../api.md](../api.md) ("Fetchable resources", "Ship catalog")
@@ -58,3 +58,21 @@ file is logged, and nothing tells the user.
   above) it says that this version can no longer update the lists, without recommending an update.
 - How to publish a new ship list faster ([ship-list-lags-behind-the-game.md](ship-list-lags-behind-the-game.md)) is
   later, apart from this.
+
+## Done
+
+- **Reading** (`ShipDataReader`): `format` up to `ShipDataReader.HighestFormat`, a higher one refused with
+  `ShipDataTooNewException`; an unknown kind is `ShipSkinKind.Unknown`, an unknown feature is left out, and either sets
+  `ShipData.HasUnknownValues`. The shape is in
+  [../../FetchableResources/ships.json.shape.md](../../FetchableResources/ships.json.shape.md).
+- **Reading again** (`ShipCatalogStore.HoldsCurrentCopyAsync`, schema 4): the Api and the phone replace a copy read
+  with unknown values even when its version has not changed.
+- **The Api** (`FetchableResourceOutcome.TooNew`, `TooNewResourceService`): `LatestVersion.TooNewResources` lists the
+  fetched files that were too new, by `FetchableResourceNames`.
+- **The apps** (`UpdateStatus.IsShipListTooNew`): a newer version is orange, "Update to v1.2 recommended" on the update
+  card and "Update recommended" on the mod server cards. A ship list the Api can no longer read gives the update card
+  the hint "Can no longer update the ship and skin lists" (orange also without a newer version), the mod server cards
+  the same hint when there is no newer version, a "Ship and skin lists" row under Updates in Settings > About that
+  says what it means, and a line in the desktop import review. The skip setting is removed
+  ([skip-newer-version.md](skip-newer-version.md)).
+- Not seen in the apps yet: no published file is too new.

@@ -231,32 +231,18 @@
                         </Grid>
                         <!--#endregion -->
 
-                        <!--#region Skip this version -->
-                        <!-- Only while a newer version is found. The whole row switches it; the switch only shows where
-                             it stands. -->
+                        <!--#region Ship and skin lists -->
+                        <!-- Only while the mod server can no longer read the ship list. -->
                         <VerticalStackLayout Spacing="0"
-                                             IsVisible="{Binding Updates.CanSkipVersion}">
+                                             IsVisible="{Binding Updates.HasShipListNote}">
                             <BoxView Style="{StaticResource RowDivider}" />
-                            <Grid ColumnDefinitions="*,Auto"
-                                  ColumnSpacing="12"
-                                  Padding="14,8,14,8">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Updates.ToggleSkipVersionCommand}" />
-                                </Grid.GestureRecognizers>
-                                <VerticalStackLayout Grid.Column="0"
-                                                     Spacing="2"
-                                                     VerticalOptions="Center">
-                                    <Label Text="{x:Static texts:DisplayableText+Updates.SkipVersion}"
-                                           Style="{StaticResource EntryTitle}" />
-                                    <Label Text="{Binding Updates.SkipVersionDetail}"
-                                           Style="{StaticResource EntryDetail}" />
-                                </VerticalStackLayout>
-                                <Switch Grid.Column="1"
-                                        IsToggled="{Binding Updates.IsVersionSkipped, Mode=OneWay}"
-                                        InputTransparent="True"
-                                        OnColor="{x:Static theme:AppColors.AccentAction}"
-                                        VerticalOptions="Center" />
-                            </Grid>
+                            <VerticalStackLayout Spacing="2"
+                                                 Padding="38,8,14,14">
+                                <Label Text="{x:Static texts:DisplayableText+Updates.ShipListTitle}"
+                                       Style="{StaticResource EntryTitle}" />
+                                <Label Text="{Binding Updates.ShipListNote}"
+                                       Style="{StaticResource EntryDetail}" />
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
                         <!--#endregion -->
 

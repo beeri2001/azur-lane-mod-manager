@@ -19,10 +19,16 @@ public sealed class UpdateStatus
     /// </summary>
     public bool IsModServerOutdated { get; }
 
-    public UpdateStatus(UpdateState state, ReleaseInfo? release, bool isModServerOutdated)
+    /// <summary>
+    /// Whether the mod server said the ship list it fetched last is of a newer format than its build reads, so its ships and skins are no longer updated.
+    /// </summary>
+    public bool IsShipListTooNew { get; }
+
+    public UpdateStatus(UpdateState state, ReleaseInfo? release, bool isModServerOutdated, bool isShipListTooNew)
     {
         State = state;
         Release = release;
         IsModServerOutdated = isModServerOutdated;
+        IsShipListTooNew = isShipListTooNew;
     }
 }
