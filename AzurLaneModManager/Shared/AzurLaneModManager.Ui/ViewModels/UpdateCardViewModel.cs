@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using AzurLaneModManager.ApiContract.Discovery;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
@@ -9,9 +9,10 @@ using AzurLaneModManager.Updates;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// Whether a newer version of the suite is available (<see cref="UpdateCheckService"/>), as a status card: the desktop
-/// app shows it on its home page and in its settings, the phone in its settings. A tap opens the release's page when
-/// there is one, and otherwise asks the mod server again. The settings also skip a newer version.
+/// Whether a newer version of the suite is available (<see cref="UpdateCheckService"/>), as a status card: the desktop app shows it on its home page and in its
+///  settings, the phone in its settings.
+/// A tap opens the release's page when there is one, and otherwise asks the mod server again.
+/// The settings also skip a newer version.
 /// </summary>
 public sealed class UpdateCardViewModel : ViewModelBase
 {
@@ -70,8 +71,8 @@ public sealed class UpdateCardViewModel : ViewModelBase
         _discovery = discovery;
         _launcher = launcher;
 
-        Card = new StatusCard(DisplayableText.Updates.Title, CreateAsyncCommand("Opening the update's page", OpenAsync));
-        ToggleSkipVersionCommand = CreateCommand("Skipping a version", ToggleSkipVersion);
+        Card = new StatusCard(DisplayableText.Updates.Title, CreateAsyncCommand(DisplayableText.Actions.Updates.OpenPage, OpenAsync));
+        ToggleSkipVersionCommand = CreateCommand(DisplayableText.Actions.Updates.SkipVersion, ToggleSkipVersion);
 
         // The view model lives as long as the app, so the subscription is never removed.
         eventBus.Subscribe<UpdateStatusChanged>(change => Show(change.Status), EventDelivery.OnMainThread);
@@ -95,9 +96,8 @@ public sealed class UpdateCardViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's "Newer version
-    /// available" just before the settings open: the page takes the request when it appears (<see cref="TryTakeShowRequest"/>),
-    /// or at once when it shows already (<see cref="ShowRequested"/>).
+    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's "Newer version available" just before the settings open: the page
+    ///  takes the request when it appears (<see cref="TryTakeShowRequest"/>), or at once when it shows already (<see cref="ShowRequested"/>).
     /// </summary>
     public void RequestShow()
     {

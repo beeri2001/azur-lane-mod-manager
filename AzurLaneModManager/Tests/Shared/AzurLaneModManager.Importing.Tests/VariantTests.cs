@@ -44,8 +44,7 @@ public sealed class VariantTests
                 Files = [("Massachusetts Party Dress/v2/painting/masazhusai_3", "AssetBundles/painting/masazhusai_3")]
             }
         ];
-        // To look at later (see the open points of the importer design): whether the unused root image is right as a
-        // non-primary preview.
+        // To look at later (see the open points of the importer design): whether the unused root image is right as a non-primary preview.
         ExpectedIssue expectedIssue = new ExpectedIssue("Massachusetts Party Dress/cover.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview);
         ImportPlanAssert.Matches(tree, plan, expectedMods, [expectedIssue]);
     }

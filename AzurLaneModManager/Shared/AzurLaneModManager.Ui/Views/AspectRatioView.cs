@@ -1,9 +1,8 @@
 namespace AzurLaneModManager.Ui.Views;
 
 /// <summary>
-/// Shows its content in a frame with a fixed shape: as wide as it is given, and as tall as <see cref="HeightPerWidth"/>
-/// makes that width, plus <see cref="ExtraHeight"/>. A mod card's preview uses it, so the preview keeps one shape at
-/// every card size.
+/// Shows its content in a frame with a fixed shape: as wide as it is given, and as tall as <see cref="HeightPerWidth"/> makes that width, plus <see cref="ExtraHeight"/>.
+/// A mod card's preview uses it, so the preview keeps one shape at every card size.
 /// </summary>
 public sealed class AspectRatioView : ContentView
 {
@@ -31,8 +30,8 @@ public sealed class AspectRatioView : ContentView
     }
 
     /// <summary>
-    /// A fixed height on top of the one the width gives, for content that has a part of a fixed height under the part
-    /// that follows the width (a card's text under its preview).
+    /// A fixed height on top of the one the width gives, for content that has a part of a fixed height under the part that follows the width (a card's text under its
+    ///  preview).
     /// </summary>
     public double ExtraHeight
     {

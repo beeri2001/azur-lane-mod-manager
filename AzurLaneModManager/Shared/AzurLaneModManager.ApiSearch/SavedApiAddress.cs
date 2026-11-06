@@ -3,8 +3,7 @@ using AzurLaneModManager.Settings;
 namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
-/// The address of the Api the user typed in, for an Api the apps cannot find by themselves: checked before it is used,
-/// and remembered once it answered like the Api.
+/// The address of the Api the user typed in, for an Api the apps cannot find by themselves: checked before it is used, and remembered once it answered like the Api.
 /// </summary>
 public sealed class SavedApiAddress
 {
@@ -18,8 +17,7 @@ public sealed class SavedApiAddress
     public string? Saved => _settingsStore.Read(Setting.ApiAddress);
 
     /// <summary>
-    /// The saved address as the Api's base address, read like a typed address; null when there is none, or when a value
-    /// changed by hand is not an http address.
+    /// The saved address as the Api's base address, read like a typed address; null when there is none, or when a value changed by hand is not an http address.
     /// </summary>
     public Uri? SavedBaseUri =>
         Saved is string saved && _addressParser.TryParse(saved, out Uri? baseUri) ? baseUri : null;
@@ -32,8 +30,7 @@ public sealed class SavedApiAddress
     }
 
     /// <summary>
-    /// Whether <paramref name="baseUri"/> is the saved address, however a search reached it: an Api found there counts as
-    /// the one the user typed in.
+    /// Whether <paramref name="baseUri"/> is the saved address, however a search reached it: an Api found there counts as the one the user typed in.
     /// </summary>
     public bool IsSaved(Uri baseUri) =>
         SavedBaseUri == baseUri;
@@ -50,9 +47,9 @@ public sealed class SavedApiAddress
     }
 
     /// <summary>
-    /// Check a typed <paramref name="address"/> (for example "192.168.1.20" or "raspberrypi.local:5050"), and remember it
-    /// when it answers like the Api within <paramref name="timeout"/>. Returns its base address then, otherwise null (not
-    /// an address, or not the Api).
+    /// Check a typed <paramref name="address"/> (for example "192.168.1.20" or "raspberrypi.local:5050"), and remember it when it answers like the Api within
+    ///  <paramref name="timeout"/>.
+    /// Returns its base address then, otherwise null (not an address, or not the Api).
     /// </summary>
     public async Task<Uri?> TryUseAsync(string address, TimeSpan timeout)
     {
@@ -62,8 +59,8 @@ public sealed class SavedApiAddress
         if (!await _identityChecker.IsApiAsync(baseUri, timeout))
             return null;
 
-        // With the port always written out: Uri leaves out port 80 (http's own), which reading the address back would
-        // then take as "no port typed" and so the Api's default port.
+        // With the port always written out: Uri leaves out port 80 (http's own), which reading the address back would then take as "no port typed" and so the Api's
+        //  default port.
         _settingsStore.Write(Setting.ApiAddress, $"{Uri.UriSchemeHttp}://{baseUri.Host}:{baseUri.Port}/");
 
         return baseUri;

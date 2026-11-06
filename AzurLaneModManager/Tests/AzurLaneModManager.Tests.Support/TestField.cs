@@ -1,8 +1,9 @@
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// A field of an object in a test bundle, with its value: the writer takes both the object's type tree (the fields as
-/// Unity describes them) and its data from it, so the two always agree. Only the fields a reader uses need to be there.
+/// A field of an object in a test bundle, with its value: the writer takes both the object's type tree (the fields as Unity describes them) and its data from it,
+///  so the two always agree.
+/// Only the fields a reader uses need to be there.
 /// </summary>
 public sealed class TestField
 {
@@ -175,8 +176,8 @@ public sealed class TestField
             new TestField(TestFieldKind.Value, "float", name, value, [], null, false);
 
         /// <summary>
-        /// A one-byte value, aligned after as Unity aligns a byte field of its own; not within a list of bytes or a
-        /// structure of bytes (<paramref name="isAligned"/> false), which Unity packs.
+        /// A one-byte value, aligned after as Unity aligns a byte field of its own; not within a list of bytes or a structure of bytes (<paramref name="isAligned"/>
+        ///  false), which Unity packs.
         /// </summary>
         public static TestField Byte(string name, byte value, bool isAligned = true) =>
             new TestField(TestFieldKind.Value, "UInt8", name, value, [], null, isAligned);

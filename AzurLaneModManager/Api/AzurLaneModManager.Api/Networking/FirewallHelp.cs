@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Api.Networking;
 
 /// <summary>
-/// The firewall commands that let the phone reach the Api. The Api never changes the firewall by itself: it only
-/// prints the commands for the user to run (they need administrator rights).
+/// The firewall commands that let the phone reach the Api.
+/// The Api never changes the firewall by itself: it only prints the commands for the user to run (they need administrator rights).
 /// </summary>
 public static class FirewallHelp
 {

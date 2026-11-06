@@ -3,8 +3,8 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
-/// What <see cref="ModInstaller"/> is doing to a mod changed. Carries only the fact, not a message or a display decision -
-/// those are for whoever is watching to decide.
+/// What <see cref="ModInstaller"/> is doing to a mod changed.
+/// Carries only the fact, not a message or a display decision - those are for whoever is watching to decide.
 /// </summary>
 public sealed class ModInstallProgressChanged : AppEvent
 {

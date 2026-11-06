@@ -12,19 +12,19 @@ namespace AzurLaneModManager.DesktopApp.Gestures;
 /// <summary>
 /// Makes the app's own gestures work on Windows, for every view that has them:
 /// <see cref="ClickGestureRecognizer"/> gets the view's taps with the keys held down, and
-/// <see cref="LongPressGestureRecognizer"/> a press that stays down for <see cref="HoldDuration"/> without moving more
-/// than a few pixels. Letting go after such a hold is not a click, and while the press is held the window holds the
-/// pointer, so a list the view is in does not start dragging. A press that moves (a drag that scrolls the list) or ends
-/// sooner is a normal press. <see cref="PointerDragGestureRecognizer"/> gets the moves of a press on the view, which then
-/// holds the pointer until it is let go, and <see cref="WheelGestureRecognizer"/> the mouse wheel's turns over it.
+/// <see cref="LongPressGestureRecognizer"/> a press that stays down for <see cref="HoldDuration"/> without moving more than a few pixels.
+/// Letting go after such a hold is not a click, and while the press is held the window holds the pointer, so a list the view is in does not start dragging.
+/// A press that moves (a drag that scrolls the list) or ends sooner is a normal press.
+/// <see cref="PointerDragGestureRecognizer"/> gets the moves of a press on the view, which then holds the pointer until it is let go, and
+///  <see cref="WheelGestureRecognizer"/> the mouse wheel's turns over it.
 /// </summary>
 public sealed class GestureListener
 {
     // As long as Windows waits before a held finger counts as holding.
     private static readonly TimeSpan HoldDuration = TimeSpan.FromMilliseconds(500);
 
-    // How far the pointer may move while held, in pixels: less than this, as the mouse must move this far before it
-    // drags a list (MouseDragScroller), so a press either drags or holds.
+    // How far the pointer may move while held, in pixels: less than this, as the mouse must move this far before it drags a list (MouseDragScroller), so a press
+    //  either drags or holds.
     private const double MoveTolerance = 6;
 
     // What Windows reports for one notch of the mouse wheel.
@@ -33,8 +33,8 @@ public sealed class GestureListener
     private readonly ConditionalWeakTable<UIElement, ViewGestures> _gesturesByElement = new ConditionalWeakTable<UIElement, ViewGestures>();
 
     /// <summary>
-    /// Listen on <paramref name="platformView"/>, the platform view of <paramref name="view"/>, for the gestures the view
-    /// has. A view without any of them is left alone, and enabling it again for the same element changes nothing.
+    /// Listen on <paramref name="platformView"/>, the platform view of <paramref name="view"/>, for the gestures the view has.
+    /// A view without any of them is left alone, and enabling it again for the same element changes nothing.
     /// </summary>
     public void Enable(IView view, object? platformView)
     {
@@ -96,8 +96,7 @@ public sealed class GestureListener
         private void OnTapped(object sender, TappedRoutedEventArgs eventArgs) =>
             SendClicked();
 
-        // Windows raises a quick second tap as a double tap instead: it is a click of its own, so clicking a card twice
-        // quickly selects and deselects it.
+        // Windows raises a quick second tap as a double tap instead: it is a click of its own, so clicking a card twice quickly selects and deselects it.
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs eventArgs) =>
             SendClicked();
 
@@ -115,8 +114,8 @@ public sealed class GestureListener
                 recognizer.SendClicked(isControlDown, isShiftDown);
         }
 
-        // The rest of the press is followed at the window's root, which sees the pointer also when a list captured it to
-        // drag, or when this listener captured it after the hold.
+        // The rest of the press is followed at the window's root, which sees the pointer also when a list captured it to drag, or when this listener captured it after the
+        //  hold.
         private void OnPointerPressed(object sender, PointerRoutedEventArgs eventArgs)
         {
             _skipsNextTap = false;
@@ -215,8 +214,8 @@ public sealed class GestureListener
                 EndPress();
         }
 
-        // Elements inside the window take and give back the pointer during a press (a list's item does); only the window
-        // losing the pointer it took after the hold ends the press.
+        // Elements inside the window take and give back the pointer during a press (a list's item does); only the window losing the pointer it took after the hold ends
+        //  the press.
         private void OnRootPointerCaptureLost(object sender, PointerRoutedEventArgs eventArgs)
         {
             if (_pointer is not null && eventArgs.Pointer.PointerId == _pointer.PointerId && ReferenceEquals(eventArgs.OriginalSource, _root))

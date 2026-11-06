@@ -74,8 +74,12 @@ own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `M
 build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
 `%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
 has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`, and
-`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles; names the Api's
-settings do not use). The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
+`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, and `LogDirectory`, for
+the error log's `logs`; names the Api's settings do not use). The error log has one file a day (`errors-<date>.log`)
+with every failure the app reports, and the files of the days before the last two weeks are deleted at the start. When
+an action the user started fails, a dialog titled with the action ("Saving the mod's details failed") says why, in the app's own words for the kinds of failure it knows (the mod
+server not reached or refusing, a file in use or missing, access denied), and where the log is, and can open that
+directory; it never shows the exception's own text. Failures of work the app does by itself are only logged. The desktop app reads its settings the way the Api does (`StorageLocations` in the app's
 `Storage` directory, as the Api's is in its own): `appsettings.json` and the git-ignored `appsettings.Local.json` next
 to the program, environment variables (`Storage__DataDirectory`) and `--key=value` arguments. The environment variables
 are the Api's names, without a prefix: a `DataDirectory` set for the desktop app moves the Api's data too when the
@@ -273,7 +277,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
       mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
       when it is not connected or they cannot be read, the page says they are not checked. The small pictures are
-      made one after the other in the background (`ThumbnailMaker`, Windows' own imaging), so a large mod pack does
+      created one after the other in the background (`ThumbnailCreator`, Windows' own imaging), so a large mod pack does
       not decode every full-size preview. Windows' minimum width of a check box (120) is taken off in `MauiProgram`,
       as the app's check boxes have their label beside them. Checked in Windows Sandbox: the states and counts,
       choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
@@ -537,16 +541,16 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    2. The desktop app's card image: made from the preview at the crop, 512 by 512, and sent with the import's upload
       and with a preview replaced on the details page; the library's cards show it when the mod has one, and the
       details page applies the zoom.
-      Done 2026-10-20: `ICardImageMaker` (in Mods) makes a card image from a preview file and a placement;
-      `WindowsCardImageMaker` (the desktop app, Windows' imaging) crops the largest square the zoom leaves, as close to
+      Done 2026-10-20: `ICardImageCreator` (in Mods) creates a card image from a preview file and a placement;
+      `WindowsCardImageCreator` (the desktop app, Windows' imaging) crops the largest square the zoom leaves, as close to
       centred on the placement's centre as fits, scales it to at most 512 by 512, and saves a JPEG (quality 90), or a
       PNG when the crop has see-through pixels, which a JPEG would turn black. `ModUploadService` reads the preview
-      before the draft starts and announces a card image only when one was made (a preview Windows cannot read uploads
+      before the draft starts and announces a card image only when one was created (a preview Windows cannot read uploads
       without one); `ModEditService` does the same for a preview replaced on the details page, with the edit's
       placement (a new preview starts centred), sent in the preview's progress step. The library's cards load the card
       image when the mod has one (`ModCatalogClient.GetCardImageUri`), the whole preview otherwise; the details page
       enlarges its preview by the saved zoom around its middle (`ModDetailsViewModel.PreviewZoom`, the image's
-      `Scale` in a frame that clips it). The tests use `TestCardImageMaker` (in `DesktopApp.Tests.Support`). Checked in
+      `Scale` in a frame that clips it). The tests use `TestCardImageCreator` (in `DesktopApp.Tests.Support`). Checked in
       the Windows Sandbox (recorded): an import of 13 mods, Admiral Hipper's see-through preview getting a PNG card
       image (322 KB, next to its 761 KB preview) shown on its card, a preview chosen for a mod on its details page and
       saved, which made a JPEG card image (25 KB) the library showed, and a zoom of 2 set on the mod server shown on
@@ -680,12 +684,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       The card's buttons were renamed with it (user, 2026-10-20): Replace is "Choose file", and Edit position is
       "Change preview display", a blue button across the bottom of the card. Tested in the Windows Sandbox (recorded).
    4. The screens' lag when they open, measured first ([desktop-screens-lag-when-opened.md](Backlog/desktop-screens-lag-when-opened.md)).
-      Done 2026-10-21: only a screen's first open in a run lags, and a Debug build is one and a half to two times
-      slower. The worst, Import's (0.44 to 0.71 s in Release), was mostly EF Core's first use of the failed uploads'
+      Done 2026-10-21: only a screen's first open in a run lags, and a Debug build is clearly
+      slower. The worst, Import's, was mostly EF Core's first use of the failed uploads'
       database on the window's thread; the database is now prepared in the background when the app starts
-      (`FailedUploadStore.PrepareAsync`), and Import's first open takes 0.2 s. What starts with the app is now an
-      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open (0.4 s) and
-      the details page's are left as they are (user, 2026-10-21). Measured in the Windows Sandbox.
+      (`FailedUploadStore.PrepareAsync`), and Import's first open is as quick as a later one. What starts with the app is now an
+      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open and
+      the details page's are left as they are (user, 2026-10-21). Timed in the Windows Sandbox.
    Four more, added by the user on 2026-10-21, each its own commit:
    5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).
       Done 2026-10-21, kept as it is: it is Windows 10's own one-pixel window border (Notepad has it too), which an app

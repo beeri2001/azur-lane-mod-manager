@@ -27,7 +27,7 @@ public static partial class DisplayableText
         public const string OnThePhone = "On the phone";
         public const string SmallCard = "Card";
         public const string SmallDetails = "Details";
-        public const string CardImageNote = "Saving also makes the small card image the libraries' cards show.";
+        public const string CardImageNote = "Saving also creates the small card image the libraries' cards show.";
 
         public const string SaveNotConnected = ModEditing.SaveNotConnected;
         public const string SaveRefused = "Not saved: the mod is being edited elsewhere.";

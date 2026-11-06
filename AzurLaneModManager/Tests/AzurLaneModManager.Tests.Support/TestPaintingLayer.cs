@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// One layer of a test painting: a GameObject of the painting's prefab with an Image, and the bundle
-/// (<see cref="BundleGamePath"/>) holding its texture, its sprite and, unless <see cref="HasMesh"/> is false, its mesh.
+/// One layer of a test painting: a GameObject of the painting's prefab with an Image, and the bundle (<see cref="BundleGamePath"/>) holding its texture, its sprite
+///  and, unless <see cref="HasMesh"/> is false, its mesh.
 /// </summary>
 public sealed class TestPaintingLayer
 {
@@ -25,8 +25,8 @@ public sealed class TestPaintingLayer
     public float? RawHeight { get; init; }
 
     /// <summary>
-    /// The mesh's vertices (a position in the raw size and a UV each) and its triangles; a quad over the whole raw size
-    /// showing the whole texture by default. Ignored without <see cref="HasMesh"/>.
+    /// The mesh's vertices (a position in the raw size and a UV each) and its triangles; a quad over the whole raw size showing the whole texture by default.
+    /// Ignored without <see cref="HasMesh"/>.
     /// </summary>
     public IReadOnlyList<(float X, float Y, float U, float V)>? MeshVertices { get; init; }
 
@@ -42,8 +42,7 @@ public sealed class TestPaintingLayer
     public bool IsStreamed { get; init; }
 
     /// <summary>
-    /// Whether the layer's bundle is written next to the painting; false leaves the painting naming a bundle the mod
-    /// does not bring.
+    /// Whether the layer's bundle is written next to the painting; false leaves the painting naming a bundle the mod does not bring.
     /// </summary>
     public bool IsBundleWritten { get; init; } = true;
 

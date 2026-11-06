@@ -1,7 +1,7 @@
 using System.Text;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Ships;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

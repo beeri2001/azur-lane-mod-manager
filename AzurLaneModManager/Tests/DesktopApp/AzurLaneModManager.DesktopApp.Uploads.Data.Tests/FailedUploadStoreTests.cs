@@ -1,6 +1,6 @@
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Importing.Models.Planning;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.DesktopApp.Uploads.Data.Tests;
 

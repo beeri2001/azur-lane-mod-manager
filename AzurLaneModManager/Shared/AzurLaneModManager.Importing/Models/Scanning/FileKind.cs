@@ -1,16 +1,15 @@
 namespace AzurLaneModManager.Importing.Models.Scanning;
 
 /// <summary>
-/// What a file is, judged by its name and size, except that a file of no known kind can turn out to be a bundle when it
-/// is read (<see cref="Importing.Scanning.ScannedBundleReader"/>).
+/// What a file is, judged by its name and size, except that a file of no known kind can turn out to be a bundle when it is read
+///  (<see cref="Importing.Scanning.ScannedBundleReader"/>).
 /// </summary>
 internal enum FileKind
 {
     #region Part of a mod
 
     /// <summary>
-    /// A game bundle: a file without an extension that is not empty, or a file of another extension that names a game
-    /// path inside it (".ys").
+    /// A game bundle: a file without an extension that is not empty, or a file of another extension that names a game path inside it (".ys").
     /// </summary>
     Bundle = 10,
 

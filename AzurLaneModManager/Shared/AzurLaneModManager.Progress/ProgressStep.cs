@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// One unit of work in a <see cref="ProgressGroup"/>. Its state only moves forward (see <see cref="ProgressStepState"/>);
-/// a repeated or backward call does nothing, and so does any call once the operation ended.
+/// One unit of work in a <see cref="ProgressGroup"/>.
+/// Its state only moves forward (see <see cref="ProgressStepState"/>); a repeated or backward call does nothing, and so does any call once the operation ended.
 /// </summary>
 public sealed class ProgressStep
 {

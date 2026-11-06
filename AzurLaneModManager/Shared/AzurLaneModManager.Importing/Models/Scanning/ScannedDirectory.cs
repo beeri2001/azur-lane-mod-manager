@@ -3,8 +3,8 @@ using AzurLaneModManager.Importing.Scanning;
 namespace AzurLaneModManager.Importing.Models.Scanning;
 
 /// <summary>
-/// A directory found by the <see cref="DirectoryScanner"/>, with everything under it. Its subdirectories and files are
-/// ordered by name (ordinal).
+/// A directory found by the <see cref="DirectoryScanner"/>, with everything under it.
+/// Its subdirectories and files are ordered by name (ordinal).
 /// </summary>
 internal sealed class ScannedDirectory
 {

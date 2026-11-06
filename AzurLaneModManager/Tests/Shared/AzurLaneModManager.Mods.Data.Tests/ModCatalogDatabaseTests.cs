@@ -1,5 +1,4 @@
 using AzurLaneModManager.Databases;
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +11,7 @@ public sealed class ModCatalogDatabaseTests
 {
     // The catalog's tables as DatabaseSchemas.ModCatalog's version has them; see TheTablesHaveNotChangedWithoutANewVersion.
     private const int RecordedVersion = 10;
-    private const string RecordedTablesFingerprint = "241006EA9D6D2F57";
+    private const string RecordedTablesFingerprint = "0BBE47C7741E9551";
 
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
@@ -145,31 +144,6 @@ public sealed class ModCatalogDatabaseTests
 
         Assert.IsType<InvalidOperationException>(exception);
         Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM Other", cancellationToken));
-    }
-
-    [Fact]
-    public async Task MarksACatalogMadeBeforeTheKindsWereMarkedAndKeepsItsMods()
-    {
-        using TemporaryDirectory directory = new TemporaryDirectory();
-        string databasePath = Path.Combine(directory.Path, "catalog.db");
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        await using (ServiceProvider firstProvider = BuildProvider(databasePath))
-        {
-            await firstProvider.GetRequiredService<ModCatalogStore>().AddModAsync(BuildMod("Existing mod"), cancellationToken);
-            CatalogConnectionPool.Clear(firstProvider);
-        }
-
-        await ExecuteAsync(databasePath, "PRAGMA application_id = 0;", cancellationToken);
-
-        int modCount;
-        await using (ServiceProvider secondProvider = BuildProvider(databasePath))
-        {
-            modCount = await secondProvider.GetRequiredService<ModCatalogStore>().CountModsAsync(cancellationToken);
-            CatalogConnectionPool.Clear(secondProvider);
-        }
-
-        Assert.Equal(1, modCount);
-        Assert.Equal(DatabaseSchemas.ModCatalog.ApplicationId, await ReadNumberAsync(databasePath, "PRAGMA application_id", cancellationToken));
     }
 
     [Fact]

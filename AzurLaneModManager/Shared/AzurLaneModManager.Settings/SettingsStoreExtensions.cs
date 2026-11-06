@@ -6,8 +6,7 @@ namespace AzurLaneModManager.Settings;
 public static class SettingsStoreExtensions
 {
     /// <summary>
-    /// The saved choice for <paramref name="setting"/>, or <paramref name="fallback"/> when nothing is saved or what is
-    /// saved is not one of the enum's members.
+    /// The saved choice for <paramref name="setting"/>, or <paramref name="fallback"/> when nothing is saved or what is saved is not one of the enum's members.
     /// </summary>
     public static TChoice ReadChoice<TChoice>(this ISettingsStore settingsStore, Setting setting, TChoice fallback) where TChoice : struct, Enum
     {

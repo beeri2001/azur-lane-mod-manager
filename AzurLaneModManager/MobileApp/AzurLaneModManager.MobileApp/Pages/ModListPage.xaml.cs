@@ -4,9 +4,9 @@ using AzurLaneModManager.MobileApp.ViewModels;
 namespace AzurLaneModManager.MobileApp.Pages;
 
 /// <summary>
-/// The mod library: lists the mods in the local catalog and narrows them down with the search box and the filters. The
-/// number of columns follows the card size the user chose (<see cref="ModCardSizeService"/>) and the page's width. The
-/// filters lie under the search box in portrait and next to it in landscape.
+/// The mod library: lists the mods in the local catalog and narrows them down with the search box and the filters.
+/// The number of columns follows the card size the user chose (<see cref="ModCardSizeService"/>) and the page's width.
+/// The filters lie under the search box in portrait and next to it in landscape.
 /// </summary>
 public partial class ModListPage : ContentPage
 {
@@ -25,9 +25,9 @@ public partial class ModListPage : ContentPage
         InitializeComponent();
         BindingContext = _viewModel;
 
-        // The list builds its native layout with the span it has when it is attached, and Android can miss a span change made
-        // while the list is laying out (the cards then stay in two wide columns). So the span is right from the start, worked
-        // out from the screen's width, and OnSizeAllocated normally finds nothing to change.
+        // The list builds its native layout with the span it has when it is attached, and Android can miss a span change made while the list is laying out (the cards then
+        //  stay in two wide columns).
+        // So the span is right from the start, worked out from the screen's width, and OnSizeAllocated normally finds nothing to change.
         DisplayInfo display = DeviceDisplay.Current.MainDisplayInfo;
         _itemsLayout.Span = _modCardSizeService.GetColumnCount(display.Width / display.Density);
     }
@@ -91,7 +91,8 @@ public partial class ModListPage : ContentPage
         Grid.SetColumn(FilterBar, 0);
     }
 
-    // Landscape: one row, so the height is for the cards. The three filters together get more width than the search box.
+    // Landscape: one row, so the height is for the cards.
+    // The three filters together get more width than the search box.
     private void PlaceFiltersNextToSearchBox()
     {
         HeaderGrid.ColumnDefinitions = new ColumnDefinitionCollection(

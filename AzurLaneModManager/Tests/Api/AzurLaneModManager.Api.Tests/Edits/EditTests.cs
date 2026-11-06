@@ -1,13 +1,17 @@
 using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Edits;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Edits;
 
 public sealed class EditTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task ChangesTheDetailsRenamesTheDirectoryAndRaisesTheRevision()
     {
@@ -93,8 +97,8 @@ public sealed class EditTests
         }
 
         string modDirectory = host.GetModDirectory(mod.Id, mod.Name);
-        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeFilePath(removedPath))));
-        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryLayout.EditDirectoryName)));
+        Assert.False(File.Exists(Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeFilePath(removedPath))));
+        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryNames.EditDirectoryName)));
     }
 
     [Fact]
@@ -158,7 +162,7 @@ public sealed class EditTests
         Assert.Equal("Letter Case", editedMod.Name);
         string libraryDirectory = Path.GetDirectoryName(host.GetModDirectory(mod.Id, mod.Name))!;
         string directoryName = Path.GetFileName(Assert.Single(Directory.GetDirectories(libraryDirectory)));
-        Assert.Equal(ModDirectoryLayout.GetDirectoryName(mod.Id, "Letter Case"), directoryName);
+        Assert.Equal(_modDirectoryLayout.GetDirectoryName(mod.Id, "Letter Case"), directoryName);
         foreach (ModFile file in editedMod.Files)
             Assert.Equal(testMod.Files[file.TargetPath], await DownloadFileAsync(host, mod.Id, file.Id));
     }
@@ -206,7 +210,74 @@ public sealed class EditTests
         Assert.Equal(HttpStatusCode.NotFound, commitResponse.StatusCode);
         Assert.Equal(mod.Revision, Assert.Single(await host.GetModsAsync()).Revision);
         Assert.Equal(testMod.Files[file.TargetPath], await DownloadFileAsync(host, mod.Id, file.Id));
-        Assert.False(Directory.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryLayout.EditDirectoryName)));
+        Assert.False(Directory.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryNames.EditDirectoryName)));
+    }
+
+    [Fact]
+    public async Task AFailedCommitLeavesTheModAsItWasAlsoWhenTheEditIsCancelledAfterwards()
+    {
+        // Only Windows refuses to replace a file that is open; Linux replaces it anyway.
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Needs Windows: only there does an open file block replacing it.");
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        TestMod testMod = TestMod.Factory.Create("Failed commit", fileCount: 2, preview: TestMod.PngImage);
+        Mod mod = await testMod.UploadAndCommitAsync(host);
+        string[] paths = testMod.Files.Keys.ToArray();
+        string replacedPath = paths[1];
+        ModEditStart start = CreateStartKeepingEverything(mod);
+        start.Name = "Renamed by the failed commit";
+        start.KeptFilePaths = [];
+        start.UploadedFilePaths = [replacedPath];
+        start.PreviewChange = ModPreviewChange.Remove;
+        await StartEditAsync(host, mod.Id, start);
+        await UploadFileAsync(host, mod.Id, replacedPath, [1, 2, 3]);
+
+        HttpStatusCode commitStatus = await CommitWhileOpenAsync(host, mod, replacedPath);
+        using HttpResponseMessage cancelResponse = await host.SendAsync(new CancelModEditRequest(mod.Id));
+
+        // The edit removes the first file and replaces the second: the removed one must be back after the failure.
+        Assert.Equal(HttpStatusCode.Conflict, commitStatus);
+        Assert.Equal(HttpStatusCode.NoContent, cancelResponse.StatusCode);
+        Mod modAfterwards = Assert.Single(await host.GetModsAsync());
+        Assert.Equal(mod.Name, modAfterwards.Name);
+        Assert.Equal(mod.Revision, modAfterwards.Revision);
+        foreach (ModFile file in mod.Files)
+            Assert.Equal(testMod.Files[file.TargetPath], await DownloadFileAsync(host, mod.Id, file.Id));
+        Assert.Equal(TestMod.PngImage, await DownloadPreviewAsync(host, mod.Id));
+    }
+
+    [Fact]
+    public async Task AFailedCommitCanBeRetriedOnceTheFileIsFree()
+    {
+        // Only Windows refuses to replace a file that is open; Linux replaces it anyway.
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Needs Windows: only there does an open file block replacing it.");
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        TestMod testMod = TestMod.Factory.Create("Retried commit", fileCount: 2);
+        Mod mod = await testMod.UploadAndCommitAsync(host);
+        string[] paths = testMod.Files.Keys.ToArray();
+        string removedPath = paths[0];
+        string replacedPath = paths[1];
+        byte[] newContent = [1, 2, 3];
+        ModEditStart start = CreateStartKeepingEverything(mod);
+        start.Name = "Renamed by the retry";
+        start.KeptFilePaths = [];
+        start.UploadedFilePaths = [replacedPath];
+        await StartEditAsync(host, mod.Id, start);
+        await UploadFileAsync(host, mod.Id, replacedPath, newContent);
+
+        HttpStatusCode firstStatus = await CommitWhileOpenAsync(host, mod, replacedPath);
+        using HttpResponseMessage retryResponse = await host.SendAsync(new CommitModEditRequest(mod.Id));
+
+        Assert.Equal(HttpStatusCode.Conflict, firstStatus);
+        Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
+        Mod editedMod = await ApiTestHost.ReadJsonAsync<Mod>(retryResponse);
+        Assert.Equal("Renamed by the retry", editedMod.Name);
+        ModFile replacedFile = Assert.Single(editedMod.Files);
+        Assert.Equal(newContent, await DownloadFileAsync(host, mod.Id, replacedFile.Id));
+        string modDirectory = host.GetModDirectory(mod.Id, editedMod.Name);
+        Assert.False(File.Exists(Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeFilePath(removedPath))));
+        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryNames.EditDirectoryName)));
     }
 
     [Fact]
@@ -260,6 +331,17 @@ public sealed class EditTests
         Assert.Equal(HttpStatusCode.OK, commitResponse.StatusCode);
 
         return await ApiTestHost.ReadJsonAsync<Mod>(commitResponse);
+    }
+
+    // Commits the edit while one of the mod's files is open, so that it cannot be replaced; returns the commit's status.
+    private async Task<HttpStatusCode> CommitWhileOpenAsync(ApiTestHost host, Mod mod, string openPath)
+    {
+        string filePath = Path.Combine(host.GetModDirectory(mod.Id, mod.Name), _modDirectoryLayout.GetRelativeFilePath(openPath));
+
+        await using FileStream openFile = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.None);
+        using HttpResponseMessage response = await host.SendAsync(new CommitModEditRequest(mod.Id));
+
+        return response.StatusCode;
     }
 
     private static async Task StartEditAsync(ApiTestHost host, Guid modId, ModEditStart start)

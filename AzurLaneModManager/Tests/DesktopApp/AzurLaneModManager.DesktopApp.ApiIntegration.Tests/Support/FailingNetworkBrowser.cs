@@ -1,3 +1,5 @@
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
 
 /// <summary>

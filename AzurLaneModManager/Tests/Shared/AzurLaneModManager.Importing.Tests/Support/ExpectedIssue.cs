@@ -3,7 +3,8 @@ using AzurLaneModManager.Importing.Models.Planning;
 namespace AzurLaneModManager.Importing.Tests.Support;
 
 /// <summary>
-/// An issue a test expects in a plan. The path is relative to the tree's root, with /.
+/// An issue a test expects in a plan.
+/// The path is relative to the tree's root, with /.
 /// </summary>
 internal sealed class ExpectedIssue
 {

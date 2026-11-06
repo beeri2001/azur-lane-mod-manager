@@ -6,8 +6,8 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A skin the game lists twice, such as a Dual-Form skin (user, 2026-11-05): two painting keys the game links are one skin,
-/// and their bundles are one mod, under the key the game calls the main one.
+/// A skin the game lists twice, such as a Dual-Form skin (user, 2026-11-05): two painting keys the game links are one skin, and their bundles are one mod, under
+///  the key the game calls the main one.
 /// </summary>
 public sealed class DualFormSkinTests
 {

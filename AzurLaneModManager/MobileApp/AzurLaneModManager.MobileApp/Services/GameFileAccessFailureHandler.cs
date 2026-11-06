@@ -1,20 +1,19 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
-using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mvvm;
 
 namespace AzurLaneModManager.MobileApp.Services;
 
 /// <summary>
-/// The mobile app's <see cref="ICommandFailureHandler"/>: an action the user started that could not reach the game's files
-/// (Shizuku is not running or has not allowed the app) opens the Shizuku form, wherever the action was started. Every
-/// other failure is reported as before. Work the app starts by itself, such as the check of the installed mods, catches
-/// this failure itself and stays quiet.
+/// The mobile app's <see cref="ICommandFailureHandler"/>: an action the user started that could not reach the game's files (Shizuku is not running or has not
+///  allowed the app) opens the Shizuku form, wherever the action was started.
+/// Every other failure is reported as before, and only logged.
+/// Work the app starts by itself, such as the check of the installed mods, catches this failure itself and stays quiet.
 /// </summary>
 public sealed class GameFileAccessFailureHandler : ICommandFailureHandler
 {
-    private readonly IShizukuFormLauncher _shizukuFormLauncher;
+    private readonly ShizukuFormLauncher _shizukuFormLauncher;
 
-    public GameFileAccessFailureHandler(IShizukuFormLauncher shizukuFormLauncher)
+    public GameFileAccessFailureHandler(ShizukuFormLauncher shizukuFormLauncher)
     {
         _shizukuFormLauncher = shizukuFormLauncher;
     }
@@ -28,4 +27,7 @@ public sealed class GameFileAccessFailureHandler : ICommandFailureHandler
 
         return true;
     }
+
+    public Task NotifyReportedAsync(Exception exception, string commandName) =>
+        Task.CompletedTask;
 }

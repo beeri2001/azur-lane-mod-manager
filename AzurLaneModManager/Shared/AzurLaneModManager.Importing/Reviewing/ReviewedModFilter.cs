@@ -5,8 +5,8 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Reviewing;
 
 /// <summary>
-/// Which mods the list of an import review shows: those in a state the user chose to see, that the search finds
-/// (<see cref="ModSearch"/>). It only decides what is shown, never what is imported.
+/// Which mods the list of an import review shows: those in a state the user chose to see, that the search finds (<see cref="ModSearch"/>).
+/// It only decides what is shown, never what is imported.
 /// </summary>
 public sealed class ReviewedModFilter
 {

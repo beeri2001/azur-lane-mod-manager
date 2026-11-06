@@ -2,8 +2,9 @@ using System.Net;
 using System.Security.Cryptography;
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,8 @@ namespace AzurLaneModManager.Api.Tests.Drafts;
 
 public sealed class UploadTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task AcceptsOnlyTheFilesTheDraftAnnounced()
     {
@@ -97,8 +100,8 @@ public sealed class UploadTests
     [Fact]
     public async Task StoresAFileLargerThanTheDefaultRequestLimit()
     {
-        // Kestrel refuses request bodies over 30 MB unless the endpoint lifts the limit. The in-process test server has
-        // no such limit, so this proves that a large body is hashed and stored correctly, not that the limit is lifted.
+        // Kestrel refuses request bodies over 30 MB unless the endpoint lifts the limit.
+        // The in-process test server has no such limit, so this proves that a large body is hashed and stored correctly, not that the limit is lifted.
         const long largeLength = 40L * 1024 * 1024;
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
@@ -156,7 +159,7 @@ public sealed class UploadTests
 
         await Assert.ThrowsAsync<IOException>(() => drafts.SaveFileAsync(modId, targetPath, new BreakingStream(content), TestContext.Current.CancellationToken));
 
-        string filePath = Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), ModDirectoryLayout.GetRelativeFilePath(targetPath));
+        string filePath = Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), _modDirectoryLayout.GetRelativeFilePath(targetPath));
         Assert.Equal(content, File.ReadAllBytes(filePath));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(filePath)!));
         Assert.Equal(TestMod.HashOf(content), Assert.Single((await GetDraftAsync(host, modId)).Files).ContentHash);

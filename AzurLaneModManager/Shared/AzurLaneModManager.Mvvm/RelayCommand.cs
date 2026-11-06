@@ -3,8 +3,8 @@ using System.Windows.Input;
 namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
-/// A command that runs a synchronous action. A failure is reported to the <see cref="IErrorReporter"/> and does not
-/// escape, because the UI that calls <see cref="ICommand.Execute"/> has nothing to catch it with.
+/// A command that runs a synchronous action.
+/// A failure is reported to the <see cref="IErrorReporter"/> and does not escape, because the UI that calls <see cref="ICommand.Execute"/> has nothing to catch it with.
 /// </summary>
 public sealed class RelayCommand : ICommand
 {

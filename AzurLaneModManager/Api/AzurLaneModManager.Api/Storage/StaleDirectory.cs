@@ -1,10 +1,11 @@
-using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.StaleDirectories;
+
 
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// A directory directly inside the mod library that no mod in the catalog points to, and that nothing has written to for a
-/// while (see <see cref="ModLibraryStorage.StaleAfter"/>): what an interrupted import or remove leaves behind.
+/// A directory directly inside the mod library that no mod in the catalog points to, and that nothing has written to for a while (see
+///  <see cref="ModLibraryStorage.StaleAfter"/>): what an interrupted import or remove leaves behind.
 /// </summary>
 public sealed class StaleDirectory
 {

@@ -1,5 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
@@ -8,43 +8,43 @@ using AzurLaneModManager.Importing.Readers;
 using AzurLaneModManager.Importing.Recognizers;
 using AzurLaneModManager.Importing.Scanning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Planning;
 
 /// <summary>
-/// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an
-/// <see cref="ImportPlan"/>. It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>),
-/// then finds the mods by the directories' names and the bundles' own names, each bundle where it names; what cannot be a
-/// game file is left out of its mod (<see cref="InvalidGameFileFilter"/>), a mod of more than one type becomes one mod per
-/// type (<see cref="MixedTypeModSplitter"/>), the preview of a mod no longer proposed gets an issue of its own
-/// (<see cref="OrphanPreviewReporter"/>), what a mod's own directory holds besides its game files
-/// is kept with it as its unused files (<see cref="UnusedFileFinder"/>), and each skin gets the ship its bundles name
-/// (<see cref="SkinShipFinder"/>). A mod in the suite's own format has its metadata file and listed files read in full
-/// (<see cref="MetadataFileRecognizer"/>). It never changes anything on disk.
+/// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an <see cref="ImportPlan"/>.
+/// It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>), then finds the mods by the directories' names and the bundles' own
+///  names, each bundle where it names; what cannot be a game file is left out of its mod (<see cref="InvalidGameFileFilter"/>), a mod of more than one type becomes
+///  one mod per type (<see cref="MixedTypeModSplitter"/>), the preview of a mod no longer proposed gets an issue of its own (<see cref="OrphanPreviewReporter"/>),
+///  what a mod's own directory holds besides its game files is kept with it as its unused files (<see cref="UnusedFileFinder"/>), and each skin gets the ship its
+///  bundles name (<see cref="SkinShipFinder"/>).
+/// A mod in the suite's own format has its metadata file and listed files read in full (<see cref="MetadataFileRecognizer"/>).
+/// It never changes anything on disk.
 /// </summary>
 public sealed class ImportPlanner
 {
     private static readonly ShipIndex NoShips = new ShipIndex([]);
 
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
-    private readonly UnusedFileFinder _unusedFileFinder = new UnusedFileFinder();
     private readonly MixedTypeModSplitter _mixedTypeModSplitter = new MixedTypeModSplitter();
     private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
+    private readonly UnusedFileFinder _unusedFileFinder;
     private readonly SkinShipFinder _skinShipFinder;
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly InvalidGameFileFilter _invalidGameFileFilter;
 
     // Before any other layout: a directory with a metadata file is the mod it describes, and nothing else.
-    private readonly MetadataFileRecognizer _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader());
+    private readonly MetadataFileRecognizer _metadataFileRecognizer;
 
-    // Tried in this order on every directory until the directory is wholly claimed: first what makes a directory no mod
-    // or an invalid one, then the mod directories from the most specific layout to the most general, then the parts of a
-    // mod-pack.
+    // Tried in this order on every directory until the directory is wholly claimed: first what makes a directory no mod or an invalid one, then the mod directories
+    //  from the most specific layout to the most general, then the parts of a mod-pack.
     private readonly IReadOnlyList<IDirectoryRecognizer> _recognizers;
 
-    // The same, without the directory-without-bundles recognizer: the directory the planner is pointed at never gets an
-    // issue of its own for having no bundles; its subdirectories get theirs, and an empty one gives an empty plan.
+    // The same, without the directory-without-bundles recognizer: the directory the planner is pointed at never gets an issue of its own for having no bundles; its
+    //  subdirectories get theirs, and an empty one gives an empty plan.
     private readonly IReadOnlyList<IDirectoryRecognizer> _rootRecognizers;
 
     public ImportPlanner()
@@ -53,7 +53,10 @@ public sealed class ImportPlanner
         ModDirectoryReader modDirectoryReader = new ModDirectoryReader();
         LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer();
         BundleNameParser bundleNameParser = new BundleNameParser();
+        ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
 
+        _unusedFileFinder = new UnusedFileFinder(modDirectoryLayout);
+        _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader(modDirectoryLayout), modDirectoryLayout);
         _scannedBundleReader = new ScannedBundleReader(bundleReader);
         _invalidGameFileFilter = new InvalidGameFileFilter(bundleReader);
         PaintingGroupFinder paintingGroupFinder = new PaintingGroupFinder(bundleNameParser);
@@ -73,8 +76,7 @@ public sealed class ImportPlanner
     }
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod
-    /// gets a ship.
+    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod gets a ship.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
@@ -83,8 +85,8 @@ public sealed class ImportPlanner
         Plan(path, NoShips, null, cancellationToken);
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod
-    /// gets a ship, reporting to <paramref name="progress"/> how many of its bundles it has read.
+    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod gets a ship, reporting to
+    ///  <paramref name="progress"/> how many of its bundles it has read.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
@@ -93,9 +95,9 @@ public sealed class ImportPlanner
         Plan(path, NoShips, progress, cancellationToken);
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/>, giving each skin its ship as
-    /// <paramref name="ships"/> knows it (<see cref="SkinShipFinder"/>), and reporting to <paramref name="progress"/> how
-    /// many of its bundles it has read: now and then while it reads them, and always once all are read.
+    /// Plans the import of the directory or file at <paramref name="path"/>, giving each skin its ship as <paramref name="ships"/> knows it
+    ///  (<see cref="SkinShipFinder"/>), and reporting to <paramref name="progress"/> how many of its bundles it has read: now and then while it reads them, and always
+    ///  once all are read.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
@@ -119,8 +121,8 @@ public sealed class ImportPlanner
         ScannedDirectory readDirectory = _scannedBundleReader.ReadBundles(directory, progress, cancellationToken);
         PlanDirectory(readDirectory, _rootRecognizers, ships, plan, cancellationToken);
 
-        // Every layout's mods go through these, in this order: the split needs every file to have a type, and the
-        // previews are only known to be without a mod once both have removed and added mods.
+        // Every layout's mods go through these, in this order: the split needs every file to have a type, and the previews are only known to be without a mod once both
+        //  have removed and added mods.
         List<ProposedMod> foundMods = plan.Mods.ToList();
         _invalidGameFileFilter.Filter(plan, cancellationToken);
         _mixedTypeModSplitter.Split(plan);
@@ -130,8 +132,8 @@ public sealed class ImportPlanner
         return plan.Build();
     }
 
-    // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its
-    // metadata file. A skin none of whose bundles is named after a known skin is a story painting, which the user checks.
+    // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its metadata file.
+    // A skin none of whose bundles is named after a known skin is a story painting, which the user checks.
     private void FindShips(ImportPlanBuilder plan, ShipIndex ships)
     {
         foreach (ProposedMod mod in plan.Mods)

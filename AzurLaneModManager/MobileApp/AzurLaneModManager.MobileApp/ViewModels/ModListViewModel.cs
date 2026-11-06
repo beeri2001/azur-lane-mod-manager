@@ -16,9 +16,9 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The mod list: every mod in the local catalog with its install status, narrowed down by a text search and by
-/// state, type and subtype filters that apply as soon as they change. Each filter is a button that opens a popup with
-/// its options.
+/// The mod list: every mod in the local catalog with its install status, narrowed down by a text search and by state, type and subtype filters that apply as soon
+///  as they change.
+/// Each filter is a button that opens a popup with its options.
 /// </summary>
 public sealed class ModListViewModel : ViewModelBase
 {
@@ -52,9 +52,8 @@ public sealed class ModListViewModel : ViewModelBase
     public ModFilters Filters { get; }
 
     /// <summary>
-    /// "All states" followed by the statuses in alphabetical order, so a new status appears in it by itself. The two
-    /// that last only a moment (<see cref="ModListStatus.Installing"/>, <see cref="ModListStatus.Uninstalling"/>) are
-    /// left out.
+    /// "All states" followed by the statuses in alphabetical order, so a new status appears in it by itself.
+    /// The two that last only a moment (<see cref="ModListStatus.Installing"/>, <see cref="ModListStatus.Uninstalling"/>) are left out.
     /// </summary>
     public ChipFilter StateFilter { get; }
 
@@ -104,9 +103,9 @@ public sealed class ModListViewModel : ViewModelBase
         // The ships' names are on the cards and in what the search looks in.
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
 
-        LoadCommand = CreateAsyncCommand("Loading the mod list", LoadAsync);
-        VerifyInstalledCommand = CreateAsyncCommand("Checking the installed mods", VerifyInstalledAsync);
-        _openDetailsCommand = CreateAsyncCommand<ModListItem>("Opening the mod details", OpenDetailsAsync);
+        LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.Load, LoadAsync);
+        VerifyInstalledCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.CheckInstalledMods, VerifyInstalledAsync);
+        _openDetailsCommand = CreateAsyncCommand<ModListItem>(DisplayableText.Actions.ModList.OpenModDetails, OpenDetailsAsync);
 
         Filters = new ModFilters(modSearch, errorReporter);
         Filters.Changed += OnFiltersChanged;
@@ -160,8 +159,17 @@ public sealed class ModListViewModel : ViewModelBase
 
         bool isGameInstalled = _gameLauncher.IsInstalled;
         Dictionary<Guid, ModListItem> itemsById = _allItems.ToDictionary(item => item.Id);
-        _allItems = mods.Select(mod => ShowMod(mod, itemsById, isGameInstalled)).ToList();
-        Filters.ShowOptionsOf(_allItems.Select(item => item.Card).ToList());
+        IEnumerable<ModListItem> itemQuery =
+            from mod in mods
+            select ShowMod(mod, itemsById, isGameInstalled);
+
+        _allItems = itemQuery.ToList();
+
+        IEnumerable<ModCard> cardQuery =
+            from item in _allItems
+            select item.Card;
+
+        Filters.ShowOptionsOf(cardQuery.ToList());
         ApplyFilters();
 
         Task<IReadOnlyList<Mod>> GetModsAsync() =>
@@ -179,8 +187,7 @@ public sealed class ModListViewModel : ViewModelBase
         await LoadAsync();
     }
 
-    // The check stays quiet when it cannot reach the game's files: the cards then say their state is not known, until a
-    // check succeeds.
+    // The check stays quiet when it cannot reach the game's files: the cards then say their state is not known, until a check succeeds.
     private async Task VerifyInstalledAsync()
     {
         InstalledModsCheckResult result = await _modInstaller.VerifyInstalledAsync();
@@ -188,8 +195,8 @@ public sealed class ModListViewModel : ViewModelBase
         ShowInstallStateUnknown(result == InstalledModsCheckResult.GameFilesUnreachable);
     }
 
-    // Without Shizuku the game's files cannot be reached, so the cards say their state is not known at once, without a
-    // check. Once it is ready again, the check runs, so the cards show their state without the library being opened again.
+    // Without Shizuku the game's files cannot be reached, so the cards say their state is not known at once, without a check.
+    // Once it is ready again, the check runs, so the cards show their state without the library being opened again.
     private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
     {
         if (_shizukuService.State != ShizukuState.Ready)
@@ -213,8 +220,8 @@ public sealed class ModListViewModel : ViewModelBase
     private void OnModInstallProgressChanged(ModInstallProgressChanged progress) =>
         _allItems.FirstOrDefault(item => item.Id == progress.ModId)?.SetActivity(progress.Activity);
 
-    // Tapping a card swaps the mod between installed and not installed, with no question asked. What stops that (the mod is not
-    // fully on the phone, it overlaps an installed mod, writing failed) is shown in the mod's details, which open on the problem.
+    // Tapping a card swaps the mod between installed and not installed, with no question asked.
+    // What stops that (the mod is not fully on the phone, it overlaps an installed mod, writing failed) is shown in the mod's details, which open on the problem.
     private async Task SelectModAsync(ModListItem item)
     {
         ModInstallResult result = await _modInstallActions.ToggleAsync(item);
@@ -251,14 +258,14 @@ public sealed class ModListViewModel : ViewModelBase
         return item;
     }
 
-    // Each card gets its own tap command, so installing or removing one mod cannot be started again for that same
-    // card (still an AsyncRelayCommand, so it disables itself while running) without blocking every other card too.
-    // The command also will not run while the card shows the game as not installed (the UI's own defence; ModInstaller
-    // checks this again itself regardless, since this command is not the only way to reach it - see ModDetailsViewModel).
+    // Each card gets its own tap command, so installing or removing one mod cannot be started again for that same card (still an AsyncRelayCommand, so it disables
+    //  itself while running) without blocking every other card too.
+    // The command also will not run while the card shows the game as not installed (the UI's own defence; ModInstaller checks this again itself regardless, since this
+    //  command is not the only way to reach it - see ModDetailsViewModel).
     private ModListItem CreateModListItem(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced, bool isGameInstalled)
     {
         ModListItem item = null!;
-        AsyncRelayCommand cardTapCommand = CreateAsyncCommand("Installing or removing a mod", () => SelectModAsync(item), () => item.IsGameInstalled);
+        AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), () => item.IsGameInstalled);
         item = new ModListItem(mod, _shipService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipNameFormatter);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);

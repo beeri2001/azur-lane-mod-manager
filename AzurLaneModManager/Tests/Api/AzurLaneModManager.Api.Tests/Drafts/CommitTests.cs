@@ -1,11 +1,12 @@
 using System.Net;
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Tests.Support;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Api.Tests.Drafts;
@@ -13,6 +14,8 @@ namespace AzurLaneModManager.Api.Tests.Drafts;
 public sealed class CommitTests
 {
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
+
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
 
     [Fact]
     public async Task RefusesADraftWithAFileMissingAndNamesTheFile()
@@ -61,7 +64,7 @@ public sealed class CommitTests
             using HttpResponseMessage uploadResponse = await testMod.UploadFileAsync(host, modId, targetPath);
         }
 
-        File.Delete(Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), ModDirectoryLayout.GetRelativeFilePath(targetPaths[1])));
+        File.Delete(Path.Combine(host.GetModDirectory(modId, testMod.Start.Name), _modDirectoryLayout.GetRelativeFilePath(targetPaths[1])));
         using HttpResponseMessage response = await host.SendAsync(new CommitModDraftRequest(modId));
         string problem = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -153,7 +156,7 @@ public sealed class CommitTests
         await receiving.WaitAsync(WaitTimeout, cancellationToken);
         Mod mod = await CommitAsync();
 
-        Assert.Equal(StatusCodes.Status409Conflict, refusal.StatusCode);
+        Assert.Equal(ModDraftRefusal.FileArriving, refusal.Refusal);
         Assert.Equal(modId, mod.Id);
 
         Task<Mod> CommitAsync() =>

@@ -19,32 +19,32 @@ public sealed class ProposedFile
     public string FileName { get; }
 
     /// <summary>
-    /// The game directory in lower case, from the game path its bundle names. Null only while the planner works, for a
-    /// file that is not a usable bundle, which it leaves out of its mod; every file of a planned mod has one.
+    /// The game directory in lower case, from the game path its bundle names.
+    /// Null only while the planner works, for a file that is not a usable bundle, which it leaves out of its mod; every file of a planned mod has one.
     /// </summary>
     public string? GameDirectory { get; }
 
     /// <summary>
-    /// The path in the game: AssetBundles, then the <see cref="GameDirectory"/>, then the <see cref="FileName"/>. Null
-    /// when the game directory is not known yet.
+    /// The path in the game: AssetBundles, then the <see cref="GameDirectory"/>, then the <see cref="FileName"/>.
+    /// Null when the game directory is not known yet.
     /// </summary>
     public string? TargetPath { get; }
 
     /// <summary>
-    /// Whether the file has another size or hash than the metadata file of its mod says (a mod in the suite's own
-    /// format, <see cref="ManualReviewReason.ListedFileChanged"/>); it is uploaded as it is now.
+    /// Whether the file has another size or hash than the metadata file of its mod says (a mod in the suite's own format,
+    ///  <see cref="ManualReviewReason.ListedFileChanged"/>); it is uploaded as it is now.
     /// </summary>
     public bool IsChangedSinceExport { get; }
 
     /// <summary>
-    /// Whether the file goes to another game path than its name or the game directory it is in says: its bundle names
-    /// another one (the file was renamed, or put in another game directory).
+    /// Whether the file goes to another game path than its name or the game directory it is in says: its bundle names another one (the file was renamed, or put in
+    ///  another game directory).
     /// </summary>
     public bool IsNamedOtherwise { get; }
 
     /// <summary>
     /// Whether the file is a stray one of another skin than the rest of its mod, which keeps the mod from being uploaded
-    /// (<see cref="Reviewing.ModReviewProblem.FilesOfOtherSkin"/>); so a failed upload, which keeps its files, has none.
+    ///  (<see cref="Reviewing.ModReviewProblem.FilesOfOtherSkin"/>); so a failed upload, which keeps its files, has none.
     /// </summary>
     public bool IsOfOtherSkin { get; private set; }
 
@@ -66,10 +66,9 @@ public sealed class ProposedFile
     internal static class Factory
     {
         /// <summary>
-        /// The mod's file for the scanned <paramref name="file"/>, found in a directory that names
-        /// <paramref name="directoryGameDirectory"/>, in lower case (a game directory, or the name of a directory that
-        /// stands for one, such as a misspelled one; null when it names none): where its bundle says it goes, when it is a
-        /// usable bundle; otherwise in no game directory, for the planner to leave out (<see cref="InvalidGameFileFilter"/>).
+        /// The mod's file for the scanned <paramref name="file"/>, found in a directory that names <paramref name="directoryGameDirectory"/>, in lower case (a game
+        ///  directory, or the name of a directory that stands for one, such as a misspelled one; null when it names none): where its bundle says it goes, when it is a
+        ///  usable bundle; otherwise in no game directory, for the planner to leave out (<see cref="InvalidGameFileFilter"/>).
         /// </summary>
         internal static ProposedFile FromScannedFile(ScannedFile file, string? directoryGameDirectory, bool isChangedSinceExport = false)
         {

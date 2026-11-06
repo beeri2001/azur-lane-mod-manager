@@ -6,7 +6,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
-             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Library"
              x:Class="AzurLaneModManager.DesktopApp.Views.ModExportDialogView"
              x:DataType="viewModels:ModExportDialogViewModel"
              IsVisible="{Binding IsOpen}">

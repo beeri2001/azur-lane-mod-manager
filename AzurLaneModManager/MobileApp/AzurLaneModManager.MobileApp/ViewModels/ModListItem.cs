@@ -2,6 +2,7 @@ using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui.Theme;
@@ -10,14 +11,12 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// One card of the mod list: a mod, and how the list shows it, with its install status. When the mod changes,
-/// <see cref="Update"/> reads it again, and only the properties whose value changed tell the card, so the card is never
-/// rebuilt.
+/// One card of the mod list: a mod, and how the list shows it, with its install status.
+/// When the mod changes, <see cref="Update"/> reads it again, and only the properties whose value changed tell the card, so the card is never rebuilt.
 /// </summary>
 public sealed class ModListItem : ObservableObject
 {
-    // What the card shows while something is being done to the mod, in place of its status; an activity that is not here
-    // shows the status (or, for the quiet check, nothing).
+    // What the card shows while something is being done to the mod, in place of its status; an activity that is not here shows the status (or, for the quiet check, nothing).
     private static readonly Dictionary<ModInstallActivity, string> TextsByActivity = new Dictionary<ModInstallActivity, string>
     {
         [ModInstallActivity.CleaningUp] = DisplayableText.Mod.StatusCleaningUp
@@ -52,8 +51,9 @@ public sealed class ModListItem : ObservableObject
     public Guid Id => Card.Id;
 
     /// <summary>
-    /// Tapping the card runs this. Each card has its own instance, so installing or removing this mod cannot be started
-    /// again while it runs, without blocking any other card. Does nothing while <see cref="IsGameInstalled"/> is false.
+    /// Tapping the card runs this.
+    /// Each card has its own instance, so installing or removing this mod cannot be started again while it runs, without blocking any other card.
+    /// Does nothing while <see cref="IsGameInstalled"/> is false.
     /// </summary>
     public AsyncRelayCommand CardTapCommand { get; }
 
@@ -63,8 +63,8 @@ public sealed class ModListItem : ObservableObject
     public ICommand OpenDetailsCommand { get; }
 
     /// <summary>
-    /// Whether Azur Lane is installed, as of the last <see cref="SetGameInstalled"/>. The card fades and stops reacting
-    /// to taps while it is not - the home page already says why (see <see cref="MainViewModel.GameButtonText"/>).
+    /// Whether Azur Lane is installed, as of the last <see cref="SetGameInstalled"/>.
+    /// The card fades and stops reacting to taps while it is not - the home page already says why (see <see cref="MainViewModel.GameButtonText"/>).
     /// </summary>
     public bool IsGameInstalled
     {
@@ -91,9 +91,9 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Whether the status chip shows. Hidden while <see cref="ModInstallActivity.Checking"/> runs, since that is the
-    /// library's own quiet check rather than something the user asked to watch; shown for everything else, including an
-    /// install or removal the user asked for.
+    /// Whether the status chip shows.
+    /// Hidden while <see cref="ModInstallActivity.Checking"/> runs, since that is the library's own quiet check rather than something the user asked to watch; shown
+    ///  for everything else, including an install or removal the user asked for.
     /// </summary>
     public bool IsStatusVisible
     {
@@ -102,8 +102,8 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// The file with the mod's whole preview image, or null when the mod has none on this phone (yet). The details page
-    /// shows it; the card shows the mod's card image instead, when it has one.
+    /// The file with the mod's whole preview image, or null when the mod has none on this phone (yet).
+    /// The details page shows it; the card shows the mod's card image instead, when it has one.
     /// </summary>
     public string? PreviewPath
     {
@@ -112,7 +112,8 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Whether every file of the mod is on this phone, as of the last <see cref="Update"/>. A mod that is not cannot be installed.
+    /// Whether every file of the mod is on this phone, as of the last <see cref="Update"/>.
+    /// A mod that is not cannot be installed.
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
@@ -132,8 +133,8 @@ public sealed class ModListItem : ObservableObject
         Card.Update(Card.Mod, ships);
 
     /// <summary>
-    /// Show what <see cref="ModInstaller"/> is doing to the mod right now, in place of its status, or the status again once
-    /// it is back to <see cref="ModInstallActivity.None"/>.
+    /// Show what <see cref="ModInstaller"/> is doing to the mod right now, in place of its status, or the status again once it is back to
+    ///  <see cref="ModInstallActivity.None"/>.
     /// </summary>
     public void SetActivity(ModInstallActivity activity)
     {
@@ -154,8 +155,8 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Tell the card whether the last check of the installed mods could not reach the game's files: while it could not,
-    /// the card shows <see cref="ModListStatus.Unknown"/> instead of the mod's state.
+    /// Tell the card whether the last check of the installed mods could not reach the game's files: while it could not, the card shows
+    ///  <see cref="ModListStatus.Unknown"/> instead of the mod's state.
     /// </summary>
     public void SetInstallStateUnknown(bool isInstallStateUnknown)
     {
@@ -167,9 +168,8 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again) with its ships' names as <paramref name="ships"/> has them,
-    /// its preview image and its card image, each null when it is not on this phone, and whether all of its files are on
-    /// this phone.
+    /// Show the mod as it is now (the same mod, read again) with its ships' names as <paramref name="ships"/> has them, its preview image and its card image, each null
+    ///  when it is not on this phone, and whether all of its files are on this phone.
     /// </summary>
     public void Update(Mod mod, ShipIndex ships, string? previewPath, string? cardImagePath, bool isFullySynced)
     {
@@ -178,8 +178,7 @@ public sealed class ModListItem : ObservableObject
         ShowDescribedStatus();
         PreviewPath = previewPath;
 
-        // The card image is the card's part of the preview already; while there is none, the card shows the whole preview,
-        // filled and centred.
+        // The card image is the card's part of the preview already; while there is none, the card shows the whole preview, filled and centred.
         string? cardPicturePath = cardImagePath ?? previewPath;
         if (cardPicturePath == _cardPicturePath)
             return;
@@ -201,8 +200,8 @@ public sealed class ModListItem : ObservableObject
         ShowStatus();
     }
 
-    // While something is being done to the mod the chip says what, in the colour of "pending" - except the library's own quiet
-    // check, which shows nothing rather than a chip that would flash on every open.
+    // While something is being done to the mod the chip says what, in the colour of "pending" - except the library's own quiet check, which shows nothing rather than
+    //  a chip that would flash on every open.
     private void ShowStatus()
     {
         string? activityText = TextsByActivity.GetValueOrDefault(_activity);
@@ -216,8 +215,8 @@ public sealed class ModListItem : ObservableObject
     {
         ModInstallState? installState = mod.InstallState;
 
-        // A mod that is not installed and cannot be yet is a sync matter, not an install one. An installed mod stays installed
-        // whatever the phone's own copy looks like.
+        // A mod that is not installed and cannot be yet is a sync matter, not an install one.
+        // An installed mod stays installed whatever the phone's own copy looks like.
         bool isInstalled = installState is not null && installState.Status != ModInstallStatus.NotInstalled;
         if (!isFullySynced && !isInstalled)
             return (ModListStatus.NotFullySynced, ModListStatus.NotFullySynced.ToLabel());

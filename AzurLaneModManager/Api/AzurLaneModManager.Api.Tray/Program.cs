@@ -17,7 +17,12 @@ internal static class Program
         ApplicationConfiguration.Initialize();
 
         // Only "--key=value" settings, as the Api's own program takes them.
-        string[] settingArguments = args.Where(argument => argument.StartsWith("--")).ToArray();
+        IEnumerable<string> query =
+            from argument in args
+            where argument.StartsWith("--")
+            select argument;
+
+        string[] settingArguments = query.ToArray();
         string programPath = Environment.ProcessPath
             ?? throw new InvalidOperationException("The tray program's own path is not known.");
         WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);
@@ -26,8 +31,8 @@ internal static class Program
         using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath);
         Application.Run(context);
 
-        // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends. Off
-        // this thread, so the Api's own awaits do not wait for a message loop that no longer runs.
+        // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends.
+        // Off this thread, so the Api's own awaits do not wait for a message loop that no longer runs.
         Task.Run(context.ShutDownServerAsync).GetAwaiter().GetResult();
     }
 }

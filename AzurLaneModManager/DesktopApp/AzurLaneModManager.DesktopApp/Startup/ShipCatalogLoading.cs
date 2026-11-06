@@ -1,15 +1,15 @@
 using System.Net;
 using System.Text.Json;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.DesktopApp.Startup;
 
 /// <summary>
-/// The app knows the mod server's ships (<see cref="ShipService"/>) from the moment it finds the mod server, and again
-/// each time it finds one. When they cannot be read, the app keeps the ships it knew.
+/// The app knows the mod server's ships (<see cref="ShipService"/>) from the moment it finds the mod server, and again each time it finds one.
+/// When they cannot be read, the app keeps the ships it knew.
 /// </summary>
 public sealed class ShipCatalogLoading : IStartupWork
 {
@@ -30,10 +30,10 @@ public sealed class ShipCatalogLoading : IStartupWork
     }
 
     public Task RunAsync() =>
-        _apiDiscovery.State == ApiDiscoveryState.Found && _apiDiscovery.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
+        _apiDiscovery.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
 
     private Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
-        discoveryChange.State == ApiDiscoveryState.Found && discoveryChange.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
+        discoveryChange.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
 
     private async Task LoadAsync(DiscoveredApi api)
     {

@@ -6,9 +6,9 @@ using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 namespace AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
 
 /// <summary>
-/// Checks whether Azur Lane is running through Shizuku, with "pidof" and "dumpsys" run with Shizuku's privileges (an
-/// ordinary app cannot see another app's running processes on modern Android). A process without activities, which
-/// Android starts in the background for a broadcast or a scheduled job of the game's own, does not count.
+/// Checks whether Azur Lane is running through Shizuku, with "pidof" and "dumpsys" run with Shizuku's privileges (an ordinary app cannot see another app's running
+///  processes on modern Android).
+/// A process without activities, which Android starts in the background for a broadcast or a scheduled job of the game's own, does not count.
 /// </summary>
 public sealed class ShizukuAzurLaneGameProcessChecker : IAzurLaneGameProcessChecker
 {
@@ -32,8 +32,7 @@ public sealed class ShizukuAzurLaneGameProcessChecker : IAzurLaneGameProcessChec
         if (process.ExitCode != 0)
             return false;
 
-        // Only a dump that clearly shows the process without activities lets an install go ahead; one this app cannot
-        // read counts as running, as the process alone did before.
+        // Only a dump that clearly shows the process without activities lets an install go ahead; one this app cannot read counts as running, as the process alone did before.
         ShizukuCommandResult dump = await _commandRunner.RunAsync(["dumpsys", "activity", "processes", AzurLaneGame.PackageName], cancellationToken);
 
         return _dumpReader.ReadActivities(dump.StandardOutput, AzurLaneGame.PackageName) != AppProcessActivities.NoActivities;

@@ -1,10 +1,9 @@
 using System.Net;
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Tests.Support;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Api.Tests.Drafts;
@@ -52,7 +51,7 @@ public sealed class CancelTests
         file.GoOn();
         await receiving.WaitAsync(WaitTimeout, cancellationToken);
 
-        Assert.Equal(StatusCodes.Status409Conflict, refusal.StatusCode);
+        Assert.Equal(ModDraftRefusal.Busy, refusal.Refusal);
         Assert.Single(await host.GetDraftsAsync());
 
         Task CancelAsync() =>

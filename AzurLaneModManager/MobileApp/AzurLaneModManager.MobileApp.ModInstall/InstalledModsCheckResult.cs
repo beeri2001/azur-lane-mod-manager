@@ -22,8 +22,7 @@ public enum InstalledModsCheckResult
     GameNotInstalled = 20,
 
     /// <summary>
-    /// The game's files could not be reached (Shizuku is not running or has not allowed the app), so the install states
-    /// may not match the game's files.
+    /// The game's files could not be reached (Shizuku is not running or has not allowed the app), so the install states may not match the game's files.
     /// </summary>
     GameFilesUnreachable = 21
 

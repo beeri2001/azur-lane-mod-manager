@@ -13,10 +13,10 @@ using AzurLaneModManager.Progress.Ui;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The progress window's texts for the jobs of the mobile app's features: a title per kind of job, naming the mod when
-/// the job is about one, and a count of what the job works through (files or mods) where its steps are those. A job
-/// without a count shows only its bar. Under the bar, a line says what the job works on right now: the mod it downloads
-/// or checks, or the file it writes or removes.
+/// The progress window's texts for the jobs of the mobile app's features: a title per kind of job, naming the mod when the job is about one, and a count of what
+///  the job works through (files or mods) where its steps are those.
+/// A job without a count shows only its bar.
+/// Under the bar, a line says what the job works on right now: the mod it downloads or checks, or the file it writes or removes.
 /// </summary>
 public sealed class ProgressTexts : IProgressTexts
 {
@@ -47,8 +47,8 @@ public sealed class ProgressTexts : IProgressTexts
 
     private readonly ModCatalogStore _modCatalogStore;
     private readonly IErrorReporter _errorReporter;
-    // The names of the mods in the local catalog, by id: a job only carries its mod's id, and the window asks for its texts
-    // without waiting. Read on the main thread, filled from the background.
+    // The names of the mods in the local catalog, by id: a job only carries its mod's id, and the window asks for its texts without waiting.
+    // Read on the main thread, filled from the background.
     private readonly ConcurrentDictionary<Guid, string> _modNames = new ConcurrentDictionary<Guid, string>();
     // What a step does follows from the group it is in; a step in an Install operation itself writes a file.
     private readonly Dictionary<Enum, Func<ProgressStepSnapshot, string?>> _detailsByGroupKind;

@@ -1,10 +1,10 @@
 namespace AzurLaneModManager.Api.Drafts;
 
 /// <summary>
-/// What is going on with one draft (or one edit of a mod) right now: requests that are receiving a file, and a commit or a
-/// change of a draft's details in progress, which claim it so nothing else runs alongside. It only exists while the Api
-/// runs and is not stored; the draft itself (its metadata and what has arrived) is in the database. Files may arrive at
-/// the same time, so everything here is safe to use from several requests.
+/// What is going on with one draft (or one edit of a mod) right now: requests that are receiving a file, and a commit or a change of a draft's details in progress,
+///  which claim it so nothing else runs alongside.
+/// It only exists while the Api runs and is not stored; the draft itself (its metadata and what has arrived) is in the database.
+/// Files may arrive at the same time, so everything here is safe to use from several requests.
 /// </summary>
 public sealed class ModDraftActivity
 {
@@ -28,7 +28,8 @@ public sealed class ModDraftActivity
         Interlocked.Decrement(ref _activeRequestCount);
 
     /// <summary>
-    /// Claim the commit. Only one request can, so a draft is never committed twice.
+    /// Claim the commit.
+    /// Only one request can, so a draft is never committed twice.
     /// </summary>
     public bool TryStartCommit() =>
         TryClaim();

@@ -1,7 +1,7 @@
 using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Drafts;

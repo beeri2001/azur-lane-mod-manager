@@ -8,8 +8,8 @@ using RikkaShizuku = Rikka.Shizuku.Shizuku;
 namespace AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 
 /// <summary>
-/// Runs commands through Shizuku's privileged process. Commands are passed as separate arguments and never
-/// through a shell, so file names cannot be misread as shell syntax.
+/// Runs commands through Shizuku's privileged process.
+/// Commands are passed as separate arguments and never through a shell, so file names cannot be misread as shell syntax.
 /// </summary>
 internal sealed class ShizukuCommandRunner
 {
@@ -29,12 +29,12 @@ internal sealed class ShizukuCommandRunner
         RunCoreAsync(arguments, input, cancellationToken, timeout);
 
     /// <summary>
-    /// Starts a command and returns a stream over its output. Disposing the stream stops the command.
+    /// Starts a command and returns a stream over its output.
+    /// Disposing the stream stops the command.
     /// </summary>
     /// <param name="translateException">
-    /// Turns an exception from reading the stream (after this method has already returned) into the matching
-    /// file access exception, the same way a failure during <see cref="RunAsync"/> or <see cref="RunWithInputAsync"/>
-    /// would be translated.
+    /// Turns an exception from reading the stream (after this method has already returned) into the matching file access exception, the same way a failure during
+    ///  <see cref="RunAsync"/> or <see cref="RunWithInputAsync"/> would be translated.
     /// </param>
     public Stream StartStreaming(IReadOnlyList<string> arguments, string filePath, Func<Exception, Exception> translateException)
     {

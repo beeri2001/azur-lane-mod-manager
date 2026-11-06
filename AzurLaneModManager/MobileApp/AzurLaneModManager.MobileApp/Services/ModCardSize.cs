@@ -1,7 +1,8 @@
 namespace AzurLaneModManager.MobileApp.Services;
 
 /// <summary>
-/// What the user chose for the size of the mod cards in the library. Stored by name.
+/// What the user chose for the size of the mod cards in the library.
+/// Stored by name.
 /// </summary>
 public enum ModCardSize
 {

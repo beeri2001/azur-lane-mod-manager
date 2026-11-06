@@ -4,10 +4,9 @@ using Microsoft.Extensions.Configuration;
 namespace AzurLaneModManager.Api.FetchableResources;
 
 /// <summary>
-/// Where the fetchable resources are, and how often they are fetched. The "FetchableResources" section of the
-/// configuration can set "BaseAddress" (an http or https address of the directory holding the files; default: the suite
-/// repository's FetchableResources directory at its "fetchable-resources" tag, which is moved along whenever a file there
-/// changes) and "RefreshInterval" (default six hours).
+/// Where the fetchable resources are, and how often they are fetched.
+/// The "FetchableResources" section of the configuration can set "BaseAddress" (an http or https address of the directory holding the files; default: the suite
+///  repository's FetchableResources directory at its "fetchable-resources" tag, which is moved along whenever a file there changes) and "RefreshInterval" (default six hours).
 /// </summary>
 public sealed class FetchableResourceSettings
 {

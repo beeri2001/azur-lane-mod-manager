@@ -87,8 +87,8 @@ public static partial class DisplayableText
             $"{LeftoverDirectoryCount(count)} ({ModEditing.Size(byteCount)}) will be deleted from the mod server's library.";
 
         /// <summary>
-        /// After a delete that left some: "2 directories could not be deleted: a file in them may be in use. Try again in
-        /// a moment."
+        /// After a delete that left some: "2 directories could not be deleted: a file in them may be in use.
+        /// Try again in a moment."
         /// </summary>
         public static string LeftoversPartlyDeleted(int failedCount) =>
             $"{(failedCount == 1 ? "1 directory" : $"{failedCount} directories")} could not be deleted: a file in them may be in use. Try again in a moment.";
@@ -104,5 +104,29 @@ public static partial class DisplayableText
         public const string StartWithWindowsNotShipped = "The mod server is not next to this app";
         public const string StartWithWindowsNotChangedTitle = "Starting with Windows was not changed";
         public const string StartWithWindowsNotChangedMessage = "Windows did not allow the change.";
+
+        /// <summary>
+        /// The title of the dialog after an action failed: "Saving the mod's details failed".
+        /// </summary>
+        /// <param name="actionName">One of the names in <see cref="Actions"/>.</param>
+        public static string CommandFailedTitle(string actionName) =>
+            $"{actionName} failed";
+
+        public const string OpenErrorLog = "Open the error log";
+
+        public const string FailureServerUnreachable = "The mod server could not be reached.";
+        public const string FailureServerRefused = "The mod server refused it.";
+        public const string FailureAccessDenied = "Windows did not allow access to a file or directory.";
+        public const string FailureFileMissing = "A file or directory it needed is not there.";
+        public const string FailureFileUnusable = "A file could not be read or written. It may be in use.";
+        public const string FailureUnexpected = "Something unexpected went wrong.";
+
+        /// <summary>
+        /// After an action failed: why, two empty lines, and where the error log is, with the path on a line of its own.
+        /// </summary>
+        /// <param name="reason">One of the failure texts, such as <see cref="FailureServerUnreachable"/>.</param>
+        /// <param name="logDirectory">The error log's directory.</param>
+        public static string CommandFailedMessage(string reason, string logDirectory) =>
+            $"{reason}\n\n\nThe details are in the error log:\n{logDirectory}";
     }
 }

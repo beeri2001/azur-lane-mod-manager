@@ -1,7 +1,9 @@
 using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Edits;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Edits;
@@ -58,8 +60,8 @@ public sealed class EditUnusedFileTests
         }
 
         string modDirectory = host.GetModDirectory(mod.Id, start.Name);
-        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryLayout.UnusedDirectoryName, ImagePath)));
-        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryLayout.EditDirectoryName)));
+        Assert.False(File.Exists(Path.Combine(modDirectory, ModDirectoryNames.UnusedDirectoryName, ImagePath)));
+        Assert.False(Directory.Exists(Path.Combine(modDirectory, ModDirectoryNames.EditDirectoryName)));
     }
 
     [Fact]

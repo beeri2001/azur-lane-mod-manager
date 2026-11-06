@@ -3,8 +3,8 @@ using Moe.Shizuku.Server;
 namespace AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 
 /// <summary>
-/// A read-only stream over the output of a command run through Shizuku. When the output ends, the exit code
-/// is checked, so a command that failed (for example a missing file) throws instead of looking like an empty file.
+/// A read-only stream over the output of a command run through Shizuku.
+/// When the output ends, the exit code is checked, so a command that failed (for example a missing file) throws instead of looking like an empty file.
 /// </summary>
 internal sealed class ShizukuProcessStream : Stream
 {

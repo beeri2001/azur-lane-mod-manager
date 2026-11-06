@@ -1,11 +1,16 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
+using AzurLaneModManager.DesktopApp.ModEditing.Details;
+using AzurLaneModManager.DesktopApp.ModEditing.Events;
+using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 
@@ -174,7 +179,7 @@ public sealed class ModEditServiceTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception), new TestCardImageMaker { MakesNone = true });
+        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception), new TestCardImageCreator { CreatesNone = true });
         Mod mod = await TestMod.Factory.Create("Unreadable preview", preview: TestMod.PngImage, cardImage: TestMod.JpegImage).UploadAndCommitAsync(host);
         ModPreviewPlacement placement = new ModPreviewPlacement { CardZoom = 2 };
 
@@ -486,10 +491,10 @@ public sealed class ModEditServiceTests
     }
 
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus) =>
-        CreateService(host, eventBus, new TestCardImageMaker());
+        CreateService(host, eventBus, new TestCardImageCreator());
 
-    private static ModEditService CreateService(ApiTestHost host, EventBus eventBus, TestCardImageMaker cardImageMaker) =>
-        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), cardImageMaker, new ProgressService(eventBus), eventBus);
+    private static ModEditService CreateService(ApiTestHost host, EventBus eventBus, TestCardImageCreator cardImageCreator) =>
+        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), cardImageCreator, new ProgressService(eventBus), eventBus);
 
     // The in-process Api, as the discovery would have found it.
     private static DiscoveredApi CreateApi(ApiTestHost host) =>

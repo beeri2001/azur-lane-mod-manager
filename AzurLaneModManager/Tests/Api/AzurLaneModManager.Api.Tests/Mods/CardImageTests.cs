@@ -1,17 +1,23 @@
 using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.ApiContract.Requests.Edits;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Mods;
 
 /// <summary>
-/// The card image and the preview's placement: uploaded with a draft or an edit, kept with the preview they belong to,
-/// and copied with a duplicate.
+/// The card image and the preview's placement: uploaded with a draft or an edit, kept with the preview they belong to, and copied with a duplicate.
 /// </summary>
 public sealed class CardImageTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task ADraftWithACardImageGivesTheModOneWithTheDefaultPlacement()
     {
@@ -23,7 +29,7 @@ public sealed class CardImageTests
 
         Assert.True(mod.HasCardImage);
         Assert.Equal(TestMod.JpegImage, await DownloadCardImageAsync(host, mod.Id));
-        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryLayout.CardImageFileName + ".jpg")));
+        Assert.True(File.Exists(Path.Combine(host.GetModDirectory(mod.Id, mod.Name), ModDirectoryNames.CardImageFileName + ".jpg")));
         Assert.Equal(TestMod.PngImage, await DownloadAsync(host, new GetModPreviewRequest(mod.Id)));
         AssertPlacement(new ModPreviewPlacement(), Assert.Single(await host.GetModsAsync()).PreviewPlacement);
     }
@@ -122,7 +128,7 @@ public sealed class CardImageTests
     }
 
     [Fact]
-    public async Task ReplacingThePreviewRemovesTheCardImageMadeFromIt()
+    public async Task ReplacingThePreviewRemovesTheCardImageCreatedFromIt()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
@@ -138,7 +144,7 @@ public sealed class CardImageTests
         Assert.False(editedMod.HasCardImage);
         using HttpResponseMessage cardImageResponse = await host.SendAsync(new GetModCardImageRequest(mod.Id));
         Assert.Equal(HttpStatusCode.NotFound, cardImageResponse.StatusCode);
-        Assert.Null(ModDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
+        Assert.Null(_modDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
     }
 
     [Fact]
@@ -154,7 +160,7 @@ public sealed class CardImageTests
 
         Assert.False(editedMod.HasPreviewImage);
         Assert.False(editedMod.HasCardImage);
-        Assert.Null(ModDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
+        Assert.Null(_modDirectoryLayout.FindCardImage(host.GetModDirectory(mod.Id, mod.Name)));
     }
 
     [Fact]

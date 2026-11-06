@@ -12,7 +12,7 @@ When a mod directory had more than one image, the import took the small one as t
 syncing to the phone. The other images are reported as ignored (`ImportIssueReason.NonPrimaryPreview`).
 
 Many mods come with both: a small "p.png" and the full-size artwork. "Lion Default" has a "p.png" of 1.2 MB
-(1027 x 902) next to a "Lion Default.png" of 9.6 MB; "Amagi (CV) Throne of Fallen Petals" in the minori pack has a
+(1027 x 902) next to a "Lion Default.png" of 9.6 MB; "Amagi (CV) Throne of Fallen Petals" has a
 "p.png" of 2.5 MB (1850 x 1380) next to a "tiancheng_cv_2.png" of 17.5 MB.
 
 ## Wanted (user, 2026-10-13)

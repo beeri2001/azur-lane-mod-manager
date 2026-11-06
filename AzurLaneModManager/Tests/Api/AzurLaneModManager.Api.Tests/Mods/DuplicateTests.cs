@@ -1,7 +1,10 @@
 using System.Net;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Edits;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Mods;
@@ -79,7 +82,7 @@ public sealed class DuplicateTests
         using HttpResponseMessage response = await host.SendAsync(new DuplicateModRequest(mod.Id, new ModDuplicate { Name = "Copy without edit" }));
 
         Mod copy = await ApiTestHost.ReadJsonAsync<Mod>(response);
-        Assert.False(Directory.Exists(Path.Combine(host.GetModDirectory(copy.Id, copy.Name), ModDirectoryLayout.EditDirectoryName)));
+        Assert.False(Directory.Exists(Path.Combine(host.GetModDirectory(copy.Id, copy.Name), ModDirectoryNames.EditDirectoryName)));
         Assert.Equal(Assert.Single(mod.Files).ContentHash, Assert.Single(copy.Files).ContentHash);
     }
 

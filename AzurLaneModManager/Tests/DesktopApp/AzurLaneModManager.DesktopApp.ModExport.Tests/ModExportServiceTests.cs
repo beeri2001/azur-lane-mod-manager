@@ -1,8 +1,9 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 
@@ -10,6 +11,8 @@ namespace AzurLaneModManager.DesktopApp.ModExport.Tests;
 
 public sealed class ModExportServiceTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public async Task ExportsOneModAsADirectoryOfItsOwnWithItsFilesPreviewAndMetadataFile()
     {
@@ -27,9 +30,9 @@ public sealed class ModExportServiceTests
         Assert.Equal([modDirectory], Directory.GetFileSystemEntries(exports.Path));
         Assert.Equal(ModExportOutcome.Exported, Assert.Single(summary.Results).Outcome);
         foreach ((string targetPath, byte[] content) in testMod.Files)
-            Assert.Equal(content, File.ReadAllBytes(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeFilePath(targetPath))));
+            Assert.Equal(content, File.ReadAllBytes(Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeFilePath(targetPath))));
         Assert.Equal(TestMod.PngImage, File.ReadAllBytes(Path.Combine(modDirectory, "preview.png")));
-        ModMetadataFileReading reading = new ModMetadataFileReader().Read(modDirectory, TestContext.Current.CancellationToken);
+        ModMetadataFileReading reading = new ModMetadataFileReader(_modDirectoryLayout).Read(modDirectory, TestContext.Current.CancellationToken);
         Assert.True(reading.IsValid);
         Assert.Equal(mod.Name, reading.File!.Name);
         Assert.Equal("preview.png", reading.File.Preview);
@@ -50,8 +53,8 @@ public sealed class ModExportServiceTests
         string modDirectory = Path.Combine(exports.Path, "Belfast · Notes");
         Assert.Equal(ModExportOutcome.Exported, Assert.Single(summary.Results).Outcome);
         foreach ((string path, byte[] content) in testMod.UnusedFiles)
-            Assert.Equal(content, File.ReadAllBytes(Path.Combine(modDirectory, ModDirectoryLayout.GetRelativeUnusedFilePath(path))));
-        ModMetadataFileReading reading = new ModMetadataFileReader().Read(modDirectory, TestContext.Current.CancellationToken);
+            Assert.Equal(content, File.ReadAllBytes(Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeUnusedFilePath(path))));
+        ModMetadataFileReading reading = new ModMetadataFileReader(_modDirectoryLayout).Read(modDirectory, TestContext.Current.CancellationToken);
         Assert.True(reading.IsValid);
         Assert.Equal(["notes/readme.txt", "p.png"], reading.File!.UnusedFiles.Select(entry => entry.Path));
         Assert.Equal(mod.UnusedFiles.Single(file => file.Path == "p.png").ContentHash, reading.File.UnusedFiles[1].ContentHash);
@@ -73,7 +76,7 @@ public sealed class ModExportServiceTests
         Assert.All(summary.Results, result => Assert.Equal(ModExportOutcome.Exported, result.Outcome));
         Assert.Equal(["Atago", "Takao"], GetDirectoryNames(packDirectory));
         Assert.True(File.Exists(Path.Combine(packDirectory, "Takao", "preview.jpg")));
-        ModMetadataFileReader reader = new ModMetadataFileReader();
+        ModMetadataFileReader reader = new ModMetadataFileReader(_modDirectoryLayout);
         Assert.True(reader.Read(Path.Combine(packDirectory, "Atago"), TestContext.Current.CancellationToken).IsValid);
         Assert.True(reader.Read(Path.Combine(packDirectory, "Takao"), TestContext.Current.CancellationToken).IsValid);
     }
@@ -117,7 +120,7 @@ public sealed class ModExportServiceTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         Mod gone = await TestMod.Factory.Create("Gone").UploadAndCommitAsync(host);
         Mod kept = await TestMod.Factory.Create("Kept").UploadAndCommitAsync(host);
-        using HttpResponseMessage deleteResponse = await host.SendAsync(new ApiContract.Requests.DeleteModRequest(gone.Id));
+        using HttpResponseMessage deleteResponse = await host.SendAsync(new ApiContract.Requests.Mods.DeleteModRequest(gone.Id));
 
         ModExportSummary summary = await CreateService(host).ExportAsync(CreateApi(host), [gone, kept], exports.Path, "Pack");
 
@@ -134,8 +137,8 @@ public sealed class ModExportServiceTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
         Mod first = await TestMod.Factory.Create("First").UploadAndCommitAsync(host);
         Mod second = await TestMod.Factory.Create("Second").UploadAndCommitAsync(host);
-        using HttpResponseMessage firstDelete = await host.SendAsync(new ApiContract.Requests.DeleteModRequest(first.Id));
-        using HttpResponseMessage secondDelete = await host.SendAsync(new ApiContract.Requests.DeleteModRequest(second.Id));
+        using HttpResponseMessage firstDelete = await host.SendAsync(new ApiContract.Requests.Mods.DeleteModRequest(first.Id));
+        using HttpResponseMessage secondDelete = await host.SendAsync(new ApiContract.Requests.Mods.DeleteModRequest(second.Id));
 
         ModExportSummary summary = await CreateService(host).ExportAsync(CreateApi(host), [first, second], exports.Path, "Empty pack");
 
@@ -200,11 +203,15 @@ public sealed class ModExportServiceTests
         return names.ToList();
     }
 
-    private static ModExportService CreateService(ApiTestHost host)
+    private ModExportService CreateService(ApiTestHost host)
     {
         EventBus eventBus = new EventBus(null, exception => throw exception);
 
-        return new ModExportService(new ModDownloadClient(new ApiRequestSender(host.Client)), new ModMetadataFileWriter(), new ProgressService(eventBus));
+        return new ModExportService(
+            new ModDownloadClient(new ApiRequestSender(host.Client)),
+            new ModMetadataFileWriter(),
+            new ProgressService(eventBus),
+            _modDirectoryLayout);
     }
 
     // The in-process Api, as the discovery would have found it.

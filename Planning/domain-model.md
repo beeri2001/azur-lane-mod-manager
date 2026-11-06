@@ -36,18 +36,21 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
 - The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
   an open item. Until then a schema version guards against a database made by another version: the Api refuses to
   start and says to delete the database and import again, the phone recreates its database (it is only a copy of the
-  Api's catalog). Since 2026-10-18 every database of the apps works this way through the shared
+  Api's catalog, except for the install state, which is lost then; see
+  [Backlog/keep-install-state-across-schema-changes.md](Backlog/keep-install-state-across-schema-changes.md)). Since 2026-10-18 every database of the apps works this way through the shared
   `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase` derives from): the kinds
   and their versions are kept together in `DatabaseSchemas`, and the SQLite header records both, the kind as its
   `application_id` and the version as its `user_version`. A file of another kind is never touched, only refused, so a
-  setting that points one app at another's database cannot cost it; a file made before the kinds were marked counts as
-  this kind only with this kind's version. Each database's tests record a fingerprint of its tables (EF's create
+  setting that points one app at another's database cannot cost it. Each database's tests record a fingerprint of its tables (EF's create
   script) with its version, and fail when the tables change without a new version.
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 - **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length
   stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from
-  the abstract `ModMetadata` (id, name, description, authors, source, category, sub-category, ship, tags, imported-at), so the
-  description exists once. The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
+  the abstract `ModMetadata` (id, imported-at, and the details), so the
+  description exists once.
+  The details (name, description, authors, source, category, sub-category, ships, tags) are the abstract `ModDetails` (since 2026-11-06), which `ModMetadata`, `ModDraftStart`, `ModEditStart` and `ModMetadataFile` extend; `CopyDetailsFrom` copies them from one to another.
+  It is not part of EF Core's model, which puts its columns last; tables created before keep their order, which makes no difference, as columns are found by name.
+  The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
   `Mod` itself would make every query for mods return drafts too, because EF queries cover the whole hierarchy whatever the
   tables are. Committing turns a draft into a `Mod` with the same id in one transaction (`ModDraftStore.CommitDraftAsync`, the only place
   where the two stores meet; see [api.md](api.md)). This was

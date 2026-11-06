@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.DesktopApp.Startup;
 
 /// <summary>
-/// Work that starts with the app, in the background, while the window shows. Registered as one of the
-/// <see cref="IStartupWork"/> services, it is run once by the app (<see cref="App"/>), which reports a failure.
+/// Work that starts with the app, in the background, while the window shows.
+/// Registered as one of the <see cref="IStartupWork"/> services, it is run once by the app (<see cref="App"/>), which reports a failure.
 /// </summary>
 public interface IStartupWork
 {

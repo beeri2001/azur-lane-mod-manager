@@ -40,8 +40,8 @@ public class MainActivity : MauiAppCompatActivity
         RefreshShizukuState();
     }
 
-    // The navigation bar is dark in both themes and its colour reaches under the status bar, so the clock and the icons
-    // there are light. A modal page has a window of its own and decides for itself (see ModDetailsPage).
+    // The navigation bar is dark in both themes and its colour reaches under the status bar, so the clock and the icons there are light.
+    // A modal page has a window of its own and decides for itself (see ModDetailsPage).
     private void ShowLightStatusBarText()
     {
         if (Window is null)

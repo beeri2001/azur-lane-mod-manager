@@ -4,10 +4,9 @@ using AzurLaneModManager.AzurLaneFiles.Exceptions;
 namespace AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 
 /// <summary>
-/// Reads the output of the directory listing command. Every line is "type|size|name": the type is "d" for a
-/// directory or "f" for a regular file, the size is in bytes, and the name is everything after the second '|'.
-/// The "d" and "f" are labels printed by the listing command itself, one for each kind of entry it matches,
-/// because the find on Android has no way to print the type directly.
+/// Reads the output of the directory listing command.
+/// Every line is "type|size|name": the type is "d" for a directory or "f" for a regular file, the size is in bytes, and the name is everything after the second '|'.
+/// The "d" and "f" are labels printed by the listing command itself, one for each kind of entry it matches, because the find on Android has no way to print the type directly.
 /// </summary>
 internal static class ShizukuListingParser
 {

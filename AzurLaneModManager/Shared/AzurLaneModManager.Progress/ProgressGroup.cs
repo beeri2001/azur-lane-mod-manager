@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// A group of steps and nested groups within an operation. Steps and groups may be added while the operation runs (a
-/// total can grow); once it ended, adding is ignored.
+/// A group of steps and nested groups within an operation.
+/// Steps and groups may be added while the operation runs (a total can grow); once it ended, adding is ignored.
 /// </summary>
 public class ProgressGroup
 {
@@ -42,8 +42,7 @@ public class ProgressGroup
 
     /// <param name="modId">The mod the step works on, if it works on one.</param>
     /// <param name="filePath">
-    /// The file the step works on, if it works on one, as the reporting feature names it (for example a mod file's path in
-    /// the game).
+    /// The file the step works on, if it works on one, as the reporting feature names it (for example a mod file's path in the game).
     /// </param>
     public ProgressStep AddStep(Guid? modId = null, string? filePath = null)
     {

@@ -3,7 +3,8 @@ using AzurLaneModManager.AzurLaneFiles.Exceptions;
 namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
-/// Reads Azur Lane files. Implementations decide how the files are reached (for example through Shizuku).
+/// Reads Azur Lane files.
+/// Implementations decide how the files are reached (for example through Shizuku).
 /// Every failure is reported as an <see cref="AzurLaneFileAccessException"/>.
 /// </summary>
 public interface IAzurLaneFileReader
@@ -35,8 +36,9 @@ public interface IAzurLaneFileReader
     Task<IReadOnlyList<AzurLaneFileEntry>> ListAsync(string directoryPath, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Opens a file for reading. The returned stream must be disposed. Problems that only show up while
-    /// reading (for example the file disappearing) are thrown from the stream's read methods.
+    /// Opens a file for reading.
+    /// The returned stream must be disposed.
+    /// Problems that only show up while reading (for example the file disappearing) are thrown from the stream's read methods.
     /// </summary>
     /// <exception cref="AzurLaneFilePathNotAllowedException">The path is outside the allowed area.</exception>
     /// <exception cref="AzurLaneFileAccessUnavailableException">The files cannot be reached right now.</exception>

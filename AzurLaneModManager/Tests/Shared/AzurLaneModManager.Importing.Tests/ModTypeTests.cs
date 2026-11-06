@@ -5,9 +5,9 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A mod holds files of one type only (user, 2026-10-27): the importer splits files of different types found together
-/// into one proposed mod per type, and leaves out a file no type claims. Bundles with different base names are split into
-/// skins first (see the dump tests); these files share one, so they stay together until their type splits them.
+/// A mod holds files of one type only (user, 2026-10-27): the importer splits files of different types found together into one proposed mod per type, and leaves
+///  out a file no type claims.
+/// Bundles with different base names are split into skins first (see the dump tests); these files share one, so they stay together until their type splits them.
 /// </summary>
 public sealed class ModTypeTests
 {

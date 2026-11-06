@@ -3,10 +3,10 @@ using System.Windows.Input;
 namespace AzurLaneModManager.DesktopApp.Gestures;
 
 /// <summary>
-/// Dragging over the view it belongs to with the mouse's left button, a finger or a pen held down. It goes in a view's
-/// GestureRecognizers as a <see cref="TapGestureRecognizer"/> does, and runs <see cref="Command"/> with a
-/// <see cref="PointerDrag"/> each time the pointer moves while pressed. Not MAUI's pan, which follows touch only on
-/// Windows, and not its drag and drop: <see cref="GestureListener"/> makes it work.
+/// Dragging over the view it belongs to with the mouse's left button, a finger or a pen held down.
+/// It goes in a view's GestureRecognizers as a <see cref="TapGestureRecognizer"/> does, and runs <see cref="Command"/> with a <see cref="PointerDrag"/> each time
+///  the pointer moves while pressed.
+/// Not MAUI's pan, which follows touch only on Windows, and not its drag and drop: <see cref="GestureListener"/> makes it work.
 /// </summary>
 public sealed class PointerDragGestureRecognizer : GestureRecognizer
 {

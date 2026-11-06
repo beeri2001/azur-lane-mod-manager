@@ -3,8 +3,8 @@ using System.Globalization;
 namespace AzurLaneModManager.Ships;
 
 /// <summary>
-/// One version of the game's ships, to look them up: a ship by its id, a skin by its painting key (and through it its
-/// ship), and ships by name. It never changes; a new version of the ships is a new index.
+/// One version of the game's ships, to look them up: a ship by its id, a skin by its painting key (and through it its ship), and ships by name.
+/// It never changes; a new version of the ships is a new index.
 /// </summary>
 public sealed class ShipIndex
 {
@@ -23,7 +23,12 @@ public sealed class ShipIndex
 
     public ShipIndex(IEnumerable<Ship> ships)
     {
-        Ships = ships.OrderBy(ship => ship.Id).ToList();
+        IEnumerable<Ship> query =
+            from ship in ships
+            orderby ship.Id
+            select ship;
+
+        Ships = query.ToList();
 
         _shipsById = Ships.ToDictionary(ship => ship.Id);
 
@@ -42,8 +47,8 @@ public sealed class ShipIndex
         _shipsById.GetValueOrDefault(id);
 
     /// <summary>
-    /// The name of the ship with the game's id <paramref name="shipId"/>: its English name, or its Japanese name when it has
-    /// no English one; null when there is no such ship, or it has no name.
+    /// The name of the ship with the game's id <paramref name="shipId"/>: its English name, or its Japanese name when it has no English one; null when there is no such
+    ///  ship, or it has no name.
     /// </summary>
     public string? FindName(int shipId)
     {
@@ -59,17 +64,17 @@ public sealed class ShipIndex
         _skinsByPaintingKey.GetValueOrDefault(paintingKey);
 
     /// <summary>
-    /// The skin the game's <see cref="ShipSkin.MainPaintingKey"/> of <paramref name="skin"/> names: the game lists some skins,
-    /// such as a Dual-Form skin, twice, each time with a painting key of its own. <paramref name="skin"/> itself when it is
-    /// listed once, or is the main one.
+    /// The skin the game's <see cref="ShipSkin.MainPaintingKey"/> of <paramref name="skin"/> names: the game lists some skins, such as a Dual-Form skin, twice, each
+    ///  time with a painting key of its own.
+    /// <paramref name="skin"/> itself when it is listed once, or is the main one.
     /// </summary>
     public ShipSkin FindMainSkin(ShipSkin skin) =>
         skin.MainPaintingKey is null ? skin : FindSkin(skin.MainPaintingKey) ?? skin;
 
     /// <summary>
-    /// The ships whose English or Japanese name contains every word of <paramref name="text"/>, in any order, with case,
-    /// accents, kana type and width ignored: first those with a name that starts with the whole text, then the others,
-    /// each by id. An empty text finds every ship.
+    /// The ships whose English or Japanese name contains every word of <paramref name="text"/>, in any order, with case, accents, kana type and width ignored: first
+    ///  those with a name that starts with the whole text, then the others, each by id.
+    /// An empty text finds every ship.
     /// </summary>
     public IReadOnlyList<Ship> Search(string text)
     {

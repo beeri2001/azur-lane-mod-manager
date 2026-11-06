@@ -3,8 +3,7 @@ using Microsoft.Win32;
 namespace AzurLaneModManager.WindowsStartup.Tests;
 
 /// <summary>
-/// The entry's tests write to a registry key of their own under the current user's, never to Windows' real "Run" key,
-/// and delete it afterwards.
+/// The entry's tests write to a registry key of their own under the current user's, never to Windows' real "Run" key, and delete it afterwards.
 /// </summary>
 public sealed class WindowsStartupEntryTests : IDisposable
 {

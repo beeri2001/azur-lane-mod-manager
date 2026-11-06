@@ -3,15 +3,16 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// Installing and uninstalling a mod as the user asks for it, the same from a card of the library and from the mod's
-/// details: what stops it comes back as a <see cref="ModInstallProblem"/> for the caller to show. When the game's files
-/// cannot be reached, the <see cref="AzurLaneFileAccessUnavailableException"/> passes through, and the command that started
-/// the action opens the Shizuku form for it (see <see cref="Services.GameFileAccessFailureHandler"/>). Nothing is
-/// repeated afterwards: the user asks again.
+/// Installing and uninstalling a mod as the user asks for it, the same from a card of the library and from the mod's details: what stops it comes back as a
+///  <see cref="ModInstallProblem"/> for the caller to show.
+/// When the game's files cannot be reached, the <see cref="AzurLaneFileAccessUnavailableException"/> passes through, and the command that started the action opens
+///  the Shizuku form for it (see <see cref="Services.GameFileAccessFailureHandler"/>).
+/// Nothing is repeated afterwards: the user asks again.
 /// </summary>
 public sealed class ModInstallActions
 {
@@ -23,10 +24,9 @@ public sealed class ModInstallActions
     }
 
     /// <summary>
-    /// Swap the mod between installed and not installed, with no question asked; an installed mod that changed since
-    /// (<see cref="ModListStatus.InstalledOutdated"/>) is installed again instead, as its newer version. A mod that is not
-    /// fully on the phone, or that replaces the same game files as an installed mod, is not installed: that comes back as
-    /// the problem.
+    /// Swap the mod between installed and not installed, with no question asked; an installed mod that changed since (<see cref="ModListStatus.InstalledOutdated"/>) is
+    ///  installed again instead, as its newer version.
+    /// A mod that is not fully on the phone, or that replaces the same game files as an installed mod, is not installed: that comes back as the problem.
     /// </summary>
     public async Task<ModInstallResult> ToggleAsync(ModListItem item)
     {
@@ -42,8 +42,8 @@ public sealed class ModInstallActions
     }
 
     /// <summary>
-    /// Install the mod, or install it again as its newer version. A mod that is not fully on the phone, or that replaces
-    /// the same game files as an installed mod, is not installed: that comes back as the problem.
+    /// Install the mod, or install it again as its newer version.
+    /// A mod that is not fully on the phone, or that replaces the same game files as an installed mod, is not installed: that comes back as the problem.
     /// </summary>
     public async Task<ModInstallResult> InstallAsync(ModListItem item)
     {

@@ -1,12 +1,13 @@
 using System.Windows.Input;
+using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// One filter of a list, such as the type: a button that opens its options in the page's <see cref="FilterChooser"/>,
-/// "all" first. Choosing an option closes the popup and applies at once (<see cref="SelectionChanged"/>).
+/// One filter of a list, such as the type: a button that opens its options in the page's <see cref="FilterChooser"/>, "all" first.
+/// Choosing an option closes the popup and applies at once (<see cref="SelectionChanged"/>).
 /// </summary>
 public sealed class ChipFilter : ObservableObject
 {
@@ -41,8 +42,8 @@ public sealed class ChipFilter : ObservableObject
     /// </summary>
     public object? SelectedValue => _selectedChip.Value;
 
-    // Several filter buttons share the width of a narrow screen, so while nothing is chosen a button shows the short name
-    // of its filter ("Type") instead of the long "All types" option; the popup still says "All ...".
+    // Several filter buttons share the width of a narrow screen, so while nothing is chosen a button shows the short name of its filter ("Type") instead of the long
+    //  "All types" option; the popup still says "All ...".
 
     /// <summary>
     /// The button's text: what is chosen, for example "skin", or the filter's name while nothing is.
@@ -55,7 +56,8 @@ public sealed class ChipFilter : ObservableObject
     public ICommand OpenCommand { get; }
 
     /// <summary>
-    /// The user chose an option. Not raised by <see cref="ShowOptions"/>, whose caller applies the filters itself.
+    /// The user chose an option.
+    /// Not raised by <see cref="ShowOptions"/>, whose caller applies the filters itself.
     /// </summary>
     public event EventHandler? SelectionChanged;
 
@@ -69,15 +71,15 @@ public sealed class ChipFilter : ObservableObject
         _allLabel = allLabel;
         _chooser = chooser;
 
-        _selectCommand = new RelayCommand(Select, null, errorReporter, "Choosing a filter option");
-        OpenCommand = new RelayCommand(_ => _chooser.Open(this), null, errorReporter, "Opening a filter");
+        _selectCommand = new RelayCommand(Select, null, errorReporter, DisplayableText.Actions.Filters.ChooseOption);
+        OpenCommand = new RelayCommand(_ => _chooser.Open(this), null, errorReporter, DisplayableText.Actions.Filters.Open);
         _selectedChip = new FilterChip(_allLabel, null, AppColors.FilterAll, _selectCommand) { IsSelected = true };
         _chips = [_selectedChip];
     }
 
     /// <summary>
-    /// Offer these options after "all", in this order. The option that was chosen stays chosen when it is still there;
-    /// otherwise "all" is.
+    /// Offer these options after "all", in this order.
+    /// The option that was chosen stays chosen when it is still there; otherwise "all" is.
     /// </summary>
     public void ShowOptions(IEnumerable<FilterOption> options)
     {
@@ -97,8 +99,7 @@ public sealed class ChipFilter : ObservableObject
     }
 
     /// <summary>
-    /// Offer every text in <paramref name="values"/> once, in alphabetical order, ignoring case and empty texts; see
-    /// <see cref="ShowOptions"/>.
+    /// Offer every text in <paramref name="values"/> once, in alphabetical order, ignoring case and empty texts; see <see cref="ShowOptions"/>.
     /// </summary>
     /// <param name="values">The texts, for example the type of every mod.</param>
     /// <param name="colorFor">The colour of an option.</param>
@@ -118,8 +119,7 @@ public sealed class ChipFilter : ObservableObject
     }
 
     /// <summary>
-    /// Whether <paramref name="value"/> passes a filter of texts: always while "all" is chosen, otherwise when it is the
-    /// chosen text, ignoring case.
+    /// Whether <paramref name="value"/> passes a filter of texts: always while "all" is chosen, otherwise when it is the chosen text, ignoring case.
     /// </summary>
     public bool Matches(string? value) =>
         _selectedChip.Value is not string selectedValue || string.Equals(value, selectedValue, StringComparison.OrdinalIgnoreCase);

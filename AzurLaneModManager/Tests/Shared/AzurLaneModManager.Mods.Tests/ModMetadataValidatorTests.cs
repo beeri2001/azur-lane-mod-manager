@@ -1,4 +1,4 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Validation;
 
 namespace AzurLaneModManager.Mods.Tests;
 

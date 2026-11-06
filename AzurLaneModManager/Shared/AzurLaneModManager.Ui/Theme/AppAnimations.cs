@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// How long the animations of both apps take and how they ease, in one place like the colours in <see cref="AppPalette"/>,
-/// so the feel of the apps is tuned here.
+/// How long the animations of both apps take and how they ease, in one place like the colours in <see cref="AppPalette"/>, so the feel of the apps is tuned here.
 /// </summary>
 public static class AppAnimations
 {

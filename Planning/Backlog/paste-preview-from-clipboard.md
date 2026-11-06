@@ -19,7 +19,7 @@ What it needs:
 - The button is always shown, and enabled only while the clipboard holds an image (user, 2026-10-20); Windows says
   when the clipboard changes, so it follows without polling.
 - Ctrl+V on the page does not paste a preview (user, 2026-10-20).
-- The details page already replaces the preview from a file (`ReplacePreviewAsync` in `ModDetailsViewModel`), so the
+- The details page already replaces the preview from a file (`ReplaceAsync` in `ModDetailsPreview`, the page's preview), so the
   clipboard's image is written as a PNG in a temporary directory of the app and handed to it, then deleted once the edit no longer uses it.
 
 - An image file copied in the Explorer (on the clipboard as a file, not as an image) counts too, as if it had been
@@ -34,7 +34,7 @@ What it needs:
 - The preview's card has "Paste clipboard" under "Choose file" (shorter than the first idea's "Paste from clipboard",
   so the two are about as wide and the text beside them has room; user, 2026-10-20), dimmed while the clipboard holds no image; it follows
   the clipboard's `ContentChanged` and is checked again when a mod's page opens. A pasted picture says "From the
-  clipboard."; it goes through `ReplacePreviewAsync` as a chosen file does. There is no Ctrl+V.
+  clipboard."; it goes through `ReplaceAsync` as a chosen file does. There is no Ctrl+V.
 - A pasted picture's file is deleted once the edit no longer uses it (saved, discarded, another mod, or the preview
   replaced or removed); what an earlier run left is deleted when the app starts.
 - A clipboard another program holds open (a clipboard manager, right after a copy) is tried again a few times; only

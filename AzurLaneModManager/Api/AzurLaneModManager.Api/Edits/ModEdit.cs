@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
 using AzurLaneModManager.Api.Drafts;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Edits;
 
 namespace AzurLaneModManager.Api.Edits;
 
 /// <summary>
-/// One mod being edited: the mod as it should be afterwards, and what has arrived for it. It only exists while the Api
-/// runs; an edit lost to a restart leaves the mod as it was. Files may arrive at the same time, so what has arrived is
-/// safe to change from several requests.
+/// One mod being edited: the mod as it should be afterwards, and what has arrived for it.
+/// It only exists while the Api runs; an edit lost to a restart leaves the mod as it was.
+/// Files may arrive at the same time, so what has arrived is safe to change from several requests.
 /// </summary>
 public sealed class ModEdit
 {
@@ -17,8 +17,8 @@ public sealed class ModEdit
     private int _isCardImageReceived;
 
     /// <summary>
-    /// The mod as it should be afterwards, with its name and category trimmed, its card image removed when the preview it
-    /// was made from changes, and its uploaded unused files' paths spelled as the mod has them when it has them already.
+    /// The mod as it should be afterwards, with its name and category trimmed, its card image removed when the preview it was created from changes, and its uploaded
+    ///  unused files' paths spelled as the mod has them when it has them already.
     /// </summary>
     public ModEditStart Start { get; }
 

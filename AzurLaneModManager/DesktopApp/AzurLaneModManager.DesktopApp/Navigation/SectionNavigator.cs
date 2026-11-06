@@ -1,11 +1,14 @@
 using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.DesktopApp.Pages.Home;
+using AzurLaneModManager.DesktopApp.Pages.Import;
+using AzurLaneModManager.DesktopApp.Pages.Library;
 
 namespace AzurLaneModManager.DesktopApp.Navigation;
 
 /// <summary>
-/// Switches the window between the sections of the sidebar. Each section is a stack of pages of its own, so a section the
-/// user comes back to shows what it showed when they left it; choosing the section that shows already goes back to its
-/// first page.
+/// Switches the window between the sections of the sidebar.
+/// Each section is a stack of pages of its own, so a section the user comes back to shows what it showed when they left it; choosing the section that shows already
+///  goes back to its first page.
 /// </summary>
 public sealed class SectionNavigator
 {
@@ -35,9 +38,8 @@ public sealed class SectionNavigator
     }
 
     /// <summary>
-    /// Show <paramref name="section"/>, or go back to its first page when it shows already. A page with unsaved changes
-    /// (<see cref="ILeaveConfirmation"/>) is only left for the first page when the user agrees; another section keeps its
-    /// pages, changes and all.
+    /// Show <paramref name="section"/>, or go back to its first page when it shows already.
+    /// A page with unsaved changes (<see cref="ILeaveConfirmation"/>) is only left for the first page when the user agrees; another section keeps its pages, changes and all.
     /// </summary>
     public Task ShowAsync(DesktopSection section) =>
         MainThread.InvokeOnMainThreadAsync(() => SwitchToSectionAsync(section));

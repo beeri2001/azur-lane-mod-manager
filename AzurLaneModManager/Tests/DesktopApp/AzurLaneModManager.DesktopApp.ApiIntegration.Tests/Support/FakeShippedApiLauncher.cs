@@ -1,3 +1,5 @@
+using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
+
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
 
 /// <summary>
@@ -38,8 +40,7 @@ public sealed class FakeShippedApiLauncher : IShippedApiLauncher, IAsyncDisposab
         }
         catch (IOException)
         {
-            // The server could not take its port, which the test already failed on: that failure is the one to show, not
-            // this one.
+            // The server could not take its port, which the test already failed on: that failure is the one to show, not this one.
         }
     }
 

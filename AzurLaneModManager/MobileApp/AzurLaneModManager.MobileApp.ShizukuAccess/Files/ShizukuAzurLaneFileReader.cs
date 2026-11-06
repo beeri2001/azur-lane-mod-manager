@@ -1,5 +1,4 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
@@ -31,8 +30,8 @@ public sealed class ShizukuAzurLaneFileReader : IAzurLaneFileReader
     {
         string allowedPath = _pathGuard.Validate(directoryPath);
 
-        // One call lists the whole directory. Each kind of entry prints its own label ("d" or "f", which
-        // ShizukuListingParser reads back), then its size and name.
+        // One call lists the whole directory.
+        // Each kind of entry prints its own label ("d" or "f", which ShizukuListingParser reads back), then its size and name.
         string[] arguments =
         [
             "find", allowedPath, "-maxdepth", "1", "-mindepth", "1",

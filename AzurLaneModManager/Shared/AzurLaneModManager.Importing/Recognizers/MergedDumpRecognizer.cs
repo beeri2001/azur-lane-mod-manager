@@ -2,16 +2,15 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Readers;
-using AzurLaneModManager.Importing.Rules;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// A mod directory whose bundles belong to more than one mod (<see cref="BundleGrouper"/>) holds several skins (layout
-/// D): it is split into a mod per group, each named after its group and marked for a manual review. A bundle's group
-/// comes from the name it gives itself, not from the file's name. The split mods get no preview from the directory, since
-/// that shows the whole dump; their tags come from their own bundles, like every mod's.
+/// A mod directory whose bundles belong to more than one mod (<see cref="BundleGrouper"/>) holds several skins (layout D): it is split into a mod per group, each
+///  named after its group and marked for a manual review.
+/// A bundle's group comes from the name it gives itself, not from the file's name.
+/// The split mods get no preview from the directory, since that shows the whole dump; their tags come from their own bundles, like every mod's.
 /// </summary>
 internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
 {
@@ -35,8 +34,7 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
         if (skins.Count(skin => skin.Any(file => file.GameDirectory is not null)) < 2)
             return;
 
-        // Stray files of another skin do not split it either: it stays one mod (ModDirectoryRecognizer), which cannot be
-        // uploaded until they are gone from its directory.
+        // Stray files of another skin do not split it either: it stays one mod (ModDirectoryRecognizer), which cannot be uploaded until they are gone from its directory.
         IReadOnlyList<ProposedFile> otherSkinFiles = _bundleGrouper.FindFilesOfOtherSkins(skins);
         if (otherSkinFiles.Count > 0)
         {

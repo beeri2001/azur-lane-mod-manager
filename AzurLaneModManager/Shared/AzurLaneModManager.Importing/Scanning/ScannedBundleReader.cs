@@ -1,16 +1,15 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Scanning;
 
 namespace AzurLaneModManager.Importing.Scanning;
 
 /// <summary>
-/// Reads every bundle of a scanned directory for the game path it names inside it, before the recognizers look at the
-/// directory: a bundle goes where it names, and belongs to the skin its own name says, whatever the file is called
-/// (user, 2026-10-22). A file of no known kind is read too, and is a bundle after all when it names a game path: some
-/// mods give their bundles an extension (".ys").
+/// Reads every bundle of a scanned directory for the game path it names inside it, before the recognizers look at the directory: a bundle goes where it names, and
+///  belongs to the skin its own name says, whatever the file is called (user, 2026-10-22).
+/// A file of no known kind is read too, and is a bundle after all when it names a game path: some mods give their bundles an extension (".ys").
 /// </summary>
 internal sealed class ScannedBundleReader
 {
@@ -25,8 +24,8 @@ internal sealed class ScannedBundleReader
     }
 
     /// <summary>
-    /// The <paramref name="directory"/> with every bundle under it read, reporting to <paramref name="progress"/> how many
-    /// it has read: now and then, and always once all are read.
+    /// The <paramref name="directory"/> with every bundle under it read, reporting to <paramref name="progress"/> how many it has read: now and then, and always once
+    ///  all are read.
     /// </summary>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     internal ScannedDirectory ReadBundles(ScannedDirectory directory, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken)
@@ -65,8 +64,7 @@ internal sealed class ScannedBundleReader
     private static bool IsToBeRead(ScannedFile file) =>
         file.Kind == FileKind.Bundle || (file.Kind == FileKind.Other && file.Length > 0);
 
-    // The same tree in the same order, with every bundle's reading; a file of no known kind is a bundle only when it names
-    // a game path, and otherwise stays as it was.
+    // The same tree in the same order, with every bundle's reading; a file of no known kind is a bundle only when it names a game path, and otherwise stays as it was.
     private static ScannedDirectory WithReadings(ScannedDirectory directory, IReadOnlyDictionary<string, UnityBundleReading> readings)
     {
         List<ScannedFile> files = [];
@@ -94,8 +92,8 @@ internal sealed class ScannedBundleReader
     }
 
     /// <summary>
-    /// Counts the bundles read and hands the count on now and then, and always once all are read. Bundles are read side
-    /// by side, so counting and reporting go one at a time, which keeps the reported counts rising.
+    /// Counts the bundles read and hands the count on now and then, and always once all are read.
+    /// Bundles are read side by side, so counting and reporting go one at a time, which keeps the reported counts rising.
     /// </summary>
     private sealed class ReadingReporter
     {

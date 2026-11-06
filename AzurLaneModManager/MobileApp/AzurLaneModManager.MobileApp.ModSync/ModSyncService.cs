@@ -3,8 +3,9 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
@@ -36,9 +37,9 @@ public enum ModSyncState
 }
 
 /// <summary>
-/// Copies the Api's library to the phone: the mods' metadata into the local database, and the preview images and mod
-/// files into the app's own storage, so the library can be shown and applied without the Api. One-directional for
-/// now (Api to phone).
+/// Copies the Api's library to the phone: the mods' metadata into the local database, and the preview images and mod files into the app's own storage, so the
+///  library can be shown and applied without the Api.
+/// One-directional for now (Api to phone).
 /// </summary>
 public sealed class ModSyncService
 {
@@ -50,6 +51,7 @@ public sealed class ModSyncService
     private readonly IApiDiscovery _apiDiscovery;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly LocalModStorage _localModStorage;
+    private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly IEventBus _eventBus;
     private readonly IProgressService _progressService;
     private readonly HttpClient _httpClient;
@@ -59,14 +61,23 @@ public sealed class ModSyncService
     /// <param name="apiDiscovery">Finds the Api to sync with.</param>
     /// <param name="modCatalogStore">The phone's catalog.</param>
     /// <param name="localModStorage">The phone's copy of the mods' files.</param>
+    /// <param name="modDirectoryLayout">How a mod's directory is laid out, for the images' names.</param>
     /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
     /// <param name="progressService">Where the sync reports its progress, as the operation <see cref="ModSyncProgressKind.Sync"/>.</param>
     /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
-    public ModSyncService(IApiDiscovery apiDiscovery, ModCatalogStore modCatalogStore, LocalModStorage localModStorage, IEventBus eventBus, IProgressService progressService, HttpClient httpClient)
+    public ModSyncService(
+        IApiDiscovery apiDiscovery,
+        ModCatalogStore modCatalogStore,
+        LocalModStorage localModStorage,
+        ModDirectoryLayout modDirectoryLayout,
+        IEventBus eventBus,
+        IProgressService progressService,
+        HttpClient httpClient)
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
         _localModStorage = localModStorage;
+        _modDirectoryLayout = modDirectoryLayout;
         _eventBus = eventBus;
         _progressService = progressService;
         _httpClient = httpClient;
@@ -78,7 +89,8 @@ public sealed class ModSyncService
     public ModSyncStatus Status => _status;
 
     /// <summary>
-    /// Sync with the Api that discovery found. Does nothing when a sync is already running.
+    /// Sync with the Api that discovery found.
+    /// Does nothing when a sync is already running.
     /// </summary>
     public async Task SyncAsync()
     {
@@ -159,8 +171,7 @@ public sealed class ModSyncService
         }
         catch (Exception)
         {
-            // This is where a sync ends up in a state the user can see, so whatever else went wrong is reported here
-            // instead of leaving the chip on "Syncing...".
+            // This is where a sync ends up in a state the user can see, so whatever else went wrong is reported here instead of leaving the chip on "Syncing...".
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.Unexpected));
         }
     }
@@ -174,8 +185,7 @@ public sealed class ModSyncService
         return await response.Content.ReadFromJsonAsync<List<Mod>>(JsonOptions) ?? [];
     }
 
-    // Adds new mods, updates the ones whose revision differs and removes the ones the Api no longer has, together with
-    // the local files that no longer belong to them.
+    // Adds new mods, updates the ones whose revision differs and removes the ones the Api no longer has, together with the local files that no longer belong to them.
     private async Task<CatalogChanges> UpdateLocalCatalogAsync(List<Mod> remoteMods)
     {
         Dictionary<Guid, Mod> localMods = (await _modCatalogStore.GetModsAsync()).ToDictionary(mod => mod.Id);
@@ -201,8 +211,18 @@ public sealed class ModSyncService
             await _modCatalogStore.UpsertModAsync(remoteMod);
         }
 
-        HashSet<Guid> remoteIds = remoteMods.Select(mod => mod.Id).ToHashSet();
-        List<Mod> removedMods = localMods.Values.Where(mod => !remoteIds.Contains(mod.Id)).ToList();
+        IEnumerable<Guid> remoteIdQuery =
+            from mod in remoteMods
+            select mod.Id;
+
+        HashSet<Guid> remoteIds = remoteIdQuery.ToHashSet();
+
+        IEnumerable<Mod> removedModQuery =
+            from mod in localMods.Values
+            where !remoteIds.Contains(mod.Id)
+            select mod;
+
+        List<Mod> removedMods = removedModQuery.ToList();
         foreach (Mod removedMod in removedMods)
         {
             await _modCatalogStore.RemoveModAsync(removedMod.Id);
@@ -215,8 +235,8 @@ public sealed class ModSyncService
         return changes;
     }
 
-    // The mod's directory follows its name, so a renamed mod's directory is renamed too. Its preview and card image may have
-    // changed with it, and a file that changed (different hash or path) or is gone is downloaded again.
+    // The mod's directory follows its name, so a renamed mod's directory is renamed too.
+    // Its preview and card image may have changed with it, and a file that changed (different hash or path) or is gone is downloaded again.
     private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
         string localDirectory = _localModStorage.GetModDirectory(localMod);
@@ -245,9 +265,8 @@ public sealed class ModSyncService
             File.Delete(path);
     }
 
-    // Images and mod files are downloaded the same way: the small card images first, then the previews, so the library
-    // looks right early. Every download is planned as a step in downloadsGroup before the first one starts, so the total is
-    // right from then on.
+    // Images and mod files are downloaded the same way: the small card images first, then the previews, so the library looks right early.
+    // Every download is planned as a step in downloadsGroup before the first one starts, so the total is right from then on.
     private async Task<DownloadResult> DownloadMissingFilesAsync(DiscoveredApi api, List<Mod> remoteMods, ProgressGroup downloadsGroup)
     {
         IEnumerable<FileDownload> query =
@@ -297,20 +316,20 @@ public sealed class ModSyncService
     private IEnumerable<FileDownload> GetCardImageDownloads(List<Mod> mods) =>
         from mod in mods
         where mod.HasCardImage
-        select FileDownload.Factory.ForCardImage(mod, _localModStorage);
+        select FileDownload.Factory.ForCardImage(mod, _localModStorage, _modDirectoryLayout);
 
     private IEnumerable<FileDownload> GetPreviewDownloads(List<Mod> mods) =>
         from mod in mods
         where mod.HasPreviewImage
-        select FileDownload.Factory.ForPreview(mod, _localModStorage);
+        select FileDownload.Factory.ForPreview(mod, _localModStorage, _modDirectoryLayout);
 
     private IEnumerable<FileDownload> GetModFileDownloads(List<Mod> mods) =>
         from mod in mods
         from file in mod.Files
-        select FileDownload.Factory.ForFile(mod, file, _localModStorage);
+        select FileDownload.Factory.ForFile(mod, file, _localModStorage, _modDirectoryLayout);
 
-    // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
-    // checked against the expected hash (when there is one) before it is moved into place.
+    // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and checked against the expected hash (when there
+    //  is one) before it is moved into place.
     private async Task DownloadAsync(DiscoveredApi api, FileDownload download)
     {
         using HttpRequestMessage request = download.Request.ToHttpRequest(api.BaseUri);
@@ -391,10 +410,10 @@ public sealed class ModSyncService
         }
     }
 
-    // One file to fetch from the Api: a preview image, a card image or a mod's bundle file, all going into the mod's
-    // directory.
+    // One file to fetch from the Api: a preview image, a card image or a mod's bundle file, all going into the mod's directory.
     private sealed class FileDownload
     {
+        private readonly ModDirectoryLayout _modDirectoryLayout;
         private readonly string _modDirectory;
         private readonly string? _filePath;
         // For an image, which has no path of its own: its name without the extension (preview, card).
@@ -417,8 +436,17 @@ public sealed class ModSyncService
         /// </summary>
         public long? ExpectedLength { get; }
 
-        private FileDownload(ApiRequest request, Guid modId, string modDirectory, string? filePath, string imageFileName, string? expectedHash, long? expectedLength)
+        private FileDownload(
+            ModDirectoryLayout modDirectoryLayout,
+            ApiRequest request,
+            Guid modId,
+            string modDirectory,
+            string? filePath,
+            string imageFileName,
+            string? expectedHash,
+            long? expectedLength)
         {
+            _modDirectoryLayout = modDirectoryLayout;
             Request = request;
             ModId = modId;
             _modDirectory = modDirectory;
@@ -434,7 +462,7 @@ public sealed class ModSyncService
         public bool IsOnPhone()
         {
             if (_filePath is null)
-                return ModDirectoryLayout.FindImage(_modDirectory, _imageFileName) is not null;
+                return _modDirectoryLayout.FindImage(_modDirectory, _imageFileName) is not null;
 
             FileInfo file = new(_filePath);
 
@@ -445,22 +473,46 @@ public sealed class ModSyncService
         /// Where the file goes; for an image the extension follows the content type the Api answered with.
         /// </summary>
         public string GetTargetPath(string? contentType) =>
-            _filePath ?? Path.Combine(_modDirectory, _imageFileName + ModDirectoryLayout.GetPreviewExtension(contentType));
+            _filePath ?? Path.Combine(_modDirectory, _imageFileName + _modDirectoryLayout.GetPreviewExtension(contentType));
 
         /// <summary>
         /// Creates the downloads of a mod's bundle file, its preview and its card image.
         /// </summary>
         public static class Factory
         {
-            public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorage localModStorage) =>
-                new FileDownload(new GetModFileRequest(mod.Id, file.Id), mod.Id, localModStorage.GetModDirectory(mod), localModStorage.GetFilePath(mod, file), string.Empty, file.ContentHash, file.ContentLength);
+            public static FileDownload ForFile(Mod mod, ModFile file, LocalModStorage localModStorage, ModDirectoryLayout modDirectoryLayout) =>
+                new FileDownload(
+                    modDirectoryLayout,
+                    new GetModFileRequest(mod.Id, file.Id),
+                    mod.Id,
+                    localModStorage.GetModDirectory(mod),
+                    localModStorage.GetFilePath(mod, file),
+                    string.Empty,
+                    file.ContentHash,
+                    file.ContentLength);
 
             // An image has no path of its own: its extension depends on what the Api sends.
-            public static FileDownload ForPreview(Mod mod, LocalModStorage localModStorage) =>
-                new FileDownload(new GetModPreviewRequest(mod.Id), mod.Id, localModStorage.GetModDirectory(mod), null, ModDirectoryLayout.PreviewFileName, null, null);
+            public static FileDownload ForPreview(Mod mod, LocalModStorage localModStorage, ModDirectoryLayout modDirectoryLayout) =>
+                new FileDownload(
+                    modDirectoryLayout,
+                    new GetModPreviewRequest(mod.Id),
+                    mod.Id,
+                    localModStorage.GetModDirectory(mod),
+                    null,
+                    ModDirectoryNames.PreviewFileName,
+                    null,
+                    null);
 
-            public static FileDownload ForCardImage(Mod mod, LocalModStorage localModStorage) =>
-                new FileDownload(new GetModCardImageRequest(mod.Id), mod.Id, localModStorage.GetModDirectory(mod), null, ModDirectoryLayout.CardImageFileName, null, null);
+            public static FileDownload ForCardImage(Mod mod, LocalModStorage localModStorage, ModDirectoryLayout modDirectoryLayout) =>
+                new FileDownload(
+                    modDirectoryLayout,
+                    new GetModCardImageRequest(mod.Id),
+                    mod.Id,
+                    localModStorage.GetModDirectory(mod),
+                    null,
+                    ModDirectoryNames.CardImageFileName,
+                    null,
+                    null);
         }
     }
 }

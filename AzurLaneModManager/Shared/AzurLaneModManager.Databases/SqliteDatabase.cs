@@ -5,11 +5,12 @@ using Microsoft.EntityFrameworkCore;
 namespace AzurLaneModManager.Databases;
 
 /// <summary>
-/// One SQLite database: hands out contexts and makes sure, before the first one is used, that the file is this kind of
-/// database (<see cref="DatabaseSchema"/>) with tables of the right version. A new or empty file gets the tables and is
-/// marked as this kind. A file of another kind is never touched: opening it fails, so a setting that points at the wrong
-/// file cannot cost that file. A file of this kind with another version is recreated empty, or refused, as the
-/// database chooses: recreating suits a copy that is filled again from elsewhere, refusing the source of truth.
+/// One SQLite database: hands out contexts and makes sure, before the first one is used, that the file is this kind of database (<see cref="DatabaseSchema"/>) with
+///  tables of the right version.
+/// A new or empty file gets the tables and is marked as this kind.
+/// A file of another kind is never touched: opening it fails, so a setting that points at the wrong file cannot cost that file.
+/// A file of this kind with another version is recreated empty, or refused, as the database chooses: recreating suits a copy that is filled again from elsewhere,
+///  refusing the source of truth.
 /// </summary>
 public abstract class SqliteDatabase<TContext> where TContext : DbContext
 {
@@ -27,7 +28,8 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
     }
 
     /// <summary>
-    /// A new context, to be disposed by the caller. The first call creates the database when it is new.
+    /// A new context, to be disposed by the caller.
+    /// The first call creates the database when it is new.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The file is another kind of database, or one of this kind with other tables that may not be recreated.
@@ -62,8 +64,8 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
     }
 
     /// <summary>
-    /// A new context for reading only, to be disposed by the caller. All its queries, also the several a split query
-    /// runs, see the database as it was at its first one, and it takes no write lock, so a writer is not held up.
+    /// A new context for reading only, to be disposed by the caller.
+    /// All its queries, also the several a split query runs, see the database as it was at its first one, and it takes no write lock, so a writer is not held up.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The file is another kind of database, or one of this kind with other tables that may not be recreated.
@@ -73,9 +75,9 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
         TContext database = await OpenAsync(cancellationToken);
         try
         {
-            // EF Core's own transactions on SQLite start with BEGIN IMMEDIATE, which takes the write lock; a deferred one
-            // takes nothing until its first query, and with WAL that query fixes what all later ones see. Disposing the
-            // context closes the connection, which ends the transaction.
+            // EF Core's own transactions on SQLite start with BEGIN IMMEDIATE, which takes the write lock; a deferred one takes nothing until its first query, and with WAL
+            //  that query fixes what all later ones see.
+            // Disposing the context closes the connection, which ends the transaction.
             await database.Database.OpenConnectionAsync(cancellationToken);
             SqliteConnection connection = (SqliteConnection)database.Database.GetDbConnection();
             SqliteTransaction transaction = connection.BeginTransaction(deferred: true);
@@ -100,17 +102,11 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
             return;
         }
 
-        // A file made before the kinds were marked carries no application id: it counts as this kind only when its
-        // version is this one's, and is marked then.
-        bool isUnmarked = applicationId == 0;
-        if (applicationId != _schema.ApplicationId && !(isUnmarked && version == _schema.Version))
+        if (applicationId != _schema.ApplicationId)
             throw new InvalidOperationException($"The file at {database.Database.GetDbConnection().DataSource} is not the {_schema.Name} database, so it is left as it is. Point the setting at another file.");
 
         if (version == _schema.Version)
         {
-            if (isUnmarked)
-                await MarkAsync(database, cancellationToken);
-
             await EnableWalModeAsync(database, cancellationToken);
             return;
         }
@@ -136,9 +132,9 @@ public abstract class SqliteDatabase<TContext> where TContext : DbContext
         return database.Database.ExecuteSqlRawAsync(statement, cancellationToken);
     }
 
-    // WAL is stored in the database file itself, so this only has any effect the first time - but PRAGMA journal_mode
-    // is only honored on a real connection to the file, so it still has to run whenever the database is opened. It lets
-    // a writer and a reader work without blocking each other.
+    // WAL is stored in the database file itself, so this only has any effect the first time - but PRAGMA journal_mode is only honored on a real connection to the
+    //  file, so it still has to run whenever the database is opened.
+    // It lets a writer and a reader work without blocking each other.
     private static Task EnableWalModeAsync(TContext database, CancellationToken cancellationToken) =>
         database.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = 'wal'", cancellationToken);
 

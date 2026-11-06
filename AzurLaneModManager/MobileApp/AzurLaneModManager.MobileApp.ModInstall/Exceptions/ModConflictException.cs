@@ -3,8 +3,7 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 
 /// <summary>
-/// Thrown by <see cref="ModInstaller.InstallAsync"/> when a mod replaces game files an already-installed mod uses,
-/// and replacing that mod was not allowed.
+/// Thrown by <see cref="ModInstaller.InstallAsync"/> when a mod replaces game files an already-installed mod uses, and replacing that mod was not allowed.
 /// </summary>
 public sealed class ModConflictException : Exception
 {

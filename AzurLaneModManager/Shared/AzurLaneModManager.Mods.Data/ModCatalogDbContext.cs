@@ -1,12 +1,13 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Install;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
-/// The mod catalog database, used by both the Api (the source of truth) and the phone (its local copy). Maps the
-/// shared models in Mods to SQLite tables; the models themselves stay free of any database attributes, and each entity's
-/// mapping is in its own class in the Configurations directory.
+/// The mod catalog database, used by both the Api (the source of truth) and the phone (its local copy).
+/// Maps the shared models in Mods to SQLite tables; the models themselves stay free of any database attributes, and each entity's mapping is in its own class in
+///  the Configurations directory.
 /// </summary>
 public class ModCatalogDbContext : DbContext
 {

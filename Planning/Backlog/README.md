@@ -37,6 +37,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Tell a file's game file from what is inside the bundle](game-file-from-bundle-contents.md) | Done (2026-10-22): a file goes to the game path its bundle names, on the details page and in the import (which also splits dumps by the bundles' own names and leaves unusable files out, for the user's approval) |
 | [Create a preview from the bundles for a mod that has none](previews-from-bundles.md) | Done (2026-10-23): the import review creates one for each mod without one, from the whole painting (put together from its prefab and `_tex` bundles), else a layer, the dock card or the background |
 | [Split by type as a step of its own in the importer](importer-split-by-type-step.md) | Done (2026-10-28): `BundlePlacer` became `InvalidGameFileFilter`, `MixedTypeModSplitter` and `OrphanPreviewReporter`, run in that order after the recognizers; no change in behaviour |
+| [Keep the phone's install state when its catalog's schema changes](keep-install-state-across-schema-changes.md) | Open, before the first release: a recreated catalog forgets which mods are installed; the install state needs a database of its own or migrations |
 | [A root README for users](readme-for-users.md) | Idea, no priority: the layout is moved (2026-11-05); overview, screenshots and setup for users |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
@@ -62,6 +63,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [The discovery scan only tries the default port](discovery-port-limit.md) | Reviewed; accepted limitation (dialog hint added), UDP beacon if it ever matters |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
 | [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Done (2026-10-16): updated to 10.0.13, which fixes upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008); 30 full test runs without a failure |
+| [A failed revert of an edit hides why the edit failed](failed-edit-revert-hides-cause.md) | Open (2026-11-06): noted from the refactor review, not planned |
 
 ## Done
 

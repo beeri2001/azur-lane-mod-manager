@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Api.Tests.Support;
 
 /// <summary>
-/// A stream that stops at its first read until the test lets it go on: while it waits, the file it carries is "still
-/// being received", without depending on timing. <see cref="ReadingStarted"/> completes when the reader got there.
+/// A stream that stops at its first read until the test lets it go on: while it waits, the file it carries is "still being received", without depending on timing.
+/// <see cref="ReadingStarted"/> completes when the reader got there.
 /// </summary>
 internal sealed class GatedStream : Stream
 {

@@ -3,8 +3,7 @@ using Microsoft.Win32;
 namespace AzurLaneModManager.WindowsStartup;
 
 /// <summary>
-/// An entry that starts a program when the current user signs in to Windows: a value under the user's "Run" registry
-/// key, holding the program's quoted path.
+/// An entry that starts a program when the current user signs in to Windows: a value under the user's "Run" registry key, holding the program's quoted path.
 /// </summary>
 public sealed class WindowsStartupEntry
 {
@@ -34,8 +33,8 @@ public sealed class WindowsStartupEntry
     }
 
     /// <summary>
-    /// Whether the entry is there and starts this program. An entry that starts the program from another place (a copy
-    /// that was moved) does not count, and registering replaces it.
+    /// Whether the entry is there and starts this program.
+    /// An entry that starts the program from another place (a copy that was moved) does not count, and registering replaces it.
     /// </summary>
     public bool IsRegistered()
     {

@@ -1,3 +1,4 @@
+using AzurLaneModManager.Bundles.Pictures;
 using AzurLaneModManager.Tests.Support;
 using StbImageSharp;
 

@@ -2,7 +2,7 @@
 
 - **Status:** Done - split into three new projects (`ApiIntegration`, `ModSync`, `ModInstall`)
 - **Origin:** user, 2026-09-27 ("group the MobileApp's services into a couple of sub-directories for cleaner structure, or maybe even add some more projects to split features")
-- **Related:** [shizuku-file-access-plan.md](../../MobileApp) (the `ShizukuAccess` and `Prototyping` projects already split out), [main-form-ui-redesign.md](main-form-ui-redesign.md)
+- **Related:** [`MobileApp.ShizukuAccess`](../../AzurLaneModManager/MobileApp/AzurLaneModManager.MobileApp.ShizukuAccess) (split out before this item, like the `Prototyping` project of that time), [main-form-ui-redesign.md](main-form-ui-redesign.md)
 
 ## What
 

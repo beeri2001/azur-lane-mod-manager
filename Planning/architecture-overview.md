@@ -49,10 +49,11 @@ an emulator that is the host computer), and when mDNS has found nothing within a
 multicast) it also asks the other addresses of its own subnet; a typed address remains as a last resort. Details in
 [api.md](api.md).
 
-What discovery reports is platform-neutral, in `AzurLaneModManager.ApiContract.Discovery` (since 2026-10-07): `IApiDiscovery`
-(its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the `ApiDiscoveryStateChanged` event. What
-both apps search with is in `AzurLaneModManager.ApiSearch` (since 2026-10-16; not in `ApiContract`, which the Api
-references too): `ApiAddressParser` (a typed address), `ApiIdentityChecker` (whether an address answers like the Api),
+What discovery reports is platform-neutral, in `AzurLaneModManager.ApiSearch` (since 2026-11-05; before in
+`ApiContract`): `IApiDiscovery` (its state and the Api it found), `DiscoveredApi`, `ApiDiscoveryState` and the
+`ApiDiscoveryStateChanged` event. Only what the Api advertises (the service type and the default port, `ApiDiscovery`)
+stays in `ApiContract.Discovery`, which the Api references too. What both apps search with is in the same project
+(since 2026-10-16): `ApiAddressParser` (a typed address), `ApiIdentityChecker` (whether an address answers like the Api),
 `SavedApiAddress` and `ApiSearchState` (the state of a search, published in order). The Android search (`MobileApiDiscovery` in `MobileApp.ApiIntegration`) and
 the desktop's (`DesktopApiDiscovery` in `DesktopApp.ApiIntegration`, which also starts the Api shipped with the desktop
 app; see [desktop-app.md](desktop-app.md)) implement `IApiDiscovery`, and the sync only knows the interface.

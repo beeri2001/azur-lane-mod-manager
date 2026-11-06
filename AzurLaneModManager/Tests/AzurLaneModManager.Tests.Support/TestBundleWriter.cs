@@ -5,10 +5,9 @@ using AssetsTools.NET;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// Writes a small Unity bundle for the tests, with no game files involved: the UnityFS container (format 8) holding one
-/// Unity file (version 22, with type trees). The file holds an AssetBundle object (id 1) with the fields the bundle
-/// reader uses, any further <see cref="Objects"/>, and refers to the <see cref="Externals"/>; with
-/// <see cref="StreamedData"/>, the bundle also holds the file's resource part (".resS"), as Unity stores large textures.
+/// Writes a small Unity bundle for the tests, with no game files involved: the UnityFS container (format 8) holding one Unity file (version 22, with type trees).
+/// The file holds an AssetBundle object (id 1) with the fields the bundle reader uses, any further <see cref="Objects"/>, and refers to the
+///  <see cref="Externals"/>; with <see cref="StreamedData"/>, the bundle also holds the file's resource part (".resS"), as Unity stores large textures.
 /// The bundle is written uncompressed, or packed by the library as LZ4 or LZMA.
 /// </summary>
 public sealed class TestBundleWriter
@@ -75,8 +74,7 @@ public sealed class TestBundleWriter
         return path;
     }
 
-    // The container: header, the block and directory information (uncompressed, right after the header), one block that
-    // holds the Unity file and the resource part after it.
+    // The container: header, the block and directory information (uncompressed, right after the header), one block that holds the Unity file and the resource part after it.
     private byte[] BuildBundle(byte[] unityFile)
     {
         byte[] streamedData = StreamedData ?? [];
@@ -123,8 +121,8 @@ public sealed class TestBundleWriter
         return bundle;
     }
 
-    // A Unity file of version 22: the header (big-endian), then the metadata and the objects (little-endian). Each object
-    // has a type of its own.
+    // A Unity file of version 22: the header (big-endian), then the metadata and the objects (little-endian).
+    // Each object has a type of its own.
     private byte[] BuildUnityFile()
     {
         List<TestObject> objects = [new TestObject(ClassId, 1, BuildAssetBundle()), .. Objects];
@@ -194,8 +192,7 @@ public sealed class TestBundleWriter
         return file.ToArray();
     }
 
-    // The fields the identity reader uses: m_Name, m_Container (string to AssetInfo), m_AssetBundleName and
-    // m_Dependencies.
+    // The fields the identity reader uses: m_Name, m_Container (string to AssetInfo), m_AssetBundleName and m_Dependencies.
     private TestField BuildAssetBundle()
     {
         IEnumerable<TestField> containerQuery =

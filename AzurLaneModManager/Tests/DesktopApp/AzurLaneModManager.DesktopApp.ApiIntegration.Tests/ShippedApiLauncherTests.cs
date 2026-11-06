@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;

@@ -3,10 +3,20 @@ using AzurLaneModManager.Api.Networking;
 
 const string FirewallCommand = "firewall";
 
-// Only "--key=value" settings go to the web host; the firewall command is read further down. (The import and remove
-// commands for test catalogs are in AzurLaneModManager.Api.PrototypingApp.)
-string[] settingArguments = args.Where(argument => argument.StartsWith("--")).ToArray();
-string[] commandArguments = args.Where(argument => !argument.StartsWith("--")).ToArray();
+// Only "--key=value" settings go to the web host; the firewall command is read further down.
+// (The import and remove commands for test catalogs are in AzurLaneModManager.Api.PrototypingApp.)
+IEnumerable<string> settingArgumentQuery =
+    from argument in args
+    where argument.StartsWith("--")
+    select argument;
+
+IEnumerable<string> commandArgumentQuery =
+    from argument in args
+    where !argument.StartsWith("--")
+    select argument;
+
+string[] settingArguments = settingArgumentQuery.ToArray();
+string[] commandArguments = commandArgumentQuery.ToArray();
 
 await using ApiServer server = ApiServer.Factory.Create(settingArguments);
 

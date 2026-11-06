@@ -18,8 +18,7 @@ public sealed class ApiAddressParserTests
         Assert.Equal(new Uri(expected), baseUri);
     }
 
-    // Only a colon between the host and the path is a port: not one in the path, the user name and password, or an
-    // IPv6 address.
+    // Only a colon between the host and the path is a port: not one in the path, the user name and password, or an IPv6 address.
     [Theory]
     [InlineData("raspberrypi.local:", "http://raspberrypi.local:5050/")]
     [InlineData("http://raspberrypi.local/a:b", "http://raspberrypi.local:5050/")]

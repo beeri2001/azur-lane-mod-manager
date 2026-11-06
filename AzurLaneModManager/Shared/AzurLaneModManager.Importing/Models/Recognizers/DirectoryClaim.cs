@@ -4,10 +4,10 @@ using AzurLaneModManager.Importing.Recognizers;
 namespace AzurLaneModManager.Importing.Models.Recognizers;
 
 /// <summary>
-/// One directory while the recognizers look at it: which of its direct subdirectories and files are claimed so far. A
-/// claimed subdirectory is taken as a whole, with everything under it. What no recognizer claims is handled by the
-/// planner afterwards: files get an issue, and every unclaimed subdirectory gets a claim of its own and is looked at in
-/// the same way.
+/// One directory while the recognizers look at it: which of its direct subdirectories and files are claimed so far.
+/// A claimed subdirectory is taken as a whole, with everything under it.
+/// What no recognizer claims is handled by the planner afterwards: files get an issue, and every unclaimed subdirectory gets a claim of its own and is looked at in
+///  the same way.
 /// </summary>
 internal sealed class DirectoryClaim
 {
@@ -71,8 +71,7 @@ internal sealed class DirectoryClaim
     }
 
     /// <summary>
-    /// Claims every subdirectory and every file except the bundles directly in the directory, which are left for the
-    /// <see cref="LooseBundleRecognizer"/>.
+    /// Claims every subdirectory and every file except the bundles directly in the directory, which are left for the <see cref="LooseBundleRecognizer"/>.
     /// </summary>
     internal void ClaimAllButBundles()
     {

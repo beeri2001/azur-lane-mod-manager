@@ -14,8 +14,7 @@ public enum AppProcessActivities
     HasActivities = 10,
 
     /// <summary>
-    /// The process has no activities: Android started it in the background (for a broadcast or a scheduled job of the
-    /// app's own) and the app was never opened in it.
+    /// The process has no activities: Android started it in the background (for a broadcast or a scheduled job of the app's own) and the app was never opened in it.
     /// </summary>
     NoActivities = 11,
 

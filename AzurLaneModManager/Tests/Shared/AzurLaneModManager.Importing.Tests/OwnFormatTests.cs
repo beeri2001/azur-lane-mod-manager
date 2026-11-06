@@ -5,14 +5,17 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.MetadataFiles;
+using AzurLaneModManager.Mods.Previews;
+using AzurLaneModManager.Mods.Validation;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Mods exported in the suite's own format, a directory with the metadata file mod-metadata.almm.json in its root, which
-/// the importer recognizes and checks before any other layout: the mod is what the file says, and every other file in
-/// the directory is left out.
+/// Mods exported in the suite's own format, a directory with the metadata file mod-metadata.almm.json in its root, which the importer recognizes and checks before
+///  any other layout: the mod is what the file says, and every other file in the directory is left out.
 /// </summary>
 public sealed class OwnFormatTests
 {
@@ -79,8 +82,8 @@ public sealed class OwnFormatTests
         Assert.Equal((0.25, 0.75, 1.5, 2.0), (draft.PreviewPlacement.CardCenterX, draft.PreviewPlacement.CardCenterY, draft.PreviewPlacement.CardZoom, draft.PreviewPlacement.DetailsZoom));
     }
 
-    // The export writes a mod's unused files into its "unused" directory and lists them (user, 2026-10-28): they come
-    // back at their own paths. A file the metadata file does not list is kept too, at its path in the mod's directory.
+    // The export writes a mod's unused files into its "unused" directory and lists them (user, 2026-10-28): they come back at their own paths.
+    // A file the metadata file does not list is kept too, at its path in the mod's directory.
     [Fact]
     public async Task AnExportedModGetsItsUnusedFilesBack()
     {
@@ -115,8 +118,8 @@ public sealed class OwnFormatTests
         issues);
     }
 
-    // The user decided (2026-10-28): the type and the animation follow from the files, also in the suite's own format;
-    // the tags are the user's own words, and stay as the metadata file has them.
+    // The user decided (2026-10-28): the type and the animation follow from the files, also in the suite's own format; the tags are the user's own words, and stay as
+    //  the metadata file has them.
     [Fact]
     public async Task AnExportedModsTypeAndAnimationFollowFromItsFiles()
     {
@@ -192,8 +195,7 @@ public sealed class OwnFormatTests
         Assert.Empty(plan.Issues);
     }
 
-    // The user decided (2026-10-20): a listed file that is missing is left out, one that changed is uploaded as it is now,
-    // and either asks for the user's check.
+    // The user decided (2026-10-20): a listed file that is missing is left out, one that changed is uploaded as it is now, and either asks for the user's check.
     [Fact]
     public async Task WhatChangedSinceTheExportIsAReasonForACheck()
     {
@@ -260,8 +262,7 @@ public sealed class OwnFormatTests
         Assert.Equal(ModReviewState.Ready, stateAfter);
     }
 
-    // Nothing is taken from a metadata file that cannot be read or lists the files wrongly, and the importer does not
-    // look for a mod in the directory another way.
+    // Nothing is taken from a metadata file that cannot be read or lists the files wrongly, and the importer does not look for a mod in the directory another way.
     [Fact]
     public async Task ABrokenMetadataFileMakesItsDirectoryAnInvalidMod()
     {

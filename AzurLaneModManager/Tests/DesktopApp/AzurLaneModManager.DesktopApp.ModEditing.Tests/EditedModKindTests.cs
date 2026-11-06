@@ -1,5 +1,7 @@
 using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;

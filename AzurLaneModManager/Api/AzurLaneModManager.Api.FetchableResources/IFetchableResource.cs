@@ -1,9 +1,8 @@
 namespace AzurLaneModManager.Api.FetchableResources;
 
 /// <summary>
-/// One file of the repository's FetchableResources directory, and the feature that takes it in. Register an
-/// implementation as an <see cref="IFetchableResource"/> service, and <see cref="FetchableResourceRefresher"/> fetches it
-/// with the others.
+/// One file of the repository's FetchableResources directory, and the feature that takes it in.
+/// Register an implementation as an <see cref="IFetchableResource"/> service, and <see cref="FetchableResourceRefresher"/> fetches it with the others.
 /// </summary>
 public interface IFetchableResource
 {

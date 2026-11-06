@@ -4,8 +4,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>
-/// One job in the progress window, or only its bar in the minimised pill. A new entry grows from no height to its full
-/// height, and an entry that leaves shrinks back to nothing, so the entries around it move smoothly instead of jumping.
+/// One job in the progress window, or only its bar in the minimised pill.
+/// A new entry grows from no height to its full height, and an entry that leaves shrinks back to nothing, so the entries around it move smoothly instead of jumping.
 /// Its bar glides to each new value.
 /// </summary>
 public partial class ProgressEntryView : ContentView
@@ -19,8 +19,7 @@ public partial class ProgressEntryView : ContentView
     private bool _isWaitingToGrow;
 
     /// <summary>
-    /// Whether the job's title and count show above its bar and what it works on below it (the default); the minimised
-    /// pill shows only the bar.
+    /// Whether the job's title and count show above its bar and what it works on below it (the default); the minimised pill shows only the bar.
     /// </summary>
     public bool ShowsDetails
     {

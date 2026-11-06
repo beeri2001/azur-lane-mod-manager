@@ -1,15 +1,15 @@
 using System.Text.Json;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
-/// The uploads a mod server holds as drafts that were never committed (an upload the app could not finish, or one that was
-/// stopped): lists them, but for the drafts of an upload that runs now and those a failed upload kept on this PC goes on
-/// with, and drops them. Publishes <see cref="UnfinishedUploadsChanged"/> when one is dropped.
+/// The uploads a mod server holds as drafts that were never committed (an upload the app could not finish, or one that was stopped): lists them, but for the drafts
+///  of an upload that runs now and those a failed upload kept on this PC goes on with, and drops them.
+/// Publishes <see cref="UnfinishedUploadsChanged"/> when one is dropped.
 /// </summary>
 public sealed class UnfinishedUploadService
 {
@@ -28,16 +28,14 @@ public sealed class UnfinishedUploadService
     }
 
     /// <summary>
-    /// The unfinished uploads on <paramref name="api"/>, the one active last first: not the drafts of the failed uploads
-    /// kept on this PC, which are uploaded again from there.
+    /// The unfinished uploads on <paramref name="api"/>, the one active last first: not the drafts of the failed uploads kept on this PC, which are uploaded again from there.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
     /// <exception cref="JsonException">The answer was not a list of drafts.</exception>
     public async Task<IReadOnlyList<ModDraft>> GetUnfinishedUploadsAsync(DiscoveredApi api)
     {
-        // An upload that ends while the drafts are read may have committed its draft by then, so a draft of an upload that
-        // ran when the read started stays out too.
+        // An upload that ends while the drafts are read may have committed its draft by then, so a draft of an upload that ran when the read started stays out too.
         HashSet<Guid> uploadingBeforeReading;
         lock (_lock)
             uploadingBeforeReading = new HashSet<Guid>(_uploadingDraftIds);
@@ -60,9 +58,9 @@ public sealed class UnfinishedUploadService
     }
 
     /// <summary>
-    /// Drop the draft with <paramref name="draftId"/> from <paramref name="api"/>: the mod server deletes what had arrived,
-    /// and its name is free again. A draft that is gone already counts as dropped. Returns false when the mod server did not
-    /// drop it (it could not be reached, or the draft is being committed).
+    /// Drop the draft with <paramref name="draftId"/> from <paramref name="api"/>: the mod server deletes what had arrived, and its name is free again.
+    /// A draft that is gone already counts as dropped.
+    /// Returns false when the mod server did not drop it (it could not be reached, or the draft is being committed).
     /// </summary>
     public async Task<bool> TryDropAsync(DiscoveredApi api, Guid draftId)
     {
@@ -83,8 +81,7 @@ public sealed class UnfinishedUploadService
     }
 
     /// <summary>
-    /// An upload is about to start the draft with <paramref name="draftId"/>: it is not listed until
-    /// <see cref="EndUpload"/>.
+    /// An upload is about to start the draft with <paramref name="draftId"/>: it is not listed until <see cref="EndUpload"/>.
     /// </summary>
     public void BeginUpload(Guid draftId)
     {

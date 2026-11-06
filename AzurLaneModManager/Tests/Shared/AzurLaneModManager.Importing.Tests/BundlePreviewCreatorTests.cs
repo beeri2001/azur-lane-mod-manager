@@ -1,4 +1,6 @@
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
+using AzurLaneModManager.Bundles.Paintings;
+using AzurLaneModManager.Bundles.Pictures;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;
 using AzurLaneModManager.Importing.Planning;
@@ -8,8 +10,8 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A preview created from a mod's bundles, for a mod without one (user, 2026-10-22): the whole painting, or else the
-/// largest painting layer alone, or else the dock card, or for a loading or login screen its background; otherwise none.
+/// A preview created from a mod's bundles, for a mod without one (user, 2026-10-22): the whole painting, or else the largest painting layer alone, or else the dock
+///  card, or for a loading or login screen its background; otherwise none.
 /// </summary>
 public sealed class BundlePreviewCreatorTests
 {

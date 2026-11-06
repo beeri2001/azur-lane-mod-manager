@@ -72,7 +72,7 @@ installed (byte for byte, written by Shizuku as root) and uninstalled from its c
 
 The sync is covered since 2026-10-07 (`AzurLaneModManager.MobileApp.ModSync.Tests`, 25 tests,
 [task plan](../Tasks/tests-mod-sync.md)). The ModSync project became plain `net10.0` for it: discovery is reached through
-`IApiDiscovery` (in `AzurLaneModManager.ApiContract.Discovery`), the app gives the sync its `HttpClient`, and the sync reports
+`IApiDiscovery` (now in `AzurLaneModManager.ApiSearch`), the app gives the sync its `HttpClient`, and the sync reports
 facts (`ModSyncStatus`) instead of text. The tests run the real `ModSyncService` against the real Api in-process
 (`ApiTestHost`), with the phone's catalog and its copy of the mods in temporary directories, discovery faked, and a
 `FaultInjectingHandler` between the two that breaks the requests a test names (an error status, an unreachable Api as

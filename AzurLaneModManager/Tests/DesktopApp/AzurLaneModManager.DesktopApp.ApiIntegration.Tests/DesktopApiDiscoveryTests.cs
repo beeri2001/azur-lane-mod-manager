@@ -1,6 +1,6 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Settings;

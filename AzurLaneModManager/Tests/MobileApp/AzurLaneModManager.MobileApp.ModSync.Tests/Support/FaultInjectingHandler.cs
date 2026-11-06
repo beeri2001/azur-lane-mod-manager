@@ -3,15 +3,16 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 
 /// <summary>
-/// Sits between the sync and the in-process Api, records every request, and breaks the requests the test names: per
-/// request path it can answer a status of its own, fail as if the Api were unreachable, change a file's bytes, cut a
-/// download off halfway, or hold one request until the test releases it. It can also change the mod list the Api
-/// answers. The faults stay until <see cref="ClearFaults"/>; a hold applies to the next request only.
+/// Sits between the sync and the in-process Api, records every request, and breaks the requests the test names: per request path it can answer a status of its own,
+///  fail as if the Api were unreachable, change a file's bytes, cut a download off halfway, or hold one request until the test releases it.
+/// It can also change the mod list the Api answers.
+/// The faults stay until <see cref="ClearFaults"/>; a hold applies to the next request only.
 /// </summary>
 internal sealed class FaultInjectingHandler : DelegatingHandler
 {

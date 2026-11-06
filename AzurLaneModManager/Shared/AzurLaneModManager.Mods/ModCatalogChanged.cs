@@ -3,8 +3,9 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.Mods;
 
 /// <summary>
-/// A sync just changed the local mod catalog. Published once the catalog has been updated, before the sync's files are
-/// downloaded, since these changes already happened at that point regardless of how the download goes.
+/// A sync just changed the local mod catalog.
+/// Published once the catalog has been updated, before the sync's files are downloaded, since these changes already happened at that point regardless of how the
+///  download goes.
 /// </summary>
 public sealed class ModCatalogChanged : AppEvent
 {

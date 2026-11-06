@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
+using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;
@@ -9,8 +10,9 @@ public sealed class ModMetadataFileTests
     private const string LivePath = "AssetBundles/live2d/beierfasite_2";
     private const string PaintingPath = "AssetBundles/painting/beierfasite_2_tex";
 
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
     private readonly ModMetadataFileWriter _writer = new ModMetadataFileWriter();
-    private readonly ModMetadataFileReader _reader = new ModMetadataFileReader();
+    private readonly ModMetadataFileReader _reader = new ModMetadataFileReader(new ModDirectoryLayout());
 
     [Fact]
     public async Task AWrittenFileIsReadBackWithEverythingItHolds()
@@ -54,8 +56,8 @@ public sealed class ModMetadataFileTests
         mod.Files.Add(CreateFile("AssetBundles/paintingface/beierfasite_2", [1, 2]));
         await _writer.WriteAsync(directory.Path, ModMetadataFile.Factory.ForMod(mod, null), TestContext.Current.CancellationToken);
         // The same size with other bytes, and a shorter file.
-        File.WriteAllBytes(Path.Combine(directory.Path, ModDirectoryLayout.GetRelativeFilePath(LivePath)), [7, 7]);
-        File.WriteAllBytes(Path.Combine(directory.Path, ModDirectoryLayout.GetRelativeFilePath(PaintingPath)), [4]);
+        File.WriteAllBytes(Path.Combine(directory.Path, _modDirectoryLayout.GetRelativeFilePath(LivePath)), [7, 7]);
+        File.WriteAllBytes(Path.Combine(directory.Path, _modDirectoryLayout.GetRelativeFilePath(PaintingPath)), [4]);
 
         ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
@@ -256,7 +258,7 @@ public sealed class ModMetadataFileTests
     }
 
     // A mod with two game files, written into the directory at their places.
-    private static Mod WriteMod(string directory)
+    private Mod WriteMod(string directory)
     {
         Mod mod = new Mod
         {
@@ -282,9 +284,9 @@ public sealed class ModMetadataFileTests
     private static ModFile CreateFile(string targetPath, byte[] content) =>
         new ModFile { Id = Guid.NewGuid(), TargetPath = targetPath, ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)), ContentLength = content.Length };
 
-    private static void WriteFile(string directory, string targetPath, byte[] content)
+    private void WriteFile(string directory, string targetPath, byte[] content)
     {
-        string path = Path.Combine(directory, ModDirectoryLayout.GetRelativeFilePath(targetPath));
+        string path = Path.Combine(directory, _modDirectoryLayout.GetRelativeFilePath(targetPath));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, content);
     }

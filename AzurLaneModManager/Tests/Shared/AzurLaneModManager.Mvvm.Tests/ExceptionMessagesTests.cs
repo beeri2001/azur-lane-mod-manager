@@ -14,7 +14,18 @@ public sealed class ExceptionMessagesTests
         Assert.Equal("Fixed text.", messages.Describe(new FirstException()));
         Assert.Equal("Detail: abc", messages.Describe(new SecondException("abc")));
         Assert.Equal("Something went wrong.", messages.Describe(new InvalidOperationException()));
-        Assert.Equal("Something went wrong.", messages.Describe(new SecondExceptionSubclass("abc")));
+        Assert.Equal("Detail: abc", messages.Describe(new SecondExceptionSubclass("abc")));
+    }
+
+    [Fact]
+    public void AnExceptionWithoutAnEntryOfItsOwnGetsTheClosestBaseTypesText()
+    {
+        ExceptionMessages messages = new ExceptionMessages("Something went wrong.")
+            .Add<FileNotFoundException>("Missing.")
+            .Add<IOException>("Unusable.");
+
+        Assert.Equal("Missing.", messages.Describe(new FileNotFoundException()));
+        Assert.Equal("Unusable.", messages.Describe(new EndOfStreamException()));
     }
 
     private sealed class FirstException : Exception

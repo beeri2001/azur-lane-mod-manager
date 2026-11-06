@@ -8,9 +8,8 @@ using Microsoft.AspNetCore.Connections;
 namespace AzurLaneModManager.Api.Tray;
 
 /// <summary>
-/// The tray program: runs the Api in this process and shows its state as a tray icon. A double-click on the icon opens
-/// the desktop app; its menu opens the desktop app, switches starting with Windows, and stops the Api (which ends the
-/// program).
+/// The tray program: runs the Api in this process and shows its state as a tray icon.
+/// A double-click on the icon opens the desktop app; its menu opens the desktop app, switches starting with Windows, and stops the Api (which ends the program).
 /// </summary>
 public sealed class TrayApplicationContext : ApplicationContext
 {
@@ -56,15 +55,15 @@ public sealed class TrayApplicationContext : ApplicationContext
         };
         _notifyIcon.DoubleClick += OnOpenDesktopAppClicked;
 
-        // Creating the menu (a control) installed the message loop's context; the Api starts off that thread and reports
-        // back through it.
+        // Creating the menu (a control) installed the message loop's context; the Api starts off that thread and reports back through it.
         _uiContext = SynchronizationContext.Current
             ?? throw new InvalidOperationException("The tray program needs a Windows Forms message loop.");
         _startTask = Task.Run(StartServerAsync);
     }
 
     /// <summary>
-    /// Stop the Api and release it, once the program's message loop has ended. Nothing happens when it never started.
+    /// Stop the Api and release it, once the program's message loop has ended.
+    /// Nothing happens when it never started.
     /// </summary>
     public async Task ShutDownServerAsync()
     {

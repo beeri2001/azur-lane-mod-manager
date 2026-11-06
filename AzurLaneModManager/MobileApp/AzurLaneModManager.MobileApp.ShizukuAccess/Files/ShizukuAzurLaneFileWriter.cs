@@ -34,8 +34,8 @@ public sealed class ShizukuAzurLaneFileWriter : IAzurLaneFileWriter
         string allowedPath = _pathGuard.ValidateForChange(path);
         string temporaryPath = allowedPath + TemporaryFileSuffix;
 
-        // Only one write to a given path may run at a time; a second concurrent write to the same path would
-        // otherwise race the first one for the same temporary file and for which one lands last.
+        // Only one write to a given path may run at a time; a second concurrent write to the same path would otherwise race the first one for the same temporary file and
+        //  for which one lands last.
         ClaimPathForWriting(allowedPath);
 
         try
@@ -46,9 +46,9 @@ public sealed class ShizukuAzurLaneFileWriter : IAzurLaneFileWriter
 
             try
             {
-                // The content goes to a temporary file first and is moved over the real file only when it is complete,
-                // so a failed or cancelled write never leaves a half-written file at the real path. The path is passed
-                // to the shell as an argument ($1), never as part of the command text.
+                // The content goes to a temporary file first and is moved over the real file only when it is complete, so a failed or cancelled write never leaves a
+                //  half-written file at the real path.
+                // The path is passed to the shell as an argument ($1), never as part of the command text.
                 ShizukuCommandResult writeResult = await _executor.ExecuteAsync(WriteTemporaryFileAsync);
                 if (writeResult.ExitCode != 0)
                     throw ShizukuCommandFailure.ToException(allowedPath, "write", writeResult);
@@ -79,10 +79,9 @@ public sealed class ShizukuAzurLaneFileWriter : IAzurLaneFileWriter
     {
         string allowedPath = _pathGuard.ValidateForChange(path);
 
-        // Deleting is idempotent: the desired end state is "this path does not exist", so if it is already gone
-        // (never existed, already deleted, or removed by something else concurrently) that counts as success,
-        // not a failure. A non-empty directory with recursive false is still refused; that is a real conflict,
-        // not an already-achieved end state.
+        // Deleting is idempotent: the desired end state is "this path does not exist", so if it is already gone (never existed, already deleted, or removed by something
+        //  else concurrently) that counts as success, not a failure.
+        // A non-empty directory with recursive false is still refused; that is a real conflict, not an already-achieved end state.
         if (!await _fileReader.ExistsAsync(allowedPath, cancellationToken))
             return;
 
@@ -100,8 +99,7 @@ public sealed class ShizukuAzurLaneFileWriter : IAzurLaneFileWriter
         }
         catch (AzurLaneFileNotFoundException)
         {
-            // Something else deleted it between the check above and this command; the end state we wanted
-            // (the path is gone) is already true.
+            // Something else deleted it between the check above and this command; the end state we wanted (the path is gone) is already true.
         }
 
         Task<ShizukuCommandResult> DeleteCommandAsync() =>
@@ -112,8 +110,8 @@ public sealed class ShizukuAzurLaneFileWriter : IAzurLaneFileWriter
     {
         string allowedPath = _pathGuard.ValidateForChange(path);
 
-        // Idempotent for the same reason as DeleteAsync: "mkdir -p" succeeds when the directory already exists
-        // (unlike a plain "mkdir", which differs between devices), so the desired end state is reached either way.
+        // Idempotent for the same reason as DeleteAsync: "mkdir -p" succeeds when the directory already exists (unlike a plain "mkdir", which differs between devices), so
+        //  the desired end state is reached either way.
         ShizukuCommandResult result = await _executor.ExecuteAsync(CreateDirectoryCommandAsync);
         if (result.ExitCode != 0)
             throw ShizukuCommandFailure.ToException(allowedPath, "create directory", result);

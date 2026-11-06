@@ -2,8 +2,8 @@ namespace AzurLaneModManager.Databases;
 
 /// <summary>
 /// Every kind of database of the apps, with the version of its tables, kept together so they are raised in one place.
-/// Raise a version whenever its tables change shape, also through a type of another project they store (a database with
-/// another version is recreated or refused, see <see cref="SqliteDatabase{TContext}"/>, as there are no migrations yet).
+/// Raise a version whenever its tables change shape, also through a type of another project they store (a database with another version is recreated or refused,
+///  see <see cref="SqliteDatabase{TContext}"/>, as there are no migrations yet).
 /// Each database's tests record its tables with their version and fail when the tables change without a new one.
 /// </summary>
 public static class DatabaseSchemas
@@ -44,8 +44,7 @@ public static class DatabaseSchemas
     public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 11);
 
     /// <summary>
-    /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy
-    /// of the Api's.
+    /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy of the Api's.
     /// <list type="bullet">
     /// <item>1: first version.</item>
     /// <item>2: what a skin has, and its main painting key.</item>

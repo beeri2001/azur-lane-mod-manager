@@ -123,8 +123,8 @@ public sealed class ShipCatalogStoreTests
     private static ShipData BuildData(string version, params Ship[] ships) =>
         new ShipData { Version = version, Ships = ships.ToList() };
 
-    // A ship whose first painting key is its default skin. The skins are handed over last first, so the order they are
-    // read back in comes from the store.
+    // A ship whose first painting key is its default skin.
+    // The skins are handed over last first, so the order they are read back in comes from the store.
     private static Ship BuildShip(int id, params string[] paintingKeys)
     {
         IEnumerable<ShipSkin> skins =

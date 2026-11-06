@@ -1,6 +1,9 @@
 using System.Security;
 using System.Windows.Input;
-using AzurLaneModManager.DesktopApp.ApiIntegration;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
+using AzurLaneModManager.DesktopApp.ViewModels.Home;
+using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
@@ -11,8 +14,11 @@ using AzurLaneModManager.WindowsStartup;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// The settings. Appearance: the theme. The mod server: where it stands, its address, and whether it starts with
-/// Windows. Library: the maintenance. About: the credits.
+/// The settings.
+/// Appearance: the theme.
+/// The mod server: where it stands, its address, and whether it starts with Windows.
+/// Library: the maintenance.
+/// About: the credits.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -81,8 +87,8 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Read again what can change outside the page: the tray program's menu also switches starting with Windows, and the
-    /// mod server's library gets or loses leftover directories.
+    /// Read again what can change outside the page: the tray program's menu also switches starting with Windows, and the mod server's library gets or loses leftover
+    ///  directories.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
@@ -122,10 +128,10 @@ public sealed class SettingsViewModel : ViewModelBase
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
         Maintenance = maintenance;
-        AppearingCommand = CreateAsyncCommand("Showing the settings", AppearAsync);
-        EnterServerAddressCommand = CreateAsyncCommand("Entering the server address", EnterServerAddressAsync);
-        ToggleStartWithWindowsCommand = CreateAsyncCommand("Switching starting with Windows", ToggleStartWithWindowsAsync);
-        OpenCreditsCommand = CreateAsyncCommand("Opening the credits", navigationService.PushAsync<CreditsViewModel>);
+        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, AppearAsync);
+        EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
+        ToggleStartWithWindowsCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.SwitchStartWithWindows, ToggleStartWithWindowsAsync);
+        OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
 
         Refresh();
     }

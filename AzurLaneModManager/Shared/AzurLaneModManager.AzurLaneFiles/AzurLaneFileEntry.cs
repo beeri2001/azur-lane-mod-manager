@@ -21,7 +21,8 @@ public sealed record AzurLaneFileEntry
     public bool IsDirectory { get; }
 
     /// <summary>
-    /// Size in bytes. Only meaningful for files.
+    /// Size in bytes.
+    /// Only meaningful for files.
     /// </summary>
     public long Length { get; }
 

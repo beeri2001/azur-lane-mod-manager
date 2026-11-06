@@ -9,14 +9,13 @@ using AzurLaneModManager.ApiSearch;
 namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
 /// <summary>
-/// Finds the Api on the local network by itself: the Api advertises an mDNS/DNS-SD service and Android's
-/// <see cref="NsdManager"/> browses for it. A found service is only accepted after the address answered like the Api, and
-/// an Api built from another commit is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
+/// Finds the Api on the local network by itself: the Api advertises an mDNS/DNS-SD service and Android's <see cref="NsdManager"/> browses for it.
+/// A found service is only accepted after the address answered like the Api, and an Api built from another commit is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
 /// </summary>
 public sealed class MobileApiDiscovery : IApiDiscovery
 {
-    // A few at a time: every address that does not answer ends in an exception, and hundreds of those at once starve the
-    // thread pool, which made the rest of the app (the mod library's database read) wait seconds for a thread.
+    // A few at a time: every address that does not answer ends in an exception, and hundreds of those at once starve the thread pool, which made the rest of the app
+    //  (the mod library's database read) wait seconds for a thread.
     private const int ScanParallelism = 16;
 
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(20);
@@ -35,8 +34,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     private readonly Queue<NsdServiceInfo> _servicesToResolve = new();
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
-    // The search in which an Api of another build answered; it ends as the other version when no Api of the app's own
-    // build answers before it gives up.
+    // The search in which an Api of another build answered; it ends as the other version when no Api of the app's own build answers before it gives up.
     private int _otherBuildSearchId = -1;
 
     public MobileApiDiscovery(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker, ApiBuildChecker buildChecker)
@@ -55,8 +53,9 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     public DiscoveredApi? Api => _searchState.Api;
 
     /// <summary>
-    /// Start (or restart) looking for the Api. Gives up after a while: with <see cref="ApiDiscoveryState.OtherVersion"/>
-    /// when only Apis of another build answered, otherwise with <see cref="ApiDiscoveryState.NotFound"/>.
+    /// Start (or restart) looking for the Api.
+    /// Gives up after a while: with <see cref="ApiDiscoveryState.OtherVersion"/> when only Apis of another build answered, otherwise with
+    ///  <see cref="ApiDiscoveryState.NotFound"/>.
     /// </summary>
     public void Start()
     {
@@ -64,8 +63,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
         lock (_lock)
         {
-            // A Start that came after this one (or a typed address) overtook it already. The discovery of the search before
-            // may still run, when the typed address came in between and found nothing of this search's to stop.
+            // A Start that came after this one (or a typed address) overtook it already.
+            // The discovery of the search before may still run, when the typed address came in between and found nothing of this search's to stop.
             if (!_searchState.IsCurrent(searchId))
             {
                 StopFinishedDiscovery();
@@ -86,7 +85,47 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         RunInBackground(() => GiveUpAfterTimeoutAsync(searchId), "Giving up the search");
     }
 
-    // Starts work that nobody waits for. A failure is logged, and does not disappear with the task.
+    /// <summary>
+    /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:5050"), for networks where the automatic search cannot work.
+    /// The address is remembered when it answers like the Api.
+    /// Returns whether it did; an Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
+    /// </summary>
+    public async Task<bool> UseAddressAsync(string address)
+    {
+        // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
+        Uri? baseUri = await _savedAddress.TryUseAsync(address, ApiIdentityChecker.DefaultTimeout);
+        if (baseUri is null)
+        {
+            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"The typed address '{address}' is not an address that answered like the Api.");
+            return false;
+        }
+
+        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, ApiIdentityChecker.DefaultTimeout);
+        if (buildMatch == ApiBuildMatch.NoAnswer)
+            return false;
+
+        if (buildMatch == ApiBuildMatch.OtherBuild)
+            _searchState.ReportOtherVersion();
+        else
+            _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
+
+        OnFound(AppIdentity.Name, baseUri, $"typed address, {buildMatch}");
+        return true;
+    }
+
+    /// <summary>
+    /// The address the user typed in last time, when there is one.
+    /// </summary>
+    public string? SavedAddress => _savedAddress.Saved;
+
+    /// <summary>
+    /// Whether <paramref name="baseUri"/> is the address the user typed in.
+    /// </summary>
+    public bool IsSavedAddress(Uri baseUri) =>
+        _savedAddress.IsSaved(baseUri);
+
+    // Starts work that nobody waits for.
+    // A failure is logged, and does not disappear with the task.
     private static void RunInBackground(Func<Task> work, string description)
     {
         Task.Run(WorkOrLogAsync);
@@ -173,8 +212,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             serviceInfo = next;
         }
 
-        // ResolveService is deprecated from Android 34, where RegisterServiceInfoCallback replaces it; the app supports
-        // Android 12 (API 32) and up, so each is used only on the versions that have it.
+        // ResolveService is deprecated from Android 34, where RegisterServiceInfoCallback replaces it; the app supports Android 12 (API 32) and up, so each is used only
+        //  on the versions that have it.
         if (OperatingSystem.IsAndroidVersionAtLeast(34))
             _nsdManager.RegisterServiceInfoCallback(serviceInfo, Android.App.Application.Context.MainExecutor!, new ServiceInfoCallback(this, searchId, _nsdManager));
         else
@@ -197,55 +236,15 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         ResolveNext(searchId);
     }
 
-    /// <summary>
-    /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:5050"), for networks where the
-    /// automatic search cannot work. The address is remembered when it answers like the Api. Returns whether it did; an
-    /// Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
-    /// </summary>
-    public async Task<bool> UseAddressAsync(string address)
-    {
-        // Remembered before the state changes, so whoever hears of the change already reads this address as the saved one.
-        Uri? baseUri = await _savedAddress.TryUseAsync(address, ApiIdentityChecker.DefaultTimeout);
-        if (baseUri is null)
-        {
-            Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"The typed address '{address}' is not an address that answered like the Api.");
-            return false;
-        }
-
-        ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, ApiIdentityChecker.DefaultTimeout);
-        if (buildMatch == ApiBuildMatch.NoAnswer)
-            return false;
-
-        if (buildMatch == ApiBuildMatch.OtherBuild)
-            _searchState.ReportOtherVersion();
-        else
-            _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
-
-        OnFound(AppIdentity.Name, baseUri, $"typed address, {buildMatch}");
-        return true;
-    }
-
-    /// <summary>
-    /// The address the user typed in last time, when there is one.
-    /// </summary>
-    public string? SavedAddress => _savedAddress.Saved;
-
-    /// <summary>
-    /// Whether <paramref name="baseUri"/> is the address the user typed in.
-    /// </summary>
-    public bool IsSavedAddress(Uri baseUri) =>
-        _savedAddress.IsSaved(baseUri);
-
     private async Task TrySavedAddressAsync(int searchId)
     {
         if (await _savedAddress.FindSavedApiAsync(ApiIdentityChecker.DefaultTimeout) is Uri baseUri)
             await SetFoundAsync(searchId, AppIdentity.Name, baseUri, "saved address");
     }
 
-    // Only counts while the search is still the current one; the first answer that counts finishes it, so the others that
-    // arrive after it are ignored. An Api of another build does not finish it: an old one (on another device) must not
-    // keep the app from its own, so it is only noted, for when the search gives up. One that stopped answering since it
-    // was found does not count.
+    // Only counts while the search is still the current one; the first answer that counts finishes it, so the others that arrive after it are ignored.
+    // An Api of another build does not finish it: an old one (on another device) must not keep the app from its own, so it is only noted, for when the search gives up.
+    // One that stopped answering since it was found does not count.
     private async Task SetFoundAsync(int searchId, string name, Uri baseUri, string route)
     {
         if (!_searchState.IsCurrent(searchId))
@@ -273,9 +272,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             StopFinishedDiscovery();
     }
 
-    // The first part of the fallback for when mDNS cannot reach the Api (an emulator, or a router that blocks multicast): ask
-    // the gateway at once. On an emulator that is the host computer, and it is only two or three addresses, so there is no
-    // reason to wait for mDNS first.
+    // The first part of the fallback for when mDNS cannot reach the Api (an emulator, or a router that blocks multicast): ask the gateway at once.
+    // On an emulator that is the host computer, and it is only two or three addresses, so there is no reason to wait for mDNS first.
     private Task AskGatewaysAsync(int searchId) =>
         AskAddressesAsync(searchId, GetGatewayAddresses(), "gateway");
 
@@ -295,7 +293,11 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
     private async Task AskAddressesAsync(int searchId, List<string> addresses, string route)
     {
-        List<Uri> candidates = addresses.Select(address => new Uri($"http://{address}:{ApiDiscovery.DefaultPort}")).ToList();
+        IEnumerable<Uri> query =
+            from address in addresses
+            select new Uri($"http://{address}:{ApiDiscovery.DefaultPort}");
+
+        List<Uri> candidates = query.ToList();
 
         using SemaphoreSlim limit = new(ScanParallelism);
         await Task.WhenAll(candidates.Select(AskCandidateAsync));
@@ -399,11 +401,11 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             ? serviceInfo.HostAddresses?.Cast<Java.Net.InetAddress?>() ?? []
             : [serviceInfo.Host];
 
-        return addresses
-            .OfType<Java.Net.Inet4Address>()
-            .Select(address => address.HostAddress)
-            .OfType<string>()
-            .ToList();
+        IEnumerable<string?> query =
+            from address in addresses.OfType<Java.Net.Inet4Address>()
+            select address.HostAddress;
+
+        return query.OfType<string>().ToList();
     }
 
     private async Task VerifyAsync(int searchId, NsdServiceInfo serviceInfo)
@@ -497,8 +499,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         }
     }
 
-    // Resolves a service on Android 34 and up. Android may report the same service again when it changes; only the first
-    // answer counts, after which the callback is unregistered.
+    // Resolves a service on Android 34 and up.
+    // Android may report the same service again when it changes; only the first answer counts, after which the callback is unregistered.
     [SupportedOSPlatform("android34.0")]
     private sealed class ServiceInfoCallback : Java.Lang.Object, NsdManager.IServiceInfoCallback
     {

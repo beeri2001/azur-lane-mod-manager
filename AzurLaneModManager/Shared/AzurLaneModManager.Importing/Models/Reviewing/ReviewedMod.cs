@@ -1,13 +1,14 @@
 using AzurLaneModManager.Importing.Models.Planning;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.Importing.Models.Reviewing;
 
 /// <summary>
-/// A proposed mod as the user reviews it. They change its draft (<see cref="Draft"/>, the proposal's own
-/// <see cref="ProposedMod.ModDraft"/>, which is what is sent to the mod server): its name, ships, category and
-/// subcategory. Besides that, whether it is imported at all, whether its unused files are kept with it
-/// (<see cref="KeepsUnusedFiles"/>), and, for a mod that needs it (<see cref="NeedsCheck"/>), whether they checked it.
+/// A proposed mod as the user reviews it.
+/// They change its draft (<see cref="Draft"/>, the proposal's own <see cref="ProposedMod.ModDraft"/>, which is what is sent to the mod server): its name, ships,
+///  category and subcategory.
+/// Besides that, whether it is imported at all, whether its unused files are kept with it (<see cref="KeepsUnusedFiles"/>), and, for a mod that needs it
+///  (<see cref="NeedsCheck"/>), whether they checked it.
 /// </summary>
 public sealed class ReviewedMod
 {
@@ -42,10 +43,9 @@ public sealed class ReviewedMod
     public bool IsChecked { get; set; }
 
     /// <summary>
-    /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name comes from its
-    /// bundles, or off a mod with files of more than one type, so its type is added to its name, some of its files were left
-    /// out, it is in the suite's own format and changed since it was exported, or it is a story painting
-    /// (<see cref="CheckReasons"/>).
+    /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name comes from its bundles, or off a mod with files of more than
+    ///  one type, so its type is added to its name, some of its files were left out, it is in the suite's own format and changed since it was exported, or it is a story
+    ///  painting (<see cref="CheckReasons"/>).
     /// </summary>
     public bool NeedsCheck => CheckReasons.Count > 0;
 
@@ -65,8 +65,7 @@ public sealed class ReviewedMod
     public bool HasUnusedFiles => ProposedMod.UnusedFilePaths.Count > 0;
 
     /// <summary>
-    /// Whether the mod's unused files are uploaded and kept with it; true until the user leaves them out, as a draft that
-    /// announces none of them says.
+    /// Whether the mod's unused files are uploaded and kept with it; true until the user leaves them out, as a draft that announces none of them says.
     /// </summary>
     public bool KeepsUnusedFiles
     {
@@ -87,8 +86,7 @@ public sealed class ReviewedMod
     }
 
     /// <summary>
-    /// Leave the leading and trailing spaces out of the draft's name, and an empty subcategory as none: for when it is
-    /// sent.
+    /// Leave the leading and trailing spaces out of the draft's name, and an empty subcategory as none: for when it is sent.
     /// </summary>
     public void TrimDraft()
     {

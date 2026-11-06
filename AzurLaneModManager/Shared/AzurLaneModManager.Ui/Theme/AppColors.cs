@@ -1,10 +1,10 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI
-/// colours under flat names, for both apps. Code uses them directly and XAML through x:Static.
+/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI colours under flat names, for both apps.
+/// Code uses them directly and XAML through x:Static.
 /// </summary>
 public static class AppColors
 {
@@ -26,9 +26,6 @@ public static class AppColors
 
     public static readonly Color ThemeLight = FromHex(AppPalette.ThemeChoice.Light);
     public static readonly Color ThemeDark = FromHex(AppPalette.ThemeChoice.Dark);
-
-    public static readonly Color ChipTextLight = FromHex(AppPalette.Text.ChipLight);
-    public static readonly Color ChipTextDark = FromHex(AppPalette.Text.ChipDark);
 
     public static readonly Color PopupBackdrop = FromHex(AppPalette.Surface.PopupBackdrop);
 
@@ -62,7 +59,6 @@ public static class AppColors
 
     public static readonly Color DetailsPage = FromHex(AppPalette.Details.Page);
     public static readonly Color DetailsScrimClear = FromHex(AppPalette.Details.ScrimClear);
-    public static readonly Color DetailsScrimFaint = FromHex(AppPalette.Details.ScrimFaint);
     public static readonly Color DetailsScrimLight = FromHex(AppPalette.Details.ScrimLight);
     public static readonly Color DetailsScrimStrong = FromHex(AppPalette.Details.ScrimStrong);
     public static readonly Color DetailsScrimFull = FromHex(AppPalette.Details.ScrimFull);
@@ -125,8 +121,8 @@ public static class AppColors
         FromHex(AppPalette.SubType.For(subType));
 
     /// <summary>
-    /// A faint tint of a mod's subtype behind its name, on a card or in a list; see-through when it has no subtype or is
-    /// static, the plain case, so it looks like every mod without a subtype.
+    /// A faint tint of a mod's subtype behind its name, on a card or in a list; see-through when it has no subtype or is static, the plain case, so it looks like every
+    ///  mod without a subtype.
     /// </summary>
     public static Color SubTypeTintFor(string? subType) =>
         string.IsNullOrEmpty(subType) || (SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)

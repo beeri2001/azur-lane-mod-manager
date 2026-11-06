@@ -1,4 +1,4 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Previews;
 
 namespace AzurLaneModManager.Mods.Tests;
 

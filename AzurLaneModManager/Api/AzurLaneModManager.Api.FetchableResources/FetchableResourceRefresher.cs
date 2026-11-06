@@ -43,8 +43,8 @@ public sealed class FetchableResourceRefresher : BackgroundService
         }
     }
 
-    // A failure (such as a resource's database being unusable) is logged and tried again next time; it must neither stop
-    // the Api nor keep the other resources from being fetched.
+    // A failure (such as a resource's database being unusable) is logged and tried again next time; it must neither stop the Api nor keep the other resources from
+    //  being fetched.
     private async Task FetchAsync(IFetchableResource resource, CancellationToken stoppingToken)
     {
         try

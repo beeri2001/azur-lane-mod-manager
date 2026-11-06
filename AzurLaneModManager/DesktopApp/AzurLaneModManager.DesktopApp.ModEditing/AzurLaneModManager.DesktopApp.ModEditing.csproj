@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Bundles\AzurLaneModManager.Bundles.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />

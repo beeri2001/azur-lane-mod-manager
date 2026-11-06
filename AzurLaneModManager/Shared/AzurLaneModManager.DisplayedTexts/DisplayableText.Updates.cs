@@ -3,8 +3,8 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The update check, in both apps: the desktop app's home card and settings row, and the phone's settings row and
-    /// mod server card. A state and one line each.
+    /// The update check, in both apps: the desktop app's home card and settings row, and the phone's settings row and mod server card.
+    /// A state and one line each.
     /// </summary>
     public static class Updates
     {

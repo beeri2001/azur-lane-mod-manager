@@ -5,8 +5,7 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Scenarios 24 and 25 of the importer design: mod-packs sorted per game directory, where one skin's bundles are spread
-/// over several game directories.
+/// Scenarios 24 and 25 of the importer design: mod-packs sorted per game directory, where one skin's bundles are spread over several game directories.
 /// </summary>
 public sealed class PerGameDirectoryModPackTests
 {

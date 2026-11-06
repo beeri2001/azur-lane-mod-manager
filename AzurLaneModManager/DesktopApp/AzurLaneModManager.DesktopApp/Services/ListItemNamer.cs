@@ -9,14 +9,15 @@ using PropertyPath = Microsoft.UI.Xaml.PropertyPath;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Gives a list's items a name for screen readers. Windows names a list item after its content, which in a MAUI list is
-/// the wrapper around the item's view model, so every item was read as that wrapper's type. An item whose view model is
-/// an <see cref="INamedListItem"/> is read by its name, which follows a rename.
+/// Gives a list's items a name for screen readers.
+/// Windows names a list item after its content, which in a MAUI list is the wrapper around the item's view model, so every item was read as that wrapper's type.
+/// An item whose view model is an <see cref="INamedListItem"/> is read by its name, which follows a rename.
 /// </summary>
 public sealed class ListItemNamer
 {
     /// <summary>
-    /// Name the items of <paramref name="list"/> from now on. Enabling it again for the same list changes nothing.
+    /// Name the items of <paramref name="list"/> from now on.
+    /// Enabling it again for the same list changes nothing.
     /// </summary>
     public void Enable(ListViewBase list)
     {

@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
-/// The names in the game's own file layout that the apps and the importer share. Where those directories are on the
-/// phone is in <see cref="AzurLaneGamePaths"/>.
+/// The names in the game's own file layout that the apps and the importer share.
+/// Where those directories are on the phone is in <see cref="AzurLaneGamePaths"/>.
 /// </summary>
 public static class AzurLaneFileConstants
 {
@@ -12,8 +12,8 @@ public static class AzurLaneFileConstants
     public const string AssetBundlesDirectory = "AssetBundles";
 
     /// <summary>
-    /// The directories in <see cref="AssetBundlesDirectory"/> that mods put bundles in. Taken from the game's own
-    /// AssetBundles directory (2026-09-25); add a name here once it is confirmed to exist in the game.
+    /// The directories in <see cref="AssetBundlesDirectory"/> that mods put bundles in.
+    /// Taken from the game's own AssetBundles directory (2026-09-25); add a name here once it is confirmed to exist in the game.
     /// </summary>
     public static class BundleDirectories
     {
@@ -66,8 +66,8 @@ public static class AzurLaneFileConstants
     }
 
     /// <summary>
-    /// How the names of the bundles in <see cref="BundleDirectories.LoadingBackgrounds"/> start: login screens with
-    /// "login" (login, login_260924), the rest are loading screens (bg_10, bg_build_1).
+    /// How the names of the bundles in <see cref="BundleDirectories.LoadingBackgrounds"/> start: login screens with "login" (login, login_260924), the rest are loading
+    ///  screens (bg_10, bg_build_1).
     /// </summary>
     public static class LoadingBackgroundPrefixes
     {

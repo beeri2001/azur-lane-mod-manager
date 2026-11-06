@@ -1,11 +1,12 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Classification;
 
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The colours all the apps share, as hex codes ("#RRGGBB", or "#AARRGGBB" with transparency), so any app
-/// can turn them into its own colour type. Colours that belong together are in a group of their own. Colours that differ
-/// between the light and dark theme come as a Light and a Dark pair.
+/// The colours all the apps share, as hex codes ("#RRGGBB", or "#AARRGGBB" with transparency), so any app can turn them into its own colour type.
+/// Colours that belong together are in a group of their own.
+/// Colours that differ between the light and dark theme come as a Light and a Dark pair.
 /// </summary>
 public static class AppPalette
 {
@@ -15,15 +16,12 @@ public static class AppPalette
         public const string OnAccent = "#FFFFFF";
         public const string NavigationBar = "#FFFFFF";
 
-        // The text on a page, and the hint in an empty text field. Set explicitly (not left to the platform's defaults) so they
-        // change together with the theme while the app is open.
+        // The text on a page, and the hint in an empty text field.
+        // Set explicitly (not left to the platform's defaults) so they change together with the theme while the app is open.
         public const string BodyLight = "#1F2933";
         public const string BodyDark = "#F1F3F5";
         public const string PlaceholderLight = "#7A8593";
         public const string PlaceholderDark = "#9AA3AE";
-
-        public const string ChipLight = "#1F2933";
-        public const string ChipDark = "#F1F3F5";
     }
 
     /// <summary>Install statuses: the same colour wherever a status shows.</summary>
@@ -81,8 +79,7 @@ public static class AppPalette
             ColorsBySubType[subType];
 
         /// <summary>
-        /// The colour of a stored subtype (<see cref="ModMetadata.SubCategory"/>); one that is not a known skin subtype gets the
-        /// neutral filter colour.
+        /// The colour of a stored subtype (<see cref="ModDetails.SubCategory"/>); one that is not a known skin subtype gets the neutral filter colour.
         /// </summary>
         public static string For(string? subType) =>
             SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) ? For(knownSubType) : Filter.All;
@@ -109,8 +106,8 @@ public static class AppPalette
         public const string CardDark = "#23272E";
 
         /// <summary>
-        /// Behind a mod's preview image on its card: a quiet grey, slightly darker than the card, so an image that does not
-        /// fill the area sits on a neutral background instead of a random colour.
+        /// Behind a mod's preview image on its card: a quiet grey, slightly darker than the card, so an image that does not fill the area sits on a neutral background
+        ///  instead of a random colour.
         /// </summary>
         public const string PreviewLight = "#E4E7EC";
         public const string PreviewDark = "#30353D";
@@ -126,8 +123,7 @@ public static class AppPalette
         public const string PopupBackdrop = "#80000000";
 
         /// <summary>
-        /// A window that floats above the page, such as the progress window: lighter than the page in the dark theme, and
-        /// lifted from it by a shadow in the light theme.
+        /// A window that floats above the page, such as the progress window: lighter than the page in the dark theme, and lifted from it by a shadow in the light theme.
         /// </summary>
         public const string FloatingLight = "#FFFFFF";
         public const string FloatingDark = "#1E2530";
@@ -155,8 +151,8 @@ public static class AppPalette
     }
 
     /// <summary>
-    /// The mod details page, which lies over the mod's preview image. It looks the same in the light and the dark
-    /// theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
+    /// The mod details page, which lies over the mod's preview image.
+    /// It looks the same in the light and the dark theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
     /// </summary>
     public static class Details
     {
@@ -165,7 +161,6 @@ public static class AppPalette
 
         /// <summary>The darkening over the image, from not at all to almost covering it.</summary>
         public const string ScrimClear = "#00121212";
-        public const string ScrimFaint = "#26121212";
         public const string ScrimLight = "#59121212";
         public const string ScrimStrong = "#D1121212";
         public const string ScrimFull = "#F0121212";

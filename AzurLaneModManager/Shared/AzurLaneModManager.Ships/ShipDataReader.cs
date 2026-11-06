@@ -6,13 +6,12 @@ using System.Text.Json.Serialization.Metadata;
 namespace AzurLaneModManager.Ships;
 
 /// <summary>
-/// Reads a ship data file: JSON with the data's version and its ships, each with its skins, in <see cref="ShipData"/>'s
-/// shape (camelCase names, the skin kinds as text).
+/// Reads a ship data file: JSON with the data's version and its ships, each with its skins, in <see cref="ShipData"/>'s shape (camelCase names, the skin kinds as text).
 /// </summary>
 public sealed class ShipDataReader
 {
-    // The properties a file must have. The names may be missing (a ship or skin not on that server), and so may what a skin
-    // has and its main key.
+    // The properties a file must have.
+    // The names may be missing (a ship or skin not on that server), and so may what a skin has and its main key.
     private static readonly Dictionary<Type, HashSet<string>> RequiredProperties = new Dictionary<Type, HashSet<string>>
     {
         [typeof(ShipData)] = [nameof(ShipData.Version), nameof(ShipData.Ships)],
@@ -30,9 +29,9 @@ public sealed class ShipDataReader
     /// The ship data in <paramref name="stream"/>, with each skin's <see cref="ShipSkin.ShipId"/> set to its ship's id.
     /// </summary>
     /// <exception cref="InvalidDataException">
-    /// The stream is not ship data: not JSON of this shape, without a version or ships, with a ship without skins, with a
-    /// skin of no painting key, of an unknown kind or with an unknown feature, with a main painting key that is not another
-    /// main skin of its ship, or with two ships or two skins of the same id, or two skins of the same painting key.
+    /// The stream is not ship data: not JSON of this shape, without a version or ships, with a ship without skins, with a skin of no painting key, of an unknown kind
+    ///  or with an unknown feature, with a main painting key that is not another main skin of its ship, or with two ships or two skins of the same id, or two skins of
+    ///  the same painting key.
     /// </exception>
     public async Task<ShipData> ReadAsync(Stream stream, CancellationToken cancellationToken)
     {

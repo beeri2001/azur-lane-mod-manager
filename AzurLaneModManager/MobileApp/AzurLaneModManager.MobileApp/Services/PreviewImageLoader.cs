@@ -7,10 +7,9 @@ using Java.Util.Concurrent;
 namespace AzurLaneModManager.MobileApp.Services;
 
 /// <summary>
-/// Loads a mod's preview image for the details page, scaled down to the size of the screen, in the background, so the
-/// page can fade the image in when it is loaded. Loads through Glide, like MAUI's own images, so a
-/// preview that was shown before comes from Glide's caches. Keeps the preview it loaded last: asking for it again gives
-/// the same load, so the page shows it at once when it opens for the same mod again.
+/// Loads a mod's preview image for the details page, scaled down to the size of the screen, in the background, so the page can fade the image in when it is loaded.
+/// Loads through Glide, like MAUI's own images, so a preview that was shown before comes from Glide's caches.
+/// Keeps the preview it loaded last: asking for it again gives the same load, so the page shows it at once when it opens for the same mod again.
 /// </summary>
 public sealed class PreviewImageLoader
 {
@@ -31,8 +30,7 @@ public sealed class PreviewImageLoader
         return _loading;
     }
 
-    // Large enough to cover the screen in portrait, where the page fills the screen with the image; landscape shows it
-    // smaller, so the same image does after a rotation.
+    // Large enough to cover the screen in portrait, where the page fills the screen with the image; landscape shows it smaller, so the same image does after a rotation.
     private static Bitmap? Load(string previewPath)
     {
         Android.Util.DisplayMetrics screen = Android.App.Application.Context.Resources!.DisplayMetrics!;

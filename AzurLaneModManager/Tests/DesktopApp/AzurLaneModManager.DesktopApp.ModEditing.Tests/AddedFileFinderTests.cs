@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;

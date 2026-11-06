@@ -1,9 +1,9 @@
 namespace AzurLaneModManager.Databases;
 
 /// <summary>
-/// One kind of database of the apps, as the SQLite file's header records it: which database it is
-/// (<see cref="ApplicationId"/>) and the version of its tables (<see cref="Version"/>). The kinds are in
-/// <see cref="DatabaseSchemas"/>.
+/// One kind of database of the apps, as the SQLite file's header records it: which database it is (<see cref="ApplicationId"/>) and the version of its tables
+///  (<see cref="Version"/>).
+/// The kinds are in <see cref="DatabaseSchemas"/>.
 /// </summary>
 public sealed class DatabaseSchema
 {

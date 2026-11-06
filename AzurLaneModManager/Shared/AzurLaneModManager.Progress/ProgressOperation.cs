@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// One running operation: its root group. Disposing it ends the operation and removes it from the
-/// <see cref="IProgressService"/>, so a using statement ends it on every path, including a failure.
+/// One running operation: its root group.
+/// Disposing it ends the operation and removes it from the <see cref="IProgressService"/>, so a using statement ends it on every path, including a failure.
 /// </summary>
 public sealed class ProgressOperation : ProgressGroup, IDisposable
 {
@@ -18,7 +18,8 @@ public sealed class ProgressOperation : ProgressGroup, IDisposable
     public Guid Id { get; }
 
     /// <summary>
-    /// End the operation. Calls on its groups and steps are ignored from now on, and disposing again does nothing.
+    /// End the operation.
+    /// Calls on its groups and steps are ignored from now on, and disposing again does nothing.
     /// </summary>
     public void Dispose() =>
         _service.EndOperation(this);

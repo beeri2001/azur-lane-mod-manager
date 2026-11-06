@@ -22,14 +22,13 @@ public sealed class ProgressChanged : AppEvent
     public Guid OperationId { get; }
 
     /// <summary>
-    /// The operation's kind (what it is, as a value of the reporting feature's own enum), also when the change was in one
-    /// of its nested groups.
+    /// The operation's kind (what it is, as a value of the reporting feature's own enum), also when the change was in one of its nested groups.
     /// </summary>
     public Enum Kind { get; }
 
     /// <summary>
-    /// The operation as it was when it ended, so a UI can show how far it got: a step finished just before the end may not
-    /// have been refreshed yet. Null while the operation runs.
+    /// The operation as it was when it ended, so a UI can show how far it got: a step finished just before the end may not have been refreshed yet.
+    /// Null while the operation runs.
     /// </summary>
     public ProgressSnapshot? FinalSnapshot { get; }
 

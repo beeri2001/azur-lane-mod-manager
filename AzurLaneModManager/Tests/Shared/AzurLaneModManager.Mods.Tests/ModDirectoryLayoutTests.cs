@@ -1,16 +1,17 @@
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;
 
 public sealed class ModDirectoryLayoutTests
 {
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
+
     [Fact]
     public void BuildsTheDirectoryNameFromTheNameAndTheStartOfTheId()
     {
         Guid modId = Guid.Parse("3f9a12bc-aaaa-bbbb-cccc-1234567890ab");
 
-        string directoryName = ModDirectoryLayout.GetDirectoryName(modId, "Amagi - Throne of Fallen Petals");
+        string directoryName = _modDirectoryLayout.GetDirectoryName(modId, "Amagi - Throne of Fallen Petals");
 
         Assert.Equal("Amagi - Throne of Fallen Petals [3f9a12bc]", directoryName);
     }
@@ -28,7 +29,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData('\u0001')]
     public void ReplacesForbiddenAndControlCharactersInTheName(char forbiddenCharacter)
     {
-        string directoryName = ModDirectoryLayout.GetDirectoryName(Guid.NewGuid(), $"a{forbiddenCharacter}b");
+        string directoryName = _modDirectoryLayout.GetDirectoryName(Guid.NewGuid(), $"a{forbiddenCharacter}b");
 
         Assert.StartsWith("a_b [", directoryName);
     }
@@ -38,7 +39,7 @@ public sealed class ModDirectoryLayoutTests
     {
         string longName = new string('a', 85);
 
-        string directoryName = ModDirectoryLayout.GetDirectoryName(Guid.NewGuid(), longName);
+        string directoryName = _modDirectoryLayout.GetDirectoryName(Guid.NewGuid(), longName);
 
         Assert.StartsWith(new string('a', 80) + " [", directoryName);
     }
@@ -48,7 +49,7 @@ public sealed class ModDirectoryLayoutTests
     {
         string longName = new string('a', 78) + "...   ";
 
-        string directoryName = ModDirectoryLayout.GetDirectoryName(Guid.NewGuid(), longName);
+        string directoryName = _modDirectoryLayout.GetDirectoryName(Guid.NewGuid(), longName);
 
         Assert.StartsWith(new string('a', 78) + " [", directoryName);
     }
@@ -56,7 +57,7 @@ public sealed class ModDirectoryLayoutTests
     [Fact]
     public void RemovesLeadingSpacesFromTheName()
     {
-        string directoryName = ModDirectoryLayout.GetDirectoryName(Guid.NewGuid(), "   Leading spaces");
+        string directoryName = _modDirectoryLayout.GetDirectoryName(Guid.NewGuid(), "   Leading spaces");
 
         Assert.StartsWith("Leading spaces [", directoryName);
     }
@@ -67,7 +68,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("...")]
     public void FallsBackToModWhenTheNameEndsUpEmpty(string name)
     {
-        string directoryName = ModDirectoryLayout.GetDirectoryName(Guid.NewGuid(), name);
+        string directoryName = _modDirectoryLayout.GetDirectoryName(Guid.NewGuid(), name);
 
         Assert.StartsWith("mod [", directoryName);
     }
@@ -80,7 +81,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("other/live2d/x", "other/live2d/x")]
     public void GetsTheRelativeFilePathFromTheTargetPath(string targetPath, string expectedRelativePath)
     {
-        string relativePath = ModDirectoryLayout.GetRelativeFilePath(targetPath);
+        string relativePath = _modDirectoryLayout.GetRelativeFilePath(targetPath);
 
         Assert.Equal(expectedRelativePath, relativePath);
     }
@@ -94,7 +95,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("C:/x")]
     public void ThrowsForAnInvalidTargetPath(string targetPath)
     {
-        Assert.Throws<InvalidDataException>(() => ModDirectoryLayout.GetRelativeFilePath(targetPath));
+        Assert.Throws<InvalidDataException>(() => _modDirectoryLayout.GetRelativeFilePath(targetPath));
     }
 
     // The unused files have that directory to themselves, as the Api's edits have theirs.
@@ -104,7 +105,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("AssetBundles/.edit/x")]
     public void ThrowsForATargetPathInADirectoryTheModKeepsForItself(string targetPath)
     {
-        Assert.Throws<InvalidDataException>(() => ModDirectoryLayout.GetRelativeFilePath(targetPath));
+        Assert.Throws<InvalidDataException>(() => _modDirectoryLayout.GetRelativeFilePath(targetPath));
     }
 
     [Theory]
@@ -113,11 +114,11 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("live2d/broken_bundle", "live2d/broken_bundle")]
     public void NormalizesAnUnusedFilesPathAndPutsItInTheUnusedDirectory(string path, string expectedPath)
     {
-        string normalizedPath = ModDirectoryLayout.NormalizeUnusedFilePath(path);
-        string relativePath = ModDirectoryLayout.GetRelativeUnusedFilePath(path);
+        string normalizedPath = _modDirectoryLayout.NormalizeUnusedFilePath(path);
+        string relativePath = _modDirectoryLayout.GetRelativeUnusedFilePath(path);
 
         Assert.Equal(expectedPath, normalizedPath);
-        Assert.Equal($"{ModDirectoryLayout.UnusedDirectoryName}/{expectedPath}", relativePath);
+        Assert.Equal($"{ModDirectoryNames.UnusedDirectoryName}/{expectedPath}", relativePath);
     }
 
     [Theory]
@@ -131,7 +132,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("read\u0000me.txt")]
     public void ThrowsForAnInvalidUnusedFilePath(string path)
     {
-        Assert.Throws<InvalidDataException>(() => ModDirectoryLayout.NormalizeUnusedFilePath(path));
+        Assert.Throws<InvalidDataException>(() => _modDirectoryLayout.NormalizeUnusedFilePath(path));
     }
 
     [Theory]
@@ -141,7 +142,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData(null, ".img")]
     public void GetsThePreviewExtensionFromTheContentType(string? contentType, string expectedExtension)
     {
-        string extension = ModDirectoryLayout.GetPreviewExtension(contentType);
+        string extension = _modDirectoryLayout.GetPreviewExtension(contentType);
 
         Assert.Equal(expectedExtension, extension);
     }
@@ -155,7 +156,7 @@ public sealed class ModDirectoryLayoutTests
     [InlineData("preview.gif", "application/octet-stream")]
     public void GetsThePreviewContentTypeFromThePath(string path, string expectedContentType)
     {
-        string contentType = ModDirectoryLayout.GetPreviewContentType(path);
+        string contentType = _modDirectoryLayout.GetPreviewContentType(path);
 
         Assert.Equal(expectedContentType, contentType);
     }
@@ -167,7 +168,7 @@ public sealed class ModDirectoryLayoutTests
         string previewPath = Path.Combine(directory.Path, "preview.png");
         File.WriteAllBytes(previewPath, []);
 
-        string? preview = ModDirectoryLayout.FindPreview(directory.Path);
+        string? preview = _modDirectoryLayout.FindPreview(directory.Path);
 
         Assert.Equal(previewPath, preview);
     }
@@ -178,7 +179,7 @@ public sealed class ModDirectoryLayoutTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         File.WriteAllBytes(Path.Combine(directory.Path, "preview.png.download"), []);
 
-        string? preview = ModDirectoryLayout.FindPreview(directory.Path);
+        string? preview = _modDirectoryLayout.FindPreview(directory.Path);
 
         Assert.Null(preview);
     }
@@ -188,7 +189,7 @@ public sealed class ModDirectoryLayoutTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
 
-        string? preview = ModDirectoryLayout.FindPreview(directory.Path);
+        string? preview = _modDirectoryLayout.FindPreview(directory.Path);
 
         Assert.Null(preview);
     }
@@ -196,7 +197,7 @@ public sealed class ModDirectoryLayoutTests
     [Fact]
     public void ReturnsNullForADirectoryThatDoesNotExist()
     {
-        string? preview = ModDirectoryLayout.FindPreview(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        string? preview = _modDirectoryLayout.FindPreview(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
 
         Assert.Null(preview);
     }

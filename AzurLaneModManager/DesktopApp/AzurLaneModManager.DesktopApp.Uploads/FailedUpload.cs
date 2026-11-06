@@ -4,10 +4,9 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 namespace AzurLaneModManager.DesktopApp.Uploads;
 
 /// <summary>
-/// A reviewed mod whose upload failed, as it is kept on this PC to be checked and uploaded again: the proposal (its files
-/// and preview on this PC, and its draft with the user's edits), the rest of the review, why it failed, and the draft it
-/// left on a mod server, if any. A proposal has one failed upload at most, so the failed upload goes by the proposal's
-/// <see cref="ProposedMod.Id"/>: a mod that is uploaded again from it takes its place.
+/// A reviewed mod whose upload failed, as it is kept on this PC to be checked and uploaded again: the proposal (its files and preview on this PC, and its draft
+///  with the user's edits), the rest of the review, why it failed, and the draft it left on a mod server, if any.
+/// A proposal has one failed upload at most, so the failed upload goes by the proposal's <see cref="ProposedMod.Id"/>: a mod that is uploaded again from it takes its place.
 /// </summary>
 public sealed class FailedUpload
 {
@@ -21,8 +20,7 @@ public sealed class FailedUpload
     public ModUploadOutcome Outcome { get; }
 
     /// <summary>
-    /// The draft the upload left on <see cref="LeftDraftServer"/>, which the mod's next upload there goes on with; null
-    /// when it left none.
+    /// The draft the upload left on <see cref="LeftDraftServer"/>, which the mod's next upload there goes on with; null when it left none.
     /// </summary>
     public Guid? LeftDraftId { get; }
 
@@ -58,9 +56,8 @@ public sealed class FailedUpload
     public static class Factory
     {
         /// <summary>
-        /// The failed upload of <paramref name="result"/>, an upload to <paramref name="modServer"/> that failed now. When
-        /// it left no draft there, the draft <paramref name="earlierFailedUpload"/> (the mod's failed upload before, if
-        /// any) left is kept.
+        /// The failed upload of <paramref name="result"/>, an upload to <paramref name="modServer"/> that failed now.
+        /// When it left no draft there, the draft <paramref name="earlierFailedUpload"/> (the mod's failed upload before, if any) left is kept.
         /// </summary>
         public static FailedUpload Create(ModUploadResult result, Uri modServer, FailedUpload? earlierFailedUpload)
         {

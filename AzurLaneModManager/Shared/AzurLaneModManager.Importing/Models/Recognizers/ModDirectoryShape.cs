@@ -7,9 +7,9 @@ using AzurLaneModManager.Importing.Rules;
 namespace AzurLaneModManager.Importing.Models.Recognizers;
 
 /// <summary>
-/// A directory read as a mod directory: its game directories, its variants, and the other directories in it. A directory
-/// is a mod directory when it has a game directory or a variant, and every other directory in it holds only files (a
-/// directory with directories of its own makes it a mod-pack instead).
+/// A directory read as a mod directory: its game directories, its variants, and the other directories in it.
+/// A directory is a mod directory when it has a game directory or a variant, and every other directory in it holds only files (a directory with directories of its
+///  own makes it a mod-pack instead).
 /// </summary>
 internal sealed class ModDirectoryShape
 {
@@ -26,8 +26,8 @@ internal sealed class ModDirectoryShape
     internal IReadOnlyList<ModDirectoryShape> Variants { get; }
 
     /// <summary>
-    /// The other subdirectories that hold bundles, each holding only files: a misspelled game directory, or other versions
-    /// of the mod's files. Their bundles go where they name, like those in the game directories (user, 2026-10-29).
+    /// The other subdirectories that hold bundles, each holding only files: a misspelled game directory, or other versions of the mod's files.
+    /// Their bundles go where they name, like those in the game directories (user, 2026-10-29).
     /// </summary>
     internal IReadOnlyList<ScannedDirectory> OtherBundleDirectories { get; }
 
@@ -38,14 +38,13 @@ internal sealed class ModDirectoryShape
 
     /// <summary>
     /// The directories inside the game directories without any bundle under them, each nearest its game directory
-    /// (<see cref="ScannedDirectory.EnumerateInnerDirectoriesWithoutBundles"/>).
+    ///  (<see cref="ScannedDirectory.EnumerateInnerDirectoriesWithoutBundles"/>).
     /// </summary>
     internal IReadOnlyList<ScannedDirectory> InnerDirectoriesWithoutBundles { get; }
 
     /// <summary>
-    /// The bundles in the game directories (also in the directories inside them, user, 2026-10-29) and the
-    /// <see cref="OtherBundleDirectories"/>, each where it names, in their fixed order; also the files without an extension
-    /// that are not usable bundles, which the planner leaves out of the mod (<see cref="InvalidGameFileFilter"/>).
+    /// The bundles in the game directories (also in the directories inside them, user, 2026-10-29) and the <see cref="OtherBundleDirectories"/>, each where it names,
+    ///  in their fixed order; also the files without an extension that are not usable bundles, which the planner leaves out of the mod (<see cref="InvalidGameFileFilter"/>).
     /// </summary>
     internal IReadOnlyList<ProposedFile> Bundles { get; }
 

@@ -1,18 +1,18 @@
+using AzurLaneModManager.Bundles.Identity;
+using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Bundles.Tests;
 
 /// <summary>
-/// A painting's bundle holds a prefab that lays out its layers; each layer's picture is in a bundle of its own, which the
-/// painting names by CAB name. The reader finds those among the files it is given and places every layer as Unity's UI
-/// would (user, 2026-10-22: the whole painting as the preview of a mod without one).
+/// A painting's bundle holds a prefab that lays out its layers; each layer's picture is in a bundle of its own, which the painting names by CAB name.
+/// The reader finds those among the files it is given and places every layer as Unity's UI would (user, 2026-10-22: the whole painting as the preview of a mod without one).
 /// </summary>
 public sealed class UnityPaintingReaderTests
 {
     private readonly UnityPaintingReader _reader = new UnityPaintingReader(new UnityBundleSignatureChecker());
 
-    // The root's rect is the painting; a layer anchored at the root's middle sits at its anchored position from there,
-    // around its pivot.
+    // The root's rect is the painting; a layer anchored at the root's middle sits at its anchored position from there, around its pivot.
     [Fact]
     public void PlacesEachLayerWhereThePrefabPutsIt()
     {

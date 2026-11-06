@@ -3,14 +3,15 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.Api.PrototypingApp.Importing;
 
 /// <summary>
-/// Keeps the files of the mods an <see cref="ImportPlan"/> proposes in the Api's library storage and adds the mods to
-/// the catalog, without the Api running. A test tool behind the import command (for building test catalogs): the
-/// DesktopApp's review screen and the Api's draft endpoints are the real way in. Mods that need a manual review are left
-/// out, since nobody reviews them here. Importing the same plan again skips the mods the catalog already has (by name).
+/// Keeps the files of the mods an <see cref="ImportPlan"/> proposes in the Api's library storage and adds the mods to the catalog, without the Api running.
+/// A test tool behind the import command (for building test catalogs): the DesktopApp's review screen and the Api's draft endpoints are the real way in.
+/// Mods that need a manual review are left out, since nobody reviews them here.
+/// Importing the same plan again skips the mods the catalog already has (by name).
 /// </summary>
 public sealed class ModImporter
 {
@@ -24,7 +25,7 @@ public sealed class ModImporter
     }
 
     /// <summary>
-    /// Imports the mods of a <paramref name="plan"/> made by <see cref="ImportPlanner"/>.
+    /// Imports the mods of a <paramref name="plan"/> created by <see cref="ImportPlanner"/>.
     /// </summary>
     /// <param name="plan">The plan whose mods are imported.</param>
     /// <param name="progress">Told the result of each mod as soon as it is known.</param>
@@ -69,19 +70,12 @@ public sealed class ModImporter
         Mod mod = new Mod
         {
             Id = Guid.NewGuid(),
-            Name = draft.Name,
-            Description = draft.Description,
-            Authors = draft.Authors.ToList(),
-            Source = draft.Source,
-            Category = draft.Category,
-            SubCategory = draft.SubCategory,
-            ShipIds = draft.ShipIds.ToList(),
-            Tags = draft.Tags.ToList(),
             PreviewPlacement = draft.PreviewPlacement.Copy(),
             ImportedAt = now,
             LastChangedAt = now,
             Revision = 1
         };
+        mod.CopyDetailsFrom(draft);
 
         try
         {

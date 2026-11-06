@@ -1,17 +1,18 @@
 using AzurLaneModManager.Importing.Models.Planning;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.MetadataFiles;
 
 namespace AzurLaneModManager.Importing.Tests.Support;
 
 /// <summary>
-/// Checks an import plan against what a scenario expects. The plan and the expectation are both written out as text and
-/// compared as a whole, so a failure shows every difference in one diff, the order included.
+/// Checks an import plan against what a scenario expects.
+/// The plan and the expectation are both written out as text and compared as a whole, so a failure shows every difference in one diff, the order included.
 /// </summary>
 internal static class ImportPlanAssert
 {
     /// <summary>
-    /// The plan holds exactly these mods and issues, in this order; every draft agrees with its mod's files; and every
-    /// file in the tree is accounted for exactly once (scenario 22).
+    /// The plan holds exactly these mods and issues, in this order; every draft agrees with its mod's files; and every file in the tree is accounted for exactly once
+    ///  (scenario 22).
     /// </summary>
     public static void Matches(DirectoryTreeBuilder tree, ImportPlan plan, IReadOnlyList<ExpectedMod> expectedMods, IReadOnlyList<ExpectedIssue> expectedIssues)
     {
@@ -21,8 +22,8 @@ internal static class ImportPlanAssert
     }
 
     /// <summary>
-    /// Every file in the tree is in exactly one proposed mod (as a bundle, or as a preview, which several variants may
-    /// share, or as the metadata file of a mod in the suite's own format) or under exactly one issue's path.
+    /// Every file in the tree is in exactly one proposed mod (as a bundle, or as a preview, which several variants may share, or as the metadata file of a mod in the
+    ///  suite's own format) or under exactly one issue's path.
     /// </summary>
     public static void AssertEveryFileAccountedForOnce(DirectoryTreeBuilder tree, ImportPlan plan)
     {

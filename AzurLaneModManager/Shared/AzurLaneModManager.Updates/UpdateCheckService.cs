@@ -1,19 +1,20 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Settings;
 
 namespace AzurLaneModManager.Updates;
 
 /// <summary>
-/// The app's update check: each time the mod server is found, the app asks it (the mod server is the only part of the
-/// suite that asks GitHub) for the latest release and how this build (<see cref="AppBuild.Commit"/>) compares with it.
-/// Nothing is downloaded or installed. A release the user skipped (<see cref="Setting.SkippedVersion"/>) is not called a
-/// newer version. Publishes <see cref="UpdateStatusChanged"/>.
+/// The app's update check: each time the mod server is found, the app asks it (the mod server is the only part of the suite that asks GitHub) for the latest
+///  release and how this build (<see cref="AppBuild.Commit"/>) compares with it.
+/// Nothing is downloaded or installed.
+/// A release the user skipped (<see cref="Setting.SkippedVersion"/>) is not called a newer version.
+/// Publishes <see cref="UpdateStatusChanged"/>.
 /// </summary>
 public sealed class UpdateCheckService : IDisposable
 {
@@ -70,8 +71,9 @@ public sealed class UpdateCheckService : IDisposable
     }
 
     /// <summary>
-    /// Skip the newer version the check found, or call it a newer version again. The choice is saved, and only holds for
-    /// that release: a later one is a newer version again. Does nothing while no newer version was found.
+    /// Skip the newer version the check found, or call it a newer version again.
+    /// The choice is saved, and only holds for that release: a later one is a newer version again.
+    /// Does nothing while no newer version was found.
     /// </summary>
     public void SetVersionSkipped(bool isSkipped)
     {
@@ -97,9 +99,7 @@ public sealed class UpdateCheckService : IDisposable
     }
 
     private Task OnApiDiscoveryStateChangedAsync(ApiDiscoveryStateChanged discoveryChange) =>
-        discoveryChange.State == ApiDiscoveryState.Found && discoveryChange.Api is not null
-            ? CheckAsync(discoveryChange.Api)
-            : Task.CompletedTask;
+        discoveryChange.Api is DiscoveredApi api ? CheckAsync(api) : Task.CompletedTask;
 
     private async Task<UpdateStatus> AskAsync(DiscoveredApi api)
     {

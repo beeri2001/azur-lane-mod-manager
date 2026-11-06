@@ -1,4 +1,5 @@
 using AssetsTools.NET;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Bundles.Tests;

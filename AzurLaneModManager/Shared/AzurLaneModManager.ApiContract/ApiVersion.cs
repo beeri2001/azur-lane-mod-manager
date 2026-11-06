@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.ApiContract;
 
 /// <summary>
-/// The Api's answer to a <see cref="Requests.GetVersionRequest"/>: the commit it was built from.
+/// The Api's answer to a <see cref="Requests.Versions.GetVersionRequest"/>: the commit it was built from.
 /// </summary>
 public sealed class ApiVersion
 {

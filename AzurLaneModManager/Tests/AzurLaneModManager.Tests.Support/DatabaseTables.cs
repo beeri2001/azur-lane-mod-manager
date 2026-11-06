@@ -5,14 +5,14 @@ using Microsoft.EntityFrameworkCore;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// The shape of a database's tables, for the tests that make sure a database's version is raised whenever its tables
-/// change (see DatabaseSchemas).
+/// The shape of a database's tables, for the tests that make sure a database's version is raised whenever its tables change (see DatabaseSchemas).
 /// </summary>
 public static class DatabaseTables
 {
     /// <summary>
-    /// A short fingerprint of the tables the context's model creates in SQLite: the same on every platform, and different
-    /// as soon as a table, a column, a key or an index changes. Nothing is opened or written.
+    /// A short fingerprint of the tables the context's model creates in SQLite: the same on every platform, and different as soon as a table, a column, a key or an
+    ///  index changes.
+    /// Nothing is opened or written.
     /// </summary>
     public static string Fingerprint<TContext>(Func<DbContextOptions<TContext>, TContext> createContext) where TContext : DbContext
     {

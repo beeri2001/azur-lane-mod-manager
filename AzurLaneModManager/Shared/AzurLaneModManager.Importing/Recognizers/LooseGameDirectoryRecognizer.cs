@@ -3,17 +3,16 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
-using AzurLaneModManager.Importing.Rules;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// Game directories loose in a mod-pack (layout C), also with extra words in their names ("spinepainting -New5"): their
-/// bundles are taken together, across all of them, and split into a mod per group (<see cref="BundleGrouper"/>). So a
-/// mod-pack sorted per game directory gives one mod per skin, with its bundles from every game directory. Their
-/// subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, and the bundles in
-/// one with bundles go where they name, like the others (user, 2026-10-29).
+/// Game directories loose in a mod-pack (layout C), also with extra words in their names ("spinepainting -New5"): their bundles are taken together, across all of
+///  them, and split into a mod per group (<see cref="BundleGrouper"/>).
+/// So a mod-pack sorted per game directory gives one mod per skin, with its bundles from every game directory.
+/// Their subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, and the bundles in one with bundles go where they name,
+///  like the others (user, 2026-10-29).
 /// </summary>
 internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {
@@ -64,16 +63,14 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
             select innerDirectory;
 
         List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery, ships);
-        List<ScannedFile> otherFiles = otherFileQuery.ToList();
-        List<ScannedDirectory> directoriesWithoutBundles = directoryWithoutBundlesQuery.ToList();
 
         foreach (IGrouping<string, ProposedFile> skin in skins)
             plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, ships), skin, directory.Directory.Path, ModLayout.LooseGameDirectory));
 
-        foreach (ScannedFile otherFile in otherFiles)
+        foreach (ScannedFile otherFile in otherFileQuery)
             plan.AddFileIssue(otherFile, isInGameDirectory: true);
 
-        foreach (ScannedDirectory directoryWithoutBundles in directoriesWithoutBundles)
+        foreach (ScannedDirectory directoryWithoutBundles in directoryWithoutBundlesQuery)
             plan.AddIssue(directoryWithoutBundles.Path, directoryWithoutBundles.HasAnyFileRecursive ? ImportIssueReason.NoBundles : ImportIssueReason.EmptyDirectory);
     }
 }

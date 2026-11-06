@@ -3,13 +3,13 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A skin's ship, found from its bundles' names: each bundle's base name is the painting key of one of the game's skins,
-/// and so of its ship.
+/// A skin's ship, found from its bundles' names: each bundle's base name is the painting key of one of the game's skins, and so of its ship.
 /// </summary>
 public sealed class ShipDetectionTests
 {

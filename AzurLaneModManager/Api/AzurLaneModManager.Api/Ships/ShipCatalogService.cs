@@ -5,8 +5,8 @@ using AzurLaneModManager.Ships.Data;
 namespace AzurLaneModManager.Api.Ships;
 
 /// <summary>
-/// The ships the Api serves, from its ship catalog, which holds the last ship data fetched: the fetchable resource
-/// "ships.json". While the data cannot be fetched the catalog keeps what it holds; before the first fetch it is empty.
+/// The ships the Api serves, from its ship catalog, which holds the last ship data fetched: the fetchable resource "ships.json".
+/// While the data cannot be fetched the catalog keeps what it holds; before the first fetch it is empty.
 /// </summary>
 public sealed class ShipCatalogService : IFetchableResource
 {

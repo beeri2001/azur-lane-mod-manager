@@ -45,8 +45,7 @@ public enum ModLayout
     #region The suite's own format
 
     /// <summary>
-    /// A mod directory with a metadata file (<see cref="Mods.ModMetadataFile"/>), as the desktop app exports a mod: the
-    /// mod is what the file says.
+    /// A mod directory with a metadata file (<see cref="Mods.MetadataFiles.ModMetadataFile"/>), as the desktop app exports a mod: the mod is what the file says.
     /// </summary>
     MetadataFile = 40
 

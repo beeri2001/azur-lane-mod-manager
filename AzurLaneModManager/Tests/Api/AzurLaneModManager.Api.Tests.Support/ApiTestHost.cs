@@ -5,7 +5,10 @@ using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
@@ -16,10 +19,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AzurLaneModManager.Api.Tests.Support;
 
 /// <summary>
-/// The real Api, running in-process over one data directory. The Api reads its storage settings before its host is
-/// built, and a local settings file (not in git) may point at a real catalog, so the directory is passed the one way
-/// that wins over that file: environment variables, set only while the Api starts. After starting, the host checks where
-/// the Api really stores its data, and refuses to go on when that is not inside the given directory.
+/// The real Api, running in-process over one data directory.
+/// The Api reads its storage settings before its host is built, and a local settings file (not in git) may point at a real catalog, so the directory is passed the
+///  one way that wins over that file: environment variables, set only while the Api starts.
+/// After starting, the host checks where the Api really stores its data, and refuses to go on when that is not inside the given directory.
 /// </summary>
 public sealed class ApiTestHost : IAsyncDisposable
 {
@@ -98,8 +101,8 @@ public sealed class ApiTestHost : IAsyncDisposable
     }
 
     /// <summary>
-    /// A new client for this Api whose requests pass through <paramref name="handlers"/> first, in order. Its base address
-    /// is the same as <see cref="Client"/>'s.
+    /// A new client for this Api whose requests pass through <paramref name="handlers"/> first, in order.
+    /// Its base address is the same as <see cref="Client"/>'s.
     /// </summary>
     public HttpClient CreateClient(params DelegatingHandler[] handlers) =>
         _factory.CreateDefaultClient(handlers);
@@ -157,8 +160,8 @@ public sealed class ApiTestHost : IAsyncDisposable
     private static void ConfigureHost(IWebHostBuilder builder) =>
         builder.ConfigureTestServices(KeepOffTheNetwork);
 
-    // No mDNS announcements from tests, and no questions to GitHub: its client answers as if GitHub could not be reached,
-    // and the ship data is not fetched (a test fetches it itself, from a stand-in).
+    // No mDNS announcements from tests, and no questions to GitHub: its client answers as if GitHub could not be reached, and the ship data is not fetched (a test
+    //  fetches it itself, from a stand-in).
     private static void KeepOffTheNetwork(IServiceCollection services)
     {
         ServiceDescriptor[] networkServices = services.Where(IsNetworkService).ToArray();

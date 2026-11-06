@@ -1,4 +1,3 @@
-using Microsoft.Maui.Controls;
 using Microsoft.Maui.Platform;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.Progress.Ui;
@@ -8,7 +7,8 @@ namespace AzurLaneModManager.MobileApp;
 
 public class App : Application
 {
-    // The navigation bar's height while the screen is wider than tall. Android has no smaller one of its own to ask for.
+    // The navigation bar's height while the screen is wider than tall.
+    // Android has no smaller one of its own to ask for.
     private const int LandscapeNavigationBarHeight = 40;
 
     private readonly IServiceProvider _services;
@@ -30,8 +30,8 @@ public class App : Application
         // The theme the user chose last time, before anything is shown.
         _themeService.Apply();
 
-        // Made only now, after the styles were added: a page made before them gets its page template afterwards, around
-        // content that then no longer receives the page's view model.
+        // Created only now, after the styles were added: a page created before them gets its page template afterwards, around content that then no longer receives the
+        //  page's view model.
         MainPage mainPage = _services.GetRequiredService<MainPage>();
 
         _navigationPage = new NavigationPage(mainPage) { BarTextColor = AppColors.NavigationBarText };
@@ -41,10 +41,9 @@ public class App : Application
         return _window;
     }
 
-    // In landscape mode a phone's display has little height, so the navigation bar is less tall there; in portrait it
-    // has the height the platform gives it. The height is set on Android's own bar: MAUI's setting for it
-    // (the Android-specific NavigationPage.BarHeight) is only read when the bar is built, so it does not follow the
-    // phone being turned while the app is open.
+    // In landscape mode a phone's display has little height, so the navigation bar is less tall there; in portrait it has the height the platform gives it.
+    // The height is set on Android's own bar: MAUI's setting for it (the Android-specific NavigationPage.BarHeight) is only read when the bar is built, so it does not
+    //  follow the phone being turned while the app is open.
     private void OnNavigationPageSizeChanged(object? sender, EventArgs eventArgs)
     {
         if (_navigationPage is null || _navigationPage.Width <= 0 || _navigationPage.Height <= 0)

@@ -7,8 +7,7 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The credits page: every work of others the app uses (<see cref="CreditedWorks"/>), with what it is used for, its
-/// licence's full text, and a link to its website.
+/// The credits page: every work of others the app uses (<see cref="CreditedWorks"/>), with what it is used for, its licence's full text, and a link to its website.
 /// </summary>
 public sealed class CreditsViewModel : ViewModelBase
 {
@@ -37,9 +36,9 @@ public sealed class CreditsViewModel : ViewModelBase
     {
         _launcher = launcher;
 
-        BackCommand = CreateAsyncCommand("Going back from the credits", navigationService.PopAsync);
-        RelayCommand toggleLicenceCommand = CreateCommand<CreditItem>("Showing a licence", ToggleLicence);
-        AsyncRelayCommand openWebsiteCommand = CreateAsyncCommand<CreditItem>("Opening a credited work's website", OpenWebsiteAsync);
+        BackCommand = CreateAsyncCommand(DisplayableText.Actions.Credits.GoBack, navigationService.PopAsync);
+        RelayCommand toggleLicenceCommand = CreateCommand<CreditItem>(DisplayableText.Actions.Credits.ShowLicence, ToggleLicence);
+        AsyncRelayCommand openWebsiteCommand = CreateAsyncCommand<CreditItem>(DisplayableText.Actions.Credits.OpenWebsite, OpenWebsiteAsync);
         IEnumerable<CreditItem> query =
             from credit in creditedWorks.All
             select CreateItem(credit, toggleLicenceCommand, openWebsiteCommand);

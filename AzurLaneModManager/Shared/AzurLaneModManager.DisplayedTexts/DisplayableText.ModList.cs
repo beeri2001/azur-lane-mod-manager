@@ -3,8 +3,7 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The mod library: the search box, the filters, what shows instead of an empty list, and the problems that stop an
-    /// install from the list.
+    /// The mod library: the search box, the filters, what shows instead of an empty list, and the problems that stop an install from the list.
     /// </summary>
     public static class ModList
     {

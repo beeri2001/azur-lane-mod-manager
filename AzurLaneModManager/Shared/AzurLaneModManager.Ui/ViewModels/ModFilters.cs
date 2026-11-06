@@ -6,8 +6,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// What narrows a mod library down in both apps: a text search and the type and subtype filters, which apply as soon as
-/// they change (<see cref="Changed"/>). An app adds filters of its own to <see cref="Chooser"/>, the popup they share.
+/// What narrows a mod library down in both apps: a text search and the type and subtype filters, which apply as soon as they change (<see cref="Changed"/>).
+/// An app adds filters of its own to <see cref="Chooser"/>, the popup they share.
 /// </summary>
 public sealed class ModFilters : ObservableObject
 {

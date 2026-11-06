@@ -1,9 +1,9 @@
 namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
-/// Reads the output of Android's "dumpsys activity processes" for one app. Each process has an entry that starts with a
-/// line like "*APP* UID 10050 ProcessRecord{a4a02fa 4821:com.YoStarEN.AzurLane/u0a50}"; its details follow, indented
-/// further, and an open app lists its screens there under "Activities:" as "- ActivityRecord{... com.YoStarEN.AzurLane/...}".
+/// Reads the output of Android's "dumpsys activity processes" for one app.
+/// Each process has an entry that starts with a line like "*APP* UID 10050 ProcessRecord{a4a02fa 4821:com.YoStarEN.AzurLane/u0a50}"; its details follow, indented
+///  further, and an open app lists its screens there under "Activities:" as "- ActivityRecord{... com.YoStarEN.AzurLane/...}".
 /// </summary>
 public sealed class AndroidProcessDumpReader
 {

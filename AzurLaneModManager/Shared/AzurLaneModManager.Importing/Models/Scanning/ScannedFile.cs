@@ -1,11 +1,10 @@
-using AzurLaneModManager.Bundles;
+using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Scanning;
 
 namespace AzurLaneModManager.Importing.Models.Scanning;
 
 /// <summary>
-/// A file found by the <see cref="DirectoryScanner"/>; a bundle also with what reading it gave
-/// (<see cref="ScannedBundleReader"/>).
+/// A file found by the <see cref="DirectoryScanner"/>; a bundle also with what reading it gave (<see cref="ScannedBundleReader"/>).
 /// </summary>
 internal sealed class ScannedFile
 {
@@ -18,8 +17,7 @@ internal sealed class ScannedFile
     internal long Length { get; }
 
     /// <summary>
-    /// What reading the file as a bundle gave; null until it is read, and for a file that is not of
-    /// <see cref="FileKind.Bundle"/>.
+    /// What reading the file as a bundle gave; null until it is read, and for a file that is not of <see cref="FileKind.Bundle"/>.
     /// </summary>
     internal UnityBundleReading? BundleReading { get; }
 
@@ -34,8 +32,7 @@ internal sealed class ScannedFile
     internal string? GameFileName { get; }
 
     /// <summary>
-    /// Whether the file was read as a bundle that names a game path (a game directory and a file name), so it can be one
-    /// of a mod's game files.
+    /// Whether the file was read as a bundle that names a game path (a game directory and a file name), so it can be one of a mod's game files.
     /// </summary>
     internal bool IsUsableBundle => GameFileName is not null;
 

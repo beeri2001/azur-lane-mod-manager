@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
@@ -13,11 +13,11 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 
 /// <summary>
-/// A <see cref="ModSyncService"/> wired up the way the app does it, syncing with the real Api running in-process: the
-/// Api's data in one temporary directory, the phone's catalog and its copy of the mods in others. Requests pass through a
-/// <see cref="FaultInjectingHandler"/>, discovery is faked, and the event bus and the progress service are the real ones.
-/// Records the statuses, the catalog changes and the progress the sync publishes. Dispose to stop the Api and delete
-/// everything.
+/// A <see cref="ModSyncService"/> wired up the way the app does it, syncing with the real Api running in-process: the Api's data in one temporary directory, the
+///  phone's catalog and its copy of the mods in others.
+/// Requests pass through a <see cref="FaultInjectingHandler"/>, discovery is faked, and the event bus and the progress service are the real ones.
+/// Records the statuses, the catalog changes and the progress the sync publishes.
+/// Dispose to stop the Api and delete everything.
 /// </summary>
 internal sealed class ModSyncFixture : IAsyncDisposable
 {
@@ -41,7 +41,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         _phoneCatalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
         _httpClient = api.CreateClient(Handler);
-        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"), modDirectoryLayout);
         Discovery = new FakeApiDiscovery { State = ApiDiscoveryState.Found, Api = new DiscoveredApi("Test Api", _httpClient.BaseAddress!) };
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<SyncStateChanged>(RecordStatus);
@@ -49,7 +50,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, EventBus, ProgressService, _httpClient);
+        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, _httpClient);
     }
 
     public ApiTestHost Api { get; }
@@ -111,8 +112,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// The sync's operation as it was right after each of its progress changes, in the order of the changes; none for the
-    /// change that ended it.
+    /// The sync's operation as it was right after each of its progress changes, in the order of the changes; none for the change that ended it.
     /// </summary>
     public IReadOnlyList<ProgressSnapshot> ProgressSnapshots
     {
@@ -150,8 +150,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Completes with the status of the next sync that ends (synced or failed) after this call; for a sync the test does
-    /// not start itself.
+    /// Completes with the status of the next sync that ends (synced or failed) after this call; for a sync the test does not start itself.
     /// </summary>
     public Task<ModSyncStatus> WatchForSyncEndAsync()
     {
@@ -164,7 +163,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Upload the mod to the Api and commit it. Returns the mod as the Api has it.
+    /// Upload the mod to the Api and commit it.
+    /// Returns the mod as the Api has it.
     /// </summary>
     public Task<Mod> AddModOnApiAsync(TestMod testMod) =>
         testMod.UploadAndCommitAsync(Api);
@@ -176,8 +176,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Give one of the mod's files new content on the Api, the way an edit would: the file is stored again and the mod
-    /// gets a higher revision. Returns the mod as the Api has it now.
+    /// Give one of the mod's files new content on the Api, the way an edit would: the file is stored again and the mod gets a higher revision.
+    /// Returns the mod as the Api has it now.
     /// </summary>
     public async Task<Mod> ChangeFileOnApiAsync(Mod mod, string targetPath, byte[] content)
     {
@@ -191,8 +191,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Rename the mod on the Api: its directory moves with its name, and it gets a higher revision. Returns the mod as the
-    /// Api has it now.
+    /// Rename the mod on the Api: its directory moves with its name, and it gets a higher revision.
+    /// Returns the mod as the Api has it now.
     /// </summary>
     public async Task<Mod> RenameOnApiAsync(Mod mod, string newName)
     {
@@ -205,7 +205,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Give the mod a new preview image on the Api, with a higher revision. Returns the mod as the Api has it now.
+    /// Give the mod a new preview image on the Api, with a higher revision.
+    /// Returns the mod as the Api has it now.
     /// </summary>
     public async Task<Mod> ReplacePreviewOnApiAsync(Mod mod, byte[] image)
     {
@@ -240,7 +241,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Take the mod's preview image away on the Api, with a higher revision. Returns the mod as the Api has it now.
+    /// Take the mod's preview image away on the Api, with a higher revision.
+    /// Returns the mod as the Api has it now.
     /// </summary>
     public async Task<Mod> RemovePreviewOnApiAsync(Mod mod)
     {
@@ -381,8 +383,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
             _catalogChanges.Add(catalogChange);
     }
 
-    // The snapshot is taken under the lock, so the list's order is the order of the states it shows, also when the parallel
-    // downloads publish at the same time.
+    // The snapshot is taken under the lock, so the list's order is the order of the states it shows, also when the parallel downloads publish at the same time.
     private void RecordProgress(ProgressChanged progressChange)
     {
         lock (_eventLock)

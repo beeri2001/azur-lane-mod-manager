@@ -6,11 +6,10 @@ using AzurLaneModManager.ApiContract.Updates;
 namespace AzurLaneModManager.Api.Updates;
 
 /// <summary>
-/// The suite's latest release, as the Api tells the apps (<see cref="LatestVersion"/>): the Api is the only part of the
-/// suite that asks GitHub. The release is kept for <see cref="UpdateSettings.CheckInterval"/> (an answer GitHub could not
-/// give, for <see cref="UpdateSettings.FailedCheckRetryInterval"/>), and how a commit compares with a release for as long
-/// as the Api runs, since that never changes (a comparison GitHub did not give is asked again). Nothing is checked while
-/// nobody asks.
+/// The suite's latest release, as the Api tells the apps (<see cref="LatestVersion"/>): the Api is the only part of the suite that asks GitHub.
+/// The release is kept for <see cref="UpdateSettings.CheckInterval"/> (an answer GitHub could not give, for <see cref="UpdateSettings.FailedCheckRetryInterval"/>),
+///  and how a commit compares with a release for as long as the Api runs, since that never changes (a comparison GitHub did not give is asked again).
+/// Nothing is checked while nobody asks.
 /// </summary>
 public sealed class LatestVersionService
 {
@@ -38,8 +37,7 @@ public sealed class LatestVersionService
     }
 
     /// <summary>
-    /// The latest release, and how the Api's build and the build with <paramref name="askedCommit"/> (when given)
-    /// compare with it.
+    /// The latest release, and how the Api's build and the build with <paramref name="askedCommit"/> (when given) compare with it.
     /// </summary>
     /// <exception cref="OperationCanceledException">The request was cancelled; nothing it asked is kept.</exception>
     public async Task<LatestVersion> GetAsync(string? askedCommit, CancellationToken cancellationToken)

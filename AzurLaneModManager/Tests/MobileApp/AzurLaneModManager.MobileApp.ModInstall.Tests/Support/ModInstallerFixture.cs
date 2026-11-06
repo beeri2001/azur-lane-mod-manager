@@ -4,14 +4,15 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 
 /// <summary>
-/// A <see cref="ModInstaller"/> wired up the way the app does it, over a catalog database and the phone's copy of the mods
-/// in a temporary directory, with the game's files, the process check and the launcher faked, and the real progress service.
+/// A <see cref="ModInstaller"/> wired up the way the app does it, over a catalog database and the phone's copy of the mods in a temporary directory, with the
+///  game's files, the process check and the launcher faked, and the real progress service.
 /// Records the progress events and the progress service's changes.
 /// Dispose to delete everything.
 /// </summary>
@@ -30,7 +31,7 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         _catalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
 
-        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"));
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"), new ModDirectoryLayout());
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<ModInstallProgressChanged>(RecordProgress);
         ProgressService = new ProgressService(EventBus);
@@ -80,8 +81,7 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// The operation each progress change was about, as it was right after the change, in the order of the changes; none
-    /// for a change that ended an operation.
+    /// The operation each progress change was about, as it was right after the change, in the order of the changes; none for a change that ended an operation.
     /// </summary>
     public IReadOnlyList<ProgressSnapshot> ProgressSnapshots
     {
@@ -117,8 +117,8 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         Encoding.UTF8.GetBytes($"{modName} for {targetPath}");
 
     /// <summary>
-    /// Adds a mod with a file per target path to the catalog and, unless <paramref name="isSynced"/> is false, puts its
-    /// files on the phone. Returns the mod as the catalog has it (with its install state).
+    /// Adds a mod with a file per target path to the catalog and, unless <paramref name="isSynced"/> is false, puts its files on the phone.
+    /// Returns the mod as the catalog has it (with its install state).
     /// </summary>
     public async Task<Mod> AddModAsync(string name, IReadOnlyList<string> targetPaths, bool isSynced = true)
     {
@@ -158,9 +158,10 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Brings an edited version of the mod, as a sync would: its files become one per target path, with content of
-    /// <paramref name="version"/> (<see cref="ContentOf"/> with that name), and they are put on the phone. A path the mod
-    /// had keeps its file's id. Returns the mod as the catalog has it now.
+    /// Brings an edited version of the mod, as a sync would: its files become one per target path, with content of <paramref name="version"/> (<see cref="ContentOf"/>
+    ///  with that name), and they are put on the phone.
+    /// A path the mod had keeps its file's id.
+    /// Returns the mod as the catalog has it now.
     /// </summary>
     public async Task<Mod> EditModAsync(Mod mod, string version, IReadOnlyList<string> targetPaths)
     {
@@ -270,8 +271,7 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
             _progressEvents.Add(progress);
     }
 
-    // The snapshot is taken under the lock, so the list's order is the order of the states it shows, also when two
-    // operations publish at the same time.
+    // The snapshot is taken under the lock, so the list's order is the order of the states it shows, also when two operations publish at the same time.
     private void RecordProgressChange(ProgressChanged progressChange)
     {
         lock (_eventLock)

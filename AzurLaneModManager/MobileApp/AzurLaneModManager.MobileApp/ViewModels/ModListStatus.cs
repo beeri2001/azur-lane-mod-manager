@@ -37,8 +37,9 @@ public enum ModListStatus
     #region Not known
 
     /// <summary>
-    /// The check of the installed mods could not reach the game's files (Shizuku is not running or has not allowed the
-    /// app), so whether the game holds what the mod's state says is not known. Every card shows it until a check succeeds.
+    /// The check of the installed mods could not reach the game's files (Shizuku is not running or has not allowed the app), so whether the game holds what the mod's
+    ///  state says is not known.
+    /// Every card shows it until a check succeeds.
     /// </summary>
     Unknown = 40
 

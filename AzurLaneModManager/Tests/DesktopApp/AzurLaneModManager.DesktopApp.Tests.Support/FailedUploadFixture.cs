@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AzurLaneModManager.DesktopApp.Tests.Support;
 
 /// <summary>
-/// A failed uploads' database in its own temporary directory, wired up the way the desktop app does it. Each store it
-/// hands out is a new one on the same file, as the app has after a restart. Dispose to clear the connection pools,
-/// release the providers and delete the temporary directory.
+/// A failed uploads' database in its own temporary directory, wired up the way the desktop app does it.
+/// Each store it hands out is a new one on the same file, as the app has after a restart.
+/// Dispose to clear the connection pools, release the providers and delete the temporary directory.
 /// </summary>
 public sealed class FailedUploadFixture : IAsyncDisposable
 {

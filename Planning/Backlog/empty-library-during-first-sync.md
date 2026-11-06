@@ -6,8 +6,8 @@
 
 ## What
 
-The library reloads when a sync ends, but on the first sync of the full catalog (138 mods, about 2 minutes to download
-2.9 GB) an open library stays empty until the very end, although the mods are already in the local catalog after the
+The library reloads when a sync ends, but on the first sync of a large catalog (several gigabytes, which take minutes to
+download) an open library stays empty until the very end, although the mods are already in the local catalog after the
 sync's catalog step.
 
 ## Decision (user, 2026-09-26)

@@ -7,8 +7,8 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Importing again from the review: which directory a mod is read again from (never one that is not a mod's own), that
-/// reading it alone gives the same mods as reading it among others, and which mods and issues that replaces.
+/// Importing again from the review: which directory a mod is read again from (never one that is not a mod's own), that reading it alone gives the same mods as
+///  reading it among others, and which mods and issues that replaces.
 /// </summary>
 public sealed class ReimportTests
 {

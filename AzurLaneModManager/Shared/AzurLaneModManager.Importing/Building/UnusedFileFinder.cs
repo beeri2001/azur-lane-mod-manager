@@ -1,25 +1,32 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.MetadataFiles;
 
 namespace AzurLaneModManager.Importing.Building;
 
 /// <summary>
 /// Gives each proposed mod that has a directory of its own the files in it that it does not install, as its unused files
-/// (<see cref="ProposedMod.UnusedFilePaths"/>): every file under that directory except the bundles and previews of the
-/// proposed mods, the metadata file, and what is under another mod's own directory. A directory is a mod's own in the
-/// layouts where a mod is a whole directory, and only when no other mod was found in it, except the mods split off it by
-/// type: the mod that keeps the directory's name keeps the files (user, 2026-10-28). An exported mod's unused directory
-/// gives its files back at their paths inside it, as the export wrote them. What lies outside every mod's own
-/// directory (at the top of a mod pack, in a dump) belongs to no single mod and stays only left out.
+///  (<see cref="ProposedMod.UnusedFilePaths"/>): every file under that directory except the bundles and previews of the proposed mods, the metadata file, and what
+///  is under another mod's own directory.
+/// A directory is a mod's own in the layouts where a mod is a whole directory, and only when no other mod was found in it, except the mods split off it by type:
+///  the mod that keeps the directory's name keeps the files (user, 2026-10-28).
+/// An exported mod's unused directory gives its files back at their paths inside it, as the export wrote them.
+/// What lies outside every mod's own directory (at the top of a mod pack, in a dump) belongs to no single mod and stays only left out.
 /// </summary>
 internal sealed class UnusedFileFinder
 {
     private static readonly IReadOnlySet<ModLayout> OwnDirectoryLayouts = new HashSet<ModLayout> { ModLayout.ModDirectory, ModLayout.Variant, ModLayout.MetadataFile };
 
+    private readonly ModDirectoryLayout _modDirectoryLayout;
+
+    internal UnusedFileFinder(ModDirectoryLayout modDirectoryLayout)
+    {
+        _modDirectoryLayout = modDirectoryLayout;
+    }
+
     /// <summary>
-    /// Finds the unused files of the mods in <paramref name="plan"/>, whose files are placed, in the scanned
-    /// <paramref name="root"/>.
+    /// Finds the unused files of the mods in <paramref name="plan"/>, whose files are placed, in the scanned <paramref name="root"/>.
     /// </summary>
     internal void Find(ScannedDirectory root, ImportPlanBuilder plan)
     {
@@ -45,9 +52,7 @@ internal sealed class UnusedFileFinder
             group mod by mod.SourcePath into directoryMods
             select directoryMods;
 
-        List<IGrouping<string, ProposedMod>> directories = directoryQuery.ToList();
-
-        foreach (IGrouping<string, ProposedMod> directoryMods in directories)
+        foreach (IGrouping<string, ProposedMod> directoryMods in directoryQuery)
         {
             if (!IsOwnDirectory(directoryMods.ToList()))
                 continue;
@@ -94,14 +99,14 @@ internal sealed class UnusedFileFinder
         return null;
     }
 
-    // Each file with its path with the mod and its path on disk, by path. An exported mod (isExported) has the files of
-    // its unused directory at their paths inside it, as its export wrote them, and those come first when a file at the
-    // same path lies elsewhere in the directory. Paths the mod server would refuse (see
-    // ModDirectoryLayout.NormalizeUnusedFilePath), or that only differ in letter case from one kept already, are left out
-    // with the rest.
-    private static List<(string Path, string SourcePath)> CollectUnusedFiles(ScannedDirectory modDirectory, HashSet<string> modFilePaths, HashSet<string> modDirectories, bool isExported)
+    // Each file with its path with the mod and its path on disk, by path.
+    // An exported mod (isExported) has the files of its unused directory at their paths inside it, as its export wrote them, and those come first when a file at the
+    //  same path lies elsewhere in the directory.
+    // Paths the mod server would refuse (see
+    // ModDirectoryLayout.NormalizeUnusedFilePath), or that only differ in letter case from one kept already, are left out with the rest.
+    private List<(string Path, string SourcePath)> CollectUnusedFiles(ScannedDirectory modDirectory, HashSet<string> modFilePaths, HashSet<string> modDirectories, bool isExported)
     {
-        string unusedDirectoryPrefix = ModDirectoryLayout.UnusedDirectoryName + "/";
+        string unusedDirectoryPrefix = ModDirectoryNames.UnusedDirectoryName + "/";
         List<(string Path, string SourcePath)> unusedDirectoryFiles = [];
         List<(string Path, string SourcePath)> otherFiles = [];
 
@@ -152,11 +157,11 @@ internal sealed class UnusedFileFinder
         }
     }
 
-    private static bool IsValidUnusedFilePath(string path)
+    private bool IsValidUnusedFilePath(string path)
     {
         try
         {
-            ModDirectoryLayout.NormalizeUnusedFilePath(path);
+            _modDirectoryLayout.NormalizeUnusedFilePath(path);
             return true;
         }
         catch (InvalidDataException)

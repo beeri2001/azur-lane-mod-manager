@@ -3,8 +3,8 @@ using AzurLaneModManager.AzurLaneFiles.Exceptions;
 namespace AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 
 /// <summary>
-/// Turns a failed command into the matching file access exception. The exit code is 1 for every kind of
-/// failure, so the kind is taken from the text the command wrote to its error output.
+/// Turns a failed command into the matching file access exception.
+/// The exit code is 1 for every kind of failure, so the kind is taken from the text the command wrote to its error output.
 /// </summary>
 internal static class ShizukuCommandFailure
 {

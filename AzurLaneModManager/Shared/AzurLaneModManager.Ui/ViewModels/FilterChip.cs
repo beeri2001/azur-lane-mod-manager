@@ -5,8 +5,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// One choice of a filter, or of a setting with a few choices. Its colour shows on the filter button when chosen, and next
-/// to it in the popup; a setting's choice (<see cref="Views.ChoiceView"/>) is tinted in it.
+/// One choice of a filter, or of a setting with a few choices.
+/// Its colour shows on the filter button when chosen, and next to it in the popup; a setting's choice (<see cref="Views.ChoiceView"/>) is tinted in it.
 /// </summary>
 public sealed class FilterChip : ObservableObject
 {
@@ -22,7 +22,8 @@ public sealed class FilterChip : ObservableObject
     public Color AccentColor { get; }
 
     /// <summary>
-    /// What tapping the choice does; its parameter is this chip. Set by the view model that owns the chip.
+    /// What tapping the choice does; its parameter is this chip.
+    /// Set by the view model that owns the chip.
     /// </summary>
     public ICommand? SelectCommand { get; }
 

@@ -1,13 +1,14 @@
 using System.Net;
 using System.Security.Cryptography;
-using AzurLaneModManager.ApiContract.Requests;
+using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.Api.Tests.Support;
 
 /// <summary>
-/// A generated mod: its metadata and a few small files of random bytes, and a preview image and a card image when asked
-/// for. Never one of the user's real mods.
+/// A generated mod: its metadata and a few small files of random bytes, and a preview image and a card image when asked for.
+/// Never one of the user's real mods.
 /// </summary>
 public sealed class TestMod
 {
@@ -75,7 +76,8 @@ public sealed class TestMod
         host.SendAsync(new UploadModDraftUnusedFileRequest(modId, path, new MemoryStream(UnusedFiles[path])));
 
     /// <summary>
-    /// Start a draft, send every file, unused file, the preview and the card image, and commit. Returns the committed mod.
+    /// Start a draft, send every file, unused file, the preview and the card image, and commit.
+    /// Returns the committed mod.
     /// </summary>
     public async Task<Mod> UploadAndCommitAsync(ApiTestHost host)
     {
@@ -119,8 +121,8 @@ public sealed class TestMod
     public static class Factory
     {
         /// <summary>
-        /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes, and an unused file
-        /// of random bytes at each of <paramref name="unusedFilePaths"/>.
+        /// A mod named <paramref name="name"/> with <paramref name="fileCount"/> files of random bytes, and an unused file of random bytes at each of
+        ///  <paramref name="unusedFilePaths"/>.
         /// </summary>
         public static TestMod Create(string name, int fileCount = 2, byte[]? preview = null, byte[]? cardImage = null, IReadOnlyList<string>? unusedFilePaths = null)
         {

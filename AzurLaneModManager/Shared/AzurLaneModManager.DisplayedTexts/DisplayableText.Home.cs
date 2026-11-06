@@ -3,9 +3,9 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The mobile app's home page: the status cards of Shizuku, the mod server and the library sync (a title, the state
-    /// and one hint line each), the library tile and the game button. The Shizuku card's state texts are in
-    /// <see cref="Shizuku"/>.
+    /// The mobile app's home page: the status cards of Shizuku, the mod server and the library sync (a title, the state and one hint line each), the library tile and
+    ///  the game button.
+    /// The Shizuku card's state texts are in <see cref="Shizuku"/>.
     /// </summary>
     public static class Home
     {

@@ -5,8 +5,7 @@ using System.Text;
 namespace AzurLaneModManager.Api.FetchableResources.Tests;
 
 /// <summary>
-/// Stands in for GitHub: answers a request for a file with what it was told to serve for it (404 otherwise), and records
-/// the addresses asked for.
+/// Stands in for GitHub: answers a request for a file with what it was told to serve for it (404 otherwise), and records the addresses asked for.
 /// </summary>
 public sealed class FakeResourceServer : HttpMessageHandler
 {

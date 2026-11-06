@@ -4,8 +4,7 @@ using AzurLaneModManager.Mvvm;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// One credit on the credits page: the work's name, what the app uses it for, and its licence, whose full text shows
-/// when the licence row is tapped.
+/// One credit on the credits page: the work's name, what the app uses it for, and its licence, whose full text shows when the licence row is tapped.
 /// </summary>
 public sealed class CreditItem : ObservableObject
 {
@@ -28,12 +27,14 @@ public sealed class CreditItem : ObservableObject
     public Uri ProjectUri { get; }
 
     /// <summary>
-    /// Shows or hides the licence's text; its parameter is this item. Set by the view model that owns the item.
+    /// Shows or hides the licence's text; its parameter is this item.
+    /// Set by the view model that owns the item.
     /// </summary>
     public ICommand ToggleLicenceCommand { get; }
 
     /// <summary>
-    /// Opens the work's website; its parameter is this item. Set by the view model that owns the item.
+    /// Opens the work's website; its parameter is this item.
+    /// Set by the view model that owns the item.
     /// </summary>
     public ICommand OpenWebsiteCommand { get; }
 

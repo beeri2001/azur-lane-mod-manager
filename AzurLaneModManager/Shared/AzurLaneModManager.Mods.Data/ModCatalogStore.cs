@@ -1,12 +1,13 @@
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
-/// Reads and writes the mod catalog. The database is created on first use (see <see cref="ModCatalogDatabase"/>). The drafts
-/// have their own store, <see cref="ModDraftStore"/>.
+/// Reads and writes the mod catalog.
+/// The database is created on first use (see <see cref="ModCatalogDatabase"/>).
+/// The drafts have their own store, <see cref="ModDraftStore"/>.
 /// </summary>
 public sealed class ModCatalogStore
 {
@@ -130,8 +131,8 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Add a mod. Its files, unused files and install state get the mod's <see cref="ModMetadata.Id"/>, and a mod without
-    /// an install state starts as "not installed, not wanted".
+    /// Add a mod.
+    /// Its files, unused files and install state get the mod's <see cref="ModMetadata.Id"/>, and a mod without an install state starts as "not installed, not wanted".
     /// </summary>
     public async Task AddModAsync(Mod newMod, CancellationToken cancellationToken = default)
     {
@@ -142,14 +143,13 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Bring a mod in line with a copy from the Api: add it when it is new, otherwise update its metadata, files and unused
-    /// files and leave this device's own install state alone.
+    /// Bring a mod in line with a copy from the Api: add it when it is new, otherwise update its metadata, files and unused files and leave this device's own install
+    ///  state alone.
     /// </summary>
     public async Task UpsertModAsync(Mod updatedMod, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
-        // From the read on: the mod and its lists are read by separate queries, and no other write may come between
-        // them or between the read and this one.
+        // From the read on: the mod and its lists are read by separate queries, and no other write may come between them or between the read and this one.
         await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
         IQueryable<Mod> query =
@@ -171,7 +171,8 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Remove the mod with this id, with its files and install state. Does nothing when there is no such mod.
+    /// Remove the mod with this id, with its files and install state.
+    /// Does nothing when there is no such mod.
     /// </summary>
     public async Task RemoveModAsync(Guid modId, CancellationToken cancellationToken = default)
     {
@@ -191,8 +192,9 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Record what is really installed for a mod. The phone alone decides this. A mod that is not installed has no
-    /// written files any more; any other status keeps the files the last install wrote, as they may still be in the game.
+    /// Record what is really installed for a mod.
+    /// The phone alone decides this.
+    /// A mod that is not installed has no written files any more; any other status keeps the files the last install wrote, as they may still be in the game.
     /// </summary>
     /// <exception cref="DbUpdateException">There is no mod with that id.</exception>
     public async Task SetInstallStateAsync(Guid modId, ModInstallStatus status, CancellationToken cancellationToken = default)
@@ -208,8 +210,7 @@ public sealed class ModCatalogStore
     }
 
     /// <summary>
-    /// Record what is really installed for a mod, with the files of it that are (or, during an install, may be) in the
-    /// game, in place of the ones recorded before.
+    /// Record what is really installed for a mod, with the files of it that are (or, during an install, may be) in the game, in place of the ones recorded before.
     /// </summary>
     /// <exception cref="DbUpdateException">There is no mod with that id.</exception>
     public async Task SetInstallStateAsync(Guid modId, ModInstallStatus status, IReadOnlyList<InstalledModFile> filesInGame, CancellationToken cancellationToken = default)
@@ -239,8 +240,8 @@ public sealed class ModCatalogStore
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    // Its files, unused files and install state get the mod's id, and a mod without an install state starts as "not
-    // installed, not wanted". Also used by the draft store, which adds the mod in the same step as it removes the draft.
+    // Its files, unused files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
+    // Also used by the draft store, which adds the mod in the same step as it removes the draft.
     internal static void AddMod(ModCatalogDbContext database, Mod newMod)
     {
         foreach (ModFile file in newMod.Files)
@@ -272,15 +273,21 @@ public sealed class ModCatalogStore
         return installState;
     }
 
-    // Copies the metadata, the files and the unused files of the new version onto the stored mod; its install state is
-    // not touched.
+    // Copies the metadata, the files and the unused files of the new version onto the stored mod; its install state is not touched.
     private static void UpdateMod(ModCatalogDbContext database, Mod existingMod, Mod updatedMod)
     {
         UpdateUnusedFiles(database, existingMod, updatedMod);
 
         database.Entry(existingMod).CurrentValues.SetValues(updatedMod);
 
-        foreach (ModFile removedFile in existingMod.Files.Where(file => updatedMod.Files.All(updatedFile => updatedFile.Id != file.Id)).ToList())
+        IEnumerable<ModFile> removedFileQuery =
+            from file in existingMod.Files
+            where updatedMod.Files.All(updatedFile => updatedFile.Id != file.Id)
+            select file;
+
+        List<ModFile> removedFiles = removedFileQuery.ToList();
+
+        foreach (ModFile removedFile in removedFiles)
             existingMod.Files.Remove(removedFile);
 
         foreach (ModFile updatedFile in updatedMod.Files)

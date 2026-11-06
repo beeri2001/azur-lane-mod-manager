@@ -4,11 +4,10 @@ using Microsoft.Extensions.Configuration;
 namespace AzurLaneModManager.DesktopApp.Storage;
 
 /// <summary>
-/// Where the desktop app keeps its own files, read from the "Storage" configuration section the way the Api reads its
-/// own (<see cref="AppStorageSettings"/>). Every setting is optional: "DataDirectory" is the base (default:
-/// %LocalAppData%\AzurLaneModManager\DesktopApp\Data, the directory MAUI's FileSystem.AppDataDirectory gives the app),
-/// and the failed uploads' database ("FailedUploadsDatabasePath") and the previews created from mods' bundles
-/// ("CreatedPreviewsDirectory"), names the Api does not use, default to places inside it but can be moved anywhere.
+/// Where the desktop app keeps its own files, read from the "Storage" configuration section the way the Api reads its own (<see cref="AppStorageSettings"/>).
+/// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\DesktopApp\Data, the directory MAUI's
+///  FileSystem.AppDataDirectory gives the app), and the failed uploads' database ("FailedUploadsDatabasePath"), the previews created from mods' bundles
+///  ("CreatedPreviewsDirectory") and the error log ("LogDirectory"), names the Api does not use, default to places inside it but can be moved anywhere.
 /// MAUI's own files (the preferences, a cache) stay in MAUI's directory whatever the settings say.
 /// </summary>
 public sealed class StorageLocations
@@ -17,6 +16,8 @@ public sealed class StorageLocations
     private const string FailedUploadsDatabaseFileName = "failed-uploads.db";
     private const string CreatedPreviewsDirectoryKey = "CreatedPreviewsDirectory";
     private const string CreatedPreviewsDirectoryName = "created-previews";
+    private const string LogDirectoryKey = "LogDirectory";
+    private const string LogDirectoryName = "logs";
 
     /// <summary>
     /// The SQLite file holding the failed uploads.
@@ -28,10 +29,16 @@ public sealed class StorageLocations
     /// </summary>
     public string CreatedPreviewsDirectory { get; }
 
-    public StorageLocations(string failedUploadsDatabasePath, string createdPreviewsDirectory)
+    /// <summary>
+    /// The directory of the error log (<see cref="ErrorLog.ErrorLogStorage"/>), created by the log when it first writes.
+    /// </summary>
+    public string LogDirectory { get; }
+
+    public StorageLocations(string failedUploadsDatabasePath, string createdPreviewsDirectory, string logDirectory)
     {
         FailedUploadsDatabasePath = failedUploadsDatabasePath;
         CreatedPreviewsDirectory = createdPreviewsDirectory;
+        LogDirectory = logDirectory;
     }
 
     /// <summary>
@@ -49,8 +56,7 @@ public sealed class StorageLocations
     public static class Factory
     {
         /// <summary>
-        /// The locations in <paramref name="configuration"/>, with the desktop app's own defaults (its project's company
-        /// and product).
+        /// The locations in <paramref name="configuration"/>, with the desktop app's own defaults (its project's company and product).
         /// </summary>
         public static StorageLocations FromConfiguration(IConfiguration configuration)
         {
@@ -58,7 +64,8 @@ public sealed class StorageLocations
 
             return new StorageLocations(
                 settings.GetPath(FailedUploadsDatabasePathKey, FailedUploadsDatabaseFileName),
-                settings.GetPath(CreatedPreviewsDirectoryKey, CreatedPreviewsDirectoryName));
+                settings.GetPath(CreatedPreviewsDirectoryKey, CreatedPreviewsDirectoryName),
+                settings.GetPath(LogDirectoryKey, LogDirectoryName));
         }
     }
 }

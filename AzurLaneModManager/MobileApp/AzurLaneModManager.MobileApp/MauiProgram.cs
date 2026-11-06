@@ -1,5 +1,4 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Events;
@@ -27,7 +26,6 @@ using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 using AzurLaneModManager.Updates;
 using Microsoft.Maui.Handlers;
-using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.MobileApp;
 
@@ -46,8 +44,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AndroidProcessDumpReader>();
         builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
-        // The phone's catalog is a copy that gets filled again from the Api, so a database made by another version of
-        // the schema is simply recreated.
+        // The phone's catalog is a copy that gets filled again from the Api, so a database created by another version of the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
         builder.Services.AddShipCatalog(Path.Combine(FileSystem.AppDataDirectory, "ships.db"));
         AndroidErrorReporter errorReporter = new();
@@ -78,7 +75,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<MobileApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<MobileApiDiscovery>());
-        builder.Services.AddSingleton(new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary")));
+        builder.Services.AddSingleton<ModDirectoryLayout>();
+        builder.Services.AddSingleton(services =>
+            new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();
@@ -97,7 +96,7 @@ public static class MauiProgram
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
         AddPage<ShizukuPage, ShizukuViewModel>();
-        builder.Services.AddSingleton<IShizukuFormLauncher, ShizukuFormLauncher>();
+        builder.Services.AddSingleton<ShizukuFormLauncher>();
         AddPage<MainPage, MainViewModel>();
 
         // The app avoids borders and lines, and Android draws an underline under every text field.
@@ -118,9 +117,9 @@ public static class MauiProgram
             pageRegistry.Add<TViewModel, TPage>();
         }
 
-        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the
-        // query), so it happens now, in the background, and not when the user opens the mod library. The library reads
-        // the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
+        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the query), so it happens now, in the background, and
+        //  not when the user opens the mod library.
+        // The library reads the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
         void WarmUpModCatalog(ModCatalogStore modCatalogStore)
         {
             Task.Run(ReadCatalogAsync);
@@ -138,8 +137,7 @@ public static class MauiProgram
             }
         }
 
-        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the
-        // first time the Api is found.
+        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the first time the Api is found.
         void LoadShips(ShipSyncService shipSyncService)
         {
             Task.Run(LoadAsync);
