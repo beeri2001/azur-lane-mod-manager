@@ -69,25 +69,9 @@ public sealed class ModDraftService
             throw new ModDraftException(ModDraftRefusal.NameTaken);
 
         DateTime now = DateTime.UtcNow;
-        ModDraft draft = new()
-        {
-            Id = modId,
-            Name = name,
-            Description = start.Description,
-            Authors = start.Authors.ToList(),
-            Source = start.Source,
-            Category = start.Category.Trim(),
-            SubCategory = start.SubCategory,
-            ShipIds = start.ShipIds.Distinct().ToList(),
-            Tags = start.Tags.ToList(),
-            ImportedAt = now,
-            ExpectsPreview = start.HasPreviewImage,
-            ExpectsCardImage = start.HasCardImage,
-            PreviewPlacement = placement.Copy(),
-            LastActivityUtc = now,
-            Files = CreateDraftFiles(filePaths),
-            UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
-        };
+        ModDraft draft = CreateDraft(modId, name, start, placement, filePaths, unusedFilePaths);
+        draft.ImportedAt = now;
+        draft.LastActivityUtc = now;
 
         await _modDraftStore.AddDraftAsync(draft, cancellationToken);
 
@@ -147,23 +131,7 @@ public sealed class ModDraftService
                 throw new ModDraftException(ModDraftRefusal.FilesInUse, exception);
             }
 
-            ModDraft changedDraft = new()
-            {
-                Id = modId,
-                Name = name,
-                Description = start.Description,
-                Authors = start.Authors.ToList(),
-                Source = start.Source,
-                Category = start.Category.Trim(),
-                SubCategory = start.SubCategory,
-                ShipIds = start.ShipIds.Distinct().ToList(),
-                Tags = start.Tags.ToList(),
-                ExpectsPreview = start.HasPreviewImage,
-                ExpectsCardImage = start.HasCardImage,
-                PreviewPlacement = placement.Copy(),
-                Files = CreateDraftFiles(filePaths),
-                UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
-            };
+            ModDraft changedDraft = CreateDraft(modId, name, start, placement, filePaths, unusedFilePaths);
 
             try
             {
@@ -424,6 +392,26 @@ public sealed class ModDraftService
 
         return activity;
     }
+
+    // The draft a checked start describes, with every file and unused file still to arrive.
+    private static ModDraft CreateDraft(Guid modId, string name, ModDraftStart start, ModPreviewPlacement placement, List<string> filePaths, List<string> unusedFilePaths) =>
+        new ModDraft
+        {
+            Id = modId,
+            Name = name,
+            Description = start.Description,
+            Authors = start.Authors.ToList(),
+            Source = start.Source,
+            Category = start.Category.Trim(),
+            SubCategory = start.SubCategory,
+            ShipIds = start.ShipIds.Distinct().ToList(),
+            Tags = start.Tags.ToList(),
+            ExpectsPreview = start.HasPreviewImage,
+            ExpectsCardImage = start.HasCardImage,
+            PreviewPlacement = placement.Copy(),
+            Files = CreateDraftFiles(filePaths),
+            UnusedFiles = CreateDraftUnusedFiles(unusedFilePaths)
+        };
 
     private static List<ModDraftFile> CreateDraftFiles(List<string> filePaths)
     {
