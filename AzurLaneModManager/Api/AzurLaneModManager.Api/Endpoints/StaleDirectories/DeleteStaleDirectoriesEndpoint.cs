@@ -8,8 +8,9 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.Api.Endpoints.StaleDirectories;
 
 /// <summary>
-/// Deletes the stale directories in the mod library. The caller does not say what to delete: this decides itself, and
-/// deletes exactly what <see cref="GetStaleDirectoriesEndpoint"/> lists, so calling it can only ever do what it is meant to.
+/// Deletes the stale directories in the mod library.
+/// The caller does not say what to delete: this decides itself, and deletes exactly what <see cref="GetStaleDirectoriesEndpoint"/> lists, so calling it can only
+///  ever do what it is meant to.
 /// A directory that cannot be deleted (a file in use) is reported and does not stop the others.
 /// </summary>
 public sealed class DeleteStaleDirectoriesEndpoint : ApiEndpoint

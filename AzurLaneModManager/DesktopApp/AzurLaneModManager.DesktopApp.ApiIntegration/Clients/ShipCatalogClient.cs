@@ -21,8 +21,7 @@ public sealed class ShipCatalogClient
     }
 
     /// <summary>
-    /// The ships <paramref name="api"/> knows, with the version of its ship data; none (and an empty version) while it has
-    /// not fetched any yet.
+    /// The ships <paramref name="api"/> knows, with the version of its ship data; none (and an empty version) while it has not fetched any yet.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the request for a reason it names.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>

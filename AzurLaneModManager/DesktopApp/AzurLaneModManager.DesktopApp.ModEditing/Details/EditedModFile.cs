@@ -4,9 +4,8 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
-/// One game file of a mod as its details page edits it: one of the mod's files, kept as it is or replaced by a file on
-/// this PC (<see cref="SourcePath"/>), or a file the mod gains from this PC, which may be unusable
-/// (<see cref="Problem"/>).
+/// One game file of a mod as its details page edits it: one of the mod's files, kept as it is or replaced by a file on this PC (<see cref="SourcePath"/>), or a
+///  file the mod gains from this PC, which may be unusable (<see cref="Problem"/>).
 /// </summary>
 public sealed class EditedModFile
 {
@@ -31,20 +30,19 @@ public sealed class EditedModFile
     public string? SourcePath { get; private set; }
 
     /// <summary>
-    /// Whether the file on this PC has another name, or is in another game directory, than the game path its bundle names
-    /// inside it, which is the one it gets.
+    /// Whether the file on this PC has another name, or is in another game directory, than the game path its bundle names inside it, which is the one it gets.
     /// </summary>
     public bool IsNamedOtherwise { get; private set; }
 
     /// <summary>
-    /// Why an added file cannot be one of the mod's game files; null for a usable one. Such a file keeps its name on this
-    /// PC and has no game directory.
+    /// Why an added file cannot be one of the mod's game files; null for a usable one.
+    /// Such a file keeps its name on this PC and has no game directory.
     /// </summary>
     public EditedModFileProblem? Problem { get; }
 
     /// <summary>
-    /// The path in the game: the original's, or AssetBundles, then the <see cref="GameDirectory"/>, then the
-    /// <see cref="FileName"/>. Null for an unusable file.
+    /// The path in the game: the original's, or AssetBundles, then the <see cref="GameDirectory"/>, then the <see cref="FileName"/>.
+    /// Null for an unusable file.
     /// </summary>
     public string? TargetPath =>
         Original?.TargetPath ?? (GameDirectory is null ? null : $"{AzurLaneFileConstants.AssetBundlesDirectory}/{GameDirectory}/{FileName}");
@@ -89,8 +87,8 @@ public sealed class EditedModFile
         }
 
         /// <summary>
-        /// A file the mod gains from <paramref name="sourcePath"/>, named <paramref name="fileName"/> in the game, in
-        /// <paramref name="gameDirectory"/>; see <see cref="IsNamedOtherwise"/>.
+        /// A file the mod gains from <paramref name="sourcePath"/>, named <paramref name="fileName"/> in the game, in <paramref name="gameDirectory"/>; see
+        ///  <see cref="IsNamedOtherwise"/>.
         /// </summary>
         public static EditedModFile ForSource(string sourcePath, string fileName, string gameDirectory, bool isNamedOtherwise) =>
             new EditedModFile(null, fileName, gameDirectory, sourcePath, isNamedOtherwise, null);

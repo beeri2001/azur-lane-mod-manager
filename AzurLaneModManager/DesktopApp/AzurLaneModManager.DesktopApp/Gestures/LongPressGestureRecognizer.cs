@@ -3,10 +3,10 @@ using System.Windows.Input;
 namespace AzurLaneModManager.DesktopApp.Gestures;
 
 /// <summary>
-/// A press held still for a moment on the view it belongs to, with the mouse, a finger or a pen. It goes in a view's
-/// GestureRecognizers as a <see cref="TapGestureRecognizer"/> does, and raises <see cref="Pressed"/> and runs
-/// <see cref="Command"/> once the pointer has been held down long enough without moving; letting go after that is not a
-/// click. MAUI does not know it: <see cref="GestureListener"/> makes it work.
+/// A press held still for a moment on the view it belongs to, with the mouse, a finger or a pen.
+/// It goes in a view's GestureRecognizers as a <see cref="TapGestureRecognizer"/> does, and raises <see cref="Pressed"/> and runs <see cref="Command"/> once the
+///  pointer has been held down long enough without moving; letting go after that is not a click.
+/// MAUI does not know it: <see cref="GestureListener"/> makes it work.
 /// </summary>
 public sealed class LongPressGestureRecognizer : GestureRecognizer
 {
@@ -32,7 +32,8 @@ public sealed class LongPressGestureRecognizer : GestureRecognizer
     }
 
     /// <summary>
-    /// The press has been held long enough. The sender is this recognizer, whose binding context is its view's.
+    /// The press has been held long enough.
+    /// The sender is this recognizer, whose binding context is its view's.
     /// </summary>
     public event EventHandler? Pressed;
 

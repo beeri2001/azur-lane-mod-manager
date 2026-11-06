@@ -3,8 +3,8 @@ using AzurLaneModManager.Api.Networking;
 
 const string FirewallCommand = "firewall";
 
-// Only "--key=value" settings go to the web host; the firewall command is read further down. (The import and remove
-// commands for test catalogs are in AzurLaneModManager.Api.PrototypingApp.)
+// Only "--key=value" settings go to the web host; the firewall command is read further down.
+// (The import and remove commands for test catalogs are in AzurLaneModManager.Api.PrototypingApp.)
 IEnumerable<string> settingArgumentQuery =
     from argument in args
     where argument.StartsWith("--")

@@ -4,8 +4,8 @@ using AzurLaneModManager.Mods.Previews;
 namespace AzurLaneModManager.DesktopApp.Views;
 
 /// <summary>
-/// Shows the part of an image that <see cref="Crop"/> says, filling the view: the preview editor's card frame and its
-/// small card. Without a crop or a size it shows nothing.
+/// Shows the part of an image that <see cref="Crop"/> says, filling the view: the preview editor's card frame and its small card.
+/// Without a crop or a size it shows nothing.
 /// </summary>
 public partial class CroppedImageView : ContentView
 {
@@ -49,8 +49,7 @@ public partial class CroppedImageView : ContentView
     private void OnSizeChanged(object? sender, EventArgs eventArgs) =>
         PlaceImage();
 
-    // The crop's width of the image is the view's width, so the whole image is the view's width divided by it; the
-    // crop's left edge lies on the view's.
+    // The crop's width of the image is the view's width, so the whole image is the view's width divided by it; the crop's left edge lies on the view's.
     private void PlaceImage()
     {
         ModPreviewCrop? crop = Crop;

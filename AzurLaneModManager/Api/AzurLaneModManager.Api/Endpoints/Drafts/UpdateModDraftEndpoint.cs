@@ -6,8 +6,8 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
-/// Changes the details of a draft that started already, taking them as a start does; what arrived for a file still
-/// announced stays. Answers 204.
+/// Changes the details of a draft that started already, taking them as a start does; what arrived for a file still announced stays.
+/// Answers 204.
 /// </summary>
 public sealed class UpdateModDraftEndpoint : ModDraftEndpoint
 {

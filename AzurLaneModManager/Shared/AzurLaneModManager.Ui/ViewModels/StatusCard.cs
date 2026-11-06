@@ -5,8 +5,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// One status card of a home page: what it is about, where that stands, one line of hint, and what a tap does. Its dot
-/// has the colour of the state; a state that needs the user's attention also tints the whole card.
+/// One status card of a home page: what it is about, where that stands, one line of hint, and what a tap does.
+/// Its dot has the colour of the state; a state that needs the user's attention also tints the whole card.
 /// </summary>
 public sealed class StatusCard : ObservableObject
 {

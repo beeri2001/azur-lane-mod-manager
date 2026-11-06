@@ -3,8 +3,8 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The names of what the user can do, one nested class per screen, for the commands that do it. A name reads as the
-    /// start of a sentence ("Saving the mod's details"), so the error log and the failure dialog can say it failed.
+    /// The names of what the user can do, one nested class per screen, for the commands that do it.
+    /// A name reads as the start of a sentence ("Saving the mod's details"), so the error log and the failure dialog can say it failed.
     /// </summary>
     public static class Actions
     {

@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Mods.MetadataFiles;
 
 /// <summary>
-/// One problem a <see cref="ModMetadataFileReader"/> found, with the game path or the preview it is about, when it is
-/// about one.
+/// One problem a <see cref="ModMetadataFileReader"/> found, with the game path or the preview it is about, when it is about one.
 /// </summary>
 public sealed class ModMetadataFileIssue
 {

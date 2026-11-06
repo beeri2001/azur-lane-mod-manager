@@ -5,9 +5,9 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.ApiContract.Requests.Edits;
 
 /// <summary>
-/// Start editing a mod: sends the mod as it should be afterwards (<see cref="ModEditStart"/>). The Api answers 201, 404 for
-/// an unknown mod, 409 when the mod is already being edited or another mod (or draft) has the name, and 400 for anything
-/// else it cannot accept. The mod stays as it is until the edit is committed.
+/// Start editing a mod: sends the mod as it should be afterwards (<see cref="ModEditStart"/>).
+/// The Api answers 201, 404 for an unknown mod, 409 when the mod is already being edited or another mod (or draft) has the name, and 400 for anything else it cannot accept.
+/// The mod stays as it is until the edit is committed.
 /// </summary>
 public sealed class StartModEditRequest : ApiRequest
 {

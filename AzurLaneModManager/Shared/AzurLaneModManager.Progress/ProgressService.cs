@@ -3,8 +3,9 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// The <see cref="IProgressService"/>. Safe to use from any thread: one lock guards every operation, group and step, and
-/// the events are published after it is released, so a handler may read a snapshot right away.
+/// The <see cref="IProgressService"/>.
+/// Safe to use from any thread: one lock guards every operation, group and step, and the events are published after it is released, so a handler may read a
+///  snapshot right away.
 /// </summary>
 public sealed class ProgressService : IProgressService
 {
@@ -53,9 +54,8 @@ public sealed class ProgressService : IProgressService
     }
 
     /// <summary>
-    /// Run <paramref name="change"/> under the lock while the operation is running, and publish a
-    /// <see cref="ProgressChanged"/> when it reports that it changed something. Once the operation ended, the change is
-    /// ignored: background work may still finish a step after that.
+    /// Run <paramref name="change"/> under the lock while the operation is running, and publish a <see cref="ProgressChanged"/> when it reports that it changed something.
+    /// Once the operation ended, the change is ignored: background work may still finish a step after that.
     /// </summary>
     internal void ApplyChange(Guid operationId, Func<bool> change)
     {

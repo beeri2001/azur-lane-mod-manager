@@ -53,8 +53,7 @@ public static partial class DisplayableText
             $"{path} · missing";
 
         /// <summary>
-        /// A file whose name or directory says another game path than its bundle, which it gets:
-        /// "AssetBundles/painting/x · named 'live2d/x' on this PC".
+        /// A file whose name or directory says another game path than its bundle, which it gets: "AssetBundles/painting/x · named 'live2d/x' on this PC".
         /// </summary>
         /// <param name="path">The game path its bundle gives it.</param>
         /// <param name="sourceDirectoryAndName">The directory it is in and its name, on this PC.</param>
@@ -85,8 +84,7 @@ public static partial class DisplayableText
         public const string NotUploadedFailed = "The mod server could not be reached, or did not take it.";
 
         /// <summary>
-        /// The review's upload button: "Import 11 mods" (the user imports; that the mods go to the mod server is not
-        /// theirs to know).
+        /// The review's upload button: "Import 11 mods" (the user imports; that the mods go to the mod server is not theirs to know).
         /// </summary>
         /// <param name="count">The mods that are ready.</param>
         public static string Upload(int count) =>
@@ -198,8 +196,8 @@ public static partial class DisplayableText
         public const string ChangePlacementReset = "the preview's placement reset to the middle";
 
         /// <summary>
-        /// What a mod with files that cannot be among its game files asks: "1 of its files is not a usable game file and
-        /// is left out (see below). Tick 'Approved' to upload it without."
+        /// What a mod with files that cannot be among its game files asks: "1 of its files is not a usable game file and is left out (see below).
+        /// Tick 'Approved' to upload it without."
         /// </summary>
         public static string ProblemFilesLeftOut(int count) =>
             count == 1
@@ -207,8 +205,9 @@ public static partial class DisplayableText
                 : $"{count} of its files are not usable game files and are left out (see below). Tick '{Approved}' to upload it without them.";
 
         /// <summary>
-        /// What a mod asks that keeps files that cannot be among its game files: "1 of its files is not a usable game file:
-        /// it is kept with the mod, but not installed (see below). Tick 'Approved' to upload it so."
+        /// What a mod asks that keeps files that cannot be among its game files: "1 of its files is not a usable game file: it is kept with the mod, but not installed (see
+        ///  below).
+        /// Tick 'Approved' to upload it so."
         /// </summary>
         public static string ProblemFilesKept(int count) =>
             count == 1
@@ -228,8 +227,8 @@ public static partial class DisplayableText
             count == 1 ? "1 file missing" : $"{count} files missing";
 
         /// <summary>
-        /// What an exported mod that changed since the export asks: "Changes compared to metadata file: 1 file changed, no
-        /// preview. Verify ...".
+        /// What an exported mod that changed since the export asks: "Changes compared to metadata file: 1 file changed, no preview.
+        /// Verify ...".
         /// </summary>
         /// <param name="changes">The changes, for example <see cref="ChangeFilesChanged"/> and <see cref="ChangeNoPreview"/>.</param>
         public static string ProblemChangedSinceExport(IReadOnlyList<string> changes) =>

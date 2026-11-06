@@ -40,10 +40,10 @@ public sealed class ApiSearchSettings
     public static class Factory
     {
         /// <summary>
-        /// The search the desktop app runs: the Api's default port on this PC, the usual time for an address to answer, a
-        /// few seconds on the network, and time for the shipped Api to open its database. This PC is asked at its IPv4
-        /// address rather than "localhost": Windows tries both of localhost's addresses one after the other and waits a
-        /// while on each when nothing listens, and the Api listens on both.
+        /// The search the desktop app runs: the Api's default port on this PC, the usual time for an address to answer, a few seconds on the network, and time for the
+        ///  shipped Api to open its database.
+        /// This PC is asked at its IPv4 address rather than "localhost": Windows tries both of localhost's addresses one after the other and waits a while on each when
+        ///  nothing listens, and the Api listens on both.
         /// </summary>
         public static ApiSearchSettings ForThisPc() =>
             new ApiSearchSettings(

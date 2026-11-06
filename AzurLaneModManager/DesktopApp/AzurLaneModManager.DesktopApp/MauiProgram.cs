@@ -81,8 +81,8 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
         builder.ConfigureFonts(AppIcons.Register);
 
-        // The settings, read as the Api reads its own: appsettings.json and the local settings file (not committed) next
-        // to the program, environment variables and "--key=value" arguments, each overriding the ones before it.
+        // The settings, read as the Api reads its own: appsettings.json and the local settings file (not committed) next to the program, environment variables and
+        //  "--key=value" arguments, each overriding the ones before it.
         string[] commandLineArguments = Environment.GetCommandLineArgs();
         builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, SettingsFileName), optional: true, reloadOnChange: false);
         builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, LocalSettingsFileName), optional: true, reloadOnChange: false);
@@ -244,8 +244,7 @@ public static class MauiProgram
             pageRegistry.Add<TViewModel, TPage>();
         }
 
-        // Windows shows a flyout page's flyout as a navigation pane with a button to fold it away; the sidebar is a fixed
-        // strip of the design's width instead.
+        // Windows shows a flyout page's flyout as a navigation pane with a button to fold it away; the sidebar is a fixed strip of the design's width instead.
         static void ShowSidebarAsFixedPane(IFlyoutViewHandler handler, IFlyoutView view)
         {
             handler.PlatformView.IsPaneToggleButtonVisible = false;
@@ -253,8 +252,8 @@ public static class MauiProgram
             handler.PlatformView.OpenPaneLength = SidebarWidth;
         }
 
-        // Windows draws a text field as a box of its own, with a border and a line that lights up; the app's text fields
-        // sit in a rounded field of the design instead (the library's search), so only the text shows.
+        // Windows draws a text field as a box of its own, with a border and a line that lights up; the app's text fields sit in a rounded field of the design instead (the
+        //  library's search), so only the text shows.
         static void ShowEntryWithoutFrame(IEntryHandler handler, IEntry view) =>
             RemoveTextFieldFrame(handler.PlatformView.Resources);
 
@@ -262,9 +261,9 @@ public static class MauiProgram
         static void ShowEditorWithoutFrame(IEditorHandler handler, IEditor view) =>
             RemoveTextFieldFrame(handler.PlatformView.Resources);
 
-        // Something beneath the pages (MAUI's or Windows' own) took a file dragged anywhere over the window, as a "Copy"
-        // that did nothing. The window's root refuses every drag that no drop area of the app took (a drop area marks
-        // the drags it takes as handled, DroppedPathReader); its content is there once the window first shows.
+        // Something beneath the pages (MAUI's or Windows' own) took a file dragged anywhere over the window, as a "Copy" that did nothing.
+        // The window's root refuses every drag that no drop area of the app took (a drop area marks the drags it takes as handled, DroppedPathReader); its content is
+        //  there once the window first shows.
         static void RefuseDropsOutsideDropAreas(IWindowHandler handler, IWindow view)
         {
             Microsoft.UI.Xaml.Window window = handler.PlatformView;
@@ -287,13 +286,13 @@ public static class MauiProgram
             eventArgs.Handled = true;
         }
 
-        // Windows shows a back arrow of its own in the title bar while a page is pushed, not in the app's style; every
-        // pushed page brings its own way back, so the arrow never shows.
+        // Windows shows a back arrow of its own in the title bar while a page is pushed, not in the app's style; every pushed page brings its own way back, so the arrow
+        //  never shows.
         static void HideTitleBarBackButton(IToolbarHandler handler, IToolbar toolbar, Action<IElementHandler, IElement>? mauiMapping) =>
             handler.PlatformView.IsBackButtonVisible = Microsoft.UI.Xaml.Controls.NavigationViewBackButtonVisible.Collapsed;
 
-        // Windows' text fields take what is dragged onto them, a file from the Explorer too ("Copy"); the app's fields are
-        // typed in only, so only the app's own drop areas take a drop.
+        // Windows' text fields take what is dragged onto them, a file from the Explorer too ("Copy"); the app's fields are typed in only, so only the app's own drop areas
+        //  take a drop.
         static void RefuseDropsOnEntry(IEntryHandler handler, IEntry view) =>
             handler.PlatformView.AllowDrop = false;
 
@@ -310,8 +309,7 @@ public static class MauiProgram
             resources["TextControlBorderThemeThicknessFocused"] = new Microsoft.UI.Xaml.Thickness(0);
         }
 
-        // Windows keeps a check box at least 120 wide, for a text of its own; the app's check boxes have their label
-        // beside them, which then stood far off.
+        // Windows keeps a check box at least 120 wide, for a text of its own; the app's check boxes have their label beside them, which then stood far off.
         static void ShowCheckBoxAsWideAsItsBox(ICheckBoxHandler handler, ICheckBox view) =>
             handler.PlatformView.MinWidth = 0;
     }

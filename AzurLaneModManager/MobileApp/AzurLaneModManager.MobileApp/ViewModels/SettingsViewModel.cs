@@ -14,9 +14,10 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The settings. Appearance: the theme and the size of the mod cards, each offered as choices with the current one
-/// selected. Connections: the mod server's address and Shizuku, each with where it stands now under it. About: whether a
-/// newer version is available, and the credits.
+/// The settings.
+/// Appearance: the theme and the size of the mod cards, each offered as choices with the current one selected.
+/// Connections: the mod server's address and Shizuku, each with where it stands now under it.
+/// About: whether a newer version is available, and the credits.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -33,13 +34,14 @@ public sealed class SettingsViewModel : ViewModelBase
     public ThemeChoices ThemeChoices { get; }
 
     /// <summary>
-    /// Small, medium and large, in that order. Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
+    /// Small, medium and large, in that order.
+    /// Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
     /// </summary>
     public IList<FilterChip> CardSizeChips { get; }
 
     /// <summary>
-    /// The preview of the chosen card size: one row of made-up cards ("Mod #1", "Mod #2", ...), one for every column
-    /// the library shows while the phone is held upright. Never real mods.
+    /// The preview of the chosen card size: one row of made-up cards ("Mod #1", "Mod #2", ...), one for every column the library shows while the phone is held upright.
+    /// Never real mods.
     /// </summary>
     public IReadOnlyList<ModCardPreview> CardSizePreviewCards
     {
@@ -48,8 +50,8 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The shape of the preview's row, as the height its width gives: as tall as one card's preview is at this number
-    /// of columns. The page adds the height of a card's text area, so the made-up cards show whole.
+    /// The shape of the preview's row, as the height its width gives: as tall as one card's preview is at this number of columns.
+    /// The page adds the height of a card's text area, so the made-up cards show whole.
     /// </summary>
     public double CardSizePreviewHeightPerWidth
     {

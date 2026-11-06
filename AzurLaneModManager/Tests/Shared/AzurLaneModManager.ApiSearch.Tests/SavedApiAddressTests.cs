@@ -33,8 +33,8 @@ public sealed class SavedApiAddressTests : IDisposable
         Assert.False(_savedAddress.IsSaved(new Uri("http://raspberrypi.local:7000/")));
     }
 
-    // A typed address that answers like the Api is remembered with its port written out, and counts as the saved address
-    // afterwards. (A test cannot listen on port 80; the IsSaved tests read a saved port 80 back.)
+    // A typed address that answers like the Api is remembered with its port written out, and counts as the saved address afterwards.
+    // (A test cannot listen on port 80; the IsSaved tests read a saved port 80 back.)
     [Fact]
     public async Task RemembersATypedAddressWithItsPort()
     {

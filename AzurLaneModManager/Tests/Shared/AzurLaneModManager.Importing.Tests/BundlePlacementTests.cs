@@ -5,8 +5,8 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Every file goes to the game path its bundle names inside it, whatever it is called and wherever it is (user,
-/// 2026-10-22); a file that cannot be one of the mod's game files is left out, and the mod waits for the user's approval.
+/// Every file goes to the game path its bundle names inside it, whatever it is called and wherever it is (user, 2026-10-22); a file that cannot be one of the mod's
+///  game files is left out, and the mod waits for the user's approval.
 /// </summary>
 public sealed class BundlePlacementTests
 {
@@ -95,8 +95,7 @@ public sealed class BundlePlacementTests
         ImportPlanAssert.Matches(tree, plan, [expectedMod], [expectedIssue]);
     }
 
-    // A mod has each game file once: of two files naming the same game path, the one named for it stays, and of two named
-    // alike, the one first by its path.
+    // A mod has each game file once: of two files naming the same game path, the one named for it stays, and of two named alike, the one first by its path.
     [Fact]
     public void OfTwoFilesNamingOneGamePathTheSecondIsLeftOut()
     {

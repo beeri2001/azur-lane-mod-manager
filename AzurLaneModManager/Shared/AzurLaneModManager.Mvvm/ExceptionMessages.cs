@@ -1,10 +1,9 @@
 namespace AzurLaneModManager.Mvvm;
 
 /// <summary>
-/// Maps an exception's type to text the user can be shown, so a service never has to author its own display text -
-/// its exception carries only the facts (as typed properties), and the app that owns the screen decides the words.
-/// An exception with no entry of its own gets the entry of its closest base type that has one, and otherwise the fallback
-/// message given to the constructor.
+/// Maps an exception's type to text the user can be shown, so a service never has to author its own display text - its exception carries only the facts (as typed
+///  properties), and the app that owns the screen decides the words.
+/// An exception with no entry of its own gets the entry of its closest base type that has one, and otherwise the fallback message given to the constructor.
 /// </summary>
 public sealed class ExceptionMessages
 {

@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace AzurLaneModManager.Mods.Data;
 
 /// <summary>
-/// Reads and writes the drafts: mods that are still being uploaded. They are in their own tables, so no query for mods can
-/// return one; the only place where mods and drafts meet is <see cref="CommitDraftAsync"/>.
+/// Reads and writes the drafts: mods that are still being uploaded.
+/// They are in their own tables, so no query for mods can return one; the only place where mods and drafts meet is <see cref="CommitDraftAsync"/>.
 /// </summary>
 public sealed class ModDraftStore
 {
@@ -83,16 +83,16 @@ public sealed class ModDraftStore
     }
 
     /// <summary>
-    /// Give the draft with <paramref name="changedDraft"/>'s id the details of <paramref name="changedDraft"/>, and note
-    /// the activity. A file or unused file it still announces (its path, in any letter case) keeps what arrived for it
-    /// and its stored path; one it no longer announces goes, and a new one is announced as not arrived. A preview or card
-    /// image it no longer announces counts as not received. Returns whether there was such a draft.
+    /// Give the draft with <paramref name="changedDraft"/>'s id the details of <paramref name="changedDraft"/>, and note the activity.
+    /// A file or unused file it still announces (its path, in any letter case) keeps what arrived for it and its stored path; one it no longer announces goes, and a
+    ///  new one is announced as not arrived.
+    /// A preview or card image it no longer announces counts as not received.
+    /// Returns whether there was such a draft.
     /// </summary>
     public async Task<bool> ChangeDraftAsync(ModDraft changedDraft, CancellationToken cancellationToken = default)
     {
         await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
-        // From the read on: the draft and its lists are read by separate queries, and no other write may come between
-        // them or between the read and this one.
+        // From the read on: the draft and its lists are read by separate queries, and no other write may come between them or between the read and this one.
         await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
         IQueryable<ModDraft> query =
@@ -145,7 +145,8 @@ public sealed class ModDraftStore
     }
 
     /// <summary>
-    /// Add a draft. Its files and unused files get the draft's <see cref="ModMetadata.Id"/>.
+    /// Add a draft.
+    /// Its files and unused files get the draft's <see cref="ModMetadata.Id"/>.
     /// </summary>
     public async Task AddDraftAsync(ModDraft newDraft, CancellationToken cancellationToken = default)
     {
@@ -189,8 +190,8 @@ public sealed class ModDraftStore
     }
 
     /// <summary>
-    /// Store what the Api received of one announced unused file (a file that was already there is replaced) and note the
-    /// activity. Returns the stored file, or null when the draft has no unused file with that path.
+    /// Store what the Api received of one announced unused file (a file that was already there is replaced) and note the activity.
+    /// Returns the stored file, or null when the draft has no unused file with that path.
     /// </summary>
     public async Task<ModDraftUnusedFile?> SaveDraftUnusedFileAsync(Guid modId, string path, string contentHash, long contentLength, CancellationToken cancellationToken = default)
     {
@@ -232,7 +233,8 @@ public sealed class ModDraftStore
     }
 
     /// <summary>
-    /// Remove the draft with this id, with its files. Does nothing when there is no such draft.
+    /// Remove the draft with this id, with its files.
+    /// Does nothing when there is no such draft.
     /// </summary>
     public async Task RemoveDraftAsync(Guid modId, CancellationToken cancellationToken = default)
     {
@@ -252,8 +254,7 @@ public sealed class ModDraftStore
     }
 
     /// <summary>
-    /// Turn a draft into a mod: the mod is added and the draft with the same id is removed, in one step, so the mod is never
-    /// in both places and never in neither.
+    /// Turn a draft into a mod: the mod is added and the draft with the same id is removed, in one step, so the mod is never in both places and never in neither.
     /// </summary>
     public async Task CommitDraftAsync(Mod newMod, CancellationToken cancellationToken = default)
     {
@@ -272,8 +273,7 @@ public sealed class ModDraftStore
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    // As the files: one still announced keeps what arrived for it, one no longer announced goes, and a new one is
-    // announced as not arrived.
+    // As the files: one still announced keeps what arrived for it, one no longer announced goes, and a new one is announced as not arrived.
     private static void ChangeUnusedFiles(ModCatalogDbContext database, ModDraft storedDraft, ModDraft changedDraft)
     {
         HashSet<string> announcedPaths = new HashSet<string>(changedDraft.UnusedFiles.Select(file => file.Path), StringComparer.OrdinalIgnoreCase);

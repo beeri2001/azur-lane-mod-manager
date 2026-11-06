@@ -3,8 +3,8 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.Ships;
 
 /// <summary>
-/// The ships an app knows at the moment, as a <see cref="ShipIndex"/>; none until the app has some to show. Each app
-/// fills it from where it gets its ships (the desktop app from the mod server, the phone from its own copy).
+/// The ships an app knows at the moment, as a <see cref="ShipIndex"/>; none until the app has some to show.
+/// Each app fills it from where it gets its ships (the desktop app from the mod server, the phone from its own copy).
 /// </summary>
 public sealed class ShipService
 {
@@ -19,8 +19,7 @@ public sealed class ShipService
     public ShipIndex Index => _index;
 
     /// <summary>
-    /// Know <paramref name="ships"/> from now on, instead of the ships known before, and publish
-    /// <see cref="ShipsChanged"/>.
+    /// Know <paramref name="ships"/> from now on, instead of the ships known before, and publish <see cref="ShipsChanged"/>.
     /// </summary>
     public void Show(IEnumerable<Ship> ships)
     {

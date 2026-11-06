@@ -6,8 +6,7 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.Api.Endpoints.Edits;
 
 /// <summary>
-/// Receives the content of one of the unused files an edit announced, streamed as the request's body, and answers with its
-/// hash and length.
+/// Receives the content of one of the unused files an edit announced, streamed as the request's body, and answers with its hash and length.
 /// </summary>
 public sealed class UploadModEditUnusedFileEndpoint : ModEditEndpoint
 {

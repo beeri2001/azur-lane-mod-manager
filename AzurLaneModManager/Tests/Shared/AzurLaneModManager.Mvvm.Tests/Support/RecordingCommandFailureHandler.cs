@@ -1,8 +1,9 @@
 namespace AzurLaneModManager.Mvvm.Tests.Support;
 
 /// <summary>
-/// An <see cref="ICommandFailureHandler"/> that remembers every failure it is given and handles the ones of the type it is
-/// told to, or none, and remembers every failure it is told was reported. It can also fail itself, in either step.
+/// An <see cref="ICommandFailureHandler"/> that remembers every failure it is given and handles the ones of the type it is told to, or none, and remembers every
+///  failure it is told was reported.
+/// It can also fail itself, in either step.
 /// </summary>
 internal sealed class RecordingCommandFailureHandler : ICommandFailureHandler
 {
@@ -15,8 +16,7 @@ internal sealed class RecordingCommandFailureHandler : ICommandFailureHandler
     public IReadOnlyList<Exception> NotifiedFailures => _notifiedFailures;
 
     /// <summary>
-    /// The names of the commands whose failures the handler was told about, in the same order as
-    /// <see cref="NotifiedFailures"/>.
+    /// The names of the commands whose failures the handler was told about, in the same order as <see cref="NotifiedFailures"/>.
     /// </summary>
     public IReadOnlyList<string> NotifiedCommandNames => _notifiedCommandNames;
 

@@ -9,9 +9,9 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// A mod directory with variants (layout B): every variant becomes a mod of its own, named "mod (variant)". Game
-/// directories directly in the mod directory are the base variant, named after the mod alone. A variant without an image
-/// of its own uses the mod directory's preview.
+/// A mod directory with variants (layout B): every variant becomes a mod of its own, named "mod (variant)".
+/// Game directories directly in the mod directory are the base variant, named after the mod alone.
+/// A variant without an image of its own uses the mod directory's preview.
 /// </summary>
 internal sealed class VariantsRecognizer : IDirectoryRecognizer
 {
@@ -68,8 +68,8 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
     private static ProposedMod CreateVariant(string name, ModDirectoryShape shape, ScannedFile? preview, ScannedDirectory modDirectory) =>
         ProposedMod.Factory.Create(name, shape.Bundles, preview?.Path, shape.Directory.Path, ModLayout.Variant, modDirectory.Path);
 
-    // A bundle directly in a variant directory is in no game directory: a loose bundle, like one directly in the mod
-    // directory. The variant directory is claimed as a whole, so the loose bundle recognizer never sees it by itself.
+    // A bundle directly in a variant directory is in no game directory: a loose bundle, like one directly in the mod directory.
+    // The variant directory is claimed as a whole, so the loose bundle recognizer never sees it by itself.
     private void ProposeBundlesDirectlyIn(ScannedDirectory variantDirectory, ImportPlanBuilder plan)
     {
         IEnumerable<ScannedFile> query =

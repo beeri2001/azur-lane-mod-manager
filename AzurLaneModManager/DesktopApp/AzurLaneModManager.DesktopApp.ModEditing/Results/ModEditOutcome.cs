@@ -14,8 +14,7 @@ public enum ModEditOutcome
     #region Refused by the mod server
 
     /// <summary>
-    /// The mod server refused the edit: another mod or an unfinished upload has the name, or the mod is being edited
-    /// elsewhere.
+    /// The mod server refused the edit: another mod or an unfinished upload has the name, or the mod is being edited elsewhere.
     /// </summary>
     Refused = 20,
 
@@ -39,8 +38,7 @@ public enum ModEditOutcome
     FileUnreadable = 31,
 
     /// <summary>
-    /// Saving as a new mod created the copy, but editing it did not get through, and the copy could not be deleted again:
-    /// the library holds a copy with only the new name.
+    /// Saving as a new mod created the copy, but editing it did not get through, and the copy could not be deleted again: the library holds a copy with only the new name.
     /// </summary>
     CopyLeft = 32
 

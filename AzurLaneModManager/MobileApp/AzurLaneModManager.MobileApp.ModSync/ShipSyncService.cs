@@ -11,9 +11,10 @@ using AzurLaneModManager.Ships.Data;
 namespace AzurLaneModManager.MobileApp.ModSync;
 
 /// <summary>
-/// Copies the Api's ships to the phone's own ship catalog each time the Api is found, so the phone knows the ships'
-/// names without the Api, and shows them (<see cref="ShipService"/>). Separate from the mods' sync: the ships have no
-/// part in its status or progress. When the ships cannot be fetched, or the Api has none, the phone keeps the ships it has.
+/// Copies the Api's ships to the phone's own ship catalog each time the Api is found, so the phone knows the ships' names without the Api, and shows them
+///  (<see cref="ShipService"/>).
+/// Separate from the mods' sync: the ships have no part in its status or progress.
+/// When the ships cannot be fetched, or the Api has none, the phone keeps the ships it has.
 /// </summary>
 public sealed class ShipSyncService
 {
@@ -41,8 +42,8 @@ public sealed class ShipSyncService
     }
 
     /// <summary>
-    /// Show the ships the phone's ship catalog holds, without the Api. Waits for a sync that is running, so it never shows
-    /// ships older than those the sync shows.
+    /// Show the ships the phone's ship catalog holds, without the Api.
+    /// Waits for a sync that is running, so it never shows ships older than those the sync shows.
     /// </summary>
     public async Task LoadAsync()
     {

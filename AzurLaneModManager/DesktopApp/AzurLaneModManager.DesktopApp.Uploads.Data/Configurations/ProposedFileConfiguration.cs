@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AzurLaneModManager.DesktopApp.Uploads.Data.Configurations;
 
 /// <summary>
-/// How a <see cref="ProposedFile"/> of a kept proposal is stored: its own row, pointing at its proposal, with its place
-/// among the proposal's files. A file is created with its own constructor, which works out its target path again.
+/// How a <see cref="ProposedFile"/> of a kept proposal is stored: its own row, pointing at its proposal, with its place among the proposal's files.
+/// A file is created with its own constructor, which works out its target path again.
 /// </summary>
 internal sealed class ProposedFileConfiguration : IEntityTypeConfiguration<ProposedFile>
 {

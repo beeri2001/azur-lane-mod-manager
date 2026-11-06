@@ -1,7 +1,8 @@
 namespace AzurLaneModManager.Importing.Models.Planning;
 
 /// <summary>
-/// A file or directory that is not part of a proposed mod, and why. An issue on a directory covers every file under it.
+/// A file or directory that is not part of a proposed mod, and why.
+/// An issue on a directory covers every file under it.
 /// </summary>
 public sealed class ImportIssue
 {

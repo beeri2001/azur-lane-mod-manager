@@ -1,9 +1,9 @@
 namespace AzurLaneModManager.Mods.Install;
 
 /// <summary>
-/// What the phone has actually done with a mod's files (as opposed to what should be done). Stored as a number in the
-/// phone's catalog database, so the existing values never change; they predate the gaps between groups, so a new member
-/// gets 10 or above in the first group and 20 or above in the second.
+/// What the phone has actually done with a mod's files (as opposed to what should be done).
+/// Stored as a number in the phone's catalog database, so the existing values never change; they predate the gaps between groups, so a new member gets 10 or above
+///  in the first group and 20 or above in the second.
 /// </summary>
 public enum ModInstallStatus
 {

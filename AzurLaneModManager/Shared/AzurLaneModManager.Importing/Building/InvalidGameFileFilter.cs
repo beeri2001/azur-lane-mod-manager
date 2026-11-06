@@ -7,10 +7,10 @@ namespace AzurLaneModManager.Importing.Building;
 
 /// <summary>
 /// Leaves out of the proposed mods, once the recognizers are done, the files that cannot be one of a mod's game files.
-/// Each file already went where its bundle says (<see cref="ProposedFile.Factory.FromScannedFile"/>); a file that is not a
-/// bundle, a damaged one, one that could not be opened, a second file naming the same game path, or one no type of mod
-/// claims is left out of its mod with an issue of its own, and the mod waits for the user's approval. A mod left without
-/// files is not proposed.
+/// Each file already went where its bundle says (<see cref="ProposedFile.Factory.FromScannedFile"/>); a file that is not a bundle, a damaged one, one that could
+///  not be opened, a second file naming the same game path, or one no type of mod claims is left out of its mod with an issue of its own, and the mod waits for the
+///  user's approval.
+/// A mod left without files is not proposed.
 /// </summary>
 internal sealed class InvalidGameFileFilter
 {
@@ -43,8 +43,7 @@ internal sealed class InvalidGameFileFilter
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     private void FilterFiles(ProposedMod mod, ImportPlanBuilder plan, CancellationToken cancellationToken)
     {
-        // Of two files naming one game path, the one named for it stays (the other is often another version, named "1"),
-        // and of two named alike, the one first by its path.
+        // Of two files naming one game path, the one named for it stays (the other is often another version, named "1"), and of two named alike, the one first by its path.
         List<ProposedFile> filesBySource = mod.Files.ToList();
         filesBySource.Sort(CompareFiles);
 
@@ -89,8 +88,8 @@ internal sealed class InvalidGameFileFilter
         }
     }
 
-    // A file without a game directory is one the scan did not read as a usable bundle; reading it now says why, or, for a
-    // listed file of a mod in the suite's own format that the scan did not take for a bundle, where it goes after all.
+    // A file without a game directory is one the scan did not read as a usable bundle; reading it now says why, or, for a listed file of a mod in the suite's own
+    //  format that the scan did not take for a bundle, where it goes after all.
     // Null, with an issue in the plan, when it cannot be one of the game files.
     private ProposedFile? ReadUnreadFile(ProposedFile file, ImportPlanBuilder plan)
     {

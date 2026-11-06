@@ -27,8 +27,8 @@ public enum UnityPaintingRead
     Unreadable = 21,
 
     /// <summary>
-    /// The file, or one of the layers' bundles, starts as a bundle but cannot be read as one, or holds something the
-    /// reader does not know (a texture format it cannot decode, a mesh it cannot read).
+    /// The file, or one of the layers' bundles, starts as a bundle but cannot be read as one, or holds something the reader does not know (a texture format it cannot
+    ///  decode, a mesh it cannot read).
     /// </summary>
     Damaged = 22,
 

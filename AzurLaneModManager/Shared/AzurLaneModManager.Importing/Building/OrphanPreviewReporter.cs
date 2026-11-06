@@ -3,14 +3,13 @@ using AzurLaneModManager.Importing.Models.Planning;
 namespace AzurLaneModManager.Importing.Building;
 
 /// <summary>
-/// Reports the previews of mods the recognizers found but the plan no longer proposes (every file was left out), so each
-/// such preview is accounted for by an issue of its own, unless a proposed mod shares it (variants can).
+/// Reports the previews of mods the recognizers found but the plan no longer proposes (every file was left out), so each such preview is accounted for by an issue
+///  of its own, unless a proposed mod shares it (variants can).
 /// </summary>
 internal sealed class OrphanPreviewReporter
 {
     /// <summary>
-    /// Adds an issue to <paramref name="plan"/> for each preview of the <paramref name="foundMods"/> that no mod it still
-    /// proposes uses.
+    /// Adds an issue to <paramref name="plan"/> for each preview of the <paramref name="foundMods"/> that no mod it still proposes uses.
     /// </summary>
     internal void Report(IReadOnlyList<ProposedMod> foundMods, ImportPlanBuilder plan)
     {

@@ -6,10 +6,9 @@ using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
-/// Finds the Api for the desktop app: the address the user typed in last time, then this PC, then the Apis that
-/// advertise themselves on the network. When none answers, it starts the Api that ships with the desktop app and waits
-/// for it; an Api on another device is never started. An Api built from another commit is not used
-/// (<see cref="ApiDiscoveryState.OtherVersion"/>).
+/// Finds the Api for the desktop app: the address the user typed in last time, then this PC, then the Apis that advertise themselves on the network.
+/// When none answers, it starts the Api that ships with the desktop app and waits for it; an Api on another device is never started.
+/// An Api built from another commit is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
 /// </summary>
 public sealed class DesktopApiDiscovery : IApiDiscovery
 {
@@ -56,18 +55,19 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     }
 
     /// <summary>
-    /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>,
-    /// <see cref="ApiDiscoveryState.OtherVersion"/> (only Apis of another build answered) or
-    /// <see cref="ApiDiscoveryState.NotFound"/>. A search that still runs is overtaken and stops reporting.
+    /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>, <see cref="ApiDiscoveryState.OtherVersion"/>
+    ///  (only Apis of another build answered) or
+    /// <see cref="ApiDiscoveryState.NotFound"/>.
+    /// A search that still runs is overtaken and stops reporting.
     /// </summary>
     /// <exception cref="Exception">A step failed unexpectedly; the search ended as not found first.</exception>
     public Task SearchAsync() =>
         Task.Run(RunSearchAsync);
 
     /// <summary>
-    /// Use an address typed in by the user (for example "192.168.1.20" or "raspberrypi.local:5050"); a search that runs
-    /// is overtaken. The address is remembered when it answers like the Api. Returns whether it did; an Api of another
-    /// build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
+    /// Use an address typed in by the user (for example "192.168.1.20" or "raspberrypi.local:5050"); a search that runs is overtaken.
+    /// The address is remembered when it answers like the Api.
+    /// Returns whether it did; an Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
     /// </summary>
     public async Task<bool> UseAddressAsync(string address)
     {
@@ -110,8 +110,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         }
     }
 
-    // Returns whether an Api of the app's own build answered. One of another build is passed over, so an old Api on
-    // another device, or an old tray program still running, does not keep the app from finding its own.
+    // Returns whether an Api of the app's own build answered.
+    // One of another build is passed over, so an old Api on another device, or an old tray program still running, does not keep the app from finding its own.
     private async Task<bool> FindRunningApiAsync(int searchId, SearchFindings findings)
     {
         if (await _savedAddress.FindSavedApiAsync(_searchSettings.VerifyTimeout) is Uri savedUri && await IsSameBuildAsync(savedUri, findings))
@@ -189,8 +189,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         public bool HasOtherBuild { get; set; }
 
         /// <summary>
-        /// Whether an Api of another build (or one whose build is unknown) answered on this PC, so the shipped one
-        /// cannot take its port.
+        /// Whether an Api of another build (or one whose build is unknown) answered on this PC, so the shipped one cannot take its port.
         /// </summary>
         public bool IsLocalPortTaken { get; set; }
     }

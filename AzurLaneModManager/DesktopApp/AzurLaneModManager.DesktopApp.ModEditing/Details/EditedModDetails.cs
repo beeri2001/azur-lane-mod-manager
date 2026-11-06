@@ -8,11 +8,10 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
-/// The details of a mod as its details page edits them, its files, unused files and preview among them: a copy of the
-/// catalog's, which stays as it is until the edit is saved. Says which details differ from the mod's
-/// (<see cref="FindChanges"/>), what keeps the files from being saved (<see cref="FindFileProblems"/>) and what to send to
-/// save them (<see cref="ToEditStart"/>). Spaces around the name and the source are not sent and are no change, and an empty source
-/// or subcategory is none.
+/// The details of a mod as its details page edits them, its files, unused files and preview among them: a copy of the catalog's, which stays as it is until the edit is saved.
+/// Says which details differ from the mod's (<see cref="FindChanges"/>), what keeps the files from being saved (<see cref="FindFileProblems"/>) and what to send to
+///  save them (<see cref="ToEditStart"/>).
+/// Spaces around the name and the source are not sent and are no change, and an empty source or subcategory is none.
 /// </summary>
 public sealed class EditedModDetails
 {
@@ -92,12 +91,13 @@ public sealed class EditedModDetails
     }
 
     /// <summary>
-    /// Add the bundle at <paramref name="sourcePath"/> on this PC. Its game path is <paramref name="bundleGamePath"/>, the
-    /// one the bundle names inside it ("painting/duyisibao"), whatever the file is called and wherever it is
-    /// (<see cref="EditedModFile.IsNamedOtherwise"/> says when that differs). A bundle whose game path the mod has already
-    /// replaces that file. A bundle that names no game directory is damaged, and one that a mod of the mod's
-    /// <see cref="Category"/> does not hold (as <paramref name="categoryClassifier"/> says), or that no category claims,
-    /// is refused (<see cref="AddUnusableFile"/>). The category stays: a story painting holds a skin's bundles.
+    /// Add the bundle at <paramref name="sourcePath"/> on this PC.
+    /// Its game path is <paramref name="bundleGamePath"/>, the one the bundle names inside it ("painting/duyisibao"), whatever the file is called and wherever it is
+    ///  (<see cref="EditedModFile.IsNamedOtherwise"/> says when that differs).
+    /// A bundle whose game path the mod has already replaces that file.
+    /// A bundle that names no game directory is damaged, and one that a mod of the mod's <see cref="Category"/> does not hold (as <paramref name="categoryClassifier"/>
+    ///  says), or that no category claims, is refused (<see cref="AddUnusableFile"/>).
+    /// The category stays: a story painting holds a skin's bundles.
     /// </summary>
     public void AddFile(string sourcePath, string bundleGamePath, ModCategoryClassifier categoryClassifier)
     {
@@ -137,9 +137,9 @@ public sealed class EditedModDetails
     }
 
     /// <summary>
-    /// Add the file at <paramref name="sourcePath"/> on this PC that cannot be one of the mod's game files, so the page
-    /// shows why; the files are not saved until it is removed (<see cref="ModFilesProblem.UnusableFiles"/>). It replaces
-    /// no file.
+    /// Add the file at <paramref name="sourcePath"/> on this PC that cannot be one of the mod's game files, so the page shows why; the files are not saved until it is
+    ///  removed (<see cref="ModFilesProblem.UnusableFiles"/>).
+    /// It replaces no file.
     /// </summary>
     public void AddUnusableFile(string sourcePath, EditedModFileProblem problem) =>
         _files.Add(EditedModFile.Factory.ForUnusableSource(sourcePath, problem));
@@ -148,9 +148,9 @@ public sealed class EditedModDetails
         _files.Remove(file);
 
     /// <summary>
-    /// Add the file at <paramref name="sourcePath"/> on this PC as an unused file, under its name at the top of the mod's
-    /// unused files. One of that name, letter case ignored as the mod server does, gets its content instead and keeps its
-    /// spelling, also one of the mod's that was removed: the mod server takes no path as both removed and sent.
+    /// Add the file at <paramref name="sourcePath"/> on this PC as an unused file, under its name at the top of the mod's unused files.
+    /// One of that name, letter case ignored as the mod server does, gets its content instead and keeps its spelling, also one of the mod's that was removed: the mod
+    ///  server takes no path as both removed and sent.
     /// </summary>
     public void AddUnusedFile(string sourcePath)
     {
@@ -178,8 +178,9 @@ public sealed class EditedModDetails
         _unusedFiles.Remove(file);
 
     /// <summary>
-    /// Give a skin that has no ship the one its bundles name (<see cref="SkinShipFinder"/>), as the importer does; the
-    /// ships of any other mod, and of a skin that has one, stay. Returns whether a ship was found.
+    /// Give a skin that has no ship the one its bundles name (<see cref="SkinShipFinder"/>), as the importer does; the ships of any other mod, and of a skin that has
+    ///  one, stay.
+    /// Returns whether a ship was found.
     /// </summary>
     public bool FindShips(SkinShipFinder shipFinder, ShipIndex ships)
     {
@@ -198,8 +199,8 @@ public sealed class EditedModDetails
 
     /// <summary>
     /// Work out again how a skin or a story painting is animated from the files it will have
-    /// (<see cref="SkinAnimationClassifier"/>), as the importer does; a file that cannot be one of the mod's counts for
-    /// nothing. Any other mod has no subcategory.
+    /// (<see cref="SkinAnimationClassifier"/>), as the importer does; a file that cannot be one of the mod's counts for nothing.
+    /// Any other mod has no subcategory.
     /// </summary>
     public void ClassifyAnimation(SkinAnimationClassifier animationClassifier)
     {
@@ -293,9 +294,8 @@ public sealed class EditedModDetails
     }
 
     /// <summary>
-    /// The start of an edit that saves these details: the files kept as they are, those sent from this PC (a removed file
-    /// is in neither), the unused files removed and those sent (the others stay), and what happens to the preview and its
-    /// placement.
+    /// The start of an edit that saves these details: the files kept as they are, those sent from this PC (a removed file is in neither), the unused files removed and
+    ///  those sent (the others stay), and what happens to the preview and its placement.
     /// </summary>
     /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="FindFileProblems"/>).</exception>
     public ModEditStart ToEditStart()
@@ -341,8 +341,8 @@ public sealed class EditedModDetails
             RemovedUnusedFilePaths = removedUnusedPaths,
             UploadedUnusedFilePaths = uploadedUnusedPaths,
             PreviewChange = PreviewChange,
-            // The placement belongs to the preview: a new one starts filled and centred. The mod server removes the card
-            // image with the preview it was created from.
+            // The placement belongs to the preview: a new one starts filled and centred.
+            // The mod server removes the card image with the preview it was created from.
             PreviewPlacement = PreviewChange == ModPreviewChange.Keep ? Mod.PreviewPlacement.Copy() : new ModPreviewPlacement()
         };
     }

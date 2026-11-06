@@ -92,8 +92,7 @@ public sealed class ModDraftStoreTests
         await store.AddDraftAsync(BuildDraft(olderDraftId, "Older draft", "AssetBundles/live2d/x"), cancellationToken);
         await store.AddDraftAsync(BuildDraft(newerDraftId, "Newer draft", "AssetBundles/live2d/y"), cancellationToken);
 
-        // Saving a file to the older draft first and the newer draft last makes their LastActivityUtc order explicit,
-        // without depending on real time passing between them.
+        // Saving a file to the older draft first and the newer draft last makes their LastActivityUtc order explicit, without depending on real time passing between them.
         await store.SaveDraftFileAsync(olderDraftId, "AssetBundles/live2d/x", "hash", 1, cancellationToken);
         await store.SaveDraftFileAsync(newerDraftId, "AssetBundles/live2d/y", "hash", 1, cancellationToken);
 

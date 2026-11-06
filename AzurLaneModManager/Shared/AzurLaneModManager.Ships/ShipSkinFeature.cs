@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Ships;
 
 /// <summary>
-/// Something the game says a <see cref="ShipSkin"/> has, from its list of tags for the skin. Skins with one of the linked
-/// features can be listed under two painting keys (<see cref="ShipSkin.MainPaintingKey"/>).
+/// Something the game says a <see cref="ShipSkin"/> has, from its list of tags for the skin.
+/// Skins with one of the linked features can be listed under two painting keys (<see cref="ShipSkin.MainPaintingKey"/>).
 /// </summary>
 public enum ShipSkinFeature
 {

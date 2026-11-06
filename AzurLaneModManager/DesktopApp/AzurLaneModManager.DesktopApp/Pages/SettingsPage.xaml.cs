@@ -6,8 +6,8 @@ using AzurLaneModManager.Ui.Views;
 namespace AzurLaneModManager.DesktopApp.Pages;
 
 /// <summary>
-/// The settings section's first page, showing the <see cref="SettingsViewModel"/>. Opened from the mod server card's
-/// "Newer version available", it scrolls to the update row.
+/// The settings section's first page, showing the <see cref="SettingsViewModel"/>.
+/// Opened from the mod server card's "Newer version available", it scrolls to the update row.
 /// </summary>
 public partial class SettingsPage : SettingsPageBase
 {

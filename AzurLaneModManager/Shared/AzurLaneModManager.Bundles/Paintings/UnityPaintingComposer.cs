@@ -3,12 +3,12 @@ using AzurLaneModManager.Bundles.Pictures;
 namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
-/// Puts a painting's layers together into one picture, as the game shows it: each layer's texture through its mesh
-/// (sampled between pixels), stretched from its raw size into its rect, over the layers before it. The picture is as
-/// large as the textures allow (user, 2026-10-22): the painting is drawn at the scale at which its most detailed layer
-/// keeps one texture pixel per pixel, counting the texture pixels its mesh shows over the part of its rect the mesh
-/// covers (a layer's raw size can be much larger than its texture), but never larger than the painting's own layout (one
-/// pixel per unit), as the game shows it. The empty margins around what is drawn are left out.
+/// Puts a painting's layers together into one picture, as the game shows it: each layer's texture through its mesh (sampled between pixels), stretched from its raw
+///  size into its rect, over the layers before it.
+/// The picture is as large as the textures allow (user, 2026-10-22): the painting is drawn at the scale at which its most detailed layer keeps one texture pixel
+///  per pixel, counting the texture pixels its mesh shows over the part of its rect the mesh covers (a layer's raw size can be much larger than its texture), but
+///  never larger than the painting's own layout (one pixel per unit), as the game shows it.
+/// The empty margins around what is drawn are left out.
 /// </summary>
 public sealed class UnityPaintingComposer
 {
@@ -36,16 +36,15 @@ public sealed class UnityPaintingComposer
         return canvas.Trim();
     }
 
-    // The most detailed layer decides, up to one pixel per painting unit: the game shows a piece packed more finely than
-    // its rect (a small background detail) no larger than its rect either.
+    // The most detailed layer decides, up to one pixel per painting unit: the game shows a piece packed more finely than its rect (a small background detail) no
+    //  larger than its rect either.
     private static float ChooseScale(IReadOnlyList<UnityPaintingLayer> layers)
     {
         float scale = layers.Max(Density);
         return scale > 0 ? Math.Min(scale, 1) : 1;
     }
 
-    // Texture pixels per painting unit along a side: the texture area the mesh's triangles show over the rect area they
-    // cover; 0 for a layer that covers nothing.
+    // Texture pixels per painting unit along a side: the texture area the mesh's triangles show over the rect area they cover; 0 for a layer that covers nothing.
     private static float Density(UnityPaintingLayer layer)
     {
         if (layer.RawWidth <= 0 || layer.RawHeight <= 0)
@@ -67,8 +66,8 @@ public sealed class UnityPaintingComposer
         return rectArea <= 0 ? 0 : (float)Math.Sqrt(texturePixels / rectArea);
     }
 
-    // Each triangle onto the canvas: its corners from the layer's raw size into the layer's rect, then into the picture's
-    // pixels (top row first). A pixel is drawn once per layer, also where two triangles share an edge.
+    // Each triangle onto the canvas: its corners from the layer's raw size into the layer's rect, then into the picture's pixels (top row first).
+    // A pixel is drawn once per layer, also where two triangles share an edge.
     private static void DrawLayer(Canvas canvas, UnityPainting painting, UnityPaintingLayer layer, float scale, int layerNumber)
     {
         float ToCanvasX(float x) =>
@@ -122,8 +121,8 @@ public sealed class UnityPaintingComposer
         }
     }
 
-    // Between the four nearest pixels, weighted by their alpha, so a transparent neighbour does not darken the edge. The
-    // UVs count from the texture's bottom; the picture's rows from its top.
+    // Between the four nearest pixels, weighted by their alpha, so a transparent neighbour does not darken the edge.
+    // The UVs count from the texture's bottom; the picture's rows from its top.
     private static TextureSample SampleTexture(UnityPicture texture, float u, float v)
     {
         float sampleX = u * texture.Width - 0.5f;
@@ -248,8 +247,7 @@ public sealed class UnityPaintingComposer
         }
 
         /// <summary>
-        /// The picture without the fully transparent rows and columns around what is drawn; the whole canvas when
-        /// nothing is.
+        /// The picture without the fully transparent rows and columns around what is drawn; the whole canvas when nothing is.
         /// </summary>
         internal UnityPicture Trim()
         {

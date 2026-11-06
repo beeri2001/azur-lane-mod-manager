@@ -4,7 +4,8 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.Ui.Views;
 
 /// <summary>
-/// The settings page both apps share the behaviour of: opened from the mod server card's "Newer version available" (<see cref="UpdateCardViewModel.RequestShow"/>), it scrolls to its update row.
+/// The settings page both apps share the behaviour of: opened from the mod server card's "Newer version available" (<see cref="UpdateCardViewModel.RequestShow"/>),
+///  it scrolls to its update row.
 /// A request while the page is not shown waits until it appears.
 /// </summary>
 public abstract class SettingsPageBase : ContentPage

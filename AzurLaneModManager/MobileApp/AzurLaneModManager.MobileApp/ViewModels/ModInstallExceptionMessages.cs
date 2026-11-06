@@ -7,8 +7,8 @@ using AzurLaneModManager.Mvvm;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The display text for every exception <see cref="ModInstaller"/> can throw, kept in one place instead of inside the
-/// exceptions themselves (see <see cref="ExceptionMessages"/>).
+/// The display text for every exception <see cref="ModInstaller"/> can throw, kept in one place instead of inside the exceptions themselves (see
+///  <see cref="ExceptionMessages"/>).
 /// </summary>
 public static class ModInstallExceptionMessages
 {

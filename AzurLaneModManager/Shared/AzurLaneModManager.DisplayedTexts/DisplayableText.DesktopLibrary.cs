@@ -3,8 +3,9 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The desktop app's mod library and a mod's details. The search and the filters say what the phone's say
-    /// (<see cref="ModList"/>). With mods selected, a bar adds a tag to them or deletes them.
+    /// The desktop app's mod library and a mod's details.
+    /// The search and the filters say what the phone's say (<see cref="ModList"/>).
+    /// With mods selected, a bar adds a tag to them or deletes them.
     /// </summary>
     public static class DesktopLibrary
     {

@@ -4,14 +4,13 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 namespace AzurLaneModManager.Importing.Reviewing;
 
 /// <summary>
-/// Finds what the review shows as not installed: the importer's issues that no proposed mod keeps, and of each mod its
-/// unused files and the files left out of it, each with the importer's issue for it.
+/// Finds what the review shows as not installed: the importer's issues that no proposed mod keeps, and of each mod its unused files and the files left out of it,
+///  each with the importer's issue for it.
 /// </summary>
 public sealed class LeftOutFileFinder
 {
     /// <summary>
-    /// The issues of <paramref name="plan"/> that none of its mods keeps as an unused file: what the importer put in no
-    /// mod.
+    /// The issues of <paramref name="plan"/> that none of its mods keeps as an unused file: what the importer put in no mod.
     /// </summary>
     public IReadOnlyList<ImportIssue> FindLeftOutIssues(ImportPlan plan)
     {
@@ -24,9 +23,9 @@ public sealed class LeftOutFileFinder
     }
 
     /// <summary>
-    /// What the import does not install of each of <paramref name="mods"/>, in their order, with the importer's
-    /// <paramref name="issues"/> for them (none for mods reviewed again). A file one mod cannot use can be another's
-    /// unused file: a mod split by type has its directory's files kept by the mod that keeps the name.
+    /// What the import does not install of each of <paramref name="mods"/>, in their order, with the importer's <paramref name="issues"/> for them (none for mods
+    ///  reviewed again).
+    /// A file one mod cannot use can be another's unused file: a mod split by type has its directory's files kept by the mod that keeps the name.
     /// </summary>
     public IReadOnlyList<ModLeftOutFiles> FindForMods(
         IReadOnlyList<ReviewedMod> mods,
@@ -105,9 +104,8 @@ public sealed class LeftOutFileFinder
         return null;
     }
 
-    // A mod's unused files are its own, not left out: the files, by where they are on disk (an exported mod's lie in
-    // its unused directory), and a directory in the mod's own directory that the importer reported whole, once the mod
-    // keeps a file in it.
+    // A mod's unused files are its own, not left out: the files, by where they are on disk (an exported mod's lie in its unused directory), and a directory in the
+    //  mod's own directory that the importer reported whole, once the mod keeps a file in it.
     private static bool IsKeptByMod(ImportIssue issue, IReadOnlyList<ProposedMod> mods)
     {
         string directoryPrefix = Path.TrimEndingDirectorySeparator(issue.Path) + Path.DirectorySeparatorChar;

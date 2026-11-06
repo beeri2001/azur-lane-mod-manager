@@ -7,10 +7,10 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// The desktop app's <see cref="ICommandFailureHandler"/>. It has no failures that ask something of the user, so every
-/// failure of a command is reported; then a dialog says why it failed, in the app's own words for the kinds of failure
-/// it knows, and where the error log is, and can open the log's directory. The dialog never shows the exception's own
-/// text.
+/// The desktop app's <see cref="ICommandFailureHandler"/>.
+/// It has no failures that ask something of the user, so every failure of a command is reported; then a dialog says why it failed, in the app's own words for the
+///  kinds of failure it knows, and where the error log is, and can open the log's directory.
+/// The dialog never shows the exception's own text.
 /// </summary>
 public sealed class FailureDialogHandler : ICommandFailureHandler
 {

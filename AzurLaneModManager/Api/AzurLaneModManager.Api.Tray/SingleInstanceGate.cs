@@ -1,9 +1,8 @@
 namespace AzurLaneModManager.Api.Tray;
 
 /// <summary>
-/// Lets one program at a time through, per Windows session: the one that enters holds a named mutex until it disposes the
-/// gate (or ends). The tray program uses it so that starting it again, by the desktop app or by hand, does nothing while
-/// one already runs.
+/// Lets one program at a time through, per Windows session: the one that enters holds a named mutex until it disposes the gate (or ends).
+/// The tray program uses it so that starting it again, by the desktop app or by hand, does nothing while one already runs.
 /// </summary>
 public sealed class SingleInstanceGate : IDisposable
 {
@@ -31,8 +30,7 @@ public sealed class SingleInstanceGate : IDisposable
     public static class Factory
     {
         /// <summary>
-        /// Enter the gate named <paramref name="name"/>, or get null when another program (or another gate in this one)
-        /// holds it.
+        /// Enter the gate named <paramref name="name"/>, or get null when another program (or another gate in this one) holds it.
         /// </summary>
         /// <param name="name">The mutex's name; "Local\" at the start makes it one per Windows session.</param>
         public static SingleInstanceGate? TryEnter(string name)

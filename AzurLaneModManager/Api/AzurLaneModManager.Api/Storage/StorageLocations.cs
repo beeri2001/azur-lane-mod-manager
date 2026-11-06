@@ -3,12 +3,10 @@ using AzurLaneModManager.AppStorage;
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Where the Api keeps its databases and its mod library, read from the "Storage" configuration section
-/// (<see cref="AppStorageSettings"/>). Every setting is optional: "DataDirectory" is the base (default:
-/// %LocalAppData%\AzurLaneModManager\Api\Data), and the database file ("DatabasePath"), the mod library
-/// ("ModLibraryDirectory") and the ship catalog's database file ("ShipDatabasePath") each default to a place inside it
-/// but can be moved anywhere. The mod library holds one directory per mod, with the mod's files and its preview image in
-/// it.
+/// Where the Api keeps its databases and its mod library, read from the "Storage" configuration section (<see cref="AppStorageSettings"/>).
+/// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\Api\Data), and the database file ("DatabasePath"), the mod
+///  library ("ModLibraryDirectory") and the ship catalog's database file ("ShipDatabasePath") each default to a place inside it but can be moved anywhere.
+/// The mod library holds one directory per mod, with the mod's files and its preview image in it.
 /// </summary>
 public sealed class StorageLocations
 {
@@ -57,8 +55,7 @@ public sealed class StorageLocations
     public static class Factory
     {
         /// <summary>
-        /// The locations in <paramref name="configuration"/>, with the Api's own defaults (its project's company and
-        /// product), whichever program runs the Api.
+        /// The locations in <paramref name="configuration"/>, with the Api's own defaults (its project's company and product), whichever program runs the Api.
         /// </summary>
         public static StorageLocations FromConfiguration(IConfiguration configuration)
         {

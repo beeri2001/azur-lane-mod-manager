@@ -3,9 +3,8 @@ using AzurLaneModManager.AzurLaneFiles;
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
-/// Finds the files to add to a mod in what the user dropped or chose on its details page: a file is itself; a directory
-/// gives every file below it that is in a game directory (a mod's directory, or a game directory itself), so what lies
-/// around the game directories (a preview, a note) is left out.
+/// Finds the files to add to a mod in what the user dropped or chose on its details page: a file is itself; a directory gives every file below it that is in a game
+///  directory (a mod's directory, or a game directory itself), so what lies around the game directories (a preview, a note) is left out.
 /// </summary>
 public sealed class AddedFileFinder
 {

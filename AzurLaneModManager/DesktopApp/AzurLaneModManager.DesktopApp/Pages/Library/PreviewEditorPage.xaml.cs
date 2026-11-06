@@ -5,8 +5,8 @@ using AzurLaneModManager.DesktopApp.ViewModels.Library;
 namespace AzurLaneModManager.DesktopApp.Pages.Library;
 
 /// <summary>
-/// The preview editor, opened from a mod's details page. Left with a placement not saved, it asks first: by its back
-/// button, and when the sidebar's library is chosen again (<see cref="ILeaveConfirmation"/>).
+/// The preview editor, opened from a mod's details page.
+/// Left with a placement not saved, it asks first: by its back button, and when the sidebar's library is chosen again (<see cref="ILeaveConfirmation"/>).
 /// </summary>
 public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
 {

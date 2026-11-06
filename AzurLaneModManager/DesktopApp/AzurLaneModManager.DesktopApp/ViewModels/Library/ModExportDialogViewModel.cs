@@ -15,10 +15,9 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
-/// The export's dialog over the library (<see cref="Open"/>): what is exported, the mod pack's name for several mods,
-/// where to save, and what is written there. Export closes it and runs the export (<see cref="ModExportService"/>),
-/// whose progress shows in the progress window; how it ended is said in a message afterwards. The place an export is
-/// saved to is remembered (<see cref="Setting.ExportDirectory"/>) for the next one, also after a restart.
+/// The export's dialog over the library (<see cref="Open"/>): what is exported, the mod pack's name for several mods, where to save, and what is written there.
+/// Export closes it and runs the export (<see cref="ModExportService"/>), whose progress shows in the progress window; how it ended is said in a message afterwards.
+/// The place an export is saved to is remembered (<see cref="Setting.ExportDirectory"/>) for the next one, also after a restart.
 /// </summary>
 public sealed class ModExportDialogViewModel : ViewModelBase
 {
@@ -91,8 +90,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
     public string WrittenText { get; private set; } = string.Empty;
 
     /// <summary>
-    /// Why the export cannot start (another export is running, the place is not there, the export's directory is), or
-    /// null.
+    /// Why the export cannot start (another export is running, the place is not there, the export's directory is), or null.
     /// </summary>
     public string? ProblemText
     {
@@ -196,8 +194,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
     private string GetModPackName() =>
         _modPackName.Trim().Length > 0 ? _modPackName.Trim() : DisplayableText.Export.ModPackNamePlaceholder;
 
-    // The place to save to, and in it each mod's directory with everything in it; without a place yet, the tree starts at
-    // the export's directory.
+    // The place to save to, and in it each mod's directory with everything in it; without a place yet, the tree starts at the export's directory.
     private string FormatWritten(string destinationDirectory, string modPackName)
     {
         if (_mods.Count == 0)

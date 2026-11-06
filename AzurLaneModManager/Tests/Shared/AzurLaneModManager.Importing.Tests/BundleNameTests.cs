@@ -5,15 +5,13 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Scenario 13 of the importer design: the base-name rule ("Bundle names"), checked through the planner by how a dump
-/// is split, since the rule itself is internal.
+/// Scenario 13 of the importer design: the base-name rule ("Bundle names"), checked through the planner by how a dump is split, since the rule itself is internal.
 /// </summary>
 public sealed class BundleNameTests
 {
     private const string DumpDirectory = "Dump";
 
-    // Two more skins with a character texture in every dump, so the directory holds more than one base name; they sort after
-    // every expected base name.
+    // Two more skins with a character texture in every dump, so the directory holds more than one base name; they sort after every expected base name.
     private const string OtherBaseName = "zzz_other";
     private const string OtherBundle = "zzz_other_tex";
     private const string SecondBaseName = "zzz_second";

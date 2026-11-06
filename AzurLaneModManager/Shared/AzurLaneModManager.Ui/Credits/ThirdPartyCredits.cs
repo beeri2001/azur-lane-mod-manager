@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Ui.Credits;
 
 /// <summary>
-/// The works of others the apps credit, as listed in the repository's Docs/Credits/README.md. A work added there is
-/// added here too, with its licence file, and to the list of each app that uses it.
+/// The works of others the apps credit, as listed in the repository's Docs/Credits/README.md.
+/// A work added there is added here too, with its licence file, and to the list of each app that uses it.
 /// </summary>
 public static class ThirdPartyCredits
 {

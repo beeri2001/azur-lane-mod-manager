@@ -16,11 +16,11 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// The uploads the mod server holds as drafts that were never committed (<see cref="UnfinishedUploadService"/>): listed
-/// on the import's start, where each can be dropped, and counted on the home page's card, which opens the import.
-/// Finishing one means importing its directory again. The list is read again when the mod server is found, after an
-/// upload, when one is dropped, when the failed uploads kept on this PC change (their drafts are left out, as are those
-/// of an upload that runs now), and when the import's start shows.
+/// The uploads the mod server holds as drafts that were never committed (<see cref="UnfinishedUploadService"/>): listed on the import's start, where each can be
+///  dropped, and counted on the home page's card, which opens the import.
+/// Finishing one means importing its directory again.
+/// The list is read again when the mod server is found, after an upload, when one is dropped, when the failed uploads kept on this PC change (their drafts are left
+///  out, as are those of an upload that runs now), and when the import's start shows.
 /// </summary>
 public sealed class UnfinishedUploadsViewModel : ViewModelBase
 {
@@ -139,8 +139,8 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
         Card.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.UnfinishedUploadsNotConnected, AppColors.StatusNotInstalled, needsAttention: false);
     }
 
-    // A drop publishes UnfinishedUploadsChanged, which reads the list again; one the mod server did not drop (it could not
-    // be reached, or the draft is being committed) stays in it, so the list is read again then too.
+    // A drop publishes UnfinishedUploadsChanged, which reads the list again; one the mod server did not drop (it could not be reached, or the draft is being
+    //  committed) stays in it, so the list is read again then too.
     private async Task DropAsync(UnfinishedUploadItem upload)
     {
         DiscoveredApi? api = _discovery.Api;

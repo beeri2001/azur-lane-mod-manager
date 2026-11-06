@@ -8,11 +8,11 @@ using Windows.Storage.Streams;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Creates card images with Windows' own imaging. The card's part of the preview is the placement's card crop
-/// (<see cref="ModPreviewPlacement.FindCardCrop"/>): the largest square the zoom leaves (the shorter side divided by the
-/// zoom), as close to centred on the placement's centre point as fits in the image, as a card shows it. It is scaled down to at most
-/// <see cref="Size"/> pixels square (a smaller part keeps its size), and saved as a JPEG, or as a PNG when it has
-/// see-through pixels, which a JPEG would turn black.
+/// Creates card images with Windows' own imaging.
+/// The card's part of the preview is the placement's card crop (<see cref="ModPreviewPlacement.FindCardCrop"/>): the largest square the zoom leaves (the shorter
+///  side divided by the zoom), as close to centred on the placement's centre point as fits in the image, as a card shows it.
+/// It is scaled down to at most <see cref="Size"/> pixels square (a smaller part keeps its size), and saved as a JPEG, or as a PNG when it has see-through pixels,
+///  which a JPEG would turn black.
 /// </summary>
 public sealed class WindowsCardImageCreator : ICardImageCreator
 {
@@ -34,8 +34,7 @@ public sealed class WindowsCardImageCreator : ICardImageCreator
         {
             BitmapDecoder decoder = await BitmapDecoder.CreateAsync(input);
 
-            // The crop is the one the preview editor shows, on the image as it is shown (turned the way a photo says),
-            // in its own pixels.
+            // The crop is the one the preview editor shows, on the image as it is shown (turned the way a photo says), in its own pixels.
             double imageWidth = decoder.OrientedPixelWidth;
             double imageHeight = decoder.OrientedPixelHeight;
             ModPreviewCrop crop = placement.FindCardCrop(imageWidth / imageHeight);

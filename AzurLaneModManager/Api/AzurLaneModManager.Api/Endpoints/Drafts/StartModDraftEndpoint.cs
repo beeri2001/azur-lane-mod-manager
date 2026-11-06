@@ -6,8 +6,8 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
-/// Starts a draft with the id the client chose for the mod: takes the mod's metadata and the game paths of the files to
-/// expect, and answers 201, or 200 when that start arrived already.
+/// Starts a draft with the id the client chose for the mod: takes the mod's metadata and the game paths of the files to expect, and answers 201, or 200 when that
+///  start arrived already.
 /// </summary>
 public sealed class StartModDraftEndpoint : ModDraftEndpoint
 {

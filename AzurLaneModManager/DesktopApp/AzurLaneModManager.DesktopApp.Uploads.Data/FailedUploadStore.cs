@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace AzurLaneModManager.DesktopApp.Uploads.Data;
 
 /// <summary>
-/// Reads and writes the failed uploads kept on this PC, each with its proposal and the proposal's files, so they are still
-/// there after the app restarts. A failed upload goes by its proposal's id. The database is created on first use (see
-/// <see cref="FailedUploadDatabase"/>).
+/// Reads and writes the failed uploads kept on this PC, each with its proposal and the proposal's files, so they are still there after the app restarts.
+/// A failed upload goes by its proposal's id.
+/// The database is created on first use (see <see cref="FailedUploadDatabase"/>).
 /// </summary>
 public sealed class FailedUploadStore
 {
@@ -21,8 +21,8 @@ public sealed class FailedUploadStore
     }
 
     /// <summary>
-    /// Get the database ready before a page needs it: create or check it, and read it once, so EF Core has built its
-    /// model and compiled the read by then. The first read of a run took about 0.3 s, most of it before its first await.
+    /// Get the database ready before a page needs it: create or check it, and read it once, so EF Core has built its model and compiled the read by then.
+    /// The first read of a run took about 0.3 s, most of it before its first await.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The file is another kind of database (see <see cref="FailedUploadDatabase"/>).
@@ -50,10 +50,10 @@ public sealed class FailedUploadStore
 
     /// <summary>
     /// Keep <paramref name="failedUploads"/>, and stop keeping those of the proposals with
-    /// <paramref name="removedProposedModIds"/>, all at once. A failed upload of a proposal that has none yet is added with
-    /// the proposal and its files; one that has one is updated in its place: the review, why it failed, the draft it
-    /// left, and the proposal's draft, which holds the user's edits. A removed one goes with its proposal and files; a
-    /// proposal without a failed upload is passed over.
+    /// <paramref name="removedProposedModIds"/>, all at once.
+    /// A failed upload of a proposal that has none yet is added with the proposal and its files; one that has one is updated in its place: the review, why it failed,
+    ///  the draft it left, and the proposal's draft, which holds the user's edits.
+    /// A removed one goes with its proposal and files; a proposal without a failed upload is passed over.
     /// </summary>
     public async Task SaveAsync(IReadOnlyList<FailedUpload> failedUploads, IReadOnlyCollection<Guid> removedProposedModIds, CancellationToken cancellationToken = default)
     {
@@ -91,8 +91,8 @@ public sealed class FailedUploadStore
     }
 
     /// <summary>
-    /// Stop keeping the failed upload of the proposal with this id, with the proposal and its files. Does nothing when it
-    /// has none.
+    /// Stop keeping the failed upload of the proposal with this id, with the proposal and its files.
+    /// Does nothing when it has none.
     /// </summary>
     public Task RemoveAsync(Guid proposedModId, CancellationToken cancellationToken = default) =>
         SaveAsync([], [proposedModId], cancellationToken);

@@ -13,13 +13,12 @@ using AzurLaneModManager.Progress;
 namespace AzurLaneModManager.DesktopApp.ModEditing;
 
 /// <summary>
-/// Saves edits of mods on the mod server (<see cref="ModEditClient"/>), saves them as a new mod, adds a tag to several
-/// mods and deletes mods; it publishes <see cref="ModEdited"/>, <see cref="ModCopied"/>, <see cref="ModsEdited"/> and
-/// <see cref="ModsDeleted"/> when one of them is done.
-/// The files and the preview that change are sent from this PC, reported as progress, one step per file; a new preview
-/// goes with a card image created from it (<see cref="ICardImageCreator"/>). An edit that
-/// did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel would
-/// make it refuse the next edit of the mod, so it is cancelled before that edit starts.
+/// Saves edits of mods on the mod server (<see cref="ModEditClient"/>), saves them as a new mod, adds a tag to several mods and deletes mods; it publishes
+///  <see cref="ModEdited"/>, <see cref="ModCopied"/>, <see cref="ModsEdited"/> and <see cref="ModsDeleted"/> when one of them is done.
+/// The files and the preview that change are sent from this PC, reported as progress, one step per file; a new preview goes with a card image created from it
+///  (<see cref="ICardImageCreator"/>).
+/// An edit that did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel would make it refuse the next edit of
+///  the mod, so it is cancelled before that edit starts.
 /// </summary>
 public sealed class ModEditService
 {
@@ -40,8 +39,8 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Save <paramref name="details"/> on <paramref name="api"/>: the mod gets them with a new revision, its files as
-    /// <paramref name="details"/> has them, and its preview kept, replaced or removed.
+    /// Save <paramref name="details"/> on <paramref name="api"/>: the mod gets them with a new revision, its files as <paramref name="details"/> has them, and its
+    ///  preview kept, replaced or removed.
     /// </summary>
     /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
     public async Task<ModEditResult> SaveAsync(DiscoveredApi api, EditedModDetails details)
@@ -55,10 +54,9 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Save how <paramref name="mod"/>'s preview is placed (the preview editor's crop and zoom) on <paramref name="api"/>,
-    /// with a new card image created from <paramref name="preview"/>, the mod's preview image file, at the new crop; the
-    /// rest of the mod stays as it is. When the preview is not an image that can be read, the mod's card image is
-    /// removed, so its cards show the whole preview.
+    /// Save how <paramref name="mod"/>'s preview is placed (the preview editor's crop and zoom) on <paramref name="api"/>, with a new card image created from
+    ///  <paramref name="preview"/>, the mod's preview image file, at the new crop; the rest of the mod stays as it is.
+    /// When the preview is not an image that can be read, the mod's card image is removed, so its cards show the whole preview.
     /// </summary>
     public async Task<ModEditResult> SavePlacementAsync(DiscoveredApi api, Mod mod, ModPreviewPlacement placement, byte[] preview)
     {
@@ -77,9 +75,9 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Save <paramref name="details"/> on <paramref name="api"/> as a new mod: the mod is copied under the details' name,
-    /// which must not be taken, and the copy edited to the rest of the details; the mod itself stays as it was. When
-    /// editing the copy does not get through, the copy is deleted again.
+    /// Save <paramref name="details"/> on <paramref name="api"/> as a new mod: the mod is copied under the details' name, which must not be taken, and the copy edited
+    ///  to the rest of the details; the mod itself stays as it was.
+    /// When editing the copy does not get through, the copy is deleted again.
     /// </summary>
     /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
     public async Task<ModEditResult> SaveAsNewAsync(DiscoveredApi api, EditedModDetails details)
@@ -121,8 +119,8 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Delete the mod with <paramref name="modId"/> on <paramref name="api"/>: its files and its catalog entry. A mod that
-    /// is gone already counts as deleted.
+    /// Delete the mod with <paramref name="modId"/> on <paramref name="api"/>: its files and its catalog entry.
+    /// A mod that is gone already counts as deleted.
     /// </summary>
     public async Task<ModDeleteOutcome> DeleteAsync(DiscoveredApi api, Guid modId)
     {
@@ -134,9 +132,8 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Delete the mods with <paramref name="modIds"/> on <paramref name="api"/>, one after the other, as
-    /// <see cref="DeleteAsync(DiscoveredApi, Guid)"/> does, reported as progress one step per mod; one that cannot be
-    /// deleted does not stop the others.
+    /// Delete the mods with <paramref name="modIds"/> on <paramref name="api"/>, one after the other, as <see cref="DeleteAsync(DiscoveredApi, Guid)"/> does, reported
+    ///  as progress one step per mod; one that cannot be deleted does not stop the others.
     /// </summary>
     public async Task<ModBatchResult> DeleteAsync(DiscoveredApi api, IReadOnlyList<Guid> modIds)
     {
@@ -163,9 +160,9 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Add <paramref name="tag"/> to each of <paramref name="mods"/> on <paramref name="api"/>, one edit per mod, reported
-    /// as progress one step per mod; a mod that has the tag already, in any letter case, is left as it is and counts as
-    /// done. One that cannot be changed does not stop the others.
+    /// Add <paramref name="tag"/> to each of <paramref name="mods"/> on <paramref name="api"/>, one edit per mod, reported as progress one step per mod; a mod that has
+    ///  the tag already, in any letter case, is left as it is and counts as done.
+    /// One that cannot be changed does not stop the others.
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="tag"/> is empty or only spaces.</exception>
     public async Task<ModBatchResult> AddTagAsync(DiscoveredApi api, IReadOnlyList<Mod> mods, string tag)
@@ -245,8 +242,8 @@ public sealed class ModEditService
     // Edits the mod with modId to start, sending the files and the preview of details that change.
     private async Task<ModEditResult> EditAsync(DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details)
     {
-        // A new preview gets a card image of its own, centred as the edit places it; it is created before the edit
-        // starts, which says whether one follows, and a preview Windows cannot read as an image gets none.
+        // A new preview gets a card image of its own, centred as the edit places it; it is created before the edit starts, which says whether one follows, and a preview
+        //  Windows cannot read as an image gets none.
         byte[]? preview;
         byte[]? cardImage;
         try
@@ -322,8 +319,7 @@ public sealed class ModEditService
         }
     }
 
-    // The files with new content, then the unused files with new content, then the new preview and card image in one
-    // step; an edit that sends nothing reports no progress.
+    // The files with new content, then the unused files with new content, then the new preview and card image in one step; an edit that sends nothing reports no progress.
     private async Task SendFilesAsync(DiscoveredApi api, Guid modId, EditedModDetails details, byte[]? preview, byte[]? cardImage)
     {
         IEnumerable<EditedModFile> sentFileQuery =
@@ -406,8 +402,7 @@ public sealed class ModEditService
         }
     }
 
-    // An edit this app could not cancel earlier goes before a new one starts; when it still cannot be cancelled, the new
-    // edit is refused as the mod being edited.
+    // An edit this app could not cancel earlier goes before a new one starts; when it still cannot be cancelled, the new edit is refused as the mod being edited.
     private async Task CancelLeftEditAsync(DiscoveredApi api, Guid modId)
     {
         bool hasLeftEdit;

@@ -5,12 +5,11 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Mods.Classification;
 
 /// <summary>
-/// Finds the skin a painting bundle belongs to from its name, the same for the importer and the details page: the longest
-/// painting key of the game's skins its base name (<see cref="BundleNameParser.GetBaseName"/>) starts with, whatever
-/// part ending follows. Two keys the game links are one skin, such as a Dual-Form skin, grouped under its main key
-/// (<see cref="ShipIndex.FindMainSkin"/>). A number after a ship's own key is a new skin of that ship, which the
-/// ships do not know yet; a name that starts with "npc" is the story version of the skin it names. A bundle that no ship
-/// has is a story character's painting, named without its trailing number.
+/// Finds the skin a painting bundle belongs to from its name, the same for the importer and the details page: the longest painting key of the game's skins its base
+///  name (<see cref="BundleNameParser.GetBaseName"/>) starts with, whatever part ending follows.
+/// Two keys the game links are one skin, such as a Dual-Form skin, grouped under its main key (<see cref="ShipIndex.FindMainSkin"/>).
+/// A number after a ship's own key is a new skin of that ship, which the ships do not know yet; a name that starts with "npc" is the story version of the skin it names.
+/// A bundle that no ship has is a story character's painting, named without its trailing number.
 /// </summary>
 public sealed partial class PaintingGroupFinder
 {
@@ -24,8 +23,7 @@ public sealed partial class PaintingGroupFinder
     }
 
     /// <summary>
-    /// The group of the bundle <paramref name="bundleName"/>; its base name, without a ship, when
-    /// <paramref name="ships"/> knows no ships.
+    /// The group of the bundle <paramref name="bundleName"/>; its base name, without a ship, when <paramref name="ships"/> knows no ships.
     /// </summary>
     public PaintingGroup Find(string bundleName, ShipIndex ships)
     {
@@ -41,9 +39,8 @@ public sealed partial class PaintingGroupFinder
     }
 
     /// <summary>
-    /// The groups of the bundles <paramref name="bundleNames"/>, found together (<see cref="Find"/>), by bundle name: a
-    /// bundle that no ship has, next to exactly one skin whose key starts with the same word, is that skin's ("mengmeng_pt"
-    /// next to "mengmeng_tolove").
+    /// The groups of the bundles <paramref name="bundleNames"/>, found together (<see cref="Find"/>), by bundle name: a bundle that no ship has, next to exactly one
+    ///  skin whose key starts with the same word, is that skin's ("mengmeng_pt" next to "mengmeng_tolove").
     /// </summary>
     public IReadOnlyDictionary<string, PaintingGroup> FindGroups(IEnumerable<string> bundleNames, ShipIndex ships)
     {

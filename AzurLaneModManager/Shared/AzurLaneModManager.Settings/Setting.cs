@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Settings;
 
 /// <summary>
-/// Everything the apps remember on the device between runs. A setting is on the device only: it is not in the mod
-/// catalog and is not synced with the Api.
+/// Everything the apps remember on the device between runs.
+/// A setting is on the device only: it is not in the mod catalog and is not synced with the Api.
 /// </summary>
 public enum Setting
 {

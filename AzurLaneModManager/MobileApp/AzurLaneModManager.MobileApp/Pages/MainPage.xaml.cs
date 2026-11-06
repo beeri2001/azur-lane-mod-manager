@@ -3,8 +3,8 @@ using AzurLaneModManager.MobileApp.ViewModels;
 namespace AzurLaneModManager.MobileApp.Pages;
 
 /// <summary>
-/// The home page. Its two panels (the status cards, and the library tile with the game button) lie under each other in
-/// portrait and next to each other in landscape.
+/// The home page.
+/// Its two panels (the status cards, and the library tile with the game button) lie under each other in portrait and next to each other in landscape.
 /// </summary>
 public partial class MainPage : ContentPage
 {
@@ -32,8 +32,7 @@ public partial class MainPage : ContentPage
         _viewModel.AppearingCommand.Execute(null);
     }
 
-    // The scroll area's own size, not the page's: on a phone the page also holds the space kept free for the camera
-    // cutout and the system buttons.
+    // The scroll area's own size, not the page's: on a phone the page also holds the space kept free for the camera cutout and the system buttons.
     private void OnPageScrollViewSizeChanged(object? sender, EventArgs eventArgs)
     {
         double width = PageScrollView.Width;

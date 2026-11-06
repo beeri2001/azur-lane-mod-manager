@@ -18,8 +18,8 @@ public enum ManualReviewReason
     NameNotUnique = 11,
 
     /// <summary>
-    /// The mod was split off a mod whose files were of more than one type of mod, and is named after it with its type
-    /// added; the mod it was split off keeps its name and needs no review for it.
+    /// The mod was split off a mod whose files were of more than one type of mod, and is named after it with its type added; the mod it was split off keeps its name
+    ///  and needs no review for it.
     /// </summary>
     SplitFromMixedTypeMod = 12,
 
@@ -28,8 +28,7 @@ public enum ManualReviewReason
     #region The files
 
     /// <summary>
-    /// At least one of its files cannot be one of its game files (<see cref="ProposedMod.LeftOutFilePaths"/>); the mod is
-    /// proposed without them.
+    /// At least one of its files cannot be one of its game files (<see cref="ProposedMod.LeftOutFilePaths"/>); the mod is proposed without them.
     /// </summary>
     FilesLeftOut = 21,
 
@@ -62,8 +61,8 @@ public enum ManualReviewReason
     #region The type
 
     /// <summary>
-    /// The mod is a story painting: none of its bundles is named after a skin of the game's ships. It may be the skin of
-    /// a ship newer than the ships the importer knows.
+    /// The mod is a story painting: none of its bundles is named after a skin of the game's ships.
+    /// It may be the skin of a ship newer than the ships the importer knows.
     /// </summary>
     StoryPainting = 40
 

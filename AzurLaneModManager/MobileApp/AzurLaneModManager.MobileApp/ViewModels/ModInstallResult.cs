@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// How an install or uninstall that the user asked for ended (see <see cref="ModInstallActions"/>): done, stopped by a
-/// problem to show, or not done without one (the Shizuku form opened in its place, or the mod was already busy).
+/// How an install or uninstall that the user asked for ended (see <see cref="ModInstallActions"/>): done, stopped by a problem to show, or not done without one
+///  (the Shizuku form opened in its place, or the mod was already busy).
 /// </summary>
 public sealed class ModInstallResult
 {

@@ -5,8 +5,8 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.ApiContract.Requests.Edits;
 
 /// <summary>
-/// The new card image (PNG or JPEG) of a mod being edited, streamed as the request's body. Only an edit that replaces the
-/// card image (<see cref="ModEditStart.CardImageChange"/> is <see cref="ModPreviewChange.Replace"/>) accepts it.
+/// The new card image (PNG or JPEG) of a mod being edited, streamed as the request's body.
+/// Only an edit that replaces the card image (<see cref="ModEditStart.CardImageChange"/> is <see cref="ModPreviewChange.Replace"/>) accepts it.
 /// </summary>
 public sealed class UploadModEditCardImageRequest : ApiRequest
 {

@@ -68,8 +68,8 @@ public sealed class ShizukuService
     }
 
     /// <summary>
-    /// Ask Shizuku for permission. Completes with true when granted, false when denied or not possible right now
-    /// (Shizuku not running, or not installed).
+    /// Ask Shizuku for permission.
+    /// Completes with true when granted, false when denied or not possible right now (Shizuku not running, or not installed).
     /// </summary>
     public Task<bool> RequestPermissionAsync()
     {

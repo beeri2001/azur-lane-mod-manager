@@ -4,8 +4,8 @@ using System.Diagnostics;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 
 /// <summary>
-/// Starts the Windows tray program that runs the Api. As they are packed, it is in the "Api" directory next to the
-/// desktop app's program; once it is moved from there, the user manages the Api themselves.
+/// Starts the Windows tray program that runs the Api.
+/// As they are packed, it is in the "Api" directory next to the desktop app's program; once it is moved from there, the user manages the Api themselves.
 /// </summary>
 public sealed class ShippedApiLauncher : IShippedApiLauncher
 {

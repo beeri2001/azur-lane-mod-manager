@@ -4,8 +4,8 @@ using AzurLaneModManager.Mods.Classification;
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI
-/// colours under flat names, for both apps. Code uses them directly and XAML through x:Static.
+/// The colours from <see cref="AppPalette"/> (which holds the actual values, grouped) as MAUI colours under flat names, for both apps.
+/// Code uses them directly and XAML through x:Static.
 /// </summary>
 public static class AppColors
 {
@@ -122,8 +122,8 @@ public static class AppColors
         FromHex(AppPalette.SubType.For(subType));
 
     /// <summary>
-    /// A faint tint of a mod's subtype behind its name, on a card or in a list; see-through when it has no subtype or is
-    /// static, the plain case, so it looks like every mod without a subtype.
+    /// A faint tint of a mod's subtype behind its name, on a card or in a list; see-through when it has no subtype or is static, the plain case, so it looks like every
+    ///  mod without a subtype.
     /// </summary>
     public static Color SubTypeTintFor(string? subType) =>
         string.IsNullOrEmpty(subType) || (SkinSubTypes.TryParse(subType, out SkinSubType knownSubType) && knownSubType == SkinSubType.Static)

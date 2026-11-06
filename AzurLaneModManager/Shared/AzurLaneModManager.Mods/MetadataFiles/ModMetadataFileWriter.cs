@@ -8,8 +8,7 @@ namespace AzurLaneModManager.Mods.MetadataFiles;
 public sealed class ModMetadataFileWriter
 {
     /// <summary>
-    /// Write <paramref name="file"/> into <paramref name="modDirectory"/>, which must exist; a metadata file there is
-    /// replaced.
+    /// Write <paramref name="file"/> into <paramref name="modDirectory"/>, which must exist; a metadata file there is replaced.
     /// </summary>
     /// <exception cref="IOException">The file could not be written.</exception>
     /// <exception cref="UnauthorizedAccessException">The file may not be written.</exception>

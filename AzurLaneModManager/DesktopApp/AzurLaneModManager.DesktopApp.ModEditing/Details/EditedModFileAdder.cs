@@ -6,7 +6,8 @@ namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
 /// Adds what the user dropped or chose on a mod's details page to its <see cref="EditedModDetails"/>: game files, each to the game path its bundle names, and unused files.
-/// Finding and reading the files (<see cref="ReadFiles"/>, <see cref="FindUnusedFiles"/>) is apart from adding them, so the reading can run in the background while the page keeps going.
+/// Finding and reading the files (<see cref="ReadFiles"/>, <see cref="FindUnusedFiles"/>) is apart from adding them, so the reading can run in the background while
+///  the page keeps going.
 /// </summary>
 public sealed class EditedModFileAdder
 {

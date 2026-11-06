@@ -5,11 +5,11 @@ using AzurLaneModManager.Mods.Validation;
 namespace AzurLaneModManager.Importing.Reviewing;
 
 /// <summary>
-/// Checks the mods of an import review before anything is uploaded: every imported mod needs a name
-/// (<see cref="ModMetadataValidator"/>; its kind follows from its files, so there is nothing to check), used once in
-/// the import and is not taken on the mod server yet (the mod server refuses a taken name), for a skin exactly one ship
-/// (any other mod may have any number), and, when it needs one
-/// (<see cref="ReviewedMod.NeedsCheck"/>), the user's check. Names are compared as
+/// Checks the mods of an import review before anything is uploaded: every imported mod needs a name (<see cref="ModMetadataValidator"/>; its kind follows from its
+///  files, so there is nothing to check), used once in the import and is not taken on the mod server yet (the mod server refuses a taken name), for a skin exactly
+///  one ship (any other mod may have any number), and, when it needs one
+/// (<see cref="ReviewedMod.NeedsCheck"/>), the user's check.
+/// Names are compared as
 /// <see cref="ModMetadataValidator.NameComparer"/> compares them.
 /// </summary>
 public sealed class ImportReviewValidator
@@ -28,8 +28,7 @@ public sealed class ImportReviewValidator
     }
 
     /// <summary>
-    /// The problems of each of <paramref name="mods"/>, in the same order; none for a mod that is left out, whose name
-    /// clashes with nothing either.
+    /// The problems of each of <paramref name="mods"/>, in the same order; none for a mod that is left out, whose name clashes with nothing either.
     /// </summary>
     /// <param name="mods">The mods of the review.</param>
     /// <param name="takenNames">The names taken on the mod server: its library's mods and its unfinished uploads.</param>

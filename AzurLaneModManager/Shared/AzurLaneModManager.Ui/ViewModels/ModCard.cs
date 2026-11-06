@@ -7,16 +7,15 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// What every mod card shows, in both apps: the preview image (or a coloured letter until there is one), the name and
-/// the line under it. When the mod changes, <see cref="Update"/> reads it again, and only the properties whose value
-/// changed tell the card, so the card is never rebuilt. What a card shows besides (the phone's install state) belongs to
-/// the app.
+/// What every mod card shows, in both apps: the preview image (or a coloured letter until there is one), the name and the line under it.
+/// When the mod changes, <see cref="Update"/> reads it again, and only the properties whose value changed tell the card, so the card is never rebuilt.
+/// What a card shows besides (the phone's install state) belongs to the app.
 /// </summary>
 public sealed class ModCard : ObservableObject, INamedListItem
 {
     /// <summary>
-    /// The shape of a card's preview, as its height per width: a square frame, in both apps and at every card size. One
-    /// fixed shape, so a preview position saved for a mod looks the same on every card.
+    /// The shape of a card's preview, as its height per width: a square frame, in both apps and at every card size.
+    /// One fixed shape, so a preview position saved for a mod looks the same on every card.
     /// </summary>
     public const double PreviewHeightPerWidth = 1.0;
 
@@ -145,8 +144,7 @@ public sealed class ModCard : ObservableObject, INamedListItem
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again), with its ships' names as <paramref name="ships"/> has them;
-    /// also when only the ships changed.
+    /// Show the mod as it is now (the same mod, read again), with its ships' names as <paramref name="ships"/> has them; also when only the ships changed.
     /// </summary>
     public void Update(Mod mod, ShipIndex ships)
     {
@@ -155,8 +153,7 @@ public sealed class ModCard : ObservableObject, INamedListItem
         Category = mod.Category;
         SubCategory = mod.SubCategory;
         Initial = mod.Name.Length > 0 ? mod.Name[..1].ToUpperInvariant() : DisplayableText.Mod.UnknownInitial;
-        // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name,
-        // so a mod always gets the same one.
+        // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name, so a mod always gets the same one.
         PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
         Subtitle = DescribeMod(mod, ships);
         SubTypeTint = AppColors.SubTypeTintFor(mod.SubCategory);

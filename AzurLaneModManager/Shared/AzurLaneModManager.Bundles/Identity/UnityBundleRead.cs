@@ -27,8 +27,7 @@ public enum UnityBundleRead
     Unreadable = 21,
 
     /// <summary>
-    /// The file starts as a bundle, but what follows could not be read: cut short, changed by hand, or a kind of bundle
-    /// that does not name itself.
+    /// The file starts as a bundle, but what follows could not be read: cut short, changed by hand, or a kind of bundle that does not name itself.
     /// </summary>
     Damaged = 22
 

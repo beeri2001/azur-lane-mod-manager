@@ -6,8 +6,8 @@ namespace AzurLaneModManager.ApiContract.Requests.Drafts;
 
 /// <summary>
 /// Start a draft of a mod with the id it will get, chosen by the client: sends its metadata (<see cref="ModDraftStart"/>).
-/// The Api answers 201 when it opened the draft, and 200 when a draft with this id and name was opened already (an earlier
-/// start whose answer did not arrive); 409 when the id is another draft's or a mod's, or the name is taken.
+/// The Api answers 201 when it opened the draft, and 200 when a draft with this id and name was opened already (an earlier start whose answer did not arrive); 409
+///  when the id is another draft's or a mod's, or the name is taken.
 /// </summary>
 public sealed class StartModDraftRequest : ApiRequest
 {

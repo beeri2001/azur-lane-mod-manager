@@ -6,9 +6,8 @@ using System.Text;
 namespace AzurLaneModManager.Bundles.Pictures;
 
 /// <summary>
-/// Writes a <see cref="UnityPicture"/> as a PNG file, with its transparency: 8-bit RGBA, each row filtered against the
-/// row above it, compressed with .NET's own zlib (several times faster than a managed encoder at a painting's size, and
-/// smaller).
+/// Writes a <see cref="UnityPicture"/> as a PNG file, with its transparency: 8-bit RGBA, each row filtered against the row above it, compressed with .NET's own
+///  zlib (several times faster than a managed encoder at a painting's size, and smaller).
 /// </summary>
 public sealed class PngWriter
 {
@@ -37,8 +36,8 @@ public sealed class PngWriter
         return header;
     }
 
-    // Each row starts with its filter byte; the Up filter stores each byte's difference to the byte above it, which
-    // compresses a painting's smooth areas and empty margins well.
+    // Each row starts with its filter byte; the Up filter stores each byte's difference to the byte above it, which compresses a painting's smooth areas and empty
+    //  margins well.
     private static byte[] CompressRows(UnityPicture picture)
     {
         int stride = picture.Width * BytesPerPixel;

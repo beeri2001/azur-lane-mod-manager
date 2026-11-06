@@ -37,9 +37,9 @@ public enum ModSyncState
 }
 
 /// <summary>
-/// Copies the Api's library to the phone: the mods' metadata into the local database, and the preview images and mod
-/// files into the app's own storage, so the library can be shown and applied without the Api. One-directional for
-/// now (Api to phone).
+/// Copies the Api's library to the phone: the mods' metadata into the local database, and the preview images and mod files into the app's own storage, so the
+///  library can be shown and applied without the Api.
+/// One-directional for now (Api to phone).
 /// </summary>
 public sealed class ModSyncService
 {
@@ -89,7 +89,8 @@ public sealed class ModSyncService
     public ModSyncStatus Status => _status;
 
     /// <summary>
-    /// Sync with the Api that discovery found. Does nothing when a sync is already running.
+    /// Sync with the Api that discovery found.
+    /// Does nothing when a sync is already running.
     /// </summary>
     public async Task SyncAsync()
     {
@@ -170,8 +171,7 @@ public sealed class ModSyncService
         }
         catch (Exception)
         {
-            // This is where a sync ends up in a state the user can see, so whatever else went wrong is reported here
-            // instead of leaving the chip on "Syncing...".
+            // This is where a sync ends up in a state the user can see, so whatever else went wrong is reported here instead of leaving the chip on "Syncing...".
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.Unexpected));
         }
     }
@@ -185,8 +185,7 @@ public sealed class ModSyncService
         return await response.Content.ReadFromJsonAsync<List<Mod>>(JsonOptions) ?? [];
     }
 
-    // Adds new mods, updates the ones whose revision differs and removes the ones the Api no longer has, together with
-    // the local files that no longer belong to them.
+    // Adds new mods, updates the ones whose revision differs and removes the ones the Api no longer has, together with the local files that no longer belong to them.
     private async Task<CatalogChanges> UpdateLocalCatalogAsync(List<Mod> remoteMods)
     {
         Dictionary<Guid, Mod> localMods = (await _modCatalogStore.GetModsAsync()).ToDictionary(mod => mod.Id);
@@ -236,8 +235,8 @@ public sealed class ModSyncService
         return changes;
     }
 
-    // The mod's directory follows its name, so a renamed mod's directory is renamed too. Its preview and card image may have
-    // changed with it, and a file that changed (different hash or path) or is gone is downloaded again.
+    // The mod's directory follows its name, so a renamed mod's directory is renamed too.
+    // Its preview and card image may have changed with it, and a file that changed (different hash or path) or is gone is downloaded again.
     private void UpdateLocalFiles(Mod localMod, Mod remoteMod)
     {
         string localDirectory = _localModStorage.GetModDirectory(localMod);
@@ -266,9 +265,8 @@ public sealed class ModSyncService
             File.Delete(path);
     }
 
-    // Images and mod files are downloaded the same way: the small card images first, then the previews, so the library
-    // looks right early. Every download is planned as a step in downloadsGroup before the first one starts, so the total is
-    // right from then on.
+    // Images and mod files are downloaded the same way: the small card images first, then the previews, so the library looks right early.
+    // Every download is planned as a step in downloadsGroup before the first one starts, so the total is right from then on.
     private async Task<DownloadResult> DownloadMissingFilesAsync(DiscoveredApi api, List<Mod> remoteMods, ProgressGroup downloadsGroup)
     {
         IEnumerable<FileDownload> query =
@@ -330,8 +328,8 @@ public sealed class ModSyncService
         from file in mod.Files
         select FileDownload.Factory.ForFile(mod, file, _localModStorage, _modDirectoryLayout);
 
-    // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and
-    // checked against the expected hash (when there is one) before it is moved into place.
+    // Written to a temporary file first, so an interrupted download never leaves a half file that counts as present, and checked against the expected hash (when there
+    //  is one) before it is moved into place.
     private async Task DownloadAsync(DiscoveredApi api, FileDownload download)
     {
         using HttpRequestMessage request = download.Request.ToHttpRequest(api.BaseUri);
@@ -412,8 +410,7 @@ public sealed class ModSyncService
         }
     }
 
-    // One file to fetch from the Api: a preview image, a card image or a mod's bundle file, all going into the mod's
-    // directory.
+    // One file to fetch from the Api: a preview image, a card image or a mod's bundle file, all going into the mod's directory.
     private sealed class FileDownload
     {
         private readonly ModDirectoryLayout _modDirectoryLayout;

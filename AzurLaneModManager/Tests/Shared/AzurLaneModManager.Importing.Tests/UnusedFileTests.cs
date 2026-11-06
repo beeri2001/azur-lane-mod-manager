@@ -9,10 +9,10 @@ using AzurLaneModManager.Mods.MetadataFiles;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// The user decided (2026-10-28): every file inside a mod's own directory that the import does not install becomes one
-/// of the mod's unused files, kept with it but never installed; a file outside any mod's own directory belongs to no
-/// single mod and is still only left out. The review keeps them per mod unless the user unticks it. The plan's issues
-/// stay as they are: a kept file is still no game file.
+/// The user decided (2026-10-28): every file inside a mod's own directory that the import does not install becomes one of the mod's unused files, kept with it but
+///  never installed; a file outside any mod's own directory belongs to no single mod and is still only left out.
+/// The review keeps them per mod unless the user unticks it.
+/// The plan's issues stay as they are: a kept file is still no game file.
 /// </summary>
 public sealed class UnusedFileTests
 {

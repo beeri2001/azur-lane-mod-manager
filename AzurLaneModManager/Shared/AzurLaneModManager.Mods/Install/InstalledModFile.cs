@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Mods.Install;
 
 /// <summary>
-/// One file the phone wrote into the game when it installed a mod, as it was then. The mod's own files can change
-/// afterwards (an edit on the Api, brought over by a sync); these stay what is really in the game.
+/// One file the phone wrote into the game when it installed a mod, as it was then.
+/// The mod's own files can change afterwards (an edit on the Api, brought over by a sync); these stay what is really in the game.
 /// </summary>
 public class InstalledModFile
 {

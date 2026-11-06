@@ -38,7 +38,8 @@ public static partial class DisplayableText
             modCount == 1 ? $"Export {firstModName}" : $"Export {modCount} mods as a mod pack";
 
         /// <summary>
-        /// The export's directory exists already: "D:\Mods\Belfast · Maid exists already. Choose another name or place."
+        /// The export's directory exists already: "D:\Mods\Belfast · Maid exists already.
+        /// Choose another name or place."
         /// </summary>
         public static string DirectoryExists(string exportDirectory) =>
             $"{exportDirectory} exists already. Choose another name or place.";

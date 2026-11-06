@@ -8,10 +8,10 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.Api.PrototypingApp.Importing;
 
 /// <summary>
-/// Keeps the files of the mods an <see cref="ImportPlan"/> proposes in the Api's library storage and adds the mods to
-/// the catalog, without the Api running. A test tool behind the import command (for building test catalogs): the
-/// DesktopApp's review screen and the Api's draft endpoints are the real way in. Mods that need a manual review are left
-/// out, since nobody reviews them here. Importing the same plan again skips the mods the catalog already has (by name).
+/// Keeps the files of the mods an <see cref="ImportPlan"/> proposes in the Api's library storage and adds the mods to the catalog, without the Api running.
+/// A test tool behind the import command (for building test catalogs): the DesktopApp's review screen and the Api's draft endpoints are the real way in.
+/// Mods that need a manual review are left out, since nobody reviews them here.
+/// Importing the same plan again skips the mods the catalog already has (by name).
 /// </summary>
 public sealed class ModImporter
 {

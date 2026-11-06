@@ -9,8 +9,8 @@ public static class FetchableResourcesServiceCollectionExtensions
     private static readonly TimeSpan DownloadTimeout = TimeSpan.FromSeconds(60);
 
     /// <summary>
-    /// Register the fetching of the fetchable resources, with its settings from <paramref name="configuration"/> (see
-    /// <see cref="FetchableResourceSettings"/>). The resources themselves are registered as
+    /// Register the fetching of the fetchable resources, with its settings from <paramref name="configuration"/> (see <see cref="FetchableResourceSettings"/>).
+    /// The resources themselves are registered as
     /// <see cref="IFetchableResource"/> services by their features.
     /// </summary>
     /// <exception cref="InvalidOperationException">A setting is not valid.</exception>

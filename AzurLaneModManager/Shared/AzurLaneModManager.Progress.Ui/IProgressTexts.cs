@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>
-/// The texts the progress window shows for a job. Each app creates them, since only the app knows the kinds of jobs its
-/// features report.
+/// The texts the progress window shows for a job.
+/// Each app creates them, since only the app knows the kinds of jobs its features report.
 /// </summary>
 public interface IProgressTexts
 {
@@ -19,8 +19,8 @@ public interface IProgressTexts
     string? DescribeCount(ProgressSnapshot operation);
 
     /// <summary>
-    /// What the job works on right now ("Downloading Belfast · Maid"), from its <see cref="ProgressSnapshot.CurrentStep"/>;
-    /// null when there is nothing to say, for example between two steps.
+    /// What the job works on right now ("Downloading Belfast · Maid"), from its <see cref="ProgressSnapshot.CurrentStep"/>; null when there is nothing to say, for
+    ///  example between two steps.
     /// </summary>
     /// <param name="operation">The job, as the progress service reports it.</param>
     string? DescribeDetail(ProgressSnapshot operation);

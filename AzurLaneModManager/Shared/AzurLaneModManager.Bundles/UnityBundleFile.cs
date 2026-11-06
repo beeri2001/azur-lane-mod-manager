@@ -7,8 +7,8 @@ using AzurLaneModManager.Bundles.Pictures;
 namespace AzurLaneModManager.Bundles;
 
 /// <summary>
-/// One bundle opened for its pictures: unpacked whole (a texture's data can be anywhere in it), with its Unity file's
-/// objects read through the type trees the bundle carries. Disposing it closes the file.
+/// One bundle opened for its pictures: unpacked whole (a texture's data can be anywhere in it), with its Unity file's objects read through the type trees the bundle carries.
+/// Disposing it closes the file.
 /// </summary>
 internal sealed class UnityBundleFile : IDisposable
 {
@@ -98,8 +98,7 @@ internal sealed class UnityBundleFile : IDisposable
     }
 
     /// <summary>
-    /// The picture of the texture with this id, top row first, its data read from the object or the bundle's resource
-    /// part.
+    /// The picture of the texture with this id, top row first, its data read from the object or the bundle's resource part.
     /// </summary>
     /// <exception cref="InvalidDataException">Its data is not there, or its format cannot be decoded.</exception>
     internal UnityPicture ReadTexture(long pathId)
@@ -210,8 +209,8 @@ internal sealed class UnityBundleFile : IDisposable
     public static class Factory
     {
         /// <summary>
-        /// Opens the bundle at <paramref name="path"/> and the first Unity file in it. The file is opened here and closed
-        /// on every failure: the library would leave it open (and locked) when it fails while loading a bundle.
+        /// Opens the bundle at <paramref name="path"/> and the first Unity file in it.
+        /// The file is opened here and closed on every failure: the library would leave it open (and locked) when it fails while loading a bundle.
         /// </summary>
         /// <exception cref="IOException">The file could not be opened.</exception>
         /// <exception cref="UnauthorizedAccessException">The file may not be read.</exception>

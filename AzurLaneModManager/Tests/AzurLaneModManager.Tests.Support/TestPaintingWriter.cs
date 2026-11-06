@@ -4,10 +4,9 @@ using System.Text;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// Writes a test painting as the game builds one: the painting's bundle (<see cref="GamePath"/>) with a prefab of
-/// GameObjects and RectTransforms, the root <see cref="Width"/> by <see cref="Height"/>, an Image on the root
-/// (<see cref="RootLayer"/>) and one per <see cref="Layers"/> under it (or under a group object stretched over the root,
-/// with <see cref="HasGroup"/>); and one bundle per layer, which the painting names by CAB name.
+/// Writes a test painting as the game builds one: the painting's bundle (<see cref="GamePath"/>) with a prefab of GameObjects and RectTransforms, the root
+///  <see cref="Width"/> by <see cref="Height"/>, an Image on the root (<see cref="RootLayer"/>) and one per <see cref="Layers"/> under it (or under a group object
+///  stretched over the root, with <see cref="HasGroup"/>); and one bundle per layer, which the painting names by CAB name.
 /// </summary>
 public sealed class TestPaintingWriter
 {
@@ -34,8 +33,7 @@ public sealed class TestPaintingWriter
     public bool HasGroup { get; init; }
 
     /// <summary>
-    /// Writes the painting and the layers' bundles under <paramref name="directory"/>, each at its game path, and returns
-    /// the paths of the files written, the painting first.
+    /// Writes the painting and the layers' bundles under <paramref name="directory"/>, each at its game path, and returns the paths of the files written, the painting first.
     /// </summary>
     public IReadOnlyList<string> Write(string directory)
     {

@@ -80,6 +80,13 @@ session works on a task.
   thread checks it and throws `InvalidOperationException`.
 - Doc comments: what makes a method throw goes in `<exception cref="...">` tags, not in the `<summary>`. Refer to code
   with `<see cref="..."/>` and to parameters with `<paramref name="..."/>`; no `<c>` and no `&lt;`/`&gt;` placeholders.
+- Comments (`//` and `///`) are not wrapped at a fixed width: each line holds one sentence. Only a sentence longer than
+  about 170 characters wraps, at about 160, and its continuation line gets one extra space after the `//` or `///`:
+  ```csharp
+  /// Reads the files.
+  /// A sentence that runs on for well over a hundred and seventy characters is the only kind that is wrapped, and the
+  ///  line that continues it starts with one extra space.
+  ```
 - Every enum member has an explicit value. Members are grouped by kind, each group in a `#region`, with a gap in the
   numbers between groups (10, 11, ... then 20, ...), so new members never renumber stored or sent values.
 - Services report facts (enums, typed values, typed exceptions), never UI text or display decisions; the view model

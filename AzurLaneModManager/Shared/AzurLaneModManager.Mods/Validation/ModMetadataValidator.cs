@@ -1,11 +1,11 @@
 namespace AzurLaneModManager.Mods.Validation;
 
 /// <summary>
-/// The rules a mod's metadata follows, the same for every client that sends a mod to the mod server (the import review,
-/// the editing of a mod): a name, and for a skin exactly one ship (<see cref="FindShipProblem"/>). Its category and
-/// subcategory are not checked: they follow from its files. Names are compared ignoring leading and trailing spaces,
-/// which are not sent, and letter case, so the library never holds two mods told apart only by it. Whether a name is
-/// taken is the caller's to check, with <see cref="NameComparer"/>.
+/// The rules a mod's metadata follows, the same for every client that sends a mod to the mod server (the import review, the editing of a mod): a name, and for a
+///  skin exactly one ship (<see cref="FindShipProblem"/>).
+/// Its category and subcategory are not checked: they follow from its files.
+/// Names are compared ignoring leading and trailing spaces, which are not sent, and letter case, so the library never holds two mods told apart only by it.
+/// Whether a name is taken is the caller's to check, with <see cref="NameComparer"/>.
 /// </summary>
 public sealed class ModMetadataValidator
 {
@@ -21,8 +21,8 @@ public sealed class ModMetadataValidator
         NormalizeName(name).Length == 0 ? [ModMetadataProblem.NameMissing] : [];
 
     /// <summary>
-    /// The problem with the ships <paramref name="shipIds"/> of a mod of <paramref name="category"/>, or null when there
-    /// is none: a skin is for exactly one ship, any other mod for any number.
+    /// The problem with the ships <paramref name="shipIds"/> of a mod of <paramref name="category"/>, or null when there is none: a skin is for exactly one ship, any
+    ///  other mod for any number.
     /// </summary>
     public ModMetadataProblem? FindShipProblem(string category, IReadOnlyCollection<int> shipIds)
     {

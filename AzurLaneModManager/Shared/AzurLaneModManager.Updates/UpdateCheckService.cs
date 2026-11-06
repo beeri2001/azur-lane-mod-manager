@@ -10,10 +10,11 @@ using AzurLaneModManager.Settings;
 namespace AzurLaneModManager.Updates;
 
 /// <summary>
-/// The app's update check: each time the mod server is found, the app asks it (the mod server is the only part of the
-/// suite that asks GitHub) for the latest release and how this build (<see cref="AppBuild.Commit"/>) compares with it.
-/// Nothing is downloaded or installed. A release the user skipped (<see cref="Setting.SkippedVersion"/>) is not called a
-/// newer version. Publishes <see cref="UpdateStatusChanged"/>.
+/// The app's update check: each time the mod server is found, the app asks it (the mod server is the only part of the suite that asks GitHub) for the latest
+///  release and how this build (<see cref="AppBuild.Commit"/>) compares with it.
+/// Nothing is downloaded or installed.
+/// A release the user skipped (<see cref="Setting.SkippedVersion"/>) is not called a newer version.
+/// Publishes <see cref="UpdateStatusChanged"/>.
 /// </summary>
 public sealed class UpdateCheckService : IDisposable
 {
@@ -70,8 +71,9 @@ public sealed class UpdateCheckService : IDisposable
     }
 
     /// <summary>
-    /// Skip the newer version the check found, or call it a newer version again. The choice is saved, and only holds for
-    /// that release: a later one is a newer version again. Does nothing while no newer version was found.
+    /// Skip the newer version the check found, or call it a newer version again.
+    /// The choice is saved, and only holds for that release: a later one is a newer version again.
+    /// Does nothing while no newer version was found.
     /// </summary>
     public void SetVersionSkipped(bool isSkipped)
     {

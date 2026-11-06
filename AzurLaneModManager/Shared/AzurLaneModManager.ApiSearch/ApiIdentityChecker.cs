@@ -4,8 +4,7 @@ using AzurLaneModManager.ApiContract.Requests.Versions;
 namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
-/// Asks an address whether it is the Api, so the apps only accept an address that answers with
-/// <see cref="AppIdentity.Name"/>.
+/// Asks an address whether it is the Api, so the apps only accept an address that answers with <see cref="AppIdentity.Name"/>.
 /// </summary>
 public sealed class ApiIdentityChecker : IDisposable
 {
@@ -14,8 +13,8 @@ public sealed class ApiIdentityChecker : IDisposable
     /// </summary>
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(3);
 
-    // Each check sets its own time limit. Not through the system's proxy: the Api is on the local network, and a proxy
-    // would see (or block) the addresses of the user's own devices.
+    // Each check sets its own time limit.
+    // Not through the system's proxy: the Api is on the local network, and a proxy would see (or block) the addresses of the user's own devices.
     private readonly HttpClient _httpClient = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = Timeout.InfiniteTimeSpan };
 
     /// <summary>

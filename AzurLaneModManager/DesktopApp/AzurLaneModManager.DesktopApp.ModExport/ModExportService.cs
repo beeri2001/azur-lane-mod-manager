@@ -8,12 +8,11 @@ using AzurLaneModManager.Progress;
 namespace AzurLaneModManager.DesktopApp.ModExport;
 
 /// <summary>
-/// Exports mods from the mod server into directories on this PC, in the suite's own format: each mod is a directory
-/// named after it, with its game files at their places (<see cref="ModDirectoryLayout"/>), its unused files in the unused
-/// directory, its preview and its metadata file (<see cref="ModMetadataFile"/>). One mod is exported into a directory of its own; several are a mod pack, a
-/// directory holding one such directory per mod. An export whose directory exists already does not start, so nothing is
-/// overwritten. The mods are exported one after the other, one progress step each; a mod that fails does not stop the
-/// others, and what it wrote is deleted.
+/// Exports mods from the mod server into directories on this PC, in the suite's own format: each mod is a directory named after it, with its game files at their
+///  places (<see cref="ModDirectoryLayout"/>), its unused files in the unused directory, its preview and its metadata file (<see cref="ModMetadataFile"/>).
+/// One mod is exported into a directory of its own; several are a mod pack, a directory holding one such directory per mod.
+/// An export whose directory exists already does not start, so nothing is overwritten.
+/// The mods are exported one after the other, one progress step each; a mod that fails does not stop the others, and what it wrote is deleted.
 /// </summary>
 public sealed class ModExportService
 {
@@ -41,17 +40,16 @@ public sealed class ModExportService
     }
 
     /// <summary>
-    /// The directory an export of <paramref name="mods"/> into <paramref name="destinationDirectory"/> writes: the mod's
-    /// own for one mod, the mod pack <paramref name="modPackName"/>'s for several.
+    /// The directory an export of <paramref name="mods"/> into <paramref name="destinationDirectory"/> writes: the mod's own for one mod, the mod pack
+    ///  <paramref name="modPackName"/>'s for several.
     /// </summary>
     public string GetExportDirectory(IReadOnlyList<Mod> mods, string destinationDirectory, string modPackName) =>
         Path.Combine(destinationDirectory, _modDirectoryLayout.GetSafeName(mods.Count == 1 ? mods[0].Name : modPackName));
 
     /// <summary>
-    /// Why an export of <paramref name="mods"/> into <paramref name="destinationDirectory"/> would not start
-    /// (<see cref="ModExportStatus.DirectoryUnwritable"/> when the destination is not there, or not a full path,
-    /// <see cref="ModExportStatus.DirectoryExists"/> when the export's directory is), or null when nothing stands in its
-    /// way yet.
+    /// Why an export of <paramref name="mods"/> into <paramref name="destinationDirectory"/> would not start (<see cref="ModExportStatus.DirectoryUnwritable"/> when
+    ///  the destination is not there, or not a full path, <see cref="ModExportStatus.DirectoryExists"/> when the export's directory is), or null when nothing stands in
+    ///  its way yet.
     /// </summary>
     public ModExportStatus? FindRefusal(IReadOnlyList<Mod> mods, string destinationDirectory, string modPackName)
     {
@@ -62,9 +60,8 @@ public sealed class ModExportService
     }
 
     /// <summary>
-    /// The names of the mods' directories inside a mod pack, in the order of <paramref name="mods"/>: each mod's name made
-    /// safe for a directory, and names that come out the same then ("A:B" and "A_B") numbered, as the Explorer numbers
-    /// copies ("A_B (2)").
+    /// The names of the mods' directories inside a mod pack, in the order of <paramref name="mods"/>: each mod's name made safe for a directory, and names that come
+    ///  out the same then ("A:B" and "A_B") numbered, as the Explorer numbers copies ("A_B (2)").
     /// </summary>
     public IReadOnlyList<string> GetModDirectoryNames(IReadOnlyList<Mod> mods)
     {
@@ -84,8 +81,8 @@ public sealed class ModExportService
     }
 
     /// <summary>
-    /// Export <paramref name="mods"/> from <paramref name="api"/> into <paramref name="destinationDirectory"/>: one mod as
-    /// its own directory, several as the mod pack <paramref name="modPackName"/> (not used for one mod).
+    /// Export <paramref name="mods"/> from <paramref name="api"/> into <paramref name="destinationDirectory"/>: one mod as its own directory, several as the mod pack
+    ///  <paramref name="modPackName"/> (not used for one mod).
     /// </summary>
     public async Task<ModExportSummary> ExportAsync(DiscoveredApi api, IReadOnlyList<Mod> mods, string destinationDirectory, string modPackName)
     {
@@ -93,8 +90,7 @@ public sealed class ModExportService
         if (Exists(exportDirectory))
             return new ModExportSummary(ModExportStatus.DirectoryExists, exportDirectory, []);
 
-        // Written under a name of its own and moved into place when done: a directory that appears meanwhile under the
-        // export's name is neither written into nor deleted.
+        // Written under a name of its own and moved into place when done: a directory that appears meanwhile under the export's name is neither written into nor deleted.
         string workingDirectory = Path.Combine(destinationDirectory, string.Format(WorkingDirectoryNameFormat, Guid.NewGuid().ToString("N")));
         try
         {
@@ -164,8 +160,8 @@ public sealed class ModExportService
         return query.ToList();
     }
 
-    // The export's directory takes the finished export, unless something has taken its name meanwhile: then what was
-    // exported is deleted, as an export whose directory existed from the start writes nothing.
+    // The export's directory takes the finished export, unless something has taken its name meanwhile: then what was exported is deleted, as an export whose directory
+    //  existed from the start writes nothing.
     private static ModExportSummary MoveIntoPlace(string workingDirectory, string exportDirectory, List<ModExportResult> results)
     {
         try
@@ -181,8 +177,7 @@ public sealed class ModExportService
         }
     }
 
-    // Nothing cancels an export: an OperationCanceledException from the client means the mod server did not answer in
-    // time, or stopped sending.
+    // Nothing cancels an export: an OperationCanceledException from the client means the mod server did not answer in time, or stopped sending.
     private async Task<ModExportOutcome> ExportModAsync(DiscoveredApi api, Mod mod, string modDirectory)
     {
         try
@@ -205,8 +200,8 @@ public sealed class ModExportService
             TryDeleteDirectory(modDirectory);
             return ModExportOutcome.Failed;
         }
-        // A path that cannot be created at all (ArgumentException, NotSupportedException, a game path the layout does not
-        // take: InvalidDataException) counts as one not written too.
+        // A path that cannot be created at all (ArgumentException, NotSupportedException, a game path the layout does not take: InvalidDataException) counts as one not
+        //  written too.
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or InvalidDataException)
         {
             TryDeleteDirectory(modDirectory);
@@ -228,8 +223,7 @@ public sealed class ModExportService
             throw new ModFileChangedException(file.TargetPath);
     }
 
-    // Into the unused directory, at its path there, so it can never take the place of a game file, the preview or the
-    // metadata file.
+    // Into the unused directory, at its path there, so it can never take the place of a game file, the preview or the metadata file.
     private async Task DownloadUnusedFileAsync(DiscoveredApi api, Mod mod, ModUnusedFile file, string modDirectory)
     {
         string path = Path.Combine(modDirectory, _modDirectoryLayout.GetRelativeUnusedFilePath(file.Path));

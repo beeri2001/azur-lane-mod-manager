@@ -4,8 +4,8 @@ using AzurLaneModManager.Mods.Previews;
 namespace AzurLaneModManager.DesktopApp.Views;
 
 /// <summary>
-/// The preview editor's view of the whole image with the card's part marked (<see cref="Crop"/>). The image is fitted in
-/// the view by its shape (<see cref="ImageWidthPerHeight"/>); until that is known it shows nothing.
+/// The preview editor's view of the whole image with the card's part marked (<see cref="Crop"/>).
+/// The image is fitted in the view by its shape (<see cref="ImageWidthPerHeight"/>); until that is known it shows nothing.
 /// </summary>
 public partial class CropOverviewView : ContentView
 {

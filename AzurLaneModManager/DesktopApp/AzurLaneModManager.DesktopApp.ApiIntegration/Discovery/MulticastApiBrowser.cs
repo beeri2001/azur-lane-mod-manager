@@ -7,16 +7,14 @@ using Makaretu.Dns;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
-/// Finds the Apis that advertise themselves with mDNS/DNS-SD (as <see cref="ApiDiscovery.ServiceType"/>), the way the
-/// phone finds them.
+/// Finds the Apis that advertise themselves with mDNS/DNS-SD (as <see cref="ApiDiscovery.ServiceType"/>), the way the phone finds them.
 /// </summary>
 public sealed class MulticastApiBrowser : IApiNetworkBrowser
 {
     private static readonly DomainName ServiceDomain = new DomainName($"{ApiDiscovery.ServiceType}.local");
 
     /// <summary>
-    /// Listen for the Apis that advertise themselves for <paramref name="duration"/>; finds nothing when mDNS cannot be
-    /// used here (no network, or its port is taken).
+    /// Listen for the Apis that advertise themselves for <paramref name="duration"/>; finds nothing when mDNS cannot be used here (no network, or its port is taken).
     /// </summary>
     public async Task<IReadOnlyList<Uri>> BrowseAsync(TimeSpan duration, CancellationToken cancellationToken)
     {
@@ -45,8 +43,8 @@ public sealed class MulticastApiBrowser : IApiNetworkBrowser
         lock (foundLock)
             return found.ToList();
 
-        // The answer carries the instance's port (its SRV record) and the computer's addresses (its A records). The
-        // computers on the network also answer for their other services (printers, media players): only the Api's count.
+        // The answer carries the instance's port (its SRV record) and the computer's addresses (its A records).
+        // The computers on the network also answer for their other services (printers, media players): only the Api's count.
         void OnServiceInstanceDiscovered(object? sender, ServiceInstanceDiscoveryEventArgs eventArgs)
         {
             List<ResourceRecord> records = [.. eventArgs.Message.Answers, .. eventArgs.Message.AdditionalRecords];
@@ -80,8 +78,8 @@ public sealed class MulticastApiBrowser : IApiNetworkBrowser
         }
     }
 
-    // Only IPv4 (an IPv6 address needs brackets in a URL, and a link-local one a scope): the addresses of the service's
-    // own computer when the answer names them, otherwise every address in it.
+    // Only IPv4 (an IPv6 address needs brackets in a URL, and a link-local one a scope): the addresses of the service's own computer when the answer names them,
+    //  otherwise every address in it.
     private static List<IPAddress> GetAddresses(SRVRecord service, List<ARecord> addressRecords)
     {
         IEnumerable<IPAddress> ownQuery =

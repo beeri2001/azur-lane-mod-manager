@@ -4,8 +4,8 @@ using AzurLaneModManager.DisplayedTexts;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
-/// One row of the unused files on a mod's details page: the file's path inside the mod's directory and its size, whether
-/// it is new or replaced, and where on this PC its new content comes from.
+/// One row of the unused files on a mod's details page: the file's path inside the mod's directory and its size, whether it is new or replaced, and where on this
+///  PC its new content comes from.
 /// </summary>
 public sealed class UnusedFileRow
 {
@@ -36,8 +36,7 @@ public sealed class UnusedFileRow
     public bool HasSource => Source is not null;
 
     /// <summary>
-    /// The row of <paramref name="file"/>; <paramref name="sourceLength"/> is the size of its file on this PC, or null
-    /// when it has none or the size could not be read.
+    /// The row of <paramref name="file"/>; <paramref name="sourceLength"/> is the size of its file on this PC, or null when it has none or the size could not be read.
     /// </summary>
     public UnusedFileRow(EditedUnusedFile file, long? sourceLength)
     {

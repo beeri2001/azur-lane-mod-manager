@@ -4,8 +4,7 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.DesktopApp.ModEditing.Events;
 
 /// <summary>
-/// An edit of a mod was saved (<see cref="ModEditService"/>): the mod server's library holds <see cref="Mod"/> as it is
-/// now.
+/// An edit of a mod was saved (<see cref="ModEditService"/>): the mod server's library holds <see cref="Mod"/> as it is now.
 /// </summary>
 public sealed class ModEdited : AppEvent
 {

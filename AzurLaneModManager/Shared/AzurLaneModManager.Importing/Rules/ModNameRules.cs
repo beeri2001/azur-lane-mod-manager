@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace AzurLaneModManager.Importing.Rules;
 
 /// <summary>
-/// What a mod directory's name says: the mod's name, and whether it is the name of a variant. The tags a directory name
-/// ends in are not used: a skin's animation comes from its bundles (see <see cref="ModCategoryRules.Classify"/>), and so
-/// does its ship (see <see cref="Mods.Classification.SkinShipFinder"/>).
+/// What a mod directory's name says: the mod's name, and whether it is the name of a variant.
+/// The tags a directory name ends in are not used: a skin's animation comes from its bundles (see <see cref="ModCategoryRules.Classify"/>), and so does its ship
+///  (see <see cref="Mods.Classification.SkinShipFinder"/>).
 /// </summary>
 internal static partial class ModNameRules
 {
@@ -27,8 +27,8 @@ internal static partial class ModNameRules
     }
 
     /// <summary>
-    /// Whether a directory name names a variant of a mod rather than a mod: a version ("v1", "V2", "v2 pubes"), a region
-    /// code ("CNJP", "Global") or a single letter ("a", "b").
+    /// Whether a directory name names a variant of a mod rather than a mod: a version ("v1", "V2", "v2 pubes"), a region code ("CNJP", "Global") or a single letter
+    ///  ("a", "b").
     /// </summary>
     internal static bool IsVariantName(string directoryName) =>
         VersionPattern().IsMatch(directoryName) || RegionCodePattern().IsMatch(directoryName) || SingleLetterPattern().IsMatch(directoryName);

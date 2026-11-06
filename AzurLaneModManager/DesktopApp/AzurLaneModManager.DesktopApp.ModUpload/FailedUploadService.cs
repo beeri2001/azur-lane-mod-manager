@@ -7,19 +7,19 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
-/// The mods whose upload failed, kept on this PC (<see cref="FailedUploadStore"/>) until they are uploaded or forgotten,
-/// each by its proposal, with the draft the upload left on the mod server: the next upload of the mod goes on with it
-/// (<see cref="GetLeftDraftsAsync"/>). When an upload ends its failed mods are kept (<see cref="KeepAsync"/>); a mod
-/// reviewed again (<see cref="CheckAgainAsync"/>) keeps its proposal, so once it is uploaded its failed upload goes, and
-/// when it fails again its failed upload is updated with the new reason. Publishes <see cref="FailedUploadsChanged"/>.
+/// The mods whose upload failed, kept on this PC (<see cref="FailedUploadStore"/>) until they are uploaded or forgotten, each by its proposal, with the draft the
+///  upload left on the mod server: the next upload of the mod goes on with it (<see cref="GetLeftDraftsAsync"/>).
+/// When an upload ends its failed mods are kept (<see cref="KeepAsync"/>); a mod reviewed again (<see cref="CheckAgainAsync"/>) keeps its proposal, so once it is
+///  uploaded its failed upload goes, and when it fails again its failed upload is updated with the new reason.
+/// Publishes <see cref="FailedUploadsChanged"/>.
 /// </summary>
 public sealed class FailedUploadService
 {
     private readonly FailedUploadStore _store;
     private readonly IEventBus _eventBus;
     private readonly Lock _lock = new Lock();
-    // The proposals of the mods being uploaded right now: their failed uploads are not listed, and not checked again
-    // meanwhile. An upload marks its mods before it starts and unmarks them only once their failures are kept.
+    // The proposals of the mods being uploaded right now: their failed uploads are not listed, and not checked again meanwhile.
+    // An upload marks its mods before it starts and unmarks them only once their failures are kept.
     private readonly HashSet<Guid> _proposedModIdsBeingUploaded = [];
 
     public FailedUploadService(FailedUploadStore store, IEventBus eventBus)
@@ -33,8 +33,8 @@ public sealed class FailedUploadService
     /// </summary>
     public async Task<IReadOnlyList<FailedUpload>> GetFailedUploadsAsync()
     {
-        // An upload that ends while the store is read removes its mods' failed uploads and only then unmarks them, so a
-        // mod marked when the read started stays out too: what was read may still hold its failed upload.
+        // An upload that ends while the store is read removes its mods' failed uploads and only then unmarks them, so a mod marked when the read started stays out too:
+        //  what was read may still hold its failed upload.
         HashSet<Guid> markedBeforeReading;
         lock (_lock)
             markedBeforeReading = new HashSet<Guid>(_proposedModIdsBeingUploaded);
@@ -54,16 +54,16 @@ public sealed class FailedUploadService
     }
 
     /// <summary>
-    /// The failed uploads to review and upload again (each one's <see cref="FailedUpload.Restore"/> gives the mod with the
-    /// user's edits, and its <see cref="FailedUpload.Outcome"/> why it failed). The drafts they left stay: their uploads go
-    /// on with them.
+    /// The failed uploads to review and upload again (each one's <see cref="FailedUpload.Restore"/> gives the mod with the user's edits, and its
+    ///  <see cref="FailedUpload.Outcome"/> why it failed).
+    /// The drafts they left stay: their uploads go on with them.
     /// </summary>
     public Task<IReadOnlyList<FailedUpload>> CheckAgainAsync() =>
         GetFailedUploadsAsync();
 
     /// <summary>
-    /// The drafts the kept failed uploads left on <paramref name="api"/>, by the id of their mods' proposals; also those of
-    /// mods being uploaded again right now. A draft left on another mod server is not among them.
+    /// The drafts the kept failed uploads left on <paramref name="api"/>, by the id of their mods' proposals; also those of mods being uploaded again right now.
+    /// A draft left on another mod server is not among them.
     /// </summary>
     public async Task<IReadOnlyDictionary<Guid, Guid>> GetLeftDraftsAsync(DiscoveredApi api)
     {
@@ -80,8 +80,8 @@ public sealed class FailedUploadService
     }
 
     /// <summary>
-    /// Stop keeping the failed upload of the proposal with this id. A draft it left on the mod server stays there, among
-    /// the unfinished uploads.
+    /// Stop keeping the failed upload of the proposal with this id.
+    /// A draft it left on the mod server stays there, among the unfinished uploads.
     /// </summary>
     public async Task ForgetAsync(Guid proposedModId)
     {
@@ -91,8 +91,7 @@ public sealed class FailedUploadService
     }
 
     /// <summary>
-    /// An upload of <paramref name="mods"/> starts: the failed uploads of mods reviewed again are not listed or checked
-    /// again until it ends (<see cref="KeepAsync"/>).
+    /// An upload of <paramref name="mods"/> starts: the failed uploads of mods reviewed again are not listed or checked again until it ends (<see cref="KeepAsync"/>).
     /// </summary>
     public async Task UploadingAsync(IReadOnlyList<ReviewedMod> mods)
     {
@@ -106,10 +105,9 @@ public sealed class FailedUploadService
     }
 
     /// <summary>
-    /// Keep the mods of an upload to <paramref name="api"/> that ended whose upload failed, and stop keeping the failed
-    /// uploads of mods reviewed again that were uploaded now. A mod that fails once more without leaving a draft keeps
-    /// the draft its earlier failure left. A mod of <paramref name="mods"/> without a result (the upload stopped before
-    /// it) keeps its failed upload, which is listed again.
+    /// Keep the mods of an upload to <paramref name="api"/> that ended whose upload failed, and stop keeping the failed uploads of mods reviewed again that were uploaded now.
+    /// A mod that fails once more without leaving a draft keeps the draft its earlier failure left.
+    /// A mod of <paramref name="mods"/> without a result (the upload stopped before it) keeps its failed upload, which is listed again.
     /// </summary>
     public async Task KeepAsync(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods, IReadOnlyList<ModUploadResult> results)
     {

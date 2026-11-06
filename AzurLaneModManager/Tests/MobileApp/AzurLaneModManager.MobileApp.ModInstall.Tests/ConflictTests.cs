@@ -7,8 +7,8 @@ using AzurLaneModManager.Mods.Install;
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;
 
 /// <summary>
-/// Two mods conflict when they replace the same game file. A conflicting install is refused, or, when the user agreed,
-/// replaces the installed mod (decided 2026-09-26).
+/// Two mods conflict when they replace the same game file.
+/// A conflicting install is refused, or, when the user agreed, replaces the installed mod (decided 2026-09-26).
 /// </summary>
 public sealed class ConflictTests
 {

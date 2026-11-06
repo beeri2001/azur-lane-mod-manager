@@ -5,10 +5,10 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.ApiContract.Requests.Drafts;
 
 /// <summary>
-/// Change the details of a draft that started already (<see cref="ModDraftStart"/>, as its start sent them), so a client
-/// can go on with it after the mod changed: what arrived for a file still announced stays. The Api answers 204; 400 when
-/// the details would not make a valid start; 404 when there is no such draft; 409 when the new name is taken, or the
-/// draft is receiving a file or being committed.
+/// Change the details of a draft that started already (<see cref="ModDraftStart"/>, as its start sent them), so a client can go on with it after the mod changed:
+///  what arrived for a file still announced stays.
+/// The Api answers 204; 400 when the details would not make a valid start; 404 when there is no such draft; 409 when the new name is taken, or the draft is
+///  receiving a file or being committed.
 /// </summary>
 public sealed class UpdateModDraftRequest : ApiRequest
 {

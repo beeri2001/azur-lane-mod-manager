@@ -1,7 +1,8 @@
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// What the user chose for the app's theme: follow the device's setting, or always light or dark. Stored by name.
+/// What the user chose for the app's theme: follow the device's setting, or always light or dark.
+/// Stored by name.
 /// </summary>
 public enum ThemeChoice
 {

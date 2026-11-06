@@ -5,9 +5,9 @@ using AzurLaneModManager.DesktopApp.Uploads.Data;
 namespace AzurLaneModManager.DesktopApp.Startup;
 
 /// <summary>
-/// The previews created from mods' bundles that earlier runs left behind (a review closed with the app, a mod left out)
-/// go at the start; those the kept failed uploads use stay. Only files from before this start are looked at, so a review
-/// opened meanwhile keeps the previews it creates.
+/// The previews created from mods' bundles that earlier runs left behind (a review closed with the app, a mod left out) go at the start; those the kept failed
+///  uploads use stay.
+/// Only files from before this start are looked at, so a review opened meanwhile keeps the previews it creates.
 /// </summary>
 public sealed class CreatedPreviewCleanup : IStartupWork
 {

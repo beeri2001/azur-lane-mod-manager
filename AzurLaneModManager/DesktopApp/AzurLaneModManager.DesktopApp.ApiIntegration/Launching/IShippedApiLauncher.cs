@@ -6,8 +6,8 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 public interface IShippedApiLauncher
 {
     /// <summary>
-    /// Start the shipped Api. Returns false when it is not where it was packed (it was moved, or this build has none), or
-    /// Windows could not start it.
+    /// Start the shipped Api.
+    /// Returns false when it is not where it was packed (it was moved, or this build has none), or Windows could not start it.
     /// </summary>
     bool TryStart();
 }

@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Ships;
 
 /// <summary>
-/// One of the game's ships, as reference data. A variant such as Amagi (CV) is a ship of its own; a retrofit is one of
-/// the ship's skins (<see cref="ShipSkinKind.Retrofit"/>).
+/// One of the game's ships, as reference data.
+/// A variant such as Amagi (CV) is a ship of its own; a retrofit is one of the ship's skins (<see cref="ShipSkinKind.Retrofit"/>).
 /// </summary>
 public class Ship
 {

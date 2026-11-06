@@ -3,9 +3,9 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
-/// Where an app's search for the Api stands, and the Api it found. A new search, or a typed address, overtakes the
-/// running search; a finished or overtaken search's reports no longer count. Every change is published as an
-/// <see cref="ApiDiscoveryStateChanged"/>, in order.
+/// Where an app's search for the Api stands, and the Api it found.
+/// A new search, or a typed address, overtakes the running search; a finished or overtaken search's reports no longer count.
+/// Every change is published as an <see cref="ApiDiscoveryStateChanged"/>, in order.
 /// </summary>
 public sealed class ApiSearchState
 {
@@ -63,8 +63,7 @@ public sealed class ApiSearchState
     }
 
     /// <summary>
-    /// Whether the search <paramref name="searchId"/> still runs: it was not overtaken, and has not found the Api or given
-    /// up.
+    /// Whether the search <paramref name="searchId"/> still runs: it was not overtaken, and has not found the Api or given up.
     /// </summary>
     public bool IsCurrent(int searchId)
     {
@@ -73,8 +72,8 @@ public sealed class ApiSearchState
     }
 
     /// <summary>
-    /// The search <paramref name="searchId"/> found <paramref name="api"/>, which finishes it. Returns false when the search
-    /// was no longer current, so the answer did not count.
+    /// The search <paramref name="searchId"/> found <paramref name="api"/>, which finishes it.
+    /// Returns false when the search was no longer current, so the answer did not count.
     /// </summary>
     public bool TryReportFound(int searchId, DiscoveredApi api) =>
         TryReport(searchId, ApiDiscoveryState.Found, api, finishes: true);
@@ -94,15 +93,14 @@ public sealed class ApiSearchState
         TryReport(searchId, ApiDiscoveryState.NotFound, null, finishes: true);
 
     /// <summary>
-    /// The search <paramref name="searchId"/> found an Api of another build (<see cref="ApiDiscoveryState.OtherVersion"/>),
-    /// which finishes it; there is no Api to use. Returns false when the search was no longer current, so nothing changed.
+    /// The search <paramref name="searchId"/> found an Api of another build (<see cref="ApiDiscoveryState.OtherVersion"/>), which finishes it; there is no Api to use.
+    /// Returns false when the search was no longer current, so nothing changed.
     /// </summary>
     public bool TryReportOtherVersion(int searchId) =>
         TryReport(searchId, ApiDiscoveryState.OtherVersion, null, finishes: true);
 
     /// <summary>
-    /// An Api of another build was found outside a search (an address the user typed in); a search that runs is
-    /// overtaken.
+    /// An Api of another build was found outside a search (an address the user typed in); a search that runs is overtaken.
     /// </summary>
     public void ReportOtherVersion() =>
         ReportOutsideSearch(ApiDiscoveryState.OtherVersion, null);

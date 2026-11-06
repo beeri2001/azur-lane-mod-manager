@@ -9,13 +9,12 @@ using AzurLaneModManager.Ships.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-// Commands that change the Api's catalog and mod library directly, while the Api does not run, to build test catalogs on
-// the PC. The apps never use them: they go through the Api's endpoints.
+// Commands that change the Api's catalog and mod library directly, while the Api does not run, to build test catalogs on the PC.
+// The apps never use them: they go through the Api's endpoints.
 const string ImportCommand = "import";
 const string RemoveCommand = "remove";
 
-// Every "--key=value" argument is a setting (such as --Storage:DataDirectory=...), and the arguments without "--" are the
-// command and its arguments.
+// Every "--key=value" argument is a setting (such as --Storage:DataDirectory=...), and the arguments without "--" are the command and its arguments.
 IEnumerable<string> settingArgumentQuery =
     from argument in args
     where argument.StartsWith("--")
@@ -29,8 +28,8 @@ IEnumerable<string> commandArgumentQuery =
 string[] settingArguments = settingArgumentQuery.ToArray();
 string[] commandArguments = commandArgumentQuery.ToArray();
 
-// The Api's settings in the Api's order, so both use the same catalog unless told otherwise: the Api's settings files (the
-// project reference copies them next to this program), then environment variables, then the command line.
+// The Api's settings in the Api's order, so both use the same catalog unless told otherwise: the Api's settings files (the project reference copies them next to
+//  this program), then environment variables, then the command line.
 IConfiguration configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
@@ -187,8 +186,8 @@ async Task RunRemoveAsync()
         return;
     }
 
-    // The files go first: when one cannot be deleted (in use, for example while a phone is downloading it) the mod stays
-    // in the catalog, so no directory is left behind without an entry, and the command can simply be run again.
+    // The files go first: when one cannot be deleted (in use, for example while a phone is downloading it) the mod stays in the catalog, so no directory is left
+    //  behind without an entry, and the command can simply be run again.
     try
     {
         serviceProvider.GetRequiredService<ModLibraryStorage>().DeleteMod(mod);

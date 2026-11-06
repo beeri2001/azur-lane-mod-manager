@@ -6,8 +6,7 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Reads the names a mod cannot take on a mod server: those of its mods and of its drafts (the uploads that were started
-/// and not finished), which it refuses for another mod.
+/// Reads the names a mod cannot take on a mod server: those of its mods and of its drafts (the uploads that were started and not finished), which it refuses for another mod.
 /// </summary>
 public sealed class TakenNameReader
 {
@@ -21,8 +20,7 @@ public sealed class TakenNameReader
     }
 
     /// <summary>
-    /// The names taken for the mod <paramref name="modId"/> on <paramref name="api"/>: those of every other mod and of
-    /// every draft.
+    /// The names taken for the mod <paramref name="modId"/> on <paramref name="api"/>: those of every other mod and of every draft.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
@@ -32,9 +30,8 @@ public sealed class TakenNameReader
         ReadAsync(api, mod => mod.Id != modId, _ => true);
 
     /// <summary>
-    /// The names taken for new mods on <paramref name="api"/>: those of every mod and of every draft but
-    /// <paramref name="ownDraftIds"/>, the drafts the new mods left when their upload failed, as their uploads go on with
-    /// them.
+    /// The names taken for new mods on <paramref name="api"/>: those of every mod and of every draft but <paramref name="ownDraftIds"/>, the drafts the new mods left
+    ///  when their upload failed, as their uploads go on with them.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>

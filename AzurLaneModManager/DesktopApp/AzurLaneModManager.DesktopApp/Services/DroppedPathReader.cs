@@ -8,8 +8,8 @@ using DataPackageView = Windows.ApplicationModel.DataTransfer.DataPackageView;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Takes files and directories dropped from the Explorer on a page: says whether a drag holds any, and reads the paths
-/// of a drop. Anything else (text, an image from a browser) cannot be dropped.
+/// Takes files and directories dropped from the Explorer on a page: says whether a drag holds any, and reads the paths of a drop.
+/// Anything else (text, an image from a browser) cannot be dropped.
 /// </summary>
 public sealed class DroppedPathReader
 {
@@ -21,10 +21,9 @@ public sealed class DroppedPathReader
     }
 
     /// <summary>
-    /// Accept a drag that holds files or directories from the Explorer, with the pointer saying
-    /// <paramref name="caption"/> (the drop is a copy, so the Explorer leaves the source alone, but the pointer does not
-    /// say "Copy"); refuse anything else. Either way the drag goes no further, so the window, which refuses every drag no
-    /// drop area took (see MauiProgram), does not overrule it.
+    /// Accept a drag that holds files or directories from the Explorer, with the pointer saying <paramref name="caption"/> (the drop is a copy, so the Explorer leaves
+    ///  the source alone, but the pointer does not say "Copy"); refuse anything else.
+    /// Either way the drag goes no further, so the window, which refuses every drag no drop area took (see MauiProgram), does not overrule it.
     /// </summary>
     public void AcceptDrag(DragEventArgs eventArgs, string caption)
     {
@@ -48,9 +47,9 @@ public sealed class DroppedPathReader
     }
 
     /// <summary>
-    /// Read the paths of what was dropped and hand them to <paramref name="useAsync"/>, which runs on the main thread. The
-    /// drop waits for the paths, not for <paramref name="useAsync"/>. A failure of it is reported as
-    /// <paramref name="operationName"/>.
+    /// Read the paths of what was dropped and hand them to <paramref name="useAsync"/>, which runs on the main thread.
+    /// The drop waits for the paths, not for <paramref name="useAsync"/>.
+    /// A failure of it is reported as <paramref name="operationName"/>.
     /// </summary>
     public void ReadDrop(DropEventArgs eventArgs, Func<IReadOnlyList<string>, Task> useAsync, string operationName)
     {
@@ -77,8 +76,7 @@ public sealed class DroppedPathReader
             }
         }
 
-        // The drop's data and its deferral belong to the window's thread: the Explorer waits until the deferral is
-        // completed there.
+        // The drop's data and its deferral belong to the window's thread: the Explorer waits until the deferral is completed there.
         async Task<IReadOnlyList<string>> ReadPathsAsync()
         {
             try

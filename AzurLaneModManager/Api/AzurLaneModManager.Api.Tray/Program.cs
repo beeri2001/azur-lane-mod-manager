@@ -31,8 +31,8 @@ internal static class Program
         using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath);
         Application.Run(context);
 
-        // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends. Off
-        // this thread, so the Api's own awaits do not wait for a message loop that no longer runs.
+        // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends.
+        // Off this thread, so the Api's own awaits do not wait for a message loop that no longer runs.
         Task.Run(context.ShutDownServerAsync).GetAwaiter().GetResult();
     }
 }

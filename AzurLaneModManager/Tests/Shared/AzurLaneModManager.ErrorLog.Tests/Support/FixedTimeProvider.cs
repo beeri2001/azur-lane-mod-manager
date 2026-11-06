@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.ErrorLog.Tests.Support;
 
 /// <summary>
-/// A clock that always says the same time, in a time zone of the test's choosing, so a test does not depend on when or
-/// where it runs.
+/// A clock that always says the same time, in a time zone of the test's choosing, so a test does not depend on when or where it runs.
 /// </summary>
 internal sealed class FixedTimeProvider : TimeProvider
 {

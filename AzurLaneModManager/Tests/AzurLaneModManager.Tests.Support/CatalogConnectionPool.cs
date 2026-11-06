@@ -6,9 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// Closes the pooled connections to one test's database, so its file can be deleted (Windows cannot delete an open
-/// file). Never <see cref="SqliteConnection.ClearAllPools"/>: that also closes the connections of the tests running at
-/// the same time, and pruning a pool while it is in use can throw (dotnet/efcore#38854).
+/// Closes the pooled connections to one test's database, so its file can be deleted (Windows cannot delete an open file).
+/// Never <see cref="SqliteConnection.ClearAllPools"/>: that also closes the connections of the tests running at the same time, and pruning a pool while it is in
+///  use can throw (dotnet/efcore#38854).
 /// </summary>
 public static class CatalogConnectionPool
 {

@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Mods.Edits;
 
 /// <summary>
-/// A file that arrived for an edit of a mod, with the hash and length the Api computed, so the client can compare them with
-/// its own.
+/// A file that arrived for an edit of a mod, with the hash and length the Api computed, so the client can compare them with its own.
 /// </summary>
 public class ModEditFile
 {

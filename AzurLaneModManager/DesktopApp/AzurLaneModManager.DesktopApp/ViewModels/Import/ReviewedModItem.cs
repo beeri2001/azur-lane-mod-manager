@@ -13,10 +13,9 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// One mod of the import review, as the page lists and edits it: its name, its ships, its kind as labels, whether it is
-/// imported and checked, and where it stands. An edit raises
-/// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can
-/// clash with another mod's.
+/// One mod of the import review, as the page lists and edits it: its name, its ships, its kind as labels, whether it is imported and checked, and where it stands.
+/// An edit raises
+/// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can clash with another mod's.
 /// </summary>
 public sealed class ReviewedModItem : ObservableObject, INamedListItem
 {
@@ -155,15 +154,15 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         DescribeKind(Mod);
 
     /// <summary>
-    /// The mod's files by the game path they get; those named otherwise than their bundles, and for an exported mod
-    /// those that changed since the export and, after them, those that are missing, as warnings.
+    /// The mod's files by the game path they get; those named otherwise than their bundles, and for an exported mod those that changed since the export and, after
+    ///  them, those that are missing, as warnings.
     /// </summary>
     public IReadOnlyList<ReviewedFileLine> FileLines =>
         DescribeFiles(Mod.Files, Mod.ProposedMod.MissingFilePaths);
 
     /// <summary>
-    /// The files in the mod's own directory that it does not install (notes, other images, damaged bundles), by path
-    /// within it: kept with the mod as its unused files unless the user leaves them out (<see cref="KeepsUnusedFiles"/>).
+    /// The files in the mod's own directory that it does not install (notes, other images, damaged bundles), by path within it: kept with the mod as its unused files
+    ///  unless the user leaves them out (<see cref="KeepsUnusedFiles"/>).
     /// </summary>
     public IReadOnlyList<LeftOutItem> UnusedFiles { get; }
 
@@ -193,8 +192,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public string UnusedFilesTitle => KeepsUnusedFiles ? DisplayableText.Import.UnusedFilesKept : DisplayableText.Import.UnusedFilesLeftOut;
 
     /// <summary>
-    /// The mod's files that cannot be among its game files and that it does not keep, for a mod without a directory of
-    /// its own: by path within <see cref="SourcePath"/>.
+    /// The mod's files that cannot be among its game files and that it does not keep, for a mod without a directory of its own: by path within <see cref="SourcePath"/>.
     /// </summary>
     public IReadOnlyList<LeftOutItem> LeftOutFiles { get; }
 
@@ -221,8 +219,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public bool HasProblem => _problem is not null;
 
     /// <summary>
-    /// Whether the details show the box with the problem, which also holds the Checked tick of a mod that needs one:
-    /// it stays once the mod is checked, so the tick can be taken back.
+    /// Whether the details show the box with the problem, which also holds the Checked tick of a mod that needs one: it stays once the mod is checked, so the tick can
+    ///  be taken back.
     /// </summary>
     public bool HasProblemOrCheck => HasProblem || NeedsCheck;
 
@@ -259,8 +257,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public bool IsPreviewCreated => Mod.ProposedMod.IsPreviewCreated;
 
     /// <summary>
-    /// Whether the mod's small picture is still to come: its preview was found and the small picture is not created yet, or
-    /// a preview is being created from its bundles. Its picture shows as loading meanwhile.
+    /// Whether the mod's small picture is still to come: its preview was found and the small picture is not created yet, or a preview is being created from its bundles.
+    /// Its picture shows as loading meanwhile.
     /// </summary>
     public bool IsPictureLoading
     {
@@ -268,8 +266,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         set => SetProperty(ref _isPictureLoading, value);
     }
 
-    // leftOutFileKeepers: for each of the mod's files that cannot be among its game files and that a mod keeps as an
-    // unused file, that mod: this one, or the one that keeps the name of the directory it was split from.
+    // leftOutFileKeepers: for each of the mod's files that cannot be among its game files and that a mod keeps as an unused file, that mod: this one, or the one that
+    //  keeps the name of the directory it was split from.
     public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
@@ -317,8 +315,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
-    // A check says what the mod is checked for: a mod split from a dump its game-code name, files that are no usable game
-    // files how many it keeps and how many are left out, an exported mod what changed since the export, in one line.
+    // A check says what the mod is checked for: a mod split from a dump its game-code name, files that are no usable game files how many it keeps and how many are
+    //  left out, an exported mod what changed since the export, in one line.
     private string DescribeProblem(ModReviewProblem problem)
     {
         if (problem != ModReviewProblem.NotChecked)

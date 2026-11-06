@@ -8,14 +8,14 @@ using AzurLaneModManager.Mvvm;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// The pictures of the shown import review's mods, created in the background: a preview from the bundles for each mod
-/// that has none, and the small picture of every preview, found or created. The previews it created go when the review is
-/// left without uploading them.
+/// The pictures of the shown import review's mods, created in the background: a preview from the bundles for each mod that has none, and the small picture of every
+///  preview, found or created.
+/// The previews it created go when the review is left without uploading them.
 /// </summary>
 public sealed class ReviewPictureCreator
 {
-    // Creating previews is processor-bound: one per two logical processors (about one per core). Each one at once holds a
-    // decoded painting (about 150 MB); eight gave four times the speed of one at about 1.7 GB.
+    // Creating previews is processor-bound: one per two logical processors (about one per core).
+    // Each one at once holds a decoded painting (about 150 MB); eight gave four times the speed of one at about 1.7 GB.
     private static readonly int PreviewsCreatedAtOnce = Math.Max(1, Environment.ProcessorCount / 2);
 
     private readonly BundlePreviewCreator _bundlePreviewCreator;
@@ -44,14 +44,13 @@ public sealed class ReviewPictureCreator
     public int CreatedPreviewCount { get; private set; }
 
     /// <summary>
-    /// How many of the shown review's mods had no preview; importing a directory again can add to those while they are
-    /// being created.
+    /// How many of the shown review's mods had no preview; importing a directory again can add to those while they are being created.
     /// </summary>
     public int PreviewsToCreateCount { get; private set; }
 
     /// <summary>
-    /// Raised when a preview is done (<see cref="CreatedPreviewCount"/>) and when the last one is
-    /// (<see cref="IsCreatingPreviews"/>); not by the calls that start or leave a review.
+    /// Raised when a preview is done (<see cref="CreatedPreviewCount"/>) and when the last one is (<see cref="IsCreatingPreviews"/>); not by the calls that start or
+    ///  leave a review.
     /// </summary>
     public event EventHandler? PreviewProgressChanged;
 
@@ -68,8 +67,8 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
-    /// Leave the shown review, if any, and start creating the pictures of a new one's <paramref name="mods"/>: their
-    /// previews now, their small pictures once the page asks (<see cref="StartThumbnails"/>).
+    /// Leave the shown review, if any, and start creating the pictures of a new one's <paramref name="mods"/>: their previews now, their small pictures once the page
+    ///  asks (<see cref="StartThumbnails"/>).
     /// </summary>
     public void Start(IReadOnlyList<ReviewedModItem> mods, bool isUploadStarted)
     {
@@ -79,8 +78,8 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
-    /// Start creating the pictures of <paramref name="newMods"/>, added to the shown review: their previews, and their
-    /// small pictures when the page has asked for those already.
+    /// Start creating the pictures of <paramref name="newMods"/>, added to the shown review: their previews, and their small pictures when the page has asked for those
+    ///  already.
     /// </summary>
     public void Add(IReadOnlyList<ReviewedModItem> newMods)
     {
@@ -94,8 +93,7 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
-    /// Take <paramref name="mod"/> out of the shown review: a preview created for it goes with it, and one still on its
-    /// way goes when it arrives.
+    /// Take <paramref name="mod"/> out of the shown review: a preview created for it goes with it, and one still on its way goes when it arrives.
     /// </summary>
     public void Remove(ReviewedModItem mod)
     {
@@ -110,8 +108,8 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
-    /// Leave the shown review: what is still being created for it is dropped, and the previews created in it go, unless
-    /// its mods were sent (<paramref name="isUploadStarted"/>): those go once uploaded, and a failed upload keeps its own.
+    /// Leave the shown review: what is still being created for it is dropped, and the previews created in it go, unless its mods were sent
+    ///  (<paramref name="isUploadStarted"/>): those go once uploaded, and a failed upload keeps its own.
     /// </summary>
     public void Leave(bool isUploadStarted)
     {
@@ -130,8 +128,7 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
-    /// Create the small pictures of the shown review's previews in the background, as large as <paramref name="size"/>
-    /// (in pixels), once per review.
+    /// Create the small pictures of the shown review's previews in the background, as large as <paramref name="size"/> (in pixels), once per review.
     /// </summary>
     public void StartThumbnails(uint size)
     {
@@ -145,8 +142,8 @@ public sealed class ReviewPictureCreator
         Task.Run(() => CreateThumbnailsAsync(mods, runNumber, size));
     }
 
-    // Every picture of these mods is still to come: a found preview's small picture, or a preview created from the
-    // bundles. The mods that need one created now count as still to do.
+    // Every picture of these mods is still to come: a found preview's small picture, or a preview created from the bundles.
+    // The mods that need one created now count as still to do.
     private void StartPreviews(IReadOnlyList<ReviewedModItem> mods)
     {
         foreach (ReviewedModItem mod in mods)
@@ -173,7 +170,8 @@ public sealed class ReviewPictureCreator
             Task.Run(() => CreatePreviews(modsWithoutPreview, runNumber));
     }
 
-    // A few at a time (PreviewsCreatedAtOnce). A mod whose files give no picture, or cannot be read, stays without one.
+    // A few at a time (PreviewsCreatedAtOnce).
+    // A mod whose files give no picture, or cannot be read, stays without one.
     // The results are counted as they arrive, in the order they arrive.
     private void CreatePreviews(IReadOnlyList<ReviewedModItem> mods, int runNumber)
     {
@@ -201,9 +199,8 @@ public sealed class ReviewPictureCreator
         }
     }
 
-    // The path of the preview created and written for the mod, or null when its files give none. The files come from the
-    // user: whatever drawing one mod's painting runs into (a texture without pixels, a size too large to hold) leaves
-    // only that mod without a preview.
+    // The path of the preview created and written for the mod, or null when its files give none.
+    // The files come from the user: whatever drawing one mod's painting runs into (a texture without pixels, a size too large to hold) leaves only that mod without a preview.
     private string? CreatePreview(ProposedMod proposedMod)
     {
         try
@@ -218,8 +215,7 @@ public sealed class ReviewPictureCreator
         }
     }
 
-    // The mod takes its created preview, unless importing its directory again removed it meanwhile, and the count moves
-    // on.
+    // The mod takes its created preview, unless importing its directory again removed it meanwhile, and the count moves on.
     private void ShowCreatedPreview(int runNumber, ReviewedModItem mod, string? path)
     {
         if (runNumber != _runNumber || !IsCreatingPreviews)
@@ -271,8 +267,8 @@ public sealed class ReviewPictureCreator
         PreviewProgressChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // One after the other, so a large mod pack does not decode all its previews at once. A preview that cannot be read
-    // leaves its mod without a picture.
+    // One after the other, so a large mod pack does not decode all its previews at once.
+    // A preview that cannot be read leaves its mod without a picture.
     private async Task CreateThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, int runNumber, uint size)
     {
         try
@@ -304,8 +300,7 @@ public sealed class ReviewPictureCreator
         }
     }
 
-    // A preview, found or created, stops showing as loading once its small picture is there, or turns out to be
-    // unreadable.
+    // A preview, found or created, stops showing as loading once its small picture is there, or turns out to be unreadable.
     private static void ShowThumbnail(ReviewedModItem mod, byte[]? thumbnail)
     {
         if (thumbnail is not null)

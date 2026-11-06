@@ -3,7 +3,8 @@ using AzurLaneModManager.Importing.Models.Planning;
 namespace AzurLaneModManager.Importing.Tests.Support;
 
 /// <summary>
-/// A proposed mod a test expects in a plan. Paths are relative to the tree's root, with /; the root itself is ".".
+/// A proposed mod a test expects in a plan.
+/// Paths are relative to the tree's root, with /; the root itself is ".".
 /// </summary>
 internal sealed class ExpectedMod
 {
@@ -31,8 +32,7 @@ internal sealed class ExpectedMod
     public required IReadOnlyList<(string Source, string? Target)> Files { get; init; }
 
     /// <summary>
-    /// The source paths of the files whose name or game directory says another game path than their bundle names, in the
-    /// plan's order.
+    /// The source paths of the files whose name or game directory says another game path than their bundle names, in the plan's order.
     /// </summary>
     public IReadOnlyList<string> NamedOtherwise { get; init; } = [];
 

@@ -11,9 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 
 /// <summary>
-/// A <see cref="ShipSyncService"/> wired up the way the app does it, with the real Api running in-process over a temporary
-/// directory and the phone's ship catalog in another. Requests pass through a <see cref="FaultInjectingHandler"/>, and
-/// discovery is faked. Dispose to stop the Api and delete everything.
+/// A <see cref="ShipSyncService"/> wired up the way the app does it, with the real Api running in-process over a temporary directory and the phone's ship catalog in another.
+/// Requests pass through a <see cref="FaultInjectingHandler"/>, and discovery is faked.
+/// Dispose to stop the Api and delete everything.
 /// </summary>
 internal sealed class ShipSyncFixture : IAsyncDisposable
 {
@@ -57,8 +57,7 @@ internal sealed class ShipSyncFixture : IAsyncDisposable
     public ShipCatalogStore PhoneCatalog => _phoneCatalog.ShipCatalogStore;
 
     /// <summary>
-    /// Give the Api the ship data <paramref name="version"/> with one ship of each of <paramref name="shipIds"/>, as if
-    /// it had fetched it.
+    /// Give the Api the ship data <paramref name="version"/> with one ship of each of <paramref name="shipIds"/>, as if it had fetched it.
     /// </summary>
     public async Task SetShipsOnApiAsync(string version, params int[] shipIds)
     {
@@ -67,8 +66,7 @@ internal sealed class ShipSyncFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Give the phone's ship catalog the ship data <paramref name="version"/> with one ship of each of
-    /// <paramref name="shipIds"/>, as an earlier sync would have.
+    /// Give the phone's ship catalog the ship data <paramref name="version"/> with one ship of each of <paramref name="shipIds"/>, as an earlier sync would have.
     /// </summary>
     public async Task SetShipsOnPhoneAsync(string version, params int[] shipIds)
     {

@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// One line of a reviewed mod's files: a file by its game path, or a file of an exported mod that changed or is missing
-/// since the export, which is shown as a warning.
+/// One line of a reviewed mod's files: a file by its game path, or a file of an exported mod that changed or is missing since the export, which is shown as a warning.
 /// </summary>
 public sealed class ReviewedFileLine
 {

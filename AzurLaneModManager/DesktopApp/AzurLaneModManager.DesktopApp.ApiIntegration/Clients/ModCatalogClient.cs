@@ -36,23 +36,21 @@ public sealed class ModCatalogClient
     }
 
     /// <summary>
-    /// Where <paramref name="mod"/>'s preview image is on <paramref name="api"/>. The address names the mod's revision,
-    /// which the mod server does not read: a changed mod gets a new address, so whatever shows the image by its address
-    /// loads it again and never keeps one of an earlier revision.
+    /// Where <paramref name="mod"/>'s preview image is on <paramref name="api"/>.
+    /// The address names the mod's revision, which the mod server does not read: a changed mod gets a new address, so whatever shows the image by its address loads it
+    ///  again and never keeps one of an earlier revision.
     /// </summary>
     public Uri GetPreviewUri(DiscoveredApi api, Mod mod) =>
         new Uri(api.BaseUri, $"{new GetModPreviewRequest(mod.Id).Path}?revision={mod.Revision}");
 
     /// <summary>
-    /// Where <paramref name="mod"/>'s card image is on <paramref name="api"/>, with the mod's revision in the address as
-    /// <see cref="GetPreviewUri"/> has it.
+    /// Where <paramref name="mod"/>'s card image is on <paramref name="api"/>, with the mod's revision in the address as <see cref="GetPreviewUri"/> has it.
     /// </summary>
     public Uri GetCardImageUri(DiscoveredApi api, Mod mod) =>
         new Uri(api.BaseUri, $"{new GetModCardImageRequest(mod.Id).Path}?revision={mod.Revision}");
 
     /// <summary>
-    /// The image file at <paramref name="previewUri"/>, an address from <see cref="GetPreviewUri"/> or
-    /// <see cref="GetCardImageUri"/>.
+    /// The image file at <paramref name="previewUri"/>, an address from <see cref="GetPreviewUri"/> or <see cref="GetCardImageUri"/>.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>

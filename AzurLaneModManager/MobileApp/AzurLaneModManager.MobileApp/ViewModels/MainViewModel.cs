@@ -20,9 +20,9 @@ using AzurLaneModManager.Updates;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The home page: a status card each for the Shizuku connection, the mod server and the library sync, and the way to the
-/// mod library, the game and the settings. Searches for the Api when the app starts. A job's progress is not shown
-/// here: the floating progress window shows it on every page.
+/// The home page: a status card each for the Shizuku connection, the mod server and the library sync, and the way to the mod library, the game and the settings.
+/// Searches for the Api when the app starts.
+/// A job's progress is not shown here: the floating progress window shows it on every page.
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
@@ -66,8 +66,8 @@ public sealed class MainViewModel : ViewModelBase
     public StatusCard ShizukuCard { get; }
 
     /// <summary>
-    /// Whether the mod server (the Api) was found, and whether a newer version is available; a tap searches for it again,
-    /// or with a newer version available opens the settings.
+    /// Whether the mod server (the Api) was found, and whether a newer version is available; a tap searches for it again, or with a newer version available opens the
+    ///  settings.
     /// </summary>
     public StatusCard ApiCard { get; }
 
@@ -77,7 +77,8 @@ public sealed class MainViewModel : ViewModelBase
     public StatusCard SyncCard { get; }
 
     /// <summary>
-    /// The line on the library tile: how many mods the library has and how many are installed. Empty until it was counted.
+    /// The line on the library tile: how many mods the library has and how many are installed.
+    /// Empty until it was counted.
     /// </summary>
     public string LibraryCountsText
     {
@@ -86,8 +87,8 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether Azur Lane is installed, checked each time the page appears. While it is not, the game button is disabled and
-    /// says so (<see cref="GameButtonText"/>).
+    /// Whether Azur Lane is installed, checked each time the page appears.
+    /// While it is not, the game button is disabled and says so (<see cref="GameButtonText"/>).
     /// </summary>
     public bool IsGameInstalled
     {
@@ -105,13 +106,14 @@ public sealed class MainViewModel : ViewModelBase
     public string GameButtonText => _isGameInstalled ? DisplayableText.Home.OpenAzurLane : DisplayableText.Home.AzurLaneNotInstalled;
 
     /// <summary>
-    /// What the page does whenever it appears: check whether the game is installed and count the library's mods. The first
-    /// time it also searches for the Api.
+    /// What the page does whenever it appears: check whether the game is installed and count the library's mods.
+    /// The first time it also searches for the Api.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
     /// <summary>
-    /// Start Azur Lane. Cannot run while the game is not installed (<see cref="IsGameInstalled"/>).
+    /// Start Azur Lane.
+    /// Cannot run while the game is not installed (<see cref="IsGameInstalled"/>).
     /// </summary>
     public ICommand OpenGameCommand => _openGameCommand;
 
@@ -184,8 +186,7 @@ public sealed class MainViewModel : ViewModelBase
         await RefreshLibraryCountsAsync();
     }
 
-    // With a newer version available the settings show it, scrolled to the update row; otherwise the mod server is
-    // searched for again.
+    // With a newer version available the settings show it, scrolled to the update row; otherwise the mod server is searched for again.
     private async Task TapApiCardAsync()
     {
         if (_apiDiscovery.State == ApiDiscoveryState.Found && IsNewerVersionAvailable())
@@ -201,7 +202,8 @@ public sealed class MainViewModel : ViewModelBase
     private bool IsNewerVersionAvailable() =>
         _updateCheckService.Status.State == UpdateState.NewerVersion;
 
-    // The sync hashes and copies files, which must not happen on the main thread. It reports its own failures.
+    // The sync hashes and copies files, which must not happen on the main thread.
+    // It reports its own failures.
     private Task SyncAsync() =>
         Task.Run(_modSyncService.SyncAsync);
 
@@ -242,8 +244,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         switch (state)
         {
-            // Whether to update is the user's choice, so the card is not a warning; a tap opens the settings, which say
-            // which version and open its page.
+            // Whether to update is the user's choice, so the card is not a warning; a tap opens the settings, which say which version and open its page.
             case ApiDiscoveryState.Found when api is not null && IsNewerVersionAvailable():
                 ApiCard.Show(DisplayableText.Home.ApiConnected, DisplayableText.Updates.ApiCardNewVersion, AppColors.StatusAvailable, needsAttention: true);
                 break;

@@ -3,8 +3,8 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
-/// One unused file of a mod (see <see cref="ModUnusedFile"/>) as its details page edits it: one of the mod's, kept as it
-/// is or replaced by a file on this PC (<see cref="SourcePath"/>), or one the mod gains from this PC.
+/// One unused file of a mod (see <see cref="ModUnusedFile"/>) as its details page edits it: one of the mod's, kept as it is or replaced by a file on this PC
+///  (<see cref="SourcePath"/>), or one the mod gains from this PC.
 /// </summary>
 public sealed class EditedUnusedFile
 {
@@ -14,8 +14,7 @@ public sealed class EditedUnusedFile
     public ModUnusedFile? Original { get; }
 
     /// <summary>
-    /// Its path inside the mod's directory (see <see cref="ModUnusedFile.Path"/>): the original's, or the name of the file
-    /// on this PC for one the mod gains.
+    /// Its path inside the mod's directory (see <see cref="ModUnusedFile.Path"/>): the original's, or the name of the file on this PC for one the mod gains.
     /// </summary>
     public string Path { get; }
 
@@ -53,8 +52,7 @@ public sealed class EditedUnusedFile
             new EditedUnusedFile(file, file.Path, null);
 
         /// <summary>
-        /// An unused file the mod gains from <paramref name="sourcePath"/>, at the top of its unused files, under the
-        /// file's name.
+        /// An unused file the mod gains from <paramref name="sourcePath"/>, at the top of its unused files, under the file's name.
         /// </summary>
         public static EditedUnusedFile ForSource(string sourcePath) =>
             new EditedUnusedFile(null, System.IO.Path.GetFileName(sourcePath), sourcePath);

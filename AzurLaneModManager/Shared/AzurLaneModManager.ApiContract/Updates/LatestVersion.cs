@@ -1,9 +1,9 @@
 namespace AzurLaneModManager.ApiContract.Updates;
 
 /// <summary>
-/// The Api's answer to a <see cref="Requests.Versions.GetLatestVersionRequest"/>: the suite's latest release on GitHub, and
-/// whether the Api's build and the build that asked are behind it. Part of what stays the same in every version (with
-/// the identity request), so an app can ask an Api of another version too: only add to it, never rename or remove.
+/// The Api's answer to a <see cref="Requests.Versions.GetLatestVersionRequest"/>: the suite's latest release on GitHub, and whether the Api's build and the build
+///  that asked are behind it.
+/// Part of what stays the same in every version (with the identity request), so an app can ask an Api of another version too: only add to it, never rename or remove.
 /// </summary>
 public sealed class LatestVersion
 {

@@ -1,9 +1,8 @@
 namespace AzurLaneModManager.DesktopApp.Storage;
 
 /// <summary>
-/// The pictures pasted from the clipboard as a mod's preview, as PNG files in a directory of the app's own, until the
-/// edit they belong to no longer needs them. The edit reads its preview from a file when it is saved, as it does for a
-/// chosen one.
+/// The pictures pasted from the clipboard as a mod's preview, as PNG files in a directory of the app's own, until the edit they belong to no longer needs them.
+/// The edit reads its preview from a file when it is saved, as it does for a chosen one.
 /// </summary>
 public sealed class PastedImageStorage
 {
@@ -37,8 +36,8 @@ public sealed class PastedImageStorage
         string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), _directoryPath, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Delete <paramref name="path"/> when it is a file of this storage; any other path is left alone. A file that cannot
-    /// be deleted now (still open) is left for <see cref="DeleteAll"/>.
+    /// Delete <paramref name="path"/> when it is a file of this storage; any other path is left alone.
+    /// A file that cannot be deleted now (still open) is left for <see cref="DeleteAll"/>.
     /// </summary>
     public void Delete(string path)
     {

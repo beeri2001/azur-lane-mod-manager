@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// One file or directory the importer did not install, as the review lists it: put in no proposed mod, or kept with one
-/// as an unused file.
+/// One file or directory the importer did not install, as the review lists it: put in no proposed mod, or kept with one as an unused file.
 /// </summary>
 public sealed class LeftOutItem
 {

@@ -31,8 +31,7 @@ public static partial class DisplayableText
             $"{category}, {subCategory}";
 
         /// <summary>
-        /// The line under the mod's name: "Belfast · skin, live2d · 4 files", without the first part for a mod that is
-        /// not about any ship.
+        /// The line under the mod's name: "Belfast · skin, live2d · 4 files", without the first part for a mod that is not about any ship.
         /// </summary>
         /// <param name="ships">The names of the ships the mod is for (<see cref="Mod.ShipNames"/>), or empty when there are none.</param>
         /// <param name="kind">The mod's type, with its subtype when it has one (<see cref="Kind"/>).</param>

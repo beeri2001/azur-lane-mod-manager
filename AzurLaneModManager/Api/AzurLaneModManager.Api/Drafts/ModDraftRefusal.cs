@@ -61,8 +61,7 @@ public enum ModDraftRefusal
     NotFound = 20,
 
     /// <summary>
-    /// The draft is being committed or its details are being changed, or (when cancelling) a file of it is being
-    /// received.
+    /// The draft is being committed or its details are being changed, or (when cancelling) a file of it is being received.
     /// </summary>
     Busy = 21,
 
@@ -77,8 +76,8 @@ public enum ModDraftRefusal
     Incomplete = 23,
 
     /// <summary>
-    /// The library misses something that arrived: a change of the draft's details failed halfway. Sending the change
-    /// again finishes it.
+    /// The library misses something that arrived: a change of the draft's details failed halfway.
+    /// Sending the change again finishes it.
     /// </summary>
     MissingFromLibrary = 24,
 

@@ -5,8 +5,8 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests.Support;
 
 /// <summary>
-/// Builds a scenario's directory tree in its own temporary directory, deleted when disposed. Paths are relative to the
-/// root and use "/".
+/// Builds a scenario's directory tree in its own temporary directory, deleted when disposed.
+/// Paths are relative to the root and use "/".
 /// </summary>
 internal sealed class DirectoryTreeBuilder : IDisposable
 {
@@ -15,10 +15,9 @@ internal sealed class DirectoryTreeBuilder : IDisposable
     public string RootPath => _directory.Path;
 
     /// <summary>
-    /// A bundle: a small Unity bundle without an extension, naming <paramref name="gamePath"/> inside it
-    /// ("painting/beierfasite_2"). Without one, it names the game directory it is in (the nearest directory above it
-    /// whose name starts with one, as "spinepainting -New5" does) and its own name. Its assets name its path, so no two
-    /// bundles have the same contents.
+    /// A bundle: a small Unity bundle without an extension, naming <paramref name="gamePath"/> inside it ("painting/beierfasite_2").
+    /// Without one, it names the game directory it is in (the nearest directory above it whose name starts with one, as "spinepainting -New5" does) and its own name.
+    /// Its assets name its path, so no two bundles have the same contents.
     /// </summary>
     /// <exception cref="ArgumentException">No <paramref name="gamePath"/> is given, and the bundle is in no game directory.</exception>
     public DirectoryTreeBuilder Bundle(string relativePath, string? gamePath = null)

@@ -11,9 +11,8 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Home;
 
 /// <summary>
-/// The home page: status cards for the mod server, unfinished uploads, the library's storage and updates, the mod library
-/// tile, and the import and maintenance actions. The mod server's card follows the search for it, the unfinished uploads'
-/// card the mod server's drafts, the updates' card the update check; the storage's card comes later.
+/// The home page: status cards for the mod server, unfinished uploads, the library's storage and updates, the mod library tile, and the import and maintenance actions.
+/// The mod server's card follows the search for it, the unfinished uploads' card the mod server's drafts, the updates' card the update check; the storage's card comes later.
 /// </summary>
 public sealed class HomeViewModel : ViewModelBase
 {

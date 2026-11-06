@@ -11,16 +11,15 @@ using DataPackageView = Windows.ApplicationModel.DataTransfer.DataPackageView;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Reads an image from Windows' clipboard: a picture that was copied (a screenshot, an image from a browser or an image
-/// editor), or an image file copied in the Explorer, which counts as that file.
+/// Reads an image from Windows' clipboard: a picture that was copied (a screenshot, an image from a browser or an image editor), or an image file copied in the
+///  Explorer, which counts as that file.
 /// </summary>
 public sealed class ClipboardImageReader
 {
     // The images the preview's picker offers.
     private static readonly HashSet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".webp" };
 
-    // Another program (a clipboard manager, Windows' clipboard history) often holds the clipboard open for a moment
-    // right after a copy.
+    // Another program (a clipboard manager, Windows' clipboard history) often holds the clipboard open for a moment right after a copy.
     private static readonly TimeSpan BusyRetryDelay = TimeSpan.FromMilliseconds(100);
     private const int BusyAttempts = 5;
 
@@ -41,7 +40,8 @@ public sealed class ClipboardImageReader
     }
 
     /// <summary>
-    /// Whether the clipboard holds a picture or an image file. False while another program holds the clipboard open.
+    /// Whether the clipboard holds a picture or an image file.
+    /// False while another program holds the clipboard open.
     /// </summary>
     /// <exception cref="InvalidOperationException">Not called on the main thread, which the clipboard belongs to.</exception>
     public async Task<bool> ContainsImageAsync()
@@ -55,8 +55,8 @@ public sealed class ClipboardImageReader
     }
 
     /// <summary>
-    /// The clipboard's image as a file: a copied image file is that file itself, a picture is written as a PNG to the
-    /// <see cref="PastedImageStorage"/>. Null when the clipboard holds neither, or its picture cannot be read.
+    /// The clipboard's image as a file: a copied image file is that file itself, a picture is written as a PNG to the <see cref="PastedImageStorage"/>.
+    /// Null when the clipboard holds neither, or its picture cannot be read.
     /// </summary>
     /// <exception cref="InvalidOperationException">Not called on the main thread, which the clipboard belongs to.</exception>
     /// <exception cref="IOException">The picture's file could not be written.</exception>
@@ -106,8 +106,7 @@ public sealed class ClipboardImageReader
         }
     }
 
-    // The first copied file that is an image by its extension; its content is checked when it is used, as a chosen
-    // file's is.
+    // The first copied file that is an image by its extension; its content is checked when it is used, as a chosen file's is.
     private static async Task<string?> FindImageFilePathAsync(DataPackageView content)
     {
         if (!content.Contains(StandardDataFormats.StorageItems))

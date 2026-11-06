@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Mods.Drafts;
 
 /// <summary>
-/// One of the unused files (see <see cref="ModUnusedFile"/>) a draft announced. Until the file has arrived it has no hash
-/// and no length.
+/// One of the unused files (see <see cref="ModUnusedFile"/>) a draft announced.
+/// Until the file has arrived it has no hash and no length.
 /// </summary>
 public class ModDraftUnusedFile
 {

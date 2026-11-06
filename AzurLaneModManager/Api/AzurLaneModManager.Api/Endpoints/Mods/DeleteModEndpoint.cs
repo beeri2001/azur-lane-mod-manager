@@ -6,9 +6,9 @@ using AzurLaneModManager.Mods.Data;
 namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
-/// Deletes a mod: its stored files first, then its catalog entry. When a file cannot be deleted (in use, for example while a
-/// phone is downloading it) the mod stays in the catalog, so no directory is left behind without an entry, and the request can
-/// simply be sent again.
+/// Deletes a mod: its stored files first, then its catalog entry.
+/// When a file cannot be deleted (in use, for example while a phone is downloading it) the mod stays in the catalog, so no directory is left behind without an
+///  entry, and the request can simply be sent again.
 /// </summary>
 public sealed class DeleteModEndpoint : ApiEndpoint
 {

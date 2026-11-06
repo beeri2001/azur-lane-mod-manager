@@ -4,9 +4,8 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.ApiContract.Requests.Drafts;
 
 /// <summary>
-/// The mod's card image (PNG or JPEG, see <see cref="Mod.HasCardImage"/>), streamed as the request's body. Only a draft
-/// that announced a card image accepts it; the Api keeps it as <see cref="ModDirectoryNames.CardImageFileName"/> with
-/// the right extension.
+/// The mod's card image (PNG or JPEG, see <see cref="Mod.HasCardImage"/>), streamed as the request's body.
+/// Only a draft that announced a card image accepts it; the Api keeps it as <see cref="ModDirectoryNames.CardImageFileName"/> with the right extension.
 /// </summary>
 public sealed class UploadModDraftCardImageRequest : ApiRequest
 {

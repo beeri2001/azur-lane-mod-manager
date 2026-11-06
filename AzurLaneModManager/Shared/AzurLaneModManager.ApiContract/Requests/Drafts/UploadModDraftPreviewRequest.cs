@@ -4,7 +4,8 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.ApiContract.Requests.Drafts;
 
 /// <summary>
-/// The mod's preview image (PNG or JPEG), streamed as the request's body. Only a draft that announced a preview accepts it.
+/// The mod's preview image (PNG or JPEG), streamed as the request's body.
+/// Only a draft that announced a preview accepts it.
 /// It is not a game file: it has no game path and no hash, and the Api keeps it as
 /// <see cref="ModDirectoryNames.PreviewFileName"/> with the right extension.
 /// </summary>

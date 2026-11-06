@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace AzurLaneModManager.Ships.Data;
 
 /// <summary>
-/// Reads the ship catalog, and replaces it as a whole with another version of the ship data. The database is created on
-/// first use (see <see cref="ShipCatalogDatabase"/>).
+/// Reads the ship catalog, and replaces it as a whole with another version of the ship data.
+/// The database is created on first use (see <see cref="ShipCatalogDatabase"/>).
 /// </summary>
 public sealed class ShipCatalogStore
 {
@@ -47,8 +47,7 @@ public sealed class ShipCatalogStore
     }
 
     /// <summary>
-    /// Replace everything the catalog holds with <paramref name="data"/>, in one transaction: a reader sees either the
-    /// data before or this data, never a mix.
+    /// Replace everything the catalog holds with <paramref name="data"/>, in one transaction: a reader sees either the data before or this data, never a mix.
     /// </summary>
     public async Task ReplaceAsync(ShipData data, CancellationToken cancellationToken)
     {

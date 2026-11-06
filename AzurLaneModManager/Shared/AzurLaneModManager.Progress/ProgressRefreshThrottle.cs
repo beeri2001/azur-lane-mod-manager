@@ -3,9 +3,9 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// Turns the stream of <see cref="ProgressChanged"/> events into main-thread refreshes, keeping at most one refresh
-/// waiting however many events arrive. The refresh reads the latest snapshot from the <see cref="IProgressService"/>
-/// itself, so the events that were folded into it lose nothing. Dispose it to stop listening.
+/// Turns the stream of <see cref="ProgressChanged"/> events into main-thread refreshes, keeping at most one refresh waiting however many events arrive.
+/// The refresh reads the latest snapshot from the <see cref="IProgressService"/> itself, so the events that were folded into it lose nothing.
+/// Dispose it to stop listening.
 /// </summary>
 public sealed class ProgressRefreshThrottle : IDisposable
 {
@@ -33,7 +33,8 @@ public sealed class ProgressRefreshThrottle : IDisposable
     }
 
     /// <summary>
-    /// Stop listening. A refresh that was already handed to the main thread does nothing when it runs.
+    /// Stop listening.
+    /// A refresh that was already handed to the main thread does nothing when it runs.
     /// </summary>
     public void Dispose()
     {

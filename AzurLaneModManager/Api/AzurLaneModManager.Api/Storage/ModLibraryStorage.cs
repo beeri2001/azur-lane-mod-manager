@@ -5,10 +5,9 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModDirectoryLayout"/>): the files at
-/// their game paths relative to the game's AssetBundles directory, the preview and the card image next to them, and the
-/// unused files in a directory of their own. Nothing here
-/// depends on where a file goes in the game, and a mod's directory can be moved as a whole.
+/// Keeps the mods' files in the library directory, one directory per mod (see <see cref="ModDirectoryLayout"/>): the files at their game paths relative to the
+///  game's AssetBundles directory, the preview and the card image next to them, and the unused files in a directory of their own.
+/// Nothing here depends on where a file goes in the game, and a mod's directory can be moved as a whole.
 /// </summary>
 public sealed class ModLibraryStorage
 {
@@ -50,80 +49,81 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// The same, reading the file from a stream (an upload). A file that is already stored under that path is replaced.
+    /// The same, reading the file from a stream (an upload).
+    /// A file that is already stored under that path is replaced.
     /// </summary>
     public Task<(string Hash, long Length)> SaveFileAsync(ModMetadata mod, string targetPath, Stream source, CancellationToken cancellationToken = default) =>
         SaveFileToAsync(GetFilePath(mod, targetPath), source, cancellationToken);
 
     /// <summary>
-    /// Store one of the mod's unused files (an upload) in its <see cref="ModDirectoryNames.UnusedDirectoryName"/>
-    /// directory at <paramref name="path"/>, while hashing it. A file that is already stored under that path is replaced.
+    /// Store one of the mod's unused files (an upload) in its <see cref="ModDirectoryNames.UnusedDirectoryName"/> directory at <paramref name="path"/>, while hashing it.
+    /// A file that is already stored under that path is replaced.
     /// </summary>
     /// <exception cref="InvalidDataException">The path would leave the directory.</exception>
     public Task<(string Hash, long Length)> SaveUnusedFileAsync(ModMetadata mod, string path, Stream source, CancellationToken cancellationToken = default) =>
         SaveFileToAsync(GetUnusedFilePath(mod, path), source, cancellationToken);
 
     /// <summary>
-    /// Store the new content of a file for an edit of the mod, apart from the mod's own files (in its
-    /// <see cref="ModDirectoryNames.EditDirectoryName"/> directory) until <see cref="ApplyEdit"/>. Returns its SHA-256
-    /// (lowercase hex) and length.
+    /// Store the new content of a file for an edit of the mod, apart from the mod's own files (in its <see cref="ModDirectoryNames.EditDirectoryName"/> directory)
+    ///  until <see cref="ApplyEdit"/>.
+    /// Returns its SHA-256 (lowercase hex) and length.
     /// </summary>
     public Task<(string Hash, long Length)> SaveEditFileAsync(ModMetadata mod, string targetPath, Stream source, CancellationToken cancellationToken = default) =>
         SaveFileToAsync(Path.Combine(GetEditDirectory(mod), _modDirectoryLayout.GetRelativeFilePath(targetPath)), source, cancellationToken);
 
     /// <summary>
-    /// Store the content of an unused file for an edit of the mod, apart from the mod's own unused files until
-    /// <see cref="ApplyEdit"/>. Returns its SHA-256 (lowercase hex) and length.
+    /// Store the content of an unused file for an edit of the mod, apart from the mod's own unused files until <see cref="ApplyEdit"/>.
+    /// Returns its SHA-256 (lowercase hex) and length.
     /// </summary>
     /// <exception cref="InvalidDataException">The path would leave the directory.</exception>
     public Task<(string Hash, long Length)> SaveEditUnusedFileAsync(ModMetadata mod, string path, Stream source, CancellationToken cancellationToken = default) =>
         SaveFileToAsync(Path.Combine(GetEditDirectory(mod), _modDirectoryLayout.GetRelativeUnusedFilePath(path)), source, cancellationToken);
 
     /// <summary>
-    /// Copy the mod's preview image into its directory, named <see cref="ModDirectoryNames.PreviewFileName"/> with an
-    /// extension that matches what the image really is (the picture's own file name can say anything).
+    /// Copy the mod's preview image into its directory, named <see cref="ModDirectoryNames.PreviewFileName"/> with an extension that matches what the image really is
+    ///  (the picture's own file name can say anything).
     /// </summary>
     public void SavePreview(ModMetadata mod, string sourcePath) =>
         CopyImageInto(GetModDirectory(mod), ModDirectoryNames.PreviewFileName, sourcePath);
 
     /// <summary>
-    /// The same, reading the image from a stream (an upload). Only PNG and JPEG images are accepted (the phone's cards and the
-    /// preview endpoint know no other type).
+    /// The same, reading the image from a stream (an upload).
+    /// Only PNG and JPEG images are accepted (the phone's cards and the preview endpoint know no other type).
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public Task SavePreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
         SaveImageIntoAsync(GetModDirectory(mod), ModDirectoryNames.PreviewFileName, source, cancellationToken);
 
     /// <summary>
-    /// Store the new preview image for an edit of the mod, apart from its own preview until <see cref="ApplyEdit"/>. Only
-    /// PNG and JPEG images are accepted.
+    /// Store the new preview image for an edit of the mod, apart from its own preview until <see cref="ApplyEdit"/>.
+    /// Only PNG and JPEG images are accepted.
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public Task SaveEditPreviewAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
         SaveImageIntoAsync(GetEditDirectory(mod), ModDirectoryNames.PreviewFileName, source, cancellationToken);
 
     /// <summary>
-    /// Store the mod's card image (an upload) in its directory, named <see cref="ModDirectoryNames.CardImageFileName"/>
-    /// with the right extension. Only PNG and JPEG images are accepted.
+    /// Store the mod's card image (an upload) in its directory, named <see cref="ModDirectoryNames.CardImageFileName"/> with the right extension.
+    /// Only PNG and JPEG images are accepted.
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public Task SaveCardImageAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
         SaveImageIntoAsync(GetModDirectory(mod), ModDirectoryNames.CardImageFileName, source, cancellationToken);
 
     /// <summary>
-    /// Store the new card image for an edit of the mod, apart from its own card image until <see cref="ApplyEdit"/>. Only
-    /// PNG and JPEG images are accepted.
+    /// Store the new card image for an edit of the mod, apart from its own card image until <see cref="ApplyEdit"/>.
+    /// Only PNG and JPEG images are accepted.
     /// </summary>
     /// <exception cref="InvalidDataException">The stream is not a PNG or a JPEG image. Nothing is stored.</exception>
     public Task SaveEditCardImageAsync(ModMetadata mod, Stream source, CancellationToken cancellationToken = default) =>
         SaveImageIntoAsync(GetEditDirectory(mod), ModDirectoryNames.CardImageFileName, source, cancellationToken);
 
     /// <summary>
-    /// Apply an edit to the mod's directory: the files and unused files stored for the edit replace or join the mod's, the
-    /// removed ones go, the preview and the card image are replaced or removed, and the directory takes the mod's new
-    /// name. Nothing is deleted yet: what the edit replaces or removes is moved into a backup, so the edit can be undone
-    /// with <see cref="RevertEdit"/> until <see cref="FinishEdit"/>. When a step fails, the steps done so far are undone
-    /// before the exception is thrown, and the same edit can be applied again.
+    /// Apply an edit to the mod's directory: the files and unused files stored for the edit replace or join the mod's, the removed ones go, the preview and the card
+    ///  image are replaced or removed, and the directory takes the mod's new name.
+    /// Nothing is deleted yet: what the edit replaces or removes is moved into a backup, so the edit can be undone with <see cref="RevertEdit"/> until
+    ///  <see cref="FinishEdit"/>.
+    /// When a step fails, the steps done so far are undone before the exception is thrown, and the same edit can be applied again.
     /// </summary>
     /// <param name="mod">The mod as it is before the edit.</param>
     /// <param name="newName">The mod's name after the edit.</param>
@@ -222,8 +222,8 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Undo an edit that was applied: the directory takes its old name back, the files stored for the edit go back to
-    /// it (so it can be applied again), and the mod's own files back to where they were.
+    /// Undo an edit that was applied: the directory takes its old name back, the files stored for the edit go back to it (so it can be applied again), and the mod's
+    ///  own files back to where they were.
     /// </summary>
     /// <exception cref="IOException">A file or the directory could not be moved back (in use, for example).</exception>
     /// <exception cref="UnauthorizedAccessException">A file or the directory could not be moved back.</exception>
@@ -236,8 +236,8 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Finish an edit that was applied, once the catalog matches it: the backup of what it replaced or removed is deleted
-    /// with the rest of what was stored for it, and so are the directories it left empty.
+    /// Finish an edit that was applied, once the catalog matches it: the backup of what it replaced or removed is deleted with the rest of what was stored for it, and
+    ///  so are the directories it left empty.
     /// </summary>
     /// <exception cref="IOException">Something could not be deleted (in use, for example).</exception>
     /// <exception cref="UnauthorizedAccessException">Something could not be deleted.</exception>
@@ -255,9 +255,9 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Apply a change of a draft's details to what it received, the way <see cref="ApplyEdit"/> applies an edit: the files
-    /// and unused files it no longer announces go, a preview or card image it no longer announces is removed, and the
-    /// directory takes the draft's new name. A draft that received nothing yet has no directory, and nothing changes.
+    /// Apply a change of a draft's details to what it received, the way <see cref="ApplyEdit"/> applies an edit: the files and unused files it no longer announces go,
+    ///  a preview or card image it no longer announces is removed, and the directory takes the draft's new name.
+    /// A draft that received nothing yet has no directory, and nothing changes.
     /// </summary>
     /// <exception cref="IOException">A file or the directory could not be moved (in use, for example).</exception>
     /// <exception cref="UnauthorizedAccessException">A file or the directory could not be moved.</exception>
@@ -272,9 +272,9 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Copy a mod's files and preview into the directory of <paramref name="copy"/>, which must not exist yet. An edit in
-    /// progress (its <see cref="ModDirectoryNames.EditDirectoryName"/> directory) is not copied. When copying fails, what
-    /// was copied so far is deleted.
+    /// Copy a mod's files and preview into the directory of <paramref name="copy"/>, which must not exist yet.
+    /// An edit in progress (its <see cref="ModDirectoryNames.EditDirectoryName"/> directory) is not copied.
+    /// When copying fails, what was copied so far is deleted.
     /// </summary>
     /// <exception cref="IOException">
     /// The copy's directory exists already, or a file could not be read or written.
@@ -322,8 +322,7 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Whether a mod renamed to <paramref name="newName"/> would get a directory that something else already uses (a
-    /// directory left over from an earlier mod, for example).
+    /// Whether a mod renamed to <paramref name="newName"/> would get a directory that something else already uses (a directory left over from an earlier mod, for example).
     /// </summary>
     public bool IsRenameBlocked(ModMetadata mod, string newName)
     {
@@ -335,8 +334,7 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// The stored file's path, or null when it is not in the library (a path that would leave the mod's directory is never
-    /// in the library).
+    /// The stored file's path, or null when it is not in the library (a path that would leave the mod's directory is never in the library).
     /// </summary>
     public string? FindFile(ModMetadata mod, ModFile file)
     {
@@ -353,8 +351,7 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// The stored unused file's path, or null when it is not in the library (a path that would leave the directory is
-    /// never in the library).
+    /// The stored unused file's path, or null when it is not in the library (a path that would leave the directory is never in the library).
     /// </summary>
     public string? FindUnusedFile(ModMetadata mod, ModUnusedFile file)
     {
@@ -388,11 +385,10 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// The stale directories: directories directly inside the library that none of the given mods point to (the mods of the
-    /// catalog and the drafts) and that nothing has written to for <see cref="StaleAfter"/>. A directory written to more
-    /// recently may belong to an import that is still running (its directory exists before its catalog entry does), so it is
-    /// left alone. This is the one place that says what is stale: what it returns is exactly what
-    /// <see cref="DeleteStaleDirectory"/> is meant to delete.
+    /// The stale directories: directories directly inside the library that none of the given mods point to (the mods of the catalog and the drafts) and that nothing
+    ///  has written to for <see cref="StaleAfter"/>.
+    /// A directory written to more recently may belong to an import that is still running (its directory exists before its catalog entry does), so it is left alone.
+    /// This is the one place that says what is stale: what it returns is exactly what <see cref="DeleteStaleDirectory"/> is meant to delete.
     /// </summary>
     public IReadOnlyList<StaleDirectory> FindStaleDirectories(IEnumerable<ModMetadata> mods)
     {
@@ -413,7 +409,8 @@ public sealed class ModLibraryStorage
     }
 
     /// <summary>
-    /// Delete a stale directory with everything in it. Only a directory directly inside the library is deleted.
+    /// Delete a stale directory with everything in it.
+    /// Only a directory directly inside the library is deleted.
     /// </summary>
     public void DeleteStaleDirectory(StaleDirectory staleDirectory)
     {
@@ -444,8 +441,8 @@ public sealed class ModLibraryStorage
     private string GetEditDirectory(ModMetadata mod) =>
         Path.Combine(GetModDirectory(mod), ModDirectoryNames.EditDirectoryName);
 
-    // Copies the stream to the file while hashing it. It is written under a name of its own first, so a transfer that
-    // breaks off never leaves part of a file where a whole one was stored (whose hash the database still has).
+    // Copies the stream to the file while hashing it.
+    // It is written under a name of its own first, so a transfer that breaks off never leaves part of a file where a whole one was stored (whose hash the database still has).
     private static async Task<(string Hash, long Length)> SaveFileToAsync(string destinationPath, Stream source, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
@@ -481,9 +478,8 @@ public sealed class ModLibraryStorage
         return (Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(), length);
     }
 
-    // Inside the edit's directory, under the one name none of the files stored there can have: a mod file's path never
-    // starts with the edit directory's name, an unused file's starts with the unused directory's, and the images have
-    // their own names.
+    // Inside the edit's directory, under the one name none of the files stored there can have: a mod file's path never starts with the edit directory's name, an
+    //  unused file's starts with the unused directory's, and the images have their own names.
     private static string GetBackupDirectory(string editDirectory) =>
         Path.Combine(editDirectory, ModDirectoryNames.EditDirectoryName);
 
@@ -515,8 +511,8 @@ public sealed class ModLibraryStorage
         }
     }
 
-    // A rename that only changes letter case goes through a temporary name, which Windows needs to see a change at all;
-    // when the second step fails, the directory gets its own name back.
+    // A rename that only changes letter case goes through a temporary name, which Windows needs to see a change at all; when the second step fails, the directory gets
+    //  its own name back.
     private static void RenameDirectory(string modDirectory, string renamedDirectory)
     {
         if (!string.Equals(modDirectory, renamedDirectory, StringComparison.OrdinalIgnoreCase))
@@ -545,8 +541,8 @@ public sealed class ModLibraryStorage
     {
         Directory.CreateDirectory(directory);
 
-        // Not named "preview.*" (or "card.*"), so that it is never taken for a stored image while it is being written; a
-        // name per image, as the preview and the card image may arrive at the same time.
+        // Not named "preview.*" (or "card.*"), so that it is never taken for a stored image while it is being written; a name per image, as the preview and the card image
+        //  may arrive at the same time.
         string temporaryPath = Path.Combine(directory, string.Format(UploadedImageTemporaryName, imageFileName));
 
         try

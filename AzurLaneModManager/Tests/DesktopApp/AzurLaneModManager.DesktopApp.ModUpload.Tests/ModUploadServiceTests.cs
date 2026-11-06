@@ -472,7 +472,8 @@ public sealed class ModUploadServiceTests
         Assert.Equal(draftId, Assert.Single(listedAfterwards).Id);
     }
 
-    // A mod directory with one painting bundle and, if asked, a preview image. Returns the bundle's path.
+    // A mod directory with one painting bundle and, if asked, a preview image.
+    // Returns the bundle's path.
     private static string WriteMod(string root, string name, string bundleName, bool withPreview)
     {
         string paintingDirectory = Path.Combine(root, name, "painting");
@@ -485,8 +486,8 @@ public sealed class ModUploadServiceTests
         return bundlePath;
     }
 
-    // A painting bundle in the painting directory, naming its own game path inside it as the game's bundles do. Returns
-    // its path.
+    // A painting bundle in the painting directory, naming its own game path inside it as the game's bundles do.
+    // Returns its path.
     private static string WriteBundle(string paintingDirectory, string bundleName) =>
         new TestBundleWriter { GamePath = $"painting/{bundleName}" }.Write(Path.Combine(paintingDirectory, bundleName));
 
@@ -513,7 +514,8 @@ public sealed class ModUploadServiceTests
     private static FailedUpload CreateFailedUpload(ReviewedMod reviewedMod, Guid? leftDraftId, Uri? leftDraftServer) =>
         new FailedUpload(reviewedMod.ProposedMod, false, ModUploadOutcome.Failed, leftDraftId, leftDraftServer, DateTime.UtcNow);
 
-    // A draft as an upload that failed would have left it. Returns its id.
+    // A draft as an upload that failed would have left it.
+    // Returns its id.
     private static async Task<Guid> StartDraftAsync(ApiTestHost host, ReviewedMod reviewedMod)
     {
         Guid draftId = Guid.NewGuid();
@@ -521,8 +523,7 @@ public sealed class ModUploadServiceTests
         return draftId;
     }
 
-    // The services as the app has them, with the failed uploads kept in the test's own database; the requests go through
-    // the recorder, when there is one.
+    // The services as the app has them, with the failed uploads kept in the test's own database; the requests go through the recorder, when there is one.
     private static UploadServices CreateServices(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept, RequestRecordingHandler? recorder = null)
     {
         HttpClient client = recorder is null ? host.Client : host.CreateClient(recorder);

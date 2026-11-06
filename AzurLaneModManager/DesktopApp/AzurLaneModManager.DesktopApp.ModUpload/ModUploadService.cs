@@ -15,14 +15,13 @@ using AzurLaneModManager.Progress;
 namespace AzurLaneModManager.DesktopApp.ModUpload;
 
 /// <summary>
-/// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview
-/// from this PC, and a card image created from the preview at the draft's placement, and is then committed,
-/// which adds the mod to the library. Each draft gets its id from the app, before it
-/// starts, so a draft the mod server opened without its answer arriving is known too. A mod that fails does not stop the
-/// others; it is kept with its draft to check again (<see cref="FailedUploadService"/>), and its next upload goes on with
-/// that draft: it gets the mod's details as they are now, and only the files that did not arrive or that differ on this
-/// PC from what arrived (their SHA-256), and the preview and card image again. The upload reports one progress step per
-/// mod, and publishes <see cref="ModsUploaded"/> when it ends.
+/// Uploads reviewed mods to the mod server, one after the other: each as a draft that gets the mod's files and preview from this PC, and a card image created from
+///  the preview at the draft's placement, and is then committed, which adds the mod to the library.
+/// Each draft gets its id from the app, before it starts, so a draft the mod server opened without its answer arriving is known too.
+/// A mod that fails does not stop the others; it is kept with its draft to check again (<see cref="FailedUploadService"/>), and its next upload goes on with that
+///  draft: it gets the mod's details as they are now, and only the files that did not arrive or that differ on this PC from what arrived (their SHA-256), and the
+///  preview and card image again.
+/// The upload reports one progress step per mod, and publishes <see cref="ModsUploaded"/> when it ends.
 /// </summary>
 public sealed class ModUploadService
 {
@@ -46,9 +45,9 @@ public sealed class ModUploadService
     }
 
     /// <summary>
-    /// Upload <paramref name="mods"/> to <paramref name="api"/>, in their order. Returns how each upload ended, in the
-    /// same order; the same results are published as <see cref="ModsUploaded"/>, also when something unexpected stops
-    /// the upload (then with the mods done before it).
+    /// Upload <paramref name="mods"/> to <paramref name="api"/>, in their order.
+    /// Returns how each upload ended, in the same order; the same results are published as <see cref="ModsUploaded"/>, also when something unexpected stops the upload
+    ///  (then with the mods done before it).
     /// </summary>
     public async Task<IReadOnlyList<ModUploadResult>> UploadAsync(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods)
     {
@@ -98,8 +97,7 @@ public sealed class ModUploadService
 
             try
             {
-                // The mods committed so far are in the library, whatever happened after them; the failed ones are kept to
-                // check again.
+                // The mods committed so far are in the library, whatever happened after them; the failed ones are kept to check again.
                 _eventBus.Publish(new ModsUploaded(results));
                 await _failedUploadService.KeepAsync(api, mods, results);
             }
@@ -120,16 +118,15 @@ public sealed class ModUploadService
     public string? FindModName(Guid stepId) =>
         _modNamesByStepId.GetValueOrDefault(stepId);
 
-    // Nothing cancels an upload: a TaskCanceledException from the client means the mod server did not answer in time. A
-    // mod that continues the draft its failed upload left (leftDraft as the mod server listed it, or null when it could
-    // not be read) changes that draft's details; when the draft is gone, a new one starts under its id. A draft that
-    // started is kept when the upload fails.
+    // Nothing cancels an upload: a TaskCanceledException from the client means the mod server did not answer in time.
+    // A mod that continues the draft its failed upload left (leftDraft as the mod server listed it, or null when it could not be read) changes that draft's details;
+    //  when the draft is gone, a new one starts under its id.
+    // A draft that started is kept when the upload fails.
     private async Task<ModUploadResult> UploadModAsync(DiscoveredApi api, ReviewedMod mod, Guid draftId, bool continuesDraft, ModDraft? leftDraft)
     {
         mod.TrimDraft();
 
-        // The preview is read before the draft starts, as the draft says whether a card image follows: a preview
-        // Windows cannot read as an image gets none.
+        // The preview is read before the draft starts, as the draft says whether a card image follows: a preview Windows cannot read as an image gets none.
         byte[]? preview;
         byte[]? cardImage;
         try

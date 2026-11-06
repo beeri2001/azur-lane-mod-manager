@@ -22,8 +22,7 @@ public enum BuildFreshness
     #region Not known
 
     /// <summary>
-    /// There is no release to compare with, the build does not know its commit, GitHub could not say, or the two went
-    /// separate ways (a build from another branch).
+    /// There is no release to compare with, the build does not know its commit, GitHub could not say, or the two went separate ways (a build from another branch).
     /// </summary>
     Unknown = 20
 

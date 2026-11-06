@@ -10,20 +10,17 @@ using Microsoft.Maui.Platform;
 namespace AzurLaneModManager.DesktopApp.Pages.Library;
 
 /// <summary>
-/// A mod's details, opened from the library: the preview with the name on the left, what the catalog knows (to edit),
-/// the game files and the preview on the right. Files dropped from the Explorer on the area below the files are added
-/// (replacing a game file with the same game path), and on the preview (the image on the left, or its card) replace the
-/// preview. Left with unsaved changes, it asks first: by its back button, and when the sidebar's library is chosen
-/// again (<see cref="ILeaveConfirmation"/>).
+/// A mod's details, opened from the library: the preview with the name on the left, what the catalog knows (to edit), the game files and the preview on the right.
+/// Files dropped from the Explorer on the area below the files are added (replacing a game file with the same game path), and on the preview (the image on the
+///  left, or its card) replace the preview.
+/// Left with unsaved changes, it asks first: by its back button, and when the sidebar's library is chosen again (<see cref="ILeaveConfirmation"/>).
 /// </summary>
 public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
 {
-    // The share of the page's width the image may use: from the left edge, where the sidebar is, to where the phone's
-    // band ends held sideways, a little under the fields.
+    // The share of the page's width the image may use: from the left edge, where the sidebar is, to where the phone's band ends held sideways, a little under the fields.
     private const double BandWidthShare = 0.66;
 
-    // The share of the page's width the fields take, as in the design; never less than their smallest width
-    // (MinimumWidthRequest in the XAML).
+    // The share of the page's width the fields take, as in the design; never less than their smallest width (MinimumWidthRequest in the XAML).
     private const double FieldsWidthShare = 0.45;
 
     private readonly ModDetailsViewModel _viewModel;
@@ -57,9 +54,9 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
     private void OnRootGridSizeChanged(object? sender, EventArgs eventArgs) =>
         ShowBandForSize();
 
-    // While the files are edited, Windows moves the focus on its own (away from a removed row, or back when a picker
-    // closes) to the first control that can have it. That was the name: the page jumped up to it, and what was typed
-    // next changed the name. The scroll view can have the focus itself, without showing it, so the focus goes there.
+    // While the files are edited, Windows moves the focus on its own (away from a removed row, or back when a picker closes) to the first control that can have it.
+    // That was the name: the page jumped up to it, and what was typed next changed the name.
+    // The scroll view can have the focus itself, without showing it, so the focus goes there.
     private void OnFieldsScrollViewHandlerChanged(object? sender, EventArgs eventArgs)
     {
         if (FieldsScrollView.Handler?.PlatformView is not Microsoft.UI.Xaml.Controls.ScrollViewer scrollViewer)
@@ -69,13 +66,12 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
         scrollViewer.UseSystemFocusVisuals = false;
     }
 
-    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control (the
-    // description); it goes back to the search, for the next ship.
+    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control (the description); it goes back to the search,
+    //  for the next ship.
     private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
         ShipSearchEntry.Focus();
 
-    // Windows outlines a button that has the focus twice, in two colours; on this always dark page only the light one
-    // shows well, so it is the only one.
+    // Windows outlines a button that has the focus twice, in two colours; on this always dark page only the light one shows well, so it is the only one.
     private void OnShipChoiceHandlerChanged(object? sender, EventArgs eventArgs)
     {
         if (sender is not Button button || button.Handler?.PlatformView is not Microsoft.UI.Xaml.Controls.Button nativeButton)
@@ -115,10 +111,11 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
             _previewFadeIn.Run();
     }
 
-    // As the phone's details held sideways: the image is always as tall as the page. An upright image is shown whole, in
-    // a frame as wide as its shape makes it at that height, at the band's left edge. An image too wide for the band
-    // fills the band and loses its sides. A mod without a preview fills the band with its placeholder colour. The fields
-    // take their share of the width, at least their smallest width.
+    // As the phone's details held sideways: the image is always as tall as the page.
+    // An upright image is shown whole, in a frame as wide as its shape makes it at that height, at the band's left edge.
+    // An image too wide for the band fills the band and loses its sides.
+    // A mod without a preview fills the band with its placeholder colour.
+    // The fields take their share of the width, at least their smallest width.
     private void ShowBandForSize()
     {
         double width = RootGrid.Width;

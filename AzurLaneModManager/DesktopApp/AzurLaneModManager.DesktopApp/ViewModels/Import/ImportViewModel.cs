@@ -19,10 +19,9 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// The import's start: the user chooses a directory or a file (or drops one on the page), the importer reads it, and the
-/// review of the mods it proposes opens. Once an upload of reviewed mods ends, the start says how it went. Under it are
-/// the mods that were not uploaded, kept on this PC to check again or forget, and the uploads the mod server holds
-/// unfinished, to drop.
+/// The import's start: the user chooses a directory or a file (or drops one on the page), the importer reads it, and the review of the mods it proposes opens.
+/// Once an upload of reviewed mods ends, the start says how it went.
+/// Under it are the mods that were not uploaded, kept on this PC to check again or forget, and the uploads the mod server holds unfinished, to drop.
 /// </summary>
 public sealed class ImportViewModel : ViewModelBase
 {
@@ -52,7 +51,8 @@ public sealed class ImportViewModel : ViewModelBase
     private IReadOnlyList<FailedUploadItem> _failedUploads = [];
 
     /// <summary>
-    /// What is being read, while the importer reads it; null otherwise. Nothing else can be chosen meanwhile.
+    /// What is being read, while the importer reads it; null otherwise.
+    /// Nothing else can be chosen meanwhile.
     /// </summary>
     public string? ReadingText
     {
@@ -67,8 +67,7 @@ public sealed class ImportViewModel : ViewModelBase
     public bool IsReading => _readingText is not null;
 
     /// <summary>
-    /// How many of the bundles the importer has read, while it reads them ("Reading the bundles: 120 of
-    /// 480"); null before that, and when it is not reading.
+    /// How many of the bundles the importer has read, while it reads them ("Reading the bundles: 120 of 480"); null before that, and when it is not reading.
     /// </summary>
     public string? ReadingProgressText
     {
@@ -146,8 +145,7 @@ public sealed class ImportViewModel : ViewModelBase
     public bool HasFailedUploads => _failedUploads.Count > 0;
 
     /// <summary>
-    /// Whether there are mods not uploaded or unfinished uploads to list; the lists then share the page with the drop
-    /// area.
+    /// Whether there are mods not uploaded or unfinished uploads to list; the lists then share the page with the drop area.
     /// </summary>
     public bool HasLists => HasFailedUploads || UnfinishedUploads.HasUploads;
 
@@ -212,16 +210,15 @@ public sealed class ImportViewModel : ViewModelBase
         CheckAgainCommand = CreateAsyncCommand(DisplayableText.Actions.Import.CheckFailedUploadsAgain, CheckAgainAsync);
         ForgetCommand = CreateAsyncCommand<FailedUploadItem>(DisplayableText.Actions.Import.ForgetFailedUpload, ForgetAsync);
 
-        // The view model lives as long as the app, as does the unfinished uploads' one, so the subscriptions are never
-        // removed.
+        // The view model lives as long as the app, as does the unfinished uploads' one, so the subscriptions are never removed.
         eventBus.Subscribe<ModsUploaded>(ShowUploadResult, EventDelivery.OnMainThread);
         eventBus.Subscribe<FailedUploadsChanged>(_ => LoadFailedUploadsAsync(), EventDelivery.OnMainThread);
         UnfinishedUploads.PropertyChanged += OnUnfinishedUploadsChanged;
     }
 
     /// <summary>
-    /// Read the directory or file at <paramref name="path"/> and open the review of what it holds; when another section
-    /// shows by the time it is read, the review opens once the import shows again (<see cref="OpenWaitingReviewAsync"/>).
+    /// Read the directory or file at <paramref name="path"/> and open the review of what it holds; when another section shows by the time it is read, the review opens
+    ///  once the import shows again (<see cref="OpenWaitingReviewAsync"/>).
     /// Does nothing while something else is being read.
     /// </summary>
     public async Task ImportAsync(string path)
@@ -260,8 +257,7 @@ public sealed class ImportViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Open the review that was read while another section showed, for when the import's start shows; does nothing when
-    /// there is none.
+    /// Open the review that was read while another section showed, for when the import's start shows; does nothing when there is none.
     /// </summary>
     public async Task OpenWaitingReviewAsync()
     {
@@ -281,8 +277,8 @@ public sealed class ImportViewModel : ViewModelBase
             ReadingProgressText = DisplayableText.Import.ReadingBundles(progress.ReadBundleCount, progress.BundleCount);
     }
 
-    // Which mods were not uploaded, and why, the kept failed uploads show (FailedUploadsChanged follows). The previews
-    // created for the uploaded mods are on the mod server now; a failed upload keeps its own.
+    // Which mods were not uploaded, and why, the kept failed uploads show (FailedUploadsChanged follows).
+    // The previews created for the uploaded mods are on the mod server now; a failed upload keeps its own.
     private void ShowUploadResult(ModsUploaded upload)
     {
         int uploadedCount = upload.Results.Count(result => result.Outcome == ModUploadOutcome.Uploaded);
@@ -301,8 +297,7 @@ public sealed class ImportViewModel : ViewModelBase
             _createdPreviewStorage.Delete(path);
     }
 
-    // Reads can follow each other closely (an upload starts, and its first mod fails); one after the other, the last
-    // wins.
+    // Reads can follow each other closely (an upload starts, and its first mod fails); one after the other, the last wins.
     private async Task LoadFailedUploadsAsync()
     {
         await _failedUploadsLoadLock.WaitAsync();
@@ -316,8 +311,7 @@ public sealed class ImportViewModel : ViewModelBase
         }
     }
 
-    // A last upload that left mods behind says so only while some of them are kept: once all are forgotten there is
-    // nothing left to do about it.
+    // A last upload that left mods behind says so only while some of them are kept: once all are forgotten there is nothing left to do about it.
     private void ShowFailedUploads(IReadOnlyList<FailedUpload> failedUploads)
     {
         IEnumerable<FailedUploadItem> query =
@@ -329,8 +323,7 @@ public sealed class ImportViewModel : ViewModelBase
             UploadResult = null;
     }
 
-    // The mods as they were reviewed, each with why its last upload failed; their review opens as a new one, without
-    // what an importer left out.
+    // The mods as they were reviewed, each with why its last upload failed; their review opens as a new one, without what an importer left out.
     private async Task CheckAgainAsync()
     {
         IReadOnlyList<FailedUpload> failedUploads = await _failedUploadService.CheckAgainAsync();

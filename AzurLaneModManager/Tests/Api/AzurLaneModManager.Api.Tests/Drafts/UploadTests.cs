@@ -100,8 +100,8 @@ public sealed class UploadTests
     [Fact]
     public async Task StoresAFileLargerThanTheDefaultRequestLimit()
     {
-        // Kestrel refuses request bodies over 30 MB unless the endpoint lifts the limit. The in-process test server has
-        // no such limit, so this proves that a large body is hashed and stored correctly, not that the limit is lifted.
+        // Kestrel refuses request bodies over 30 MB unless the endpoint lifts the limit.
+        // The in-process test server has no such limit, so this proves that a large body is hashed and stored correctly, not that the limit is lifted.
         const long largeLength = 40L * 1024 * 1024;
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);

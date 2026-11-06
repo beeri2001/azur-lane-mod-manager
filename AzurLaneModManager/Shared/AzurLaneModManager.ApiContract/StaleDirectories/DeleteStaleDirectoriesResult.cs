@@ -11,7 +11,8 @@ public class DeleteStaleDirectoriesResult
 }
 
 /// <summary>
-/// A stale directory that could not be deleted. Why is logged on the Api.
+/// A stale directory that could not be deleted.
+/// Why is logged on the Api.
 /// </summary>
 public class StaleDirectoryFailure
 {

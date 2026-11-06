@@ -3,18 +3,16 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.Api.Drafts;
 
 /// <summary>
-/// A request the draft cannot accept (an unknown draft, a file that was not announced, a name that is taken, ...), and
-/// why (<see cref="Refusal"/>).
+/// A request the draft cannot accept (an unknown draft, a file that was not announced, a name that is taken, ...), and why (<see cref="Refusal"/>).
 /// </summary>
 public sealed class ModDraftException : Exception
 {
     public ModDraftRefusal Refusal { get; }
 
     /// <summary>
-    /// For <see cref="ModDraftRefusal.Incomplete"/> and <see cref="ModDraftRefusal.MissingFromLibrary"/>: what is missing,
-    /// as a file's game path, an unused file's path, or the name of the preview or the card image
-    /// (<see cref="ModDirectoryNames.PreviewFileName"/>, <see cref="ModDirectoryNames.CardImageFileName"/>). Empty for
-    /// the other refusals.
+    /// For <see cref="ModDraftRefusal.Incomplete"/> and <see cref="ModDraftRefusal.MissingFromLibrary"/>: what is missing, as a file's game path, an unused file's
+    ///  path, or the name of the preview or the card image (<see cref="ModDirectoryNames.PreviewFileName"/>, <see cref="ModDirectoryNames.CardImageFileName"/>).
+    /// Empty for the other refusals.
     /// </summary>
     public IReadOnlyList<string> MissingPaths { get; }
 

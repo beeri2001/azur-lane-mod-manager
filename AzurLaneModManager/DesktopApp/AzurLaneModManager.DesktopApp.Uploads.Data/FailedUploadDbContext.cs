@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace AzurLaneModManager.DesktopApp.Uploads.Data;
 
 /// <summary>
-/// The failed uploads' database on this PC. Maps the failed uploads and their proposals to SQLite tables; the models
-/// themselves stay free of any database attributes, and each entity's mapping is in its own class in the Configurations
-/// directory.
+/// The failed uploads' database on this PC.
+/// Maps the failed uploads and their proposals to SQLite tables; the models themselves stay free of any database attributes, and each entity's mapping is in its
+///  own class in the Configurations directory.
 /// </summary>
 public class FailedUploadDbContext : DbContext
 {

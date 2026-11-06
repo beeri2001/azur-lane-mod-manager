@@ -8,9 +8,9 @@ using AzurLaneModManager.ApiSearch;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// The stale directories in the mod server's library: directories no mod and no draft points to, which nothing has
-/// written to for a while (what an interrupted upload or delete left behind). The mod server decides which they are, for
-/// listing and for deleting alike.
+/// The stale directories in the mod server's library: directories no mod and no draft points to, which nothing has written to for a while (what an interrupted
+///  upload or delete left behind).
+/// The mod server decides which they are, for listing and for deleting alike.
 /// </summary>
 public sealed class StaleDirectoryClient
 {
@@ -38,9 +38,8 @@ public sealed class StaleDirectoryClient
     }
 
     /// <summary>
-    /// Delete the stale directories in the library of <paramref name="api"/>: exactly those <see cref="GetAsync"/> lists
-    /// at that moment. A directory that cannot be deleted (a file in use) is named in the result and does not stop the
-    /// others.
+    /// Delete the stale directories in the library of <paramref name="api"/>: exactly those <see cref="GetAsync"/> lists at that moment.
+    /// A directory that cannot be deleted (a file in use) is named in the result and does not stop the others.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the request (one without this route).</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>

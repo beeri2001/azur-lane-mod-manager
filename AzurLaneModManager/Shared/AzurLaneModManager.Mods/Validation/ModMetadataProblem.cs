@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Mods.Validation;
 
 /// <summary>
-/// What keeps a mod's metadata from being valid, whichever way it reaches the mod server (an import, an edit; see
-/// <see cref="ModMetadataValidator"/>).
+/// What keeps a mod's metadata from being valid, whichever way it reaches the mod server (an import, an edit; see <see cref="ModMetadataValidator"/>).
 /// </summary>
 public enum ModMetadataProblem
 {

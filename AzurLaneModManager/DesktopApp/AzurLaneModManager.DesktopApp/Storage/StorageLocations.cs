@@ -4,13 +4,11 @@ using Microsoft.Extensions.Configuration;
 namespace AzurLaneModManager.DesktopApp.Storage;
 
 /// <summary>
-/// Where the desktop app keeps its own files, read from the "Storage" configuration section the way the Api reads its
-/// own (<see cref="AppStorageSettings"/>). Every setting is optional: "DataDirectory" is the base (default:
-/// %LocalAppData%\AzurLaneModManager\DesktopApp\Data, the directory MAUI's FileSystem.AppDataDirectory gives the app),
-/// and the failed uploads' database ("FailedUploadsDatabasePath"), the previews created from mods' bundles
-/// ("CreatedPreviewsDirectory") and the error log ("LogDirectory"), names the Api does not use, default to places inside
-/// it but can be moved anywhere. MAUI's own files (the preferences, a cache) stay in MAUI's directory whatever the
-/// settings say.
+/// Where the desktop app keeps its own files, read from the "Storage" configuration section the way the Api reads its own (<see cref="AppStorageSettings"/>).
+/// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\DesktopApp\Data, the directory MAUI's
+///  FileSystem.AppDataDirectory gives the app), and the failed uploads' database ("FailedUploadsDatabasePath"), the previews created from mods' bundles
+///  ("CreatedPreviewsDirectory") and the error log ("LogDirectory"), names the Api does not use, default to places inside it but can be moved anywhere.
+/// MAUI's own files (the preferences, a cache) stay in MAUI's directory whatever the settings say.
 /// </summary>
 public sealed class StorageLocations
 {
@@ -58,8 +56,7 @@ public sealed class StorageLocations
     public static class Factory
     {
         /// <summary>
-        /// The locations in <paramref name="configuration"/>, with the desktop app's own defaults (its project's company
-        /// and product).
+        /// The locations in <paramref name="configuration"/>, with the desktop app's own defaults (its project's company and product).
         /// </summary>
         public static StorageLocations FromConfiguration(IConfiguration configuration)
         {

@@ -12,8 +12,7 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Api.Tests.Mods;
 
 /// <summary>
-/// The card image and the preview's placement: uploaded with a draft or an edit, kept with the preview they belong to,
-/// and copied with a duplicate.
+/// The card image and the preview's placement: uploaded with a draft or an edit, kept with the preview they belong to, and copied with a duplicate.
 /// </summary>
 public sealed class CardImageTests
 {

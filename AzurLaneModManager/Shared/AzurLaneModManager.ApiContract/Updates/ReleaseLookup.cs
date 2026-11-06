@@ -19,8 +19,7 @@ public enum ReleaseLookup
     NoRelease = 20,
 
     /// <summary>
-    /// GitHub could not be reached, did not answer as expected, or does not show the repository (it is private, or no
-    /// repository is set).
+    /// GitHub could not be reached, did not answer as expected, or does not show the repository (it is private, or no repository is set).
     /// </summary>
     Unreachable = 21
 

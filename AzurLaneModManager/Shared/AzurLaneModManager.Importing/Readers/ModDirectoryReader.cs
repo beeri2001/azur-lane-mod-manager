@@ -6,15 +6,14 @@ using AzurLaneModManager.Importing.Models.Scanning;
 namespace AzurLaneModManager.Importing.Readers;
 
 /// <summary>
-/// What the mod-directory recognizers share: choosing the preview, and reporting everything in a mod directory that is
-/// not part of the mod.
+/// What the mod-directory recognizers share: choosing the preview, and reporting everything in a mod directory that is not part of the mod.
 /// </summary>
 internal sealed class ModDirectoryReader
 {
     /// <summary>
-    /// The preview among the images directly in the directory: the largest file, which is the full-size artwork when a
-    /// mod comes with a small "p.png" next to it. The mod details page shows the preview large, so the small one is not
-    /// wanted, whatever its name. Null when the directory has no image.
+    /// The preview among the images directly in the directory: the largest file, which is the full-size artwork when a mod comes with a small "p.png" next to it.
+    /// The mod details page shows the preview large, so the small one is not wanted, whatever its name.
+    /// Null when the directory has no image.
     /// </summary>
     internal ScannedFile? ChoosePreview(ScannedDirectory directory)
     {
@@ -45,10 +44,9 @@ internal sealed class ModDirectoryReader
     }
 
     /// <summary>
-    /// Issues for what is in a mod directory but not part of the mod: files that are not bundles in the directories with
-    /// bundles, the directories without bundles (in the game directories, and next to them), and the notes, archives and
-    /// unknown files directly in the mod directory. The images and bundles directly in the mod directory are left to the
-    /// caller.
+    /// Issues for what is in a mod directory but not part of the mod: files that are not bundles in the directories with bundles, the directories without bundles (in
+    ///  the game directories, and next to them), and the notes, archives and unknown files directly in the mod directory.
+    /// The images and bundles directly in the mod directory are left to the caller.
     /// </summary>
     internal void ReportLeftovers(ModDirectoryShape shape, ImportPlanBuilder plan)
     {

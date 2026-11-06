@@ -3,8 +3,7 @@ using System.Windows.Input;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Ships;
 
 /// <summary>
-/// One ship in the <see cref="ShipPicker"/>: one of the mod's ships, which tapping removes, or one found for what is
-/// typed, which tapping chooses.
+/// One ship in the <see cref="ShipPicker"/>: one of the mod's ships, which tapping removes, or one found for what is typed, which tapping chooses.
 /// </summary>
 public sealed class ShipChip
 {

@@ -9,11 +9,11 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// Game directories loose in a mod-pack (layout C), also with extra words in their names ("spinepainting -New5"): their
-/// bundles are taken together, across all of them, and split into a mod per group (<see cref="BundleGrouper"/>). So a
-/// mod-pack sorted per game directory gives one mod per skin, with its bundles from every game directory. Their
-/// subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, and the bundles in
-/// one with bundles go where they name, like the others (user, 2026-10-29).
+/// Game directories loose in a mod-pack (layout C), also with extra words in their names ("spinepainting -New5"): their bundles are taken together, across all of
+///  them, and split into a mod per group (<see cref="BundleGrouper"/>).
+/// So a mod-pack sorted per game directory gives one mod per skin, with its bundles from every game directory.
+/// Their subdirectories follow the rules of a mod directory: one without bundles gets an issue of its own, and the bundles in one with bundles go where they name,
+///  like the others (user, 2026-10-29).
 /// </summary>
 internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {

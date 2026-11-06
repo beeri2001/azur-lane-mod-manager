@@ -13,11 +13,11 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
-/// The preview editor: where one mod's preview sits on its card (a centre point and a zoom, by dragging and the wheel or
-/// the slider) and on its details page (a zoom), opened from the mod's details page (<see cref="Show"/>). The card's
-/// square always stays filled, so the centre is kept where the image can be placed. Save edits the mod on the mod server
-/// with the new placement and a new card image (<see cref="ModEditService.SavePlacementAsync"/>), and goes back to the
-/// mod; leaving with a placement not saved asks first (<see cref="ConfirmLeaveAsync"/>).
+/// The preview editor: where one mod's preview sits on its card (a centre point and a zoom, by dragging and the wheel or the slider) and on its details page (a
+///  zoom), opened from the mod's details page (<see cref="Show"/>).
+/// The card's square always stays filled, so the centre is kept where the image can be placed.
+/// Save edits the mod on the mod server with the new placement and a new card image (<see cref="ModEditService.SavePlacementAsync"/>), and goes back to the mod;
+///  leaving with a placement not saved asks first (<see cref="ConfirmLeaveAsync"/>).
 /// </summary>
 public sealed class PreviewEditorViewModel : ViewModelBase
 {
@@ -162,8 +162,8 @@ public sealed class PreviewEditorViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the editor with <paramref name="mod"/> and its preview image file <paramref name="previewFile"/>, whose shape
-    /// is <paramref name="widthPerHeight"/>, before it is shown; it starts at the mod's saved placement, on the card.
+    /// Fill the editor with <paramref name="mod"/> and its preview image file <paramref name="previewFile"/>, whose shape is <paramref name="widthPerHeight"/>, before
+    ///  it is shown; it starts at the mod's saved placement, on the card.
     /// </summary>
     public void Show(Mod mod, byte[] previewFile, double widthPerHeight)
     {
@@ -180,8 +180,8 @@ public sealed class PreviewEditorViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the editor may be left: true without a new placement, or when the user chooses to discard it. Not while a
-    /// save runs.
+    /// Whether the editor may be left: true without a new placement, or when the user chooses to discard it.
+    /// Not while a save runs.
     /// </summary>
     public async Task<bool> ConfirmLeaveAsync()
     {
@@ -213,8 +213,8 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(StatusText));
     }
 
-    // A drag moves the image with the pointer: the card's part moves the other way, by the share of it the pointer
-    // crossed. The centre is kept where the part fits in the image, so dragging back undoes a drag at the edge at once.
+    // A drag moves the image with the pointer: the card's part moves the other way, by the share of it the pointer crossed.
+    // The centre is kept where the part fits in the image, so dragging back undoes a drag at the edge at once.
     private void MoveCard(PointerDrag drag)
     {
         if (_isSaving)
@@ -237,8 +237,7 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         ModPreviewPlacement placement = _placement.Copy();
         if (_isCardTab)
         {
-            // Around the centre the card shows; the centre is then kept where the zoomed part fits, so zooming in again
-            // does not jump.
+            // Around the centre the card shows; the centre is then kept where the zoomed part fits, so zooming in again does not jump.
             ModPreviewCrop shownCrop = CardCrop;
             placement.CardCenterX = shownCrop.CenterX;
             placement.CardCenterY = shownCrop.CenterY;

@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Mods.Drafts;
 
 /// <summary>
-/// One of the files a draft announced. Until the file has arrived it has no hash and no length; then the client can compare
-/// the hash the Api computed with the one it computed itself.
+/// One of the files a draft announced.
+/// Until the file has arrived it has no hash and no length; then the client can compare the hash the Api computed with the one it computed itself.
 /// </summary>
 public class ModDraftFile
 {

@@ -6,9 +6,8 @@ using AzurLaneModManager.ApiContract.Requests.Versions;
 namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
-/// Asks the Api which build it is (<see cref="GetVersionRequest"/>) and compares it with the app's own
-/// (<see cref="AppBuild"/>): the apps and the Api share models, routes and the storage layout, so an app only works with
-/// an Api built from the same commit.
+/// Asks the Api which build it is (<see cref="GetVersionRequest"/>) and compares it with the app's own (<see cref="AppBuild"/>): the apps and the Api share models,
+///  routes and the storage layout, so an app only works with an Api built from the same commit.
 /// </summary>
 public sealed class ApiBuildChecker : IDisposable
 {
@@ -23,8 +22,7 @@ public sealed class ApiBuildChecker : IDisposable
     }
 
     /// <summary>
-    /// How the build of the Api at <paramref name="baseUri"/> compares with the app's, waiting at most
-    /// <paramref name="timeout"/> for the answer.
+    /// How the build of the Api at <paramref name="baseUri"/> compares with the app's, waiting at most <paramref name="timeout"/> for the answer.
     /// </summary>
     public async Task<ApiBuildMatch> CompareAsync(Uri baseUri, TimeSpan timeout)
     {

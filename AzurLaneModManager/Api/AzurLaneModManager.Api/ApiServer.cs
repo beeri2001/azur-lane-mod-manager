@@ -20,8 +20,8 @@ using FromQueryAttribute = Microsoft.AspNetCore.Mvc.FromQueryAttribute;
 namespace AzurLaneModManager.Api;
 
 /// <summary>
-/// The Api's web server, with its settings, services and endpoints. <see cref="Program"/> runs it from the command line;
-/// another program (the Windows tray program) can run it in its own process.
+/// The Api's web server, with its settings, services and endpoints.
+/// <see cref="Program"/> runs it from the command line; another program (the Windows tray program) can run it in its own process.
 /// </summary>
 public sealed class ApiServer : IAsyncDisposable
 {
@@ -69,8 +69,8 @@ public sealed class ApiServer : IAsyncDisposable
         _application.DisposeAsync();
 
     /// <summary>
-    /// Builds the server from its settings: appsettings.json, the local settings file (appsettings.Local.json),
-    /// environment variables and "--key=value" arguments, each overriding the ones before it.
+    /// Builds the server from its settings: appsettings.json, the local settings file (appsettings.Local.json), environment variables and "--key=value" arguments, each
+    ///  overriding the ones before it.
     /// </summary>
     public static class Factory
     {
@@ -82,8 +82,8 @@ public sealed class ApiServer : IAsyncDisposable
             Build(new WebApplicationOptions { Args = settingArguments });
 
         /// <summary>
-        /// A server that reads its settings files from <paramref name="contentRootPath"/>, for a program that does not
-        /// control its current directory (the tray program, started by the desktop app or by Windows).
+        /// A server that reads its settings files from <paramref name="contentRootPath"/>, for a program that does not control its current directory (the tray program,
+        ///  started by the desktop app or by Windows).
         /// </summary>
         /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
         public static ApiServer CreateIn(string contentRootPath, string[] settingArguments) =>
@@ -96,8 +96,7 @@ public sealed class ApiServer : IAsyncDisposable
             // Machine-specific settings (such as where the database and files go) can live in a file that is not committed.
             builder.Configuration.AddJsonFile(LocalSettingsFileName, optional: true, reloadOnChange: false);
 
-            // Added after the local file, so that environment variables and command-line settings still win over it (a
-            // later source overrides an earlier one).
+            // Added after the local file, so that environment variables and command-line settings still win over it (a later source overrides an earlier one).
             builder.Configuration.AddEnvironmentVariables();
             builder.Configuration.AddCommandLine(options.Args ?? []);
 

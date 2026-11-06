@@ -3,7 +3,8 @@ using AzurLaneModManager.Settings;
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// Remembers the theme the user chose and applies it to the app. Until the user chooses, the app follows the device.
+/// Remembers the theme the user chose and applies it to the app.
+/// Until the user chooses, the app follows the device.
 /// </summary>
 public sealed class ThemeService
 {

@@ -12,9 +12,10 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 
 /// <summary>
-/// The library's maintenance: the leftover directories in the mod server's library (its stale directories, see
-/// <see cref="StaleDirectoryClient"/>), listed on a page of their own and deleted all at once after the user agrees. The
-/// settings' row shows how many there are. The list is read whenever the settings or the page show.
+/// The library's maintenance: the leftover directories in the mod server's library (its stale directories, see <see cref="StaleDirectoryClient"/>), listed on a
+///  page of their own and deleted all at once after the user agrees.
+/// The settings' row shows how many there are.
+/// The list is read whenever the settings or the page show.
 /// </summary>
 public sealed class LibraryMaintenanceViewModel : ViewModelBase
 {
@@ -177,8 +178,7 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         Summary = summary;
     }
 
-    // The mod server deletes what is stale when it is asked, which is what the list showed unless something changed
-    // meanwhile; the list is read again afterwards either way.
+    // The mod server deletes what is stale when it is asked, which is what the list showed unless something changed meanwhile; the list is read again afterwards either way.
     private async Task DeleteAllAsync()
     {
         if (!CanDelete)

@@ -5,9 +5,8 @@ using AzurLaneModManager.ApiSearch;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Sends the steps of uploads, edits and downloads to a mod server (for <see cref="ModDraftClient"/>,
-/// <see cref="ModEditClient"/> and <see cref="ModDownloadClient"/>):
-/// an answer in which the mod server names why it refused the step becomes a <see cref="ModServerRefusedException"/>.
+/// Sends the steps of uploads, edits and downloads to a mod server (for <see cref="ModDraftClient"/>, <see cref="ModEditClient"/> and
+///  <see cref="ModDownloadClient"/>): an answer in which the mod server names why it refused the step becomes a <see cref="ModServerRefusedException"/>.
 /// </summary>
 public sealed class ApiRequestSender
 {
@@ -27,8 +26,8 @@ public sealed class ApiRequestSender
     }
 
     /// <summary>
-    /// Send <paramref name="request"/> to <paramref name="api"/>. Returns the answer, which the caller disposes, when the
-    /// mod server took the step.
+    /// Send <paramref name="request"/> to <paramref name="api"/>.
+    /// Returns the answer, which the caller disposes, when the mod server took the step.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the step for a reason it names.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -37,8 +36,8 @@ public sealed class ApiRequestSender
         SendAsync(api, request, HttpCompletionOption.ResponseContentRead, cancellationToken);
 
     /// <summary>
-    /// Send <paramref name="request"/> to <paramref name="api"/> for a download: the answer is returned once its headers
-    /// have arrived, and its body is read from it as a stream, not held in memory first.
+    /// Send <paramref name="request"/> to <paramref name="api"/> for a download: the answer is returned once its headers have arrived, and its body is read from it as
+    ///  a stream, not held in memory first.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the step for a reason it names.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>

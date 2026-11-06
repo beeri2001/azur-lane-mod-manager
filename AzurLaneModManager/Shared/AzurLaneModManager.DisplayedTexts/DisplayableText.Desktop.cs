@@ -87,8 +87,8 @@ public static partial class DisplayableText
             $"{LeftoverDirectoryCount(count)} ({ModEditing.Size(byteCount)}) will be deleted from the mod server's library.";
 
         /// <summary>
-        /// After a delete that left some: "2 directories could not be deleted: a file in them may be in use. Try again in
-        /// a moment."
+        /// After a delete that left some: "2 directories could not be deleted: a file in them may be in use.
+        /// Try again in a moment."
         /// </summary>
         public static string LeftoversPartlyDeleted(int failedCount) =>
             $"{(failedCount == 1 ? "1 directory" : $"{failedCount} directories")} could not be deleted: a file in them may be in use. Try again in a moment.";

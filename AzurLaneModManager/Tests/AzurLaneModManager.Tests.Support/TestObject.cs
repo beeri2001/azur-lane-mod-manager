@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// One object of a test bundle: its class (Unity's class id), its id in the file, and its fields
-/// (<see cref="TestField"/>, the root being the object itself).
+/// One object of a test bundle: its class (Unity's class id), its id in the file, and its fields (<see cref="TestField"/>, the root being the object itself).
 /// </summary>
 public sealed class TestObject
 {
@@ -37,8 +36,8 @@ public sealed class TestObject
         private const int FirstUvChannel = 4;
 
         /// <summary>
-        /// A texture of the <paramref name="picture"/>, RGBA32, stored bottom row first as Unity stores it: in the object,
-        /// or, with <paramref name="streamedDataPath"/>, in the bundle's resource part at offset 0.
+        /// A texture of the <paramref name="picture"/>, RGBA32, stored bottom row first as Unity stores it: in the object, or, with <paramref name="streamedDataPath"/>, in
+        ///  the bundle's resource part at offset 0.
         /// </summary>
         public static TestObject Texture(long pathId, string name, TestPicture picture, string? streamedDataPath = null)
         {
@@ -76,8 +75,7 @@ public sealed class TestObject
         }
 
         /// <summary>
-        /// A sprite: the part of the texture <paramref name="texturePathId"/> (in the same file) it shows, in pixels
-        /// from the texture's bottom-left corner.
+        /// A sprite: the part of the texture <paramref name="texturePathId"/> (in the same file) it shows, in pixels from the texture's bottom-left corner.
         /// </summary>
         public static TestObject Sprite(long pathId, string name, long texturePathId, float x, float y, float width, float height) =>
             new TestObject(SpriteClassId, pathId, TestField.Factory.Structure(
@@ -88,9 +86,8 @@ public sealed class TestObject
                 TestField.Factory.Structure("SpriteRenderData", "m_RD", TestField.Factory.Pointer("texture", 0, texturePathId))));
 
         /// <summary>
-        /// A mesh of triangles (three <paramref name="indices"/> each, 16-bit) over <paramref name="vertices"/>, each a
-        /// position in the sprite's raw size (bottom-left origin) and its UV in the texture; stored as Unity stores them,
-        /// float positions (with z) and UVs interleaved in the first stream.
+        /// A mesh of triangles (three <paramref name="indices"/> each, 16-bit) over <paramref name="vertices"/>, each a position in the sprite's raw size (bottom-left
+        ///  origin) and its UV in the texture; stored as Unity stores them, float positions (with z) and UVs interleaved in the first stream.
         /// </summary>
         public static TestObject Mesh(long pathId, string name, IReadOnlyList<(float X, float Y, float U, float V)> vertices, IReadOnlyList<int> indices)
         {
@@ -167,8 +164,8 @@ public sealed class TestObject
         }
 
         /// <summary>
-        /// A RectTransform, laid out as Unity's UI lays it out: its anchors in its parent's rect, its pivot, its position
-        /// from the anchors and its size beyond them, and its scale.
+        /// A RectTransform, laid out as Unity's UI lays it out: its anchors in its parent's rect, its pivot, its position from the anchors and its size beyond them, and
+        ///  its scale.
         /// </summary>
         public static TestObject RectTransform(long pathId, long gameObjectPathId, long fatherPathId, IReadOnlyList<long> childPathIds, TestRect rect)
         {
@@ -193,8 +190,7 @@ public sealed class TestObject
         }
 
         /// <summary>
-        /// The game's Image component: its sprite and mesh (in the external file <paramref name="fileId"/>, 0 for none),
-        /// the sprite's raw size the mesh is in, and its colour.
+        /// The game's Image component: its sprite and mesh (in the external file <paramref name="fileId"/>, 0 for none), the sprite's raw size the mesh is in, and its colour.
         /// </summary>
         public static TestObject Image(long pathId, long gameObjectPathId, bool isEnabled, int fileId, long spritePathId, long meshPathId, float rawWidth, float rawHeight, float alpha = 1) =>
             new TestObject(MonoBehaviourClassId, pathId, TestField.Factory.Structure(

@@ -5,9 +5,8 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.ApiContract.Requests.Mods;
 
 /// <summary>
-/// Copy a mod under another name (<see cref="ModDuplicate"/>): the Api copies its files and preview itself, so nothing is
-/// uploaded again, and answers 201 with the new <see cref="Mod"/> (a new id, its first revision). 404 for an unknown mod,
-/// 409 when a mod or draft has the name, 400 for no name.
+/// Copy a mod under another name (<see cref="ModDuplicate"/>): the Api copies its files and preview itself, so nothing is uploaded again, and answers 201 with the
+///  new <see cref="Mod"/> (a new id, its first revision). 404 for an unknown mod, 409 when a mod or draft has the name, 400 for no name.
 /// </summary>
 public sealed class DuplicateModRequest : ApiRequest
 {

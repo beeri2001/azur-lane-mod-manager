@@ -3,8 +3,7 @@ using AzurLaneModManager.Mods.Classification;
 namespace AzurLaneModManager.Mods;
 
 /// <summary>
-/// The known text values of a mod's metadata (see <see cref="ModMetadata"/>): stored in the catalog, sent by the Api and
-/// shown in the apps' filters.
+/// The known text values of a mod's metadata (see <see cref="ModMetadata"/>): stored in the catalog, sent by the Api and shown in the apps' filters.
 /// </summary>
 public static class ModConstants
 {
@@ -35,8 +34,7 @@ public static class ModConstants
     }
 
     /// <summary>
-    /// The values of <see cref="ModDetails.SubCategory"/> for a skin or a story painting: how it is animated (see
-    /// <see cref="SkinSubType"/>).
+    /// The values of <see cref="ModDetails.SubCategory"/> for a skin or a story painting: how it is animated (see <see cref="SkinSubType"/>).
     /// </summary>
     public static class SkinSubCategories
     {

@@ -23,10 +23,9 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// The review of an import: the mods the importer proposes for the chosen directory or file, each checked by the rules of
-/// the review (<see cref="ImportReviewValidator"/>) again after every edit, with how many are ready, need a look or cannot
-/// be uploaded yet. The names already taken on the mod server and the previews' small pictures are read in the background
-/// once the review shows.
+/// The review of an import: the mods the importer proposes for the chosen directory or file, each checked by the rules of the review
+///  (<see cref="ImportReviewValidator"/>) again after every edit, with how many are ready, need a look or cannot be uploaded yet.
+/// The names already taken on the mod server and the previews' small pictures are read in the background once the review shows.
 /// </summary>
 public sealed class ImportReviewViewModel : ViewModelBase
 {
@@ -151,7 +150,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The mods the chips and the search let through. Only what the list shows: a hidden mod is still imported.
+    /// The mods the chips and the search let through.
+    /// Only what the list shows: a hidden mod is still imported.
     /// </summary>
     public ObservableCollection<ReviewedModItem> ShownMods => _shownMods.Items;
 
@@ -319,8 +319,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether some mods are ready, the review was shown while connected to the mod server, and the upload has not
-    /// started yet.
+    /// Whether some mods are ready, the review was shown while connected to the mod server, and the upload has not started yet.
     /// </summary>
     public bool CanUpload
     {
@@ -353,8 +352,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public bool HasTakenNamesNote => _takenNamesNote is not null;
 
     /// <summary>
-    /// How far the previews created from the bundles are ("Extracting previews: 3 of 10"), while they are created; null
-    /// otherwise.
+    /// How far the previews created from the bundles are ("Extracting previews: 3 of 10"), while they are created; null otherwise.
     /// </summary>
     public string? CreatingPreviewsText
     {
@@ -404,8 +402,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand OpenSourceDirectoryCommand { get; }
 
     /// <summary>
-    /// Read the chosen mod's directory again and, once the user has seen which mods that removes and adds, put the new
-    /// mods in the place of every mod from it.
+    /// Read the chosen mod's directory again and, once the user has seen which mods that removes and adds, put the new mods in the place of every mod from it.
     /// </summary>
     public ICommand ReimportCommand { get; }
 
@@ -415,8 +412,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand MarkAllCheckedCommand { get; }
 
     /// <summary>
-    /// Upload the mods that are ready, in the background, and go back to the import's start; the progress window shows
-    /// how far it is, and the start says how it ended.
+    /// Upload the mods that are ready, in the background, and go back to the import's start; the progress window shows how far it is, and the start says how it ended.
     /// </summary>
     public ICommand UploadCommand { get; }
 
@@ -426,8 +422,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand CancelCommand { get; }
 
     /// <summary>
-    /// Create the small pictures of the review's previews in the background, as large as it is given (in pixels), once
-    /// per review: when the page shows, which knows how large it shows them.
+    /// Create the small pictures of the review's previews in the background, as large as it is given (in pixels), once per review: when the page shows, which knows how
+    ///  large it shows them.
     /// </summary>
     public ICommand CreateThumbnailsCommand { get; }
 
@@ -489,9 +485,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the review with the <paramref name="plan"/> the importer created for <paramref name="sourcePath"/>, before it is
-    /// shown. Each proposed mod gets one reviewed mod for as long as the review shows: its edits go into the proposal's
-    /// draft.
+    /// Fill the review with the <paramref name="plan"/> the importer created for <paramref name="sourcePath"/>, before it is shown.
+    /// Each proposed mod gets one reviewed mod for as long as the review shows: its edits go into the proposal's draft.
     /// </summary>
     public void Show(string sourcePath, ImportPlan plan)
     {
@@ -501,9 +496,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the review with <paramref name="mods"/> that were reviewed before, with their edits and why their last upload
-    /// failed, before it is shown: the mods that were not uploaded, checked again. <paramref name="title"/> takes the
-    /// place of the path they were read from; nothing was left out by an importer this time.
+    /// Fill the review with <paramref name="mods"/> that were reviewed before, with their edits and why their last upload failed, before it is shown: the mods that
+    ///  were not uploaded, checked again.
+    /// <paramref name="title"/> takes the place of the path they were read from; nothing was left out by an importer this time.
     /// </summary>
     public void ShowAgain(string title, IReadOnlyList<(ReviewedMod Mod, string LastFailure)> mods)
     {
@@ -522,7 +517,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ShowMods(title, items, []);
     }
 
-    // Shown as the library shows its mods: by name, ignoring letter case. A rename does not move a mod.
+    // Shown as the library shows its mods: by name, ignoring letter case.
+    // A rename does not move a mod.
     private List<ReviewedModItem> CreateItems(ImportPlan plan)
     {
         IEnumerable<ReviewedMod> reviewedQuery =
@@ -536,8 +532,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         return CreateItems(reviewedMods, plan.Issues, new string?[reviewedMods.Count]);
     }
 
-    // The mods with what the importer did not install of them, each with the reason the importer gave (issues, none for
-    // mods reviewed again), and why their last upload failed (lastFailures, in their order, null when none did).
+    // The mods with what the importer did not install of them, each with the reason the importer gave (issues, none for mods reviewed again), and why their last
+    //  upload failed (lastFailures, in their order, null when none did).
     private List<ReviewedModItem> CreateItems(
         IReadOnlyList<ReviewedMod> mods,
         IReadOnlyList<ImportIssue> issues,
@@ -618,8 +614,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
             await _dialogService.AlertAsync(DisplayableText.Import.SourceDirectoryNotOpenedTitle, DisplayableText.Import.NotFound, DisplayableText.Common.Ok);
     }
 
-    // The directory is read first, and nothing changes until the user has seen what that removes and adds. The upload waits
-    // meanwhile, and a review that was left or replaced by then is not touched.
+    // The directory is read first, and nothing changes until the user has seen what that removes and adds.
+    // The upload waits meanwhile, and a review that was left or replaced by then is not touched.
     private async Task ReimportAsync()
     {
         string? directory = _selectedMod?.Mod.ProposedMod.ReimportDirectoryPath;
@@ -756,8 +752,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsExcludedShown));
     }
 
-    // A filter the user changed moves the details along, unless they show what was left out. A mod that only moved out of
-    // the list by an edit stays in the details: see ApplyFilters.
+    // A filter the user changed moves the details along, unless they show what was left out.
+    // A mod that only moved out of the list by an edit stays in the details: see ApplyFilters.
     private void ApplyFiltersAndKeepSelectionShown()
     {
         ApplyFilters();
@@ -765,8 +761,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             SelectMod(ShownMods.FirstOrDefault());
     }
 
-    // Also after every check, as an edit can change a mod's state; the details stay on an edited mod that leaves the list,
-    // so it can be edited on and its tick taken back.
+    // Also after every check, as an edit can change a mod's state; the details stay on an edited mod that leaves the list, so it can be edited on and its tick taken back.
     private void ApplyFilters()
     {
         string searchQuery = _searchText.Trim();
@@ -971,8 +966,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckMods();
     }
 
-    // The names of the mod server's mods and of its drafts, which it refuses for a new mod; not those of the drafts the
-    // review's mods left when their upload failed, as their uploads go on with them.
+    // The names of the mod server's mods and of its drafts, which it refuses for a new mod; not those of the drafts the review's mods left when their upload failed,
+    //  as their uploads go on with them.
     private async Task ReadTakenNamesAsync(DiscoveredApi api, HashSet<Guid> proposedModIds, int reviewNumber)
     {
         try

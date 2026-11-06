@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Api.FetchableResources.Tests;
 
 /// <summary>
-/// A fetchable resource whose content is plain text: "invalid" is not this resource, and any other text is stored when it
-/// differs from what is held. Signals each content it is given.
+/// A fetchable resource whose content is plain text: "invalid" is not this resource, and any other text is stored when it differs from what is held.
+/// Signals each content it is given.
 /// </summary>
 public sealed class FakeResource : IFetchableResource
 {

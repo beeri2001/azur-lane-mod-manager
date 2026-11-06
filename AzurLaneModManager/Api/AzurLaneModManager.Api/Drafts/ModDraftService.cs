@@ -9,10 +9,10 @@ using AzurLaneModManager.Mods.Previews;
 namespace AzurLaneModManager.Api.Drafts;
 
 /// <summary>
-/// Receives a mod from a client in steps: start a draft (the metadata and the files to expect), one request per file (and one
-/// each for the preview and the card image), then commit. The draft is kept in the catalog database, in its own tables, so
-/// it survives a restart of the Api and waits until its client commits or cancels it: drafts never expire. The files go
-/// straight into the mod's directory in the library, and the mod only exists in the catalog once the draft is committed.
+/// Receives a mod from a client in steps: start a draft (the metadata and the files to expect), one request per file (and one each for the preview and the card
+///  image), then commit.
+/// The draft is kept in the catalog database, in its own tables, so it survives a restart of the Api and waits until its client commits or cancels it: drafts never expire.
+/// The files go straight into the mod's directory in the library, and the mod only exists in the catalog once the draft is committed.
 /// </summary>
 public sealed class ModDraftService
 {
@@ -38,16 +38,15 @@ public sealed class ModDraftService
     }
 
     /// <summary>
-    /// Check the metadata and open a draft for it with <paramref name="modId"/>, the id the mod will get. The client
-    /// chooses the id, so it knows the draft also when the answer to its start never arrived, and can send the start again:
-    /// a draft with this id and name is that start's, and stays as it is. Returns whether the draft was opened now.
+    /// Check the metadata and open a draft for it with <paramref name="modId"/>, the id the mod will get.
+    /// The client chooses the id, so it knows the draft also when the answer to its start never arrived, and can send the start again: a draft with this id and name is
+    ///  that start's, and stays as it is.
+    /// Returns whether the draft was opened now.
     /// </summary>
     /// <exception cref="ModDraftException">
-    /// The id is empty, or the metadata misses a name, a category or files, names a file that is not a game path or an
-    /// unused file whose path would leave its directory, announces a file twice or a card image without a preview, or
-    /// places the preview outside its limits; the id is another draft's or a mod's
-    /// (<see cref="ModDraftRefusal.IdTaken"/>), or the name is taken by a mod or another draft
-    /// (<see cref="ModDraftRefusal.NameTaken"/>).
+    /// The id is empty, or the metadata misses a name, a category or files, names a file that is not a game path or an unused file whose path would leave its
+    ///  directory, announces a file twice or a card image without a preview, or places the preview outside its limits; the id is another draft's or a mod's
+    ///  (<see cref="ModDraftRefusal.IdTaken"/>), or the name is taken by a mod or another draft (<see cref="ModDraftRefusal.NameTaken"/>).
     /// </exception>
     public async Task<bool> StartAsync(Guid modId, ModDraftStart start, CancellationToken cancellationToken = default)
     {
@@ -79,15 +78,14 @@ public sealed class ModDraftService
     }
 
     /// <summary>
-    /// Change a draft's details to <paramref name="start"/>, checked as a start is, so a client that changed the mod since
-    /// its draft started can go on with it. The files and unused files still announced keep what arrived for them, a
-    /// newly announced one is missing until it is sent, and one no longer announced goes with what arrived for it; so do
-    /// a preview and a card image no longer announced. A new name renames the draft's directory in the library.
+    /// Change a draft's details to <paramref name="start"/>, checked as a start is, so a client that changed the mod since its draft started can go on with it.
+    /// The files and unused files still announced keep what arrived for them, a newly announced one is missing until it is sent, and one no longer announced goes with
+    ///  what arrived for it; so do a preview and a card image no longer announced.
+    /// A new name renames the draft's directory in the library.
     /// </summary>
     /// <exception cref="ModDraftException">
-    /// The details are refused as a start's are; there is no such draft; the new name is a mod's or another draft's, or
-    /// another directory has it already; a file is being received, or the draft is being committed or changed; or what
-    /// it no longer announces could not be deleted (<see cref="ModDraftRefusal.FilesInUse"/>).
+    /// The details are refused as a start's are; there is no such draft; the new name is a mod's or another draft's, or another directory has it already; a file is
+    ///  being received, or the draft is being committed or changed; or what it no longer announces could not be deleted (<see cref="ModDraftRefusal.FilesInUse"/>).
     /// </exception>
     public async Task UpdateAsync(Guid modId, ModDraftStart start, CancellationToken cancellationToken = default)
     {
@@ -160,7 +158,8 @@ public sealed class ModDraftService
         _modDraftStore.GetDraftsAsync(cancellationToken);
 
     /// <summary>
-    /// Store one of the announced files, hashing it while it is written. Sending a file again replaces it.
+    /// Store one of the announced files, hashing it while it is written.
+    /// Sending a file again replaces it.
     /// </summary>
     public async Task<ModDraftFile> SaveFileAsync(Guid modId, string targetPath, Stream content, CancellationToken cancellationToken = default)
     {
@@ -188,7 +187,8 @@ public sealed class ModDraftService
     }
 
     /// <summary>
-    /// Store one of the announced unused files, hashing it while it is written. Sending a file again replaces it.
+    /// Store one of the announced unused files, hashing it while it is written.
+    /// Sending a file again replaces it.
     /// </summary>
     /// <exception cref="ModDraftException">
     /// There is no such draft, the draft did not announce the file, or it is being committed or changed.
@@ -243,8 +243,7 @@ public sealed class ModDraftService
     /// Store the card image, when the draft announced one.
     /// </summary>
     /// <exception cref="ModDraftException">
-    /// There is no such draft, the draft did not announce a card image or the image is not a PNG or a JPEG, or it is
-    /// being committed or changed.
+    /// There is no such draft, the draft did not announce a card image or the image is not a PNG or a JPEG, or it is being committed or changed.
     /// </exception>
     public async Task SaveCardImageAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
     {
@@ -269,8 +268,7 @@ public sealed class ModDraftService
     }
 
     /// <summary>
-    /// Finish the draft: every announced file (and the preview and the card image) must have arrived, and the mod is
-    /// added to the catalog.
+    /// Finish the draft: every announced file (and the preview and the card image) must have arrived, and the mod is added to the catalog.
     /// </summary>
     public async Task<Mod> CommitAsync(Guid modId, CancellationToken cancellationToken = default)
     {
@@ -340,8 +338,7 @@ public sealed class ModDraftService
     private static ModDraftException DraftGone() =>
         new ModDraftException(ModDraftRefusal.NotFound);
 
-    // The draft store has the change already, so it stands; what could not be deleted is in the draft's edit directory,
-    // which the mod's first edit deletes before it starts.
+    // The draft store has the change already, so it stands; what could not be deleted is in the draft's edit directory, which the mod's first edit deletes before it starts.
     private void FinishFiles(AppliedModEdit appliedChange)
     {
         try
@@ -358,8 +355,8 @@ public sealed class ModDraftService
     private ModDraftActivity GetActivity(Guid modId) =>
         _activities.GetOrAdd(modId, _ => new ModDraftActivity());
 
-    // A file arriving counts as a request of its draft before it checks the claim, and a commit or a change claims before
-    // it checks for requests, so one of the two always sees the other.
+    // A file arriving counts as a request of its draft before it checks the claim, and a commit or a change claims before it checks for requests, so one of the two
+    //  always sees the other.
     private async Task<ModDraftActivity> EnterRequestAsync(Guid modId, CancellationToken cancellationToken)
     {
         await GetDraftAsync(modId, cancellationToken);
@@ -464,8 +461,7 @@ public sealed class ModDraftService
         return mod;
     }
 
-    // A draft that changes its name keeps its id; the name must still be its own (a mod's or another draft's is taken),
-    // and its directory must be free to take it.
+    // A draft that changes its name keeps its id; the name must still be its own (a mod's or another draft's is taken), and its directory must be free to take it.
     private async Task CheckNewNameAsync(ModDraft draft, string name, CancellationToken cancellationToken)
     {
         if (await _modCatalogStore.ModNameExistsAsync(name, cancellationToken) || await _modDraftStore.OtherDraftNameExistsAsync(draft.Id, name, cancellationToken))
@@ -475,9 +471,8 @@ public sealed class ModDraftService
             throw new ModDraftException(ModDraftRefusal.DirectoryTaken);
     }
 
-    // What a start (or a change of a draft's details) must hold before anything is stored: its trimmed name, its
-    // placement (the middle when none was sent, as a new mod has), its checked game paths and its unused files' checked
-    // paths.
+    // What a start (or a change of a draft's details) must hold before anything is stored: its trimmed name, its placement (the middle when none was sent, as a new
+    //  mod has), its checked game paths and its unused files' checked paths.
     private (string Name, ModPreviewPlacement Placement, List<string> FilePaths, List<string> UnusedFilePaths) CheckStart(Guid modId, ModDraftStart start)
     {
         if (modId == Guid.Empty)
@@ -503,8 +498,7 @@ public sealed class ModDraftService
         return (name, placement, CheckFilePaths(start.FilePaths), CheckUnusedFilePaths(start.UnusedFilePaths));
     }
 
-    // An unused file's path is kept with / between its directories; one that would leave the directory, or that is
-    // announced twice, is refused before anything is stored.
+    // An unused file's path is kept with / between its directories; one that would leave the directory, or that is announced twice, is refused before anything is stored.
     private List<string> CheckUnusedFilePaths(IEnumerable<string> announcedPaths)
     {
         List<string> unusedFilePaths = [];
@@ -579,8 +573,8 @@ public sealed class ModDraftService
             throw new ModDraftException(ModDraftRefusal.Incomplete, missing);
     }
 
-    // The database says what arrived; a change of the draft's details that failed halfway may have deleted some of it
-    // from the library already. The client sends the change again, which finishes it.
+    // The database says what arrived; a change of the draft's details that failed halfway may have deleted some of it from the library already.
+    // The client sends the change again, which finishes it.
     private void CheckEverythingStored(Mod mod)
     {
         IEnumerable<string> query =

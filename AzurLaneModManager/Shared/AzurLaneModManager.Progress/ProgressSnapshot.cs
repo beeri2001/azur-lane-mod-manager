@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// An operation, or one of its nested groups, as it was when the snapshot was taken. The counts are over the group's own
-/// steps and those of every nested group; a percentage is <see cref="DoneCount"/> of <see cref="TotalCount"/>.
+/// An operation, or one of its nested groups, as it was when the snapshot was taken.
+/// The counts are over the group's own steps and those of every nested group; a percentage is <see cref="DoneCount"/> of <see cref="TotalCount"/>.
 /// </summary>
 public sealed class ProgressSnapshot
 {
@@ -58,8 +58,8 @@ public sealed class ProgressSnapshot
     public IReadOnlyList<ProgressStepSnapshot> Steps { get; }
 
     /// <summary>
-    /// The step being worked on, or null when none is (before the first step and between two steps). When several are,
-    /// the first of them: the group's own steps first, then those of its nested groups, in the order they were added.
+    /// The step being worked on, or null when none is (before the first step and between two steps).
+    /// When several are, the first of them: the group's own steps first, then those of its nested groups, in the order they were added.
     /// </summary>
     public ProgressStepSnapshot? CurrentStep { get; }
 

@@ -5,15 +5,16 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The theme's choices on a settings page, with the current one selected. Choosing one remembers it and applies it at
-/// once.
+/// The theme's choices on a settings page, with the current one selected.
+/// Choosing one remembers it and applies it at once.
 /// </summary>
 public sealed class ThemeChoices
 {
     private readonly ThemeService _themeService;
 
     /// <summary>
-    /// Follow the device, light and dark, in that order. Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
+    /// Follow the device, light and dark, in that order.
+    /// Tapping one runs its <see cref="FilterChip.SelectCommand"/>.
     /// </summary>
     public IReadOnlyList<FilterChip> Chips { get; }
 

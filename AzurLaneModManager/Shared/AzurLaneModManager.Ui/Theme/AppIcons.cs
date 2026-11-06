@@ -1,9 +1,8 @@
 namespace AzurLaneModManager.Ui.Theme;
 
 /// <summary>
-/// The icons of both apps: the Lucide icon font (version 1.53.0, ISC licence, see Resources/Fonts/lucide-LICENSE.txt)
-/// and its glyphs under Lucide's own icon names. A label shows an icon with <see cref="FontFamily"/> as its font and the
-/// glyph as its text; XAML reaches both through x:Static.
+/// The icons of both apps: the Lucide icon font (version 1.53.0, ISC licence, see Resources/Fonts/lucide-LICENSE.txt) and its glyphs under Lucide's own icon names.
+/// A label shows an icon with <see cref="FontFamily"/> as its font and the glyph as its text; XAML reaches both through x:Static.
 /// </summary>
 public static class AppIcons
 {
@@ -40,7 +39,7 @@ public static class AppIcons
 
     /// <summary>
     /// Registers the icon font, which this project embeds, under <see cref="FontFamily"/>; an app passes this to
-    /// <see cref="FontsMauiAppBuilderExtensions.ConfigureFonts(MauiAppBuilder, Action{IFontCollection})"/>.
+    ///  <see cref="FontsMauiAppBuilderExtensions.ConfigureFonts(MauiAppBuilder, Action{IFontCollection})"/>.
     /// </summary>
     /// <param name="fonts">The app's fonts.</param>
     public static void Register(IFontCollection fonts) =>

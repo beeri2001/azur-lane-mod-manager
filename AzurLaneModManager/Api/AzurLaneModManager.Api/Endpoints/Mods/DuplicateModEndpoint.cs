@@ -7,9 +7,9 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.Api.Endpoints.Mods;
 
 /// <summary>
-/// Copies a mod under another name: its files and preview into a directory of the copy's own, then the copy into the
-/// catalog. When copying fails, what was copied so far is deleted and the catalog is not touched. Answers 201 with the
-/// copy.
+/// Copies a mod under another name: its files and preview into a directory of the copy's own, then the copy into the catalog.
+/// When copying fails, what was copied so far is deleted and the catalog is not touched.
+/// Answers 201 with the copy.
 /// </summary>
 public sealed class DuplicateModEndpoint : ApiEndpoint
 {
@@ -54,8 +54,7 @@ public sealed class DuplicateModEndpoint : ApiEndpoint
         return TypedResults.Created($"/mods/{copy.Id}", await modCatalogStore.GetModAsync(copy.Id, cancellationToken) ?? copy);
     }
 
-    // The same mod under a new id and name, as if it was just imported: its files and unused files are new entries with
-    // the same content.
+    // The same mod under a new id and name, as if it was just imported: its files and unused files are new entries with the same content.
     private static Mod CreateCopy(Mod mod, string name)
     {
         Guid copyId = Guid.NewGuid();

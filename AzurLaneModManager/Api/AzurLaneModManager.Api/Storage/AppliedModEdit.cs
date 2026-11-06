@@ -1,10 +1,10 @@
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// What <see cref="ModLibraryStorage.ApplyEdit"/> changed in a mod's directory: the files it moved (the mod's replaced and
-/// removed ones into a backup, the new ones into the mod) and the directory's new name. It is handed back to
-/// <see cref="ModLibraryStorage.RevertEdit"/> when the catalog cannot be changed to match, or to
-/// <see cref="ModLibraryStorage.FinishEdit"/> once it has been.
+/// What <see cref="ModLibraryStorage.ApplyEdit"/> changed in a mod's directory: the files it moved (the mod's replaced and removed ones into a backup, the new ones
+///  into the mod) and the directory's new name.
+/// It is handed back to <see cref="ModLibraryStorage.RevertEdit"/> when the catalog cannot be changed to match, or to <see cref="ModLibraryStorage.FinishEdit"/>
+///  once it has been.
 /// </summary>
 public sealed class AppliedModEdit
 {

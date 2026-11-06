@@ -3,11 +3,11 @@ using System.Runtime.CompilerServices;
 namespace AzurLaneModManager.Ui.Animations;
 
 /// <summary>
-/// An animation of one view, built fluently: the properties it moves and their targets, how long it takes, its easing,
-/// what happens just before it starts and after it finished, and optionally another tween it waits for.
-/// <see cref="Run"/> animates from where the view is now; <see cref="Complete"/> jumps to the end at once. The tween asked
-/// for last wins: running a tween replaces the one with the same name on the same view (see <see cref="Named"/>), also one
-/// that is still waiting, so a quick change of mind continues from where the view is.
+/// An animation of one view, built fluently: the properties it moves and their targets, how long it takes, its easing, what happens just before it starts and after
+///  it finished, and optionally another tween it waits for.
+/// <see cref="Run"/> animates from where the view is now; <see cref="Complete"/> jumps to the end at once.
+/// The tween asked for last wins: running a tween replaces the one with the same name on the same view (see <see cref="Named"/>), also one that is still waiting,
+///  so a quick change of mind continues from where the view is.
 /// </summary>
 public sealed class Tween
 {
@@ -63,14 +63,15 @@ public sealed class Tween
         PropertyTo(view => view.Scale, (view, value) => view.Scale = value, _ => scale);
 
     /// <summary>
-    /// Change the view's height, starting from the height it has now. Sets <see cref="VisualElement.HeightRequest"/>.
+    /// Change the view's height, starting from the height it has now.
+    /// Sets <see cref="VisualElement.HeightRequest"/>.
     /// </summary>
     public Tween HeightTo(double height) =>
         PropertyTo(view => view.Height, (view, value) => view.HeightRequest = value, _ => height);
 
     /// <summary>
-    /// Move any number of the view: <paramref name="get"/> reads where it is now, <paramref name="set"/> changes it, and
-    /// <paramref name="target"/> says where it goes, worked out when the tween starts.
+    /// Move any number of the view: <paramref name="get"/> reads where it is now, <paramref name="set"/> changes it, and <paramref name="target"/> says where it goes,
+    ///  worked out when the tween starts.
     /// </summary>
     public Tween PropertyTo(Func<View, double> get, Action<View, double> set, Func<View, double> target)
     {
@@ -91,8 +92,8 @@ public sealed class Tween
     }
 
     /// <summary>
-    /// The name of the animation on the view. Tweens with the same name replace each other; give a tween its own name when
-    /// it should run alongside another tween of the same view.
+    /// The name of the animation on the view.
+    /// Tweens with the same name replace each other; give a tween its own name when it should run alongside another tween of the same view.
     /// </summary>
     public Tween Named(string animationName)
     {
@@ -101,8 +102,8 @@ public sealed class Tween
     }
 
     /// <summary>
-    /// Wait for <paramref name="previous"/> when it is running, and start once it ended; for example a window that slides in
-    /// only after another one slid out. When <paramref name="previous"/> is not running, the tween starts at once.
+    /// Wait for <paramref name="previous"/> when it is running, and start once it ended; for example a window that slides in only after another one slid out.
+    /// When <paramref name="previous"/> is not running, the tween starts at once.
     /// </summary>
     public Tween After(Tween previous)
     {
@@ -120,8 +121,8 @@ public sealed class Tween
     }
 
     /// <summary>
-    /// Something to do once the tween reached its end, such as hiding the view. Not done when the tween is replaced
-    /// before it reached its end.
+    /// Something to do once the tween reached its end, such as hiding the view.
+    /// Not done when the tween is replaced before it reached its end.
     /// </summary>
     public Tween AfterFinish(Action<View> action)
     {
@@ -130,8 +131,8 @@ public sealed class Tween
     }
 
     /// <summary>
-    /// Animate from where the view is now, after the tween given to <see cref="After"/> when that one is running. A view
-    /// that is not on screen yet jumps to the end instead (see <see cref="Complete"/>).
+    /// Animate from where the view is now, after the tween given to <see cref="After"/> when that one is running.
+    /// A view that is not on screen yet jumps to the end instead (see <see cref="Complete"/>).
     /// </summary>
     /// <exception cref="InvalidOperationException">Not called on the app's main thread.</exception>
     public void Run()
@@ -151,8 +152,7 @@ public sealed class Tween
     }
 
     /// <summary>
-    /// Jump to the end without animating, with the actions before and after it: for a view that should show a state at
-    /// once, such as one on a page that just opened.
+    /// Jump to the end without animating, with the actions before and after it: for a view that should show a state at once, such as one on a page that just opened.
     /// </summary>
     /// <exception cref="InvalidOperationException">Not called on the app's main thread.</exception>
     public void Complete()

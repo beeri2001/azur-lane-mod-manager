@@ -10,9 +10,10 @@ using AzurLaneModManager.Mods.Drafts;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Uploads mods to the mod server in steps, as drafts: start a draft with a mod's metadata (or change a draft's), send its
-/// files and its preview, then commit it, which adds the mod to the catalog; or cancel it. Also lists the drafts that were
-/// never committed. Its steps match those of <see cref="ModEditClient"/>.
+/// Uploads mods to the mod server in steps, as drafts: start a draft with a mod's metadata (or change a draft's), send its files and its preview, then commit it,
+///  which adds the mod to the catalog; or cancel it.
+/// Also lists the drafts that were never committed.
+/// Its steps match those of <see cref="ModEditClient"/>.
 /// </summary>
 public sealed class ModDraftClient
 {
@@ -25,13 +26,13 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
-    /// Start a draft of a mod on <paramref name="api"/> with <paramref name="modId"/>, a new id the mod keeps once
-    /// committed. Knowing the id beforehand, the caller can cancel the draft also when the answer never arrived. Sending
-    /// the same start again leaves the draft as it is.
+    /// Start a draft of a mod on <paramref name="api"/> with <paramref name="modId"/>, a new id the mod keeps once committed.
+    /// Knowing the id beforehand, the caller can cancel the draft also when the answer never arrived.
+    /// Sending the same start again leaves the draft as it is.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
-    /// <see cref="ModServerRefusal.Conflict"/>: a mod with that name exists or is being drafted, or the id is taken;
-    /// <see cref="ModServerRefusal.Invalid"/>: the metadata or a file path is not valid.
+    /// <see cref="ModServerRefusal.Conflict"/>: a mod with that name exists or is being drafted, or the id is taken; <see cref="ModServerRefusal.Invalid"/>: the
+    ///  metadata or a file path is not valid.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
@@ -41,12 +42,12 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
-    /// Change the details of a draft that started already to <paramref name="start"/>, so an upload can go on with it after
-    /// the mod changed: what arrived for a file still announced stays, and what is no longer announced goes.
+    /// Change the details of a draft that started already to <paramref name="start"/>, so an upload can go on with it after the mod changed: what arrived for a file
+    ///  still announced stays, and what is no longer announced goes.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
-    /// <see cref="ModServerRefusal.Conflict"/>: a mod with the new name exists or is being drafted, or the draft is busy;
-    /// <see cref="ModServerRefusal.Invalid"/>: the metadata or a file path is not valid;
+    /// <see cref="ModServerRefusal.Conflict"/>: a mod with the new name exists or is being drafted, or the draft is busy; <see cref="ModServerRefusal.Invalid"/>: the
+    ///  metadata or a file path is not valid;
     /// <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -57,8 +58,9 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
-    /// Send one of the files the draft announced, at its game path <paramref name="targetPath"/>. Sending a file again
-    /// replaces it. Returns what the mod server stored, with the hash of what it received.
+    /// Send one of the files the draft announced, at its game path <paramref name="targetPath"/>.
+    /// Sending a file again replaces it.
+    /// Returns what the mod server stored, with the hash of what it received.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
     /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce the file;
@@ -78,7 +80,8 @@ public sealed class ModDraftClient
 
     /// <summary>
     /// Send one of the unused files the draft announced, at its path <paramref name="path"/> inside the mod's directory.
-    /// Sending a file again replaces it. Returns what the mod server stored, with the hash of what it received.
+    /// Sending a file again replaces it.
+    /// Returns what the mod server stored, with the hash of what it received.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
     /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce the file;
@@ -100,8 +103,8 @@ public sealed class ModDraftClient
     /// Send the preview image the draft announced.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
-    /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce a preview, or it is not an image the mod server
-    /// takes; <see cref="ModServerRefusal.Conflict"/>: the draft is being committed;
+    /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce a preview, or it is not an image the mod server takes;
+    ///  <see cref="ModServerRefusal.Conflict"/>: the draft is being committed;
     /// <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -115,8 +118,8 @@ public sealed class ModDraftClient
     /// Send the card image the draft announced.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
-    /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce a card image, or it is not an image the mod
-    /// server takes; <see cref="ModServerRefusal.Conflict"/>: the draft is being committed;
+    /// <see cref="ModServerRefusal.Invalid"/>: the draft did not announce a card image, or it is not an image the mod server takes;
+    ///  <see cref="ModServerRefusal.Conflict"/>: the draft is being committed;
     /// <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -127,12 +130,12 @@ public sealed class ModDraftClient
     }
 
     /// <summary>
-    /// Finish a draft whose files and preview have all arrived: the mod server adds the mod to its catalog. Returns the
-    /// new mod.
+    /// Finish a draft whose files and preview have all arrived: the mod server adds the mod to its catalog.
+    /// Returns the new mod.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
-    /// <see cref="ModServerRefusal.Conflict"/>: something announced has not arrived, a mod with that name was added in the
-    /// meantime, or the draft is busy; <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
+    /// <see cref="ModServerRefusal.Conflict"/>: something announced has not arrived, a mod with that name was added in the meantime, or the draft is busy;
+    ///  <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>
@@ -168,8 +171,8 @@ public sealed class ModDraftClient
     /// Give up a draft: the mod server forgets it and deletes what it received.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
-    /// <see cref="ModServerRefusal.Conflict"/>: the draft is busy receiving or committing, or what it received could not
-    /// be deleted; <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
+    /// <see cref="ModServerRefusal.Conflict"/>: the draft is busy receiving or committing, or what it received could not be deleted;
+    ///  <see cref="ModServerRefusal.NotFound"/>: there is no such draft.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>

@@ -3,10 +3,11 @@ using System.Windows.Input;
 namespace AzurLaneModManager.DesktopApp.Gestures;
 
 /// <summary>
-/// The mouse wheel turned over the view it belongs to. It goes in a view's GestureRecognizers as a
-/// <see cref="TapGestureRecognizer"/> does, and runs <see cref="Command"/> with how far the wheel turned, in notches (a
-/// <see cref="double"/>: a precise touchpad turns parts of one), away from the user positive. The turn does not scroll
-/// what the view is in. MAUI does not know it: <see cref="GestureListener"/> makes it work.
+/// The mouse wheel turned over the view it belongs to.
+/// It goes in a view's GestureRecognizers as a <see cref="TapGestureRecognizer"/> does, and runs <see cref="Command"/> with how far the wheel turned, in notches (a
+///  <see cref="double"/>: a precise touchpad turns parts of one), away from the user positive.
+/// The turn does not scroll what the view is in.
+/// MAUI does not know it: <see cref="GestureListener"/> makes it work.
 /// </summary>
 public sealed class WheelGestureRecognizer : GestureRecognizer
 {

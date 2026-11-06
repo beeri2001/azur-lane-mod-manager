@@ -6,9 +6,9 @@ using AzurLaneModManager.Api.Endpoints.StaleDirectories;
 namespace AzurLaneModManager.Api.Endpoints;
 
 /// <summary>
-/// The catalog's endpoints: the read side used by the phone and the desktop app, the draft (upload), edit, duplicate and
-/// delete side used by the desktop app, and the stale-directory cleanup. Each endpoint is a class of its own; this is the one place that lists them
-/// and maps them, by hand for now.
+/// The catalog's endpoints: the read side used by the phone and the desktop app, the draft (upload), edit, duplicate and delete side used by the desktop app, and
+///  the stale-directory cleanup.
+/// Each endpoint is a class of its own; this is the one place that lists them and maps them, by hand for now.
 /// </summary>
 public static class ModEndpoints
 {

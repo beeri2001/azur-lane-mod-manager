@@ -3,8 +3,7 @@ using AzurLaneModManager.Api.Edits;
 namespace AzurLaneModManager.Api.Endpoints.Edits;
 
 /// <summary>
-/// An endpoint that hands a request to <see cref="ModEditService"/>, and answers a refused one with the HTTP status for
-/// its reason.
+/// An endpoint that hands a request to <see cref="ModEditService"/>, and answers a refused one with the HTTP status for its reason.
 /// </summary>
 public abstract class ModEditEndpoint : ApiEndpoint
 {
@@ -36,8 +35,8 @@ public abstract class ModEditEndpoint : ApiEndpoint
     };
 
     /// <summary>
-    /// The answer to a refused request: the status for its reason, without a text (clients go by the status), and what
-    /// is missing (<see cref="ModEditException.MissingPaths"/>) as a list named "missing" when something is.
+    /// The answer to a refused request: the status for its reason, without a text (clients go by the status), and what is missing
+    ///  (<see cref="ModEditException.MissingPaths"/>) as a list named "missing" when something is.
     /// </summary>
     protected static IResult Refuse(ModEditException exception)
     {

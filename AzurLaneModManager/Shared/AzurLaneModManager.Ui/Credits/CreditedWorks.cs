@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Ui.Credits;
 
 /// <summary>
-/// The works of others this app uses and credits (one of the lists in <see cref="ThirdPartyCredits"/>); each app
-/// registers its own.
+/// The works of others this app uses and credits (one of the lists in <see cref="ThirdPartyCredits"/>); each app registers its own.
 /// </summary>
 public sealed class CreditedWorks
 {

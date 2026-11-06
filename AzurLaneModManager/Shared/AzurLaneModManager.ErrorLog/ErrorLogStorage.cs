@@ -22,8 +22,7 @@ public sealed class ErrorLogStorage
     }
 
     /// <summary>
-    /// Append <paramref name="entry"/> to the file of <paramref name="date"/>, creating the directory and the file when
-    /// they are missing.
+    /// Append <paramref name="entry"/> to the file of <paramref name="date"/>, creating the directory and the file when they are missing.
     /// </summary>
     /// <exception cref="IOException">The directory or the file could not be written.</exception>
     /// <exception cref="UnauthorizedAccessException">The directory or the file may not be written.</exception>

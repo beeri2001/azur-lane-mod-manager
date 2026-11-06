@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.MobileApp.ModSync;
 
 /// <summary>
-/// Where the sync with the Api stands: its state and how it ended. Its progress is in the progress service, as the
-/// operation <see cref="ModSyncProgressKind.Sync"/>.
+/// Where the sync with the Api stands: its state and how it ended.
+/// Its progress is in the progress service, as the operation <see cref="ModSyncProgressKind.Sync"/>.
 /// </summary>
 public sealed class ModSyncStatus
 {

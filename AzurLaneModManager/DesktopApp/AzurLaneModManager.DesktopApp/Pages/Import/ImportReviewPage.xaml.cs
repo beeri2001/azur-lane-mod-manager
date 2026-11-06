@@ -18,8 +18,7 @@ public partial class ImportReviewPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control;
-    // it goes back to the search, for the next ship.
+    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control; it goes back to the search, for the next ship.
     private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
         ShipSearchEntry.Focus();
 

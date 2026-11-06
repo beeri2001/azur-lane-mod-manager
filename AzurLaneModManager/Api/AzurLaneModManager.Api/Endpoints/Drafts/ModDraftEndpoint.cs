@@ -3,8 +3,7 @@ using AzurLaneModManager.Api.Drafts;
 namespace AzurLaneModManager.Api.Endpoints.Drafts;
 
 /// <summary>
-/// An endpoint that hands a request to <see cref="ModDraftService"/>, and answers a refused one with the HTTP status for
-/// its reason.
+/// An endpoint that hands a request to <see cref="ModDraftService"/>, and answers a refused one with the HTTP status for its reason.
 /// </summary>
 public abstract class ModDraftEndpoint : ApiEndpoint
 {
@@ -34,8 +33,8 @@ public abstract class ModDraftEndpoint : ApiEndpoint
     };
 
     /// <summary>
-    /// The answer to a refused request: the status for its reason, without a text (clients go by the status), and what
-    /// is missing (<see cref="ModDraftException.MissingPaths"/>) as a list named "missing" when something is.
+    /// The answer to a refused request: the status for its reason, without a text (clients go by the status), and what is missing
+    ///  (<see cref="ModDraftException.MissingPaths"/>) as a list named "missing" when something is.
     /// </summary>
     protected static IResult Refuse(ModDraftException exception)
     {

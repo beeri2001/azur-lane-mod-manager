@@ -11,9 +11,8 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The details of one mod: what the catalog knows about it, its state with a button to install or uninstall it, and,
-/// when something stopped that, what the problem is. When the problem is that other installed mods use the same game
-/// files, the page offers to replace them.
+/// The details of one mod: what the catalog knows about it, its state with a button to install or uninstall it, and, when something stopped that, what the problem is.
+/// When the problem is that other installed mods use the same game files, the page offers to replace them.
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
@@ -134,7 +133,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the list of game files shows under the files row. Closed each time a mod is shown.
+    /// Whether the list of game files shows under the files row.
+    /// Closed each time a mod is shown.
     /// </summary>
     public bool IsFileListOpen
     {
@@ -143,25 +143,23 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the page offers to replace the installed mods that are in the way. While it does, the plain install
-    /// button is left out: installing needs that answer first.
+    /// Whether the page offers to replace the installed mods that are in the way.
+    /// While it does, the plain install button is left out: installing needs that answer first.
     /// </summary>
     public bool CanReplace => _conflicts.Count > 0;
 
     public bool IsInstallButtonVisible => _conflicts.Count == 0;
 
     /// <summary>
-    /// "Uninstall" for an installed mod, "Update" for one that changed since it was installed, "Install" for every other
-    /// state.
+    /// "Uninstall" for an installed mod, "Update" for one that changed since it was installed, "Install" for every other state.
     /// </summary>
     public string InstallButtonText => _item is null
         ? DisplayableText.ModDetails.Install
         : InstallButtonTextsByStatus.GetValueOrDefault(_item.Status, DisplayableText.ModDetails.Install);
 
     /// <summary>
-    /// Whether the page has a separate uninstall button: only for a mod that changed since it was installed, whose install
-    /// button updates it. It stays while the page offers to replace other mods, as an update that is in their way can
-    /// still be taken out.
+    /// Whether the page has a separate uninstall button: only for a mod that changed since it was installed, whose install button updates it.
+    /// It stays while the page offers to replace other mods, as an update that is in their way can still be taken out.
     /// </summary>
     public bool IsUninstallButtonVisible => _item is not null && _item.Status == ModListStatus.InstalledOutdated;
 
@@ -172,14 +170,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Install the mod, or uninstall it when it is installed. Cannot run while the mod is being installed or
-    /// uninstalled, or while Azur Lane is not installed.
+    /// Install the mod, or uninstall it when it is installed.
+    /// Cannot run while the mod is being installed or uninstalled, or while Azur Lane is not installed.
     /// </summary>
     public ICommand ToggleInstallCommand => _toggleInstallCommand;
 
     /// <summary>
-    /// Uninstall the mod, next to the update of a mod that changed since it was installed. Cannot run while the mod is
-    /// being installed or uninstalled, or while Azur Lane is not installed.
+    /// Uninstall the mod, next to the update of a mod that changed since it was installed.
+    /// Cannot run while the mod is being installed or uninstalled, or while Azur Lane is not installed.
     /// </summary>
     public ICommand UninstallCommand => _uninstallCommand;
 
@@ -215,7 +213,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the page with a mod, before it is shown. <paramref name="problem"/> is null when there is none.
+    /// Fill the page with a mod, before it is shown.
+    /// <paramref name="problem"/> is null when there is none.
     /// </summary>
     public void Show(ModListItem item, ModInstallProblem? problem)
     {

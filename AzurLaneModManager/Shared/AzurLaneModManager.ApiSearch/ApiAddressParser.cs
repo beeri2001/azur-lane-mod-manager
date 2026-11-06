@@ -4,8 +4,8 @@ using AzurLaneModManager.ApiContract.Discovery;
 namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
-/// Reads an address of the Api typed in by the user, for networks where the apps cannot find it by themselves:
-/// "192.168.1.20", "192.168.1.20:5050", "raspberrypi.local" or "http://192.168.1.20:5050".
+/// Reads an address of the Api typed in by the user, for networks where the apps cannot find it by themselves: "192.168.1.20", "192.168.1.20:5050",
+///  "raspberrypi.local" or "http://192.168.1.20:5050".
 /// </summary>
 public sealed class ApiAddressParser
 {
@@ -13,7 +13,8 @@ public sealed class ApiAddressParser
 
     /// <summary>
     /// The Api's base address for the typed <paramref name="address"/>: http only, and on
-    /// <see cref="ApiDiscovery.DefaultPort"/> when no port is typed. Returns whether the text is such an address.
+    /// <see cref="ApiDiscovery.DefaultPort"/> when no port is typed.
+    /// Returns whether the text is such an address.
     /// </summary>
     public bool TryParse(string address, [NotNullWhen(true)] out Uri? baseUri)
     {
@@ -29,9 +30,9 @@ public sealed class ApiAddressParser
         if (!Uri.TryCreate(text, UriKind.Absolute, out Uri? parsed) || parsed.Scheme != Uri.UriSchemeHttp)
             return false;
 
-        // Without a typed port the default one is used (an http address would otherwise mean port 80). Uri does not say
-        // whether a port was typed, so the part between the scheme and the path is read: after the user name and
-        // password (before an "@"), and after an IPv6 address's closing bracket.
+        // Without a typed port the default one is used (an http address would otherwise mean port 80).
+        // Uri does not say whether a port was typed, so the part between the scheme and the path is read: after the user name and password (before an "@"), and after an
+        //  IPv6 address's closing bracket.
         string authority = text[(text.IndexOf(SchemeSeparator, StringComparison.Ordinal) + SchemeSeparator.Length)..];
         int pathStart = authority.IndexOfAny(['/', '?', '#']);
         if (pathStart >= 0)

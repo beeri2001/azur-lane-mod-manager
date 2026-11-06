@@ -1,9 +1,8 @@
 namespace AzurLaneModManager.ApiContract.Requests.Drafts;
 
 /// <summary>
-/// Finish a draft: the Api checks that every announced file (and the preview, when announced) has arrived, and adds the
-/// mod to the catalog. It answers 201 with the new <see cref="AzurLaneModManager.Mods.Mod"/>, or 409 with what is missing
-/// (or when a mod with that name appeared in the meantime).
+/// Finish a draft: the Api checks that every announced file (and the preview, when announced) has arrived, and adds the mod to the catalog.
+/// It answers 201 with the new <see cref="AzurLaneModManager.Mods.Mod"/>, or 409 with what is missing (or when a mod with that name appeared in the meantime).
 /// </summary>
 public sealed class CommitModDraftRequest : ApiRequest
 {

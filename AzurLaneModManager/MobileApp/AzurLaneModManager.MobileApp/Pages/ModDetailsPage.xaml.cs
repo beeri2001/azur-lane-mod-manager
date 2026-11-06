@@ -11,15 +11,14 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.MobileApp.Pages;
 
 /// <summary>
-/// The details of a mod, over its preview image as the page's background: the head (name, state, install button) and
-/// the cards under each other in portrait, and next to each other in landscape.
+/// The details of a mod, over its preview image as the page's background: the head (name, state, install button) and the cards under each other in portrait, and
+///  next to each other in landscape.
 /// </summary>
 public partial class ModDetailsPage : ContentPage
 {
     // How much of the page's height at least stays free for the image in portrait, before the head starts.
     private const double PortraitImageShare = 0.35;
-    // The band of the page the image may use in landscape, as shares of the page's width: it starts a little in from
-    // the left edge and ends where the cards begin.
+    // The band of the page the image may use in landscape, as shares of the page's width: it starts a little in from the left edge and ends where the cards begin.
     private const double LandscapeBandStartShare = 0.10;
     private const double LandscapeBandWidthShare = 0.56;
 
@@ -92,8 +91,8 @@ public partial class ModDetailsPage : ContentPage
         ShowLayoutForSize();
     }
 
-    // A preview that is loaded already shows at once; one that is still loading fades in when it is. A changed zoom comes
-    // with a new revision of the mod, whose preview is downloaded again, so it is set with the preview.
+    // A preview that is loaded already shows at once; one that is still loading fades in when it is.
+    // A changed zoom comes with a new revision of the mod, whose preview is downloaded again, so it is set with the preview.
     private void ShowPreview()
     {
         PreviewImage.Scale = _viewModel.Item?.Mod.PreviewPlacement.DetailsZoom ?? ModPreviewPlacement.MinimumZoom;
@@ -161,9 +160,9 @@ public partial class ModDetailsPage : ContentPage
             imageView.SetImageBitmap(_preview);
     }
 
-    // The page is dark in both themes and lies under the status bar, so the clock and the icons there are light. As a
-    // modal page it has a window of its own: the setting is made on that window, and is gone with it when the page
-    // closes. Android versions before 11 keep their own colours.
+    // The page is dark in both themes and lies under the status bar, so the clock and the icons there are light.
+    // As a modal page it has a window of its own: the setting is made on that window, and is gone with it when the page closes.
+    // Android versions before 11 keep their own colours.
     private void OnLoaded(object? sender, EventArgs eventArgs)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(30))
@@ -205,8 +204,9 @@ public partial class ModDetailsPage : ContentPage
         PreviewRightFade.IsVisible = false;
     }
 
-    // The image is always as tall as the page. An upright image is shown whole, in a frame as wide as its shape makes
-    // it at that height, in the middle of the band. An image too wide for the band fills the band and loses its sides.
+    // The image is always as tall as the page.
+    // An upright image is shown whole, in a frame as wide as its shape makes it at that height, in the middle of the band.
+    // An image too wide for the band fills the band and loses its sides.
     // A mod without a preview fills the band with its placeholder colour.
     private void ShowPreviewInBand(double pageWidth, double pageHeight)
     {
@@ -223,8 +223,7 @@ public partial class ModDetailsPage : ContentPage
         PreviewRightFade.IsVisible = true;
     }
 
-    // The shape of an image file as its width per height, read from the file's header without loading the image; null
-    // when there is no file or it is not an image.
+    // The shape of an image file as its width per height, read from the file's header without loading the image; null when there is no file or it is not an image.
     private static double? ReadWidthPerHeight(string? imagePath)
     {
         if (imagePath is null)

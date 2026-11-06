@@ -3,9 +3,8 @@ using AzurLaneModManager.Bundles.Pictures;
 namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
-/// One picture of a painting (<see cref="UnityPainting"/>): where it goes, in the painting's units with the origin at
-/// the painting's bottom-left corner, and what it shows: its texture through its mesh, whose positions are in the
-/// layer's raw size (<see cref="RawWidth"/> by <see cref="RawHeight"/>), stretched over the layer's rect.
+/// One picture of a painting (<see cref="UnityPainting"/>): where it goes, in the painting's units with the origin at the painting's bottom-left corner, and what
+///  it shows: its texture through its mesh, whose positions are in the layer's raw size (<see cref="RawWidth"/> by <see cref="RawHeight"/>), stretched over the layer's rect.
 /// </summary>
 public sealed class UnityPaintingLayer
 {

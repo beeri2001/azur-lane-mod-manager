@@ -5,9 +5,9 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Bundles.Tests;
 
 /// <summary>
-/// Puts a painting's layers together into one picture, as the game shows it: each layer's texture through its mesh,
-/// scaled into its rect, over the layers before it. The picture is as large as the textures allow (user, 2026-10-22):
-/// its most detailed layer keeps one texture pixel per pixel. The empty margins around what is drawn are left out.
+/// Puts a painting's layers together into one picture, as the game shows it: each layer's texture through its mesh, scaled into its rect, over the layers before it.
+/// The picture is as large as the textures allow (user, 2026-10-22): its most detailed layer keeps one texture pixel per pixel.
+/// The empty margins around what is drawn are left out.
 /// </summary>
 public sealed class UnityPaintingComposerTests
 {

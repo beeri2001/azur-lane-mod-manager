@@ -3,11 +3,10 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.MobileApp.ModInstall;
 
 /// <summary>
-/// Where the synced mods are kept on the phone, in the app's own storage: the same layout as the Api's library (see
-/// <see cref="ModDirectoryLayout"/>), one directory per mod with its files at their game paths relative to AssetBundles and
-/// its preview image and card image next to them. The one difference is the images' names: once shown, they carry the
-/// time they were noticed (preview.638...png, card.638...jpg, see <see cref="StampImages"/>), so a replaced image is a
-/// different file to the image cache.
+/// Where the synced mods are kept on the phone, in the app's own storage: the same layout as the Api's library (see <see cref="ModDirectoryLayout"/>), one
+///  directory per mod with its files at their game paths relative to AssetBundles and its preview image and card image next to them.
+/// The one difference is the images' names: once shown, they carry the time they were noticed (preview.638...png, card.638...jpg, see <see cref="StampImages"/>),
+///  so a replaced image is a different file to the image cache.
 /// </summary>
 public sealed class LocalModStorage
 {
@@ -36,8 +35,8 @@ public sealed class LocalModStorage
         Path.Combine(GetModDirectory(mod), _modDirectoryLayout.GetRelativeFilePath(file.TargetPath));
 
     /// <summary>
-    /// Whether every file of the mod is on the phone in full (the size the catalog says). A mod with a file whose path is
-    /// invalid is not fully present.
+    /// Whether every file of the mod is on the phone in full (the size the catalog says).
+    /// A mod with a file whose path is invalid is not fully present.
     /// </summary>
     public bool IsFullyPresent(Mod mod)
     {
@@ -64,9 +63,9 @@ public sealed class LocalModStorage
         _modDirectoryLayout.FindCardImage(GetModDirectory(mod));
 
     /// <summary>
-    /// Give a preview or a card image that was just downloaded (preview.png, card.jpg) a name with the time it was
-    /// noticed, preview.(UTC ticks).png. The phone's image cache is keyed by the file path, so a replaced image needs a
-    /// new path, or the old picture keeps showing. An image that has such a name already is left alone.
+    /// Give a preview or a card image that was just downloaded (preview.png, card.jpg) a name with the time it was noticed, preview.(UTC ticks).png.
+    /// The phone's image cache is keyed by the file path, so a replaced image needs a new path, or the old picture keeps showing.
+    /// An image that has such a name already is left alone.
     /// </summary>
     public void StampImages(Mod mod)
     {

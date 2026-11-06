@@ -22,11 +22,11 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
 /// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
-/// A click on a card opens the mod's details. Several mods can be selected (<see cref="ToggleCardCommand"/>,
-/// <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds or removes a card
-/// (<see cref="ClickCardCommand"/>), and a bar adds a tag to them, exports them (<see cref="ExportDialog"/>) or deletes
-/// them. Only cards the search and the filters show stay selected. The library reads the mod server again each time it
-/// shows, and when the search for the mod server ends.
+/// A click on a card opens the mod's details.
+/// Several mods can be selected (<see cref="ToggleCardCommand"/>, <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds
+///  or removes a card (<see cref="ClickCardCommand"/>), and a bar adds a tag to them, exports them (<see cref="ExportDialog"/>) or deletes them.
+/// Only cards the search and the filters show stay selected.
+/// The library reads the mod server again each time it shows, and when the search for the mod server ends.
 /// </summary>
 public sealed class ModLibraryViewModel : ViewModelBase
 {
@@ -79,8 +79,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public ModFilters Filters { get; }
 
     /// <summary>
-    /// What to show instead of the cards when there are none: still loading, not connected, reading failed, no mods at
-    /// all, or no mods matching the filters.
+    /// What to show instead of the cards when there are none: still loading, not connected, reading failed, no mods at all, or no mods matching the filters.
     /// </summary>
     public string EmptyText
     {
@@ -98,9 +97,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the search for the mod server ended without finding it, or found one of another version, so the library
-    /// cannot be read: the page says so (<see cref="NotConnectedTitle"/>, <see cref="NotConnectedHint"/>) with a way to
-    /// search again (<see cref="SearchAgainCommand"/>), instead of <see cref="EmptyText"/>.
+    /// Whether the search for the mod server ended without finding it, or found one of another version, so the library cannot be read: the page says so
+    ///  (<see cref="NotConnectedTitle"/>, <see cref="NotConnectedHint"/>) with a way to search again (<see cref="SearchAgainCommand"/>), instead of <see cref="EmptyText"/>.
     /// </summary>
     public bool IsNotConnected
     {
@@ -134,8 +132,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public ICommand LoadCommand { get; }
 
     /// <summary>
-    /// A plain click on the card it is given: it opens the mod's details, or, while cards are selected, selects or
-    /// deselects the card.
+    /// A plain click on the card it is given: it opens the mod's details, or, while cards are selected, selects or deselects the card.
     /// </summary>
     public ICommand ClickCardCommand { get; }
 
@@ -145,8 +142,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public ICommand ToggleCardCommand { get; }
 
     /// <summary>
-    /// Select the cards from the last one selected or deselected by a click up to the one it is given, and deselect the
-    /// others (Shift+click, as in Windows' Explorer).
+    /// Select the cards from the last one selected or deselected by a click up to the one it is given, and deselect the others (Shift+click, as in Windows' Explorer).
     /// </summary>
     public ICommand SelectRangeCommand { get; }
 
@@ -158,8 +154,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public ICommand OpenImportCommand { get; }
 
     /// <summary>
-    /// Whether any card is selected: the selection bar shows instead of the title, and a click on a card selects or
-    /// deselects it.
+    /// Whether any card is selected: the selection bar shows instead of the title, and a click on a card selects or deselects it.
     /// </summary>
     public bool IsSelecting => _selectedCount > 0;
 
@@ -289,8 +284,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        // Loads can follow each other closely (the page shows as the mod server is found); one after the other, the last
-        // read wins.
+        // Loads can follow each other closely (the page shows as the mod server is found); one after the other, the last read wins.
         await _loadLock.WaitAsync();
         try
         {
@@ -311,7 +305,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
             await OpenModAsync(card);
     }
 
-    // Selects the card, or deselects it when it is selected. A Shift+click selects from it.
+    // Selects the card, or deselects it when it is selected.
+    // A Shift+click selects from it.
     private void ToggleSelection(ModCard card)
     {
         if (_isBusy)
@@ -322,8 +317,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OnSelectionChanged();
     }
 
-    // A long press: selects the card, which starts selecting; a selected card stays selected. A Shift+click selects from
-    // it.
+    // A long press: selects the card, which starts selecting; a selected card stays selected.
+    // A Shift+click selects from it.
     private void Select(ModCard card)
     {
         if (_isBusy)
@@ -334,8 +329,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OnSelectionChanged();
     }
 
-    // Selects the cards from the last one clicked to select or deselect up to this one, in the order they are shown, and
-    // deselects the others, as in Windows' Explorer. Without such a card, only this one is selected.
+    // Selects the cards from the last one clicked to select or deselect up to this one, in the order they are shown, and deselects the others, as in Windows' Explorer.
+    // Without such a card, only this one is selected.
     private void SelectRange(ModCard card)
     {
         if (_isBusy)
@@ -365,8 +360,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
-            // While the mod server is looked for, the search's end loads the library again: until then the cards that
-            // show stay, or the library says it is still loading.
+            // While the mod server is looked for, the search's end loads the library again: until then the cards that show stay, or the library says it is still loading.
             ApiDiscoveryState state = _discovery.State;
             bool isSearching = state is not (ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion);
             if (isSearching && _allCards.Count > 0)
@@ -454,8 +448,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
             return;
         }
 
-        // The card image is the card's part of the preview, made small; a mod without one yet shows its whole preview,
-        // which the card crops the same way.
+        // The card image is the card's part of the preview, made small; a mod without one yet shows its whole preview, which the card crops the same way.
         Uri previewUri = card.Mod.HasCardImage ? _modCatalogClient.GetCardImageUri(api, card.Mod) : _modCatalogClient.GetPreviewUri(api, card.Mod);
         if (_previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri)
             return;
@@ -510,8 +503,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         KeepSelectionToShownCards();
     }
 
-    // A card the search or the filters hide, or whose mod is gone, is no longer selected: the bar acts only on what is
-    // shown.
+    // A card the search or the filters hide, or whose mod is gone, is no longer selected: the bar acts only on what is shown.
     private void KeepSelectionToShownCards()
     {
         HashSet<ModCard> shownCards = Cards.ToHashSet();
@@ -699,8 +691,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private Task OnModsDeleted(ModsDeleted deletion) =>
         LoadAsync();
 
-    // Every change: a search that starts again turns "not connected" into "loading", while cards that show stay until
-    // the mod server is found or not.
+    // Every change: a search that starts again turns "not connected" into "loading", while cards that show stay until the mod server is found or not.
     private Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         LoadAsync();
 

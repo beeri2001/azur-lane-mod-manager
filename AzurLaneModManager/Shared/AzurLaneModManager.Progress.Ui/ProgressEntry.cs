@@ -45,8 +45,7 @@ public sealed class ProgressEntry : ObservableObject
     public bool HasCount => _countText is not null;
 
     /// <summary>
-    /// What the job works on right now ("Downloading Belfast · Maid"), "Done" once it is done, or null before it said
-    /// anything.
+    /// What the job works on right now ("Downloading Belfast · Maid"), "Done" once it is done, or null before it said anything.
     /// </summary>
     public string? DetailText
     {
@@ -111,13 +110,14 @@ public sealed class ProgressEntry : ObservableObject
     }
 
     /// <summary>
-    /// The job ended: show it as done. The window does not know whether it succeeded; the page that started it says so.
+    /// The job ended: show it as done.
+    /// The window does not know whether it succeeded; the page that started it says so.
     /// </summary>
     public void MarkFinished()
     {
         IsFinished = true;
-        // "Done" shows once: on the line under the bar when it was showing, and the count keeps its last value ("216 of 216
-        // files"); a job that never had a line does not get one now, so its count says it instead.
+        // "Done" shows once: on the line under the bar when it was showing, and the count keeps its last value ("216 of 216 files"); a job that never had a line does not
+        //  get one now, so its count says it instead.
         if (_detailText is not null)
             DetailText = DisplayableText.Progress.Done;
         else
@@ -129,8 +129,8 @@ public sealed class ProgressEntry : ObservableObject
     public void MarkLeaving() =>
         IsLeaving = true;
 
-    // Between two steps there is nothing new to say, so the line keeps its last text. Otherwise it follows every step,
-    // however quickly they go: that shows how fast the job goes through them.
+    // Between two steps there is nothing new to say, so the line keeps its last text.
+    // Otherwise it follows every step, however quickly they go: that shows how fast the job goes through them.
     private void ShowDetail(string? detailText)
     {
         if (detailText is null || _isFinished)

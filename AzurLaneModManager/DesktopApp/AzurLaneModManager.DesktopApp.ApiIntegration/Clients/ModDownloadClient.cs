@@ -5,8 +5,7 @@ using AzurLaneModManager.ApiSearch;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Downloads a mod's game files, unused files and preview from the mod server onto this PC (the export), streaming each
-/// into a file without holding it in memory.
+/// Downloads a mod's game files, unused files and preview from the mod server onto this PC (the export), streaming each into a file without holding it in memory.
 /// </summary>
 public sealed class ModDownloadClient
 {
@@ -22,8 +21,8 @@ public sealed class ModDownloadClient
 
     /// <summary>
     /// Write the game file <paramref name="fileId"/> of the mod <paramref name="modId"/> into
-    /// <paramref name="destination"/>. Returns the SHA-256 of what was written, as lowercase hex, to compare with the
-    /// catalog's.
+    /// <paramref name="destination"/>.
+    /// Returns the SHA-256 of what was written, as lowercase hex, to compare with the catalog's.
     /// </summary>
     /// <exception cref="ModServerRefusedException"><see cref="ModServerRefusal.NotFound"/>: no such mod or file.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -37,9 +36,8 @@ public sealed class ModDownloadClient
     }
 
     /// <summary>
-    /// Write the unused file <paramref name="fileId"/> of the mod <paramref name="modId"/> into
-    /// <paramref name="destination"/>. Returns the SHA-256 of what was written, as lowercase hex, to compare with the
-    /// catalog's.
+    /// Write the unused file <paramref name="fileId"/> of the mod <paramref name="modId"/> into <paramref name="destination"/>.
+    /// Returns the SHA-256 of what was written, as lowercase hex, to compare with the catalog's.
     /// </summary>
     /// <exception cref="ModServerRefusedException"><see cref="ModServerRefusal.NotFound"/>: no such mod or unused file.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -53,8 +51,8 @@ public sealed class ModDownloadClient
     }
 
     /// <summary>
-    /// Write the preview image of the mod <paramref name="modId"/> into <paramref name="destination"/>. Returns the
-    /// image's content type as the mod server sent it ("image/png"), or null when it sent none.
+    /// Write the preview image of the mod <paramref name="modId"/> into <paramref name="destination"/>.
+    /// Returns the image's content type as the mod server sent it ("image/png"), or null when it sent none.
     /// </summary>
     /// <exception cref="ModServerRefusedException"><see cref="ModServerRefusal.NotFound"/>: no such mod, or it has no preview.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -68,8 +66,8 @@ public sealed class ModDownloadClient
         return response.Content.Headers.ContentType?.MediaType;
     }
 
-    // The client's timeout ends with the answer's headers; a mod server that stops sending partway through the content
-    // is given up on after the read timeout, counted from the last data that came.
+    // The client's timeout ends with the answer's headers; a mod server that stops sending partway through the content is given up on after the read timeout, counted
+    //  from the last data that came.
     private static async Task<string> CopyAsync(HttpResponseMessage response, Stream destination, CancellationToken cancellationToken)
     {
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

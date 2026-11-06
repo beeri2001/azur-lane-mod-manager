@@ -6,10 +6,9 @@ using AzurLaneModManager.Mods.Previews;
 namespace AzurLaneModManager.Mods.MetadataFiles;
 
 /// <summary>
-/// Reads a mod's metadata file (<see cref="ModMetadataFile"/>) and checks it against the directory it lies in: a known
-/// format version, a placement within its limits, game paths that are game paths, each listed once, each file there with
-/// the size and the hash the file says, and the named preview there. The details themselves are checked by the import
-/// review, as any proposed mod's are.
+/// Reads a mod's metadata file (<see cref="ModMetadataFile"/>) and checks it against the directory it lies in: a known format version, a placement within its
+///  limits, game paths that are game paths, each listed once, each file there with the size and the hash the file says, and the named preview there.
+/// The details themselves are checked by the import review, as any proposed mod's are.
 /// </summary>
 public sealed class ModMetadataFileReader
 {
@@ -30,9 +29,9 @@ public sealed class ModMetadataFileReader
         File.Exists(Path.Combine(directory, ModMetadataFile.FileName));
 
     /// <summary>
-    /// Read the metadata file in <paramref name="modDirectory"/> and check the directory against it. Each game file is
-    /// read in full for its hash. The file comes back with its game paths as the catalog writes them, its hashes in
-    /// lowercase, and no null in its lists.
+    /// Read the metadata file in <paramref name="modDirectory"/> and check the directory against it.
+    /// Each game file is read in full for its hash.
+    /// The file comes back with its game paths as the catalog writes them, its hashes in lowercase, and no null in its lists.
     /// </summary>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public ModMetadataFileReading Read(string modDirectory, CancellationToken cancellationToken)
@@ -63,8 +62,8 @@ public sealed class ModMetadataFileReader
         return new ModMetadataFileReading(file, issues);
     }
 
-    // The version is read first: a file of another version may have other fields, which would not be read right. Null for
-    // a version this build does not know.
+    // The version is read first: a file of another version may have other fields, which would not be read right.
+    // Null for a version this build does not know.
     private static ModMetadataFile? ReadFile(string path)
     {
         using FileStream stream = File.OpenRead(path);
@@ -82,8 +81,8 @@ public sealed class ModMetadataFileReader
         ModMetadataFile file = document.RootElement.Deserialize<ModMetadataFile>(ModMetadataFile.JsonOptions)
             ?? throw new JsonException("The file is empty.");
 
-        // A null in the file where a list or a text belongs is read as empty, so nothing after this meets a null. A ship
-        // listed twice is the mod's ship once.
+        // A null in the file where a list or a text belongs is read as empty, so nothing after this meets a null.
+        // A ship listed twice is the mod's ship once.
         file.Name ??= string.Empty;
         file.Description ??= string.Empty;
         file.Category ??= string.Empty;
@@ -99,8 +98,8 @@ public sealed class ModMetadataFileReader
         return file;
     }
 
-    // Each game path is given back as the catalog writes it ("AssetBundles/live2d/x"), and each hash in lowercase, so a
-    // path written another way ("live2d\x") is the same file, and is found when it is listed twice.
+    // Each game path is given back as the catalog writes it ("AssetBundles/live2d/x"), and each hash in lowercase, so a path written another way ("live2d\x") is the
+    //  same file, and is found when it is listed twice.
     private void CheckFiles(string modDirectory, ModMetadataFile file, List<ModMetadataFileIssue> issues, CancellationToken cancellationToken)
     {
         if (file.Files.Count == 0)
@@ -143,8 +142,7 @@ public sealed class ModMetadataFileReader
         }
     }
 
-    // What is wrong with one listed file, at its place in the directory, or null when it is there as the metadata file
-    // says.
+    // What is wrong with one listed file, at its place in the directory, or null when it is there as the metadata file says.
     private static ModMetadataFileProblem? CheckFile(string modDirectory, string relativePath, ModMetadataFileEntry entry, CancellationToken cancellationToken)
     {
         FileInfo fileInfo;
@@ -174,8 +172,8 @@ public sealed class ModMetadataFileReader
         }
     }
 
-    // Only the paths: an unused file is never installed, so one missing or changed since the export is taken as the
-    // directory has it. Each path is given back with "/" between its directories, and each hash in lowercase.
+    // Only the paths: an unused file is never installed, so one missing or changed since the export is taken as the directory has it.
+    // Each path is given back with "/" between its directories, and each hash in lowercase.
     private void CheckUnusedFiles(ModMetadataFile file, List<ModMetadataFileIssue> issues)
     {
         HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

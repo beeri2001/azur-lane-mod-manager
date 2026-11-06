@@ -4,8 +4,8 @@ using AzurLaneModManager.DisplayedTexts;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
-/// One row of the game files on a mod's details page: the file's game path and size, whether it is new or replaced,
-/// where on this PC its new content comes from, and what is wrong with it or odd about it.
+/// One row of the game files on a mod's details page: the file's game path and size, whether it is new or replaced, where on this PC its new content comes from,
+///  and what is wrong with it or odd about it.
 /// </summary>
 public sealed class GameFileRow
 {
@@ -45,8 +45,8 @@ public sealed class GameFileRow
     public bool HasSource => Source is not null;
 
     /// <summary>
-    /// "Named 'Downloads\renamed_icon' on this PC, but the bundle is shipyardicon/duyisibao", for a file whose name or
-    /// directory says another game path than its bundle; null otherwise.
+    /// "Named 'Downloads\renamed_icon' on this PC, but the bundle is shipyardicon/duyisibao", for a file whose name or directory says another game path than its
+    ///  bundle; null otherwise.
     /// </summary>
     public string? NameNote { get; }
 
@@ -60,8 +60,7 @@ public sealed class GameFileRow
     public bool HasProblem => Problem is not null;
 
     /// <summary>
-    /// The row of <paramref name="file"/>; <paramref name="sourceLength"/> is the size of its file on this PC, or null
-    /// when it has none or the size could not be read.
+    /// The row of <paramref name="file"/>; <paramref name="sourceLength"/> is the size of its file on this PC, or null when it has none or the size could not be read.
     /// </summary>
     public GameFileRow(EditedModFile file, long? sourceLength)
     {

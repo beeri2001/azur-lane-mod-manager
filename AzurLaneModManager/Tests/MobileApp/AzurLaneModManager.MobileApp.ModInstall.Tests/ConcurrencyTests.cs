@@ -6,8 +6,8 @@ using AzurLaneModManager.Mods.Install;
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests;
 
 /// <summary>
-/// Only operations on the same mod wait for each other (redesigned 2026-09-27): two different mods install at the same
-/// time, and the same mod's operations take turns. Every step is ordered with held writes, never with delays.
+/// Only operations on the same mod wait for each other (redesigned 2026-09-27): two different mods install at the same time, and the same mod's operations take turns.
+/// Every step is ordered with held writes, never with delays.
 /// </summary>
 public sealed class ConcurrencyTests
 {

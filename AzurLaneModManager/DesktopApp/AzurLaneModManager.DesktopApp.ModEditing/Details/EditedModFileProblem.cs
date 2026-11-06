@@ -1,9 +1,9 @@
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
-/// Why a file added to a mod cannot be one of its game files (<see cref="EditedModFile.Problem"/>); the files are not
-/// saved while the mod has one (<see cref="ModFilesProblem.UnusableFiles"/>). Either the file is no usable bundle, or it
-/// is not of the mod's type.
+/// Why a file added to a mod cannot be one of its game files (<see cref="EditedModFile.Problem"/>); the files are not saved while the mod has one
+///  (<see cref="ModFilesProblem.UnusableFiles"/>).
+/// Either the file is no usable bundle, or it is not of the mod's type.
 /// </summary>
 public enum EditedModFileProblem
 {
@@ -29,8 +29,7 @@ public enum EditedModFileProblem
     #region Not a file of the mod's type
 
     /// <summary>
-    /// The file is a game file of another type than the mod's (a login screen's in a skin, for example): a mod holds one
-    /// type.
+    /// The file is a game file of another type than the mod's (a login screen's in a skin, for example): a mod holds one type.
     /// </summary>
     OtherKind = 20,
 

@@ -10,8 +10,8 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A mod directory with a stray file of another skin (user, 2026-11-05): when some of its skins have no character
-/// texture, it stays one mod, which is invalid: the stray files have to go from its directory, outside the app.
+/// A mod directory with a stray file of another skin (user, 2026-11-05): when some of its skins have no character texture, it stays one mod, which is invalid: the
+///  stray files have to go from its directory, outside the app.
 /// </summary>
 public sealed class OtherSkinFileTests
 {

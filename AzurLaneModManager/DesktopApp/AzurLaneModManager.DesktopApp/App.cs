@@ -14,8 +14,8 @@ public class App : Application
     private const double StartWidth = 1280;
     private const double StartHeight = 800;
 
-    // The smallest size at which a mod's details still read well: the sidebar, the preview with the name, and the fields
-    // at their smallest width (ModDetailsPage) side by side.
+    // The smallest size at which a mod's details still read well: the sidebar, the preview with the name, and the fields at their smallest width (ModDetailsPage) side
+    //  by side.
     private const double MinimumWidth = 1100;
     private const double MinimumHeight = 640;
 
@@ -46,8 +46,8 @@ public class App : Application
         // The theme the user chose last time, before anything is shown.
         _themeService.Apply();
 
-        // Created only now, after the styles were added: a page created before them gets its page template afterwards, around
-        // content that then no longer receives the page's view model (the home page's tiles did nothing).
+        // Created only now, after the styles were added: a page created before them gets its page template afterwards, around content that then no longer receives the
+        //  page's view model (the home page's tiles did nothing).
         ShellPage shellPage = _services.GetRequiredService<ShellPage>();
 
         return new Window(shellPage)

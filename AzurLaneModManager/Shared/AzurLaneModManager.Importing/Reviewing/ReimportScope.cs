@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Importing.Reviewing;
 
 /// <summary>
-/// What importing a directory again replaces in a review: the mods and the issues at that directory or inside it, so also
-/// the loose bundles next to a mod's variants.
+/// What importing a directory again replaces in a review: the mods and the issues at that directory or inside it, so also the loose bundles next to a mod's variants.
 /// </summary>
 public sealed class ReimportScope
 {

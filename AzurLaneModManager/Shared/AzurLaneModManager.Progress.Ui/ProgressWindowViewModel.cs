@@ -8,9 +8,9 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>
-/// The floating progress window that every page shows: the running jobs from the <see cref="IProgressService"/>, one entry
-/// each. It appears by itself when a job starts and can be minimised to a small pill, which a new job leaves minimised. A
-/// job that ended shows as done for a moment before its entry leaves.
+/// The floating progress window that every page shows: the running jobs from the <see cref="IProgressService"/>, one entry each.
+/// It appears by itself when a job starts and can be minimised to a small pill, which a new job leaves minimised.
+/// A job that ended shows as done for a moment before its entry leaves.
 /// </summary>
 public sealed class ProgressWindowViewModel : ViewModelBase
 {
@@ -80,9 +80,9 @@ public sealed class ProgressWindowViewModel : ViewModelBase
         OnVisibilityChanged();
     }
 
-    // The end of a job comes with its last snapshot, which the service no longer lists: the entry shows how far the job
-    // got (a step finished just before the end may not have been refreshed yet), then finishes. A job that ended before
-    // the window showed it gets no entry.
+    // The end of a job comes with its last snapshot, which the service no longer lists: the entry shows how far the job got (a step finished just before the end may
+    //  not have been refreshed yet), then finishes.
+    // A job that ended before the window showed it gets no entry.
     private void OnProgressChanged(ProgressChanged progressChanged)
     {
         if (progressChanged.FinalSnapshot is not ProgressSnapshot finalSnapshot)

@@ -9,11 +9,11 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Ships;
 
 /// <summary>
-/// The ships of one mod, as the import review and the details page let the user choose them: the mod's ships as chips
-/// that can be removed (above the search box, or inside it for a mod of one ship, <see cref="IsSingleShip"/>), and under
-/// the search box the ships found for what is typed, which are chosen by tapping them or with the keyboard (Enter in the
-/// search box chooses the first). A choice follows <see cref="ModShipChooser"/>: it replaces a skin's ship and adds to
-/// any other mod's. Every change raises <see cref="Changed"/>; the owner takes <see cref="ShipIds"/> then.
+/// The ships of one mod, as the import review and the details page let the user choose them: the mod's ships as chips that can be removed (above the search box, or
+///  inside it for a mod of one ship, <see cref="IsSingleShip"/>), and under the search box the ships found for what is typed, which are chosen by tapping them or
+///  with the keyboard (Enter in the search box chooses the first).
+/// A choice follows <see cref="ModShipChooser"/>: it replaces a skin's ship and adds to any other mod's.
+/// Every change raises <see cref="Changed"/>; the owner takes <see cref="ShipIds"/> then.
 /// </summary>
 public sealed class ShipPicker : ObservableObject
 {

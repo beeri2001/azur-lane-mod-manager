@@ -3,8 +3,8 @@ using AzurLaneModManager.AzurLaneFiles;
 namespace AzurLaneModManager.Mods.Classification;
 
 /// <summary>
-/// The type of mod a game file belongs to, judged by the game directory it goes to and its name, the same for the importer
-/// and for every screen where a mod's files change: a mod only holds files of its own type.
+/// The type of mod a game file belongs to, judged by the game directory it goes to and its name, the same for the importer and for every screen where a mod's files
+///  change: a mod only holds files of its own type.
 /// </summary>
 public sealed class ModCategoryClassifier
 {
@@ -32,10 +32,9 @@ public sealed class ModCategoryClassifier
     };
 
     /// <summary>
-    /// The category (<see cref="ModConstants.Categories"/>) of a mod with the file <paramref name="fileName"/> in the game
-    /// directory <paramref name="gameDirectory"/>: a skin in a skin's directories, a login screen in the loading
-    /// backgrounds directory when its name starts with "login", else a loading screen there. Null for a file of a type the
-    /// suite does not support yet.
+    /// The category (<see cref="ModConstants.Categories"/>) of a mod with the file <paramref name="fileName"/> in the game directory <paramref name="gameDirectory"/>:
+    ///  a skin in a skin's directories, a login screen in the loading backgrounds directory when its name starts with "login", else a loading screen there.
+    /// Null for a file of a type the suite does not support yet.
     /// </summary>
     public string? Classify(string gameDirectory, string fileName)
     {
@@ -51,9 +50,8 @@ public sealed class ModCategoryClassifier
     }
 
     /// <summary>
-    /// Whether a mod of <paramref name="category"/> holds a file of <paramref name="fileCategory"/>, as
-    /// <see cref="Classify"/> says: one of its own category, and a story painting a skin's, whose files go where a skin's
-    /// go.
+    /// Whether a mod of <paramref name="category"/> holds a file of <paramref name="fileCategory"/>, as <see cref="Classify"/> says: one of its own category, and a
+    ///  story painting a skin's, whose files go where a skin's go.
     /// </summary>
     public bool CanHold(string category, string fileCategory) =>
         FileCategories.GetValueOrDefault(category, category) == fileCategory;

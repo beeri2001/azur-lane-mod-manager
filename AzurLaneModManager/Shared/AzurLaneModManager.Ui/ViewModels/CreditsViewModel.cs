@@ -7,8 +7,7 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The credits page: every work of others the app uses (<see cref="CreditedWorks"/>), with what it is used for, its
-/// licence's full text, and a link to its website.
+/// The credits page: every work of others the app uses (<see cref="CreditedWorks"/>), with what it is used for, its licence's full text, and a link to its website.
 /// </summary>
 public sealed class CreditsViewModel : ViewModelBase
 {

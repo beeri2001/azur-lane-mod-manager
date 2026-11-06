@@ -23,17 +23,18 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
-/// The details of one mod, editable: everything the catalog knows about it, its game files and its preview. The fields
-/// edit the page's own copy of the details (<see cref="EditedModDetails"/>), which is checked as the import review checks
-/// a mod (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
-/// Files can be added, each to the game path its bundle names (replacing the mod's file with that path), game files
-/// removed, unused files added and removed, and the preview replaced or removed; files and images come from Windows'
-/// pickers or are dropped on the page (<see cref="AddFilesAsync"/>, <see cref="AddUnusedFilesAsync"/>,
-/// <see cref="ModDetailsPreview.ReplaceAsync"/>), and the preview can be pasted from the clipboard
-/// (<see cref="ModDetailsPreview.PasteCommand"/>). A card says what changed, with Discard, Save as
-/// new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
-/// them as a copy of the mod, which the page shows then. Leaving with changes asks first
-/// (<see cref="ConfirmLeaveAsync"/>). The mod can be deleted, after asking.
+/// The details of one mod, editable: everything the catalog knows about it, its game files and its preview.
+/// The fields edit the page's own copy of the details (<see cref="EditedModDetails"/>), which is checked as the import review checks a mod
+///  (<see cref="ModMetadataValidator"/>, and the names taken on the mod server by other mods and unfinished uploads).
+/// Files can be added, each to the game path its bundle names (replacing the mod's file with that path), game files removed, unused files added and removed, and
+///  the preview replaced or removed; files and images come from Windows' pickers or are dropped on the page (<see cref="AddFilesAsync"/>,
+///  <see cref="AddUnusedFilesAsync"/>, <see cref="ModDetailsPreview.ReplaceAsync"/>), and the preview can be pasted from the clipboard
+///  (<see cref="ModDetailsPreview.PasteCommand"/>).
+/// A card says what changed, with Discard, Save as new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
+///  them as a copy of the mod, which the page shows then.
+/// Leaving with changes asks first
+/// (<see cref="ConfirmLeaveAsync"/>).
+/// The mod can be deleted, after asking.
 /// </summary>
 public sealed class ModDetailsViewModel : ViewModelBase
 {
@@ -213,8 +214,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Why the names taken on the mod server are not checked (not connected, or they could not be read); null when they
-    /// are.
+    /// Why the names taken on the mod server are not checked (not connected, or they could not be read); null when they are.
     /// </summary>
     public string? TakenNamesNote
     {
@@ -272,8 +272,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the fields can be changed, discarded or left, and the mod deleted: not while a save runs, which sends the
-    /// details they had when Save was clicked, nor while the mod is being deleted.
+    /// Whether the fields can be changed, discarded or left, and the mod deleted: not while a save runs, which sends the details they had when Save was clicked, nor
+    ///  while the mod is being deleted.
     /// </summary>
     public bool IsEditable => !_isSaving && !_isDeleting;
 
@@ -351,8 +351,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public ICommand SaveCommand => _saveCommand;
 
     /// <summary>
-    /// Save the changed details as a new mod, when they are valid and have a name of their own: the mod is copied and
-    /// the copy changed, and the page shows the copy. The mod stays as it was.
+    /// Save the changed details as a new mod, when they are valid and have a name of their own: the mod is copied and the copy changed, and the page shows the copy.
+    /// The mod stays as it was.
     /// </summary>
     public ICommand SaveAsNewCommand => _saveAsNewCommand;
 
@@ -451,9 +451,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the page with the mod of <paramref name="card"/>, before it is shown. <paramref name="previewUri"/> is where
-    /// its preview image is, or null when it has none; the image follows once it is loaded. Changes to an earlier mod
-    /// are gone.
+    /// Fill the page with the mod of <paramref name="card"/>, before it is shown.
+    /// <paramref name="previewUri"/> is where its preview image is, or null when it has none; the image follows once it is loaded.
+    /// Changes to an earlier mod are gone.
     /// </summary>
     public void Show(ModCard card, Uri? previewUri)
     {
@@ -465,8 +465,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the page may be left: true without unsaved changes, or when the user chooses to discard them, which undoes
-    /// them. Not while a save runs.
+    /// Whether the page may be left: true without unsaved changes, or when the user chooses to discard them, which undoes them.
+    /// Not while a save runs.
     /// </summary>
     public async Task<bool> ConfirmLeaveAsync()
     {
@@ -488,8 +488,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Add the files in <paramref name="paths"/> (files, and the files in game directories below a directory), dropped on the page or chosen, as <see cref="EditedModFileAdder.AddFiles"/> says.
-    /// Each gets the game path its bundle names; a file that is not a Unity bundle, or a damaged one, is listed with what is wrong with it, and keeps the mod from being saved until it is removed.
+    /// Add the files in <paramref name="paths"/> (files, and the files in game directories below a directory), dropped on the page or chosen, as
+    ///  <see cref="EditedModFileAdder.AddFiles"/> says.
+    /// Each gets the game path its bundle names; a file that is not a Unity bundle, or a damaged one, is listed with what is wrong with it, and keeps the mod from
+    ///  being saved until it is removed.
     /// </summary>
     public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
@@ -520,7 +522,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Keep the files in <paramref name="paths"/>, dropped on the unused files' card or chosen, with the mod as unused files, each under its name (<see cref="EditedModFileAdder.AddUnusedFiles"/>).
+    /// Keep the files in <paramref name="paths"/>, dropped on the unused files' card or chosen, with the mod as unused files, each under its name
+    ///  (<see cref="EditedModFileAdder.AddUnusedFiles"/>).
     /// Directories are left out.
     /// </summary>
     public async Task AddUnusedFilesAsync(IReadOnlyList<string> paths)
@@ -571,8 +574,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    // By game directory, then by name, so a row keeps its place when its file is replaced; unusable files, which have no
-    // game directory, come first, as they need removing.
+    // By game directory, then by name, so a row keeps its place when its file is replaced; unusable files, which have no game directory, come first, as they need removing.
     private void ShowFiles()
     {
         IEnumerable<GameFileRow> rowQuery =
@@ -621,8 +623,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         Preview.ShowPageState(IsEditable, HasChanges);
     }
 
-    // The preview editor saved the mod: the page shows it as it is now. A save of the page's own has its result already,
-    // and changes on the page stay.
+    // The preview editor saved the mod: the page shows it as it is now.
+    // A save of the page's own has its result already, and changes on the page stay.
     private void OnModEdited(ModEdited edited)
     {
         if (_details is null || edited.Mod.Id != _details.Mod.Id || _isSaving || HasChanges)
@@ -632,7 +634,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowMod(edited.Mod);
     }
 
-    // New ships can name the mod's ships, which showed by id until then. Changes on the page stay.
+    // New ships can name the mod's ships, which showed by id until then.
+    // Changes on the page stay.
     private void OnShipsChanged(ShipsChanged shipsChanged)
     {
         if (_details is null)
@@ -703,8 +706,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private Task SaveAsNewAsync() =>
         SaveWithAsync(_modEditService.SaveAsNewAsync, CanSaveAsNew, SaveAsNewFailureTexts);
 
-    // Saves the details with saveAsync, the mod server's edit of the mod or the new mod; the page then shows the mod that
-    // was saved.
+    // Saves the details with saveAsync, the mod server's edit of the mod or the new mod; the page then shows the mod that was saved.
     private async Task SaveWithAsync(
         Func<DiscoveredApi, EditedModDetails, Task<ModEditResult>> saveAsync,
         Func<bool> canSave,
@@ -760,8 +762,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowMod(result.EditedMod);
     }
 
-    // A new mod saved from the page: the page shows it with a card of its own (the library creates its own once it reads
-    // the catalog again), and the original's name is taken now.
+    // A new mod saved from the page: the page shows it with a card of its own (the library creates its own once it reads the catalog again), and the original's name
+    //  is taken now.
     private void ShowCopy(Mod copy)
     {
         int showNumber = ++_showNumber;
@@ -788,7 +790,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
             await _navigationService.PopAsync();
     }
 
-    // After asking; unsaved changes go with the mod. Once it is deleted, the page goes back to the library.
+    // After asking; unsaved changes go with the mod.
+    // Once it is deleted, the page goes back to the library.
     private async Task DeleteAsync()
     {
         EditedModDetails? details = _details;
@@ -833,8 +836,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         await _navigationService.PopAsync();
     }
 
-    // Whether the page still edits these details after something was awaited: the same mod, not discarded or saved, and
-    // no save or delete started meanwhile.
+    // Whether the page still edits these details after something was awaited: the same mod, not discarded or saved, and no save or delete started meanwhile.
     private bool IsStillEditing(EditedModDetails details) =>
         ReferenceEquals(_details, details) && IsEditable;
 
@@ -924,8 +926,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         return query.ToList();
     }
 
-    // The names of the mod server's other mods and its unfinished uploads, read in the background; until they arrive,
-    // a taken name is not marked.
+    // The names of the mod server's other mods and its unfinished uploads, read in the background; until they arrive, a taken name is not marked.
     private void ReadTakenNames(int showNumber, Guid modId)
     {
         _takenNames = [];
@@ -972,8 +973,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    // The size of the file on this PC that gives a file its new content; null when there is none, or it was moved or
-    // cannot be read.
+    // The size of the file on this PC that gives a file its new content; null when there is none, or it was moved or cannot be read.
     private static long? ReadSourceLength(string? sourcePath)
     {
         if (sourcePath is null)

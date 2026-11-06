@@ -3,8 +3,8 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// A few of the game's ships, with their real ids and names and the painting keys of some of their skins (the skins' own
-/// ids are made up), for the tests that need a ship's id or name, or a skin's painting key.
+/// A few of the game's ships, with their real ids and names and the painting keys of some of their skins (the skins' own ids are made up), for the tests that need
+///  a ship's id or name, or a skin's painting key.
 /// </summary>
 public static class TestShips
 {

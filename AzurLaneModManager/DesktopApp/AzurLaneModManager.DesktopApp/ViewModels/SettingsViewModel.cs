@@ -14,8 +14,11 @@ using AzurLaneModManager.WindowsStartup;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// The settings. Appearance: the theme. The mod server: where it stands, its address, and whether it starts with
-/// Windows. Library: the maintenance. About: the credits.
+/// The settings.
+/// Appearance: the theme.
+/// The mod server: where it stands, its address, and whether it starts with Windows.
+/// Library: the maintenance.
+/// About: the credits.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -84,8 +87,8 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Read again what can change outside the page: the tray program's menu also switches starting with Windows, and the
-    /// mod server's library gets or loses leftover directories.
+    /// Read again what can change outside the page: the tray program's menu also switches starting with Windows, and the mod server's library gets or loses leftover
+    ///  directories.
     /// </summary>
     public ICommand AppearingCommand { get; }
 

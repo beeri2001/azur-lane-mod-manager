@@ -6,8 +6,8 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// The skins a dump is split into, when the game's ships are known: a bundle belongs to the longest painting key its name
-/// starts with, a story painting to its character, and any other bundle to its base name.
+/// The skins a dump is split into, when the game's ships are known: a bundle belongs to the longest painting key its name starts with, a story painting to its
+///  character, and any other bundle to its base name.
 /// </summary>
 public sealed class PaintingGroupingTests
 {

@@ -5,16 +5,15 @@ using Windows.Storage.Streams;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Creates a small copy of an image file, for showing many previews at once without decoding each at its full size (a
-/// preview can be several thousand pixels wide).
+/// Creates a small copy of an image file, for showing many previews at once without decoding each at its full size (a preview can be several thousand pixels wide).
 /// </summary>
 public sealed class ThumbnailCreator
 {
     /// <summary>
-    /// The image at <paramref name="imagePath"/>, scaled down to cover <paramref name="size"/> by <paramref name="size"/>
-    /// pixels (its shorter side that long) and keeping its shape, as a PNG file; null when the file is not an image
-    /// Windows can read. A smaller image keeps its size. Covering, not fitting: the pages fill a square with it, and a
-    /// fitted image would be stretched to fill it, and blurred.
+    /// The image at <paramref name="imagePath"/>, scaled down to cover <paramref name="size"/> by <paramref name="size"/> pixels (its shorter side that long) and
+    ///  keeping its shape, as a PNG file; null when the file is not an image Windows can read.
+    /// A smaller image keeps its size.
+    /// Covering, not fitting: the pages fill a square with it, and a fitted image would be stretched to fill it, and blurred.
     /// </summary>
     /// <exception cref="IOException">The file could not be read.</exception>
     /// <exception cref="UnauthorizedAccessException">The file may not be read.</exception>

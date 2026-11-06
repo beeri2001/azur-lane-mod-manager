@@ -93,8 +93,8 @@ public enum ModEditRefusal
     Incomplete = 35,
 
     /// <summary>
-    /// The mod's files, what the edit received, or what an earlier edit left could not be changed or deleted (a file in
-    /// use, for example). The edit stays, so the request can be sent again.
+    /// The mod's files, what the edit received, or what an earlier edit left could not be changed or deleted (a file in use, for example).
+    /// The edit stays, so the request can be sent again.
     /// </summary>
     FilesInUse = 36,
 

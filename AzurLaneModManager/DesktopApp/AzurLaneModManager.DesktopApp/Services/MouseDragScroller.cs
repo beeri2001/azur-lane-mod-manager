@@ -9,9 +9,9 @@ using Microsoft.UI.Xaml.Media;
 namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
-/// Lets the mouse scroll a view by dragging, as a finger does on a touch screen: press the left button and pull the
-/// content along. The drag starts only once the pointer moved a few pixels, so a click still clicks, and a drag never
-/// ends in a click on what it started on. The scroll bars and the mouse wheel work as before.
+/// Lets the mouse scroll a view by dragging, as a finger does on a touch screen: press the left button and pull the content along.
+/// The drag starts only once the pointer moved a few pixels, so a click still clicks, and a drag never ends in a click on what it started on.
+/// The scroll bars and the mouse wheel work as before.
 /// </summary>
 public sealed class MouseDragScroller
 {
@@ -21,8 +21,8 @@ public sealed class MouseDragScroller
     private readonly ConditionalWeakTable<UIElement, Drag> _dragsByElement = new ConditionalWeakTable<UIElement, Drag>();
 
     /// <summary>
-    /// Let the mouse drag the content of <paramref name="element"/>: a <see cref="ScrollViewer"/>, or a view that holds
-    /// one (a list). Enabling it again for the same element changes nothing.
+    /// Let the mouse drag the content of <paramref name="element"/>: a <see cref="ScrollViewer"/>, or a view that holds one (a list).
+    /// Enabling it again for the same element changes nothing.
     /// </summary>
     public void Enable(UIElement element)
     {

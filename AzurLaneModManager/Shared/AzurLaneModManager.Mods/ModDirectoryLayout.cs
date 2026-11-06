@@ -3,11 +3,10 @@ using AzurLaneModManager.AzurLaneFiles;
 namespace AzurLaneModManager.Mods;
 
 /// <summary>
-/// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own,
-/// so a mod can be moved as a whole. Inside it the files sit at their game paths relative to the
-/// <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of interest), and the preview
-/// image and the card image are next to them, and the unused files in a directory of their own (the fixed names are in
-/// <see cref="ModDirectoryNames"/>):
+/// How a mod is laid out on disk, on the Api and on the phone: all of a mod's files live in one directory of their own, so a mod can be moved as a whole.
+/// Inside it the files sit at their game paths relative to the <see cref="AzurLaneFileConstants.AssetBundlesDirectory"/> directory (nothing outside it is of
+///  interest), and the preview image and the card image are next to them, and the unused files in a directory of their own (the fixed names are in
+///  <see cref="ModDirectoryNames"/>):
 /// <code>
 /// Amagi - Throne of Fallen Petals [3f9a12bc]/
 ///     live2d/tiancheng_cv_2
@@ -57,17 +56,15 @@ public sealed class ModDirectoryLayout
     };
 
     /// <summary>
-    /// The name of the mod's directory: the mod's name (readable when browsing) and the start of its id (which keeps two
-    /// mods with the same name apart and never changes).
+    /// The name of the mod's directory: the mod's name (readable when browsing) and the start of its id (which keeps two mods with the same name apart and never changes).
     /// </summary>
     public string GetDirectoryName(Guid modId, string modName) =>
         $"{CreateSafeName(modName)} [{modId.ToString("N")[..ShortIdLength]}]";
 
     /// <summary>
-    /// <paramref name="name"/> as a directory name that every system takes: the characters Windows does not allow in a
-    /// file name replaced, cut to a readable length, without trailing dots or spaces ("mod" for a name with nothing left),
-    /// and a device name Windows keeps for itself given an underscore ("Con" gives "Con_"). An exported mod's or mod
-    /// pack's directory is named so.
+    /// <paramref name="name"/> as a directory name that every system takes: the characters Windows does not allow in a file name replaced, cut to a readable length,
+    ///  without trailing dots or spaces ("mod" for a name with nothing left), and a device name Windows keeps for itself given an underscore ("Con" gives "Con_").
+    /// An exported mod's or mod pack's directory is named so.
     /// </summary>
     public string GetSafeName(string name)
     {
@@ -79,8 +76,7 @@ public sealed class ModDirectoryLayout
     }
 
     /// <summary>
-    /// The path of a mod file inside its mod's directory, from the file's game path ("AssetBundles/live2d/x" gives
-    /// "live2d/x").
+    /// The path of a mod file inside its mod's directory, from the file's game path ("AssetBundles/live2d/x" gives "live2d/x").
     /// </summary>
     /// <exception cref="InvalidDataException">
     /// The path would leave the mod's directory, or would be inside its
@@ -109,8 +105,7 @@ public sealed class ModDirectoryLayout
     }
 
     /// <summary>
-    /// An unused file's path (see <see cref="ModUnusedFile.Path"/>) with / between its directories ("notes\readme.txt"
-    /// gives "notes/readme.txt").
+    /// An unused file's path (see <see cref="ModUnusedFile.Path"/>) with / between its directories ("notes\readme.txt" gives "notes/readme.txt").
     /// </summary>
     /// <exception cref="InvalidDataException">The path is empty, or would leave the directory it is in.</exception>
     public string NormalizeUnusedFilePath(string path)
@@ -156,9 +151,9 @@ public sealed class ModDirectoryLayout
         FindImage(modDirectory, ModDirectoryNames.CardImageFileName);
 
     /// <summary>
-    /// The image named <paramref name="imageFileName"/> (<see cref="ModDirectoryNames.PreviewFileName"/> or
-    /// <see cref="ModDirectoryNames.CardImageFileName"/>) inside a directory, with whatever extension it has, or null
-    /// when there is none. A download that was not finished ("preview.png.download") is not the image.
+    /// The image named <paramref name="imageFileName"/> (<see cref="ModDirectoryNames.PreviewFileName"/> or <see cref="ModDirectoryNames.CardImageFileName"/>) inside a
+    ///  directory, with whatever extension it has, or null when there is none.
+    /// A download that was not finished ("preview.png.download") is not the image.
     /// </summary>
     public string? FindImage(string modDirectory, string imageFileName) =>
         Directory.Exists(modDirectory)

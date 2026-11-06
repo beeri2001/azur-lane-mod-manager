@@ -8,8 +8,7 @@ public enum ApiBuildMatch
     #region It answered
 
     /// <summary>
-    /// The same commit, or one of the two does not know its commit (a build created outside a git repository), so they
-    /// cannot be told apart.
+    /// The same commit, or one of the two does not know its commit (a build created outside a git repository), so they cannot be told apart.
     /// </summary>
     SameBuild = 10,
 

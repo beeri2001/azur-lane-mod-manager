@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
-/// What a Unity bundle says about itself, in its AssetBundle object: which game file it is and what it needs. A mod created
-/// from a game file keeps these of the original.
+/// What a Unity bundle says about itself, in its AssetBundle object: which game file it is and what it needs.
+/// A mod created from a game file keeps these of the original.
 /// </summary>
 public sealed class UnityBundleIdentity
 {
@@ -12,8 +12,7 @@ public sealed class UnityBundleIdentity
     public string GamePath { get; }
 
     /// <summary>
-    /// The name of the Unity file inside the bundle ("CAB-447cfe3212a74b417b29b40e01fe61e2"), by which other bundles name
-    /// this one as a dependency.
+    /// The name of the Unity file inside the bundle ("CAB-447cfe3212a74b417b29b40e01fe61e2"), by which other bundles name this one as a dependency.
     /// </summary>
     public string CabName { get; }
 
@@ -23,14 +22,12 @@ public sealed class UnityBundleIdentity
     public string EngineVersion { get; }
 
     /// <summary>
-    /// The CAB names of the bundles this one loads with it, as the bundle stores them (in lower case: compare them with
-    /// <see cref="CabName"/> without regard to case).
+    /// The CAB names of the bundles this one loads with it, as the bundle stores them (in lower case: compare them with <see cref="CabName"/> without regard to case).
     /// </summary>
     public IReadOnlyList<string> Dependencies { get; }
 
     /// <summary>
-    /// The paths of the assets the bundle holds, in the game's project ("assets/prefab/painting/duyisibao.prefab"), each
-    /// once.
+    /// The paths of the assets the bundle holds, in the game's project ("assets/prefab/painting/duyisibao.prefab"), each once.
     /// </summary>
     public IReadOnlyList<string> AssetPaths { get; }
 

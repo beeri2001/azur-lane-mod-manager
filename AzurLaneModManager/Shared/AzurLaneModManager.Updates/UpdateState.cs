@@ -40,14 +40,12 @@ public enum UpdateState
     #region Could not tell
 
     /// <summary>
-    /// The mod server could not be asked, or it could not read the releases (GitHub could not be reached, or the
-    /// repository is private).
+    /// The mod server could not be asked, or it could not read the releases (GitHub could not be reached, or the repository is private).
     /// </summary>
     CouldNotCheck = 30,
 
     /// <summary>
-    /// The release was found, but this build cannot be compared with it: it does not know its commit, GitHub does not know
-    /// the commit, or it comes from another branch.
+    /// The release was found, but this build cannot be compared with it: it does not know its commit, GitHub does not know the commit, or it comes from another branch.
     /// </summary>
     NotComparable = 31
 

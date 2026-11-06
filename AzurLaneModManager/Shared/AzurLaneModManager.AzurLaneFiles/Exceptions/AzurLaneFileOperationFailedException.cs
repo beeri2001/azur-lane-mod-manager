@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.AzurLaneFiles.Exceptions;
 
 /// <summary>
-/// The operation was attempted and failed for a reason that is not covered by a more specific exception
-/// (for example the command failed, produced output that could not be understood, or timed out).
+/// The operation was attempted and failed for a reason that is not covered by a more specific exception (for example the command failed, produced output that could
+///  not be understood, or timed out).
 /// </summary>
 public sealed class AzurLaneFileOperationFailedException : AzurLaneFileAccessException
 {

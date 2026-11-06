@@ -4,8 +4,8 @@ using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 namespace AzurLaneModManager.DesktopApp.Pages.Maintenance;
 
 /// <summary>
-/// The leftover directories in the mod server's library, shown by the <see cref="LibraryMaintenanceViewModel"/>; opened
-/// from the settings and from the home page. They are read again each time the page shows.
+/// The leftover directories in the mod server's library, shown by the <see cref="LibraryMaintenanceViewModel"/>; opened from the settings and from the home page.
+/// They are read again each time the page shows.
 /// </summary>
 public partial class LibraryMaintenancePage : ContentPage
 {

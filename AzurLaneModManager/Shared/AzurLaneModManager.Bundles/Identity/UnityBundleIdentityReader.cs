@@ -4,10 +4,10 @@ using AssetsTools.NET.Extra;
 namespace AzurLaneModManager.Bundles.Identity;
 
 /// <summary>
-/// Reads what a Unity bundle says about itself (<see cref="UnityBundleIdentity"/>): its game path, its CAB name, its Unity
-/// version, the bundles it depends on and the assets it holds. Only the bundle's AssetBundle object is read, through the
-/// type tree the bundle carries, so it works for any Unity version the game uses. A bundle whose blocks are LZ4-compressed
-/// is read block by block as needed; an LZMA-compressed one has to be unpacked whole, in memory.
+/// Reads what a Unity bundle says about itself (<see cref="UnityBundleIdentity"/>): its game path, its CAB name, its Unity version, the bundles it depends on and
+///  the assets it holds.
+/// Only the bundle's AssetBundle object is read, through the type tree the bundle carries, so it works for any Unity version the game uses.
+/// A bundle whose blocks are LZ4-compressed is read block by block as needed; an LZMA-compressed one has to be unpacked whole, in memory.
 /// </summary>
 public sealed class UnityBundleIdentityReader
 {
@@ -22,8 +22,8 @@ public sealed class UnityBundleIdentityReader
     }
 
     /// <summary>
-    /// Read the bundle at <paramref name="path"/>. A file that is not a bundle, cannot be opened, or cannot be read as a
-    /// bundle says so in the result; nothing is thrown for the file's content.
+    /// Read the bundle at <paramref name="path"/>.
+    /// A file that is not a bundle, cannot be opened, or cannot be read as a bundle says so in the result; nothing is thrown for the file's content.
     /// </summary>
     public UnityBundleReading Read(string path)
     {
@@ -41,8 +41,8 @@ public sealed class UnityBundleIdentityReader
         {
             return UnityBundleReading.Factory.NotRead(UnityBundleRead.Unreadable);
         }
-        // The library throws whatever its parsing runs into on a bundle that is cut short or changed by hand, and the file
-        // comes from the user: any other failure means the bundle could not be read.
+        // The library throws whatever its parsing runs into on a bundle that is cut short or changed by hand, and the file comes from the user: any other failure means
+        //  the bundle could not be read.
         catch (Exception)
         {
             return UnityBundleReading.Factory.NotRead(UnityBundleRead.Damaged);
@@ -53,8 +53,8 @@ public sealed class UnityBundleIdentityReader
         }
     }
 
-    // The file is opened here and closed on every path: when the library fails while loading a bundle, it has not taken
-    // the file over yet, and would leave it open (and locked) until the garbage collector ran.
+    // The file is opened here and closed on every path: when the library fails while loading a bundle, it has not taken the file over yet, and would leave it open
+    //  (and locked) until the garbage collector ran.
     /// <exception cref="InvalidDataException">The bundle holds no Unity file, or its Unity file no AssetBundle object.</exception>
     private static UnityBundleIdentity ReadIdentity(AssetsManager manager, string path)
     {

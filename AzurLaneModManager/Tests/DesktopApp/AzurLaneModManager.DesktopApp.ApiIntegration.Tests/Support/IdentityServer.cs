@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
 
 /// <summary>
-/// A web server on this PC that only answers the Api's identity request, with the Api's name or with another one (a
-/// program that is not the Api), and, like the Api, which build it is: the tests' own, or another.
+/// A web server on this PC that only answers the Api's identity request, with the Api's name or with another one (a program that is not the Api), and, like the
+///  Api, which build it is: the tests' own, or another.
 /// </summary>
 public sealed class IdentityServer : IAsyncDisposable
 {

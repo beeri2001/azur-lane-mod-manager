@@ -9,8 +9,8 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Which mods the import review's list shows: by where a mod stands and by the search. What is imported does not depend
-/// on it.
+/// Which mods the import review's list shows: by where a mod stands and by the search.
+/// What is imported does not depend on it.
 /// </summary>
 public sealed class ReviewedModFilterTests
 {

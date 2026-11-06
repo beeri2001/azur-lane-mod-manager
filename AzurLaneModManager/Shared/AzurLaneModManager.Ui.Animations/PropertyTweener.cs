@@ -5,9 +5,9 @@ namespace AzurLaneModManager.Ui.Animations;
 
 /// <summary>
 /// Runs tweens when a view model's properties change, so a view only says which tween belongs to which property and value.
-/// When a tween is registered, and when the owner view comes back on screen, the view jumps to the state that matches the
-/// view model's current values without animating; only the changes after that are animated. Listens to the view model only
-/// while the owner view is on screen; <see cref="Dispose"/> stops it for good.
+/// When a tween is registered, and when the owner view comes back on screen, the view jumps to the state that matches the view model's current values without
+///  animating; only the changes after that are animated.
+/// Listens to the view model only while the owner view is on screen; <see cref="Dispose"/> stops it for good.
 /// </summary>
 /// <typeparam name="TViewModel">The view model whose properties start the tweens.</typeparam>
 public sealed class PropertyTweener<TViewModel> : IDisposable where TViewModel : class, INotifyPropertyChanged
@@ -19,8 +19,7 @@ public sealed class PropertyTweener<TViewModel> : IDisposable where TViewModel :
 
     /// <param name="viewModel">The view model to listen to.</param>
     /// <param name="owner">
-    /// The view the tweens belong to: the tweener listens while it is on screen, so a view the app no longer shows is not
-    /// kept alive by a view model that lives longer.
+    /// The view the tweens belong to: the tweener listens while it is on screen, so a view the app no longer shows is not kept alive by a view model that lives longer.
     /// </param>
     public PropertyTweener(TViewModel viewModel, VisualElement owner)
     {
@@ -43,8 +42,7 @@ public sealed class PropertyTweener<TViewModel> : IDisposable where TViewModel :
         Register(new ValueRegistration<TValue>(property, value, tween));
 
     /// <summary>
-    /// Run the tween that <paramref name="createTween"/> creates for the new value whenever <paramref name="property"/>
-    /// changes, for example to glide a bar to it.
+    /// Run the tween that <paramref name="createTween"/> creates for the new value whenever <paramref name="property"/> changes, for example to glide a bar to it.
     /// </summary>
     /// <param name="property">The property, as a lambda that reads it: viewModel => viewModel.Fraction.</param>
     /// <param name="createTween">Creates the tween for a new value.</param>
@@ -147,8 +145,7 @@ public sealed class PropertyTweener<TViewModel> : IDisposable where TViewModel :
         public abstract void Complete(TViewModel viewModel);
     }
 
-    // Reads the property and keeps the value it last acted on: a view model may report a property again without a change,
-    // and such a report is ignored.
+    // Reads the property and keeps the value it last acted on: a view model may report a property again without a change, and such a report is ignored.
     private abstract class PropertyRegistration<TValue> : Registration
     {
         private readonly Func<TViewModel, TValue> _read;

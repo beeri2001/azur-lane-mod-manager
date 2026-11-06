@@ -3,9 +3,9 @@ using AzurLaneModManager.Mods.Previews;
 namespace AzurLaneModManager.Mods.Drafts;
 
 /// <summary>
-/// A mod that a client has started to upload and not committed yet: the metadata it announced, the files to expect, and
-/// what has arrived. It is kept in the catalog database (its own table, apart from the mods), so it survives a restart of the
-/// Api and a client that lost track of it can find it again. Committing turns it into a <see cref="Mod"/> with the same id.
+/// A mod that a client has started to upload and not committed yet: the metadata it announced, the files to expect, and what has arrived.
+/// It is kept in the catalog database (its own table, apart from the mods), so it survives a restart of the Api and a client that lost track of it can find it again.
+/// Committing turns it into a <see cref="Mod"/> with the same id.
 /// </summary>
 public class ModDraft : ModMetadata
 {
@@ -39,8 +39,7 @@ public class ModDraft : ModMetadata
     public List<ModDraftFile> Files { get; set; } = [];
 
     /// <summary>
-    /// The unused files (see <see cref="Mod.UnusedFiles"/>) the draft announced, each with what the Api stored once it
-    /// has arrived.
+    /// The unused files (see <see cref="Mod.UnusedFiles"/>) the draft announced, each with what the Api stored once it has arrived.
     /// </summary>
     public List<ModDraftUnusedFile> UnusedFiles { get; set; } = [];
 }

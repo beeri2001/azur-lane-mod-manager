@@ -11,9 +11,8 @@ using AzurLaneModManager.Updates;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Home;
 
 /// <summary>
-/// The mod server's status, shown both in the sidebar and on the home page, and whether a newer version is available. A
-/// click searches again when it was not found or was of another version (once the app is updated, it is used),
-/// otherwise opens the settings.
+/// The mod server's status, shown both in the sidebar and on the home page, and whether a newer version is available.
+/// A click searches again when it was not found or was of another version (once the app is updated, it is used), otherwise opens the settings.
 /// </summary>
 public sealed class ModServerCardViewModel : ViewModelBase
 {

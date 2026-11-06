@@ -20,16 +20,15 @@ public sealed class ProposedMod
     private readonly List<string> _unusedFileSourcePaths;
 
     /// <summary>
-    /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod
-    /// gets on the mod server.
+    /// Identifies the proposal where it is kept (the desktop app keeps the proposals of failed uploads); not the id the mod gets on the mod server.
     /// </summary>
     public Guid Id { get; }
 
     /// <summary>
-    /// What is sent to start the mod's draft. <see cref="ModDraftStart.FilePaths"/> holds the target paths of the files
-    /// whose game directory is known. <see cref="ModDetails.Description"/>, <see cref="ModDetails.Source"/> and
-    /// <see cref="ModDetails.Authors"/> stay empty, and the preview is placed in the middle, except for a mod in the
-    /// suite's own format (<see cref="ModLayout.MetadataFile"/>), which takes them from its metadata file.
+    /// What is sent to start the mod's draft.
+    /// <see cref="ModDraftStart.FilePaths"/> holds the target paths of the files whose game directory is known.
+    /// <see cref="ModDetails.Description"/>, <see cref="ModDetails.Source"/> and <see cref="ModDetails.Authors"/> stay empty, and the preview is placed in the middle,
+    ///  except for a mod in the suite's own format (<see cref="ModLayout.MetadataFile"/>), which takes them from its metadata file.
     /// </summary>
     public ModDraftStart ModDraft { get; }
 
@@ -41,21 +40,19 @@ public sealed class ProposedMod
     public string? PreviewImagePath { get; private set; }
 
     /// <summary>
-    /// Whether the preview was created from the mod's bundles (<see cref="UseCreatedPreview"/>) rather than found with the
-    /// mod.
+    /// Whether the preview was created from the mod's bundles (<see cref="UseCreatedPreview"/>) rather than found with the mod.
     /// </summary>
     public bool IsPreviewCreated { get; private set; }
 
     /// <summary>
-    /// The directory the mod was found in; for a loose bundle, the directory that holds it. Several mods can share it (the
-    /// skins of a dump, loose bundles side by side); where each file comes from is in <see cref="Files"/>.
+    /// The directory the mod was found in; for a loose bundle, the directory that holds it.
+    /// Several mods can share it (the skins of a dump, loose bundles side by side); where each file comes from is in <see cref="Files"/>.
     /// </summary>
     public string SourcePath { get; }
 
     /// <summary>
-    /// The directory to read again to import this mod anew, with every other mod found in it: its own directory, or for a
-    /// variant the directory that holds the variants. Null for a mod in a place that is not one mod's (loose bundles, a
-    /// loose game directory), and for a mod reviewed again after a failed upload.
+    /// The directory to read again to import this mod anew, with every other mod found in it: its own directory, or for a variant the directory that holds the variants.
+    /// Null for a mod in a place that is not one mod's (loose bundles, a loose game directory), and for a mod reviewed again after a failed upload.
     /// </summary>
     public string? ReimportDirectoryPath { get; private set; }
 
@@ -67,26 +64,26 @@ public sealed class ProposedMod
     public IReadOnlyList<ManualReviewReason> ManualReviewReasons => _manualReviewReasons;
 
     /// <summary>
-    /// The game paths its metadata file lists that are missing or cannot be read (a mod in the suite's own format,
-    /// <see cref="ManualReviewReason.ListedFileMissing"/>), in the file's order; the mod is proposed without them. Empty for any
-    /// other mod.
+    /// The game paths its metadata file lists that are missing or cannot be read (a mod in the suite's own format, <see cref="ManualReviewReason.ListedFileMissing"/>),
+    ///  in the file's order; the mod is proposed without them.
+    /// Empty for any other mod.
     /// </summary>
     public IReadOnlyList<string> MissingFilePaths => _missingFilePaths;
 
     /// <summary>
-    /// The paths on disk of the mod's files that cannot be one of its game files (<see cref="ManualReviewReason.FilesLeftOut"/>):
-    /// not a bundle, a damaged one, one that could not be opened, or one naming the same game path as another file of the
-    /// mod. Each has an issue of its own in the plan; the mod is proposed without them.
+    /// The paths on disk of the mod's files that cannot be one of its game files (<see cref="ManualReviewReason.FilesLeftOut"/>): not a bundle, a damaged one, one that
+    ///  could not be opened, or one naming the same game path as another file of the mod.
+    /// Each has an issue of its own in the plan; the mod is proposed without them.
     /// </summary>
     public IReadOnlyList<string> LeftOutFilePaths => _leftOutFilePaths;
 
     /// <summary>
-    /// The files in the mod's own directory that it does not install, which are kept with it as its unused files: their
-    /// paths with the mod, separated by "/", in ordinal order. That is their path inside <see cref="SourcePath"/>, except
-    /// for those an exported mod keeps in its unused directory (<see cref="ModDirectoryNames.UnusedDirectoryName"/>),
-    /// whose path is inside that directory, as the export wrote them. The draft announces them
-    /// (<see cref="ModDraftStart.UnusedFilePaths"/>) unless the user leaves them out. Empty for a mod that has no
-    /// directory of its own (a loose bundle, the skins of a dump).
+    /// The files in the mod's own directory that it does not install, which are kept with it as its unused files: their paths with the mod, separated by "/", in
+    ///  ordinal order.
+    /// That is their path inside <see cref="SourcePath"/>, except for those an exported mod keeps in its unused directory
+    ///  (<see cref="ModDirectoryNames.UnusedDirectoryName"/>), whose path is inside that directory, as the export wrote them.
+    /// The draft announces them (<see cref="ModDraftStart.UnusedFilePaths"/>) unless the user leaves them out.
+    /// Empty for a mod that has no directory of its own (a loose bundle, the skins of a dump).
     /// </summary>
     public IReadOnlyList<string> UnusedFilePaths => _unusedFilePaths;
 
@@ -96,8 +93,9 @@ public sealed class ProposedMod
     public IReadOnlyList<string> UnusedFileSourcePaths => _unusedFileSourcePaths;
 
     /// <summary>
-    /// A proposed mod. <paramref name="unusedFileSourcePaths"/> says where each of <paramref name="unusedFilePaths"/> is
-    /// on disk; without it, each is at its path inside <paramref name="sourcePath"/>.
+    /// A proposed mod.
+    /// <paramref name="unusedFileSourcePaths"/> says where each of <paramref name="unusedFilePaths"/> is on disk; without it, each is at its path inside
+    ///  <paramref name="sourcePath"/>.
     /// </summary>
     public ProposedMod(
         ModDraftStart modDraft,
@@ -153,8 +151,7 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Give the mod, which has no preview of its own, the preview created from its bundles at <paramref name="path"/>; it
-    /// is uploaded with the mod as any preview.
+    /// Give the mod, which has no preview of its own, the preview created from its bundles at <paramref name="path"/>; it is uploaded with the mod as any preview.
     /// </summary>
     /// <exception cref="InvalidOperationException">The mod has a preview already.</exception>
     public void UseCreatedPreview(string path)
@@ -168,9 +165,8 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Keeps the files at <paramref name="unusedFileSourcePaths"/> on disk with the mod as its unused files, at
-    /// <paramref name="unusedFilePaths"/> (see <see cref="UnusedFilePaths"/>, in the same order), and has the draft
-    /// announce them.
+    /// Keeps the files at <paramref name="unusedFileSourcePaths"/> on disk with the mod as its unused files, at <paramref name="unusedFilePaths"/> (see
+    ///  <see cref="UnusedFilePaths"/>, in the same order), and has the draft announce them.
     /// </summary>
     internal void KeepUnusedFiles(IReadOnlyList<string> unusedFilePaths, IReadOnlyList<string> unusedFileSourcePaths)
     {
@@ -182,8 +178,8 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Marks the mod for a manual review for one more reason. The reasons stay in the order of their values, each once;
-    /// the planner adds some only once the whole plan is known.
+    /// Marks the mod for a manual review for one more reason.
+    /// The reasons stay in the order of their values, each once; the planner adds some only once the whole plan is known.
     /// </summary>
     internal void AddManualReviewReason(ManualReviewReason reason)
     {
@@ -195,10 +191,9 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Gives the mod the <paramref name="files"/> placed where their bundles say they go, in their fixed order (see
-    /// <see cref="ImportPlanBuilder.SortFiles"/>), and leaves out the files at <paramref name="leftOutFilePaths"/>, marking
-    /// the mod for a manual review when there are any. The draft's target paths follow, and so does its kind, which the
-    /// files decide in every layout, the suite's own format included.
+    /// Gives the mod the <paramref name="files"/> placed where their bundles say they go, in their fixed order (see <see cref="ImportPlanBuilder.SortFiles"/>), and
+    ///  leaves out the files at <paramref name="leftOutFilePaths"/>, marking the mod for a manual review when there are any.
+    /// The draft's target paths follow, and so does its kind, which the files decide in every layout, the suite's own format included.
     /// </summary>
     internal void PlaceFiles(IReadOnlyList<ProposedFile> files, IReadOnlyList<string> leftOutFilePaths)
     {
@@ -217,8 +212,7 @@ public sealed class ProposedMod
         ModDraft.SubCategory = subCategory;
     }
 
-    // The target paths of the files the planner placed; one it has not placed yet has none, and is left out of the mod
-    // once the recognizers are done (InvalidGameFileFilter).
+    // The target paths of the files the planner placed; one it has not placed yet has none, and is left out of the mod once the recognizers are done (InvalidGameFileFilter).
     private static List<string> GetKnownTargetPaths(IReadOnlyList<ProposedFile> files)
     {
         IEnumerable<string> query =
@@ -230,14 +224,13 @@ public sealed class ProposedMod
     }
 
     /// <summary>
-    /// Creates the proposed mods, filling in what the planner fills in the draft: the category from the files, and the
-    /// target paths of the files whose game directory is known.
+    /// Creates the proposed mods, filling in what the planner fills in the draft: the category from the files, and the target paths of the files whose game directory
+    ///  is known.
     /// </summary>
     internal static class Factory
     {
         /// <summary>
-        /// A proposed mod with these <paramref name="files"/>, which must already be in their fixed order (see
-        /// <see cref="ImportPlanBuilder.SortFiles"/>).
+        /// A proposed mod with these <paramref name="files"/>, which must already be in their fixed order (see <see cref="ImportPlanBuilder.SortFiles"/>).
         /// </summary>
         internal static ProposedMod Create(string name, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, ModLayout layout, string? reimportDirectoryPath = null)
         {
@@ -256,11 +249,10 @@ public sealed class ProposedMod
         }
 
         /// <summary>
-        /// A mod in the suite's own format: its details, its preview's placement and its tags as its metadata file
-        /// (<paramref name="metadataFile"/>) has them (its kind follows from the files once they are placed), with these <paramref name="files"/> (those of its listed files that
-        /// are there, in their fixed order), marked for a manual review for each of <paramref name="manualReviewReasons"/>,
-        /// and without the listed files at <paramref name="missingFilePaths"/>. A placement outside its limits is left for
-        /// the middle.
+        /// A mod in the suite's own format: its details, its preview's placement and its tags as its metadata file (<paramref name="metadataFile"/>) has them (its kind
+        ///  follows from the files once they are placed), with these <paramref name="files"/> (those of its listed files that are there, in their fixed order), marked for a
+        ///  manual review for each of <paramref name="manualReviewReasons"/>, and without the listed files at <paramref name="missingFilePaths"/>.
+        /// A placement outside its limits is left for the middle.
         /// </summary>
         internal static ProposedMod CreateFromMetadataFile(ModMetadataFile metadataFile, IReadOnlyList<ProposedFile> files, string? previewImagePath, string sourcePath, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<string> missingFilePaths)
         {
@@ -276,8 +268,8 @@ public sealed class ProposedMod
         }
 
         /// <summary>
-        /// A mod split off a directory that holds several skins (a merged dump, or loose game directories): without
-        /// preview, and marked for a manual review because the split and its name are worked out from the bundles' names.
+        /// A mod split off a directory that holds several skins (a merged dump, or loose game directories): without preview, and marked for a manual review because the
+        ///  split and its name are worked out from the bundles' names.
         /// </summary>
         internal static ProposedMod CreateSplitMod(string name, IEnumerable<ProposedFile> files, string sourcePath, ModLayout layout, string? reimportDirectoryPath = null)
         {
@@ -287,8 +279,8 @@ public sealed class ProposedMod
         }
 
         /// <summary>
-        /// A mod split off <paramref name="source"/>, which held files of more than one type: with the same source and
-        /// layout, without preview, and marked for a manual review because of its name.
+        /// A mod split off <paramref name="source"/>, which held files of more than one type: with the same source and layout, without preview, and marked for a manual
+        ///  review because of its name.
         /// </summary>
         internal static ProposedMod CreateSplitFromMixedTypeMod(ProposedMod source, string name, IReadOnlyList<ProposedFile> files)
         {

@@ -18,8 +18,8 @@ public sealed class FetchableResourceClient
     }
 
     /// <summary>
-    /// Fetch <paramref name="resource"/>'s file and let the resource take it in. When the file cannot be fetched or is
-    /// not valid, the resource keeps what it holds.
+    /// Fetch <paramref name="resource"/>'s file and let the resource take it in.
+    /// When the file cannot be fetched or is not valid, the resource keeps what it holds.
     /// </summary>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public async Task<FetchableResourceOutcome> FetchAsync(IFetchableResource resource, CancellationToken cancellationToken)

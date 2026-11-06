@@ -9,8 +9,9 @@ namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
 /// Groups the bundles of a dump into one group per mod: a skin's bundles by the skin or story character they belong to
-/// (<see cref="PaintingGroupFinder.FindGroups"/>), any other bundle by its base name
-/// (<see cref="BundleNameParser.GetBaseName"/>). <see cref="GetModName"/> gives the name of a group's mod.
+///  (<see cref="PaintingGroupFinder.FindGroups"/>), any other bundle by its base name
+/// (<see cref="BundleNameParser.GetBaseName"/>).
+/// <see cref="GetModName"/> gives the name of a group's mod.
 /// </summary>
 internal sealed class BundleGrouper
 {
@@ -44,9 +45,10 @@ internal sealed class BundleGrouper
     }
 
     /// <summary>
-    /// The name of the mod of <paramref name="group"/> (<see cref="Group"/>): its ship and skin, such as "Takao - School
-    /// Romanza". A default or retrofit skin's own name already says the ship, so it is that name alone. A skin the ships know
-    /// no name of, or do not know yet, keeps its code after its ship. A group that is no known ship's skin keeps its code.
+    /// The name of the mod of <paramref name="group"/> (<see cref="Group"/>): its ship and skin, such as "Takao - School Romanza".
+    /// A default or retrofit skin's own name already says the ship, so it is that name alone.
+    /// A skin the ships know no name of, or do not know yet, keeps its code after its ship.
+    /// A group that is no known ship's skin keeps its code.
     /// </summary>
     internal string GetModName(IGrouping<string, ProposedFile> group, ShipIndex ships)
     {
@@ -69,9 +71,9 @@ internal sealed class BundleGrouper
     }
 
     /// <summary>
-    /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least
-    /// one has a painting texture, the bundles of those without one, which that mod's directory holds by mistake. Empty
-    /// otherwise.
+    /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least one has a painting texture, the bundles of
+    ///  those without one, which that mod's directory holds by mistake.
+    /// Empty otherwise.
     /// </summary>
     internal IReadOnlyList<ProposedFile> FindFilesOfOtherSkins(IReadOnlyList<IGrouping<string, ProposedFile>> groups)
     {
@@ -97,9 +99,9 @@ internal sealed class BundleGrouper
         return strayFileQuery.ToList();
     }
 
-    // A layer of a painting other than its background, or a bundle of the Live2D, Spine painting or "paintings" directory;
-    // the other bundles of a skin only lay out or go with these. A plain layer may be a background too, which its name
-    // does not say.
+    // A layer of a painting other than its background, or a bundle of the Live2D, Spine painting or "paintings" directory; the other bundles of a skin only lay out or
+    //  go with these.
+    // A plain layer may be a background too, which its name does not say.
     private bool IsPaintingTexture(ProposedFile bundle) =>
         bundle.GameDirectory is AzurLaneFileConstants.BundleDirectories.Live2D or AzurLaneFileConstants.BundleDirectories.SpinePainting or AzurLaneFileConstants.BundleDirectories.Paintings
         || (bundle.GameDirectory == AzurLaneFileConstants.BundleDirectories.Painting

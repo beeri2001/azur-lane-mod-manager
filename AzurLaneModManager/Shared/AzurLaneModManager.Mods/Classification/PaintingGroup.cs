@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.Mods.Classification;
 
 /// <summary>
-/// The skin or story character a painting bundle belongs to (<see cref="PaintingGroupFinder"/>): the bundles with the
-/// same key are one mod.
+/// The skin or story character a painting bundle belongs to (<see cref="PaintingGroupFinder"/>): the bundles with the same key are one mod.
 /// </summary>
 public sealed class PaintingGroup
 {

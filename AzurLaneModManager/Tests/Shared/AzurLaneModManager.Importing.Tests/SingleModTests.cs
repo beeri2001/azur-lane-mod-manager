@@ -174,8 +174,7 @@ public sealed class SingleModTests
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }
 
-    // A loose bundle goes where its bundle says it belongs (user, 2026-10-22), which gives its category as for any mod;
-    // its name alone never decided it (user, 2026-10-04).
+    // A loose bundle goes where its bundle says it belongs (user, 2026-10-22), which gives its category as for any mod; its name alone never decided it (user, 2026-10-04).
     [Theory]
     [InlineData("bg_10", "loadingbg/bg_10", "loading-screen", null)]
     [InlineData("login", "loadingbg/login", "login-screen", null)]

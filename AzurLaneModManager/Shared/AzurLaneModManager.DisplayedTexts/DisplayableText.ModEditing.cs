@@ -3,8 +3,8 @@ namespace AzurLaneModManager.DisplayedTexts;
 public static partial class DisplayableText
 {
     /// <summary>
-    /// The desktop app's editing of a mod on its details page. The fields and the problems are worded as the import
-    /// review's (<see cref="Import"/>), whose rules they share.
+    /// The desktop app's editing of a mod on its details page.
+    /// The fields and the problems are worded as the import review's (<see cref="Import"/>), whose rules they share.
     /// </summary>
     public static class ModEditing
     {
@@ -22,8 +22,7 @@ public static partial class DisplayableText
         public const string NotConnected = Import.NotConnected;
         public const string TakenNamesFailed = Import.TakenNamesFailed;
 
-        // The game files: each can be removed, and files are added below them; an added file with a game path the mod has
-        // replaces that file.
+        // The game files: each can be removed, and files are added below them; an added file with a game path the mod has replaces that file.
         public const string FileAdded = "New";
         public const string FileReplaced = "Replaced";
         public const string RemoveFile = "Remove the file";
@@ -43,8 +42,8 @@ public static partial class DisplayableText
         public const string ProblemUnusableFiles = "A file is not a usable game file: remove it to save.";
 
         /// <summary>
-        /// "Named 'Downloads\renamed_icon' on this PC, but the bundle is shipyardicon/duyisibao": a file whose name or
-        /// directory says another game path than its bundle, which it gets.
+        /// "Named 'Downloads\renamed_icon' on this PC, but the bundle is shipyardicon/duyisibao": a file whose name or directory says another game path than its bundle,
+        ///  which it gets.
         /// </summary>
         public static string NamedOtherwise(string sourceDirectoryAndName, string gamePath) =>
             $"Named '{sourceDirectoryAndName}' on this PC, but the bundle is {gamePath}";

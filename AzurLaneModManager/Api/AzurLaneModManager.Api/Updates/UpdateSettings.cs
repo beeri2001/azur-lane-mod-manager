@@ -3,10 +3,10 @@ using AzurLaneModManager.ApiContract;
 namespace AzurLaneModManager.Api.Updates;
 
 /// <summary>
-/// Where the Api looks for the suite's releases. The "Updates" section of the configuration can set "Repository" (the
-/// GitHub repository as "owner/name", default <see cref="DefaultRepository"/>; "none" checks nothing) and
-/// "CheckInterval" (how long an answer from GitHub is kept, default six hours). An answer that GitHub could not give is
-/// kept for a quarter of an hour, so a GitHub that cannot be reached is not asked on every request.
+/// Where the Api looks for the suite's releases.
+/// The "Updates" section of the configuration can set "Repository" (the GitHub repository as "owner/name", default <see cref="DefaultRepository"/>; "none" checks
+///  nothing) and "CheckInterval" (how long an answer from GitHub is kept, default six hours).
+/// An answer that GitHub could not give is kept for a quarter of an hour, so a GitHub that cannot be reached is not asked on every request.
 /// </summary>
 public sealed class UpdateSettings
 {

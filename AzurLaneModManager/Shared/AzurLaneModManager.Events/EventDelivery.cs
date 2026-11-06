@@ -17,8 +17,8 @@ public enum EventDelivery
     #region Later
 
     /// <summary>
-    /// On the app's main (UI) thread, later, whichever thread published the event. Only available when the bus was given
-    /// a way to reach the main thread.
+    /// On the app's main (UI) thread, later, whichever thread published the event.
+    /// Only available when the bus was given a way to reach the main thread.
     /// </summary>
     OnMainThread = 20
 

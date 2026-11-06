@@ -7,11 +7,10 @@ using AzurLaneModManager.Mods.Edits;
 namespace AzurLaneModManager.Api.Edits;
 
 /// <summary>
-/// Changes a mod in steps, like a draft adds one: start an edit (the mod as it should be afterwards), one request per new
-/// file and new unused file (and one each for a new preview and a new card image), then commit. Until the commit the mod stays as it is, so
-/// phones can keep downloading it; the new files wait in the mod's <see cref="ModDirectoryNames.EditDirectoryName"/>
-/// directory. An edit is kept in memory only (an edit lost to a restart leaves the mod as it was), and a mod has one edit
-/// at a time.
+/// Changes a mod in steps, like a draft adds one: start an edit (the mod as it should be afterwards), one request per new file and new unused file (and one each
+///  for a new preview and a new card image), then commit.
+/// Until the commit the mod stays as it is, so phones can keep downloading it; the new files wait in the mod's <see cref="ModDirectoryNames.EditDirectoryName"/> directory.
+/// An edit is kept in memory only (an edit lost to a restart leaves the mod as it was), and a mod has one edit at a time.
 /// </summary>
 public sealed class ModEditService
 {
@@ -40,8 +39,7 @@ public sealed class ModEditService
     /// Check the mod as it should be afterwards and open an edit for it.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is unknown or already being edited, the name is taken, the edit is not valid, or what an earlier edit left
-    /// could not be deleted.
+    /// The mod is unknown or already being edited, the name is taken, the edit is not valid, or what an earlier edit left could not be deleted.
     /// </exception>
     public async Task StartAsync(Guid modId, ModEditStart start, CancellationToken cancellationToken = default)
     {
@@ -76,8 +74,8 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Store the new content of one of the files the edit announced, hashing it while it is written. Sending a file again
-    /// replaces it.
+    /// Store the new content of one of the files the edit announced, hashing it while it is written.
+    /// Sending a file again replaces it.
     /// </summary>
     /// <exception cref="ModEditException">
     /// The mod is not being edited, the edit did not announce the file, or it is being committed.
@@ -107,8 +105,8 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Store the content of one of the unused files the edit announced, hashing it while it is written. Sending a file again
-    /// replaces it.
+    /// Store the content of one of the unused files the edit announced, hashing it while it is written.
+    /// Sending a file again replaces it.
     /// </summary>
     /// <exception cref="ModEditException">
     /// The mod is not being edited, the edit did not announce the file, or it is being committed.
@@ -141,8 +139,7 @@ public sealed class ModEditService
     /// Store the new preview image, when the edit replaces the preview.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited, the edit does not replace the preview or the image is not a PNG or a JPEG, or it is
-    /// being committed.
+    /// The mod is not being edited, the edit does not replace the preview or the image is not a PNG or a JPEG, or it is being committed.
     /// </exception>
     public async Task SavePreviewAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
     {
@@ -175,8 +172,7 @@ public sealed class ModEditService
     /// Store the new card image, when the edit replaces the card image.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited, the edit does not replace the card image or the image is not a PNG or a JPEG, or it
-    /// is being committed.
+    /// The mod is not being edited, the edit does not replace the card image or the image is not a PNG or a JPEG, or it is being committed.
     /// </exception>
     public async Task SaveCardImageAsync(Guid modId, Stream content, CancellationToken cancellationToken = default)
     {
@@ -206,13 +202,13 @@ public sealed class ModEditService
     }
 
     /// <summary>
-    /// Finish the edit: every announced file (and the new preview and card image) must have arrived. The mod's files and
-    /// its catalog entry are changed, and its <see cref="Mod.Revision"/> goes up, so the phones fetch it again. When a file
-    /// cannot be changed (in use), the edit stays open and the commit can be tried again.
+    /// Finish the edit: every announced file (and the new preview and card image) must have arrived.
+    /// The mod's files and its catalog entry are changed, and its <see cref="Mod.Revision"/> goes up, so the phones fetch it again.
+    /// When a file cannot be changed (in use), the edit stays open and the commit can be tried again.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited or is gone, a file is still being received or the edit is being committed, something
-    /// is missing, the name or its directory was taken in the meantime, or a file could not be changed.
+    /// The mod is not being edited or is gone, a file is still being received or the edit is being committed, something is missing, the name or its directory was taken
+    ///  in the meantime, or a file could not be changed.
     /// </exception>
     public async Task<Mod> CommitAsync(Guid modId, CancellationToken cancellationToken = default)
     {
@@ -272,8 +268,7 @@ public sealed class ModEditService
     /// Give an edit up: what it received is deleted and the mod stays as it was.
     /// </summary>
     /// <exception cref="ModEditException">
-    /// The mod is not being edited, the edit is receiving a file or being committed, or what it received could not be
-    /// deleted.
+    /// The mod is not being edited, the edit is receiving a file or being committed, or what it received could not be deleted.
     /// </exception>
     public async Task CancelAsync(Guid modId, CancellationToken cancellationToken = default)
     {
@@ -339,8 +334,7 @@ public sealed class ModEditService
         }
     }
 
-    // The catalog has the edit already, so the commit stands; what could not be deleted is in the edit's directory, which
-    // the mod's next edit deletes before it starts.
+    // The catalog has the edit already, so the commit stands; what could not be deleted is in the edit's directory, which the mod's next edit deletes before it starts.
     private void FinishFiles(AppliedModEdit appliedEdit)
     {
         try
@@ -353,8 +347,8 @@ public sealed class ModEditService
         }
     }
 
-    // The metadata is checked as a draft's is; the files must be one or more, and none of them twice. A card image is
-    // created from the preview, so a new one needs a preview, and one kept while its preview changes goes with it.
+    // The metadata is checked as a draft's is; the files must be one or more, and none of them twice.
+    // A card image is created from the preview, so a new one needs a preview, and one kept while its preview changes goes with it.
     private ModEditStart CheckStart(ModEditStart start, Mod mod)
     {
         string name = start.Name.Trim();
@@ -443,8 +437,7 @@ public sealed class ModEditService
         return filePaths;
     }
 
-    // Like the uploaded files' paths, and each one is spelled as the mod has it when the mod has it already, so its new
-    // content takes the place of the old.
+    // Like the uploaded files' paths, and each one is spelled as the mod has it when the mod has it already, so its new content takes the place of the old.
     private List<string> CheckUploadedUnusedFilePaths(IEnumerable<string> announcedPaths, Mod mod)
     {
         List<string> filePaths = [];
@@ -547,8 +540,8 @@ public sealed class ModEditService
             throw new ModEditException(ModEditRefusal.Incomplete, missing);
     }
 
-    // The mod as the edit leaves it: kept files as they were, uploaded files with their new content (as new files, so
-    // nothing still holds on to the old content), and the revision raised.
+    // The mod as the edit leaves it: kept files as they were, uploaded files with their new content (as new files, so nothing still holds on to the old content), and
+    //  the revision raised.
     private static Mod CreateEditedMod(Mod mod, ModEdit edit)
     {
         IEnumerable<ModFile> keptFiles =

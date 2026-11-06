@@ -1,8 +1,9 @@
 namespace AzurLaneModManager.Mods.Classification;
 
 /// <summary>
-/// The known subtypes of a skin: how it is animated. <see cref="ModDetails.SubCategory"/> stays free text (so a new subtype
-/// needs no code change to be stored and shown); this enum gives the known values one shared definition and their text form.
+/// The known subtypes of a skin: how it is animated.
+/// <see cref="ModDetails.SubCategory"/> stays free text (so a new subtype needs no code change to be stored and shown); this enum gives the known values one shared
+///  definition and their text form.
 /// </summary>
 public enum SkinSubType
 {
@@ -37,7 +38,8 @@ public static class SkinSubTypes
         ValuesBySubType.TryGetValue(subType, out string? value) ? value : throw new ArgumentOutOfRangeException(nameof(subType), subType, null);
 
     /// <summary>
-    /// Reads a stored subtype (any capitalisation). False for a subtype that is not one of the known ones, or none at all.
+    /// Reads a stored subtype (any capitalisation).
+    /// False for a subtype that is not one of the known ones, or none at all.
     /// </summary>
     public static bool TryParse(string? value, out SkinSubType subType)
     {

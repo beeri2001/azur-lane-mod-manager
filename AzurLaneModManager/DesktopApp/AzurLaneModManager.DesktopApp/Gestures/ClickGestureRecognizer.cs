@@ -3,10 +3,10 @@ using System.Windows.Input;
 namespace AzurLaneModManager.DesktopApp.Gestures;
 
 /// <summary>
-/// A click on the view it belongs to, which runs another command with Ctrl or Shift held down: <see cref="Command"/>
-/// for a plain click, <see cref="ControlCommand"/> for Ctrl+click and <see cref="ShiftCommand"/> for Shift+click, each
-/// with <see cref="CommandParameter"/>. It goes in a view's GestureRecognizers as a <see cref="TapGestureRecognizer"/>
-/// does. MAUI does not know it: <see cref="GestureListener"/> makes it work.
+/// A click on the view it belongs to, which runs another command with Ctrl or Shift held down: <see cref="Command"/> for a plain click,
+///  <see cref="ControlCommand"/> for Ctrl+click and <see cref="ShiftCommand"/> for Shift+click, each with <see cref="CommandParameter"/>.
+/// It goes in a view's GestureRecognizers as a <see cref="TapGestureRecognizer"/> does.
+/// MAUI does not know it: <see cref="GestureListener"/> makes it work.
 /// </summary>
 public sealed class ClickGestureRecognizer : GestureRecognizer
 {
@@ -38,8 +38,7 @@ public sealed class ClickGestureRecognizer : GestureRecognizer
     }
 
     /// <summary>
-    /// Run instead of <see cref="Command"/> when Shift is held down (and Ctrl is not); without it, a Shift+click is a
-    /// plain click.
+    /// Run instead of <see cref="Command"/> when Shift is held down (and Ctrl is not); without it, a Shift+click is a plain click.
     /// </summary>
     public ICommand? ShiftCommand
     {

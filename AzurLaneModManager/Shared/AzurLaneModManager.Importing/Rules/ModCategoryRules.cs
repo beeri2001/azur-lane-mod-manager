@@ -5,8 +5,8 @@ using AzurLaneModManager.Mods.Classification;
 namespace AzurLaneModManager.Importing.Rules;
 
 /// <summary>
-/// What kind of mod a proposed mod is, judged by its bundles: a skin (live2d, dynamic or static), or a loading or login
-/// screen background. Every check looks at the game directory a bundle goes to
+/// What kind of mod a proposed mod is, judged by its bundles: a skin (live2d, dynamic or static), or a loading or login screen background.
+/// Every check looks at the game directory a bundle goes to
 /// (<see cref="ProposedFile.GameDirectory"/>), never at the name of the directory it was imported from.
 /// </summary>
 internal static class ModCategoryRules
@@ -19,8 +19,8 @@ internal static class ModCategoryRules
 
     /// <summary>
     /// The category and subcategory of a mod with these files, which are of one type of mod
-    /// (<see cref="ModCategoryClassifier"/>); a skin is animated as <see cref="SkinAnimationClassifier"/> judges. A file
-    /// whose game directory is unknown, or files of more than one type or of none, leave the category open.
+    /// (<see cref="ModCategoryClassifier"/>); a skin is animated as <see cref="SkinAnimationClassifier"/> judges.
+    /// A file whose game directory is unknown, or files of more than one type or of none, leave the category open.
     /// </summary>
     internal static (string Category, string? SubCategory) Classify(IReadOnlyList<ProposedFile> files)
     {
@@ -46,8 +46,7 @@ internal static class ModCategoryRules
         Categories.Classify(file.GameDirectory!, file.FileName);
 
     /// <summary>
-    /// Whether a mod of <paramref name="category"/> holds files of <paramref name="filesCategory"/>
-    /// (<see cref="ModCategoryClassifier.CanHold"/>).
+    /// Whether a mod of <paramref name="category"/> holds files of <paramref name="filesCategory"/> (<see cref="ModCategoryClassifier.CanHold"/>).
     /// </summary>
     internal static bool CanHold(string category, string filesCategory) =>
         Categories.CanHold(category, filesCategory);

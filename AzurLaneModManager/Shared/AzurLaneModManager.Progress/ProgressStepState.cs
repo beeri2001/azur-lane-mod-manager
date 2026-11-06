@@ -1,8 +1,8 @@
 namespace AzurLaneModManager.Progress;
 
 /// <summary>
-/// How far along a <see cref="ProgressStep"/> is. A step only moves forward, and one that failed counts as done: progress
-/// says how far along an operation is, not how its work ended.
+/// How far along a <see cref="ProgressStep"/> is.
+/// A step only moves forward, and one that failed counts as done: progress says how far along an operation is, not how its work ended.
 /// </summary>
 public enum ProgressStepState
 {

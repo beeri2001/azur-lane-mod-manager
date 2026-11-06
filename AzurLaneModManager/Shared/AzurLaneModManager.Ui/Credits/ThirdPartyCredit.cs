@@ -3,8 +3,8 @@ using System.Reflection;
 namespace AzurLaneModManager.Ui.Credits;
 
 /// <summary>
-/// A work of others the apps use and credit: its name, version, what it is used for, its licence, and the licence's
-/// full text, which is embedded from the repository's Docs/Credits directory.
+/// A work of others the apps use and credit: its name, version, what it is used for, its licence, and the licence's full text, which is embedded from the
+///  repository's Docs/Credits directory.
 /// </summary>
 public sealed class ThirdPartyCredit
 {

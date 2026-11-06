@@ -5,9 +5,8 @@ using AzurLaneModManager.Mvvm;
 namespace AzurLaneModManager.ErrorLog;
 
 /// <summary>
-/// Writes a failure to the error log (<see cref="ErrorLogStorage"/>) and to the debug output, and stops the debugger
-/// when one is attached, so a failure is noticed at once. A log that cannot be written is only noted in the debug
-/// output: reporting never throws.
+/// Writes a failure to the error log (<see cref="ErrorLogStorage"/>) and to the debug output, and stops the debugger when one is attached, so a failure is noticed at once.
+/// A log that cannot be written is only noted in the debug output: reporting never throws.
 /// </summary>
 public sealed class FileErrorReporter : IErrorReporter
 {

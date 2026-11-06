@@ -8,9 +8,8 @@ using AzurLaneModManager.Progress.Ui;
 namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
-/// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods and the export of
-/// mods, each with how many mods are done and which one it works on, the save of an edited mod, with how many files are
-/// sent and which one, and adding a tag to or deleting several mods, with how many are done.
+/// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods and the export of mods, each with how many mods are done and
+///  which one it works on, the save of an edited mod, with how many files are sent and which one, and adding a tag to or deleting several mods, with how many are done.
 /// </summary>
 public sealed class DesktopProgressTexts : IProgressTexts
 {
@@ -45,9 +44,9 @@ public sealed class DesktopProgressTexts : IProgressTexts
             : DisplayableText.Progress.ModCount(operation.DoneCount, operation.TotalCount);
     }
 
-    // The upload's steps carry the id the upload gave each mod, by which it knows the mod's name, and the export's the
-    // mod's own id; a save's steps carry the game path of the file they send, or none for the preview. Tagging or deleting
-    // several mods shows only the count.
+    // The upload's steps carry the id the upload gave each mod, by which it knows the mod's name, and the export's the mod's own id; a save's steps carry the game
+    //  path of the file they send, or none for the preview.
+    // Tagging or deleting several mods shows only the count.
     public string? DescribeDetail(ProgressSnapshot operation)
     {
         ProgressStepSnapshot? step = operation.CurrentStep;

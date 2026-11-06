@@ -14,7 +14,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
 /// The preview of the mod on the details page, as the edit leaves it: the mod server's image, loaded in the background, or the image on this PC that replaces it.
-/// The image can be replaced by one that is chosen, dropped (<see cref="ReplaceAsync"/>) or pasted from the clipboard, and removed; each change raises <see cref="Changed"/>, and the owner checks its details then.
+/// The image can be replaced by one that is chosen, dropped (<see cref="ReplaceAsync"/>) or pasted from the clipboard, and removed; each change raises
+///  <see cref="Changed"/>, and the owner checks its details then.
 /// The page tells it the details it edits (<see cref="Show"/>) and whether they can be edited (<see cref="ShowPageState"/>).
 /// </summary>
 public sealed class ModDetailsPreview : ObservableObject

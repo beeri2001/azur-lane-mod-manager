@@ -45,8 +45,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AndroidProcessDumpReader>();
         builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
-        // The phone's catalog is a copy that gets filled again from the Api, so a database created by another version of
-        // the schema is simply recreated.
+        // The phone's catalog is a copy that gets filled again from the Api, so a database created by another version of the schema is simply recreated.
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"), recreateWhenSchemaChanges: true);
         builder.Services.AddShipCatalog(Path.Combine(FileSystem.AppDataDirectory, "ships.db"));
         AndroidErrorReporter errorReporter = new();
@@ -119,9 +118,9 @@ public static class MauiProgram
             pageRegistry.Add<TViewModel, TPage>();
         }
 
-        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the
-        // query), so it happens now, in the background, and not when the user opens the mod library. The library reads
-        // the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
+        // The first use of the database costs over a second on a phone (opening it, building the model, compiling the query), so it happens now, in the background, and
+        //  not when the user opens the mod library.
+        // The library reads the catalog again itself, but a failure here means something is wrong with the database, so it is reported.
         void WarmUpModCatalog(ModCatalogStore modCatalogStore)
         {
             Task.Run(ReadCatalogAsync);
@@ -139,8 +138,7 @@ public static class MauiProgram
             }
         }
 
-        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the
-        // first time the Api is found.
+        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the first time the Api is found.
         void LoadShips(ShipSyncService shipSyncService)
         {
             Task.Run(LoadAsync);

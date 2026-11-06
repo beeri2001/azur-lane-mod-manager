@@ -4,9 +4,9 @@ using AzurLaneModManager.Mods.Previews;
 namespace AzurLaneModManager.DesktopApp.Tests.Support;
 
 /// <summary>
-/// Stands in for the desktop app's card image creator, which needs Windows' imaging: the card image is the preview itself
-/// (a test preview is a tiny image already), or none when <see cref="CreatesNone"/> says the preview cannot be read. It
-/// keeps the placement it was asked for.
+/// Stands in for the desktop app's card image creator, which needs Windows' imaging: the card image is the preview itself (a test preview is a tiny image already),
+///  or none when <see cref="CreatesNone"/> says the preview cannot be read.
+/// It keeps the placement it was asked for.
 /// </summary>
 public sealed class TestCardImageCreator : ICardImageCreator
 {

@@ -5,8 +5,7 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// Scenarios 18 and 19 of the importer design: bundles in directories the game does not have, which were rules a mod
-/// broke until their bundles named their own game paths.
+/// Scenarios 18 and 19 of the importer design: bundles in directories the game does not have, which were rules a mod broke until their bundles named their own game paths.
 /// </summary>
 public sealed class InvalidModTests
 {
@@ -48,8 +47,7 @@ public sealed class InvalidModTests
         ImportPlanAssert.Matches(tree, plan, [BelfastMod, jeanBartMod], []);
     }
 
-    // A directory of other versions next to the game directories ("old") comes first by its path, but its bundles are
-    // not where their game paths say.
+    // A directory of other versions next to the game directories ("old") comes first by its path, but its bundles are not where their game paths say.
     [Fact]
     public void ABundleInAnotherDirectoryGivesWayToTheOneInTheGameDirectory()
     {
@@ -94,8 +92,7 @@ public sealed class InvalidModTests
         ImportPlanAssert.Matches(tree, plan, [expectedMod], []);
     }
 
-    // Its bundles name their game paths, so the directory they are in does not matter (user, 2026-10-29); a copy in it
-    // gives way to the bundle in the game directory.
+    // Its bundles name their game paths, so the directory they are in does not matter (user, 2026-10-29); a copy in it gives way to the bundle in the game directory.
     [Fact]
     public void ABundleInADirectoryInsideAGameDirectoryGoesWhereItNames()
     {

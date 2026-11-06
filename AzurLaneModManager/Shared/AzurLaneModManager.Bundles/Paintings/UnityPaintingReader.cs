@@ -6,11 +6,11 @@ using AzurLaneModManager.Bundles.Pictures;
 namespace AzurLaneModManager.Bundles.Paintings;
 
 /// <summary>
-/// Reads a painting as the game shows it (<see cref="UnityPainting"/>). A painting's bundle holds a prefab: a tree of
-/// GameObjects with RectTransforms, some with the game's Image component, whose sprite and mesh sit in a layer bundle
-/// (a "_tex" bundle) that the painting names by CAB name. Every active Image becomes a layer, placed as Unity's UI lays
-/// out its rect: from its parent's rect, its anchors, pivot, position, size and scale. A layer bundle alone can be read
-/// too (<see cref="ReadLayer"/>).
+/// Reads a painting as the game shows it (<see cref="UnityPainting"/>).
+/// A painting's bundle holds a prefab: a tree of GameObjects with RectTransforms, some with the game's Image component, whose sprite and mesh sit in a layer bundle
+///  (a "_tex" bundle) that the painting names by CAB name.
+/// Every active Image becomes a layer, placed as Unity's UI lays out its rect: from its parent's rect, its anchors, pivot, position, size and scale.
+/// A layer bundle alone can be read too (<see cref="ReadLayer"/>).
 /// </summary>
 public sealed class UnityPaintingReader
 {
@@ -24,15 +24,15 @@ public sealed class UnityPaintingReader
     }
 
     /// <summary>
-    /// The painting in the bundle at <paramref name="paintingPath"/>, its layers read from the bundles among
-    /// <paramref name="bundlePaths"/> (a mod's files) that it names. Nothing is thrown for the files' content.
+    /// The painting in the bundle at <paramref name="paintingPath"/>, its layers read from the bundles among <paramref name="bundlePaths"/> (a mod's files) that it names.
+    /// Nothing is thrown for the files' content.
     /// </summary>
     public UnityPaintingReading Read(string paintingPath, IReadOnlyList<string> bundlePaths) =>
         ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths));
 
     /// <summary>
-    /// A layer bundle (a "_tex" bundle) alone, without the painting that places it: its largest sprite through its mesh,
-    /// in the layer's raw size, which its mesh spans. Nothing is thrown for the file's content.
+    /// A layer bundle (a "_tex" bundle) alone, without the painting that places it: its largest sprite through its mesh, in the layer's raw size, which its mesh spans.
+    /// Nothing is thrown for the file's content.
     /// </summary>
     public UnityPaintingReading ReadLayer(string layerPath) =>
         ReadSafely(layerPath, () => ReadLayerAlone(layerPath));
@@ -52,8 +52,8 @@ public sealed class UnityPaintingReader
         {
             return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.Unreadable);
         }
-        // The library throws whatever its parsing runs into on a bundle that is cut short or changed by hand, and the file
-        // comes from the user: any other failure means the painting could not be read.
+        // The library throws whatever its parsing runs into on a bundle that is cut short or changed by hand, and the file comes from the user: any other failure means
+        //  the painting could not be read.
         catch (Exception)
         {
             return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.Damaged);
@@ -90,9 +90,9 @@ public sealed class UnityPaintingReader
         return UnityPaintingReading.Factory.Read(new UnityPainting(width, height, layers));
     }
 
-    // The active GameObjects under a transform, depth first in the prefab's order, each Image with the rect it is laid
-    // out in. The root's rect is the painting's; a plain Transform takes its parent's rect. A transform met twice (a
-    // prefab changed by hand into a loop) would recurse without end.
+    // The active GameObjects under a transform, depth first in the prefab's order, each Image with the rect it is laid out in.
+    // The root's rect is the painting's; a plain Transform takes its parent's rect.
+    // A transform met twice (a prefab changed by hand into a loop) would recurse without end.
     /// <exception cref="InvalidDataException">The transforms form a loop.</exception>
     private static void PlaceImages(UnityBundleFile painting, long transformPathId, PlacedRect parentRect, bool isRoot, List<PlacedImage> images, HashSet<long> placedPathIds)
     {
@@ -131,8 +131,8 @@ public sealed class UnityPaintingReader
         return !sprite.IsDummy && sprite["m_PathID"].AsLong != 0 && (enabled.IsDummy || enabled.AsByte != 0);
     }
 
-    // Unity's UI layout: the size is the anchors' share of the parent plus the size delta, scaled; the pivot sits at the
-    // anchored position from the point between the anchors that the pivot names.
+    // Unity's UI layout: the size is the anchors' share of the parent plus the size delta, scaled; the pivot sits at the anchored position from the point between the
+    //  anchors that the pivot names.
     private static PlacedRect LayOut(AssetTypeValueField transform, PlacedRect parent)
     {
         float anchorMinX = transform["m_AnchorMin"]["x"].AsFloat;
@@ -292,8 +292,9 @@ public sealed class UnityPaintingReader
     }
 
     /// <summary>
-    /// The bundles a painting's layers may be in, by the CAB name of their Unity file: the painting's own, and those among
-    /// the files given, each opened once when first needed. Disposing it closes the ones it opened.
+    /// The bundles a painting's layers may be in, by the CAB name of their Unity file: the painting's own, and those among the files given, each opened once when first
+    ///  needed.
+    /// Disposing it closes the ones it opened.
     /// </summary>
     private sealed class LayerBundles : IDisposable
     {

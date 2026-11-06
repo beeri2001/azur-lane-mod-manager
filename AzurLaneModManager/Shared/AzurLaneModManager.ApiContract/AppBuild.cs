@@ -3,14 +3,13 @@ using System.Reflection;
 namespace AzurLaneModManager.ApiContract;
 
 /// <summary>
-/// The build this program is. The apps and the Api share models, routes and the storage layout, so an app only works
-/// with an Api built from the same commit.
+/// The build this program is.
+/// The apps and the Api share models, routes and the storage layout, so an app only works with an Api built from the same commit.
 /// </summary>
 public sealed class AppBuild
 {
     /// <summary>
-    /// The commit this build was created from, as the build wrote it after the "+" of the informational version; null for
-    /// a build created outside a git repository.
+    /// The commit this build was created from, as the build wrote it after the "+" of the informational version; null for a build created outside a git repository.
     /// </summary>
     public string? Commit { get; }
 

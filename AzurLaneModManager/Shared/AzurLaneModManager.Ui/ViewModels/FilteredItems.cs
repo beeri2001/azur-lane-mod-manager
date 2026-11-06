@@ -3,9 +3,9 @@ using System.Collections.ObjectModel;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The items a filtered list shows. <see cref="Show"/> changes the list in place instead of clearing and refilling it,
-/// so the list keeps its scroll position: an item that is no longer shown is removed, an item that is new (or now
-/// matches) is inserted where it belongs, and every other item is not touched (an item that changed updates itself).
+/// The items a filtered list shows.
+/// <see cref="Show"/> changes the list in place instead of clearing and refilling it, so the list keeps its scroll position: an item that is no longer shown is
+///  removed, an item that is new (or now matches) is inserted where it belongs, and every other item is not touched (an item that changed updates itself).
 /// </summary>
 public sealed class FilteredItems<TItem> where TItem : class
 {

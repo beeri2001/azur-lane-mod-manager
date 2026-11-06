@@ -5,9 +5,8 @@ using AzurLaneModManager.ApiContract.Updates;
 namespace AzurLaneModManager.Api.Updates;
 
 /// <summary>
-/// Asks GitHub's REST API about the suite's repository: its latest release (with the commit its tag points at), and how a
-/// build's commit compares with it. Without a token, so it only sees a public repository, and GitHub allows 60 questions
-/// an hour from one address; <see cref="LatestVersionService"/> keeps the answers.
+/// Asks GitHub's REST API about the suite's repository: its latest release (with the commit its tag points at), and how a build's commit compares with it.
+/// Without a token, so it only sees a public repository, and GitHub allows 60 questions an hour from one address; <see cref="LatestVersionService"/> keeps the answers.
 /// </summary>
 public sealed class GitHubReleaseClient
 {
@@ -33,9 +32,8 @@ public sealed class GitHubReleaseClient
     }
 
     /// <summary>
-    /// The latest release of <paramref name="repository"/> ("owner/name"), as GitHub decides it; with
-    /// <see cref="ReleaseLookup.NoRelease"/> when the repository has none, or <see cref="ReleaseLookup.Unreachable"/>
-    /// when GitHub does not show it (it is private, or does not exist).
+    /// The latest release of <paramref name="repository"/> ("owner/name"), as GitHub decides it; with <see cref="ReleaseLookup.NoRelease"/> when the repository has
+    ///  none, or <see cref="ReleaseLookup.Unreachable"/> when GitHub does not show it (it is private, or does not exist).
     /// </summary>
     /// <exception cref="HttpRequestException">GitHub could not be reached, or failed.</exception>
     /// <exception cref="TaskCanceledException">GitHub did not answer in time.</exception>
@@ -73,10 +71,9 @@ public sealed class GitHubReleaseClient
     }
 
     /// <summary>
-    /// How the build created from <paramref name="buildCommit"/> compares with the release created from
-    /// <paramref name="releaseCommit"/>: <see cref="BuildFreshness.Unknown"/> when the two went separate ways. Null when
-    /// GitHub gave no comparison: it does not know the build's commit (not pushed yet), or refused (a rate limit); that
-    /// may change, so it is not an answer to keep.
+    /// How the build created from <paramref name="buildCommit"/> compares with the release created from <paramref name="releaseCommit"/>:
+    ///  <see cref="BuildFreshness.Unknown"/> when the two went separate ways.
+    /// Null when GitHub gave no comparison: it does not know the build's commit (not pushed yet), or refused (a rate limit); that may change, so it is not an answer to keep.
     /// </summary>
     /// <exception cref="HttpRequestException">GitHub could not be reached, or failed.</exception>
     /// <exception cref="TaskCanceledException">GitHub did not answer in time.</exception>

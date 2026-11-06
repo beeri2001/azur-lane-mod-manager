@@ -1,8 +1,7 @@
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
 /// <summary>
-/// One of the details of a mod that its details page edits (<see cref="EditedModDetails"/>), its files and preview among
-/// them.
+/// One of the details of a mod that its details page edits (<see cref="EditedModDetails"/>), its files and preview among them.
 /// </summary>
 public enum ModDetailsField
 {

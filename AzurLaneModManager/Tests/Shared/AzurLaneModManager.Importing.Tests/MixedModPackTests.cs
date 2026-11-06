@@ -90,8 +90,7 @@ public sealed class MixedModPackTests
     }
 
     /// <summary>
-    /// A mod directory, a mod with variants, a loose game directory with two skins, a loose bundle, a nested mod-pack and a
-    /// readme, all in the tree's root.
+    /// A mod directory, a mod with variants, a loose game directory with two skins, a loose bundle, a nested mod-pack and a readme, all in the tree's root.
     /// </summary>
     internal static DirectoryTreeBuilder BuildMixedModPack() =>
         new DirectoryTreeBuilder()

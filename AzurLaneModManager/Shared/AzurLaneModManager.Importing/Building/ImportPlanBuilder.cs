@@ -4,8 +4,7 @@ using AzurLaneModManager.Importing.Models.Scanning;
 namespace AzurLaneModManager.Importing.Building;
 
 /// <summary>
-/// Collects the proposed mods and the issues while the planner goes through a directory, and turns them into the
-/// <see cref="ImportPlan"/> once everything is known.
+/// Collects the proposed mods and the issues while the planner goes through a directory, and turns them into the <see cref="ImportPlan"/> once everything is known.
 /// </summary>
 internal sealed class ImportPlanBuilder
 {
@@ -36,8 +35,9 @@ internal sealed class ImportPlanBuilder
     }
 
     /// <summary>
-    /// The finished plan. Loose bundles that would share a name get their directory's name added; any other name that is
-    /// still not unique is marked for a manual review. Mods and issues are put in their fixed (ordinal) order.
+    /// The finished plan.
+    /// Loose bundles that would share a name get their directory's name added; any other name that is still not unique is marked for a manual review.
+    /// Mods and issues are put in their fixed (ordinal) order.
     /// </summary>
     internal ImportPlan Build()
     {

@@ -5,8 +5,7 @@ using AzurLaneModManager.Importing.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// A proposed mod without a preview takes one created from its bundles (user, 2026-10-22): it is the mod's preview from
-/// then on, uploaded with it, and known to be created.
+/// A proposed mod without a preview takes one created from its bundles (user, 2026-10-22): it is the mod's preview from then on, uploaded with it, and known to be created.
 /// </summary>
 public sealed class CreatedPreviewTests
 {

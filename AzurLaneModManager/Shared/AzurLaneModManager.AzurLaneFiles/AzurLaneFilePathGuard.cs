@@ -3,8 +3,8 @@ using AzurLaneModManager.AzurLaneFiles.Exceptions;
 namespace AzurLaneModManager.AzurLaneFiles;
 
 /// <summary>
-/// Only lets paths through that are inside one allowed directory. Paths are absolute, use '/', and may not
-/// contain '..' or '.' segments, so a path cannot climb out of the allowed directory.
+/// Only lets paths through that are inside one allowed directory.
+/// Paths are absolute, use '/', and may not contain '..' or '.' segments, so a path cannot climb out of the allowed directory.
 /// </summary>
 public sealed class AzurLaneFilePathGuard
 {
@@ -34,8 +34,8 @@ public sealed class AzurLaneFilePathGuard
     }
 
     /// <summary>
-    /// Like <see cref="Validate"/>, but for paths that are about to be written, created or deleted: the allowed
-    /// directory itself is refused, only things inside it may be changed.
+    /// Like <see cref="Validate"/>, but for paths that are about to be written, created or deleted: the allowed directory itself is refused, only things inside it may
+    ///  be changed.
     /// </summary>
     /// <exception cref="AzurLaneFilePathNotAllowedException">The path is not acceptable.</exception>
     public string ValidateForChange(string path)
