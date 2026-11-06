@@ -1,5 +1,4 @@
 using AzurLaneModManager.DesktopApp.ViewModels.Import;
-using AzurLaneModManager.DesktopApp.Views;
 
 
 namespace AzurLaneModManager.DesktopApp.Pages.Import;
@@ -10,7 +9,6 @@ namespace AzurLaneModManager.DesktopApp.Pages.Import;
 public partial class ImportReviewPage : ContentPage
 {
     private readonly ImportReviewViewModel _viewModel;
-    private readonly ScrollPositionKeeper _scrollPositionKeeper;
 
     public ImportReviewPage(ImportReviewViewModel viewModel)
     {
@@ -18,7 +16,6 @@ public partial class ImportReviewPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
-        _scrollPositionKeeper = new ScrollPositionKeeper(ModList);
     }
 
     // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control; it goes back to the search, for the next ship.

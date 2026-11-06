@@ -507,8 +507,7 @@
                     </Border>
 
                     <!-- A tick can move other mods in or out of the list (a name clash that starts or ends), and the default mode then scrolls back to the first mod. -->
-                    <CollectionView x:Name="ModList"
-                                    Grid.Row="1"
+                    <CollectionView Grid.Row="1"
                                     ItemsSource="{Binding ShownMods}"
                                     ItemTemplate="{StaticResource ProposedModTemplate}"
                                     ItemsUpdatingScrollMode="KeepScrollOffset" />
