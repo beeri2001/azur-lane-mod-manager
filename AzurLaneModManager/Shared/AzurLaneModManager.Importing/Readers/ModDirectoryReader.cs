@@ -37,9 +37,7 @@ internal sealed class ModDirectoryReader
             where file != preview
             select file;
 
-        List<ScannedFile> unusedImages = query.ToList();
-
-        foreach (ScannedFile unusedImage in unusedImages)
+        foreach (ScannedFile unusedImage in query)
             plan.AddFileIssue(unusedImage, isInGameDirectory: false);
     }
 
@@ -57,7 +55,6 @@ internal sealed class ModDirectoryReader
             select file;
 
         List<ScannedDirectory> directoriesWithoutBundles = [.. shape.InnerDirectoriesWithoutBundles, .. shape.OtherDirectories];
-        List<ScannedFile> modDirectoryFiles = modDirectoryFileQuery.ToList();
 
         foreach (ScannedFile file in shape.OtherFiles)
             plan.AddFileIssue(file, isInGameDirectory: true);
@@ -65,7 +62,7 @@ internal sealed class ModDirectoryReader
         foreach (ScannedDirectory directory in directoriesWithoutBundles)
             plan.AddIssue(directory.Path, directory.HasAnyFileRecursive ? ImportIssueReason.NoBundles : ImportIssueReason.EmptyDirectory);
 
-        foreach (ScannedFile file in modDirectoryFiles)
+        foreach (ScannedFile file in modDirectoryFileQuery)
             plan.AddFileIssue(file, isInGameDirectory: false);
     }
 }

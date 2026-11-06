@@ -502,9 +502,7 @@ public sealed class ModLibraryStorage
             orderby directory.Length descending
             select directory;
 
-        List<string> deepestFirst = query.ToList();
-
-        foreach (string directory in deepestFirst)
+        foreach (string directory in query)
         {
             if (!Directory.EnumerateFileSystemEntries(directory).Any())
                 Directory.Delete(directory);

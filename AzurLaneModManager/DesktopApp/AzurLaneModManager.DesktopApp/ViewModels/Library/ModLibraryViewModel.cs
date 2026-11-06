@@ -513,8 +513,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
             where !shownCards.Contains(card)
             select card;
 
-        List<ModCard> hiddenCards = hiddenQuery.ToList();
-        foreach (ModCard card in hiddenCards)
+        foreach (ModCard card in hiddenQuery)
             card.IsSelected = false;
 
         if (_selectionAnchor is not null && !shownCards.Contains(_selectionAnchor))

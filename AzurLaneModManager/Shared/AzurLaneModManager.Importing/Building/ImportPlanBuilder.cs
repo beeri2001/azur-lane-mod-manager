@@ -109,9 +109,7 @@ internal sealed class ImportPlanBuilder
             where mod.Layout != ModLayout.LooseBundle
             select mod;
 
-        List<ProposedMod> modsWithSharedNames = query.ToList();
-
-        foreach (ProposedMod mod in modsWithSharedNames)
+        foreach (ProposedMod mod in query)
             mod.AddManualReviewReason(ManualReviewReason.NameNotUnique);
     }
 

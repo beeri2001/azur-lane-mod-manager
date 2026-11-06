@@ -292,8 +292,7 @@ public sealed class ImportViewModel : ViewModelBase
             where result.Mod.ProposedMod.IsPreviewCreated
             select result.Mod.ProposedMod.PreviewImagePath!;
 
-        List<string> createdPreviewPaths = createdPreviewQuery.ToList();
-        foreach (string path in createdPreviewPaths)
+        foreach (string path in createdPreviewQuery)
             _createdPreviewStorage.Delete(path);
     }
 

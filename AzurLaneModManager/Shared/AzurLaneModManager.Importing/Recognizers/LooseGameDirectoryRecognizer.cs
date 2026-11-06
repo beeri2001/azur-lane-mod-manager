@@ -64,16 +64,14 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
             select innerDirectory;
 
         List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery, ships);
-        List<ScannedFile> otherFiles = otherFileQuery.ToList();
-        List<ScannedDirectory> directoriesWithoutBundles = directoryWithoutBundlesQuery.ToList();
 
         foreach (IGrouping<string, ProposedFile> skin in skins)
             plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, ships), skin, directory.Directory.Path, ModLayout.LooseGameDirectory));
 
-        foreach (ScannedFile otherFile in otherFiles)
+        foreach (ScannedFile otherFile in otherFileQuery)
             plan.AddFileIssue(otherFile, isInGameDirectory: true);
 
-        foreach (ScannedDirectory directoryWithoutBundles in directoriesWithoutBundles)
+        foreach (ScannedDirectory directoryWithoutBundles in directoryWithoutBundlesQuery)
             plan.AddIssue(directoryWithoutBundles.Path, directoryWithoutBundles.HasAnyFileRecursive ? ImportIssueReason.NoBundles : ImportIssueReason.EmptyDirectory);
     }
 }

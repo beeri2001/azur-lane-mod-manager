@@ -26,9 +26,7 @@ internal sealed class OrphanPreviewReporter
             where !usedPreviewPaths.Contains(mod.PreviewImagePath!)
             select mod.PreviewImagePath!;
 
-        List<string> previewPaths = query.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-
-        foreach (string previewPath in previewPaths)
+        foreach (string previewPath in query.Distinct(StringComparer.OrdinalIgnoreCase))
             plan.AddIssue(previewPath, ImportIssueReason.PreviewWithoutMod);
     }
 }

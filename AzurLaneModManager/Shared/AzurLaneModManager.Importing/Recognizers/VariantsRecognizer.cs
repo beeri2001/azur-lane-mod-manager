@@ -77,9 +77,7 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
             where file.Kind == FileKind.Bundle
             select file;
 
-        List<ScannedFile> looseBundles = query.ToList();
-
-        foreach (ScannedFile looseBundle in looseBundles)
+        foreach (ScannedFile looseBundle in query)
             _looseBundleRecognizer.ProposeLooseBundle(looseBundle, variantDirectory.Path, plan);
     }
 }

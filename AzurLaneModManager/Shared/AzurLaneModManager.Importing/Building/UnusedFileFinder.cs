@@ -52,9 +52,7 @@ internal sealed class UnusedFileFinder
             group mod by mod.SourcePath into directoryMods
             select directoryMods;
 
-        List<IGrouping<string, ProposedMod>> directories = directoryQuery.ToList();
-
-        foreach (IGrouping<string, ProposedMod> directoryMods in directories)
+        foreach (IGrouping<string, ProposedMod> directoryMods in directoryQuery)
         {
             if (!IsOwnDirectory(directoryMods.ToList()))
                 continue;
