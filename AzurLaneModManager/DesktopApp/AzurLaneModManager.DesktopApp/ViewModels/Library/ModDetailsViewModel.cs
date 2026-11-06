@@ -13,7 +13,6 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
-using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Validation;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;

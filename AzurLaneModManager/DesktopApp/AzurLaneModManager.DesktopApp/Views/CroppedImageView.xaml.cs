@@ -1,4 +1,3 @@
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Previews;
 
 namespace AzurLaneModManager.DesktopApp.Views;

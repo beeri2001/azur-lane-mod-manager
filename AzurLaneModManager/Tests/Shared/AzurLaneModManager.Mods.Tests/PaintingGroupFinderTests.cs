@@ -1,5 +1,4 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Tests.Support;

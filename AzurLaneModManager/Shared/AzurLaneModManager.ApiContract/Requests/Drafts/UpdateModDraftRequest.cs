@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.ApiContract.Requests.Drafts;

@@ -1,4 +1,3 @@
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 
 namespace AzurLaneModManager.Ui.Theme;

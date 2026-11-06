@@ -1,6 +1,5 @@
 using AzurLaneModManager.Ui.Animations;
 using AzurLaneModManager.Ui.Theme;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Progress.Ui;
 

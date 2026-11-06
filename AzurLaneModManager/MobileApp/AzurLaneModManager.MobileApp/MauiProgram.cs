@@ -26,7 +26,6 @@ using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 using AzurLaneModManager.Updates;
 using Microsoft.Maui.Handlers;
-using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.MobileApp;
 

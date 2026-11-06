@@ -1,4 +1,3 @@
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;

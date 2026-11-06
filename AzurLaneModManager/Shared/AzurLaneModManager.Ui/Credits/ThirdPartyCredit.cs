@@ -1,5 +1,3 @@
-using System.Reflection;
-
 namespace AzurLaneModManager.Ui.Credits;
 
 /// <summary>

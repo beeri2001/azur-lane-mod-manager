@@ -3,7 +3,6 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
-using AzurLaneModManager.Importing.Rules;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Importing.Recognizers;

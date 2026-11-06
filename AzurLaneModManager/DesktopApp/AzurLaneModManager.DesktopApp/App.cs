@@ -1,11 +1,9 @@
 using AzurLaneModManager.DesktopApp.Pages;
-using AzurLaneModManager.DesktopApp.Pages.Library;
 using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Ui.Theme;
-using Microsoft.Maui.Controls;
 
 namespace AzurLaneModManager.DesktopApp;
 

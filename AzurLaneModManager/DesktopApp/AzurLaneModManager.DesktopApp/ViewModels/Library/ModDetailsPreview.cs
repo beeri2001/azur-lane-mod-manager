@@ -8,7 +8,6 @@ using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
-using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 

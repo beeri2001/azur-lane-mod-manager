@@ -1,4 +1,3 @@
-using Microsoft.Maui.Controls;
 using Microsoft.Maui.Platform;
 using AzurLaneModManager.MobileApp.Pages;
 using AzurLaneModManager.Progress.Ui;

@@ -51,7 +51,6 @@ using AzurLaneModManager.WindowsStartup;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Maui.Controls.Handlers.Items;
 using Microsoft.Maui.Handlers;
-using Microsoft.Maui.Hosting;
 
 namespace AzurLaneModManager.DesktopApp;
 

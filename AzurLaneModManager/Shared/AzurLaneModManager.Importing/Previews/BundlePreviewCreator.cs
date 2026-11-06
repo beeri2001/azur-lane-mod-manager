@@ -4,7 +4,6 @@ using AzurLaneModManager.Bundles.Pictures;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;
-using AzurLaneModManager.Importing.Rules;
 
 namespace AzurLaneModManager.Importing.Previews;
 

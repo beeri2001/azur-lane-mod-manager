@@ -1,4 +1,3 @@
-using AzurLaneModManager.Ships;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Ships.Data;

@@ -2,7 +2,6 @@ using System.Text.Json;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload;
