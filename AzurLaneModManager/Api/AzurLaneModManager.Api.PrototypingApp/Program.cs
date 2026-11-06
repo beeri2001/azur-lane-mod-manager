@@ -84,9 +84,15 @@ async Task RunImportAsync()
     Console.WriteLine($"  database: {storageLocations.DatabasePath}");
     Console.WriteLine($"  mod library: {storageLocations.ModLibraryDirectory}");
 
-    // The ships the Api fetched last, so each skin gets its ship; none when the Api has not fetched them yet.
+    // The ships the Api fetched last: the plan depends on them, so there is no import before the Api has fetched them.
     IReadOnlyList<Ship> ships = await serviceProvider.GetRequiredService<ShipCatalogStore>().GetShipsAsync(CancellationToken.None);
     Console.WriteLine($"  ships: {ships.Count}");
+    if (ships.Count == 0)
+    {
+        Console.WriteLine("The data directory holds no ships: start the Api on it once, so it fetches the ship and skin lists, and import again.");
+        Environment.ExitCode = 1;
+        return;
+    }
 
     ImportPlan plan;
     try

@@ -3,6 +3,7 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -23,7 +24,7 @@ public sealed class LeftOutFileFinderTests
             .Image($"{BelfastDirectory}/screens/1.png")
             .Image($"{BelfastDirectory}/screens/2.png")
             .Bundle("Takao Bunny/painting/gaoxiong_4");
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         IReadOnlyList<ImportIssue> leftOutIssues = _finder.FindLeftOutIssues(plan);
 
@@ -36,7 +37,7 @@ public sealed class LeftOutFileFinderTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .Text($"{BelfastDirectory}/readme.txt");
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
         ReviewedMod mod = new ReviewedMod(Assert.Single(plan.Mods));
 
         ModLeftOutFiles files = Assert.Single(_finder.FindForMods([mod], plan.Issues));
@@ -53,7 +54,7 @@ public sealed class LeftOutFileFinderTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .Text($"{BelfastDirectory}/readme.txt");
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
         ReviewedMod mod = new ReviewedMod(Assert.Single(plan.Mods));
 
         ModLeftOutFiles files = Assert.Single(_finder.FindForMods([mod], []));
@@ -74,7 +75,7 @@ public sealed class LeftOutFileFinderTests
             .Bundle($"{DumpDirectory}/painting/aerbien_4_copy", "painting/aerbien_4")
             .Bundle($"{DumpDirectory}/painting/shi_2")
             .Bundle($"{DumpDirectory}/painting/shi_2_rw_tex");
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
         IEnumerable<ReviewedMod> modQuery =
             from proposedMod in plan.Mods
             select new ReviewedMod(proposedMod);
@@ -95,7 +96,7 @@ public sealed class LeftOutFileFinderTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .File($"{BelfastDirectory}/painting/beierfasite_2_tex");
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
         ReviewedMod mod = new ReviewedMod(Assert.Single(plan.Mods));
 
         ModLeftOutFiles files = Assert.Single(_finder.FindForMods([mod], plan.Issues));

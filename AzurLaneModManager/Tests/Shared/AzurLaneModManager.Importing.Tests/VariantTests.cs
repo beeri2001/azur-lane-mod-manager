@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -19,7 +20,7 @@ public sealed class VariantTests
             .Image("Massachusetts Party Dress/v2/masazhusai_3-pic.png")
             .Image("Massachusetts Party Dress/cover.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -28,6 +29,7 @@ public sealed class VariantTests
                 Name = "Massachusetts Party Dress (v1)",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Massachusetts],
                 Layout = ModLayout.Variant,
                 Source = "Massachusetts Party Dress/v1",
                 Preview = "Massachusetts Party Dress/v1/masazhusai_3_rw-pic.png",
@@ -38,6 +40,7 @@ public sealed class VariantTests
                 Name = "Massachusetts Party Dress (v2)",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Massachusetts],
                 Layout = ModLayout.Variant,
                 Source = "Massachusetts Party Dress/v2",
                 Preview = "Massachusetts Party Dress/v2/masazhusai_3-pic.png",
@@ -58,7 +61,7 @@ public sealed class VariantTests
             .Bundle("Ibuki Default/CNJP/painting/yichui")
             .Image("Ibuki Default/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -67,6 +70,7 @@ public sealed class VariantTests
                 Name = "Ibuki Default",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Ibuki],
                 Layout = ModLayout.Variant,
                 Source = "Ibuki Default",
                 Preview = "Ibuki Default/p.png",
@@ -81,6 +85,7 @@ public sealed class VariantTests
                 Name = "Ibuki Default (CNJP)",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Ibuki],
                 Layout = ModLayout.Variant,
                 Source = "Ibuki Default/CNJP",
                 Preview = "Ibuki Default/p.png",

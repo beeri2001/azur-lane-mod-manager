@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -15,6 +16,7 @@ public sealed class DumpTests
         Name = "Belfast Maid",
         Category = "skin",
         SubCategory = "static",
+        ShipIds = [TestShips.Belfast],
         Layout = ModLayout.ModDirectory,
         Source = "Belfast Maid",
         Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -28,15 +30,16 @@ public sealed class DumpTests
             .Bundle("spinepainting -New5/jianye_5_res")
             .Bundle("loadingbg (don't know)/login");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
             new ExpectedMod
             {
-                Name = "jianye_5",
+                Name = "Kashino - jianye_5",
                 Category = "skin",
                 SubCategory = "dynamic",
+                ShipIds = [TestShips.Kashino],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -67,15 +70,16 @@ public sealed class DumpTests
             .Image("live2d/Texture2D/1.png")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
             new ExpectedMod
             {
-                Name = "tiancheng_cv_2",
+                Name = "Amagi(CV) - tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
+                ShipIds = [TestShips.AmagiCv],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -96,30 +100,32 @@ public sealed class DumpTests
             .Bundle("live2d/extra/shi_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
             new ExpectedMod
             {
-                Name = "shi_2",
+                Name = "Amagi(CV) - tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
+                ShipIds = [TestShips.AmagiCv],
+                Layout = ModLayout.LooseGameDirectory,
+                Source = ".",
+                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
+                Files = [("live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
+            },
+            new ExpectedMod
+            {
+                Name = "Lion - shi_2",
+                Category = "skin",
+                SubCategory = "live2d",
+                ShipIds = [TestShips.Lion],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
                 Files = [("live2d/extra/shi_2", "AssetBundles/live2d/shi_2")],
                 NamedOtherwise = ["live2d/extra/shi_2"]
-            },
-            new ExpectedMod
-            {
-                Name = "tiancheng_cv_2",
-                Category = "skin",
-                SubCategory = "live2d",
-                Layout = ModLayout.LooseGameDirectory,
-                Source = ".",
-                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
-                Files = [("live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
             },
             BelfastMod
         ];
@@ -139,15 +145,16 @@ public sealed class DumpTests
             .Bundle($"{dumpDirectory}/live2d/shi_2")
             .Bundle($"{dumpDirectory}/loadingbg/login_0227");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
             new ExpectedMod
             {
-                Name = "aerbien_4",
+                Name = "Albion - aerbien_4",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Albion],
                 Layout = ModLayout.MergedDump,
                 Source = dumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -160,18 +167,10 @@ public sealed class DumpTests
             },
             new ExpectedMod
             {
-                Name = "login_0227",
-                Category = "login-screen",
-                Layout = ModLayout.MergedDump,
-                Source = dumpDirectory,
-                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
-                Files = [($"{dumpDirectory}/loadingbg/login_0227", "AssetBundles/loadingbg/login_0227")]
-            },
-            new ExpectedMod
-            {
-                Name = "shi_2",
+                Name = "Lion - shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
+                ShipIds = [TestShips.Lion],
                 Layout = ModLayout.MergedDump,
                 Source = dumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -181,6 +180,15 @@ public sealed class DumpTests
                     ($"{dumpDirectory}/painting/shi_2", "AssetBundles/painting/shi_2"),
                     ($"{dumpDirectory}/painting/shi_2_rw_tex", "AssetBundles/painting/shi_2_rw_tex")
                 ]
+            },
+            new ExpectedMod
+            {
+                Name = "login_0227",
+                Category = "login-screen",
+                Layout = ModLayout.MergedDump,
+                Source = dumpDirectory,
+                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
+                Files = [($"{dumpDirectory}/loadingbg/login_0227", "AssetBundles/loadingbg/login_0227")]
             }
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);

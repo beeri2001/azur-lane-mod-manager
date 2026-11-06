@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -14,6 +15,7 @@ public sealed class NotPartOfAModTests
         Name = "Belfast Maid",
         Category = "skin",
         SubCategory = "static",
+        ShipIds = [TestShips.Belfast],
         Layout = ModLayout.ModDirectory,
         Source = "Belfast Maid",
         Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -32,13 +34,14 @@ public sealed class NotPartOfAModTests
             .Image("Chapayev Default/paintingface/Texture2D/5.png")
             .Image("Chapayev Default/paintingface/Texture2D/6.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Chapayev Default",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Chapayev],
             Layout = ModLayout.ModDirectory,
             Source = "Chapayev Default",
             Files =
@@ -58,7 +61,7 @@ public sealed class NotPartOfAModTests
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Text("Belfast Maid/painting/readme.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/painting/readme.txt", ImportIssueKind.Ignored, ImportIssueReason.Note);
         ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
@@ -71,7 +74,7 @@ public sealed class NotPartOfAModTests
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Image("Belfast Maid/shipyardicon/x-CAB-1a2b3c4d5e6f.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/shipyardicon/x-CAB-1a2b3c4d5e6f.png", ImportIssueKind.Ignored, ImportIssueReason.ImageInGameDirectory);
         ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
@@ -84,7 +87,7 @@ public sealed class NotPartOfAModTests
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .File("Belfast Maid/extras.rar");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/extras.rar", ImportIssueKind.NotRecognized, ImportIssueReason.Archive);
         ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
@@ -97,7 +100,7 @@ public sealed class NotPartOfAModTests
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .File("Belfast Maid/shipyardicon/beierfasite_2.dat");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue("Belfast Maid/shipyardicon/beierfasite_2.dat", ImportIssueKind.NotRecognized, ImportIssueReason.UnknownFileKind);
         ImportPlanAssert.Matches(tree, plan, [BelfastMod], [expectedIssue]);
@@ -111,13 +114,14 @@ public sealed class NotPartOfAModTests
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Bundle("Belfast Maid/shipyardicon/beierfasite_2.ys", "shipyardicon/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             Files =
@@ -136,7 +140,7 @@ public sealed class NotPartOfAModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .File("Only Ys/shipyardicon/x.ys");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue("Only Ys", ImportIssueKind.NotRecognized, ImportIssueReason.NoBundles);
         ImportPlanAssert.Matches(tree, plan, [], [expectedIssue]);
@@ -149,7 +153,7 @@ public sealed class NotPartOfAModTests
             .Image("Navi Sprites/1.png")
             .Image("Navi Sprites/2.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue("Navi Sprites", ImportIssueKind.NotRecognized, ImportIssueReason.NoBundles);
         ImportPlanAssert.Matches(tree, plan, [], [expectedIssue]);

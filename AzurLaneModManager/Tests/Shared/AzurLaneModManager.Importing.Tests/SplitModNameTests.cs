@@ -76,18 +76,6 @@ public sealed class SplitModNameTests
     }
 
     [Fact]
-    public void WithoutShipsASplitModKeepsItsCode()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Dump/painting/gaoxiong_2_tex")
-            .Bundle("Dump/painting/gaoxiong_h_tex");
-
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
-
-        Assert.Equal(["gaoxiong_2", "gaoxiong_h"], plan.Mods.Select(mod => mod.ModDraft.Name).Order());
-    }
-
-    [Fact]
     public void LooseGameDirectoriesAreNamedTheSameWay()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()

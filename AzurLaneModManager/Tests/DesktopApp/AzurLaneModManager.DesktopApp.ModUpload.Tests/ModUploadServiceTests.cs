@@ -493,7 +493,7 @@ public sealed class ModUploadServiceTests
 
     private static IReadOnlyList<ReviewedMod> PlanMods(string root)
     {
-        ImportPlan plan = new ImportPlanner().Plan(root, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(root, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -16,13 +17,14 @@ public sealed class PerGameDirectoryModPackTests
     {
         using DirectoryTreeBuilder tree = BuildSkins("Amagi Pack", "tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Amagi Pack",
             Category = "skin",
             SubCategory = "live2d",
+            ShipIds = [TestShips.AmagiCv],
             Layout = ModLayout.ModDirectory,
             Source = "Amagi Pack",
             Files = BuildFiles("Amagi Pack", "tiancheng_cv_2")
@@ -35,12 +37,12 @@ public sealed class PerGameDirectoryModPackTests
     {
         using DirectoryTreeBuilder tree = BuildSkins("Pack", "tiancheng_cv_2", "shi_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
-            BuildSplitMod("shi_2", ModLayout.MergedDump, "Pack"),
-            BuildSplitMod("tiancheng_cv_2", ModLayout.MergedDump, "Pack")
+            BuildSplitMod("tiancheng_cv_2", "Amagi(CV) - tiancheng_cv_2", TestShips.AmagiCv, ModLayout.MergedDump, "Pack"),
+            BuildSplitMod("shi_2", "Lion - shi_2", TestShips.Lion, ModLayout.MergedDump, "Pack")
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
@@ -51,17 +53,18 @@ public sealed class PerGameDirectoryModPackTests
         using DirectoryTreeBuilder tree = BuildSkins(".", "tiancheng_cv_2", "shi_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
-            BuildSplitMod("shi_2", ModLayout.LooseGameDirectory, "."),
-            BuildSplitMod("tiancheng_cv_2", ModLayout.LooseGameDirectory, "."),
+            BuildSplitMod("tiancheng_cv_2", "Amagi(CV) - tiancheng_cv_2", TestShips.AmagiCv, ModLayout.LooseGameDirectory, "."),
+            BuildSplitMod("shi_2", "Lion - shi_2", TestShips.Lion, ModLayout.LooseGameDirectory, "."),
             new ExpectedMod
             {
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Belfast],
                 Layout = ModLayout.ModDirectory,
                 Source = "Belfast Maid",
                 Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -84,12 +87,13 @@ public sealed class PerGameDirectoryModPackTests
         return tree;
     }
 
-    private static ExpectedMod BuildSplitMod(string bundleName, ModLayout layout, string directory) =>
+    private static ExpectedMod BuildSplitMod(string bundleName, string name, int shipId, ModLayout layout, string directory) =>
         new ExpectedMod
         {
-            Name = bundleName,
+            Name = name,
             Category = "skin",
             SubCategory = "live2d",
+            ShipIds = [shipId],
             Layout = layout,
             Source = directory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],

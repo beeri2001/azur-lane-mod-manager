@@ -632,8 +632,15 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (directory is null || IsReimporting || _isUploadStarted)
             return;
 
-        int reviewNumber = _reviewNumber;
+        // The plan depends on the game's ships, as for the first import.
         ShipIndex ships = _shipService.Index;
+        if (ships.Ships.Count == 0)
+        {
+            await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipList, DisplayableText.Common.Ok);
+            return;
+        }
+
+        int reviewNumber = _reviewNumber;
         ReimportingText = DisplayableText.Import.Reading(directory);
         CheckMods();
         try

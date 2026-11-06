@@ -228,10 +228,17 @@ public sealed class ImportViewModel : ViewModelBase
         if (IsReading)
             return;
 
+        // The plan depends on the game's ships, so there is no import before the mod server has sent them.
+        ShipIndex ships = _shipService.Index;
+        if (ships.Ships.Count == 0)
+        {
+            Problem = DisplayableText.Import.NoShipList;
+            return;
+        }
+
         ReadingText = DisplayableText.Import.Reading(path);
         Problem = null;
         Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
-        ShipIndex ships = _shipService.Index;
         try
         {
             ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path, ships, progress));

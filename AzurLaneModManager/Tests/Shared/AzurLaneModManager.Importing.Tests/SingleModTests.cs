@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -16,6 +17,7 @@ public sealed class SingleModTests
         Name = "Amagi(CV) - Throne of Fallen Petals Mod",
         Category = "skin",
         SubCategory = "live2d",
+        ShipIds = [TestShips.AmagiCv],
         Layout = ModLayout.ModDirectory,
         Source = AmagiDirectory,
         Files = [($"{AmagiDirectory}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
@@ -27,7 +29,7 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan, [AmagiMod], []);
     }
@@ -38,7 +40,7 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(AmagiDirectory), TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(AmagiDirectory), TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan, [AmagiMod], []);
     }
@@ -56,13 +58,14 @@ public sealed class SingleModTests
             .Image("Littorio Office Lady/lituoliao_5_rw-pic.png", 500)
             .Image("Littorio Office Lady/00426-6355932.png", 100);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Littorio Office Lady",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Littorio],
             Layout = ModLayout.ModDirectory,
             Source = "Littorio Office Lady",
             Preview = "Littorio Office Lady/lituoliao_5_rw-pic.png",
@@ -88,13 +91,14 @@ public sealed class SingleModTests
             .Image("Belfast Maid/artwork.png", 900)
             .Image("Belfast Maid/p.png", 200);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             Preview = "Belfast Maid/artwork.png",
@@ -111,13 +115,14 @@ public sealed class SingleModTests
             .Bundle("Taihou Wedding/painting/dafeng_4")
             .Bundle("Taihou Wedding/spinepainting/dafeng_4");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Taihou Wedding",
             Category = "skin",
             SubCategory = "dynamic",
+            ShipIds = [TestShips.Taihou],
             Layout = ModLayout.ModDirectory,
             Source = "Taihou Wedding",
             Files =
@@ -136,13 +141,14 @@ public sealed class SingleModTests
             .Bundle("Taihou Wedding/live2d/dafeng_4")
             .Bundle("Taihou Wedding/spinepainting/dafeng_4");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Taihou Wedding",
             Category = "skin",
             SubCategory = "live2d",
+            ShipIds = [TestShips.Taihou],
             Layout = ModLayout.ModDirectory,
             Source = "Taihou Wedding",
             Files =
@@ -160,13 +166,14 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid [live2d] [dynamic]/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid [live2d] [dynamic]",
             Files = [("Belfast Maid [live2d] [dynamic]/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -176,21 +183,22 @@ public sealed class SingleModTests
 
     // A loose bundle goes where its bundle says it belongs (user, 2026-10-22), which gives its category as for any mod; its name alone never decided it (user, 2026-10-04).
     [Theory]
-    [InlineData("bg_10", "loadingbg/bg_10", "loading-screen", null)]
-    [InlineData("login", "loadingbg/login", "login-screen", null)]
-    [InlineData("beianpudunii_2", "painting/beianpudunii_2", "skin", "static")]
-    public void ALooseBundleGoesToTheGamePathItsBundleNamesAndGetsItsKindFromThat(string bundleName, string gamePath, string category, string? subCategory)
+    [InlineData("bg_10", "loadingbg/bg_10", "loading-screen", null, null)]
+    [InlineData("login", "loadingbg/login", "login-screen", null, null)]
+    [InlineData("beianpudunii_2", "painting/beianpudunii_2", "skin", "static", TestShips.NorthamptonII)]
+    public void ALooseBundleGoesToTheGamePathItsBundleNamesAndGetsItsKindFromThat(string bundleName, string gamePath, string category, string? subCategory, int? shipId)
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle(bundleName, gamePath);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(bundleName), TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(bundleName), TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = bundleName,
             Category = category,
             SubCategory = subCategory,
+            ShipIds = shipId is null ? [] : [shipId.Value],
             Layout = ModLayout.LooseBundle,
             Source = ".",
             Files = [(bundleName, $"AssetBundles/{gamePath}")]

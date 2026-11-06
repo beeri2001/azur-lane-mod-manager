@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -14,6 +15,7 @@ public sealed class InvalidModTests
         Name = "Belfast Maid",
         Category = "skin",
         SubCategory = "static",
+        ShipIds = [TestShips.Belfast],
         Layout = ModLayout.ModDirectory,
         Source = "Belfast Maid",
         Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -28,13 +30,14 @@ public sealed class InvalidModTests
             .Bundle("Jean Bart Party Dress/shipyardicom/rangbaer_3", "shipyardicon/rangbaer_3")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod jeanBartMod = new ExpectedMod
         {
             Name = "Jean Bart Party Dress",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.JeanBart],
             Layout = ModLayout.ModDirectory,
             Source = "Jean Bart Party Dress",
             Files =
@@ -55,13 +58,14 @@ public sealed class InvalidModTests
             .Bundle("Belfast Maid/old/beierfasite_2", "painting/beierfasite_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             ManualReviewReasons = [ManualReviewReason.FilesLeftOut],
@@ -78,13 +82,14 @@ public sealed class InvalidModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/Painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             Files = [("Belfast Maid/Painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -101,13 +106,14 @@ public sealed class InvalidModTests
             .Bundle("Jean Bart Party Dress/painting/extra/rangbaer_3")
             .Bundle("Jean Bart Party Dress/painting/extra/rangbaer_3_n");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Jean Bart Party Dress",
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [TestShips.JeanBart],
             Layout = ModLayout.ModDirectory,
             Source = "Jean Bart Party Dress",
             ManualReviewReasons = [ManualReviewReason.FilesLeftOut],

@@ -14,6 +14,7 @@ public static partial class DisplayableText
         public const string ChooseDirectory = "Choose a directory";
         public const string ChooseFile = "Choose a file";
         public const string NotFound = "There is nothing at that place any more.";
+        public const string NoShipList = "The ship and skin lists are not here yet: the import needs them to tell which files form one skin and which ship a mod is for. They come from the mod server once the app is connected to it.";
 
         public const string ReviewTitle = "Check the proposed mods";
         public const string NoMods = "No mods were found here.";

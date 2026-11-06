@@ -27,8 +27,8 @@ public sealed class ModShipChooserTests
         IReadOnlyList<int> all = FindChoices("ta", [], 10);
         IReadOnlyList<int> withoutChosen = FindChoices("ta", [TestShips.Takao], 10);
 
-        Assert.Equal([TestShips.Takao, TestShips.Atago], all);
-        Assert.Equal([TestShips.Atago], withoutChosen);
+        Assert.Equal([TestShips.Takao, TestShips.Taihou, TestShips.Atago], all);
+        Assert.Equal([TestShips.Taihou, TestShips.Atago], withoutChosen);
     }
 
     [Fact]

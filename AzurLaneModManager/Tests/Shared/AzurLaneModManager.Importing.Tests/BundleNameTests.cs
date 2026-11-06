@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -11,29 +12,29 @@ public sealed class BundleNameTests
 {
     private const string DumpDirectory = "Dump";
 
-    // Two more skins with a character texture in every dump, so the directory holds more than one base name; they sort after every expected base name.
-    private const string OtherBaseName = "zzz_other";
-    private const string OtherBundle = "zzz_other_tex";
-    private const string SecondBaseName = "zzz_second";
-    private const string SecondBundle = "zzz_second_tex";
+    // Two more skins with a character texture in every dump, so the directory holds more than one base name; their mods sort after every expected one.
+    private const string OtherModName = "Belfast - beierfasite_2";
+    private const string OtherBundle = "beierfasite_2_tex";
+    private const string SecondModName = "Lion - shi_2";
+    private const string SecondBundle = "shi_2_tex";
 
     [Theory]
-    [InlineData("zengkehaijunshangjiang_2_n_rw_hx_tex", "zengkehaijunshangjiang_2")]
-    [InlineData("zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2")]
-    [InlineData("zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2")]
-    [InlineData("aersasi_bj1_tex", "aersasi")]
-    [InlineData("aersasi_bj", "aersasi")]
-    [InlineData("hemuhao_2_res", "hemuhao_2")]
-    [InlineData("hemuhao_2_shophx", "hemuhao_2")]
-    [InlineData("hemuhao_2-mesh", "hemuhao_2")]
-    [InlineData("tiancheng_cv_2_rw", "tiancheng_cv_2")]
-    [InlineData("mingshi_h_tex", "mingshi_h")]
-    [InlineData("mingshi_g", "mingshi_g")]
-    [InlineData("mingshi_alter_n", "mingshi_alter")]
-    [InlineData("mingshi_idol", "mingshi_idol")]
-    [InlineData("mingshi_doa_tex", "mingshi_doa")]
-    [InlineData("mingshi_tolove", "mingshi_tolove")]
-    public void ABundleIsSplitOffUnderItsBaseName(string bundleName, string expectedBaseName)
+    [InlineData("zengkehaijunshangjiang_2_n_rw_hx_tex", "zengkehaijunshangjiang_2", "Admiral Zenker - zengkehaijunshangjiang_2", TestShips.AdmiralZenker)]
+    [InlineData("zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2", "Admiral Zenker - zengkehaijunshangjiang_2", TestShips.AdmiralZenker)]
+    [InlineData("zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2", "Admiral Zenker - zengkehaijunshangjiang_2", TestShips.AdmiralZenker)]
+    [InlineData("aersasi_bj1_tex", "aersasi", "Alsace - aersasi", TestShips.Alsace)]
+    [InlineData("aersasi_bj", "aersasi", "Alsace - aersasi", TestShips.Alsace)]
+    [InlineData("hemuhao_2_res", "hemuhao_2", "Amity - hemuhao_2", TestShips.Amity)]
+    [InlineData("hemuhao_2_shophx", "hemuhao_2", "Amity - hemuhao_2", TestShips.Amity)]
+    [InlineData("hemuhao_2-mesh", "hemuhao_2", "Amity - hemuhao_2", TestShips.Amity)]
+    [InlineData("tiancheng_cv_2_rw", "tiancheng_cv_2", "Amagi(CV) - tiancheng_cv_2", TestShips.AmagiCv)]
+    [InlineData("mingshi_h_tex", "mingshi_h", "Akashi - mingshi_h", TestShips.Akashi)]
+    [InlineData("mingshi_g", "mingshi_g", "Akashi - mingshi_g", TestShips.Akashi)]
+    [InlineData("mingshi_alter_n", "mingshi_alter", "Akashi - mingshi_alter", TestShips.Akashi)]
+    [InlineData("mingshi_idol", "mingshi_idol", "Akashi - mingshi_idol", TestShips.Akashi)]
+    [InlineData("mingshi_doa_tex", "mingshi_doa", "Akashi - mingshi_doa", TestShips.Akashi)]
+    [InlineData("mingshi_tolove", "mingshi_tolove", "Akashi - mingshi_tolove", TestShips.Akashi)]
+    public void ABundleIsSplitOffUnderItsBaseName(string bundleName, string expectedBaseName, string expectedModName, int expectedShipId)
     {
         // Every skin needs a character texture to be split off, and the bundle itself does not have to be one.
         string textureBundle = $"{expectedBaseName}_rw_tex";
@@ -45,13 +46,13 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
-            BuildSplitMod(expectedBaseName, skinBundles),
-            BuildSplitMod(OtherBaseName, [OtherBundle]),
-            BuildSplitMod(SecondBaseName, [SecondBundle])
+            BuildSplitMod(expectedModName, expectedShipId, skinBundles),
+            BuildSplitMod(OtherModName, TestShips.Belfast, [OtherBundle]),
+            BuildSplitMod(SecondModName, TestShips.Lion, [SecondBundle])
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
@@ -66,18 +67,21 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
-            BuildSplitMod("zengkehaijunshangjiang_2", ["zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2_n_rw_hx_tex"]),
-            BuildSplitMod(OtherBaseName, [OtherBundle]),
-            BuildSplitMod(SecondBaseName, [SecondBundle])
+            BuildSplitMod(
+                "Admiral Zenker - zengkehaijunshangjiang_2",
+                TestShips.AdmiralZenker,
+                ["zengkehaijunshangjiang_2", "zengkehaijunshangjiang_2_hx", "zengkehaijunshangjiang_2_n_rw_hx_tex"]),
+            BuildSplitMod(OtherModName, TestShips.Belfast, [OtherBundle]),
+            BuildSplitMod(SecondModName, TestShips.Lion, [SecondBundle])
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, []);
     }
 
-    private static ExpectedMod BuildSplitMod(string name, IReadOnlyList<string> bundleNames)
+    private static ExpectedMod BuildSplitMod(string name, int shipId, IReadOnlyList<string> bundleNames)
     {
         IEnumerable<(string Source, string? Target)> fileQuery =
             from bundleName in bundleNames
@@ -90,6 +94,7 @@ public sealed class BundleNameTests
             Name = name,
             Category = "skin",
             SubCategory = "static",
+            ShipIds = [shipId],
             Layout = ModLayout.MergedDump,
             Source = DumpDirectory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],

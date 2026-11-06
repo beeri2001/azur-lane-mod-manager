@@ -26,8 +26,6 @@ namespace AzurLaneModManager.Importing.Planning;
 /// </summary>
 public sealed class ImportPlanner
 {
-    private static readonly ShipIndex NoShips = new ShipIndex([]);
-
     private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
     private readonly MixedTypeModSplitter _mixedTypeModSplitter = new MixedTypeModSplitter();
     private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
@@ -76,34 +74,20 @@ public sealed class ImportPlanner
     }
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod gets a ship.
-    /// </summary>
-    /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
-    /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(string path, CancellationToken cancellationToken = default) =>
-        Plan(path, NoShips, null, cancellationToken);
-
-    /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/> without knowing the game's ships, so no mod gets a ship, reporting to
-    ///  <paramref name="progress"/> how many of its bundles it has read.
-    /// </summary>
-    /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
-    /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(string path, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default) =>
-        Plan(path, NoShips, progress, cancellationToken);
-
-    /// <summary>
     /// Plans the import of the directory or file at <paramref name="path"/>, giving each skin its ship as <paramref name="ships"/> knows it
     ///  (<see cref="SkinShipFinder"/>), and reporting to <paramref name="progress"/> how many of its bundles it has read: now and then while it reads them, and always
     ///  once all are read.
+    /// The plan depends on the game's ships: they decide which bundles form one skin, what each mod is named, and which painting is no skin.
     /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="ships"/> holds no ships.</exception>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public ImportPlan Plan(string path, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
     {
+        if (ships.Ships.Count == 0)
+            throw new ArgumentException("An import is only planned with the game's ships.", nameof(ships));
+
         cancellationToken.ThrowIfCancellationRequested();
 
         string fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));

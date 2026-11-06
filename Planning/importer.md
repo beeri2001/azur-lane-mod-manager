@@ -49,7 +49,7 @@ images:
    group, marked for review because the split and the name are worked out from the bundles' names. The mod is named after
    its ship and skin (user, 2026-11-05), such as `Takao - School Romanza`; a default or retrofit skin's own name already says
    the ship (`Takao`, `Takao (Retrofit)`). A skin the ships know no name of keeps its code after its ship (`Takao - gaoxiong_9`),
-   and what is no known ship's skin keeps its code (`bg_10`, a story character), as does everything when no ships are known.
+   and what is no known ship's skin keeps its code (`bg_10`, a story character).
 3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
    any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
    (user, 2026-10-04: a pattern per bundle type does not scale). Until 2026-10-22 the user picked a loose bundle's game
@@ -151,8 +151,7 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   without its trailing number (`lingyangzhe1_1` and
   `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
   word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
-- Bundles of other types (`loadingbg`) keep their base names, and without the ships every bundle is grouped by its base
-  name.
+- Bundles of other types (`loadingbg`) keep their base names.
 The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
 
 The game lists some skins twice, such as the Dual-Form skin `suweiaitongmeng_3` and `suweiaitongmeng_4`, and links the two
@@ -268,7 +267,7 @@ only need the right extension and a size), and the plan it must give. They are m
 
 **Single mods**
 1. *One game directory*: `Amagi(CV) - Throne of Fallen Petals Mod [live2d]/live2d/tiancheng_cv_2` gives one mod
-   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, no tags, no ship (planned without the ships), target
+   `Amagi(CV) - Throne of Fallen Petals Mod`, skin, live2d, no tags, the ship Amagi(CV), target
    `AssetBundles/live2d/tiancheng_cv_2`. The same when the planner is pointed at the mod directory itself instead of its
    parent.
 2. *Several bundles and game directories*: `Littorio Office Lady/` with `painting/` (4 bundles), `paintingface/lituoliao_5`,
@@ -383,18 +382,22 @@ only need the right extension and a size), and the plan it must give. They are m
   image in the mod directory itself is not used. The tests for now expect an `ImportIssue` with
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
+- **Only with the ship list** (user, 2026-11-06): the plan depends on the game's ships (which bundles form one skin,
+  each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `ArgumentException` for a
+  `ShipIndex` without ships. The desktop import and "Import again" refuse with a message while the ship and skin lists are
+  not there, and so does the prototyping app's `import` command; see
+  [import-needs-the-ship-list.md](Backlog/import-needs-the-ship-list.md).
 - **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle
   belongs to a known skin, or a new skin of a known ship, by the rules in "Bundle names" (since 2026-10-28), and the skin
   gets that ship when every bundle that belongs to a ship belongs to the same one. Any other mod gets no ship, and a mod in the suite's own format keeps
-  the ships of its metadata file. The mod's name is no longer read for a ship. Planned without the ships (the planner's
-  overloads without a `ShipIndex`), no mod gets one. The review then wants exactly one ship for a skin
+  the ships of its metadata file. The mod's name is no longer read for a ship. The review then wants exactly one ship for a skin
   (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
   [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
 - **The story painting** (user, 2026-10-28): a skin none of whose bundles belongs to a known skin, or to a new skin of
   a known ship (`SkinShipFinder.NamesNoKnownSkin`), is a painting of a story character that is no ship, so its category
   becomes `story-painting`. It keeps how it is animated (its subcategory), may have any number of ships, and always
   waits for the user's approval (`ManualReviewReason.StoryPainting`): a skin of a ship newer than the ship list looks the
-  same. Planned without the ships, nothing tells the two apart, and it stays a skin. Its files go where a skin's go
+  same. Its files go where a skin's go
   (`ModCategoryClassifier.CanHold`), so the details page takes a skin's bundles for it and keeps it a story painting,
   and an exported one is imported as a story painting again, with its ships and without a review.
 - **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): settled on 2026-10-28 the other way round: the

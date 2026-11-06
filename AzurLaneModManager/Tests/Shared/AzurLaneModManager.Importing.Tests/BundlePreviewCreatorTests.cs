@@ -206,7 +206,7 @@ public sealed class BundlePreviewCreatorTests
     }
 
     private static ProposedMod PlanSingleMod(string path) =>
-        Assert.Single(new ImportPlanner().Plan(path, TestContext.Current.CancellationToken).Mods);
+        Assert.Single(new ImportPlanner().Plan(path, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
 
     private static (byte Red, byte Green, byte Blue, byte Alpha) At(UnityPicture picture, int x, int y) =>
         new TestPicture(picture.Width, picture.Height, picture.Pixels).At(x, y);

@@ -85,19 +85,6 @@ public sealed class ShipDetectionTests
         Assert.Equal([ManualReviewReason.SplitFromDump, ManualReviewReason.StoryPainting], mods[1].ManualReviewReasons);
     }
 
-    // Without the ships no skin is known, so nothing tells a story painting from a skin.
-    [Fact]
-    public void WithoutTheShipsAPaintingNoSkinIsNamedAfterStaysASkin()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Navigator/painting/linghangyuan1_1");
-
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken).Mods);
-
-        Assert.Equal(ModConstants.Categories.Skin, mod.ModDraft.Category);
-        Assert.Empty(mod.ManualReviewReasons);
-    }
-
     [Fact]
     public void AModThatIsNoSkinGetsNoShip()
     {
@@ -107,17 +94,6 @@ public sealed class ShipDetectionTests
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
         Assert.Equal(ModConstants.Categories.LoadingScreen, mod.ModDraft.Category);
-        Assert.Empty(mod.ModDraft.ShipIds);
-    }
-
-    [Fact]
-    public void WithoutTheShipsNoModGetsAShip()
-    {
-        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
-            .Bundle("Takao - Bunny/painting/gaoxiong_4");
-
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken).Mods);
-
         Assert.Empty(mod.ModDraft.ShipIds);
     }
 

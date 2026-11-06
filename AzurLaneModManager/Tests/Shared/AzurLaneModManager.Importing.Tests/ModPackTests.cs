@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -18,7 +19,7 @@ public sealed class ModPackTests
             .Bundle("Cheshire Party/painting/chaijun_3")
             .EmptyDirectory("Empty");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -27,6 +28,7 @@ public sealed class ModPackTests
                 Name = "Amagi Mod",
                 Category = "skin",
                 SubCategory = "live2d",
+                ShipIds = [TestShips.AmagiCv],
                 Layout = ModLayout.ModDirectory,
                 Source = "Amagi Mod [live2d]",
                 Files = [("Amagi Mod [live2d]/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
@@ -36,6 +38,7 @@ public sealed class ModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Belfast],
                 Layout = ModLayout.ModDirectory,
                 Source = "Belfast Maid",
                 Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -45,6 +48,7 @@ public sealed class ModPackTests
                 Name = "Cheshire Party",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Cheshire],
                 Layout = ModLayout.ModDirectory,
                 Source = "Cheshire Party",
                 Files = [("Cheshire Party/painting/chaijun_3", "AssetBundles/painting/chaijun_3")]
@@ -62,7 +66,7 @@ public sealed class ModPackTests
             .Bundle("Jan 2026/Shipgirls/Cheshire Party/painting/chaijun_3")
             .Text("Jan 2026/Read me.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -71,6 +75,7 @@ public sealed class ModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Belfast],
                 Layout = ModLayout.ModDirectory,
                 Source = "Jan 2026/Shipgirls/Belfast Maid",
                 Files = [("Jan 2026/Shipgirls/Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -80,6 +85,7 @@ public sealed class ModPackTests
                 Name = "Cheshire Party",
                 Category = "skin",
                 SubCategory = "static",
+                ShipIds = [TestShips.Cheshire],
                 Layout = ModLayout.ModDirectory,
                 Source = "Jan 2026/Shipgirls/Cheshire Party",
                 Files = [("Jan 2026/Shipgirls/Cheshire Party/painting/chaijun_3", "AssetBundles/painting/chaijun_3")]
@@ -98,7 +104,7 @@ public sealed class ModPackTests
             .Bundle("Small Files/2026-09-24/login", "loadingbg/login")
             .Bundle("Small Files/2026-09-27/login_260924", "loadingbg/login_260924");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
