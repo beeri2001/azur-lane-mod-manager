@@ -373,6 +373,13 @@ commit; a file changed on a branch reaches nobody until the tag is moved.
   `AppIdentity.Repository`) and `RefreshInterval`. Raw files are not GitHub's REST API, so they do not count against its
   limit of 60 questions an hour.
 - The Api's tests never fetch: their host leaves the refresher out, and the project's own tests use a stand-in server.
+- The apps follow the resources with `FetchableResourceVersionService` (`AzurLaneModManager.FetchableResources`,
+  since 2026-11-06). Its `CheckAsync` asks `GET /fetchable-resources/versions` of the mod server that was found, and
+  publishes a `FetchableResourceChanged` for each resource of another version than it saw last of that mod server (all
+  of them again for another one; none for a resource without a version). It waits for the event's handlers
+  (`IEventBus.PublishAsync`), so the data is read again when it returns. It checks only when needed, when the mod
+  server is found and when a part of the app asks, never on a timer; a mod server that cannot be reached changes
+  nothing.
 
 ## Mod file storage
 
