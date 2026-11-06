@@ -14,7 +14,7 @@ public sealed class SplitModPreviewTests
 
     // As the pack this comes from: an image of each form of a skin, a small copy of each image, and a credit image of the creator.
     [Fact]
-    public void EachSplitModGetsTheLargestImageNamedAfterIt()
+    public void EachSplitModGetsTheLargestImageNamedAfterItAndKeepsItsOthers()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{DumpDirectory}/painting/weikesibao")
@@ -42,6 +42,17 @@ public sealed class SplitModPreviewTests
             new ExpectedIssue($"{DumpDirectory}/find me at.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview)
         ];
         ImportPlanAssert.Matches(tree, plan, expectedMods, expectedIssues);
+
+        // Each mod keeps its own other images, at their names; the credit image is no mod's.
+        ProposedMod defaultMod = plan.Mods.Single(mod => mod.ModDraft.Name == "Vicksburg");
+        Assert.Equal(["Vicksburg Default_p.png"], defaultMod.UnusedFilePaths);
+        Assert.Equal(["Vicksburg Default_p.png"], defaultMod.ModDraft.UnusedFilePaths);
+        Assert.Equal([tree.GetFullPath($"{DumpDirectory}/Vicksburg Default_p.png")], defaultMod.UnusedFileSourcePaths);
+
+        ProposedMod racewayMod = plan.Mods.Single(mod => mod.ModDraft.Name == "Vicksburg - Dazzling Diva of the Raceway");
+        string[] racewayImages = ["Vicksburg Dazzling Diva of the Raceway 1_p.png", "Vicksburg Dazzling Diva of the Raceway 2.png"];
+        Assert.Equal(racewayImages, racewayMod.UnusedFilePaths);
+        Assert.Equal(racewayImages.Select(image => tree.GetFullPath($"{DumpDirectory}/{image}")), racewayMod.UnusedFileSourcePaths);
     }
 
     // The names are compared on their letters and digits only, ignoring case; a word of the pack's own after the name says nothing of which skin the image shows.
@@ -66,6 +77,27 @@ public sealed class SplitModPreviewTests
         ImportPlanAssert.Matches(tree, plan, expectedMods, [expectedIssue]);
     }
 
+    // Packs also name the images after the skins' painting keys, which count as names too.
+    [Fact]
+    public void AnImageNamedAfterAPaintingKeyGoesToThatSkinsMod()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{DumpDirectory}/painting/weikesibao")
+            .Bundle($"{DumpDirectory}/painting/weikesibao_2")
+            .Image($"{DumpDirectory}/weikesibao.png", size: 300)
+            .Image($"{DumpDirectory}/weikesibao_2.png", size: 400);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        ExpectedMod[] expectedMods =
+        [
+            BuildSplitMod("Vicksburg", ["weikesibao"], $"{DumpDirectory}/weikesibao.png"),
+            BuildSplitMod("Vicksburg - Dazzling Diva of the Raceway", ["weikesibao_2"], $"{DumpDirectory}/weikesibao_2.png")
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
+        Assert.Empty(plan.Mods.Single(mod => mod.ModDraft.Name == "Vicksburg").UnusedFilePaths);
+    }
+
     // The game's other skins count as names too, so the image of a skin the dump does not hold does not go to the mod of a shorter name.
     [Fact]
     public void AnImageOfASkinTheDumpDoesNotHoldGoesToNone()
@@ -74,6 +106,7 @@ public sealed class SplitModPreviewTests
             .Bundle($"{DumpDirectory}/painting/weikesibao")
             .Bundle($"{DumpDirectory}/painting/shi_2")
             .Image($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway.png", size: 400)
+            .Image($"{DumpDirectory}/weikesibao_2.png", size: 500)
             .Image($"{DumpDirectory}/Vicksburg Default.png", size: 300);
 
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
@@ -93,8 +126,14 @@ public sealed class SplitModPreviewTests
             },
             BuildSplitMod("Vicksburg", ["weikesibao"], $"{DumpDirectory}/Vicksburg Default.png")
         ];
-        ExpectedIssue expectedIssue = new ExpectedIssue($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview);
-        ImportPlanAssert.Matches(tree, plan, expectedMods, [expectedIssue]);
+        // Neither the Raceway skin's name nor its key goes to the default mod as "Vicksburg" followed by a number.
+        ExpectedIssue[] expectedIssues =
+        [
+            new ExpectedIssue($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview),
+            new ExpectedIssue($"{DumpDirectory}/weikesibao_2.png", ImportIssueKind.Ignored, ImportIssueReason.NonPrimaryPreview)
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, expectedIssues);
+        Assert.Empty(plan.Mods.Single(mod => mod.ModDraft.Name == "Vicksburg").UnusedFilePaths);
     }
 
     private static ExpectedMod BuildSplitMod(string name, string[] paintingKeys, string? preview) =>

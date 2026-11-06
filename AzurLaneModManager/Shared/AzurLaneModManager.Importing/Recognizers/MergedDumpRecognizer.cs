@@ -11,20 +11,21 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// A mod directory whose bundles belong to more than one mod (<see cref="BundleGrouper"/>) holds several skins (layout D): it is split into a mod per group, each
 ///  named after its group and marked for a manual review.
 /// A bundle's group comes from the name it gives itself, not from the file's name.
-/// A split mod's preview is the image in the directory named after it (<see cref="SplitModPreviewMatcher"/>); the other images show the whole dump or nothing of it.
+/// A split mod's preview is the largest image in the directory named after it (<see cref="SplitModImageMatcher"/>), and it keeps its other images as unused files; the
+///  images of no split mod show the whole dump or nothing of it.
 /// Their tags come from their own bundles, like every mod's.
 /// </summary>
 internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
 {
     private readonly ModDirectoryReader _modDirectoryReader;
     private readonly BundleGrouper _bundleGrouper;
-    private readonly SplitModPreviewMatcher _splitModPreviewMatcher;
+    private readonly SplitModImageMatcher _splitModImageMatcher;
 
-    internal MergedDumpRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper, SplitModPreviewMatcher splitModPreviewMatcher)
+    internal MergedDumpRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper, SplitModImageMatcher splitModImageMatcher)
     {
         _modDirectoryReader = modDirectoryReader;
         _bundleGrouper = bundleGrouper;
-        _splitModPreviewMatcher = splitModPreviewMatcher;
+        _splitModImageMatcher = splitModImageMatcher;
     }
 
     public void Recognize(DirectoryClaim directory, ShipIndex ships, ImportPlanBuilder plan)
@@ -49,13 +50,38 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
         }
 
         Dictionary<string, string> namesByKey = skins.ToDictionary(skin => skin.Key, skin => _bundleGrouper.GetModName(skin, ships));
-        IReadOnlyDictionary<string, ScannedFile> previewsByKey = _splitModPreviewMatcher.Match(shape.Directory, namesByKey, ships);
+        IReadOnlyDictionary<string, List<ScannedFile>> imagesByKey = _splitModImageMatcher.Match(shape.Directory, namesByKey, ships);
 
+        List<ScannedFile> previews = [];
         foreach (IGrouping<string, ProposedFile> skin in skins)
-            plan.AddMod(ProposedMod.Factory.CreateSplitMod(namesByKey[skin.Key], skin, previewsByKey.GetValueOrDefault(skin.Key)?.Path, shape.Directory.Path, ModLayout.MergedDump, shape.Directory.Path));
+        {
+            List<ScannedFile> images = imagesByKey.GetValueOrDefault(skin.Key) ?? [];
+            ScannedFile? preview = _modDirectoryReader.ChoosePreview(images);
+            ProposedMod mod = ProposedMod.Factory.CreateSplitMod(namesByKey[skin.Key], skin, preview?.Path, shape.Directory.Path, ModLayout.MergedDump, shape.Directory.Path);
+            KeepOtherImages(mod, images, preview);
+            plan.AddMod(mod);
 
-        _modDirectoryReader.ReportUnusedImages(shape.Directory, [.. previewsByKey.Values], plan);
+            if (preview is not null)
+                previews.Add(preview);
+        }
+
+        _modDirectoryReader.ReportUnusedImages(shape.Directory, previews, plan);
         _modDirectoryReader.ReportLeftovers(shape, plan);
         directory.ClaimAllButBundles();
+    }
+
+    // The mod's images other than its preview, such as small copies, go with it as its unused files, at their names; they lie directly in the directory, so a name is
+    //  always a valid unused file path.
+    private static void KeepOtherImages(ProposedMod mod, IReadOnlyList<ScannedFile> images, ScannedFile? preview)
+    {
+        IEnumerable<ScannedFile> otherImageQuery =
+            from image in images
+            where image != preview
+            select image;
+
+        List<ScannedFile> otherImages = otherImageQuery.ToList();
+        otherImages.Sort((first, second) => StringComparer.Ordinal.Compare(first.Name, second.Name));
+
+        mod.KeepUnusedFiles(otherImages.ConvertAll(image => image.Name), otherImages.ConvertAll(image => image.Path));
     }
 }

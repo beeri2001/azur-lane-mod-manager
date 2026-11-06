@@ -6,44 +6,49 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Readers;
 
 /// <summary>
-/// Finds the previews of the mods split off a merged dump among the images in its directory, by their names (user, 2026-11-06).
+/// Finds the images of the mods split off a merged dump among the images in its directory, by their names (user, 2026-11-06).
 /// Names are compared on their letters and digits only, ignoring case.
-/// An image's name is compared with the names of the split mods and with the names every skin of the game gets as a mod (<see cref="BundleGrouper.GetSkinModNames"/>):
-///  the longest of them it starts with decides.
+/// An image's name is compared with the names and keys of the split mods, and with the names every skin of the game gets as a mod
+///  (<see cref="BundleGrouper.GetSkinModNames"/>) and their painting keys: the longest of them it starts with decides.
+/// Packs name a skin's image after either ("Vicksburg Default.png", "u31_2.png").
 /// The image belongs to the split mod of that name, as long as all that follows the name is "Default", a number and a "p" (of a small copy), each optional.
 /// It belongs to none when the name is that of a skin the dump does not hold, or one several split mods share, or when another word follows it: packs often name a skin's
 ///  image after a word of their own ("Summer", "Bunny"), which says nothing of which skin it is.
-/// Among the images of one mod, the preview is chosen as for a mod directory (<see cref="ModDirectoryReader.ChoosePreview(IEnumerable{ScannedFile})"/>).
+/// The caller chooses the preview among the images of one mod.
 /// </summary>
-internal sealed class SplitModPreviewMatcher
+internal sealed class SplitModImageMatcher
 {
     private static readonly Regex RestOfImageNamePattern = new Regex("^(default)?[0-9]*p?$", RegexOptions.CultureInvariant);
 
-    private readonly ModDirectoryReader _modDirectoryReader;
     private readonly BundleGrouper _bundleGrouper;
 
-    internal SplitModPreviewMatcher(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper)
+    internal SplitModImageMatcher(BundleGrouper bundleGrouper)
     {
-        _modDirectoryReader = modDirectoryReader;
         _bundleGrouper = bundleGrouper;
     }
 
     /// <summary>
-    /// The preview of each split mod that has an image in <paramref name="directory"/>, by the mod's key; <paramref name="namesByKey"/> holds the split mods' names.
+    /// The images in <paramref name="directory"/> of each split mod that has any, by the mod's key; <paramref name="namesByKey"/> holds the split mods' names.
     /// </summary>
-    internal IReadOnlyDictionary<string, ScannedFile> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey, ShipIndex ships)
+    internal IReadOnlyDictionary<string, List<ScannedFile>> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey, ShipIndex ships)
     {
-        // The keys of the split mods by their compared name.
+        // The keys of the split mods by their compared names: a split mod goes by its name and by its key.
         IEnumerable<IGrouping<string, string>> splitModQuery =
             from splitMod in namesByKey
-            let comparedName = GetComparedName(splitMod.Value)
+            from name in new[] { splitMod.Value, splitMod.Key }
+            let comparedName = GetComparedName(name)
             where comparedName.Length > 0
             group splitMod.Key by comparedName;
 
-        Dictionary<string, List<string>> keysByName = splitModQuery.ToDictionary(keys => keys.Key, keys => keys.ToList());
+        Dictionary<string, List<string>> keysByName = splitModQuery.ToDictionary(keys => keys.Key, keys => keys.Distinct().ToList());
+
+        IEnumerable<string> paintingKeyQuery =
+            from ship in ships.Ships
+            from skin in ship.Skins
+            select skin.PaintingKey;
 
         IEnumerable<string> knownNameQuery =
-            from name in _bundleGrouper.GetSkinModNames(ships)
+            from name in _bundleGrouper.GetSkinModNames(ships).Concat(paintingKeyQuery)
             let comparedName = GetComparedName(name)
             where comparedName.Length > 0
             select comparedName;
@@ -58,12 +63,11 @@ internal sealed class SplitModPreviewMatcher
             where key is not null
             select (Key: key!, Image: file);
 
-        IEnumerable<(string Key, ScannedFile Preview)> previewQuery =
+        IEnumerable<IGrouping<string, ScannedFile>> keyImageQuery =
             from image in imageQuery
-            group image.Image by image.Key into images
-            select (Key: images.Key, Preview: _modDirectoryReader.ChoosePreview(images)!);
+            group image.Image by image.Key;
 
-        return previewQuery.ToDictionary(preview => preview.Key, preview => preview.Preview);
+        return keyImageQuery.ToDictionary(images => images.Key, images => images.ToList());
     }
 
     // The key of the split mod the image belongs to, or null when it belongs to none.
