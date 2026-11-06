@@ -95,6 +95,38 @@ public sealed class ShipsTests
         Assert.Equal(1, Assert.Single(served.Ships).Id);
     }
 
+    [Fact]
+    public async Task ServesAKindItDoesNotKnowAsUnknownAndSaysTheDataHadUnknownValues()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+
+        await ApplyAsync(host, BuildJson("1", "SomeNewKind", 1));
+        ShipData served = await GetShipsAsync(host);
+
+        Assert.True(served.HasUnknownValues);
+        Assert.Equal(ShipSkinKind.Unknown, Assert.Single(Assert.Single(served.Ships).Skins).Kind);
+    }
+
+    // After an update, the Api may know the values an earlier build did not.
+    [Fact]
+    public async Task ReadsACopyWithUnknownValuesAgainEvenOfTheSameVersion()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        await ApplyAsync(host, BuildJson("1", "SomeNewKind", 1));
+
+        bool isStoredAgain = await ApplyAsync(host, BuildJson("1", "Default", 1, 2));
+        bool isStoredOnceKnown = await ApplyAsync(host, BuildJson("1", "Default", 1, 2));
+        ShipData served = await GetShipsAsync(host);
+
+        Assert.True(isStoredAgain);
+        Assert.False(isStoredOnceKnown);
+        Assert.False(served.HasUnknownValues);
+        Assert.Equal(new[] { 1, 2 }, served.Ships.Select(ship => ship.Id));
+        Assert.Equal(ShipSkinKind.Default, served.Ships[0].Skins[0].Kind);
+    }
+
     private static async Task<bool> ApplyAsync(ApiTestHost host, string json)
     {
         using MemoryStream content = new MemoryStream(Encoding.UTF8.GetBytes(json));
@@ -110,11 +142,15 @@ public sealed class ShipsTests
     }
 
     // Ship data with one default skin per ship, named after the ship's id.
-    private static string BuildJson(string version, params int[] shipIds)
+    private static string BuildJson(string version, params int[] shipIds) =>
+        BuildJson(version, "Default", shipIds);
+
+    // Ship data with one skin of the kind per ship, named after the ship's id.
+    private static string BuildJson(string version, string kind, params int[] shipIds)
     {
         IEnumerable<string> ships =
             from shipId in shipIds
-            select $$"""{ "id": {{shipId}}, "englishName": "Ship {{shipId}}", "skins": [ { "id": {{shipId * 10}}, "paintingKey": "ship_{{shipId}}", "kind": "Default" } ] }""";
+            select $$"""{ "id": {{shipId}}, "englishName": "Ship {{shipId}}", "skins": [ { "id": {{shipId * 10}}, "paintingKey": "ship_{{shipId}}", "kind": "{{kind}}" } ] }""";
 
         return $$"""{ "version": "{{version}}", "ships": [ {{string.Join(", ", ships)}} ] }""";
     }

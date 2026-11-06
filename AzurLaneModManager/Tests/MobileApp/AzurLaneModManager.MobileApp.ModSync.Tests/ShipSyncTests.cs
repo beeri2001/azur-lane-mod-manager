@@ -33,6 +33,34 @@ public sealed class ShipSyncTests
         Assert.Equal(new[] { 2, 3 }, fixture.ShipService.Index.Ships.Select(ship => ship.Id));
     }
 
+    // The Api reads a copy with unknown values again after an update, so the phone copies it again too.
+    [Fact]
+    public async Task CopiesTheApisShipsAgainOfTheSameVersionWhenThePhonesCopyHadUnknownValues()
+    {
+        await using ShipSyncFixture fixture = await ShipSyncFixture.Factory.StartAsync();
+        await fixture.SetShipsOnPhoneAsync("1", "SomeNewKind", 1);
+        await fixture.SetShipsOnApiAsync("1", 1, 2);
+
+        await fixture.ShipSyncService.SyncAsync();
+        IReadOnlyList<Ship> phoneShips = await fixture.PhoneCatalog.GetShipsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("1: 1, 2", await fixture.DescribePhoneShipsAsync());
+        Assert.Equal(ShipSkinKind.Default, phoneShips[0].Skins[0].Kind);
+        Assert.Equal(new[] { 1, 2 }, fixture.ShipService.Index.Ships.Select(ship => ship.Id));
+    }
+
+    [Fact]
+    public async Task KeepsThePhonesShipsOfTheSameVersionWithoutUnknownValues()
+    {
+        await using ShipSyncFixture fixture = await ShipSyncFixture.Factory.StartAsync();
+        await fixture.SetShipsOnPhoneAsync("1", 1);
+        await fixture.SetShipsOnApiAsync("1", 1, 2);
+
+        await fixture.ShipSyncService.SyncAsync();
+
+        Assert.Equal("1: 1", await fixture.DescribePhoneShipsAsync());
+    }
+
     [Fact]
     public async Task KeepsThePhonesShipsWhenTheApiHasNone()
     {

@@ -310,22 +310,29 @@ are reference data of our own, in `FetchableResources/ships.json` at the reposit
 the public repository while it runs, as one of its fetchable resources (see "Fetchable resources" below); nothing of it
 is built into the Api (user, 2026-10-23):
 
-- The file holds a `version` and the `ships`, each with its `skins`. Its fields and their values are described in
+- The file holds a `format`, a `version` and the `ships`, each with its `skins`. Its fields and their values, and how
+  the format keeps it readable by older versions of the suite, are described in
   [ships.json.shape.md](../FetchableResources/ships.json.shape.md).
 - `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipSkinFeature`, `ShipData`) and `ShipDataReader`,
-  which refuses a file that is not ship data (`InvalidDataException`). `AzurLaneModManager.Ships.Data` stores it in a
+  which refuses a file that is not ship data (`InvalidDataException`) and one of a format above
+  `ShipDataReader.HighestFormat` (`ShipDataTooNewException`, since 2026-11-06). It reads a skin kind it does not know as
+  `ShipSkinKind.Unknown` and leaves out a feature it does not know, and marks such data (`ShipData.HasUnknownValues`).
+  `AzurLaneModManager.Ships.Data` stores it in a
   database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
   ids, which stay the same across versions of the data. That database is only a copy, so a database of another schema
   version is started anew.
-- `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy only
-  when that is another version, and refuses a copy that is not ship data. Before the first fetch that succeeds,
+- `ShipCatalogService` is the fetchable resource `ships.json`: it replaces the database's data with a fetched copy
+  unless the database holds a current copy of that version (`ShipCatalogStore.HoldsCurrentCopyAsync`): one read without
+  unknown values, so a copy with unknown values is read again by the next fetch, which after an update of the Api knows
+  more of them. It refuses a copy that is not ship data. Before the first fetch that succeeds,
   `GET /ships` answers no ships and an empty version.
 - The apps get the ships from `GET /ships` (built 2026-10-23, `feature/ship-selection`). Both hold them in a
   `ShipService` (`AzurLaneModManager.Ships`), whose `ShipIndex` finds a ship by id, a skin by painting key and ships by
   English or Japanese name; a new version publishes `ShipsChanged`. The desktop app reads them with `ShipCatalogClient`
   each time it finds the mod server (`ShipCatalogLoading`). The phone keeps a copy in a ship catalog of its own
   (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at start, and each time the Api is found copies
-  the Api's ships when they are another version; an Api without ships, or one that cannot be reached, leaves the phone's
+  the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with the Api's
+  `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's
   copy as it is. This is apart from the mods' sync, with no part in its status or progress.
 - A mod refers to its ships by id (`Mod.ShipIds`, since 2026-10-23; mod catalog schema 9), and the apps show their
   names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is

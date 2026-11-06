@@ -1,6 +1,6 @@
 # Fetched resources and older versions of the suite
 
-- **Status:** Open: not looked at yet; no temporary changes or quick fixes for this (user, 2026-11-05)
+- **Status:** Planned (2026-11-06): see "Decided"; no temporary changes or quick fixes for this (user, 2026-11-05)
 - **Origin:** user, 2026-11-05, while planning new fields in `ships.json`
 - **Related:** [ships-reference-data.md](ships-reference-data.md), [ship-list-lags-behind-the-game.md](ship-list-lags-behind-the-game.md),
   [update-check.md](update-check.md), [version-match-check.md](version-match-check.md), [../api.md](../api.md) ("Fetchable resources", "Ship catalog")
@@ -32,3 +32,29 @@ file is logged, and nothing tells the user.
   longer be updated, and that this hinders importing and editing mods. It has to reach the apps from the Api, which is the
   only one that knows. Look at this together with [update-check.md](update-check.md).
 - Whether more is necessary at all, such as only adding to a file, or a new file for a change an older version cannot read.
+
+## Decided (user, 2026-11-06)
+
+- **A format number, and tolerant reading.** `ships.json` gets a `format` number (a file without one is format 1), and
+  `ShipDataReader` knows the highest format it reads. A higher one is refused as too new (a typed exception), not as
+  not valid. New fields and new values keep the format: a skin kind the build does not know is read as a new
+  `ShipSkinKind.Unknown` (which the code treats as an ordinary skin), and a feature it does not know is left out. Only
+  removing or renaming a field, or changing what one means, raises the format. A higher format is only published at the
+  `fetchable-resources` tag after a release that reads it.
+- **A copy read with unknown values is read again after an update.** The ship catalog keeps, with the data's version,
+  whether the copy had values its build did not know; such a copy is replaced by the next fetch even of the same version.
+  The phone stores that flag with its copy and follows the same rule, so it copies the list again too. The ship catalog's schema version goes
+  up (it is only a copy, so it is recreated).
+- **The Api reports what it cannot read.** `IFetchableResource` gets a typed too-new exception and
+  `FetchableResourceOutcome` a `TooNew`; the refresher remembers which resources were too new at their last fetch, and
+  `LatestVersion` (only ever added to) lists them, by names defined in `ApiContract`.
+- **Updating is recommended, not optional.** As long as the Api is kept up to date it can read the newest fetched files,
+  so a newer version is shown in orange (`Status.Warning`) as "Update recommended", in place of the light blue of
+  2026-10-22, and the setting to skip a version ([skip-newer-version.md](skip-newer-version.md)) is removed. Nothing is
+  blocked: the apps keep working on an older version.
+- **The notice.** When the Api cannot read a fetched file, the update card, the mod server card and Settings > About
+  add that the ship and skin lists can no longer be updated, which hinders importing and editing mods; the desktop import
+  review shows a short line. Without a newer release (only possible on a development build, given the publishing rule
+  above) it says that this version can no longer update the lists, without recommending an update.
+- How to publish a new ship list faster ([ship-list-lags-behind-the-game.md](ship-list-lags-behind-the-game.md)) is
+  later, apart from this.
