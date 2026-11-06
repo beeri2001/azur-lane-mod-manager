@@ -284,7 +284,7 @@ public sealed class ModExportDialogViewModel : ViewModelBase
         if (!CanExport)
             return;
 
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);

@@ -30,10 +30,10 @@ public sealed class ShipCatalogLoading : IStartupWork
     }
 
     public Task RunAsync() =>
-        _apiDiscovery.State == ApiDiscoveryState.Found && _apiDiscovery.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
+        _apiDiscovery.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
 
     private Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
-        discoveryChange.State == ApiDiscoveryState.Found && discoveryChange.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
+        discoveryChange.Api is DiscoveredApi api ? LoadAsync(api) : Task.CompletedTask;
 
     private async Task LoadAsync(DiscoveredApi api)
     {

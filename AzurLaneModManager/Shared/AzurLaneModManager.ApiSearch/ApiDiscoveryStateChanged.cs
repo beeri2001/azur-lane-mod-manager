@@ -10,7 +10,7 @@ public sealed class ApiDiscoveryStateChanged : AppEvent
     public ApiDiscoveryState State { get; }
 
     /// <summary>
-    /// The Api that was found, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/>.
+    /// The Api that was found, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/>; null in every other state.
     /// </summary>
     public DiscoveredApi? Api { get; }
 

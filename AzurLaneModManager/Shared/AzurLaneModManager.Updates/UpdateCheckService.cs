@@ -97,9 +97,7 @@ public sealed class UpdateCheckService : IDisposable
     }
 
     private Task OnApiDiscoveryStateChangedAsync(ApiDiscoveryStateChanged discoveryChange) =>
-        discoveryChange.State == ApiDiscoveryState.Found && discoveryChange.Api is not null
-            ? CheckAsync(discoveryChange.Api)
-            : Task.CompletedTask;
+        discoveryChange.Api is DiscoveredApi api ? CheckAsync(api) : Task.CompletedTask;
 
     private async Task<UpdateStatus> AskAsync(DiscoveredApi api)
     {

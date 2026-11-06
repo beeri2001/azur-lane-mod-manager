@@ -579,7 +579,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _isUploadStarted = false;
         TakenNamesNote = null;
 
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        DiscoveredApi? api = _discovery.Api;
         _api = api;
         CheckMods();
         if (api is null)

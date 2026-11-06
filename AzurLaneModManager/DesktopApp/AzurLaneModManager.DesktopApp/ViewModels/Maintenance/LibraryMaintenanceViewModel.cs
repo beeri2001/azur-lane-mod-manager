@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.StaleDirectories;
@@ -135,7 +134,8 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
 
     private async Task ReadAndShowAsync()
     {
-        if (!TryGetApi(out DiscoveredApi? api))
+        DiscoveredApi? api = _discovery.Api;
+        if (api is null)
         {
             Show([], DisplayableText.Desktop.LeftoverDirectoriesNotConnected);
             return;
@@ -208,7 +208,8 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
 
     private async Task DeleteAndReportAsync()
     {
-        if (!TryGetApi(out DiscoveredApi? api))
+        DiscoveredApi? api = _discovery.Api;
+        if (api is null)
         {
             await _dialogService.AlertAsync(DisplayableText.Desktop.LeftoversNotDeletedTitle, DisplayableText.Desktop.LeftoverDirectoriesNotConnected, DisplayableText.Common.Ok);
             return;
@@ -227,12 +228,5 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
 
         if (result.Failures.Count > 0)
             await _dialogService.AlertAsync(DisplayableText.Desktop.LeftoversNotDeletedTitle, DisplayableText.Desktop.LeftoversPartlyDeleted(result.Failures.Count), DisplayableText.Common.Ok);
-    }
-
-    private bool TryGetApi([NotNullWhen(true)] out DiscoveredApi? api)
-    {
-        api = _discovery.Api;
-
-        return _discovery.State == ApiDiscoveryState.Found && api is not null;
     }
 }

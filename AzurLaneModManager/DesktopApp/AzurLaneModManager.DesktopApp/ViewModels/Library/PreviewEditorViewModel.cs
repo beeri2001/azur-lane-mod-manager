@@ -294,7 +294,7 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         if (mod is null || !HasChanges || _isSaving)
             return;
 
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             SaveFailure = DisplayableText.PreviewEditor.SaveNotConnected;

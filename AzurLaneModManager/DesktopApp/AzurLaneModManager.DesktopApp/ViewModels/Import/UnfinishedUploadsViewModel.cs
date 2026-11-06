@@ -102,7 +102,7 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
     private async Task ReadAndShowAsync()
     {
         DiscoveredApi? api = _discovery.Api;
-        if (_discovery.State != ApiDiscoveryState.Found || api is null)
+        if (api is null)
         {
             ShowNotConnected();
             return;
@@ -144,7 +144,7 @@ public sealed class UnfinishedUploadsViewModel : ViewModelBase
     private async Task DropAsync(UnfinishedUploadItem upload)
     {
         DiscoveredApi? api = _discovery.Api;
-        if (_discovery.State == ApiDiscoveryState.Found && api is not null && await _unfinishedUploadService.TryDropAsync(api, upload.Draft.Id))
+        if (api is not null && await _unfinishedUploadService.TryDropAsync(api, upload.Draft.Id))
             return;
 
         await LoadAsync();

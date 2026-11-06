@@ -363,7 +363,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private async Task ReadAndShowModsAsync()
     {
         DiscoveredApi? api = _discovery.Api;
-        if (_discovery.State != ApiDiscoveryState.Found || api is null)
+        if (api is null)
         {
             // While the mod server is looked for, the search's end loads the library again: until then the cards that
             // show stay, or the library says it is still loading.
@@ -589,7 +589,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         if (_isBusy || tag.Length == 0 || selectedCards.Count == 0)
             return;
 
-        DiscoveredApi? api = FindApi();
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);
@@ -622,7 +622,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         if (!deletes)
             return;
 
-        DiscoveredApi? api = FindApi();
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);
@@ -669,13 +669,10 @@ public sealed class ModLibraryViewModel : ViewModelBase
         }
     }
 
-    private DiscoveredApi? FindApi() =>
-        _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
-
     private async Task OpenModAsync(ModCard card)
     {
         // The whole preview, not the card's picture, which may be the small card image.
-        DiscoveredApi? api = FindApi();
+        DiscoveredApi? api = _discovery.Api;
         Uri? previewUri = api is not null && card.Mod.HasPreviewImage ? _modCatalogClient.GetPreviewUri(api, card.Mod) : null;
 
         _modDetailsViewModel.Show(card, previewUri);

@@ -714,7 +714,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (details is null || !canSave())
             return;
 
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             ShowSaveFailure(DisplayableText.ModEditing.SaveNotConnected);
@@ -803,7 +803,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (!deletes || !IsStillEditing(details))
             return;
 
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             await _dialogService.AlertAsync(DisplayableText.ModEditing.NotDeletedTitle, DisplayableText.ModEditing.DeleteNotConnected, DisplayableText.Common.Ok);
@@ -930,7 +930,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         _takenNames = [];
         TakenNamesNote = null;
-        DiscoveredApi? api = _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        DiscoveredApi? api = _discovery.Api;
         if (api is null)
         {
             TakenNamesNote = DisplayableText.ModEditing.NotConnected;
