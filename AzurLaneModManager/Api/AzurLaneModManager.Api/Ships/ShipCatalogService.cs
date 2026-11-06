@@ -22,6 +22,9 @@ public sealed class ShipCatalogService : IFetchableResource
 
     public string FileName => FetchableResourceNames.Ships;
 
+    public Task<string> GetVersionAsync(CancellationToken cancellationToken) =>
+        _shipCatalogStore.GetVersionAsync(cancellationToken);
+
     /// <summary>
     /// The ship data the catalog holds: its version (empty before the first fetch), whether it had unknown values, and every ship with its skins.
     /// </summary>

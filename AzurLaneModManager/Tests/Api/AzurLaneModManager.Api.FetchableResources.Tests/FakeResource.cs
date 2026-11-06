@@ -28,6 +28,9 @@ public sealed class FakeResource : IFetchableResource
     /// </summary>
     public Task<string> FirstContent => _firstContent.Task;
 
+    public Task<string> GetVersionAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(HeldContent ?? string.Empty);
+
     public async Task<bool> ApplyAsync(Stream content, CancellationToken cancellationToken)
     {
         using StreamReader reader = new StreamReader(content);

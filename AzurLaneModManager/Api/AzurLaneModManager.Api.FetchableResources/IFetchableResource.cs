@@ -12,6 +12,11 @@ public interface IFetchableResource
     string FileName { get; }
 
     /// <summary>
+    /// The version of the copy the resource holds, which the apps compare to know when to read it again; empty while it holds none.
+    /// </summary>
+    Task<string> GetVersionAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Take in a fetched copy of the file: read it, and store it when it is another version than the one held.
     /// </summary>
     /// <returns>Whether the copy was another version and is now stored.</returns>

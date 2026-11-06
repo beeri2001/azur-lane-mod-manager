@@ -139,6 +139,20 @@ public sealed class ShipCatalogStoreTests
         Assert.False(isCurrentWithUnknownValues);
     }
 
+    [Fact]
+    public async Task TellsTheVersionOfTheDataItHolds()
+    {
+        await using ShipCatalogFixture fixture = new ShipCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        string versionWhenEmpty = await fixture.ShipCatalogStore.GetVersionAsync(cancellationToken);
+
+        await fixture.ShipCatalogStore.ReplaceAsync(BuildData("2026-10-23", BuildShip(1, "a")), cancellationToken);
+        string versionAfterReplacing = await fixture.ShipCatalogStore.GetVersionAsync(cancellationToken);
+
+        Assert.Equal(string.Empty, versionWhenEmpty);
+        Assert.Equal("2026-10-23", versionAfterReplacing);
+    }
+
     // The catalog is only ever a copy of the data the Api ships, so a database of another version is simply started anew.
     [Fact]
     public async Task StartsAnewFromADatabaseOfAnotherVersion()

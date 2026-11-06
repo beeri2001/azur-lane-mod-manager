@@ -30,6 +30,18 @@ public sealed class ShipCatalogStore
     }
 
     /// <summary>
+    /// The version of the ship data the catalog holds, without reading the ships: empty while it holds none.
+    /// </summary>
+    public async Task<string> GetVersionAsync(CancellationToken cancellationToken)
+    {
+        await using ShipCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        StoredDataVersion? storedVersion = await database.DataVersions.FindAsync([StoredDataVersion.OnlyId], cancellationToken);
+
+        return storedVersion?.Version ?? string.Empty;
+    }
+
+    /// <summary>
     /// The ship data the catalog holds: its version (empty while it holds none), whether it had unknown values, and all ships with their skins, both ordered by id.
     /// It is read in one transaction, so it is never a mix of the data before and after a <see cref="ReplaceAsync"/>.
     /// </summary>

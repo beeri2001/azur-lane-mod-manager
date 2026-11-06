@@ -61,6 +61,10 @@ write through it rather than holding their own independent copies of the truth. 
   only ever added to.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
+- **Fetchable resource versions** (`GetFetchableResourceVersionsEndpoint`, since 2026-11-06):
+  `GET /fetchable-resources/versions` (`GetFetchableResourceVersionsRequest`) answers a `FetchableResourceVersions`,
+  the version each fetchable resource holds by its file name (empty before its first fetch), so an app can tell that
+  a resource changed without reading it; see "Fetchable resources" below.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
@@ -351,7 +355,9 @@ commit; a file changed on a branch reaches nobody until the tag is moved.
 
 - A feature takes part by registering an `IFetchableResource`: the file's name, and `ApplyAsync`, which reads a fetched
   copy, stores it when it is another version, and refuses one that is not this resource (`InvalidDataException`) or one
-  of a newer format than this build reads (`FetchableResourceTooNewException`, since 2026-11-06).
+  of a newer format than this build reads (`FetchableResourceTooNewException`, since 2026-11-06), and since 2026-11-06
+  `GetVersionAsync`, the version of the copy it holds (empty while it holds none), which
+  `GET /fetchable-resources/versions` lists for every resource.
 - `FetchableResourceRefresher` (a background service, registered by `AddFetchableResources`) fetches every resource when
   the Api starts and every six hours after, through `FetchableResourceClient`. One resource failing does not keep the
   others from being fetched, and nothing that fails stops the Api; each fetch is logged with its

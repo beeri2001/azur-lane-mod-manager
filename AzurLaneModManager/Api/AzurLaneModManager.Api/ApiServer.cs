@@ -1,6 +1,7 @@
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.Api.Endpoints;
+using AzurLaneModManager.Api.Endpoints.FetchableResources;
 using AzurLaneModManager.Api.Endpoints.Ships;
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Networking;
@@ -135,6 +136,7 @@ public sealed class ApiServer : IAsyncDisposable
             application.MapGet(GetLatestVersionRequest.Route, GetLatestVersionAsync);
             application.MapModEndpoints();
             new GetShipsEndpoint().Map(application);
+            new GetFetchableResourceVersionsEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }
