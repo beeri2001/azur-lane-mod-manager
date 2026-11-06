@@ -497,9 +497,11 @@
                         </Grid>
                     </Border>
 
+                    <!-- A tick can move other mods in or out of the list (a name clash that starts or ends), and the default mode then scrolls back to the first mod. -->
                     <CollectionView Grid.Row="1"
                                     ItemsSource="{Binding ShownMods}"
-                                    ItemTemplate="{StaticResource ProposedModTemplate}" />
+                                    ItemTemplate="{StaticResource ProposedModTemplate}"
+                                    ItemsUpdatingScrollMode="KeepScrollOffset" />
 
                     <!-- Over the empty list, not its EmptyView: on Windows the CollectionView did not draw that. -->
                     <Label Grid.Row="1"
