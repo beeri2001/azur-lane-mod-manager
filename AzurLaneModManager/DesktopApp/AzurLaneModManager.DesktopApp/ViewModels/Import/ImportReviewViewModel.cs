@@ -94,6 +94,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ShipService _shipService;
     private readonly ModShipChooser _shipChooser;
     private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly IErrorReporter _errorReporter;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
@@ -447,6 +448,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ShipService shipService,
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
+        ModCategoryNamer categoryNamer,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -468,6 +470,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _shipService = shipService;
         _shipChooser = shipChooser;
         _shipNameFormatter = shipNameFormatter;
+        _categoryNamer = categoryNamer;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>(DisplayableText.Actions.ImportReview.ShowProposedMod, SelectMod);
@@ -852,6 +855,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             _shipService.Index,
             _shipChooser,
             _shipNameFormatter,
+            _categoryNamer,
             _errorReporter,
             lastFailure);
     }

@@ -46,21 +46,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         [ModReviewState.Excluded] = AppColors.StatusNotInstalled
     };
 
-    private static readonly IReadOnlyDictionary<string, string> CategoryTexts = new Dictionary<string, string>
-    {
-        [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
-        [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
-        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen,
-        [ModConstants.Categories.StoryPainting] = DisplayableText.Import.StoryPainting
-    };
-
-    private static readonly IReadOnlyDictionary<string, string> SkinSubCategoryTexts = new Dictionary<string, string>
-    {
-        [ModConstants.SkinSubCategories.Static] = DisplayableText.Import.Static,
-        [ModConstants.SkinSubCategories.Dynamic] = DisplayableText.Import.Dynamic,
-        [ModConstants.SkinSubCategories.Live2D] = DisplayableText.Import.Live2D
-    };
-
+    private readonly ModCategoryNamer _categoryNamer;
     private ModReviewState _state = ModReviewState.Ready;
     private string? _problem;
     private bool _isSelected;
@@ -138,13 +124,13 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     /// The mod's type, "Skin": the importer works it out from the mod's files, and it is not chosen.
     /// </summary>
     public string CategoryText =>
-        CategoryTexts.GetValueOrDefault(Mod.Draft.Category, Mod.Draft.Category);
+        _categoryNamer.NameCategory(Mod.Draft.Category);
 
     /// <summary>
     /// How a skin or a story painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
     /// </summary>
     public string SubCategoryText =>
-        Mod.Draft.SubCategory is string subCategory ? SkinSubCategoryTexts.GetValueOrDefault(subCategory, subCategory) : string.Empty;
+        _categoryNamer.NameSubCategory(Mod.Draft.SubCategory);
 
     /// <summary>
     /// The directory or file the mod was read from.
@@ -284,12 +270,13 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
 
     // leftOutFileKeepers: for each of the mod's files that cannot be among its game files and that a mod keeps as an
     // unused file, that mod: this one, or the one that keeps the name of the directory it was split from.
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         UnusedFiles = unusedFiles;
         LeftOutFiles = leftOutFiles;
         _leftOutFileKeepers = leftOutFileKeepers;
+        _categoryNamer = categoryNamer;
         LastFailure = lastFailure;
 
         Ships = new ShipPicker(shipChooser, shipNameFormatter, ships, errorReporter);

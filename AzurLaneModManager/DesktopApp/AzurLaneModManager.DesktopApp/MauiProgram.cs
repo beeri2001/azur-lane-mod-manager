@@ -126,6 +126,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(ModCatalogClient.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ShipNameFormatter>();
+        builder.Services.AddSingleton<ModCategoryNamer>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
         builder.Services.AddSingleton<ModDraftClient>();

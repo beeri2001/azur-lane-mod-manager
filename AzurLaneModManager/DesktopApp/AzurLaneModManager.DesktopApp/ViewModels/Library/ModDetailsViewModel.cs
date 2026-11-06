@@ -87,21 +87,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModDeleteOutcome.Failed] = DisplayableText.ModEditing.DeleteFailed
     };
 
-    private static readonly IReadOnlyDictionary<string, string> CategoryTexts = new Dictionary<string, string>
-    {
-        [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
-        [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
-        [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen,
-        [ModConstants.Categories.StoryPainting] = DisplayableText.Import.StoryPainting
-    };
-
-    private static readonly IReadOnlyDictionary<string, string> SkinSubCategoryTexts = new Dictionary<string, string>
-    {
-        [ModConstants.SkinSubCategories.Static] = DisplayableText.Import.Static,
-        [ModConstants.SkinSubCategories.Dynamic] = DisplayableText.Import.Dynamic,
-        [ModConstants.SkinSubCategories.Live2D] = DisplayableText.Import.Live2D
-    };
-
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
     private readonly TakenNameReader _takenNameReader;
@@ -114,6 +99,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly IErrorReporter _errorReporter;
     private readonly AsyncRelayCommand _backCommand;
     private readonly AsyncRelayCommand _saveCommand;
@@ -198,13 +184,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// The mod's type, "Skin": it follows from the mod's files and is not chosen.
     /// </summary>
     public string CategoryText =>
-        _details is null ? string.Empty : CategoryTexts.GetValueOrDefault(_details.Category, _details.Category);
+        _details is null ? string.Empty : _categoryNamer.NameCategory(_details.Category);
 
     /// <summary>
     /// How a skin or a story painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
     /// </summary>
     public string SubCategoryText =>
-        _details?.SubCategory is string subCategory ? SkinSubCategoryTexts.GetValueOrDefault(subCategory, subCategory) : string.Empty;
+        _categoryNamer.NameSubCategory(_details?.SubCategory);
 
     /// <summary>
     /// Whether the mod is a skin or a story painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
@@ -421,6 +407,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShipService shipService,
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
+        ModCategoryNamer categoryNamer,
         ModDetailsPreview preview,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -439,6 +426,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _modSearch = modSearch;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
+        _categoryNamer = categoryNamer;
         _errorReporter = errorReporter;
         Preview = preview;
 
