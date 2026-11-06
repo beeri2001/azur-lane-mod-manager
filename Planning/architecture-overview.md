@@ -104,7 +104,8 @@ Written 2026-09-25 with the MVVM rework of the mobile app; the desktop app is me
   `AppEvent` (`ApiDiscoveryStateChanged`, `SyncStateChanged`); `Publish` calls every subscriber of that event type,
   `Subscribe` returns an `IDisposable` to unsubscribe, a subscriber can ask for delivery on the main thread
   (`EventDelivery.OnMainThread`), and a handler may return a Task (the bus reports a failing task). A handler that
-  throws does not stop the others. Parts of the app do not hold references to each other just to listen.
+  throws does not stop the others. `PublishAsync` (since 2026-11-06) does the same and completes once every handler
+  has finished, for a publisher that must know the work is done. Parts of the app do not hold references to each other just to listen.
 - **Navigation and dialogs go through services**: `INavigationService` (push a page, push or close a modal, by view
   model) and `IDialogService` (prompt, alert); a view model never touches a page. `PageRegistry` maps a view model to its
   page, filled by `AddPage<TPage, TViewModel>()` in the mobile app's `MauiProgram`.

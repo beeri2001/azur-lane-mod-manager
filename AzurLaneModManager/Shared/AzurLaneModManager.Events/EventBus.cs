@@ -28,6 +28,17 @@ public sealed class EventBus : IEventBus
             subscription.Deliver(appEvent, _handlerFailed);
     }
 
+    public Task PublishAsync<TEvent>(TEvent appEvent) where TEvent : AppEvent
+    {
+        IEnumerable<Task> query =
+            from subscription in GetSubscriptions(typeof(TEvent))
+            select subscription.Deliver(appEvent, _handlerFailed);
+
+        List<Task> handlings = query.ToList();
+
+        return Task.WhenAll(handlings);
+    }
+
     public IDisposable Subscribe<TEvent>(Action<TEvent> handler, EventDelivery delivery = EventDelivery.OnPublishingThread) where TEvent : AppEvent
     {
         return Subscribe<TEvent>(HandleAsync, delivery);
@@ -98,28 +109,50 @@ public sealed class EventBus : IEventBus
             _runOn = runOn;
         }
 
-        public void Deliver(AppEvent appEvent, Action<Exception> handlerFailed)
+        // Returns a task that completes once the handler has finished, and never fails: a failure is reported instead.
+        public Task Deliver(AppEvent appEvent, Action<Exception> handlerFailed)
         {
+            TaskCompletionSource handled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             if (_runOn is null)
                 Invoke();
             else
                 _runOn(Invoke);
 
+            return handled.Task;
+
             void Invoke()
             {
                 try
                 {
-                    // Not awaited: the bus does not wait for a handler's asynchronous work, it only reports it failing.
-                    _handler(appEvent).ContinueWith(ReportFailure, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
+                    // Not awaited here: only PublishAsync waits for a handler's asynchronous work, through the returned task.
+                    _handler(appEvent).ContinueWith(Finish, TaskContinuationOptions.ExecuteSynchronously);
                 }
                 catch (Exception exception)
                 {
-                    handlerFailed(exception);
+                    Report(exception);
                 }
             }
 
-            void ReportFailure(Task task) =>
-                handlerFailed(task.Exception!.GetBaseException());
+            void Finish(Task task)
+            {
+                if (task.IsFaulted)
+                    Report(task.Exception!.GetBaseException());
+                else
+                    handled.SetResult();
+            }
+
+            // The task completes also when reporting throws, so a PublishAsync never waits forever.
+            void Report(Exception exception)
+            {
+                try
+                {
+                    handlerFailed(exception);
+                }
+                finally
+                {
+                    handled.SetResult();
+                }
+            }
         }
 
         public void Dispose() =>

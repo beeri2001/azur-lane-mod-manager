@@ -219,6 +219,89 @@ public sealed class EventBusTests
         }
     }
 
+    [Fact]
+    public async Task PublishAsyncWaitsForEveryAsyncHandlerToFinish()
+    {
+        EventBus eventBus = new EventBus(null, _ => { });
+        TaskCompletionSource handlerGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool hasFinished = false;
+        using IDisposable subscription = eventBus.Subscribe<Ping>(WaitForTheGateAsync);
+        using IDisposable otherSubscription = eventBus.Subscribe<Ping>(_ => { });
+
+        Task publishing = eventBus.PublishAsync(new Ping(1));
+        bool wasDoneBeforeTheGate = publishing.IsCompleted;
+        handlerGate.SetResult();
+        await publishing.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+
+        Assert.False(wasDoneBeforeTheGate);
+        Assert.True(hasFinished);
+
+        async Task WaitForTheGateAsync(Ping ping)
+        {
+            await handlerGate.Task;
+            hasFinished = true;
+        }
+    }
+
+    [Fact]
+    public async Task PublishAsyncWaitsForAnOnMainThreadHandlerToFinish()
+    {
+        using FakeMainThread mainThread = new FakeMainThread();
+        EventBus eventBus = new EventBus(mainThread.Post, _ => { });
+        TaskCompletionSource handlerGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int? startedOnThreadId = null;
+        bool hasFinished = false;
+        using IDisposable subscription = eventBus.Subscribe<Ping>(RecordThreadAsync, EventDelivery.OnMainThread);
+
+        Task publishing = eventBus.PublishAsync(new Ping(1));
+        bool wasDoneBeforeTheGate = publishing.IsCompleted;
+        handlerGate.SetResult();
+        await publishing.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+
+        Assert.False(wasDoneBeforeTheGate);
+        Assert.True(hasFinished);
+        Assert.Equal(mainThread.ManagedThreadId, startedOnThreadId);
+
+        async Task RecordThreadAsync(Ping ping)
+        {
+            startedOnThreadId = Environment.CurrentManagedThreadId;
+            await handlerGate.Task;
+            hasFinished = true;
+        }
+    }
+
+    [Fact]
+    public async Task PublishAsyncReportsFailingHandlersWithoutThrowingAndWaitsForTheOthers()
+    {
+        List<Exception> reported = [];
+        EventBus eventBus = new EventBus(null, reported.Add);
+        InvalidOperationException thrownRightAway = new InvalidOperationException("boom");
+        InvalidOperationException thrownLater = new InvalidOperationException("async boom");
+        bool hasOtherFinished = false;
+        using IDisposable throwingSubscription = eventBus.Subscribe<Ping>(ping => throw thrownRightAway);
+        using IDisposable failingSubscription = eventBus.Subscribe<Ping>(ThrowLaterAsync);
+        using IDisposable otherSubscription = eventBus.Subscribe<Ping>(FinishLaterAsync);
+
+        await eventBus.PublishAsync(new Ping(1)).WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+
+        Assert.True(hasOtherFinished);
+        Assert.Equal(2, reported.Count);
+        Assert.Contains(thrownRightAway, reported);
+        Assert.Contains(thrownLater, reported);
+
+        async Task ThrowLaterAsync(Ping ping)
+        {
+            await Task.Yield();
+            throw thrownLater;
+        }
+
+        async Task FinishLaterAsync(Ping ping)
+        {
+            await Task.Yield();
+            hasOtherFinished = true;
+        }
+    }
+
     private sealed class Ping : AppEvent
     {
         public Ping(int value)

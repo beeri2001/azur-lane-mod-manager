@@ -13,6 +13,12 @@ public interface IEventBus
     void Publish<TEvent>(TEvent appEvent) where TEvent : AppEvent;
 
     /// <summary>
+    /// The same, and completes once every handler has finished, also the asynchronous work of a handler and a handler delivered on the main thread.
+    /// A handler that fails is reported the same way, and does not make the returned task fail.
+    /// </summary>
+    Task PublishAsync<TEvent>(TEvent appEvent) where TEvent : AppEvent;
+
+    /// <summary>
     /// Call <paramref name="handler"/> for every <typeparamref name="TEvent"/> that is published from now on.
     /// Dispose the result to unsubscribe.
     /// </summary>
@@ -23,7 +29,8 @@ public interface IEventBus
 
     /// <summary>
     /// The same for a handler that does asynchronous work.
-    /// The bus starts it and does not wait for it; when the returned task fails, the failure is reported like an exception thrown by a normal handler.
+    /// The bus starts it and does not wait for it (only <see cref="PublishAsync{TEvent}"/> does); when the returned task fails, the failure is reported like an
+    ///  exception thrown by a normal handler.
     /// </summary>
     IDisposable Subscribe<TEvent>(Func<TEvent, Task> handler, EventDelivery delivery = EventDelivery.OnPublishingThread) where TEvent : AppEvent;
 }
