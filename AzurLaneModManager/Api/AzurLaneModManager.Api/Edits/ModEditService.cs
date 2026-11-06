@@ -246,7 +246,7 @@ public sealed class ModEditService
             }
             catch
             {
-                _modLibraryStorage.RevertEdit(appliedEdit);
+                RevertFiles(appliedEdit);
 
                 throw;
             }
@@ -331,6 +331,20 @@ public sealed class ModEditService
             _logger.LogWarning(exception, "The files of an edited mod could not be changed; the edit stays for another commit.");
 
             throw new ModEditException(ModEditRefusal.FilesInUse, exception);
+        }
+    }
+
+    // The catalog's failure is why the commit failed, so a revert that fails too is only logged, and the catalog's exception goes to the client.
+    // The mod's directory is then left partly edited while the catalog describes the mod as it was.
+    private void RevertFiles(AppliedModEdit appliedEdit)
+    {
+        try
+        {
+            _modLibraryStorage.RevertEdit(appliedEdit);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(exception, "The catalog could not be changed for an edit, and the edit of the mod's directory {ModDirectory} could not be undone.", appliedEdit.ModDirectory);
         }
     }
 

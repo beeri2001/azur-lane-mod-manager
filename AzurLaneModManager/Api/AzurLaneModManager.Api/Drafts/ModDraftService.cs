@@ -138,7 +138,7 @@ public sealed class ModDraftService
             }
             catch
             {
-                _modLibraryStorage.RevertEdit(appliedChange);
+                RevertFiles(appliedChange);
 
                 throw;
             }
@@ -337,6 +337,20 @@ public sealed class ModDraftService
 
     private static ModDraftException DraftGone() =>
         new ModDraftException(ModDraftRefusal.NotFound);
+
+    // The draft store's failure is why the change failed, so a revert that fails too is only logged, and the draft store's exception goes to the client.
+    // The draft's directory is then left partly changed while the draft store describes the draft as it was.
+    private void RevertFiles(AppliedModEdit appliedChange)
+    {
+        try
+        {
+            _modLibraryStorage.RevertEdit(appliedChange);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(exception, "A draft's details could not be changed in the draft store, and the change of its directory {DraftDirectory} could not be undone.", appliedChange.ModDirectory);
+        }
+    }
 
     // The draft store has the change already, so it stands; what could not be deleted is in the draft's edit directory, which the mod's first edit deletes before it starts.
     private void FinishFiles(AppliedModEdit appliedChange)
