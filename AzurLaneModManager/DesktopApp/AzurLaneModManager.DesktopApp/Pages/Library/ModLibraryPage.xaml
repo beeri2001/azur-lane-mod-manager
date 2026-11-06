@@ -387,10 +387,12 @@
             <!--#endregion -->
 
             <!--#region Mod cards -->
+            <!-- A mod that is added or removed would otherwise scroll the list back to the first card. -->
             <CollectionView x:Name="CardList"
                             Grid.Row="2"
                             ItemsSource="{Binding Cards}"
                             ItemTemplate="{StaticResource ModCardTemplate}"
+                            ItemsUpdatingScrollMode="KeepScrollOffset"
                             SizeChanged="OnCardListSizeChanged">
                 <CollectionView.ItemsLayout>
                     <GridItemsLayout x:Name="CardLayout"
