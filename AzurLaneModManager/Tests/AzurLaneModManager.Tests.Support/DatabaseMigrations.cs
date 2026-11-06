@@ -2,6 +2,7 @@ using AzurLaneModManager.Databases;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 
 namespace AzurLaneModManager.Tests.Support;
 
@@ -46,6 +47,35 @@ public static class DatabaseMigrations
         using TContext database = Open<TContext>(":memory:");
 
         return database.Database.HasPendingModelChanges();
+    }
+
+    /// <summary>
+    /// What the context's migrations drop, one entry per table ("migration: table Mods") or column ("migration: column Mods.Name"), in the order they run.
+    /// A dropped table or column loses its rows or values, and so does a rename that EF took for a dropped and an added column.
+    /// Nothing is opened or written.
+    /// </summary>
+    public static IReadOnlyList<string> GetDroppedTablesAndColumns<TContext>() where TContext : DbContext
+    {
+        using TContext database = Open<TContext>(":memory:");
+
+        IMigrationsAssembly migrationsAssembly = database.GetService<IMigrationsAssembly>();
+        string providerName = database.Database.ProviderName!;
+        IEnumerable<string> dropQuery =
+            from migration in migrationsAssembly.Migrations
+            from operation in migrationsAssembly.CreateMigration(migration.Value, providerName).UpOperations
+            let drop = DescribeDrop(operation)
+            where drop is not null
+            select $"{migration.Key}: {drop}";
+
+        return dropQuery.ToList();
+
+        static string? DescribeDrop(MigrationOperation operation) =>
+            operation switch
+            {
+                DropTableOperation table => $"table {table.Name}",
+                DropColumnOperation column => $"column {column.Table}.{column.Name}",
+                _ => null,
+            };
     }
 
     private static TContext Open<TContext>(string databasePath) where TContext : DbContext

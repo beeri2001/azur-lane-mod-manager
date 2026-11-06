@@ -11,6 +11,10 @@ public sealed class ModCatalogDatabaseTests
 {
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
+    // The tables and columns a migration may drop, as DatabaseMigrations.GetDroppedTablesAndColumns describes them; one goes in only once it is checked that
+    //  nothing still needed is lost with it.
+    private static readonly HashSet<string> ApprovedDrops = new HashSet<string>();
+
     [Fact]
     public async Task InitializesAFreshDatabaseSafelyUnderConcurrentFirstUse()
     {
@@ -231,6 +235,10 @@ public sealed class ModCatalogDatabaseTests
     [Fact]
     public void TheModelHasNoChangesWithoutAMigration() =>
         Assert.False(DatabaseMigrations.HasModelChangesWithoutAMigration<ModCatalogDbContext>(), "The catalog's model changed: add a migration (see DatabaseSchemas.ModCatalog).");
+
+    [Fact]
+    public void NoMigrationDropsATableOrAColumnThatIsNotApproved() =>
+        Assert.Subset(ApprovedDrops, DatabaseMigrations.GetDroppedTablesAndColumns<ModCatalogDbContext>().ToHashSet());
 
     private static Mod BuildMod(string name) =>
         new Mod { Id = Guid.NewGuid(), Name = name };

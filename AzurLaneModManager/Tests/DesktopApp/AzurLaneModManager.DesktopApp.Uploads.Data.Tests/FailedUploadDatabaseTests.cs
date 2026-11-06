@@ -7,9 +7,17 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Tests;
 
 public sealed class FailedUploadDatabaseTests
 {
+    // The tables and columns a migration may drop, as DatabaseMigrations.GetDroppedTablesAndColumns describes them; one goes in only once it is checked that
+    //  nothing still needed is lost with it.
+    private static readonly HashSet<string> ApprovedDrops = new HashSet<string>();
+
     [Fact]
     public void TheModelHasNoChangesWithoutAMigration() =>
         Assert.False(DatabaseMigrations.HasModelChangesWithoutAMigration<FailedUploadDbContext>(), "The failed uploads' model changed: add a migration (see DatabaseSchemas.FailedUploads).");
+
+    [Fact]
+    public void NoMigrationDropsATableOrAColumnThatIsNotApproved() =>
+        Assert.Subset(ApprovedDrops, DatabaseMigrations.GetDroppedTablesAndColumns<FailedUploadDbContext>().ToHashSet());
 
     // The rows are written straight into the tables of the first migration, which is all a file of the last version before the migrations has.
     [Fact]

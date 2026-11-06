@@ -19,6 +19,9 @@ session works on a task.
 - The mod catalog and the desktop app's failed uploads are migrated: a change to their tables needs a migration
   (`dotnet ef migrations add <Name> --project <the Data project>`, after `dotnet tool restore`), never a raised version.
   The ship catalog is recreated instead, and raises its version in `DatabaseSchemas`.
+  A committed migration is never edited, removed or generated again (a file that had it would not get the change); a
+  correction is a new migration. Read every generated migration before committing it: one that drops a table or column
+  fails the tests until the drop is added to that database's `ApprovedDrops`, after checking nothing needed is lost.
 
 ## Working on a task
 
