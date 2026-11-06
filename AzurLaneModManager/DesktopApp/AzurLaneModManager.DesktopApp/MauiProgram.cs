@@ -204,6 +204,7 @@ public static class MauiProgram
         AddPage<ModDetailsPage, ModDetailsViewModel>();
         AddPage<PreviewEditorPage, PreviewEditorViewModel>();
         AddPage<ImportPage, ImportViewModel>();
+        builder.Services.AddSingleton<ReviewPictureCreator>();
         AddPage<ImportReviewPage, ImportReviewViewModel>();
         AddPage<SettingsPage, SettingsViewModel>();
         AddPage<CreditsPage, CreditsViewModel>();
