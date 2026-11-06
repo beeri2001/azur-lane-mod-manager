@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
-using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ModEditing;
@@ -50,14 +49,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         [ModFilesProblem.FilesMissing] = DisplayableText.ModEditing.ProblemFilesMissing,
         [ModFilesProblem.UnusableFiles] = DisplayableText.ModEditing.ProblemUnusableFiles
-    };
-
-    // What an added file's bundle reading makes it, when it cannot be one of the mod's game files.
-    private static readonly IReadOnlyDictionary<UnityBundleRead, EditedModFileProblem> UnusableFileProblems = new Dictionary<UnityBundleRead, EditedModFileProblem>
-    {
-        [UnityBundleRead.NotBundle] = EditedModFileProblem.NotBundle,
-        [UnityBundleRead.Damaged] = EditedModFileProblem.Damaged,
-        [UnityBundleRead.Unreadable] = EditedModFileProblem.Unreadable
     };
 
     private static readonly IReadOnlyDictionary<ModDetailsField, string> FieldNames = new Dictionary<ModDetailsField, string>
@@ -120,14 +111,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModMetadataValidator _metadataValidator;
     private readonly ModEditService _modEditService;
-    private readonly AddedFileFinder _addedFileFinder;
-    private readonly UnityBundleIdentityReader _unityBundleIdentityReader;
+    private readonly EditedModFileAdder _fileAdder;
     private readonly PathPicker _pathPicker;
     private readonly ImageShapeReader _imageShapeReader;
     private readonly ClipboardImageReader _clipboardImageReader;
     private readonly PastedImageStorage _pastedImageStorage;
-    private readonly ModCategoryClassifier _categoryClassifier;
-    private readonly SkinShipFinder _skinShipFinder;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
@@ -522,14 +510,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         ModMetadataValidator metadataValidator,
         ModEditService modEditService,
-        AddedFileFinder addedFileFinder,
-        UnityBundleIdentityReader unityBundleIdentityReader,
+        EditedModFileAdder fileAdder,
         PathPicker pathPicker,
         ImageShapeReader imageShapeReader,
         ClipboardImageReader clipboardImageReader,
         PastedImageStorage pastedImageStorage,
-        ModCategoryClassifier categoryClassifier,
-        SkinShipFinder skinShipFinder,
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
         ShipService shipService,
@@ -548,14 +533,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _discovery = discovery;
         _metadataValidator = metadataValidator;
         _modEditService = modEditService;
-        _addedFileFinder = addedFileFinder;
-        _unityBundleIdentityReader = unityBundleIdentityReader;
+        _fileAdder = fileAdder;
         _pathPicker = pathPicker;
         _imageShapeReader = imageShapeReader;
         _clipboardImageReader = clipboardImageReader;
         _pastedImageStorage = pastedImageStorage;
-        _categoryClassifier = categoryClassifier;
-        _skinShipFinder = skinShipFinder;
         _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
         _shipService = shipService;
@@ -626,10 +608,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Add the files in <paramref name="paths"/> (files, and the files in game directories below a directory), dropped
-    /// on the page or chosen; each gets the game path its bundle names, as <see cref="EditedModDetails.AddFile"/> says. A
-    /// file that is not a Unity bundle, or a damaged one, is listed with what is wrong with it, and keeps the mod from
-    /// being saved until it is removed (<see cref="EditedModDetails.AddUnusableFile"/>).
+    /// Add the files in <paramref name="paths"/> (files, and the files in game directories below a directory), dropped on the page or chosen, as <see cref="EditedModFileAdder.AddFiles"/> says.
+    /// Each gets the game path its bundle names; a file that is not a Unity bundle, or a damaged one, is listed with what is wrong with it, and keeps the mod from being saved until it is removed.
     /// </summary>
     public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
@@ -637,10 +617,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (details is null || !IsEditable)
             return;
 
-        IReadOnlyList<string> files;
+        IReadOnlyList<AddedFileReading> readings;
         try
         {
-            files = await Task.Run(() => _addedFileFinder.FindFiles(paths));
+            readings = await Task.Run(() => _fileAdder.ReadFiles(paths));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -648,28 +628,20 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
         }
 
-        Dictionary<string, UnityBundleReading> readings = await Task.Run(() => ReadBundles(files));
         if (!IsStillEditing(details))
             return;
 
-        foreach (string file in files)
-        {
-            UnityBundleReading reading = readings[file];
-            if (reading.Identity is not null)
-                details.AddFile(file, reading.Identity.GamePath, _categoryClassifier);
-            else
-                details.AddUnusableFile(file, UnusableFileProblems[reading.Result]);
-        }
+        if (_fileAdder.AddFiles(details, readings, _shipService.Index))
+            Ships.Show(details.ShipIds, details.Category);
 
-        FindShips();
-        ClassifyAnimation();
+        ShowKind();
         ShowFiles();
         CheckDetails();
     }
 
     /// <summary>
-    /// Keep the files in <paramref name="paths"/>, dropped on the unused files' card or chosen, with the mod as unused
-    /// files, each under its name (<see cref="EditedModDetails.AddUnusedFile"/>); directories are left out.
+    /// Keep the files in <paramref name="paths"/>, dropped on the unused files' card or chosen, with the mod as unused files, each under its name (<see cref="EditedModFileAdder.AddUnusedFiles"/>).
+    /// Directories are left out.
     /// </summary>
     public async Task AddUnusedFilesAsync(IReadOnlyList<string> paths)
     {
@@ -677,13 +649,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (details is null || !IsEditable)
             return;
 
-        List<string> files = await Task.Run(() => FindExistingFiles(paths));
+        IReadOnlyList<string> files = await Task.Run(() => _fileAdder.FindUnusedFiles(paths));
         if (!IsStillEditing(details))
             return;
 
-        foreach (string file in files)
-            details.AddUnusedFile(file);
-
+        _fileAdder.AddUnusedFiles(details, files);
         ShowUnusedFiles();
         CheckDetails();
     }
@@ -1083,16 +1053,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private bool IsStillEditing(EditedModDetails details) =>
         ReferenceEquals(_details, details) && IsEditable;
 
-    // What each file's bundle says about itself; a large LZMA-compressed bundle takes a moment.
-    private Dictionary<string, UnityBundleReading> ReadBundles(IReadOnlyList<string> files)
-    {
-        Dictionary<string, UnityBundleReading> readings = [];
-        foreach (string file in files)
-            readings[file] = _unityBundleIdentityReader.Read(file);
-
-        return readings;
-    }
-
     // A tag the mod has already, in any letter case, is not added again.
     private void AddTag()
     {
@@ -1238,13 +1198,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    // A skin that has no ship gets the one its files name, as the importer finds it.
-    private void FindShips()
-    {
-        if (_details is not null && _details.FindShips(_skinShipFinder, _shipService.Index))
-            Ships.Show(_details.ShipIds, _details.Category);
-    }
-
     // How a skin is animated follows from the files it will have, as the importer works it out.
     private void ClassifyAnimation()
     {
@@ -1373,17 +1326,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             return null;
         }
-    }
-
-    // The paths that are files; directories, and what is gone, are left out.
-    private static List<string> FindExistingFiles(IReadOnlyList<string> paths)
-    {
-        IEnumerable<string> query =
-            from path in paths
-            where File.Exists(path)
-            select path;
-
-        return query.ToList();
     }
 
     private static List<string> SplitAuthors(string authors)

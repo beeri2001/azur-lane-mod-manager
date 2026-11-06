@@ -137,6 +137,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();
+        builder.Services.AddSingleton<EditedModFileAdder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
 
         builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
