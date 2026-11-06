@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<uiViews:SettingsPageBase xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
@@ -286,4 +286,4 @@
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>
+</uiViews:SettingsPageBase>

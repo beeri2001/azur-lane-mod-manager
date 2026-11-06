@@ -1,6 +1,7 @@
 using AzurLaneModManager.DesktopApp.ViewModels;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Ui.Views;
 
 namespace AzurLaneModManager.DesktopApp.Pages;
 
@@ -8,84 +9,28 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 /// The settings section's first page, showing the <see cref="SettingsViewModel"/>. Opened from the mod server card's
 /// "Newer version available", it scrolls to the update row.
 /// </summary>
-public partial class SettingsPage : ContentPage
+public partial class SettingsPage : SettingsPageBase
 {
     private readonly SettingsViewModel _viewModel;
-    private readonly UpdateCardViewModel _updateCard;
-    private readonly IErrorReporter _errorReporter;
-    private bool _isShown;
+
+    protected override ScrollView SettingsScrollView => SettingsScroll;
+
+    protected override View UpdateRow => UpdatesRow;
 
     public SettingsPage(SettingsViewModel viewModel, UpdateCardViewModel updateCard, IErrorReporter errorReporter)
+        : base(updateCard, errorReporter)
     {
         _viewModel = viewModel;
-        _updateCard = updateCard;
-        _errorReporter = errorReporter;
 
         InitializeComponent();
         BindingContext = viewModel;
-
-        // The page lives as long as the app, so the subscription is never removed.
-        _updateCard.ShowRequested += OnUpdatesRowRequested;
     }
 
+    // The view model starts reading its values before the base follows a request to scroll to the update row.
     protected override void OnAppearing()
     {
-        base.OnAppearing();
-
-        _isShown = true;
         _viewModel.AppearingCommand.Execute(null);
-        ShowUpdatesRowWhenRequested();
-    }
 
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
-
-        _isShown = false;
-    }
-
-    // A request while the page is not shown waits until it appears.
-    private void OnUpdatesRowRequested(object? sender, EventArgs eventArgs)
-    {
-        if (_isShown)
-            ShowUpdatesRowWhenRequested();
-    }
-
-    // A row that was not laid out yet has no place to scroll to; it is scrolled to once it has its size.
-    private void ShowUpdatesRowWhenRequested()
-    {
-        if (!_updateCard.TryTakeShowRequest())
-            return;
-
-        if (UpdatesRow.Height > 0)
-            ScrollToUpdatesRow();
-        else
-            UpdatesRow.SizeChanged += OnUpdatesRowSizeChanged;
-    }
-
-    private void OnUpdatesRowSizeChanged(object? sender, EventArgs eventArgs)
-    {
-        UpdatesRow.SizeChanged -= OnUpdatesRowSizeChanged;
-        ScrollToUpdatesRow();
-    }
-
-    private void ScrollToUpdatesRow()
-    {
-        Task.Run(ScrollToUpdatesRowAsync);
-
-        async Task ScrollToUpdatesRowAsync()
-        {
-            try
-            {
-                await MainThread.InvokeOnMainThreadAsync(ScrollAsync);
-            }
-            catch (Exception exception)
-            {
-                _errorReporter.Report(exception, "Scrolling to the update row");
-            }
-        }
-
-        Task ScrollAsync() =>
-            SettingsScroll.ScrollToAsync(UpdatesRow, ScrollToPosition.MakeVisible, animated: true);
+        base.OnAppearing();
     }
 }
