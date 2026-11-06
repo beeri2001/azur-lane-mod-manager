@@ -1,6 +1,7 @@
 # A failed revert of an edit hides why the edit failed
 
-- **Status:** Open (2026-11-06): noted, not planned
+- **Status:** Done (2026-11-06): the catalog's failure is kept and the failed revert logged; a directory left half
+  reverted is not repaired
 - **Origin:** the review of the refactor branch `refactor/review-rule-fixes`, 2026-11-06
 - **Related:** [design-rule-review.md](design-rule-review.md)
 
@@ -18,8 +19,18 @@ the renamed directory). The revert's exception then replaces the catalog's, so:
 
 This is not a regression: before the revert existed, a failed catalog change left the directory edited.
 
-## Open points
+## Decided (2026-11-06)
 
-- At least keep the original exception (for example log the revert's failure and throw the original, or throw both in
-  an `AggregateException`).
-- Decide whether a directory left half reverted should be found and repaired later, for example when the Api starts.
+- The catalog's (or the draft store's) exception is thrown, and a revert that fails too is logged as an error with the
+  directory, so the client gets the response for the actual cause.
+- A directory left half reverted is not repaired: it needs the catalog and the revert to fail at the same moment, and a
+  repair when the Api starts would need a record of the moves, since the files an edit added have no backup to find them
+  by. The log says which directory to look at.
+- No automated test: the services and stores are concrete, so making both the catalog and the revert fail would need a
+  trigger in the catalog, a denied directory (Windows only) and a log capture in the test host, for a `try`/`catch`.
+
+## Done (2026-11-06)
+
+- `ModEditService` and `ModDraftService` revert through a `RevertFiles` that logs a failed revert instead of throwing it.
+- Still as before: when `ModLibraryStorage.ApplyEdit` fails and its own undo of the steps done so far fails too, the
+  undo's exception is thrown; both are file failures, so the client gets the same answer (files in use).
