@@ -28,9 +28,6 @@ public static class AppColors
     public static readonly Color ThemeLight = FromHex(AppPalette.ThemeChoice.Light);
     public static readonly Color ThemeDark = FromHex(AppPalette.ThemeChoice.Dark);
 
-    public static readonly Color ChipTextLight = FromHex(AppPalette.Text.ChipLight);
-    public static readonly Color ChipTextDark = FromHex(AppPalette.Text.ChipDark);
-
     public static readonly Color PopupBackdrop = FromHex(AppPalette.Surface.PopupBackdrop);
 
     public static readonly Color PageBackgroundLight = FromHex(AppPalette.Page.BackgroundLight);
@@ -63,7 +60,6 @@ public static class AppColors
 
     public static readonly Color DetailsPage = FromHex(AppPalette.Details.Page);
     public static readonly Color DetailsScrimClear = FromHex(AppPalette.Details.ScrimClear);
-    public static readonly Color DetailsScrimFaint = FromHex(AppPalette.Details.ScrimFaint);
     public static readonly Color DetailsScrimLight = FromHex(AppPalette.Details.ScrimLight);
     public static readonly Color DetailsScrimStrong = FromHex(AppPalette.Details.ScrimStrong);
     public static readonly Color DetailsScrimFull = FromHex(AppPalette.Details.ScrimFull);

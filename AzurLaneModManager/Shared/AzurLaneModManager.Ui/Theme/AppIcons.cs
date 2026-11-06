@@ -16,9 +16,7 @@ public static class AppIcons
     public const string ChevronDown = "\uE06D";
     public const string ChevronRight = "\uE06F";
     public const string ChevronUp = "\uE070";
-    public const string CircleCheck = "\uE226";
     public const string CircleX = "\uE084";
-    public const string Download = "\uE0B2";
     public const string FolderInput = "\uE334";
     public const string FolderOutput = "\uE337";
 
@@ -32,7 +30,6 @@ public static class AppIcons
     public const string Search = "\uE151";
     public const string Server = "\uE153";
     public const string Settings = "\uE154";
-    public const string ShieldCheck = "\uE1FF";
     public const string Tag = "\uE17F";
     public const string Trash2 = "\uE18D";
     public const string TriangleAlert = "\uE193";

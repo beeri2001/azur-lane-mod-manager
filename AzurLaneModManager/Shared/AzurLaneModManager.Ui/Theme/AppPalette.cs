@@ -22,9 +22,6 @@ public static class AppPalette
         public const string BodyDark = "#F1F3F5";
         public const string PlaceholderLight = "#7A8593";
         public const string PlaceholderDark = "#9AA3AE";
-
-        public const string ChipLight = "#1F2933";
-        public const string ChipDark = "#F1F3F5";
     }
 
     /// <summary>Install statuses: the same colour wherever a status shows.</summary>
@@ -166,7 +163,6 @@ public static class AppPalette
 
         /// <summary>The darkening over the image, from not at all to almost covering it.</summary>
         public const string ScrimClear = "#00121212";
-        public const string ScrimFaint = "#26121212";
         public const string ScrimLight = "#59121212";
         public const string ScrimStrong = "#D1121212";
         public const string ScrimFull = "#F0121212";
