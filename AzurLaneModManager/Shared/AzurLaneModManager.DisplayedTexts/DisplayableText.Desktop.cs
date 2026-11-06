@@ -116,6 +116,8 @@ public static partial class DisplayableText
 
         public const string FailureServerUnreachable = "The mod server could not be reached.";
         public const string FailureServerRefused = "The mod server refused it.";
+        public const string FailureServerCatalogUnavailable = "The mod server cannot open its mod catalog. Its tray icon or window says why.";
+        public const string FailureDatabaseRefused = "This app's list of failed uploads was left as it is: it belongs to another version of the app, or the file is not this app's.";
         public const string FailureAccessDenied = "Windows did not allow access to a file or directory.";
         public const string FailureFileMissing = "A file or directory it needed is not there.";
         public const string FailureFileUnusable = "A file could not be read or written. It may be in use.";

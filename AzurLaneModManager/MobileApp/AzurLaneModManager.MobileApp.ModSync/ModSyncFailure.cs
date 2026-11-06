@@ -31,6 +31,11 @@ public enum ModSyncFailure
     /// </summary>
     InvalidAnswer = 22,
 
+    /// <summary>
+    /// The Api runs, but cannot open its catalog: the PC says why.
+    /// </summary>
+    ApiCatalogUnavailable = 23,
+
     #endregion
 
     #region The phone
@@ -39,6 +44,11 @@ public enum ModSyncFailure
     /// Writing on the phone failed.
     /// </summary>
     LocalStorageFailed = 30,
+
+    /// <summary>
+    /// The phone's catalog was left as it is, because it cannot be opened without losing what it holds (see <see cref="Databases.DatabaseRefusal"/>).
+    /// </summary>
+    PhoneCatalogRefused = 31,
 
     #endregion
 

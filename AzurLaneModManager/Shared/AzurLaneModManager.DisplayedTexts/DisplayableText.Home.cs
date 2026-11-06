@@ -42,6 +42,11 @@ public static partial class DisplayableText
         public const string SyncApiError = "The mod server reported an error";
         public const string SyncInvalidAnswer = "The mod server's answer could not be read";
         public const string SyncLocalStorageFailed = "Could not save on this phone";
+        public const string SyncApiCatalogUnavailable = "The mod server cannot open its catalog";
+        public const string SyncPhoneCatalogRefused = "This phone's mod catalog cannot be opened";
+        public const string LibraryCatalogOfAnotherKind = "The mod catalog file is not this app's";
+        public const string LibraryCatalogTooOld = "Mod catalog too old · clear the app's data";
+        public const string LibraryCatalogFromNewerVersion = "Mod catalog from a newer version · update the app";
         public const string SyncUnexpected = "Something went wrong";
 
         public const string ModLibrary = "Mod library";

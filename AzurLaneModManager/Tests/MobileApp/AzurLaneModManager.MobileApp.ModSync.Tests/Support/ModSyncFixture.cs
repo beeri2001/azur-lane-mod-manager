@@ -71,6 +71,11 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     public ModCatalogStore PhoneCatalog => _phoneCatalog.ModCatalogStore;
 
     /// <summary>
+    /// Where the phone's catalog is; the file does not exist before the first sync opens it.
+    /// </summary>
+    public string PhoneCatalogPath => _phoneCatalog.DatabasePath;
+
+    /// <summary>
     /// The phone's copy of the mods.
     /// </summary>
     public LocalModStorage LocalModStorage { get; }

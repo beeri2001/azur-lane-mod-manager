@@ -12,13 +12,13 @@ public sealed class ModCatalogFixture : IAsyncDisposable
     private readonly TemporaryDirectory _directory;
     private readonly ServiceProvider _serviceProvider;
 
-    public ModCatalogFixture(bool recreateWhenSchemaChanges = false)
+    public ModCatalogFixture()
     {
         _directory = new TemporaryDirectory();
         DatabasePath = Path.Combine(_directory.Path, "catalog.db");
 
         ServiceCollection services = new ServiceCollection();
-        services.AddModCatalog(DatabasePath, recreateWhenSchemaChanges);
+        services.AddModCatalog(DatabasePath);
         _serviceProvider = services.BuildServiceProvider();
     }
 

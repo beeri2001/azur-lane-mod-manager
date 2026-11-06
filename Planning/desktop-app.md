@@ -362,7 +362,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       upload at most, which goes by the proposal's id.
       `AzurLaneModManager.DesktopApp.Uploads.Data` stores them the way `Mods.Data` stores the catalog, in a SQLite
       database of their own (`failed-uploads.db` in the app's data directory, see "Where the app keeps its data";
-      recreated empty when its schema version changes, `DatabaseSchemas.FailedUploads`), with a table and a set for
+      migrated since 2026-11-06, `DatabaseSchemas.FailedUploads`), with a table and a set for
       each entity: `FailedUploads` points at its proposal in `ProposedMods` (the draft with
       the user's edits as columns of that row), whose files are in `ProposedFiles` with their place among them; a
       failed upload goes with its proposal, and the proposal with its files. `FailedUploadStore` adds, updates (a mod

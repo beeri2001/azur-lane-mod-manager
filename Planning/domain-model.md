@@ -33,16 +33,25 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
   wrote into the game (`InstalledModFile`: path, hash, length; schema version 7).
 - Timestamps are `DateTime` in UTC (the SQLite provider can't order by `DateTimeOffset`). `Mod.Revision` exists
   for the Api's conflict counter.
-- The database is created with `EnsureCreated` for now. Schema changes will need real migrations later, which is
-  an open item. Until then a schema version guards against a database made by another version: the Api refuses to
-  start and says to delete the database and import again, the phone recreates its database (it is only a copy of the
-  Api's catalog, except for the install state, which is lost then; see
-  [Backlog/keep-install-state-across-schema-changes.md](Backlog/keep-install-state-across-schema-changes.md)). Since 2026-10-18 every database of the apps works this way through the shared
-  `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase` derives from): the kinds
-  and their versions are kept together in `DatabaseSchemas`, and the SQLite header records both, the kind as its
-  `application_id` and the version as its `user_version`. A file of another kind is never touched, only refused, so a
-  setting that points one app at another's database cannot cost it. Each database's tests record a fingerprint of its tables (EF's create
-  script) with its version, and fail when the tables change without a new version.
+- The catalog is migrated (EF Core migrations, in `Mods.Data/Migrations`, since 2026-11-06): a database of an older
+  build is brought up to date, on the Api and on the phone, so the phone keeps its install state through an update
+  ([Backlog/keep-install-state-across-schema-changes.md](Backlog/keep-install-state-across-schema-changes.md)). A
+  change to its tables needs a migration (`dotnet ef migrations add <Name> --project Shared/AzurLaneModManager.Mods.Data`,
+  with the repository's local `dotnet-ef` tool); the tests fail on a model change without one. Every database of the
+  apps goes through the shared `AzurLaneModManager.Databases` (`SqliteDatabase<TContext>`, which `ModCatalogDatabase`
+  derives from): the kinds are kept together in `DatabaseSchemas`, and the SQLite header records the kind as its
+  `application_id` and a version as its `user_version`. A file of another kind is never touched, only refused, so a
+  setting that points one app at another's database cannot cost it. A database is either migrated (the catalog, the
+  desktop app's failed uploads) or recreated empty when its version changes (the ship catalog, a copy of fetched
+  data), as `SchemaChangeHandling` says. A migrated database adopts a file of the last version before its migrations
+  (catalog 10, failed uploads 11) as having had the first one, and refuses an older file and one with migrations the
+  build does not know. A refused file is left as it is and every open of it throws a `DatabaseRefusedException` with
+  its `DatabaseRefusal` (another kind, older than the migrations, migrated by a newer build), which the apps turn into
+  what they show: the Api answers 503, the phone's home page says why on the library line, and the desktop app's failure
+  dialog says so. Before it migrates a file, it copies it to `<file>.bak` next to it (SQLite's backup, so what the
+  write-ahead log holds is in it too), so a migration that was cut off or lost data can be undone by hand; the next
+  migration replaces that copy. A recreated database's tests record a fingerprint of its tables (EF's create script) with its
+  version, and fail when the tables change without a new version.
 - The phone's sync markers (synced revision, has-local-changes) are not modeled yet; they belong to the sync work.
 - **Drafts (2026-09-26):** a mod that is still being uploaded is a `ModDraft` (with `ModDraftFile`s, whose hash and length
   stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from
