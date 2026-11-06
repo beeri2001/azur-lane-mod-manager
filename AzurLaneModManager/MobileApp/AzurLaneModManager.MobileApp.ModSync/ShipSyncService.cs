@@ -3,16 +3,18 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Ships;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
 
 /// <summary>
-/// Copies the Api's ships to the phone's own ship catalog each time the Api is found, so the phone knows the ships' names without the Api, and shows them
-///  (<see cref="ShipService"/>).
+/// Copies the Api's ships to the phone's own ship catalog each time the Api holds another version of them (<see cref="FetchableResourceChanged"/>, also when the Api
+///  is found), so the phone knows the ships' names without the Api, and shows them (<see cref="ShipService"/>).
 /// Separate from the mods' sync: the ships have no part in its status or progress.
 /// When the ships cannot be fetched, or the Api has none, the phone keeps the ships it has.
 /// </summary>
@@ -29,7 +31,7 @@ public sealed class ShipSyncService
     /// <param name="apiDiscovery">Finds the Api to sync with.</param>
     /// <param name="shipCatalogStore">The phone's ship catalog.</param>
     /// <param name="shipService">Where the phone's ships are shown.</param>
-    /// <param name="eventBus">Tells when the Api is found.</param>
+    /// <param name="eventBus">Tells when the Api holds another version of the ships.</param>
     /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
     public ShipSyncService(IApiDiscovery apiDiscovery, ShipCatalogStore shipCatalogStore, ShipService shipService, IEventBus eventBus, HttpClient httpClient)
     {
@@ -38,7 +40,7 @@ public sealed class ShipSyncService
         _shipService = shipService;
         _httpClient = httpClient;
 
-        eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
+        eventBus.Subscribe<FetchableResourceChanged>(OnFetchableResourceChangedAsync);
     }
 
     /// <summary>
@@ -77,13 +79,8 @@ public sealed class ShipSyncService
         }
     }
 
-    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
-    {
-        if (discoveryChange.State != ApiDiscoveryState.Found)
-            return;
-
-        await SyncAsync();
-    }
+    private Task OnFetchableResourceChangedAsync(FetchableResourceChanged change) =>
+        change.FileName == FetchableResourceNames.Ships ? SyncAsync() : Task.CompletedTask;
 
     private async Task SyncWithApiAsync(DiscoveredApi api)
     {

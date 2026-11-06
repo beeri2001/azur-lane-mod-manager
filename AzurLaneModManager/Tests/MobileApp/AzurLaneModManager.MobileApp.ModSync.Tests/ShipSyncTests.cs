@@ -1,5 +1,7 @@
 using AzurLaneModManager.ApiContract.Requests.Ships;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Ships;
 
@@ -120,10 +122,24 @@ public sealed class ShipSyncTests
         TaskCompletionSource<ShipIndex> shown = new TaskCompletionSource<ShipIndex>(TaskCreationOptions.RunContinuationsAsynchronously);
         using IDisposable subscription = fixture.EventBus.Subscribe<ShipsChanged>(change => shown.TrySetResult(change.Index));
 
-        fixture.EventBus.Publish(new ApiDiscoveryStateChanged(ApiDiscoveryState.Found, fixture.Discovery.Api));
+        fixture.EventBus.Publish(new FetchableResourceChanged(fixture.Discovery.Api!, FetchableResourceNames.Ships, "1"));
         ShipIndex index = await shown.Task.WaitAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(30311, Assert.Single(index.Ships).Id);
+        Assert.Empty(fixture.HandlerFailures);
+    }
+
+    // Only the version check (FetchableResourceVersionService) tells when the Api's ships changed, also when the Api is found.
+    [Fact]
+    public async Task DoesNotSyncWhenTheApiIsFoundOrAnotherResourceChanged()
+    {
+        await using ShipSyncFixture fixture = await ShipSyncFixture.Factory.StartAsync();
+        await fixture.SetShipsOnApiAsync("1", 30311);
+
+        await fixture.EventBus.PublishAsync(new ApiDiscoveryStateChanged(ApiDiscoveryState.Found, fixture.Discovery.Api));
+        await fixture.EventBus.PublishAsync(new FetchableResourceChanged(fixture.Discovery.Api!, "other.json", "1"));
+
+        Assert.Empty(fixture.Handler.RequestedPaths);
         Assert.Empty(fixture.HandlerFailures);
     }
 }

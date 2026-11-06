@@ -333,12 +333,16 @@ is built into the Api (user, 2026-10-23):
   `GET /ships` answers no ships and an empty version.
 - The apps get the ships from `GET /ships` (built 2026-10-23, `feature/ship-selection`). Both hold them in a
   `ShipService` (`AzurLaneModManager.Ships`), whose `ShipIndex` finds a ship by id, a skin by painting key and ships by
-  English or Japanese name; a new version publishes `ShipsChanged`. The desktop app reads them with `ShipCatalogClient`
-  each time it finds the mod server (`ShipCatalogLoading`). The phone keeps a copy in a ship catalog of its own
-  (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at start, and each time the Api is found copies
-  the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with the Api's
-  `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's
-  copy as it is. This is apart from the mods' sync, with no part in its status or progress.
+  English or Japanese name; a new version publishes `ShipsChanged`. Since 2026-11-06 both read the ships again only when
+  `FetchableResourceVersionService` tells that the mod server holds another version of them (`FetchableResourceChanged`
+  for `ships.json`, also when the mod server is found; see "Fetchable resources" and
+  [Backlog/apps-follow-the-mod-servers-ship-list.md](Backlog/apps-follow-the-mod-servers-ship-list.md)). The desktop
+  app checks before it plans an import ("Import" and "Import again") and when a ship search box gets the focus, and
+  reads the ships with `ShipCatalogClient` (`ShipCatalogLoading`). The phone checks when its library is synced by hand,
+  and keeps a copy in a ship catalog of its own (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at
+  start, and copies the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with
+  the Api's `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's copy as it
+  is. This is apart from the mods' sync, with no part in its status or progress.
 - A mod refers to its ships by id (`Mod.ShipIds`, since 2026-10-23; mod catalog schema 9), and the apps show their
   names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is
   the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship

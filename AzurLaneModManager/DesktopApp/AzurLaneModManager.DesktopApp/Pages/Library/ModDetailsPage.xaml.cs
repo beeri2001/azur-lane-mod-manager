@@ -60,6 +60,10 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
     private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
         ShipSearchEntry.Focus();
 
+    // A ship is about to be chosen, so the ships are read again when the mod server has another version of them.
+    private void OnShipSearchFocused(object? sender, FocusEventArgs eventArgs) =>
+        _viewModel.CheckShipListCommand.Execute(null);
+
     // Windows outlines a button that has the focus twice, in two colours; on this always dark page only the light one shows well, so it is the only one.
     private void OnShipChoiceHandlerChanged(object? sender, EventArgs eventArgs)
     {

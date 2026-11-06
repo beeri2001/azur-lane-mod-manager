@@ -7,6 +7,7 @@ using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
@@ -34,6 +35,7 @@ public sealed class ImportViewModel : ViewModelBase
 
     private readonly ImportPlanner _importPlanner;
     private readonly ShipService _shipService;
+    private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly PathPicker _pathPicker;
     private readonly INavigationService _navigationService;
     private readonly ImportReviewViewModel _importReviewViewModel;
@@ -181,6 +183,7 @@ public sealed class ImportViewModel : ViewModelBase
     public ImportViewModel(
         ImportPlanner importPlanner,
         ShipService shipService,
+        FetchableResourceVersionService fetchableResourceVersionService,
         PathPicker pathPicker,
         INavigationService navigationService,
         ImportReviewViewModel importReviewViewModel,
@@ -195,6 +198,7 @@ public sealed class ImportViewModel : ViewModelBase
     {
         _importPlanner = importPlanner;
         _shipService = shipService;
+        _fetchableResourceVersionService = fetchableResourceVersionService;
         _pathPicker = pathPicker;
         _navigationService = navigationService;
         _importReviewViewModel = importReviewViewModel;
@@ -228,19 +232,20 @@ public sealed class ImportViewModel : ViewModelBase
         if (IsReading)
             return;
 
-        // The plan depends on the game's ships, so there is no import before the mod server has sent them.
-        ShipIndex ships = _shipService.Index;
-        if (ships.Ships.Count == 0)
-        {
-            Problem = DisplayableText.Import.NoShipList;
-            return;
-        }
-
         ReadingText = DisplayableText.Import.Reading(path);
         Problem = null;
-        Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
         try
         {
+            // The plan depends on the game's ships: they are read again first when the mod server holds another version, and there is no import before it has sent them.
+            await _fetchableResourceVersionService.CheckAsync();
+            ShipIndex ships = _shipService.Index;
+            if (ships.Ships.Count == 0)
+            {
+                Problem = DisplayableText.Import.NoShipList;
+                return;
+            }
+
+            Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
             ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path, ships, progress));
 
             _importReviewViewModel.Show(path, plan);

@@ -2,6 +2,7 @@ using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
@@ -50,6 +51,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ShizukuFormLauncher _shizukuFormLauncher;
     private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ModSyncService _modSyncService;
+    private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
@@ -125,6 +127,7 @@ public sealed class MainViewModel : ViewModelBase
         ShizukuFormLauncher shizukuFormLauncher,
         MobileApiDiscovery apiDiscovery,
         ModSyncService modSyncService,
+        FetchableResourceVersionService fetchableResourceVersionService,
         ModCatalogStore modCatalogStore,
         INavigationService navigationService,
         IGameLauncher gameLauncher,
@@ -137,6 +140,7 @@ public sealed class MainViewModel : ViewModelBase
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscovery = apiDiscovery;
         _modSyncService = modSyncService;
+        _fetchableResourceVersionService = fetchableResourceVersionService;
         _modCatalogStore = modCatalogStore;
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
@@ -197,9 +201,12 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     // The sync hashes and copies files, which must not happen on the main thread.
-    // It reports its own failures.
+    // It reports its own failures; the ships are read again too when the Api holds another version of them.
     private Task SyncAsync() =>
-        Task.Run(_modSyncService.SyncAsync);
+        Task.Run(SyncModsAndResourcesAsync);
+
+    private Task SyncModsAndResourcesAsync() =>
+        Task.WhenAll(_modSyncService.SyncAsync(), _fetchableResourceVersionService.CheckAsync());
 
     private void OnShizukuStateChanged(object? sender, EventArgs eventArgs) =>
         ShowShizukuState(_shizukuService.State);

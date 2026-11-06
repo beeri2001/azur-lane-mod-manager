@@ -765,6 +765,7 @@
                                                Text="{Binding SelectedMod.Ships.SearchText}"
                                                Placeholder="{Binding SelectedMod.Ships.SearchPlaceholder}"
                                                ReturnCommand="{Binding SelectedMod.Ships.ChooseFirstCommand}"
+                                               Focused="OnShipSearchFocused"
                                                FontSize="14"
                                                BackgroundColor="Transparent"
                                                VerticalOptions="Center" />

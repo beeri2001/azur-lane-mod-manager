@@ -554,7 +554,8 @@
                                                Grid.Column="1"
                                                Text="{Binding Ships.SearchText}"
                                                Placeholder="{Binding Ships.SearchPlaceholder}"
-                                               ReturnCommand="{Binding Ships.ChooseFirstCommand}" />
+                                               ReturnCommand="{Binding Ships.ChooseFirstCommand}"
+                                               Focused="OnShipSearchFocused" />
                                     </Grid>
                                 </Border>
                                 <FlexLayout Wrap="Wrap"

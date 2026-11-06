@@ -11,6 +11,7 @@ using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.ViewModels.Ships;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Validation;
@@ -365,6 +366,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand DeleteCommand => _deleteCommand;
 
+    /// <summary>
+    /// Read the ships again when the mod server has another version of them, for when a ship is about to be chosen; the details show them once read.
+    /// </summary>
+    public ICommand CheckShipListCommand { get; }
+
     public ICommand AddTagCommand { get; }
 
     /// <summary>
@@ -404,6 +410,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
         ShipService shipService,
+        FetchableResourceVersionService fetchableResourceVersionService,
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
         ModCategoryNamer categoryNamer,
@@ -434,6 +441,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _saveAsNewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.SaveAsNewMod, SaveAsNewAsync, CanSaveAsNew);
         _discardCommand = CreateCommand(DisplayableText.Actions.ModDetails.DiscardChanges, Discard, () => IsEditable);
         _deleteCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Delete, DeleteAsync, () => IsEditable);
+        CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, fetchableResourceVersionService.CheckAsync);
         AddTagCommand = CreateCommand(DisplayableText.Actions.ModDetails.AddTag, AddTag);
         RemoveTagCommand = CreateCommand<string>(DisplayableText.Actions.ModDetails.RemoveTag, RemoveTag);
         ChooseNewFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseFilesToAdd, ChooseNewFilesAsync);

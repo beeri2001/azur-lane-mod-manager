@@ -2,6 +2,7 @@ using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.ModInstall;
@@ -82,6 +83,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ShipSyncService>();
+        builder.Services.AddSingleton<FetchableResourceVersionService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<ThemeService>();
@@ -137,7 +139,7 @@ public static class MauiProgram
             }
         }
 
-        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the first time the Api is found.
+        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the first check of the Api's ships, made when it is found.
         void LoadShips(ShipSyncService shipSyncService)
         {
             Task.Run(LoadAsync);

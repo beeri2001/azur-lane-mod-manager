@@ -29,6 +29,7 @@ using AzurLaneModManager.DesktopApp.ViewModels.Library;
 using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 using AzurLaneModManager.ErrorLog;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
@@ -134,6 +135,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShipCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
+        builder.Services.AddSingleton<FetchableResourceVersionService>();
         builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();

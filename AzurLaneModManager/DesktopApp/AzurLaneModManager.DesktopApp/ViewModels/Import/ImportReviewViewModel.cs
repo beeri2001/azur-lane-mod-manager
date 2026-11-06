@@ -8,6 +8,7 @@ using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
@@ -92,6 +93,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
     private readonly ShipService _shipService;
+    private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly ModShipChooser _shipChooser;
     private readonly ShipNameFormatter _shipNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
@@ -434,6 +436,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
     /// </summary>
     public ICommand CreateThumbnailsCommand { get; }
 
+    /// <summary>
+    /// Read the ships again when the mod server has another version of them, for when a ship is about to be chosen; the mods show them once read.
+    /// </summary>
+    public ICommand CheckShipListCommand { get; }
+
     public ImportReviewViewModel(
         INavigationService navigationService,
         ImportReviewValidator validator,
@@ -449,6 +456,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
         ShipService shipService,
+        FetchableResourceVersionService fetchableResourceVersionService,
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
         ModCategoryNamer categoryNamer,
@@ -472,6 +480,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
         _shipService = shipService;
+        _fetchableResourceVersionService = fetchableResourceVersionService;
         _shipChooser = shipChooser;
         _shipNameFormatter = shipNameFormatter;
         _categoryNamer = categoryNamer;
@@ -487,6 +496,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         UploadCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.Upload, UploadAsync);
         CancelCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.Leave, CancelAsync);
         CreateThumbnailsCommand = CreateCommand<uint>(DisplayableText.Actions.ImportReview.CreateThumbnails, _pictureCreator.StartThumbnails);
+        CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, _fetchableResourceVersionService.CheckAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
@@ -632,19 +642,20 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (directory is null || IsReimporting || _isUploadStarted)
             return;
 
-        // The plan depends on the game's ships, as for the first import.
-        ShipIndex ships = _shipService.Index;
-        if (ships.Ships.Count == 0)
-        {
-            await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipList, DisplayableText.Common.Ok);
-            return;
-        }
-
         int reviewNumber = _reviewNumber;
         ReimportingText = DisplayableText.Import.Reading(directory);
         CheckMods();
         try
         {
+            // The plan depends on the game's ships, as for the first import.
+            await _fetchableResourceVersionService.CheckAsync();
+            ShipIndex ships = _shipService.Index;
+            if (ships.Ships.Count == 0)
+            {
+                await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipList, DisplayableText.Common.Ok);
+                return;
+            }
+
             ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, ships, null));
 
             if (reviewNumber == _reviewNumber && await ConfirmReimportAsync(directory, plan) && reviewNumber == _reviewNumber)

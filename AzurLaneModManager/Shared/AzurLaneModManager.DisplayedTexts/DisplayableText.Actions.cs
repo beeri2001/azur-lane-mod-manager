@@ -86,6 +86,7 @@ public static partial class DisplayableText
             public const string ChooseShip = "Choosing a mod's ship";
             public const string RemoveShip = "Removing a mod's ship";
             public const string ChooseFirstShipFound = "Choosing the first ship found";
+            public const string CheckShipList = "Checking whether the mod server has another ship list";
         }
 
         public static class PreviewEditor

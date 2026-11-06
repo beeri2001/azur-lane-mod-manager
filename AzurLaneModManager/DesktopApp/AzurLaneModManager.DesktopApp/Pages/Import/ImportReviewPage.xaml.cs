@@ -22,6 +22,10 @@ public partial class ImportReviewPage : ContentPage
     private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
         ShipSearchEntry.Focus();
 
+    // A ship is about to be chosen, so the ships are read again when the mod server has another version of them.
+    private void OnShipSearchFocused(object? sender, FocusEventArgs eventArgs) =>
+        _viewModel.CheckShipListCommand.Execute(null);
+
     // The small pictures are created as large as the details show them, in the screen's own pixels, so they stay sharp.
     protected override void OnAppearing()
     {
