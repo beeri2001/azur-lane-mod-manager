@@ -409,16 +409,16 @@
                   BackgroundColor="{Binding Card.PlaceholderColor}">
                 <Grid.Triggers>
                     <DataTrigger TargetType="Grid"
-                                 Binding="{Binding HasPreview}"
+                                 Binding="{Binding Preview.HasImage}"
                                  Value="True">
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
                 <!-- The saved zoom enlarges the image around its middle; the frame cuts off what it pushes out. -->
                 <Image x:Name="PreviewImage"
-                       Source="{Binding Preview}"
-                       IsVisible="{Binding HasPreview}"
-                       Scale="{Binding PreviewZoom}"
+                       Source="{Binding Preview.Image}"
+                       IsVisible="{Binding Preview.HasImage}"
+                       Scale="{Binding Preview.Zoom}"
                        Opacity="0"
                        Aspect="AspectFill" />
 
@@ -831,9 +831,9 @@
                                         HeightRequest="32"
                                         Padding="12,0"
                                         VerticalOptions="Center"
-                                        IsVisible="{Binding HasPreview}">
+                                        IsVisible="{Binding Preview.HasImage}">
                                     <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding RemovePreviewCommand}" />
+                                        <TapGestureRecognizer Command="{Binding Preview.RemoveCommand}" />
                                     </Border.GestureRecognizers>
                                     <Label Text="{x:Static texts:DisplayableText+ModEditing.RemovePreview}"
                                            FontSize="13"
@@ -857,7 +857,7 @@
                                       ColumnSpacing="10">
                                     <VerticalStackLayout VerticalOptions="Center"
                                                          Spacing="4">
-                                        <Label Text="{Binding PreviewText}"
+                                        <Label Text="{Binding Preview.Text}"
                                                FontSize="13"
                                                LineBreakMode="CharacterWrap"
                                                TextColor="{x:Static theme:AppColors.DetailsText}" />
@@ -875,7 +875,7 @@
                                                 Padding="12,0"
                                                 BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
                                             <Border.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding ChoosePreviewCommand}" />
+                                                <TapGestureRecognizer Command="{Binding Preview.ChooseCommand}" />
                                             </Border.GestureRecognizers>
                                             <Label Text="{x:Static texts:DisplayableText+ModEditing.ReplacePreview}"
                                                    FontSize="13"
@@ -889,13 +889,13 @@
                                                 BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
                                             <Border.Triggers>
                                                 <DataTrigger TargetType="Border"
-                                                             Binding="{Binding CanPastePreview}"
+                                                             Binding="{Binding Preview.CanPaste}"
                                                              Value="False">
                                                     <Setter Property="Opacity" Value="0.45" />
                                                 </DataTrigger>
                                             </Border.Triggers>
                                             <Border.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding PastePreviewCommand}" />
+                                                <TapGestureRecognizer Command="{Binding Preview.PasteCommand}" />
                                             </Border.GestureRecognizers>
                                             <Label Text="{x:Static texts:DisplayableText+ModEditing.PastePreview}"
                                                    FontSize="13"
@@ -909,16 +909,16 @@
                             <Border Style="{StaticResource BarButton}"
                                     HeightRequest="36"
                                     BackgroundColor="{x:Static theme:AppColors.AccentAction}"
-                                    IsVisible="{Binding HasPreview}">
+                                    IsVisible="{Binding Preview.HasImage}">
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border"
-                                                 Binding="{Binding CanOpenPreviewEditor}"
+                                                 Binding="{Binding Preview.CanOpenEditor}"
                                                  Value="False">
                                         <Setter Property="Opacity" Value="0.45" />
                                     </DataTrigger>
                                 </Border.Triggers>
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenPreviewEditorCommand}" />
+                                    <TapGestureRecognizer Command="{Binding Preview.OpenEditorCommand}" />
                                 </Border.GestureRecognizers>
                                 <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Open}"
                                        FontSize="14"

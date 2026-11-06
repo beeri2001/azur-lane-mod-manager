@@ -203,6 +203,8 @@ public static class MauiProgram
         // The library's export dialog lies on the library's page.
         builder.Services.AddSingleton<ModExportDialogViewModel>();
         AddPage<ModDetailsPage, ModDetailsViewModel>();
+        // The details page's preview lies on the details page.
+        builder.Services.AddSingleton<ModDetailsPreview>();
         AddPage<PreviewEditorPage, PreviewEditorViewModel>();
         AddPage<ImportPage, ImportViewModel>();
         builder.Services.AddSingleton<ReviewPictureCreator>();

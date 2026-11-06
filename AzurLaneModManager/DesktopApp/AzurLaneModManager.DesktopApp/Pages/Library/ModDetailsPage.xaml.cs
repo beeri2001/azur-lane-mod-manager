@@ -47,7 +47,7 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
             .OpacityTo(0);
 
         // The page and its view model live as long as the app, so the subscriptions are never removed.
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _viewModel.Preview.PropertyChanged += OnPreviewPropertyChanged;
         PreviewImage.PropertyChanged += OnPreviewImagePropertyChanged;
     }
 
@@ -98,11 +98,11 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
         _droppedPathReader.AcceptDrag(eventArgs, DisplayableText.ModEditing.DropPreviewCaption);
 
     private void OnPreviewDrop(object? sender, DropEventArgs eventArgs) =>
-        _droppedPathReader.ReadDrop(eventArgs, _viewModel.ReplacePreviewAsync, "Using what was dropped as a mod's preview");
+        _droppedPathReader.ReadDrop(eventArgs, _viewModel.Preview.ReplaceAsync, "Using what was dropped as a mod's preview");
 
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    private void OnPreviewPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
-        if (eventArgs.PropertyName == nameof(ModDetailsViewModel.PreviewWidthPerHeight))
+        if (eventArgs.PropertyName == nameof(ModDetailsPreview.WidthPerHeight))
             ShowBandForSize();
     }
 
@@ -127,7 +127,7 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
             return;
 
         double bandWidth = width * BandWidthShare;
-        double? widthPerHeight = _viewModel.PreviewWidthPerHeight;
+        double? widthPerHeight = _viewModel.Preview.WidthPerHeight;
         double frameWidth = widthPerHeight is double shape ? Math.Min(height * shape, bandWidth) : bandWidth;
 
         PreviewBand.WidthRequest = bandWidth;

@@ -8,14 +8,12 @@ using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.DesktopApp.ModEditing.Events;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DesktopApp.Services;
-using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.ViewModels.Ships;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Edits;
-using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Mods.Validation;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
@@ -31,8 +29,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 /// Files can be added, each to the game path its bundle names (replacing the mod's file with that path), game files
 /// removed, unused files added and removed, and the preview replaced or removed; files and images come from Windows'
 /// pickers or are dropped on the page (<see cref="AddFilesAsync"/>, <see cref="AddUnusedFilesAsync"/>,
-/// <see cref="ReplacePreviewAsync"/>), and the preview can be pasted from the clipboard
-/// (<see cref="PastePreviewCommand"/>). A card says what changed, with Discard, Save as
+/// <see cref="ModDetailsPreview.ReplaceAsync"/>), and the preview can be pasted from the clipboard
+/// (<see cref="ModDetailsPreview.PasteCommand"/>). A card says what changed, with Discard, Save as
 /// new mod and Save; Save sends the details to the mod server (<see cref="ModEditService"/>), Save as new mod saves
 /// them as a copy of the mod, which the page shows then. Leaving with changes asks first
 /// (<see cref="ConfirmLeaveAsync"/>). The mod can be deleted, after asking.
@@ -106,24 +104,17 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private readonly INavigationService _navigationService;
     private readonly IDialogService _dialogService;
-    private readonly ModCatalogClient _modCatalogClient;
     private readonly TakenNameReader _takenNameReader;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModMetadataValidator _metadataValidator;
     private readonly ModEditService _modEditService;
     private readonly EditedModFileAdder _fileAdder;
     private readonly PathPicker _pathPicker;
-    private readonly ImageShapeReader _imageShapeReader;
-    private readonly ClipboardImageReader _clipboardImageReader;
-    private readonly PastedImageStorage _pastedImageStorage;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
     private readonly IErrorReporter _errorReporter;
-    private readonly PreviewEditorViewModel _previewEditorViewModel;
-    private readonly AsyncRelayCommand _openPreviewEditorCommand;
-    private readonly AsyncRelayCommand _pastePreviewCommand;
     private readonly AsyncRelayCommand _backCommand;
     private readonly AsyncRelayCommand _saveCommand;
     private readonly AsyncRelayCommand _saveAsNewCommand;
@@ -131,21 +122,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly AsyncRelayCommand _deleteCommand;
     private EditedModDetails? _details;
     private ModCard? _card;
-    // Counts the mods the page was given, so a preview or the taken names that arrive after the page moved on are dropped,
-    // also when the same mod was opened again meanwhile.
+    // Counts the mods the page was given, so the taken names that arrive after the page moved on are dropped, also when the same mod was opened again meanwhile.
     private int _showNumber;
-    // Counts the loads of the mod server's preview, so one that arrives after a save changed the preview is dropped.
-    private int _catalogPreviewNumber;
-    // The mod server's preview of the mod once it is loaded, and the image on this PC that replaces it in the edit.
-    private PreviewImage? _catalogPreview;
-    private PreviewImage? _newPreview;
-    private ImageSource? _preview;
-    private double? _previewWidthPerHeight;
-    private double _previewZoom = ModPreviewPlacement.MinimumZoom;
-    private string _previewText = string.Empty;
-    private bool _canPastePreview;
-    // Counts the checks of the clipboard, so an earlier one that ends later is dropped.
-    private int _clipboardCheckNumber;
     private string _summary = string.Empty;
     private IReadOnlyList<string> _tags = [];
     private string _newTag = string.Empty;
@@ -171,48 +149,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The mod's whole preview image as the edit leaves it (the mod server's, or the one replacing it), or null when it
-    /// has none or it is still loading. Not the card's picture: a card shows the crop saved in the preview editor, the
-    /// details page the whole image with a zoom of its own (<see cref="PreviewZoom"/>).
+    /// The mod's preview, as the page's copy leaves it.
     /// </summary>
-    public ImageSource? Preview
-    {
-        get => _preview;
-        private set => SetProperty(ref _preview, value);
-    }
-
-    /// <summary>
-    /// The shape of <see cref="Preview"/> as its width per height, or null when it is not known.
-    /// </summary>
-    public double? PreviewWidthPerHeight
-    {
-        get => _previewWidthPerHeight;
-        private set => SetProperty(ref _previewWidthPerHeight, value);
-    }
-
-    /// <summary>
-    /// How much <see cref="Preview"/> is enlarged around its middle (<see cref="ModPreviewPlacement.DetailsZoom"/>): the
-    /// mod server's zoom for its preview, none for a preview replacing it, which starts centred.
-    /// </summary>
-    public double PreviewZoom
-    {
-        get => _previewZoom;
-        private set => SetProperty(ref _previewZoom, value);
-    }
-
-    /// <summary>
-    /// Whether the mod has a preview image as the edit leaves it, also while it is still loading.
-    /// </summary>
-    public bool HasPreview => _details?.HasPreview ?? false;
-
-    /// <summary>
-    /// What happens to the preview: the mod server's is kept, a file replaces it, it is removed, or there is none.
-    /// </summary>
-    public string PreviewText
-    {
-        get => _previewText;
-        private set => SetProperty(ref _previewText, value);
-    }
+    public ModDetailsPreview Preview { get; }
 
     /// <summary>
     /// The line under the name: "Belfast · skin, live2d · 4 files", as the catalog has the mod.
@@ -468,59 +407,21 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand RemoveUnusedFileCommand { get; }
 
-    /// <summary>
-    /// Choose the image that replaces the preview, with Windows' picker.
-    /// </summary>
-    public ICommand ChoosePreviewCommand { get; }
-
-    public ICommand RemovePreviewCommand { get; }
-
-    /// <summary>
-    /// Make the clipboard's image the preview: a picture that was copied, or an image file copied in the Explorer. It can
-    /// run while the clipboard holds one (<see cref="CanPastePreview"/>).
-    /// </summary>
-    public ICommand PastePreviewCommand => _pastePreviewCommand;
-
-    /// <summary>
-    /// Whether the clipboard holds an image to paste as the preview; it follows the clipboard.
-    /// </summary>
-    public bool CanPastePreview
-    {
-        get => _canPastePreview;
-        private set
-        {
-            if (SetProperty(ref _canPastePreview, value))
-                _pastePreviewCommand.RaiseCanExecuteChanged();
-        }
-    }
-
-    /// <summary>
-    /// Opens the preview editor for the mod: when its preview has loaded, and the page has no unsaved changes, as the
-    /// editor saves the mod by itself.
-    /// </summary>
-    public ICommand OpenPreviewEditorCommand => _openPreviewEditorCommand;
-
-    public bool CanOpenPreviewEditor => CanOpenEditor();
-
     public ModDetailsViewModel(
         INavigationService navigationService,
         IDialogService dialogService,
-        ModCatalogClient modCatalogClient,
         TakenNameReader takenNameReader,
         DesktopApiDiscovery discovery,
         ModMetadataValidator metadataValidator,
         ModEditService modEditService,
         EditedModFileAdder fileAdder,
         PathPicker pathPicker,
-        ImageShapeReader imageShapeReader,
-        ClipboardImageReader clipboardImageReader,
-        PastedImageStorage pastedImageStorage,
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
         ShipService shipService,
         ModShipChooser shipChooser,
         ShipNameFormatter shipNameFormatter,
-        PreviewEditorViewModel previewEditorViewModel,
+        ModDetailsPreview preview,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -528,25 +429,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         _navigationService = navigationService;
         _dialogService = dialogService;
-        _modCatalogClient = modCatalogClient;
         _takenNameReader = takenNameReader;
         _discovery = discovery;
         _metadataValidator = metadataValidator;
         _modEditService = modEditService;
         _fileAdder = fileAdder;
         _pathPicker = pathPicker;
-        _imageShapeReader = imageShapeReader;
-        _clipboardImageReader = clipboardImageReader;
-        _pastedImageStorage = pastedImageStorage;
         _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
-        _previewEditorViewModel = previewEditorViewModel;
         _errorReporter = errorReporter;
+        Preview = preview;
 
-        _openPreviewEditorCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.OpenPreviewEditor, OpenPreviewEditorAsync, CanOpenEditor);
-        _pastePreviewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.PastePreview, PastePreviewAsync, () => _canPastePreview);
         _backCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Leave, GoBackAsync, () => IsEditable);
         _saveCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Save, SaveAsync, CanSave);
         _saveAsNewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.SaveAsNewMod, SaveAsNewAsync, CanSaveAsNew);
@@ -558,15 +453,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         RemoveFileCommand = CreateCommand<GameFileRow>(DisplayableText.Actions.ModDetails.RemoveFile, RemoveFile);
         ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
         RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>(DisplayableText.Actions.ModDetails.RemoveUnusedFile, RemoveUnusedFile);
-        ChoosePreviewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChoosePreview, ChoosePreviewAsync);
-        RemovePreviewCommand = CreateCommand(DisplayableText.Actions.ModDetails.RemovePreview, RemovePreview);
         Ships = new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
         Ships.Changed += OnShipsChosen;
+        Preview.Changed += OnPreviewChanged;
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
-        clipboardImageReader.ContentChanged += OnClipboardChanged;
     }
 
     /// <summary>
@@ -579,9 +472,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         int showNumber = ++_showNumber;
         Card = card;
         ShowMod(card.Mod);
-        LoadCatalogPreview(previewUri);
+        Preview.Load(previewUri);
         ReadTakenNames(showNumber, card.Mod.Id);
-        CheckClipboard();
     }
 
     /// <summary>
@@ -658,54 +550,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    /// <summary>
-    /// The first file in <paramref name="paths"/>, dropped on the preview's card or chosen, becomes the preview, when it
-    /// is an image.
-    /// </summary>
-    public async Task ReplacePreviewAsync(IReadOnlyList<string> paths)
-    {
-        EditedModDetails? details = _details;
-        if (details is null || !IsEditable)
-            return;
-
-        string? imagePath = await Task.Run(() => paths.FirstOrDefault(File.Exists));
-        if (imagePath is null)
-            return;
-
-        byte[] imageFile;
-        try
-        {
-            imageFile = await File.ReadAllBytesAsync(imagePath);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            await _dialogService.AlertAsync(DisplayableText.ModEditing.PreviewNotUsedTitle, DisplayableText.ModEditing.FilesNotAdded, DisplayableText.Common.Ok);
-            return;
-        }
-
-        double? widthPerHeight = await _imageShapeReader.ReadWidthPerHeightAsync(imageFile);
-        if (widthPerHeight is null)
-        {
-            await _dialogService.AlertAsync(DisplayableText.ModEditing.PreviewNotUsedTitle, DisplayableText.ModEditing.PreviewNotAnImage, DisplayableText.Common.Ok);
-            return;
-        }
-
-        if (!IsStillEditing(details))
-            return;
-
-        DeletePastedPreview(details);
-        details.ReplacePreview(imagePath);
-        _newPreview = new PreviewImage(imageFile, widthPerHeight);
-        ShowPreview();
-        CheckDetails();
-    }
-
     // The catalog's details of the mod, without changes.
     private void ShowMod(Mod mod)
     {
-        DeletePastedPreview(_details);
         _details = new EditedModDetails(mod);
-        _newPreview = null;
+        Preview.Show(_details);
         _saveFailure = null;
         NewTag = string.Empty;
         ShowSummary(mod);
@@ -731,7 +580,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowKind();
         ShowFiles();
         ShowUnusedFiles();
-        ShowPreview();
         CheckDetails();
     }
 
@@ -760,33 +608,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         UnusedFilesTitle = DisplayableText.DesktopLibrary.UnusedFiles(_unusedFiles.Count);
     }
 
-    // The image as the edit leaves it: the mod server's, the one replacing it, or none.
-    private void ShowPreview()
-    {
-        ModPreviewChange change = _details?.PreviewChange ?? ModPreviewChange.Keep;
-        PreviewImage? image = change switch
-        {
-            ModPreviewChange.Replace => _newPreview,
-            ModPreviewChange.Remove => null,
-            _ => _catalogPreview
-        };
-
-        PreviewWidthPerHeight = image?.WidthPerHeight;
-        PreviewZoom = change == ModPreviewChange.Keep && _details is not null ? _details.Mod.PreviewPlacement.DetailsZoom : ModPreviewPlacement.MinimumZoom;
-        Preview = image is null ? null : ImageSource.FromStream(() => new MemoryStream(image.File));
-        OnPropertyChanged(nameof(HasPreview));
-        OnPreviewEditorAvailabilityChanged();
-
-        if (_details is null)
-            PreviewText = string.Empty;
-        else if (change == ModPreviewChange.Replace)
-            PreviewText = _pastedImageStorage.Contains(_details.PreviewSourcePath!) ? DisplayableText.ModEditing.PreviewPasted : DisplayableText.ModEditing.From(_details.PreviewSourcePath!);
-        else if (change == ModPreviewChange.Remove)
-            PreviewText = DisplayableText.ModEditing.PreviewRemoved;
-        else
-            PreviewText = _details.Mod.HasPreviewImage ? DisplayableText.ModEditing.PreviewKept : DisplayableText.ModEditing.PreviewNone;
-    }
-
     private void EditDetails(Action<EditedModDetails> edit)
     {
         if (_details is null)
@@ -809,28 +630,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPropertyChanged(nameof(NeedsNameForNewMod));
         _saveCommand.RaiseCanExecuteChanged();
         _saveAsNewCommand.RaiseCanExecuteChanged();
-        OnPreviewEditorAvailabilityChanged();
-    }
-
-    private void OnPreviewEditorAvailabilityChanged()
-    {
-        OnPropertyChanged(nameof(CanOpenPreviewEditor));
-        _openPreviewEditorCommand.RaiseCanExecuteChanged();
-    }
-
-    // The editor works on the mod server's preview as it is, and saves the mod itself.
-    private bool CanOpenEditor() =>
-        _details is not null && IsEditable && !HasChanges && _details.Mod.HasPreviewImage && _catalogPreview is not null && _catalogPreview.WidthPerHeight is not null;
-
-    private async Task OpenPreviewEditorAsync()
-    {
-        EditedModDetails? details = _details;
-        PreviewImage? preview = _catalogPreview;
-        if (details is null || preview is null || preview.WidthPerHeight is not double widthPerHeight || !CanOpenEditor())
-            return;
-
-        _previewEditorViewModel.Show(details.Mod, preview.File, widthPerHeight);
-        await _navigationService.PushAsync<PreviewEditorViewModel>();
+        Preview.ShowPageState(IsEditable, HasChanges);
     }
 
     // The preview editor saved the mod: the page shows it as it is now. A save of the page's own has its result already,
@@ -858,6 +658,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void OnShipsChosen(object? sender, EventArgs eventArgs) =>
         EditDetails(details => details.ShipIds = Ships.ShipIds.ToList());
 
+    private void OnPreviewChanged(object? sender, EventArgs eventArgs) =>
+        CheckDetails();
+
     // What follows from whether a save or a delete runs.
     private void OnEditableChanged()
     {
@@ -869,7 +672,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _saveAsNewCommand.RaiseCanExecuteChanged();
         _discardCommand.RaiseCanExecuteChanged();
         _deleteCommand.RaiseCanExecuteChanged();
-        OnPreviewEditorAvailabilityChanged();
+        Preview.ShowPageState(IsEditable, HasChanges);
     }
 
     // The name's problem first, then the ships', as the import review has them, then the files'.
@@ -957,13 +760,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
         }
 
-        // The mod server has the preview the edit left, so it is not loaded again, and a load still under way is dropped.
-        if (details.PreviewChange != ModPreviewChange.Keep)
-        {
-            _catalogPreviewNumber++;
-            _catalogPreview = details.PreviewChange == ModPreviewChange.Replace ? _newPreview : null;
-        }
-
+        Preview.KeepSaved(details);
         if (result.EditedMod.Id != details.Mod.Id)
         {
             ShowCopy(result.EditedMod);
@@ -1113,91 +910,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    // The clipboard's image is handed on as a file, as a chosen one is; a pasted picture's file goes again when it was not
-    // used.
-    private async Task PastePreviewAsync()
-    {
-        EditedModDetails? details = _details;
-        if (details is null || !IsEditable)
-            return;
-
-        string? imagePath;
-        try
-        {
-            imagePath = await _clipboardImageReader.SaveImageAsync();
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            imagePath = null;
-        }
-
-        if (imagePath is null)
-        {
-            await _dialogService.AlertAsync(DisplayableText.ModEditing.PreviewNotUsedTitle, DisplayableText.ModEditing.PreviewNotPasted, DisplayableText.Common.Ok);
-            return;
-        }
-
-        await ReplacePreviewAsync([imagePath]);
-        if (!ReferenceEquals(_details, details) || details.PreviewSourcePath != imagePath)
-            _pastedImageStorage.Delete(imagePath);
-    }
-
-    // A pasted preview's file goes once the edit no longer uses it; a chosen file is the user's own and stays.
-    private void DeletePastedPreview(EditedModDetails? details)
-    {
-        if (details?.PreviewSourcePath is string previewPath)
-            _pastedImageStorage.Delete(previewPath);
-    }
-
-    private void OnClipboardChanged(object? sender, object eventArgs) =>
-        CheckClipboard();
-
-    // Whether the clipboard holds an image, checked in the background.
-    private void CheckClipboard()
-    {
-        Task.Run(CheckAsync);
-
-        async Task CheckAsync()
-        {
-            try
-            {
-                await MainThread.InvokeOnMainThreadAsync(ShowClipboardAsync);
-            }
-            catch (Exception exception)
-            {
-                _errorReporter.Report(exception, "Checking the clipboard for an image");
-            }
-        }
-    }
-
-    // Only the latest check shows: one started earlier can end later (reading copied files takes longer).
-    private async Task ShowClipboardAsync()
-    {
-        int checkNumber = ++_clipboardCheckNumber;
-        bool containsImage = await _clipboardImageReader.ContainsImageAsync();
-        if (checkNumber == _clipboardCheckNumber)
-            CanPastePreview = containsImage;
-    }
-
-    private async Task ChoosePreviewAsync()
-    {
-        string? path = await _pathPicker.ChooseImageAsync();
-        if (path is not null)
-            await ReplacePreviewAsync([path]);
-    }
-
-    private void RemovePreview()
-    {
-        if (_details is null || !IsEditable)
-            return;
-
-        DeletePastedPreview(_details);
-        _details.RemovePreview();
-        _newPreview = null;
-        ShowPreview();
-        CheckDetails();
-    }
-
     // How a skin is animated follows from the files it will have, as the importer works it out.
     private void ClassifyAnimation()
     {
@@ -1272,44 +984,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CheckDetails();
     }
 
-    // The mod server's preview, read in the background; until it arrives, the frame stays empty.
-    private void LoadCatalogPreview(Uri? previewUri)
-    {
-        int previewNumber = ++_catalogPreviewNumber;
-        _catalogPreview = null;
-        ShowPreview();
-
-        if (previewUri is not null)
-            Task.Run(LoadAsync);
-
-        async Task LoadAsync()
-        {
-            try
-            {
-                byte[] imageFile = await _modCatalogClient.GetPreviewAsync(previewUri);
-                double? widthPerHeight = await _imageShapeReader.ReadWidthPerHeightAsync(imageFile);
-                MainThread.BeginInvokeOnMainThread(() => ShowCatalogPreview(previewNumber, new PreviewImage(imageFile, widthPerHeight)));
-            }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-            {
-                // The mod server is gone or slow: the page keeps the empty frame, as a card does without its picture.
-            }
-            catch (Exception exception)
-            {
-                _errorReporter.Report(exception, "Loading the mod's preview");
-            }
-        }
-    }
-
-    private void ShowCatalogPreview(int previewNumber, PreviewImage image)
-    {
-        if (previewNumber != _catalogPreviewNumber)
-            return;
-
-        _catalogPreview = image;
-        ShowPreview();
-    }
-
     // The size of the file on this PC that gives a file its new content; null when there is none, or it was moved or
     // cannot be read.
     private static long? ReadSourceLength(string? sourcePath)
@@ -1337,21 +1011,5 @@ public sealed class ModDetailsViewModel : ViewModelBase
             select trimmedAuthor;
 
         return query.ToList();
-    }
-
-    /// <summary>
-    /// A preview image file with its shape, as the page shows it.
-    /// </summary>
-    private sealed class PreviewImage
-    {
-        public byte[] File { get; }
-
-        public double? WidthPerHeight { get; }
-
-        public PreviewImage(byte[] file, double? widthPerHeight)
-        {
-            File = file;
-            WidthPerHeight = widthPerHeight;
-        }
     }
 }
