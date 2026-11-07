@@ -49,7 +49,6 @@ public sealed class ImportPlanner
     {
         UnityBundleIdentityReader bundleReader = new UnityBundleIdentityReader(new UnityBundleSignatureChecker());
         ModDirectoryReader modDirectoryReader = new ModDirectoryReader();
-        LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer();
         BundleNameParser bundleNameParser = new BundleNameParser();
         ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
 
@@ -59,6 +58,7 @@ public sealed class ImportPlanner
         _invalidGameFileFilter = new InvalidGameFileFilter(bundleReader);
         PaintingGroupFinder paintingGroupFinder = new PaintingGroupFinder(bundleNameParser);
         BundleGrouper bundleGrouper = new BundleGrouper(bundleNameParser, paintingGroupFinder);
+        LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer(bundleGrouper);
 
         _skinShipFinder = new SkinShipFinder(paintingGroupFinder);
 

@@ -11,6 +11,51 @@ namespace AzurLaneModManager.Importing.Tests;
 /// </summary>
 public sealed class PaintingGroupingTests
 {
+    // Bundles in no game directory, side by side (here a game directory chosen itself), are grouped as a dump's are; a bundle alone in its group stays a mod named
+    //  after its file (user, 2026-11-07).
+    [Fact]
+    public void LooseBundlesOfOneSkinAreOneMod()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Vicksburg/painting/gaoxiong_4", "painting/gaoxiong_4")
+            .Bundle("Vicksburg/painting/gaoxiong_4_front_tex", "painting/gaoxiong_4_front_tex")
+            .Bundle("Vicksburg/painting/npcgaoxiong_4_n", "painting/npcgaoxiong_4_n")
+            .Bundle("Vicksburg/painting/aidang_9_tex", "painting/aidang_9_tex");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Vicksburg/painting"), TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        ExpectedMod[] expectedMods =
+        [
+            new ExpectedMod
+            {
+                Name = "Takao - gaoxiong_4",
+                Category = "skin",
+                SubCategory = "static",
+                ShipIds = [TestShips.Takao],
+                Layout = ModLayout.LooseBundle,
+                Source = "Vicksburg/painting",
+                ManualReviewReasons = [ManualReviewReason.SplitFromDump],
+                Files =
+                [
+                    ("Vicksburg/painting/gaoxiong_4", "AssetBundles/painting/gaoxiong_4"),
+                    ("Vicksburg/painting/gaoxiong_4_front_tex", "AssetBundles/painting/gaoxiong_4_front_tex"),
+                    ("Vicksburg/painting/npcgaoxiong_4_n", "AssetBundles/painting/npcgaoxiong_4_n")
+                ]
+            },
+            new ExpectedMod
+            {
+                Name = "aidang_9_tex",
+                Category = "skin",
+                SubCategory = "static",
+                ShipIds = [TestShips.Atago],
+                Layout = ModLayout.LooseBundle,
+                Source = "Vicksburg/painting",
+                Files = [("Vicksburg/painting/aidang_9_tex", "AssetBundles/painting/aidang_9_tex")]
+            }
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
+    }
+
     [Fact]
     public void AMergedDumpIsSplitPerKnownSkinNewSkinAndCharacter()
     {

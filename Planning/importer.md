@@ -53,7 +53,10 @@ images:
 3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
    any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
    (user, 2026-10-04: a pattern per bundle type does not scale). Until 2026-10-22 the user picked a loose bundle's game
-   directory in the review. A loose bundle's mod is named after the file alone (`bg_10`). Only when two proposals in one plan would get the same
+   directory in the review. Since 2026-11-07 the loose bundles side by side in one directory are grouped as a dump's
+   are (`BundleGrouper`): the bundles of one skin are one mod, named like a dump's skin and marked for a review (user:
+   the bundles say which skin they are, so a game directory chosen itself gives one mod per skin, not one per file). A
+   loose bundle alone in its group is a mod named after the file alone (`bg_10`). Only when two proposals in one plan would get the same
    name, both get their directory's name added: `login (2026-09-19)` and `login (2026-09-24)`. Whether a name is already
    in the catalog is not the importer's concern; the DesktopApp checks it during the review, and the draft endpoint
    refuses it anyway (409).

@@ -40,5 +40,6 @@ a word.
 - `ImportViewModel.ImportAsync` takes the paths; the review's `Source` replaces `SourcePath`.
 - Tests: `SeveralPathsTests`, `CommonDirectoryFinderTests`, and one count of the bundles of several paths in
   `BundlePlacementTests`.
-- Found on the way, unchanged: the files of one skin chosen inside a game directory (`painting/`) give one mod per
-  file, as choosing that game directory itself does.
+- Found while checking it in the app: the files of one skin chosen inside a game directory (`painting/`) gave one mod
+  per file, as choosing that game directory itself did. Since then loose bundles side by side are grouped per skin
+  (`LooseBundleRecognizer`, see [../importer.md](../importer.md), decision 3).
