@@ -19,8 +19,8 @@ namespace AzurLaneModManager.Importing.Planning;
 /// It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>), then finds the mods by the directories' names and the bundles' own
 ///  names, each bundle where it names; what cannot be a game file is left out of its mod (<see cref="InvalidGameFileFilter"/>), a mod of more than one type becomes
 ///  one mod per type (<see cref="MixedTypeModSplitter"/>), the preview of a mod no longer proposed gets an issue of its own (<see cref="OrphanPreviewReporter"/>),
-///  what a mod's own directory holds besides its game files is kept with it as its unused files (<see cref="UnusedFileFinder"/>), and each skin gets the ship its
-///  bundles name (<see cref="SkinShipFinder"/>).
+///  what a mod's own directory holds besides its game files is kept with it as its unused files (<see cref="UnusedFileFinder"/>), each skin gets the ship its
+///  bundles name (<see cref="SkinShipFinder"/>), and skins named after their ship alone that would share a name get their skin's name too (<see cref="SkinNameAdder"/>).
 /// A mod in the suite's own format has its metadata file and listed files read in full (<see cref="MetadataFileRecognizer"/>).
 /// It never changes anything on disk.
 /// </summary>
@@ -31,6 +31,7 @@ public sealed class ImportPlanner
     private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
     private readonly UnusedFileFinder _unusedFileFinder;
     private readonly SkinShipFinder _skinShipFinder;
+    private readonly SkinNameAdder _skinNameAdder;
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly InvalidGameFileFilter _invalidGameFileFilter;
 
@@ -61,11 +62,13 @@ public sealed class ImportPlanner
         LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer(bundleGrouper);
 
         _skinShipFinder = new SkinShipFinder(paintingGroupFinder);
+        _skinNameAdder = new SkinNameAdder(bundleGrouper);
 
         _rootRecognizers =
         [
             new VariantsRecognizer(modDirectoryReader, looseBundleRecognizer),
             new MergedDumpRecognizer(modDirectoryReader, bundleGrouper, new SplitModImageMatcher(bundleGrouper)),
+            new WrappedModDirectoryRecognizer(modDirectoryReader, bundleGrouper),
             new ModDirectoryRecognizer(modDirectoryReader),
             new LooseGameDirectoryRecognizer(bundleGrouper),
             looseBundleRecognizer
@@ -122,6 +125,7 @@ public sealed class ImportPlanner
         _orphanPreviewReporter.Report(foundMods, plan);
         _unusedFileFinder.Find(readRoots, plan);
         FindShips(plan, ships);
+        _skinNameAdder.AddSkinNames(plan, ships);
         return plan.Build();
     }
 

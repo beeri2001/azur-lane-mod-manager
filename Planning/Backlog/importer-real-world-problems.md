@@ -1,8 +1,9 @@
 # Problems found importing real downloaded mods
 
 - **Status:** Open; goal is importing real downloaded mods out of the box, no manual massaging first. Points 1 and 2
-  are decided (2026-10-28); a fresh import through the desktop app (2026-11-07, point 3) found one change, made the same
-  day (a default skin's mod named "<ship> - Default"), and two naming questions that are not decided
+  are decided (2026-10-28); a fresh import through the desktop app (2026-11-07, point 3) found three naming changes, all
+  made the same day (a default skin's mod named "<ship> - Default", a mod directory packed with its pictures, and the
+  skin's name for mods named after their ship alone)
 - **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
   ("we would like to be able to import these out-of-the-box eventually")
 - **Related:** [pc-mod-library-and-api-import.md] (memory), the importer ([../importer.md](../importer.md); the old
@@ -75,15 +76,18 @@ dropped on the import page. The plans matched the earlier run; the review showed
   "<ship> - <skin>", instead of the ship's name alone. A retrofit keeps its own name, which says "(Retrofit)". An
   image named after the ship alone still goes to that mod (`SplitModImageMatcher` compares names without a trailing
   "Default").
-- **Open: a mod directory with a generic name.** When a mod directory is an inner `mod` (or `Mod`) directory, next to
-  only images, the mod is called "mod", and two such mods in one import block each other as "name used twice". Taking
-  the parent directory's name for such a directory is not decided.
-- **Open: one name for two different mods in one import.** A mod directory named after its ship alone (one directory
-  with the default skin, another with a later skin of the same ship) gives both mods the ship's name. A skin in two
-  versions, a Live2D or Spine bundle in a loose game directory and the same skin's static painting in a dump, gives
-  both the same "<ship> - <skin>". Both pairs are invalid ("name used twice") until the user renames one. Whether the
-  importer tells them apart itself (the skin's name, or the animation), as it adds a directory's name to loose bundles
-  that would share a name, is not decided.
+- **Done (user, 2026-11-07): a mod directory with a generic name.** When a mod directory is an inner `mod` (or `Mod`)
+  directory, next to only images, the mod was called "mod", and two such mods in one import blocked each other as "name
+  used twice". Decided by shape, not by the name: a directory holding one mod directory of one skin and otherwise only
+  images, at least one, is the mod (`WrappedModDirectoryRecognizer`), with its name and the largest image of either
+  directory as the preview. Directories without bundles next to it, such as extracted sprites, are reported as in a mod
+  directory (user).
+- **Done (user, 2026-11-07): one name for two different mods in one import.** A mod directory named after its ship alone
+  (one directory with the default skin, another with a later skin of the same ship) gave both mods the ship's name. Such
+  skins, when their name clashes, now get their skin's name as a dump's skin does (`SkinNameAdder`), and the user
+  approves it in the review. A skin in two versions, a Live2D or Spine bundle in a loose game directory and the same
+  skin's static painting in a dump, still gives both the same "<ship> - <skin>": the user renames one in the review
+  (user: no problem).
 
 ## Not a problem, but worth noting
 

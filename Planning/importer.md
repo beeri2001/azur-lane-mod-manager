@@ -292,6 +292,13 @@ only need the right extension and a size), and the plan it must give. They are m
 4. *A loose bundle*: pointed at the file `bg_10`, `login` or `beianpudunii_2`: a mod named after the file, at the game
    path its bundle names (`loadingbg/bg_10`, `loadingbg/login`, `painting/beianpudunii_2`), with the category that
    gives (loading screen, login screen, static skin).
+4a. *A mod directory packed with its pictures* (user, 2026-11-07): `Belfast Maid/mod/painting/beierfasite_2` with images
+   in `Belfast Maid/` gives one mod `Belfast Maid`, whose preview is the largest image of either directory. It is decided
+   by shape, not by the inner directory's name: a directory holding one mod directory of one skin and otherwise only
+   images, at least one. Directories of only files without bundles next to it (sprites extracted from the bundles) are
+   reported as in a mod directory. A directory with only a mod directory in it (a downloads directory), with other files
+   or directories with directories, or around a mod directory with several skins is no such mod, and what it holds is
+   found as without it.
 
 **Mod-packs in one layout**
 5. *A mod-pack of mod directories*: three mod directories like scenario 1 plus an empty directory: three mods, and a finding for the
@@ -345,7 +352,11 @@ only need the right extension and a size), and the plan it must give. They are m
 **Plan-wide**
 20. Two proposed mod directories with the same name (the same mod in two mod-packs): both are in the plan, each marked for
     review because the name is not unique (the Api refuses a second mod with the same name). Loose bundles never get
-    this mark: they get their directory's name added instead (scenario 7).
+    this mark: they get their directory's name added instead (scenario 7). A skin whose directory is named after its ship
+    alone (`Vicksburg`, twice) gets its skin's name added instead, as a dump's skin is named (`Vicksburg - Default`,
+    `Vicksburg - Dazzling Diva of the Raceway`), and is marked for the user's check (user, 2026-11-07). Two mods of the
+    same skin (a Live2D and a static version) still share that name, and the user names them apart in the review (user,
+    2026-11-07).
 21. An empty directory gives an empty plan; a directory or file that does not exist throws (`DirectoryNotFoundException` or
     `FileNotFoundException`).
 22. Every file of every scenario appears exactly once: in a mod or in a finding.

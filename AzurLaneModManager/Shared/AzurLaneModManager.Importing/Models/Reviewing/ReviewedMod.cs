@@ -17,6 +17,7 @@ public sealed class ReviewedMod
     {
         ManualReviewReason.SplitFromDump,
         ManualReviewReason.SplitFromMixedTypeMod,
+        ManualReviewReason.SkinNameAdded,
         ManualReviewReason.FilesLeftOut,
         ManualReviewReason.ListedFileMissing,
         ManualReviewReason.ListedFileChanged,
@@ -44,8 +45,8 @@ public sealed class ReviewedMod
 
     /// <summary>
     /// Whether the user has to check the mod before it is uploaded: it was split from a dump, so its name comes from its bundles, or off a mod with files of more than
-    ///  one type, so its type is added to its name, some of its files were left out, it is in the suite's own format and changed since it was exported, or it is a story
-    ///  painting (<see cref="CheckReasons"/>).
+    ///  one type, so its type is added to its name, it was named after its ship alone like another mod, so its skin's name is added, some of its files were left out,
+    ///  it is in the suite's own format and changed since it was exported, or it is a story painting (<see cref="CheckReasons"/>).
     /// </summary>
     public bool NeedsCheck => CheckReasons.Count > 0;
 

@@ -23,6 +23,11 @@ public enum ManualReviewReason
     /// </summary>
     SplitFromMixedTypeMod = 12,
 
+    /// <summary>
+    /// The mod's directory is named after its ship alone, like another proposed mod in the same plan, so its skin's name was added to its name (user, 2026-11-07).
+    /// </summary>
+    SkinNameAdded = 13,
+
     #endregion
 
     #region The files

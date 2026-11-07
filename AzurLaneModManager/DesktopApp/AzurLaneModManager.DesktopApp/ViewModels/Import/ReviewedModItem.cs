@@ -315,8 +315,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
-    // A check says what the mod is checked for: a mod split from a dump its game-code name, files that are no usable game files how many it keeps and how many are
-    //  left out, an exported mod what changed since the export, in one line.
+    // A check says what the mod is checked for: a mod split from a dump its game-code name, a mod named after its ship alone its added skin name, files that are no
+    //  usable game files how many it keeps and how many are left out, an exported mod what changed since the export, in one line.
     private string DescribeProblem(ModReviewProblem problem)
     {
         if (problem != ModReviewProblem.NotChecked)
@@ -328,6 +328,9 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.SplitFromMixedTypeMod))
             reasons.Add(DisplayableText.Import.ProblemSplitFromMixedTypeMod);
+
+        if (Mod.CheckReasons.Contains(ManualReviewReason.SkinNameAdded))
+            reasons.Add(DisplayableText.Import.ProblemSkinNameAdded);
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.StoryPainting))
             reasons.Add(DisplayableText.Import.ProblemStoryPainting);
