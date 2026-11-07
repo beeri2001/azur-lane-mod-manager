@@ -42,7 +42,9 @@ public sealed class AndroidProcessDumpReader
         return isEntryFound ? AppProcessActivities.NoActivities : AppProcessActivities.NotRecognised;
     }
 
-    // The entry's details are the lines after its first one that are indented further; the next line that is not ends it.
+    // The entry's details are the lines after its first one that are indented further; the next indented line that is not ends it.
+    // A line without any indent continues the line before it: a Samsung phone (Android 16) writes the value of one detail on a line of its own ("isMLException=", then
+    //  "false").
     private static bool HasActivityInEntry(string[] lines, int entryIndex, string activityMarker)
     {
         int entryIndent = GetIndent(lines[entryIndex]);
@@ -53,7 +55,11 @@ public sealed class AndroidProcessDumpReader
             if (line.Trim().Length == 0)
                 continue;
 
-            if (GetIndent(line) <= entryIndent)
+            int indent = GetIndent(line);
+            if (indent == 0)
+                continue;
+
+            if (indent <= entryIndent)
                 return false;
 
             string trimmedLine = line.TrimStart();

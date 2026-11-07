@@ -1,7 +1,7 @@
 # "Azur Lane is running" while only a background process of it exists
 
-- **Status:** Built (2026-10-16): a game process without activities no longer counts as running; checked on MuMu, the
-  phone (Android 16) is still to check
+- **Status:** Done (2026-11-07): a game process without activities no longer counts as running; checked on MuMu and on
+  a Samsung phone (Android 16), where the dump needed a fix: see "The phone"
 - **Origin:** user, 2026-10-15, on MuMu ("When I tap hipper's card, the app tells me azur lane is running, I am pretty
   sure it's not")
 - **Related:** [dont-write-while-game-running.md](dont-write-while-game-running.md), [install-mods-on-the-phone.md](install-mods-on-the-phone.md), [central-shizuku-unavailable-handling.md](central-shizuku-unavailable-handling.md)
@@ -60,7 +60,18 @@ user does.
 **Checked on MuMu** (Release build): with the game parked, a tap on a card installed the mod; with the game open and
 then minimised, the uninstall was refused with "Close Azur Lane before installing or uninstalling mods."
 
-## Open
+## The phone (Samsung, Android 16, 2026-11-07)
 
-- **The phone (Android 16):** capture the same four dumps and check the reader with them. Until then a dump in another
-  form is not recognised and counts as running, so installs are refused there as before.
+- **The four states look as on MuMu**, with one difference: removing the game's task ended its process, and Android
+  started a parked one again within seconds, without a time zone change.
+- **The dump writes one detail's value on a line of its own**, without indent ("isMLException=", then "false"), in the
+  middle of the game's entry. The reader took that line as the end of the entry, so it never reached "Activities:" and
+  read an open game as parked: installs would have gone ahead while the game ran. Not an unknown form, so the "not
+  recognised" safe side did not catch it. Whether the line comes from Samsung or from Android 16 is not known; MuMu's
+  Android 12 does not write it.
+- **Fixed:** a line without indent continues the line before it; the entry ends at the next indented line that is not
+  indented further.
+- **Tests:** the four phone dumps (`ProcessDumps/phone-*.txt`), cut after the "OOM levels" section so they name no other
+  apps of the phone.
+- **Checked on the phone** (Release build): with the game open, an install was refused; with the game parked (its task
+  removed, its process back without activities), installing and uninstalling went ahead.

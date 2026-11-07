@@ -9,6 +9,10 @@ public sealed class AndroidProcessDumpReaderTests
     [InlineData("mumu-minimised", AppProcessActivities.HasActivities)]
     [InlineData("mumu-parked", AppProcessActivities.NoActivities)]
     [InlineData("mumu-not-running", AppProcessActivities.NotRecognised)]
+    [InlineData("phone-open", AppProcessActivities.HasActivities)]
+    [InlineData("phone-minimised", AppProcessActivities.HasActivities)]
+    [InlineData("phone-parked", AppProcessActivities.NoActivities)]
+    [InlineData("phone-not-running", AppProcessActivities.NotRecognised)]
     public void ReadsTheGamesStateFromARealDump(string dumpName, AppProcessActivities expected)
     {
         string dump = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ProcessDumps", $"{dumpName}.txt"));
