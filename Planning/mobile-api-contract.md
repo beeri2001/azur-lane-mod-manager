@@ -103,7 +103,8 @@ outside the home page's sync card (a chip until 2026-10-13).
 
 Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the counts of a finished
 sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
-status, an unreadable answer, a local storage failure, some files failed, or unexpected). Its progress goes to the
+status, an unreadable answer, the Api cannot open its catalog (503, since 2026-11-06), a local storage failure, the
+phone's own catalog refused, some files failed, or unexpected). Its progress goes to the
 progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
 step per download, all planned before the first download starts. The app makes the texts: the home page's sync card
 for how a sync ended, and `ProgressTexts` for the floating progress window while it runs.
@@ -127,8 +128,8 @@ its source and confirmed rendering correctly in the game. See
   thing is small enough to always fetch in full.
 - MobileApp's local SQLite cache: the catalog part is built (the shared `Mod`/`ModFile`/install-state models
   mapped by `ModCatalogDbContext` in the shared `AzurLaneModManager.Mods.Data`; file bytes and preview images live as
-  files on the phone, not in SQLite). Still open: the sync markers per mod and real schema migrations
-  (`EnsureCreated` is used for now).
+  files on the phone, not in SQLite), migrated like the Api's (see [domain-model.md](domain-model.md)). Still open:
+  the sync markers per mod.
 - How changes flow in each direction and how conflicts are detected: `Mod.LastChangedAt` for display, the
   last-known file hashes, and an `Api` revision counter (decided) - see "Change tracking and conflicts" in
   [domain-model.md](domain-model.md). Conflicts are never resolved silently; the user chooses. Still needs

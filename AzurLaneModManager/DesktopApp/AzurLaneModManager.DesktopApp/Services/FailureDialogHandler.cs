@@ -1,3 +1,5 @@
+using System.Net;
+using AzurLaneModManager.Databases;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.ErrorLog;
@@ -15,8 +17,9 @@ namespace AzurLaneModManager.DesktopApp.Services;
 public sealed class FailureDialogHandler : ICommandFailureHandler
 {
     private static readonly ExceptionMessages Reasons = new ExceptionMessages(DisplayableText.Desktop.FailureUnexpected)
-        .Add<HttpRequestException>       (DisplayableText.Desktop.FailureServerUnreachable)
+        .Add<HttpRequestException>       (DescribeServerFailure)
         .Add<ModServerRefusedException>  (DisplayableText.Desktop.FailureServerRefused)
+        .Add<DatabaseRefusedException>   (DisplayableText.Desktop.FailureDatabaseRefused)
         .Add<UnauthorizedAccessException>(DisplayableText.Desktop.FailureAccessDenied)
         .Add<FileNotFoundException>      (DisplayableText.Desktop.FailureFileMissing)
         .Add<DirectoryNotFoundException> (DisplayableText.Desktop.FailureFileMissing)
@@ -47,4 +50,8 @@ public sealed class FailureDialogHandler : ICommandFailureHandler
         if (opensLog)
             await _directoryOpener.OpenAsync(_errorLogStorage.DirectoryPath);
     }
+
+    // The mod server answers "unavailable" for every step that needs its catalog when it refuses the catalog; any other status or none means it was not reached.
+    private static string DescribeServerFailure(HttpRequestException exception) =>
+        exception.StatusCode == HttpStatusCode.ServiceUnavailable ? DisplayableText.Desktop.FailureServerCatalogUnavailable : DisplayableText.Desktop.FailureServerUnreachable;
 }

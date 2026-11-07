@@ -11,7 +11,7 @@ namespace AzurLaneModManager.Ships.Data;
 public sealed class ShipCatalogDatabase : SqliteDatabase<ShipCatalogDbContext>
 {
     public ShipCatalogDatabase(IDbContextFactory<ShipCatalogDbContext> dbContextFactory)
-        : base(dbContextFactory, DatabaseSchemas.ShipCatalog, recreateWhenSchemaChanges: true)
+        : base(dbContextFactory, DatabaseSchemas.ShipCatalog, SchemaChangeHandling.Recreate)
     {
     }
 }

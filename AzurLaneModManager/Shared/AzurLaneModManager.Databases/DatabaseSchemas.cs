@@ -1,15 +1,17 @@
 namespace AzurLaneModManager.Databases;
 
 /// <summary>
-/// Every kind of database of the apps, with the version of its tables, kept together so they are raised in one place.
-/// Raise a version whenever its tables change shape, also through a type of another project they store (a database with another version is recreated or refused,
-///  see <see cref="SqliteDatabase{TContext}"/>, as there are no migrations yet).
-/// Each database's tests record its tables with their version and fail when the tables change without a new one.
+/// Every kind of database of the apps, kept together so their ids and versions are in one place.
+/// A recreated database (<see cref="SchemaChangeHandling.Recreate"/>) raises its version whenever its tables change shape, also through a type of another project
+///  they store; its tests record its tables with their version and fail when the tables change without a new one.
+/// A migrated database (<see cref="SchemaChangeHandling.Migrate"/>) keeps the last version it had before its migrations, and gets a migration whenever its tables
+///  change ("dotnet ef migrations add" on its project); its tests fail when the model changes without one.
 /// </summary>
 public static class DatabaseSchemas
 {
     /// <summary>
-    /// The mod catalog: the Api's (the source of truth) and the phone's copy of it.
+    /// The mod catalog: the Api's (the source of truth) and the phone's copy of it, migrated (see the Migrations directory of Mods.Data).
+    /// The versions before the migrations:
     /// <list type="bullet">
     /// <item>1: first version.</item>
     /// <item>2: added the mod's subcategory.</item>
@@ -20,13 +22,14 @@ public static class DatabaseSchemas
     /// <item>7: the files an install wrote, with the install state.</item>
     /// <item>8: removed the character, skin and skin file tables and the mod file's link to a skin file (never filled; the ships get a database of their own).</item>
     /// <item>9: the ids of a mod's ships instead of the free-text ship or character, on mods and drafts.</item>
-    /// <item>10: the unused files of mods and drafts.</item>
+    /// <item>10: the unused files of mods and drafts; the tables of the first migration.</item>
     /// </list>
     /// </summary>
     public static readonly DatabaseSchema ModCatalog = new DatabaseSchema("mod catalog", 0x414C4D43, 10);
 
     /// <summary>
-    /// The desktop app's failed uploads.
+    /// The desktop app's failed uploads, migrated (see the Migrations directory of DesktopApp.Uploads.Data).
+    /// The versions before the migrations:
     /// <list type="bullet">
     /// <item>1: first version.</item>
     /// <item>2: a failed upload goes by its proposal's id, and keeps which mod server holds the draft it left.</item>
@@ -38,13 +41,13 @@ public static class DatabaseSchemas
     /// <item>8: the ids of the draft's ships instead of the free-text ship or character.</item>
     /// <item>9: the paths of the draft's unused files.</item>
     /// <item>10: the unused files a mod's directory holds, whether the draft announces them or not.</item>
-    /// <item>11: where each unused file is on disk (an exported mod keeps them in its unused directory).</item>
+    /// <item>11: where each unused file is on disk (an exported mod keeps them in its unused directory); the tables of the first migration.</item>
     /// </list>
     /// </summary>
     public static readonly DatabaseSchema FailedUploads = new DatabaseSchema("failed uploads", 0x414C4655, 11);
 
     /// <summary>
-    /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy of the Api's.
+    /// The game's ships and their skins: the Api's copy, filled again from the ship data it fetches, and the phone's copy of the Api's; recreated.
     /// <list type="bullet">
     /// <item>1: first version.</item>
     /// <item>2: what a skin has, and its main painting key.</item>

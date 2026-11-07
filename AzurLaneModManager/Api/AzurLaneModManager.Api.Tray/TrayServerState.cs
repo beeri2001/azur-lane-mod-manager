@@ -25,4 +25,23 @@ public enum TrayServerState
     CouldNotStart = 21,
 
     #endregion
+
+    #region Running without its catalog
+
+    /// <summary>
+    /// The catalog setting points at another kind of database (<see cref="Databases.DatabaseRefusal.OtherKindOfDatabase"/>).
+    /// </summary>
+    CatalogOfAnotherKind = 30,
+
+    /// <summary>
+    /// The catalog is older than its migrations (<see cref="Databases.DatabaseRefusal.OlderThanMigrations"/>).
+    /// </summary>
+    CatalogTooOld = 31,
+
+    /// <summary>
+    /// A newer mod server migrated the catalog (<see cref="Databases.DatabaseRefusal.MigratedByNewerBuild"/>).
+    /// </summary>
+    CatalogFromNewerVersion = 32,
+
+    #endregion
 }

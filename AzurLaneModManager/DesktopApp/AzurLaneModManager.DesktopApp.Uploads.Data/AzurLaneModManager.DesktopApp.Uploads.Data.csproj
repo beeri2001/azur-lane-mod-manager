@@ -8,6 +8,11 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- Only for "dotnet ef migrations add" (see FailedUploadDesignTimeDbContextFactory); it never reaches the apps. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" PrivateAssets="all" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Databases\AzurLaneModManager.Databases.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads\AzurLaneModManager.DesktopApp.Uploads.csproj" />
