@@ -26,9 +26,9 @@ internal sealed class UnusedFileFinder
     }
 
     /// <summary>
-    /// Finds the unused files of the mods in <paramref name="plan"/>, whose files are placed, in the scanned <paramref name="root"/>.
+    /// Finds the unused files of the mods in <paramref name="plan"/>, whose files are placed, in the scanned <paramref name="roots"/> the plan was made of.
     /// </summary>
-    internal void Find(ScannedDirectory root, ImportPlanBuilder plan)
+    internal void Find(IReadOnlyList<ScannedDirectory> roots, ImportPlanBuilder plan)
     {
         HashSet<string> modFilePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (ProposedMod mod in plan.Mods)
@@ -58,7 +58,7 @@ internal sealed class UnusedFileFinder
                 continue;
 
             ProposedMod owner = directoryMods.First();
-            ScannedDirectory? directory = FindDirectory(root, owner.SourcePath);
+            ScannedDirectory? directory = FindDirectory(roots, owner.SourcePath);
             if (directory is null)
                 continue;
 
@@ -83,6 +83,18 @@ internal sealed class UnusedFileFinder
             return false;
 
         return directoryMods.Skip(1).All(mod => mod.ManualReviewReasons.Contains(ManualReviewReason.SplitFromMixedTypeMod));
+    }
+
+    // A mod's directory is in one of the roots.
+    private static ScannedDirectory? FindDirectory(IReadOnlyList<ScannedDirectory> roots, string path)
+    {
+        foreach (ScannedDirectory root in roots)
+        {
+            if (FindDirectory(root, path) is ScannedDirectory directory)
+                return directory;
+        }
+
+        return null;
     }
 
     private static ScannedDirectory? FindDirectory(ScannedDirectory directory, string path)

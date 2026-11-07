@@ -24,14 +24,15 @@ internal sealed class ScannedBundleReader
     }
 
     /// <summary>
-    /// The <paramref name="directory"/> with every bundle under it read, reporting to <paramref name="progress"/> how many it has read: now and then, and always once
-    ///  all are read.
+    /// The <paramref name="directories"/>, in their order, with every bundle under them read, reporting to <paramref name="progress"/> how many it has read of all
+    ///  of them: now and then, and always once all are read.
     /// </summary>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    internal ScannedDirectory ReadBundles(ScannedDirectory directory, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken)
+    internal List<ScannedDirectory> ReadBundles(IReadOnlyList<ScannedDirectory> directories, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken)
     {
         List<string> bundlePaths = [];
-        CollectBundlePaths(directory, bundlePaths);
+        foreach (ScannedDirectory directory in directories)
+            CollectBundlePaths(directory, bundlePaths);
 
         ReadingReporter reporter = new ReadingReporter(progress, bundlePaths.Count);
         ConcurrentDictionary<string, UnityBundleReading> readings = new ConcurrentDictionary<string, UnityBundleReading>(StringComparer.Ordinal);
@@ -39,7 +40,12 @@ internal sealed class ScannedBundleReader
         ParallelOptions options = new ParallelOptions { CancellationToken = cancellationToken, MaxDegreeOfParallelism = Environment.ProcessorCount };
 
         Parallel.ForEach(bundlePaths, options, ReadBundle);
-        return WithReadings(directory, readings);
+
+        IEnumerable<ScannedDirectory> readDirectoryQuery =
+            from directory in directories
+            select WithReadings(directory, readings);
+
+        return readDirectoryQuery.ToList();
 
         void ReadBundle(string path)
         {

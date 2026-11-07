@@ -65,10 +65,10 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Microsoft.Data.Sqlite's pool can hand one connection to two callers](flaky-catalog-concurrency-test.md) | Done (2026-10-16): updated to 10.0.13, which fixes upstream bug [dotnet/efcore#39008](https://github.com/dotnet/efcore/issues/39008); 30 full test runs without a failure |
 | [A failed revert of an edit hides why the edit failed](failed-edit-revert-hides-cause.md) | Done (2026-11-06): the catalog's failure is kept and the failed revert logged; no repair |
 | [The import review's source directory card goes to the bottom](import-review-source-card-at-the-bottom.md) | Done (2026-11-06) |
-| [Dropping several directories or files on the import page imports them all](import-several-dropped-items.md) | Open: only one of them is imported now; one review or one import after the other is not decided |
+| [Dropping several directories or files on the import page imports them all](import-several-dropped-items.md) | Done (2026-11-07): everything dropped, or several files chosen, is read into one review |
 | [The import does not plan without the ship list](import-needs-the-ship-list.md) | Done (2026-11-06) |
 | [The apps read the ships again when the mod server's ship list changes](apps-follow-the-mod-servers-ship-list.md) | Done (2026-11-06): a versions route for the fetchable resources, checked only when needed |
-| [Tell the apps about mod changes the way the ship list's are told](announce-mod-changes-like-resources.md) | Open (later) |
+| [Tell the apps about mod changes the way the ship list's are told](announce-mod-changes-like-resources.md) | Not planned (2026-11-07): the sync button brings the mod server's changes |
 | [A split mod gets the preview named after its skin](split-mod-previews-from-image-names.md) | Done (2026-11-06) |
 
 ## Done

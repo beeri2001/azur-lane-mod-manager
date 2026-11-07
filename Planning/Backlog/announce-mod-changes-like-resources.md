@@ -1,6 +1,7 @@
 # Tell the apps about mod changes the way the ship list's are told
 
-- **Status:** Open (later)
+- **Status:** Not planned (2026-11-07): the user's decision; the sync button brings the mod server's changes when the
+  user wants them
 - **Origin:** user, 2026-11-06, while deciding [apps-follow-the-mod-servers-ship-list.md](apps-follow-the-mod-servers-ship-list.md)
 - **Related:** [apps-follow-the-mod-servers-ship-list.md](apps-follow-the-mod-servers-ship-list.md), [../api.md](../api.md)
 

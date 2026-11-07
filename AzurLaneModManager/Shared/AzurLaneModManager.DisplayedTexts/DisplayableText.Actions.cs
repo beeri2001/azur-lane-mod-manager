@@ -113,7 +113,7 @@ public static partial class DisplayableText
         public static class Import
         {
             public const string ChooseDirectory = "Choosing a directory to import";
-            public const string ChooseFile = "Choosing a file to import";
+            public const string ChooseFiles = "Choosing files to import";
             public const string OpenReview = "Opening the import review";
             public const string ReadFailedUploads = "Reading the mods that were not uploaded";
             public const string CheckFailedUploadsAgain = "Checking the mods that were not uploaded again";

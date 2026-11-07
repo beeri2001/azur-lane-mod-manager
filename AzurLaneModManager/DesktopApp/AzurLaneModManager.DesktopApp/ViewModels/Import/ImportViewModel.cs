@@ -11,6 +11,7 @@ using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ui;
@@ -20,7 +21,8 @@ using AzurLaneModManager.Ui.Theme;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 
 /// <summary>
-/// The import's start: the user chooses a directory or a file (or drops one on the page), the importer reads it, and the review of the mods it proposes opens.
+/// The import's start: the user chooses a directory or files (or drops directories and files on the page), the importer reads them as one, and the review of the mods
+///  it proposes opens.
 /// Once an upload of reviewed mods ends, the start says how it went.
 /// Under it are the mods that were not uploaded, kept on this PC to check again or forget, and the uploads the mod server holds unfinished, to drop.
 /// </summary>
@@ -42,6 +44,7 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly SectionNavigator _sectionNavigator;
     private readonly FailedUploadService _failedUploadService;
     private readonly CreatedPreviewStorage _createdPreviewStorage;
+    private readonly CommonDirectoryFinder _commonDirectoryFinder;
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _readingProgressText;
@@ -158,7 +161,7 @@ public sealed class ImportViewModel : ViewModelBase
 
     public ICommand ChooseDirectoryCommand { get; }
 
-    public ICommand ChooseFileCommand { get; }
+    public ICommand ChooseFilesCommand { get; }
 
     /// <summary>
     /// <see cref="OpenWaitingReviewAsync"/>, for when the import's start shows.
@@ -191,6 +194,7 @@ public sealed class ImportViewModel : ViewModelBase
         UnfinishedUploadsViewModel unfinishedUploads,
         FailedUploadService failedUploadService,
         CreatedPreviewStorage createdPreviewStorage,
+        CommonDirectoryFinder commonDirectoryFinder,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -206,9 +210,10 @@ public sealed class ImportViewModel : ViewModelBase
         UnfinishedUploads = unfinishedUploads;
         _failedUploadService = failedUploadService;
         _createdPreviewStorage = createdPreviewStorage;
+        _commonDirectoryFinder = commonDirectoryFinder;
 
-        ChooseDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseDirectory, () => ImportChosenAsync(_pathPicker.ChooseDirectoryAsync));
-        ChooseFileCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseFile, () => ImportChosenAsync(_pathPicker.ChooseFileAsync));
+        ChooseDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseDirectory, ImportChosenDirectoryAsync);
+        ChooseFilesCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseFiles, ImportChosenFilesAsync);
         OpenWaitingReviewCommand = CreateAsyncCommand(DisplayableText.Actions.Import.OpenReview, OpenWaitingReviewAsync);
         LoadFailedUploadsCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ReadFailedUploads, LoadFailedUploadsAsync);
         CheckAgainCommand = CreateAsyncCommand(DisplayableText.Actions.Import.CheckFailedUploadsAgain, CheckAgainAsync);
@@ -221,18 +226,28 @@ public sealed class ImportViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Read the directory or file at <paramref name="path"/> and open the review of what it holds; when another section shows by the time it is read, the review opens
-    ///  once the import shows again (<see cref="OpenWaitingReviewAsync"/>).
+    /// Read the directories and files at <paramref name="paths"/> as one and open the review of what they hold; when another section shows by the time they are read,
+    ///  the review opens once the import shows again (<see cref="OpenWaitingReviewAsync"/>).
+    /// Several are named after the directory that holds them all, and the review shows its paths within it.
     /// Does nothing while something else is being read.
     /// </summary>
-    public async Task ImportAsync(string path)
+    /// <param name="paths">One or more full paths.</param>
+    public async Task ImportAsync(IReadOnlyList<string> paths)
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
         if (IsReading)
             return;
 
-        ReadingText = DisplayableText.Import.Reading(path);
+        string? rootPath = paths[0];
+        string source = paths[0];
+        if (paths.Count > 1)
+        {
+            rootPath = _commonDirectoryFinder.Find(paths);
+            source = DisplayableText.Import.SeveralItems(rootPath, paths.Count);
+        }
+
+        ReadingText = DisplayableText.Import.Reading(source);
         Problem = null;
         try
         {
@@ -246,9 +261,9 @@ public sealed class ImportViewModel : ViewModelBase
             }
 
             Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(path, ships, progress));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, ships, progress));
 
-            _importReviewViewModel.Show(path, plan);
+            _importReviewViewModel.Show(source, rootPath, plan);
             _isReviewWaiting = true;
             if (_sectionNavigator.CurrentSection == DesktopSection.Import)
                 await OpenWaitingReviewAsync();
@@ -259,7 +274,7 @@ public sealed class ImportViewModel : ViewModelBase
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Problem = DisplayableText.Import.ReadFailed(path);
+            Problem = DisplayableText.Import.ReadFailed(source);
         }
         finally
         {
@@ -367,13 +382,23 @@ public sealed class ImportViewModel : ViewModelBase
             _createdPreviewStorage.Delete(proposedMod.PreviewImagePath!);
     }
 
-    private async Task ImportChosenAsync(Func<Task<string?>> choosePathAsync)
+    private async Task ImportChosenDirectoryAsync()
     {
         if (IsReading)
             return;
 
-        string? path = await choosePathAsync();
+        string? path = await _pathPicker.ChooseDirectoryAsync();
         if (path is not null)
-            await ImportAsync(path);
+            await ImportAsync([path]);
+    }
+
+    private async Task ImportChosenFilesAsync()
+    {
+        if (IsReading)
+            return;
+
+        IReadOnlyList<string> paths = await _pathPicker.ChooseFilesAsync();
+        if (paths.Count > 0)
+            await ImportAsync(paths);
     }
 }

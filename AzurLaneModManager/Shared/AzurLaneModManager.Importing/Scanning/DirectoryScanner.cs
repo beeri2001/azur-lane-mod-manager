@@ -48,16 +48,28 @@ internal sealed class DirectoryScanner
 
         static int CompareDirectories(ScannedDirectory first, ScannedDirectory second) =>
             string.CompareOrdinal(first.Name, second.Name);
-
-        static int CompareFiles(ScannedFile first, ScannedFile second) =>
-            string.CompareOrdinal(first.Name, second.Name);
     }
 
     /// <summary>
-    /// The directory that holds <paramref name="file"/>, with only that file in it, for planning a single chosen file.
+    /// The directory that holds <paramref name="files"/>, with only those files in it, for planning chosen files.
     /// </summary>
-    internal ScannedDirectory ScanSingleFile(FileInfo file) =>
-        new ScannedDirectory(file.DirectoryName!, file.Directory!.Name, [], [ReadFile(file)]);
+    /// <param name="files">One or more files, all in the same directory.</param>
+    internal ScannedDirectory ScanFiles(IReadOnlyList<FileInfo> files)
+    {
+        FileInfo firstFile = files[0];
+
+        IEnumerable<ScannedFile> scannedFileQuery =
+            from file in files
+            select ReadFile(file);
+
+        List<ScannedFile> scannedFiles = scannedFileQuery.ToList();
+
+        scannedFiles.Sort(CompareFiles);
+        return new ScannedDirectory(firstFile.DirectoryName!, firstFile.Directory!.Name, [], scannedFiles);
+    }
+
+    private static int CompareFiles(ScannedFile first, ScannedFile second) =>
+        string.CompareOrdinal(first.Name, second.Name);
 
     private static ScannedFile ReadFile(FileInfo file) =>
         new ScannedFile(file.FullName, file.Name, GetKind(file), file.Length);

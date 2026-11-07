@@ -68,7 +68,7 @@ images:
 
 ## How it works
 
-1. **One walk** over the chosen directory, or a single chosen file, records every file with what kind it is: bundle (no extension, not
+1. **One walk** over the chosen directory, or the chosen files, records every file with what kind it is: bundle (no extension, not
    empty), image (`.png`, `.jpg`, `.jpeg`, `.webp`), note (`.txt`, `.ini`, `.md`), archive (`.rar`, `.7z`, `.zip`), or
    other.
 2. **Every bundle is read** (`ScannedBundleReader`, since 2026-10-22) for the game path it names inside it
@@ -243,8 +243,10 @@ in with the functionality make it hard to read what each part does):
   and the category values are shared through AzurLaneFiles and Mods: `AzurLaneFileConstants` (with the login screen prefix), `KnownGameDirectories` and `ModConstants`.
 
 The services (the scanner, the recognizers, `ModDirectoryReader`) are instances; `ImportPlanner` creates them and
-passes each what it needs. A single chosen file goes through the same recognizers, as the only file of the
-directory that holds it. The directory the planner is pointed at is planned without the directory-without-bundles
+passes each what it needs. Chosen files go through the same recognizers, as the only files of the directory
+that holds them. Several directories and files chosen together (dropped on the import page) give one plan: each
+directory is planned on its own, the files of one directory together, a path inside another chosen directory is part
+of it, and the bundles of all of them are counted as one. The directory the planner is pointed at is planned without the directory-without-bundles
 recognizer, so it never gets that issue itself.
 
 ## The review (2026-10-17)

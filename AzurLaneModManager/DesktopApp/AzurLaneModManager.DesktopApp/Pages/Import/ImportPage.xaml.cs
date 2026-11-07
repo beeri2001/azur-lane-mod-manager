@@ -5,7 +5,7 @@ using AzurLaneModManager.DisplayedTexts;
 namespace AzurLaneModManager.DesktopApp.Pages.Import;
 
 /// <summary>
-/// The import's start: drop a directory or a file on the page, or choose one, to see which mods it holds.
+/// The import's start: drop directories or files on the page, or choose a directory or files, to see which mods they hold.
 /// </summary>
 public partial class ImportPage : ContentPage
 {
@@ -34,7 +34,6 @@ public partial class ImportPage : ContentPage
     private void OnDragOver(object? sender, DragEventArgs eventArgs) =>
         _droppedPathReader.AcceptDrag(eventArgs, DisplayableText.Import.DropCaption);
 
-    // The first of what was dropped is imported.
     private void OnDrop(object? sender, DropEventArgs eventArgs) =>
-        _droppedPathReader.ReadDrop(eventArgs, paths => _viewModel.ImportAsync(paths[0]), "Importing what was dropped");
+        _droppedPathReader.ReadDrop(eventArgs, _viewModel.ImportAsync, "Importing what was dropped");
 }

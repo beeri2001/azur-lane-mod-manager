@@ -1,6 +1,6 @@
 # Dropping several directories or files on the import page imports them all
 
-- **Status:** Open
+- **Status:** Done (2026-11-07): everything dropped, or several files chosen, is read into one review
 - **Origin:** user, 2026-11-07, from the check of the desktop app
 - **Related:** [../desktop-app.md](../desktop-app.md), [../importer.md](../importer.md)
 
@@ -20,3 +20,25 @@ the paths on:
 
 Until then, dropping several items could at least say that only one is imported, instead of dropping the others without
 a word.
+
+## Decided (user, 2026-11-07)
+
+- **One review over everything dropped.**
+- **Files from one directory are planned together**, as if they were the only files in it, as one chosen file was
+  before; each directory is planned on its own.
+- **The review's title** is the directory that holds all of them, with how many there were ("D:\Mods (3 items)"); what
+  was left out is listed within that directory.
+- **"Choose files"** picks several files too, into the same review; Windows' directory picker picks only one.
+
+## Built (2026-11-07)
+
+- `ImportPlanner.Plan` takes several paths and gives one plan. A path inside another chosen directory, or chosen twice,
+  is read once as part of it. The bundles of all of them are read as one, so the reading shows one count. One builder
+  takes every mod, so loose bundles that would share a name get their directory's name as before.
+- `CommonDirectoryFinder` (`Importing`) finds the directory that holds them all; none for paths on different drives,
+  where the title only says how many there were and the left-out paths are shown in full.
+- `ImportViewModel.ImportAsync` takes the paths; the review's `Source` replaces `SourcePath`.
+- Tests: `SeveralPathsTests`, `CommonDirectoryFinderTests`, and one count of the bundles of several paths in
+  `BundlePlacementTests`.
+- Found on the way, unchanged: the files of one skin chosen inside a game directory (`painting/`) give one mod per
+  file, as choosing that game directory itself does.

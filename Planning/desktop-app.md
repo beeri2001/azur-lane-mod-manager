@@ -261,8 +261,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       `ModServerRefusedException` with a `ModServerRefusal` (invalid, not found, conflict; named for drafts only until
       step 4). Tested against the real Api in-process. Done 2026-10-17.
    2. The import's start page: choose a directory or a file, or drop one on the window. Done 2026-10-17:
-      `ImportPage` (`ImportViewModel`) with a drop area (a drop from the Explorer; the first of several dropped is
-      taken) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
+      `ImportPage` (`ImportViewModel`) with a drop area (a drop from the Explorer; since 2026-11-07 everything dropped
+      is read into one review, as are several files chosen with "Choose files", see
+      [Backlog/import-several-dropped-items.md](Backlog/import-several-dropped-items.md)) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
       review page (`ImportReviewPage`, `ImportReviewViewModel`) lists the proposed mods with how many files and
       directories were left out; when another section shows by the time the choice is read, the review opens once the
       import shows again. A choice that is gone or cannot be read says so on the start page. Checked in Windows

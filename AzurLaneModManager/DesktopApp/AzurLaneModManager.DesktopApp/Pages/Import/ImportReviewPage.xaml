@@ -317,7 +317,7 @@
               ColumnSpacing="16">
             <VerticalStackLayout Grid.Column="0"
                                  Spacing="2">
-                <Label Text="{Binding SourcePath}"
+                <Label Text="{Binding Source}"
                        Style="{StaticResource SecondaryLabel}"
                        LineBreakMode="MiddleTruncation" />
                 <Label Text="{x:Static texts:DisplayableText+Import.ReviewTitle}"

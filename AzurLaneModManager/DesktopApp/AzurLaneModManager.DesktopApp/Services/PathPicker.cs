@@ -25,20 +25,6 @@ public sealed class PathPicker
     }
 
     /// <summary>
-    /// The file the user chose, or null when they closed the picker without choosing one.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">The app has no window to show the picker over.</exception>
-    public async Task<string?> ChooseFileAsync()
-    {
-        FileOpenPicker picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.Downloads };
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, GetWindowHandle());
-
-        StorageFile? file = await picker.PickSingleFileAsync();
-        return file?.Path;
-    }
-
-    /// <summary>
     /// The files the user chose, or none when they closed the picker without choosing any.
     /// </summary>
     /// <exception cref="InvalidOperationException">The app has no window to show the picker over.</exception>

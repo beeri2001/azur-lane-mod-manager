@@ -161,6 +161,26 @@ public sealed class BundlePlacementTests
         Assert.Equal(progress.Reports.Select(report => report.ReadBundleCount).Order(), progress.Reports.Select(report => report.ReadBundleCount));
     }
 
+    // Several directories and files are read as one: one count over all their bundles.
+    [Fact]
+    public void ReportsOneCountForTheBundlesOfSeveralPaths()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2_tex")
+            .Bundle("Amagi Mod/live2d/tiancheng_cv_2")
+            .Bundle("bg_10", "loadingbg/bg_10");
+        RecordingProgress progress = new RecordingProgress();
+        List<string> paths = [tree.GetFullPath(BelfastDirectory), tree.GetFullPath("Amagi Mod"), tree.GetFullPath("bg_10")];
+
+        new ImportPlanner().Plan(paths, TestShips.Index, progress, TestContext.Current.CancellationToken);
+
+        ImportPlanningProgress last = progress.Reports[^1];
+        Assert.Equal((4, 4), (last.ReadBundleCount, last.BundleCount));
+        Assert.All(progress.Reports, report => Assert.Equal(4, report.BundleCount));
+        Assert.Equal(progress.Reports.Select(report => report.ReadBundleCount).Order(), progress.Reports.Select(report => report.ReadBundleCount));
+    }
+
     private static ExpectedMod CreateBelfast(IReadOnlyList<(string Source, string? Target)> files, IReadOnlyList<ManualReviewReason>? manualReviewReasons = null, IReadOnlyList<string>? namedOtherwise = null, IReadOnlyList<string>? leftOut = null) =>
         new ExpectedMod
         {

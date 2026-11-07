@@ -112,7 +112,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private IReadOnlyList<ImportIssue> _leftOutIssues = [];
     // While several mods change at once, they are checked once at the end instead of after each.
     private bool _isChangingSeveral;
-    private string _sourcePath = string.Empty;
+    private string _source = string.Empty;
+    // What the paths of what was left out are shown within; null shows them in full.
+    private string? _leftOutRootPath;
     private string _summary = string.Empty;
     // Every mod of the review; the list shows those that pass the chips and the search (_shownMods).
     private IReadOnlyList<ReviewedModItem> _mods = [];
@@ -136,12 +138,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private string? _takenNamesNote;
 
     /// <summary>
-    /// The directory or file the mods were read from.
+    /// Where the mods were read from: the chosen directory or file, several of them as the directory that holds them all and how many there were, or what takes their
+    ///  place for mods reviewed again.
     /// </summary>
-    public string SourcePath
+    public string Source
     {
-        get => _sourcePath;
-        private set => SetProperty(ref _sourcePath, value);
+        get => _source;
+        private set => SetProperty(ref _source, value);
     }
 
     /// <summary>
@@ -505,14 +508,18 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Fill the review with the <paramref name="plan"/> the importer created for <paramref name="sourcePath"/>, before it is shown.
+    /// Fill the review with the <paramref name="plan"/> the importer created for what <paramref name="source"/> names, before it is shown.
     /// Each proposed mod gets one reviewed mod for as long as the review shows: its edits go into the proposal's draft.
     /// </summary>
-    public void Show(string sourcePath, ImportPlan plan)
+    /// <param name="source">See <see cref="Source"/>.</param>
+    /// <param name="leftOutRootPath">The chosen directory or file, or the directory that holds all chosen ones, which the paths of what was left out are shown within;
+    ///  null shows them in full.</param>
+    /// <param name="plan">The importer's plan.</param>
+    public void Show(string source, string? leftOutRootPath, ImportPlan plan)
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
-        ShowMods(sourcePath, CreateItems(plan), _leftOutFileFinder.FindLeftOutIssues(plan));
+        ShowMods(source, leftOutRootPath, CreateItems(plan), _leftOutFileFinder.FindLeftOutIssues(plan));
     }
 
     /// <summary>
@@ -534,7 +541,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         List<ReviewedModItem> items = CreateItems(reviewedQuery.ToList(), [], lastFailureQuery.ToList());
 
-        ShowMods(title, items, []);
+        ShowMods(title, null, items, []);
     }
 
     // Shown as the library shows its mods: by name, ignoring letter case.
@@ -568,7 +575,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         return items;
     }
 
-    private void ShowMods(string sourcePath, IReadOnlyList<ReviewedModItem> mods, IReadOnlyList<ImportIssue> leftOutIssues)
+    private void ShowMods(string source, string? leftOutRootPath, IReadOnlyList<ReviewedModItem> mods, IReadOnlyList<ImportIssue> leftOutIssues)
     {
         int reviewNumber = ++_reviewNumber;
         _pictureCreator.Start(mods, _isUploadStarted);
@@ -580,7 +587,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         foreach (ReviewedModItem mod in mods)
             mod.Changed += OnModChanged;
 
-        SourcePath = sourcePath;
+        Source = source;
+        _leftOutRootPath = leftOutRootPath;
         _mods = mods;
         ShowEveryState();
         _searchText = string.Empty;
@@ -624,7 +632,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         IEnumerable<ImportIssue> byPathQuery = issues.OrderBy(issue => issue.Path, StringComparer.InvariantCultureIgnoreCase);
 
         _leftOutIssues = byPathQuery.ToList();
-        LeftOutGroups = CreateLeftOutGroups(SourcePath, _leftOutIssues);
+        LeftOutGroups = CreateLeftOutGroups(_leftOutRootPath, _leftOutIssues);
         Summary = DisplayableText.Import.Found(_mods.Count, _leftOutIssues.Count);
     }
 
@@ -837,7 +845,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     // One group per kind, in the order of the issues within each.
-    private static List<LeftOutGroup> CreateLeftOutGroups(string sourcePath, IReadOnlyList<ImportIssue> issues)
+    private static List<LeftOutGroup> CreateLeftOutGroups(string? rootPath, IReadOnlyList<ImportIssue> issues)
     {
         List<LeftOutGroup> groups = [];
         foreach (ImportIssueKind kind in LeftOutKindOrder)
@@ -845,7 +853,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             IEnumerable<LeftOutItem> itemQuery =
                 from issue in issues
                 where issue.Kind == kind
-                select CreateLeftOutItem(sourcePath, issue);
+                select CreateLeftOutItem(rootPath, issue);
 
             List<LeftOutItem> items = itemQuery.ToList();
             if (items.Count > 0)
@@ -887,8 +895,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private static string DescribeReason(ImportIssue? issue) =>
         issue is null ? DisplayableText.Import.LeftOutNotGameFile : LeftOutReasons[issue.Reason](issue.Detail);
 
-    private static LeftOutItem CreateLeftOutItem(string rootPath, ImportIssue issue) =>
-        new LeftOutItem(DescribePath(rootPath, issue.Path), DescribeReason(issue));
+    // In full without a root path.
+    private static LeftOutItem CreateLeftOutItem(string? rootPath, ImportIssue issue) =>
+        new LeftOutItem(rootPath is null ? issue.Path : DescribePath(rootPath, issue.Path), DescribeReason(issue));
 
     // Its path within rootPath; when rootPath is the file itself (an import of a single file), its name.
     private static string DescribePath(string rootPath, string path)

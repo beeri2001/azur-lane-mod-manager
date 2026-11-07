@@ -186,9 +186,9 @@
                     <Border Style="{StaticResource ChooseButton}"
                             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ChooseFileCommand}" />
+                            <TapGestureRecognizer Command="{Binding ChooseFilesCommand}" />
                         </Border.GestureRecognizers>
-                        <Label Text="{x:Static texts:DisplayableText+Import.ChooseFile}"
+                        <Label Text="{x:Static texts:DisplayableText+Import.ChooseFiles}"
                                FontSize="15"
                                FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"

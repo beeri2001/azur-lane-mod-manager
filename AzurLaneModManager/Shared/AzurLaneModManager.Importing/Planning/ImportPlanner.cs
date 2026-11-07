@@ -15,7 +15,7 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.Importing.Planning;
 
 /// <summary>
-/// Works out which mods a directory (or a single file) holds, whatever its layout, and proposes them as an <see cref="ImportPlan"/>.
+/// Works out which mods a directory (or a file, or several of both) holds, whatever its layout, and proposes them as an <see cref="ImportPlan"/>.
 /// It reads every bundle first, for the game path it names (<see cref="ScannedBundleReader"/>), then finds the mods by the directories' names and the bundles' own
 ///  names, each bundle where it names; what cannot be a game file is left out of its mod (<see cref="InvalidGameFileFilter"/>), a mod of more than one type becomes
 ///  one mod per type (<see cref="MixedTypeModSplitter"/>), the preview of a mod no longer proposed gets an issue of its own (<see cref="OrphanPreviewReporter"/>),
@@ -83,27 +83,35 @@ public sealed class ImportPlanner
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(string path, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
+    public ImportPlan Plan(string path, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default) =>
+        Plan([path], ships, progress, cancellationToken);
+
+    /// <summary>
+    /// Plans the import of the directories and files at <paramref name="paths"/> as one, as
+    ///  <see cref="Plan(string, ShipIndex, IProgress{ImportPlanningProgress}?, CancellationToken)"/> plans one of them, with one count of the bundles of all of them.
+    /// Each directory is planned on its own, and the files of one directory together, as if they were the only files in it.
+    /// A path inside a directory that is also in <paramref name="paths"/> is part of that directory, and is not planned again.
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="paths"/> or <paramref name="ships"/> is empty.</exception>
+    /// <exception cref="DirectoryNotFoundException">The directory that should hold one of the <paramref name="paths"/> does not exist.</exception>
+    /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like that path.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public ImportPlan Plan(IReadOnlyList<string> paths, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
     {
+        if (paths.Count == 0)
+            throw new ArgumentException("An import is planned for at least one path.", nameof(paths));
+
         if (ships.Ships.Count == 0)
             throw new ArgumentException("An import is only planned with the game's ships.", nameof(ships));
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        string fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
         ImportPlanBuilder plan = new ImportPlanBuilder();
+        List<ScannedDirectory> roots = ScanRoots(paths, cancellationToken);
+        List<ScannedDirectory> readRoots = _scannedBundleReader.ReadBundles(roots, progress, cancellationToken);
 
-        // A single chosen file is planned as if it were the only file in the directory that holds it.
-        ScannedDirectory directory;
-        if (File.Exists(fullPath))
-            directory = _directoryScanner.ScanSingleFile(new FileInfo(fullPath));
-        else if (Directory.Exists(fullPath))
-            directory = _directoryScanner.Scan(fullPath, cancellationToken);
-        else
-            throw CreateNotFoundException(fullPath);
-
-        ScannedDirectory readDirectory = _scannedBundleReader.ReadBundles(directory, progress, cancellationToken);
-        PlanDirectory(readDirectory, _rootRecognizers, ships, plan, cancellationToken);
+        foreach (ScannedDirectory root in readRoots)
+            PlanDirectory(root, _rootRecognizers, ships, plan, cancellationToken);
 
         // Every layout's mods go through these, in this order: the split needs every file to have a type, and the previews are only known to be without a mod once both
         //  have removed and added mods.
@@ -111,10 +119,73 @@ public sealed class ImportPlanner
         _invalidGameFileFilter.Filter(plan, cancellationToken);
         _mixedTypeModSplitter.Split(plan);
         _orphanPreviewReporter.Report(foundMods, plan);
-        _unusedFileFinder.Find(readDirectory, plan);
+        _unusedFileFinder.Find(readRoots, plan);
         FindShips(plan, ships);
         return plan.Build();
     }
+
+    // The directories, each scanned on its own, then the files grouped by the directory that holds them, as if they were the only files in it; each in path order.
+    // Paths are compared ignoring letter case, as Windows does.
+    private List<ScannedDirectory> ScanRoots(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+    {
+        IEnumerable<string> fullPathQuery =
+            from path in paths
+            select Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+
+        List<string> fullPaths = fullPathQuery.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        List<string> directoryPaths = [];
+        List<FileInfo> files = [];
+        foreach (string fullPath in fullPaths)
+        {
+            if (File.Exists(fullPath))
+                files.Add(new FileInfo(fullPath));
+            else if (Directory.Exists(fullPath))
+                directoryPaths.Add(fullPath);
+            else
+                throw CreateNotFoundException(fullPath);
+        }
+
+        IEnumerable<string> outerDirectoryQuery =
+            from directoryPath in directoryPaths
+            where !IsInAnyDirectory(directoryPath, directoryPaths)
+            select directoryPath;
+
+        IEnumerable<FileInfo> outerFileQuery =
+            from file in files
+            where !IsInAnyDirectory(file.FullName, directoryPaths)
+            select file;
+
+        List<string> outerDirectoryPaths = outerDirectoryQuery.ToList();
+        List<FileInfo> outerFiles = outerFileQuery.ToList();
+
+        IEnumerable<IGrouping<string, FileInfo>> fileGroupQuery = outerFiles.GroupBy(file => file.DirectoryName!, StringComparer.OrdinalIgnoreCase);
+
+        List<IGrouping<string, FileInfo>> fileGroups = fileGroupQuery.ToList();
+
+        outerDirectoryPaths.Sort(StringComparer.Ordinal);
+        fileGroups.Sort(CompareFileGroups);
+
+        List<ScannedDirectory> roots = [];
+        foreach (string directoryPath in outerDirectoryPaths)
+            roots.Add(_directoryScanner.Scan(directoryPath, cancellationToken));
+
+        foreach (IGrouping<string, FileInfo> fileGroup in fileGroups)
+            roots.Add(_directoryScanner.ScanFiles(fileGroup.ToList()));
+
+        return roots;
+
+        static int CompareFileGroups(IGrouping<string, FileInfo> first, IGrouping<string, FileInfo> second) =>
+            string.CompareOrdinal(first.Key, second.Key);
+    }
+
+    // Whether path lies inside one of the directories, not counting the directory at path itself.
+    private static bool IsInAnyDirectory(string path, IReadOnlyList<string> directoryPaths) =>
+        directoryPaths.Any(directoryPath => path.StartsWith(GetPrefix(directoryPath), StringComparison.OrdinalIgnoreCase));
+
+    // A drive's root keeps its separator when trimmed.
+    private static string GetPrefix(string directoryPath) =>
+        Path.EndsInDirectorySeparator(directoryPath) ? directoryPath : directoryPath + Path.DirectorySeparatorChar;
 
     // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its metadata file.
     // A skin none of whose bundles is named after a known skin is a story painting, which the user checks.

@@ -8,11 +8,11 @@ public static partial class DisplayableText
     public static class Import
     {
         public const string Intro = "The app reads what you give it, proposes the mods it finds, and you check them before anything is uploaded.";
-        public const string DropHere = "Drop a directory or a file here";
-        public const string DropHint = "A mod's directory, a directory full of mods, or a single bundle";
+        public const string DropHere = "Drop directories or files here";
+        public const string DropHint = "Mods' directories, a directory full of mods, or bundles";
         public const string DropCaption = "Import";
         public const string ChooseDirectory = "Choose a directory";
-        public const string ChooseFile = "Choose a file";
+        public const string ChooseFiles = "Choose files";
         public const string NotFound = "There is nothing at that place any more.";
         public const string NoShipList = "The ship and skin lists are not here yet: the import needs them to tell which files form one skin and which ship a mod is for. They come from the mod server once the app is connected to it.";
 
@@ -297,9 +297,17 @@ public static partial class DisplayableText
         /// <summary>
         /// While the chosen directory or file is read: "Reading D:\Mods\Belfast Maid…".
         /// </summary>
-        /// <param name="path">The chosen directory or file.</param>
+        /// <param name="path">The chosen directory or file, or <see cref="SeveralItems"/>.</param>
         public static string Reading(string path) =>
             $"Reading {path}…";
+
+        /// <summary>
+        /// Several chosen directories and files, in place of one's path: "D:\Mods (3 items)", or "3 items" when no directory holds them all.
+        /// </summary>
+        /// <param name="directory">The directory that holds them all, or null.</param>
+        /// <param name="count">How many were chosen.</param>
+        public static string SeveralItems(string? directory, int count) =>
+            directory is null ? $"{count} items" : $"{directory} ({count} items)";
 
         /// <summary>
         /// While the bundles of what is imported are read, under <see cref="Reading"/>: "Reading the bundles: 120 of 480".
@@ -310,7 +318,7 @@ public static partial class DisplayableText
         /// <summary>
         /// The chosen directory or file could not be read.
         /// </summary>
-        /// <param name="path">The chosen directory or file.</param>
+        /// <param name="path">The chosen directory or file, or <see cref="SeveralItems"/>.</param>
         public static string ReadFailed(string path) =>
             $"{path} could not be read.";
 
