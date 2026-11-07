@@ -178,7 +178,7 @@ public sealed class ModCatalogDatabaseTests
         int modCount;
         await using (ServiceProvider secondProvider = BuildProvider(databasePath))
         {
-            ModCatalogStore reopenedStore = secondProvider.GetRequiredService<ModCatalogStore>();
+            ModCatalogStoreSpy reopenedStore = new ModCatalogStoreSpy(secondProvider.GetRequiredService<ModCatalogDatabase>());
             modCount = await reopenedStore.CountModsAsync(cancellationToken);
             CatalogConnectionPool.Clear(secondProvider);
         }

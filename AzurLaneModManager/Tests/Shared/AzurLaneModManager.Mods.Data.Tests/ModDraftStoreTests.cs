@@ -31,7 +31,7 @@ public sealed class ModDraftStoreTests
     public async Task DoesNotShowUpAsAModInTheCatalog()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore catalogStore = fixture.ModCatalogStore;
+        ModCatalogStoreSpy catalogStore = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid draftId = Guid.NewGuid();
         await fixture.ModDraftStore.AddDraftAsync(new ModDraft { Id = draftId, Name = "Draft mod" }, cancellationToken);

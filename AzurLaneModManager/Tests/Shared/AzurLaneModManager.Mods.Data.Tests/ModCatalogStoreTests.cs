@@ -10,7 +10,7 @@ public sealed class ModCatalogStoreTests
     public async Task AddsAModWithItsFilesAndADefaultInstallState()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Mod newMod = new Mod
@@ -34,7 +34,7 @@ public sealed class ModCatalogStoreTests
     public async Task GetsAllModsOrderedByNameWithTheirFilesAndInstallState()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await store.AddModAsync(BuildMod("Zebra mod"), cancellationToken);
         await store.AddModAsync(BuildMod("Amagi mod"), cancellationToken);
@@ -52,7 +52,7 @@ public sealed class ModCatalogStoreTests
     public async Task OrdersModsByNameIgnoringLetterCase()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await store.AddModAsync(BuildMod("zebra mod"), cancellationToken);
         await store.AddModAsync(BuildMod("Belfast mod"), cancellationToken);
@@ -67,7 +67,7 @@ public sealed class ModCatalogStoreTests
     public async Task UpsertAddsAModWithANewId()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod newMod = BuildMod("New mod");
 
@@ -82,7 +82,7 @@ public sealed class ModCatalogStoreTests
     public async Task UpsertUpdatesAnExistingModsMetadataAndFilesButLeavesInstallStateAlone()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Guid keptFileId = Guid.NewGuid();
@@ -135,7 +135,7 @@ public sealed class ModCatalogStoreTests
     public async Task RemovesAModWithItsFilesAndInstallState()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Guid fileId = Guid.NewGuid();
@@ -171,7 +171,7 @@ public sealed class ModCatalogStoreTests
     public async Task SetsTheInstallStateOfAnExistingMod()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod mod = BuildMod("Mod with state");
         await store.AddModAsync(mod, cancellationToken);
@@ -199,7 +199,7 @@ public sealed class ModCatalogStoreTests
     public async Task FindsAFileByModIdAndFileId()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid modId = Guid.NewGuid();
         Guid fileId = Guid.NewGuid();
@@ -225,7 +225,7 @@ public sealed class ModCatalogStoreTests
     public async Task FindsAModByItsExactName()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod mod = BuildMod("Exact Name");
         await store.AddModAsync(mod, cancellationToken);
@@ -242,7 +242,7 @@ public sealed class ModCatalogStoreTests
     public async Task DoesNotMatchAnotherLetterCaseOfTheName()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await store.AddModAsync(BuildMod("Exact Name"), cancellationToken);
 
@@ -257,7 +257,7 @@ public sealed class ModCatalogStoreTests
     public async Task AddsAModWithItsUnusedFiles()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Mod newMod = BuildMod("Mod with notes");
         newMod.UnusedFiles = [BuildUnusedFile(Guid.NewGuid(), "notes/readme.txt")];
@@ -279,7 +279,7 @@ public sealed class ModCatalogStoreTests
     public async Task UpsertUpdatesAnExistingModsUnusedFiles()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid keptFileId = Guid.NewGuid();
         Guid removedFileId = Guid.NewGuid();
@@ -307,7 +307,7 @@ public sealed class ModCatalogStoreTests
     public async Task FindsAnUnusedFileByModIdAndFileIdUntilTheModIsRemoved()
     {
         await using ModCatalogFixture fixture = new ModCatalogFixture();
-        ModCatalogStore store = fixture.ModCatalogStore;
+        ModCatalogStoreSpy store = fixture.ModCatalogStore;
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         Guid fileId = Guid.NewGuid();
         Mod mod = BuildMod("Mod with notes");

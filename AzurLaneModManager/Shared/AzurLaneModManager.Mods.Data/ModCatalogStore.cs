@@ -8,8 +8,9 @@ namespace AzurLaneModManager.Mods.Data;
 /// Reads and writes the mod catalog.
 /// The database is created on first use (see <see cref="ModCatalogDatabase"/>).
 /// The drafts have their own store, <see cref="ModDraftStore"/>.
+/// Not sealed, so the tests can derive a spy from it with the lookups only they need.
 /// </summary>
-public sealed class ModCatalogStore
+public class ModCatalogStore
 {
     private readonly ModCatalogDatabase _database;
 
@@ -41,13 +42,6 @@ public sealed class ModCatalogStore
         return mods;
     }
 
-    public async Task<int> CountModsAsync(CancellationToken cancellationToken = default)
-    {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
-
-        return await database.Mods.CountAsync(cancellationToken);
-    }
-
     /// <summary>
     /// One mod with its files, unused files and install state, or null when there is no mod with that id.
     /// </summary>
@@ -64,38 +58,6 @@ public sealed class ModCatalogStore
                 .AsNoTracking()
             where mod.Id == modId
             select mod;
-
-        return await query.FirstOrDefaultAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// One file of a mod, or null when the mod has no file with that id.
-    /// </summary>
-    public async Task<ModFile?> FindFileAsync(Guid modId, Guid fileId, CancellationToken cancellationToken = default)
-    {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
-
-        IQueryable<ModFile> query =
-            from file in database.ModFiles.AsNoTracking()
-            where file.ModId == modId
-            where file.Id == fileId
-            select file;
-
-        return await query.FirstOrDefaultAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// One unused file of a mod, or null when the mod has no unused file with that id.
-    /// </summary>
-    public async Task<ModUnusedFile?> FindUnusedFileAsync(Guid modId, Guid fileId, CancellationToken cancellationToken = default)
-    {
-        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
-
-        IQueryable<ModUnusedFile> query =
-            from file in database.ModUnusedFiles.AsNoTracking()
-            where file.ModId == modId
-            where file.Id == fileId
-            select file;
 
         return await query.FirstOrDefaultAsync(cancellationToken);
     }

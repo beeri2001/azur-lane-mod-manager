@@ -9,8 +9,9 @@ namespace AzurLaneModManager.Mods.MetadataFiles;
 /// Reads a mod's metadata file (<see cref="ModMetadataFile"/>) and checks it against the directory it lies in: a known format version, a placement within its
 ///  limits, game paths that are game paths, each listed once, each file there with the size and the hash the file says, and the named preview there.
 /// The details themselves are checked by the import review, as any proposed mod's are.
+/// Not sealed, so the tests can derive a spy from it with the checks only they need.
 /// </summary>
-public sealed class ModMetadataFileReader
+public class ModMetadataFileReader
 {
     private const int HashBufferSize = 81920;
     private const string VersionPropertyName = "formatVersion";
@@ -21,12 +22,6 @@ public sealed class ModMetadataFileReader
     {
         _modDirectoryLayout = modDirectoryLayout;
     }
-
-    /// <summary>
-    /// Whether <paramref name="directory"/> holds a metadata file, that is, whether it is a mod in the suite's own format.
-    /// </summary>
-    public bool HasMetadataFile(string directory) =>
-        File.Exists(Path.Combine(directory, ModMetadataFile.FileName));
 
     /// <summary>
     /// Read the metadata file in <paramref name="modDirectory"/> and check the directory against it.

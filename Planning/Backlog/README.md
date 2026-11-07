@@ -12,7 +12,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open: a fresh import through the desktop app (2026-11-07) led to three naming changes the same day: a default skin's mod is named "<ship> - Default", a mod directory packed with its pictures (an inner `mod` directory) is named after the outer one, and mods named after their ship alone get their skin's name when it would clash |
-| [Review the whole project](review-the-whole-project.md) | Open: go through every project for workarounds, rarely used services and unused code; not planned yet |
+| [Review the whole project](review-the-whole-project.md) | Open: go through every project for workarounds, rarely used services and unused code; unused code done (2026-11-07), methods only the tests used moved to spies in the tests |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |

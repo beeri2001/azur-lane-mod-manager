@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Mods.Previews;
+using AzurLaneModManager.Mods.Tests.Support;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;
@@ -12,7 +13,7 @@ public sealed class ModMetadataFileTests
 
     private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
     private readonly ModMetadataFileWriter _writer = new ModMetadataFileWriter();
-    private readonly ModMetadataFileReader _reader = new ModMetadataFileReader(new ModDirectoryLayout());
+    private readonly ModMetadataFileReaderSpy _reader = new ModMetadataFileReaderSpy(new ModDirectoryLayout());
 
     [Fact]
     public async Task AWrittenFileIsReadBackWithEverythingItHolds()
