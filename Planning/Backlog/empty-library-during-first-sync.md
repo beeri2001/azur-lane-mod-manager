@@ -1,6 +1,7 @@
 # Empty library during a long first sync
 
-- **Status:** Decided (2026-09-26): stays as it is for now; the central progress service is the real fix
+- **Status:** Decided (2026-09-26): stays as it is; the floating progress window of the UI redesign (2026-10-13) shows
+  the sync's progress meanwhile
 - **Origin:** user, 2026-09-25 ("not right now, not yet sure how we would like to design that")
 - **Related:** [central-progress-service.md](central-progress-service.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [reload-library-after-sync.md](reload-library-after-sync.md)
 

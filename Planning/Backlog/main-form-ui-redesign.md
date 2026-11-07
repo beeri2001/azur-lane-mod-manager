@@ -1,6 +1,6 @@
 # Main form / general UI redesign
 
-- **Status:** Designed (2026-10-08, mockups agreed with the user; the mod details page 2026-10-09); the mobile app's part is built on `feature/mobile-ui-redesign` and done (2026-10-13). What is left are items of their own: the preview position editor in the desktop app ([preview-image-display-settings.md](preview-image-display-settings.md)) and the text review ([review-all-texts.md](review-all-texts.md))
+- **Status:** Done: designed 2026-10-08 (mockups agreed with the user; the mod details page 2026-10-09), the mobile app's part built on `feature/mobile-ui-redesign` and done 2026-10-13. What was left became items of their own: the preview position editor in the desktop app ([preview-image-display-settings.md](preview-image-display-settings.md), done 2026-10-20) and the text review ([review-all-texts.md](review-all-texts.md), open)
 - **Origin:** user, 2026-09-25
 - **Related:** [shizuku-form-opening-redesign.md](shizuku-form-opening-redesign.md), [open-azur-lane-button.md](open-azur-lane-button.md), [central-progress-service.md](central-progress-service.md), [review-all-texts.md](review-all-texts.md), [empty-library-during-first-sync.md](empty-library-during-first-sync.md), [mod-card-size-setting.md](mod-card-size-setting.md), [mobile-app-ui.md](../mobile-app-ui.md)
 

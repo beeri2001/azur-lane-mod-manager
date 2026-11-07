@@ -1,7 +1,8 @@
 # Central progress service (sync progress, later shared with the desktop app)
 
-- **Status:** Built (2026-10-07): the service, the UI throttle, and the sync, installs and the check reporting to it;
-  no page shows the progress yet, that comes with the UI redesign
+- **Status:** Done: the service, the UI throttle, and the sync, installs and the check reporting to it, built
+  2026-10-07; the floating progress window shows it in the mobile app since the UI redesign (2026-10-13), and in the
+  desktop app, where the import's uploads report to it, since 2026-10-18
 - **Origin:** user, 2026-09-25
 - **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md), [empty-library-during-first-sync.md](empty-library-during-first-sync.md), [mobile-api-contract.md](../mobile-api-contract.md)
 

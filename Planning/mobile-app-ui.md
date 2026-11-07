@@ -68,7 +68,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
    page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs
    again), and cards show the mod's real preview image once it is on the phone (the letter placeholder until then, and
-   for mods without a preview). Not built yet: tapping into a mod, a refresh on the library page itself.
+   for mods without a preview). Not built then: tapping into a mod (it opens the mod details page since the UI redesign, 2026-10-13); still not built: a refresh on the library page itself.
    **Filters (built 2026-09-25, user's request):** a search box (broad since 2026-09-26: every word typed must appear
    somewhere in the mod's name, ship, category, subcategory, description, authors, tags or file names; case, accents and
    word order do not matter, and there is no ranking, see `ModSearch` in Mods) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
@@ -145,7 +145,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    a Theme section with three choices: "Follow phone" (the default), "Light" and "Dark". The choice applies at once,
    is remembered (`Setting.Theme`, through the settings store) and is applied again at startup (`ThemeService`, which sets
    `Application.UserAppTheme`). While the choice is "Follow phone", the app changes with the phone's theme even
-   while it is open. The rest of this screen (Shizuku link, Api reconnect, cache clear) is not built yet.
+   while it is open. The rest of this screen was not built then: the Shizuku link and the mod server's address came on 2026-10-13 (below); a cache clear is still not built.
    **Since 2026-10-13** (the home page of the UI redesign, [main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)):
    the screen opens from a gear in the home page's navigation bar, and the "Server address" entry moved here from the
    home page, as a plain button under "Connections". The Shizuku form opens from the home page's Shizuku card, and
