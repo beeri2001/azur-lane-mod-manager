@@ -1,8 +1,8 @@
 # Problems found importing real downloaded mods
 
 - **Status:** Open; goal is importing real downloaded mods out of the box, no manual massaging first. Points 1 and 2
-  are decided (2026-10-28); a fresh import through the desktop app (2026-11-07, point 3) found one change to make (a
-  default skin's mod named "<ship> - Default") and two naming questions that are not decided
+  are decided (2026-10-28); a fresh import through the desktop app (2026-11-07, point 3) found one change, made the same
+  day (a default skin's mod named "<ship> - Default"), and two naming questions that are not decided
 - **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
   ("we would like to be able to import these out-of-the-box eventually")
 - **Related:** [pc-mod-library-and-api-import.md] (memory), the importer ([../importer.md](../importer.md); the old
@@ -70,9 +70,11 @@ dropped on the import page. The plans matched the earlier run; the review showed
 
 - **As designed:** a mod directory holding a bundle of another skin (such as a `botelan` among `bote` bundles) is
   invalid (`FilesOfOtherSkin`) until the stray file is removed from the directory.
-- **To do (user, 2026-11-07): a mod named for a default skin says so.** A mod named from the ship list (`BundleGrouper`,
+- **Done (user, 2026-11-07): a mod named for a default skin says so.** A mod named from the ship list (`BundleGrouper`,
   for the mods split from a dump) gets "<ship> - Default" for the ship's default skin, as another skin gets
-  "<ship> - <skin>", instead of the ship's name alone. A retrofit keeps its own name, which says "(Retrofit)".
+  "<ship> - <skin>", instead of the ship's name alone. A retrofit keeps its own name, which says "(Retrofit)". An
+  image named after the ship alone still goes to that mod (`SplitModImageMatcher` compares names without a trailing
+  "Default").
 - **Open: a mod directory with a generic name.** When a mod directory is an inner `mod` (or `Mod`) directory, next to
   only images, the mod is called "mod", and two such mods in one import block each other as "name used twice". Taking
   the parent directory's name for such a directory is not decided.

@@ -12,13 +12,16 @@ namespace AzurLaneModManager.Importing.Readers;
 ///  (<see cref="BundleGrouper.GetSkinModNames"/>) and their painting keys: the longest of them it starts with decides.
 /// Packs name a skin's image after either ("Vicksburg Default.png", "u31_2.png").
 /// The image belongs to the split mod of that name, as long as all that follows the name is "Default", a number and a "p" (of a small copy), each optional.
+/// So a name is compared without the "Default" it ends with: a default skin's mod ("Vicksburg - Default") goes by its ship's name too ("Vicksburg.png").
 /// It belongs to none when the name is that of a skin the dump does not hold, or one several split mods share, or when another word follows it: packs often name a skin's
 ///  image after a word of their own ("Summer", "Bunny"), which says nothing of which skin it is.
 /// The caller chooses the preview among the images of one mod.
 /// </summary>
 internal sealed class SplitModImageMatcher
 {
-    private static readonly Regex RestOfImageNamePattern = new Regex("^(default)?[0-9]*p?$", RegexOptions.CultureInvariant);
+    private const string DefaultWord = "default";
+
+    private static readonly Regex RestOfImageNamePattern = new Regex($"^({DefaultWord})?[0-9]*p?$", RegexOptions.CultureInvariant);
 
     private readonly BundleGrouper _bundleGrouper;
 
@@ -36,7 +39,7 @@ internal sealed class SplitModImageMatcher
         IEnumerable<IGrouping<string, string>> splitModQuery =
             from splitMod in namesByKey
             from name in new[] { splitMod.Value, splitMod.Key }
-            let comparedName = GetComparedName(name)
+            let comparedName = GetComparedModName(name)
             where comparedName.Length > 0
             group splitMod.Key by comparedName;
 
@@ -49,7 +52,7 @@ internal sealed class SplitModImageMatcher
 
         IEnumerable<string> knownNameQuery =
             from name in _bundleGrouper.GetSkinModNames(ships).Concat(paintingKeyQuery)
-            let comparedName = GetComparedName(name)
+            let comparedName = GetComparedModName(name)
             where comparedName.Length > 0
             select comparedName;
 
@@ -86,6 +89,14 @@ internal sealed class SplitModImageMatcher
             return null;
 
         return keys.Count == 1 ? keys[0] : null;
+    }
+
+    // A mod's name or key as compared, without the "Default" an image's name may have after it anyway.
+    private static string GetComparedModName(string name)
+    {
+        string comparedName = GetComparedName(name);
+
+        return comparedName.EndsWith(DefaultWord, StringComparison.Ordinal) ? comparedName[..^DefaultWord.Length] : comparedName;
     }
 
     private static string GetComparedName(string name) =>

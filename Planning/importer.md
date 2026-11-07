@@ -47,8 +47,8 @@ images:
    for later ([mod-groups.md](Backlog/mod-groups.md)).
 2. **Dumps are split per ship**: bundles are grouped by the skin they belong to (see "Bundle names" below), one proposed mod per
    group, marked for review because the split and the name are worked out from the bundles' names. The mod is named after
-   its ship and skin (user, 2026-11-05), such as `Takao - School Romanza`; a default or retrofit skin's own name already says
-   the ship (`Takao`, `Takao (Retrofit)`). A skin the ships know no name of keeps its code after its ship (`Takao - gaoxiong_9`),
+   its ship and skin (user, 2026-11-05), such as `Takao - School Romanza`; a default skin is `Takao - Default` (user,
+   2026-11-07), and a retrofit's own name already says the ship (`Takao (Retrofit)`). A skin the ships know no name of keeps its code after its ship (`Takao - gaoxiong_9`),
    and what is no known ship's skin keeps its code (`bg_10`, a story character).
 3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
    any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
@@ -198,7 +198,8 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
   2026-11-06, [split-mod-previews-from-image-names.md](Backlog/split-mod-previews-from-image-names.md)): names compared
   on their letters and digits only, ignoring case; of the split mods' names and keys, and the names every skin of the
   game gets as a mod and their painting keys ("Vicksburg Default.png", "u31_2.png"), the longest the image's name
-  starts with decides, and only "Default", a number and a `p` may follow it. The image goes to none when that name is a
+  starts with decides, and only "Default", a number and a `p` may follow it. So a name is compared without the "Default"
+  it ends with: the default skin's mod (`Vicksburg - Default`) goes by its ship's name too ("Vicksburg.png"). The image goes to none when that name is a
   skin the dump does not hold or one several split mods share, or when another word follows it: packs name images after
   words of their own ("Spring", "Bunny"), which do not say which skin they show. The images of no split mod stay only
   left out. A mod without any image gets a preview

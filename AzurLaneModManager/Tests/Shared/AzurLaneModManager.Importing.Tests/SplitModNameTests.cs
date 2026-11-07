@@ -46,9 +46,9 @@ public sealed class SplitModNameTests
     [InlineData("gaoxiong_2_tex", "Takao - School Romanza?")]
     [InlineData("gaoxiong_h_tex", "Takao - White Oath")]
     [InlineData("gaoxiong_3_tex", "Takao - 和名の着せ替え")]
-    [InlineData("gaoxiong_tex", "Takao")]
+    [InlineData("gaoxiong_tex", "Takao - Default")]
     [InlineData("gaoxiong_g_tex", "Takao (Retrofit)")]
-    [InlineData("dahe_tex", "大和")]
+    [InlineData("dahe_tex", "大和 - Default")]
     [InlineData("dahe_2_tex", "大和 - 夏の大和")]
     public void ASplitModIsNamedAfterItsShipAndSkin(string bundleName, string expectedName) =>
         Assert.Contains(expectedName, PlanDumpWith(bundleName));

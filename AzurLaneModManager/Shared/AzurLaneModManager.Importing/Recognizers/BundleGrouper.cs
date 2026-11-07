@@ -16,6 +16,7 @@ namespace AzurLaneModManager.Importing.Recognizers;
 internal sealed class BundleGrouper
 {
     private const string ShipAndSkinSeparator = " - ";
+    private const string DefaultSkinName = "Default";
 
     private readonly BundleNameParser _bundleNameParser;
     private readonly PaintingGroupFinder _paintingGroupFinder;
@@ -46,7 +47,8 @@ internal sealed class BundleGrouper
 
     /// <summary>
     /// The name of the mod of <paramref name="group"/> (<see cref="Group"/>): its ship and skin, such as "Takao - School Romanza".
-    /// A default or retrofit skin's own name already says the ship, so it is that name alone.
+    /// A default skin is "Default" after its ship, such as "Takao - Default" (user, 2026-11-07).
+    /// A retrofit's own name already says the ship and that it is the retrofit, so it is that name alone.
     /// A skin the ships know no name of, or do not know yet, keeps its code after its ship.
     /// A group that is no known ship's skin keeps its code.
     /// </summary>
@@ -120,11 +122,14 @@ internal sealed class BundleGrouper
     // A skin without a name keeps its key after its ship's name.
     private static string GetSkinModName(string shipName, ShipSkin skin, string key)
     {
+        if (skin.Kind == ShipSkinKind.Default)
+            return $"{shipName}{ShipAndSkinSeparator}{DefaultSkinName}";
+
         string? skinName = skin.EnglishName ?? skin.JapaneseName;
         if (skinName is null)
             return $"{shipName}{ShipAndSkinSeparator}{key}";
 
-        return skin.Kind is ShipSkinKind.Default or ShipSkinKind.Retrofit
+        return skin.Kind == ShipSkinKind.Retrofit
             ? skinName
             : $"{shipName}{ShipAndSkinSeparator}{skinName}";
     }

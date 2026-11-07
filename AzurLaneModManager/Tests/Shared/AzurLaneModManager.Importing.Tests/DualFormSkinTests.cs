@@ -66,7 +66,7 @@ public sealed class DualFormSkinTests
 
         List<ProposedMod> mods = Plan(tree).Mods.OrderBy(mod => mod.ModDraft.Name).ToList();
 
-        Assert.Equal(["Sovetsky Soyuz - Skyfall Agent", "Sovetsky Soyuz - Stringed Interrogation", "Takao"], mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal(["Sovetsky Soyuz - Skyfall Agent", "Sovetsky Soyuz - Stringed Interrogation", "Takao - Default"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([1, 2, 1], mods.Select(mod => mod.Files.Count));
     }
 
