@@ -287,7 +287,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       choosing a loose bundle's game directory, "Mark all as checked", leaving a mod out, and a name used twice.
       Changed 2026-10-22 (user): the planner reads every bundle while the start page shows a count under "Reading …"
       ("Reading the bundles: 120 of 480"), and each file goes to the game path its bundle names, so the game directory
-      choice is gone. A file line says "named '…' on this PC" in the warning colour when its name or directory says
+      choice is gone. Since 2026-11-07 a Cancel beside the reading, lined up with the drop area's right edge, stops it
+      ("Cancelling…" in the place of the bundles' count, and Cancel disabled, until it has stopped), and the start shows
+      again without a review
+      ([cancel-reading-an-import.md](Backlog/cancel-reading-an-import.md)). A file line says "named '…' on this PC" in the warning colour when its name or directory says
       another game path. A file that is not a usable bundle is left out of its mod and listed under what was left out,
       with the reason; the mod needs "Approved" first, and its problem box says how many files were left out
       ([game-file-from-bundle-contents.md](Backlog/game-file-from-bundle-contents.md)).

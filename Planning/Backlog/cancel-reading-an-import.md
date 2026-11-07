@@ -1,6 +1,6 @@
 # Cancel the import while it reads what was chosen
 
-- **Status:** Open
+- **Status:** Done (2026-11-07): a Cancel beside the reading stops it, and the start shows again
 - **Origin:** user, 2026-11-07, while importing real mods through the desktop app: too much was dropped by accident,
   and the reading could not be stopped
 - **Related:** [../desktop-app.md](../desktop-app.md), [../importer.md](../importer.md),
@@ -16,5 +16,13 @@ it there.
 
 - `ImportPlanner.Plan` already takes a `CancellationToken` and stops with an `OperationCanceledException`;
   `ImportViewModel.ImportAsync` passes none (`_importPlanner.Plan(paths, ships, progress)`).
-- Left: a Cancel button on the reading's progress, the token from it, and the page back to its start when it is
-  cancelled, without an error.
+
+## Done (2026-11-07)
+
+- `ImportViewModel` passes the planner the token of a `CancellationTokenSource` per reading; `CancelReadingCommand`
+  cancels it. A cancelled reading (and a plan finished just as Cancel was pressed) opens no review and shows no problem.
+- The import page has Cancel at the right of the reading, lined up with the drop area's right edge (user), and
+  "Cancelling…" in the place of the bundles' count once it is pressed, so the texts keep their two lines, until the
+  reading has stopped (user); Cancel is dimmed and disabled meanwhile (user). `IsCancellingReading` reads the token
+  source's state.
+- Checked in the desktop app by the user: a large drop cancelled while its bundles were read, and an import after it.

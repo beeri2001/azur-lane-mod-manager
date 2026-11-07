@@ -12,7 +12,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open: a fresh import through the desktop app (2026-11-07) found two naming questions (a mod directory called `mod`; two different mods given one name in one import); a default skin's mod is named "<ship> - Default" since the same day |
-| [Cancel the import while it reads what was chosen](cancel-reading-an-import.md) | Open: the reading has no Cancel; the planner already takes a cancellation token, the import page passes none |
 | [Review the whole project](review-the-whole-project.md) | Open: go through every project for workarounds, rarely used services and unused code; not planned yet |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
@@ -38,6 +37,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Cancel the import while it reads what was chosen](cancel-reading-an-import.md) | Done (2026-11-07): a Cancel beside the reading stops it, and the start shows again |
 | [Dropping several directories or files on the import page imports them all](import-several-dropped-items.md) | Done (2026-11-07): everything dropped, or several files chosen, is read into one review |
 | ["Azur Lane is running" while only a background process of it exists](game-running-check-background-process.md) | Done (2026-11-07): a game process without activities (started by Android in the background) no longer counts as running; checked on MuMu and a Samsung phone (Android 16), whose dump needed a reader fix |
 | [Tell the apps about mod changes the way the ship list's are told](announce-mod-changes-like-resources.md) | Not planned (2026-11-07): the sync button brings the mod server's changes |

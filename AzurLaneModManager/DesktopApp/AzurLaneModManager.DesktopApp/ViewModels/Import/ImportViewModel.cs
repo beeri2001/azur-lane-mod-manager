@@ -48,6 +48,8 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _readingProgressText;
+    // Cancels the reading under way; null while nothing is read.
+    private CancellationTokenSource? _readingCancellation;
     private string? _problem;
     // A review that was ready while another section showed; it opens when the import shows again.
     private bool _isReviewWaiting;
@@ -85,6 +87,16 @@ public sealed class ImportViewModel : ViewModelBase
     }
 
     public bool HasReadingProgress => _readingProgressText is not null;
+
+    /// <summary>
+    /// Whether Cancel was pressed and the reading has not stopped yet.
+    /// </summary>
+    public bool IsCancellingReading => _readingCancellation is not null && _readingCancellation.IsCancellationRequested;
+
+    /// <summary>
+    /// Whether Cancel can be pressed: not once it was.
+    /// </summary>
+    public bool CanCancelReading => !IsCancellingReading;
 
     /// <summary>
     /// Why the last choice could not be read, or null.
@@ -164,6 +176,11 @@ public sealed class ImportViewModel : ViewModelBase
     public ICommand ChooseFilesCommand { get; }
 
     /// <summary>
+    /// Stop the reading under way; the start shows again, without a review.
+    /// </summary>
+    public ICommand CancelReadingCommand { get; }
+
+    /// <summary>
     /// <see cref="OpenWaitingReviewAsync"/>, for when the import's start shows.
     /// </summary>
     public ICommand OpenWaitingReviewCommand { get; }
@@ -214,6 +231,7 @@ public sealed class ImportViewModel : ViewModelBase
 
         ChooseDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseDirectory, ImportChosenDirectoryAsync);
         ChooseFilesCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseFiles, ImportChosenFilesAsync);
+        CancelReadingCommand = CreateCommand(DisplayableText.Actions.Import.CancelReading, CancelReading);
         OpenWaitingReviewCommand = CreateAsyncCommand(DisplayableText.Actions.Import.OpenReview, OpenWaitingReviewAsync);
         LoadFailedUploadsCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ReadFailedUploads, LoadFailedUploadsAsync);
         CheckAgainCommand = CreateAsyncCommand(DisplayableText.Actions.Import.CheckFailedUploadsAgain, CheckAgainAsync);
@@ -249,6 +267,8 @@ public sealed class ImportViewModel : ViewModelBase
 
         ReadingText = DisplayableText.Import.Reading(source);
         Problem = null;
+        using CancellationTokenSource readingCancellation = new CancellationTokenSource();
+        _readingCancellation = readingCancellation;
         try
         {
             // The plan depends on the game's ships: they are read again first when the mod server holds another version, and there is no import before it has sent them.
@@ -261,12 +281,18 @@ public sealed class ImportViewModel : ViewModelBase
             }
 
             Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, ships, progress));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, ships, progress, readingCancellation.Token));
+            // A Cancel that came just as the reading ended drops its plan too.
+            readingCancellation.Token.ThrowIfCancellationRequested();
 
             _importReviewViewModel.Show(source, rootPath, plan);
             _isReviewWaiting = true;
             if (_sectionNavigator.CurrentSection == DesktopSection.Import)
                 await OpenWaitingReviewAsync();
+        }
+        catch (OperationCanceledException) when (readingCancellation.IsCancellationRequested)
+        {
+            // Cancelled by the user: the start shows again, as before the choice.
         }
         catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
         {
@@ -278,6 +304,9 @@ public sealed class ImportViewModel : ViewModelBase
         }
         finally
         {
+            _readingCancellation = null;
+            OnPropertyChanged(nameof(IsCancellingReading));
+            OnPropertyChanged(nameof(CanCancelReading));
             ReadingText = null;
             ReadingProgressText = null;
         }
@@ -295,6 +324,16 @@ public sealed class ImportViewModel : ViewModelBase
 
         _isReviewWaiting = false;
         await _navigationService.PushAsync<ImportReviewViewModel>();
+    }
+
+    private void CancelReading()
+    {
+        if (_readingCancellation is null)
+            return;
+
+        _readingCancellation.Cancel();
+        OnPropertyChanged(nameof(IsCancellingReading));
+        OnPropertyChanged(nameof(CanCancelReading));
     }
 
     // A report handed on after the reading ended is dropped, and so is one for a choice without bundles.

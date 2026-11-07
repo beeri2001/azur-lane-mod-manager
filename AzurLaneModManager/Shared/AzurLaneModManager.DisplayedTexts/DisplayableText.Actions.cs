@@ -114,6 +114,7 @@ public static partial class DisplayableText
         {
             public const string ChooseDirectory = "Choosing a directory to import";
             public const string ChooseFiles = "Choosing files to import";
+            public const string CancelReading = "Cancelling the reading of an import";
             public const string OpenReview = "Opening the import review";
             public const string ReadFailedUploads = "Reading the mods that were not uploaded";
             public const string CheckFailedUploadsAgain = "Checking the mods that were not uploaded again";

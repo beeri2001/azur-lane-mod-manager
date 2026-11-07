@@ -316,6 +316,11 @@ public static partial class DisplayableText
             $"Reading the bundles: {readCount} of {count}";
 
         /// <summary>
+        /// In the place of <see cref="ReadingBundles"/>, once Cancel is pressed, until the reading has stopped.
+        /// </summary>
+        public const string CancellingReading = "Cancelling…";
+
+        /// <summary>
         /// The chosen directory or file could not be read.
         /// </summary>
         /// <param name="path">The chosen directory or file, or <see cref="SeveralItems"/>.</param>

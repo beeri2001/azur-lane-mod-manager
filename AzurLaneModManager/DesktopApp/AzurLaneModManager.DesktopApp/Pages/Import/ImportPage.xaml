@@ -204,22 +204,61 @@
         <VerticalStackLayout Grid.Row="2"
                              Spacing="8">
             <!--#region Reading and problems -->
-            <HorizontalStackLayout Spacing="10"
-                                   IsVisible="{Binding IsReading}">
+            <!-- Cancel lines up with the drop area's right edge. -->
+            <Grid ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="10"
+                  IsVisible="{Binding IsReading}">
                 <ActivityIndicator IsRunning="{Binding IsReading}"
                                    WidthRequest="18"
                                    HeightRequest="18"
                                    Color="{x:Static theme:AppColors.AccentAction}" />
-                <VerticalStackLayout Spacing="2"
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="2"
                                      VerticalOptions="Center">
                     <Label Text="{Binding ReadingText}"
                            FontSize="14" />
                     <Label Text="{Binding ReadingProgressText}"
                            FontSize="13"
                            TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
-                           IsVisible="{Binding HasReadingProgress}" />
+                           IsVisible="{Binding HasReadingProgress}">
+                        <!-- "Cancelling…" takes the progress's line, so the texts keep their height. -->
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsCancellingReading}"
+                                         Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="{x:Static texts:DisplayableText+Import.CancellingReading}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
+                           IsVisible="{Binding IsCancellingReading}" />
                 </VerticalStackLayout>
-            </HorizontalStackLayout>
+                <Border Grid.Column="2"
+                        Style="{StaticResource ChooseButton}"
+                        HeightRequest="32"
+                        Padding="14,0"
+                        VerticalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}"
+                        IsEnabled="{Binding CanCancelReading}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding CanCancelReading}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelReadingCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static texts:DisplayableText+Common.Cancel}"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                           VerticalOptions="Center" />
+                </Border>
+            </Grid>
             <HorizontalStackLayout Spacing="10"
                                    IsVisible="{Binding HasProblem}">
                 <BoxView WidthRequest="10"
