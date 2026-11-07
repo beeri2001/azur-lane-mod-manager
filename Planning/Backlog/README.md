@@ -11,7 +11,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open: the old points are decided (2026-10-28: variants stay separate mods, only "installed" is tracked); left is a fresh import of real mods with today's importer |
+| [Problems found importing real downloaded mods](importer-real-world-problems.md) | Open: a fresh import through the desktop app (2026-11-07) found a change to make, a default skin's mod named "<ship> - Default", and two naming questions (a mod directory called `mod`; two different mods given one name in one import) |
+| [Cancel the import while it reads what was chosen](cancel-reading-an-import.md) | Open: the reading has no Cancel; the planner already takes a cancellation token, the import page passes none |
 | [Review the whole project](review-the-whole-project.md) | Open: go through every project for workarounds, rarely used services and unused code; not planned yet |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
