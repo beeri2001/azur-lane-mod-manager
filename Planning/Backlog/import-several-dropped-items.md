@@ -25,7 +25,10 @@ a word.
 
 - **One review over everything dropped.**
 - **Files from one directory are planned together**, as if they were the only files in it, as one chosen file was
-  before; each directory is planned on its own.
+  before. At first each directory was planned on its own; since the check in the app the directories of one directory
+  are planned with its files, as that directory with only them in it: dropping everything in a mod's directory (its
+  game directories and images) split its skins per game directory and left its images out, where dropping the
+  directory itself gave one mod per skin. A directory dropped alone in its directory is still planned as itself.
 - **The review's title** is the directory that holds all of them, with how many there were ("D:\Mods (3 items)"); what
   was left out is listed within that directory.
 - **"Choose files"** picks several files too, into the same review; Windows' directory picker picks only one.

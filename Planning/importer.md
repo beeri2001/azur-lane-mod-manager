@@ -247,9 +247,10 @@ in with the functionality make it hard to read what each part does):
 
 The services (the scanner, the recognizers, `ModDirectoryReader`) are instances; `ImportPlanner` creates them and
 passes each what it needs. Chosen files go through the same recognizers, as the only files of the directory
-that holds them. Several directories and files chosen together (dropped on the import page) give one plan: each
-directory is planned on its own, the files of one directory together, a path inside another chosen directory is part
-of it, and the bundles of all of them are counted as one. The directory the planner is pointed at is planned without the directory-without-bundles
+that holds them. Several directories and files chosen together (dropped on the import page) give one plan: the items
+of one directory are planned as that directory with only them in it, so everything dropped from a directory gives
+that directory's plan (user, 2026-11-07); a directory chosen alone in its directory is planned as itself; a path
+inside another chosen directory is part of it; and the bundles of all of them are counted as one. The directory the planner is pointed at is planned without the directory-without-bundles
 recognizer, so it never gets that issue itself.
 
 ## The review (2026-10-17)

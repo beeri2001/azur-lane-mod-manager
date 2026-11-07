@@ -89,7 +89,8 @@ public sealed class ImportPlanner
     /// <summary>
     /// Plans the import of the directories and files at <paramref name="paths"/> as one, as
     ///  <see cref="Plan(string, ShipIndex, IProgress{ImportPlanningProgress}?, CancellationToken)"/> plans one of them, with one count of the bundles of all of them.
-    /// Each directory is planned on its own, and the files of one directory together, as if they were the only files in it.
+    /// The paths in one directory are planned together, as that directory with only them in it, so everything chosen in a directory gives that directory's plan; a
+    ///  directory chosen alone in its directory is planned as itself.
     /// A path inside a directory that is also in <paramref name="paths"/> is part of that directory, and is not planned again.
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="paths"/> or <paramref name="ships"/> is empty.</exception>
@@ -124,7 +125,8 @@ public sealed class ImportPlanner
         return plan.Build();
     }
 
-    // The directories, each scanned on its own, then the files grouped by the directory that holds them, as if they were the only files in it; each in path order.
+    // A path inside another chosen directory is part of it; the others are grouped by the directory that holds them, in path order.
+    // A directory chosen alone in its directory is scanned as itself; any other group as the directory that holds it, with only the chosen items in it.
     // Paths are compared ignoring letter case, as Windows does.
     private List<ScannedDirectory> ScanRoots(IReadOnlyList<string> paths, CancellationToken cancellationToken)
     {
@@ -134,50 +136,56 @@ public sealed class ImportPlanner
 
         List<string> fullPaths = fullPathQuery.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-        List<string> directoryPaths = [];
-        List<FileInfo> files = [];
+        List<FileSystemInfo> items = [];
         foreach (string fullPath in fullPaths)
         {
             if (File.Exists(fullPath))
-                files.Add(new FileInfo(fullPath));
+                items.Add(new FileInfo(fullPath));
             else if (Directory.Exists(fullPath))
-                directoryPaths.Add(fullPath);
+                items.Add(new DirectoryInfo(fullPath));
             else
                 throw CreateNotFoundException(fullPath);
         }
 
-        IEnumerable<string> outerDirectoryQuery =
-            from directoryPath in directoryPaths
-            where !IsInAnyDirectory(directoryPath, directoryPaths)
-            select directoryPath;
+        IEnumerable<string> directoryPathQuery =
+            from item in items
+            where item is DirectoryInfo
+            select item.FullName;
 
-        IEnumerable<FileInfo> outerFileQuery =
-            from file in files
-            where !IsInAnyDirectory(file.FullName, directoryPaths)
-            select file;
+        List<string> directoryPaths = directoryPathQuery.ToList();
 
-        List<string> outerDirectoryPaths = outerDirectoryQuery.ToList();
-        List<FileInfo> outerFiles = outerFileQuery.ToList();
+        IEnumerable<FileSystemInfo> outerItemQuery =
+            from item in items
+            where !IsInAnyDirectory(item.FullName, directoryPaths)
+            select item;
 
-        IEnumerable<IGrouping<string, FileInfo>> fileGroupQuery = outerFiles.GroupBy(file => file.DirectoryName!, StringComparer.OrdinalIgnoreCase);
+        List<FileSystemInfo> outerItems = outerItemQuery.ToList();
 
-        List<IGrouping<string, FileInfo>> fileGroups = fileGroupQuery.ToList();
+        IEnumerable<IGrouping<string, FileSystemInfo>> groupQuery = outerItems.GroupBy(GetHoldingDirectoryPath, StringComparer.OrdinalIgnoreCase);
 
-        outerDirectoryPaths.Sort(StringComparer.Ordinal);
-        fileGroups.Sort(CompareFileGroups);
+        List<IGrouping<string, FileSystemInfo>> groups = groupQuery.ToList();
+
+        groups.Sort(CompareGroups);
 
         List<ScannedDirectory> roots = [];
-        foreach (string directoryPath in outerDirectoryPaths)
-            roots.Add(_directoryScanner.Scan(directoryPath, cancellationToken));
-
-        foreach (IGrouping<string, FileInfo> fileGroup in fileGroups)
-            roots.Add(_directoryScanner.ScanFiles(fileGroup.ToList()));
+        foreach (IGrouping<string, FileSystemInfo> group in groups)
+        {
+            List<FileSystemInfo> groupItems = group.ToList();
+            if (groupItems.Count == 1 && groupItems[0] is DirectoryInfo directory)
+                roots.Add(_directoryScanner.Scan(directory.FullName, cancellationToken));
+            else
+                roots.Add(_directoryScanner.ScanSelection(new DirectoryInfo(group.Key), groupItems, cancellationToken));
+        }
 
         return roots;
 
-        static int CompareFileGroups(IGrouping<string, FileInfo> first, IGrouping<string, FileInfo> second) =>
+        static int CompareGroups(IGrouping<string, FileSystemInfo> first, IGrouping<string, FileSystemInfo> second) =>
             string.CompareOrdinal(first.Key, second.Key);
     }
+
+    // A drive's root is held by none, and stands for itself.
+    private static string GetHoldingDirectoryPath(FileSystemInfo item) =>
+        Path.GetDirectoryName(item.FullName) ?? item.FullName;
 
     // Whether path lies inside one of the directories, not counting the directory at path itself.
     private static bool IsInAnyDirectory(string path, IReadOnlyList<string> directoryPaths) =>

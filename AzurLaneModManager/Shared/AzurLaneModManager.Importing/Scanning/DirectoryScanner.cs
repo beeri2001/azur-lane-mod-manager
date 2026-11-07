@@ -28,45 +28,40 @@ internal sealed class DirectoryScanner
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     internal ScannedDirectory Scan(string directoryPath, CancellationToken cancellationToken)
     {
+        DirectoryInfo directory = new DirectoryInfo(directoryPath);
+
+        return ScanSelection(directory, directory.GetFileSystemInfos(), cancellationToken);
+    }
+
+    /// <summary>
+    /// The <paramref name="directory"/> with only the chosen <paramref name="items"/> in it, each directory among them with everything under it.
+    /// </summary>
+    /// <param name="directory">The directory that holds the items.</param>
+    /// <param name="items">Files and directories in <paramref name="directory"/>.</param>
+    /// <param name="cancellationToken">Cancels the scan.</param>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    internal ScannedDirectory ScanSelection(DirectoryInfo directory, IReadOnlyList<FileSystemInfo> items, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
 
-        DirectoryInfo directory = new DirectoryInfo(directoryPath);
         List<ScannedDirectory> subdirectories = [];
         List<ScannedFile> files = [];
 
-        foreach (FileSystemInfo entry in directory.EnumerateFileSystemInfos())
+        foreach (FileSystemInfo item in items)
         {
-            if (entry is DirectoryInfo subdirectory)
+            if (item is DirectoryInfo subdirectory)
                 subdirectories.Add(Scan(subdirectory.FullName, cancellationToken));
-            else if (entry is FileInfo file)
+            else if (item is FileInfo file)
                 files.Add(ReadFile(file));
         }
 
         subdirectories.Sort(CompareDirectories);
         files.Sort(CompareFiles);
         return new ScannedDirectory(directory.FullName, directory.Name, subdirectories, files);
-
-        static int CompareDirectories(ScannedDirectory first, ScannedDirectory second) =>
-            string.CompareOrdinal(first.Name, second.Name);
     }
 
-    /// <summary>
-    /// The directory that holds <paramref name="files"/>, with only those files in it, for planning chosen files.
-    /// </summary>
-    /// <param name="files">One or more files, all in the same directory.</param>
-    internal ScannedDirectory ScanFiles(IReadOnlyList<FileInfo> files)
-    {
-        FileInfo firstFile = files[0];
-
-        IEnumerable<ScannedFile> scannedFileQuery =
-            from file in files
-            select ReadFile(file);
-
-        List<ScannedFile> scannedFiles = scannedFileQuery.ToList();
-
-        scannedFiles.Sort(CompareFiles);
-        return new ScannedDirectory(firstFile.DirectoryName!, firstFile.Directory!.Name, [], scannedFiles);
-    }
+    private static int CompareDirectories(ScannedDirectory first, ScannedDirectory second) =>
+        string.CompareOrdinal(first.Name, second.Name);
 
     private static int CompareFiles(ScannedFile first, ScannedFile second) =>
         string.CompareOrdinal(first.Name, second.Name);

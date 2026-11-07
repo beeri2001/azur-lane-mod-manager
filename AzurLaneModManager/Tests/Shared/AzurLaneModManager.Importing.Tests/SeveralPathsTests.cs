@@ -6,7 +6,7 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// One plan for several directories and files, as dropped on the import page together: each directory planned on its own, the files of one directory together.
+/// One plan for several directories and files, as dropped on the import page together: the items of one directory planned as that directory with only them in it.
 /// </summary>
 public sealed class SeveralPathsTests
 {
@@ -66,6 +66,33 @@ public sealed class SeveralPathsTests
 
         Assert.Equal(Describe(onlyChosenTree, directoryPlan), Describe(tree, plan));
         Assert.NotEmpty(plan.Mods);
+    }
+
+    // Everything chosen in one directory, its game directories included, gives the plan of that directory with only them in it: one mod per skin, with its bundles
+    //  from every game directory and the image beside them (user, 2026-11-07).
+    [Fact]
+    public void DirectoriesAndFilesFromOneDirectoryArePlannedAsTheirDirectoryWithOnlyThem()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Bunny/painting/gaoxiong_4")
+            .Bundle("Takao Bunny/painting/gaoxiong_4_tex")
+            .Bundle("Takao Bunny/paintingface/gaoxiong_4")
+            .Bundle("Takao Bunny/shipyardicon/gaoxiong_4")
+            .Image("Takao Bunny/Takao Bunny.png", 100)
+            .Image("Takao Bunny/not chosen.png", 100);
+        using DirectoryTreeBuilder onlyChosenTree = new DirectoryTreeBuilder()
+            .Bundle("Takao Bunny/painting/gaoxiong_4")
+            .Bundle("Takao Bunny/painting/gaoxiong_4_tex")
+            .Bundle("Takao Bunny/paintingface/gaoxiong_4")
+            .Bundle("Takao Bunny/shipyardicon/gaoxiong_4")
+            .Image("Takao Bunny/Takao Bunny.png", 100);
+
+        ImportPlan plan = Plan(tree, "Takao Bunny/painting", "Takao Bunny/paintingface", "Takao Bunny/shipyardicon", "Takao Bunny/Takao Bunny.png");
+        ImportPlan directoryPlan = Plan(onlyChosenTree, "Takao Bunny");
+
+        Assert.Equal(Describe(onlyChosenTree, directoryPlan), Describe(tree, plan));
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal(4, mod.Files.Count);
     }
 
     [Fact]
