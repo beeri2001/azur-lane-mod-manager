@@ -31,9 +31,4 @@ public sealed class ProgressChanged : AppEvent
     /// Null while the operation runs.
     /// </summary>
     public ProgressSnapshot? FinalSnapshot { get; }
-
-    /// <summary>
-    /// The operation ended and is no longer listed by the <see cref="IProgressService"/>.
-    /// </summary>
-    public bool HasEnded => FinalSnapshot is not null;
 }

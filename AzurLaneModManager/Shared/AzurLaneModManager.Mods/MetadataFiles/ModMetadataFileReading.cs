@@ -13,11 +13,6 @@ public sealed class ModMetadataFileReading
 
     public IReadOnlyList<ModMetadataFileIssue> Issues { get; }
 
-    /// <summary>
-    /// Whether the mod can be taken as the file describes it.
-    /// </summary>
-    public bool IsValid => File is not null && Issues.Count == 0;
-
     public ModMetadataFileReading(ModMetadataFile? file, IReadOnlyList<ModMetadataFileIssue> issues)
     {
         File = file;
