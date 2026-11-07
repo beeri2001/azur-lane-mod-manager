@@ -25,6 +25,11 @@ public partial class ModListPage : ContentPage
         InitializeComponent();
         BindingContext = _viewModel;
 
+        // The page lives as long as the app, and keeps its views while it is not shown.
+        // By default the navigation page disconnects the handlers of a page it pops, and the library was built again on every visit: its list started at the top and
+        //  loaded its pictures again.
+        HandlerProperties.SetDisconnectPolicy(this, HandlerDisconnectPolicy.Manual);
+
         // The list builds its native layout with the span it has when it is attached, and Android can miss a span change made while the list is laying out (the cards then
         //  stay in two wide columns).
         // So the span is right from the start, worked out from the screen's width, and OnSizeAllocated normally finds nothing to change.
