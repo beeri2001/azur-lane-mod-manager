@@ -8,6 +8,7 @@ namespace AzurLaneModManager.Importing.Tests;
 /// <summary>
 /// A mod directory packed in a directory that holds nothing else but images, such as an inner "mod" directory next to the mod's pictures: the outer directory is
 ///  the mod, with its name and its images (user, 2026-11-07).
+/// Several mod directories of one skin packed so are its variants (user, 2026-11-09).
 /// </summary>
 public sealed class WrappedModDirectoryTests
 {
@@ -156,6 +157,93 @@ public sealed class WrappedModDirectoryTests
         ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Belfast Maid", "Taihou Wedding"], plan.Mods.Select(mod => mod.ModDraft.Name));
+    }
+
+    // Whatever the inner directories are named: "pube" next to "v1", or "For Global" next to "For JP" (user, 2026-11-09).
+    [Fact]
+    public void SeveralModDirectoriesOfOneSkinNextToOnlyImagesAreVariantsOfTheOuterDirectory()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Taihou Wedding/pube/painting/dafeng_4")
+            .Bundle("Taihou Wedding/pube/shipyardicon/dafeng_4")
+            .Bundle("Taihou Wedding/v1/painting/dafeng_4")
+            .Image("Taihou Wedding/p.png");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        ExpectedMod[] expectedMods =
+        [
+            new ExpectedMod
+            {
+                Name = "Taihou Wedding (pube)",
+                Category = "skin",
+                SubCategory = "static",
+                ShipIds = [TestShips.Taihou],
+                Layout = ModLayout.Variant,
+                Source = "Taihou Wedding/pube",
+                Preview = "Taihou Wedding/p.png",
+                Files =
+                [
+                    ("Taihou Wedding/pube/painting/dafeng_4", "AssetBundles/painting/dafeng_4"),
+                    ("Taihou Wedding/pube/shipyardicon/dafeng_4", "AssetBundles/shipyardicon/dafeng_4")
+                ]
+            },
+            new ExpectedMod
+            {
+                Name = "Taihou Wedding (v1)",
+                Category = "skin",
+                SubCategory = "static",
+                ShipIds = [TestShips.Taihou],
+                Layout = ModLayout.Variant,
+                Source = "Taihou Wedding/v1",
+                Preview = "Taihou Wedding/p.png",
+                Files = [("Taihou Wedding/v1/painting/dafeng_4", "AssetBundles/painting/dafeng_4")]
+            }
+        ];
+        ImportPlanAssert.Matches(tree, plan, expectedMods, []);
+    }
+
+    [Fact]
+    public void AVariantWithAnImageOfItsOwnHasItAsItsPreview()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Belfast Maid/For Global/painting/beierfasite_2")
+            .Image("Belfast Maid/For Global/global.png")
+            .Bundle("Belfast Maid/For JP/painting/beierfasite_2")
+            .Image("Belfast Maid/p.png");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Belfast Maid (For Global)", "Belfast Maid (For JP)"], plan.Mods.Select(mod => mod.ModDraft.Name));
+        Assert.Equal([tree.GetFullPath("Belfast Maid/For Global/global.png"), tree.GetFullPath("Belfast Maid/p.png")], plan.Mods.Select(mod => mod.PreviewImagePath));
+    }
+
+    // As for variants named like versions, reading the outer directory again brings back all of them.
+    [Fact]
+    public void TheVariantsAreImportedAnewFromTheOuterDirectory()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Belfast Maid/For Global/painting/beierfasite_2")
+            .Bundle("Belfast Maid/For JP/painting/beierfasite_2")
+            .Image("Belfast Maid/p.png");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        Assert.All(plan.Mods, mod => Assert.Equal(tree.GetFullPath("Belfast Maid"), mod.ReimportDirectoryPath));
+    }
+
+    // Such as a downloads directory with two versions of one skin, each named for itself: without an image next to them they stay mods of their own, as a single mod
+    //  directory does.
+    [Fact]
+    public void SeveralModDirectoriesOfOneSkinWithoutAnImageNextToThemAreNoVariants()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Downloads/Belfast Maid/painting/beierfasite_2")
+            .Bundle("Downloads/Belfast Maid Edit/painting/beierfasite_2");
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Belfast Maid", "Belfast Maid Edit"], plan.Mods.Select(mod => mod.ModDraft.Name));
     }
 
     // Its skins are split as in any dump, each named after its ship and skin.

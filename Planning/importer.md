@@ -87,6 +87,11 @@ images:
    - *Variants* (B): subdirectories that each look like a mod directory, with names that are variant names (`v1`, `V2`,
      `v2 pubes`, `CNJP`, `a`, `b`, ...) rather than mod names. Game directories directly in the mod directory are the base
      variant, named after the mod alone.
+   - *Wrapped mod directory* (`WrappedModDirectoryRecognizer`): a directory holding otherwise only images, at least one,
+     next to one mod directory of one skin is that mod, named after the outer directory (an inner `mod` directory next
+     to the mod's pictures, user, 2026-11-07). Next to several mod directories, all of the same skin, it holds their
+     variants, whatever they are named (`pube` next to `v1`, `For Global` next to `For JP`), each named
+     "mod (variant)" (user, 2026-11-09). Mod directories of different skins are found as they are.
    - *Loose game directory* (C): a directory whose name starts with a game directory name (`spinepainting -New5`) and holds
      bundles. Its subdirectories follow the rules of a mod directory (user, 2026-10-04): one without bundles gets an
      issue of its own, and the bundles of one with bundles go where they name (until 2026-10-29 it made the loose game

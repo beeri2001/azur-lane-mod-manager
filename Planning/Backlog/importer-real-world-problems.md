@@ -1,9 +1,11 @@
 # Problems found importing real downloaded mods
 
-- **Status:** Open; goal is importing real downloaded mods out of the box, no manual massaging first. Points 1 and 2
-  are decided (2026-10-28); a fresh import through the desktop app (2026-11-07, point 3) found three naming changes, all
-  made the same day (a default skin's mod named "<ship> - Default", a mod directory packed with its pictures, and the
-  skin's name for mods named after their ship alone)
+- **Status:** Done (2026-11-09); goal was importing real downloaded mods out of the box, no manual massaging first.
+  Points 1 and 2 are decided (2026-10-28); a fresh import through the desktop app (2026-11-07, point 3) found three
+  naming changes, all made the same day (a default skin's mod named "<ship> - Default", a mod directory packed with its
+  pictures, and the skin's name for mods named after their ship alone); every collection planned as one drop
+  (2026-11-09, point 4) found variants with other names, now read as variants. A problem a later import finds is an
+  item of its own
 - **Origin:** user, 2026-09-27, while testing the install feature with real mods from the PC library
   ("we would like to be able to import these out-of-the-box eventually")
 - **Related:** [pc-mod-library-and-api-import.md] (memory), the importer ([../importer.md](../importer.md); the old
@@ -88,6 +90,22 @@ dropped on the import page. The plans matched the earlier run; the review showed
   approves it in the review. A skin in two versions, a Live2D or Spine bundle in a loose game directory and the same
   skin's static painting in a dump, still gives both the same "<ship> - <skin>": the user renames one in the review
   (user: no problem).
+
+## 4. Every collection planned as one drop (2026-11-09)
+
+Every collection of the PC's library, planned as one drop with the current importer and checked as the review checks it,
+against all the problems found before: every skin has its ship, story paintings are only the story characters, painting
+parts stay with their skin, split mods are named "<ship> - <skin>", linked skins (dual-form, double voice) stay one mod,
+and copies, stray files and files that are no bundle are left out or kept as decided.
+
+- **Done (user, 2026-11-09): variants with other names.** A directory holding two mod directories of one skin, named
+  `pube` and `v1` (or `For Global` and `For JP`), next to the mod's pictures, gave two mods named after the inner
+  directories, without a preview: only names like versions or region codes made variants. The wrapped mod directory
+  (point 3) now also holds several mod directories of the same skin, each a variant named "mod (variant)", with the
+  outer directory's picture when it has none of its own.
+- **Kept (user, 2026-11-09): duplicates in one drop.** Collections that hold the same mods (a collection and a dump of
+  all of it next to its own directories) give mods with the same name and identical files, which the user leaves out
+  in the review as for any name used twice: the drop does hold them twice.
 
 ## Not a problem, but worth noting
 
