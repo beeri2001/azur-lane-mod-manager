@@ -19,7 +19,7 @@ public static partial class DisplayableText
         public const string Tags = "Tags";
         public const string Files = "Files";
 
-        public const string NoDescription = "No description.";
+        public const string NoDescription = "No description";
         public const string UnknownAuthors = "Unknown";
 
         /// <summary>

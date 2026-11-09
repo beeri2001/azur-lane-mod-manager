@@ -17,13 +17,13 @@ public static partial class DisplayableText
         /// </summary>
         public const string UnknownJob = "Working";
 
-        public const string SyncingLibrary = "Syncing the library";
-        public const string InstallingMod = "Installing a mod";
-        public const string UninstallingMod = "Uninstalling a mod";
-        public const string CheckingInstalledMods = "Checking the installed mods";
+        public const string SyncingLibrary = "Syncing library";
+        public const string InstallingMod = "Installing mod";
+        public const string UninstallingMod = "Uninstalling mod";
+        public const string CheckingInstalledMods = "Checking installed mods";
         public const string UploadingMods = "Uploading mods";
-        public const string SavingMod = "Saving a mod";
-        public const string AddingTag = "Adding a tag";
+        public const string SavingMod = "Saving mod";
+        public const string AddingTag = "Adding tag";
         public const string DeletingMods = "Deleting mods";
         public const string ExportingMods = "Exporting mods";
 
@@ -36,8 +36,8 @@ public static partial class DisplayableText
             $"Uninstalling {modName}";
 
         // The line under a job's bar: what the job works on right now.
-        public const string FetchingModList = "Fetching the mod list";
-        public const string UpdatingLibrary = "Updating the library";
+        public const string FetchingModList = "Fetching mod list";
+        public const string UpdatingLibrary = "Updating library";
 
         /// <param name="modName">The mod whose preview or file is downloaded.</param>
         public static string Downloading(string modName) =>
@@ -51,7 +51,7 @@ public static partial class DisplayableText
         public static string UploadingFile(string filePath) =>
             $"Uploading {filePath}";
 
-        public const string UploadingPreview = "Uploading the preview";
+        public const string UploadingPreview = "Uploading preview";
 
         /// <param name="modName">The mod whose files and preview are written into the export's directory.</param>
         public static string Exporting(string modName) =>

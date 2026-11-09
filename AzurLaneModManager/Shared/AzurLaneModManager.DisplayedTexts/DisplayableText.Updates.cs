@@ -10,9 +10,9 @@ public static partial class DisplayableText
     {
         public const string Title = "Updates";
         public const string NotChecked = "Not checked yet";
-        public const string NotCheckedHint = "Waits for the mod server";
+        public const string NotCheckedHint = "Waiting for mod server";
         public const string Checking = "Checking…";
-        public const string CheckingHint = "Asking the mod server";
+        public const string CheckingHint = "Asking mod server";
         public const string UpToDate = "Up to date";
         public const string NoRelease = "No release yet";
         public const string NoReleaseHint = "Nothing to update to";
@@ -20,17 +20,17 @@ public static partial class DisplayableText
         public const string CouldNotCheckHint = "Could not reach GitHub";
         public const string NotComparable = "Not a release build";
         public const string NotComparableHint = "Cannot compare this build";
-        public const string ModServerOutdated = "Mod server is outdated";
+        public const string ModServerOutdated = "Mod server outdated";
         public const string DetailSeparator = " · ";
-        public const string OpenRelease = "Click to open its page";
-        public const string TapToOpenRelease = "Tap to open its page";
+        public const string OpenRelease = "Click to view release";
+        public const string TapToOpenRelease = "Tap to view release";
         public const string ApiCardUpdateRecommended = "Update recommended";
 
         // The mod server could not read the ship list it fetched last, as a hint on the update and mod server cards, and on its own row in the settings.
-        public const string ShipListTooNew = "Can no longer update the ship and skin lists";
+        public const string ShipListTooNew = "Cannot update ship and skin lists";
         public const string ShipListTitle = "Ship and skin lists";
-        public const string ShipListTooNewWithUpdate = "They can no longer be updated, which hinders importing and editing mods; updating fixes this";
-        public const string ShipListTooNewWithoutUpdate = "This version can no longer update them, which hinders importing and editing mods";
+        public const string ShipListTooNewWithUpdate = "No longer updatable, which hinders importing and editing mods. Update the apps to fix this.";
+        public const string ShipListTooNewWithoutUpdate = "This version can no longer update them, which hinders importing and editing mods.";
 
         /// <summary>
         /// A newer release is available: "Update to v1.2 recommended".

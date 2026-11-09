@@ -13,45 +13,45 @@ public static partial class DisplayableText
 
         public const string ShizukuTitle = "Shizuku";
         public const string ShizukuReadyHint = "Game files writable";
-        public const string ShizukuNotInstalledHint = "Tap to set it up";
-        public const string ShizukuNotRunningHint = "Tap to start it";
+        public const string ShizukuNotInstalledHint = "Tap to set up";
+        public const string ShizukuNotRunningHint = "Tap to start";
         public const string ShizukuPermissionRequiredHint = "Tap to allow";
         public const string ShizukuPermissionDeniedHint = "Tap to fix";
 
         public const string ApiTitle = "Mod server";
         public const string ApiConnected = "Connected";
         public const string ApiSearching = "Searching…";
-        public const string ApiSearchingHint = "Looking on this network";
+        public const string ApiSearchingHint = "On local network";
         public const string ApiNotFound = "Not found";
         public const string ApiNotFoundHint = "Tap to search again";
         public const string ApiVersionMismatch = "Version mismatch";
-        public const string ApiVersionMismatchHint = "App and mod server differ";
+        public const string ApiVersionMismatchHint = "Update apps";
 
         public const string SyncTitle = "Library sync";
         public const string SyncNotSynced = "Not synced yet";
         public const string SyncNotSyncedHint = "Tap to sync";
         public const string SyncSyncing = "Syncing…";
-        public const string SyncSyncingHint = "Fetching the latest mods";
+        public const string SyncSyncingHint = "Fetching new mods";
         public const string SyncUpToDate = "Up to date";
         public const string SyncFilesFailed = "Some files failed";
         public const string SyncFailed = "Sync failed";
 
         public const string SyncNoApiFound = "No mod server found";
-        public const string SyncApiVersionMismatch = "App and mod server versions differ";
-        public const string SyncApiUnreachable = "The mod server did not answer";
-        public const string SyncApiError = "The mod server reported an error";
-        public const string SyncInvalidAnswer = "The mod server's answer could not be read";
-        public const string SyncLocalStorageFailed = "Could not save on this phone";
-        public const string SyncApiCatalogUnavailable = "The mod server cannot open its catalog";
-        public const string SyncPhoneCatalogRefused = "This phone's mod catalog cannot be opened";
-        public const string LibraryCatalogOfAnotherKind = "The mod catalog file is not this app's";
-        public const string LibraryCatalogTooOld = "Mod catalog too old · clear the app's data";
-        public const string LibraryCatalogFromNewerVersion = "Mod catalog from a newer version · update the app";
+        public const string SyncApiVersionMismatch = "Versions differ · update apps";
+        public const string SyncApiUnreachable = "Mod server not answering";
+        public const string SyncApiError = "Mod server error";
+        public const string SyncInvalidAnswer = "Unreadable answer from mod server";
+        public const string SyncLocalStorageFailed = "Could not save on this device";
+        public const string SyncApiCatalogUnavailable = "Mod server cannot open its catalog";
+        public const string SyncPhoneCatalogRefused = "Cannot open mod catalog on this device";
+        public const string LibraryCatalogOfAnotherKind = "Mod catalog of another app · clear app data";
+        public const string LibraryCatalogTooOld = "Mod catalog too old · clear app data";
+        public const string LibraryCatalogFromNewerVersion = "Mod catalog from newer version · update app";
         public const string SyncUnexpected = "Something went wrong";
 
         public const string ModLibrary = "Mod library";
         public const string OpenAzurLane = "Open Azur Lane";
-        public const string AzurLaneNotInstalled = "Azur Lane is not installed";
+        public const string AzurLaneNotInstalled = "Azur Lane not installed";
 
         /// <summary>
         /// The hint of a sync that ran to its end: "36 mods · 5 files downloaded", or "36 mods · no changes".

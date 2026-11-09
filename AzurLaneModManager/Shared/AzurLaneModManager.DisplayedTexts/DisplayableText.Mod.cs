@@ -11,12 +11,12 @@ public static partial class DisplayableText
         public const string StatusInstalled = "Installed";
         public const string StatusBrokenInstall = "Broken install";
         public const string StatusNoLongerApplied = "No longer applied";
-        public const string StatusInstalledOutdated = "Installed - outdated";
+        public const string StatusInstalledOutdated = "Installed · outdated";
         public const string StatusNotFullySynced = "Not fully synced";
-        public const string StatusInstalling = "Installing";
-        public const string StatusUninstalling = "Uninstalling";
-        public const string StatusCleaningUp = "Cleaning up";
-        public const string StatusUnknown = "Unknown - Shizuku unavailable";
+        public const string StatusInstalling = "Installing…";
+        public const string StatusUninstalling = "Uninstalling…";
+        public const string StatusCleaningUp = "Cleaning up…";
+        public const string StatusUnknown = "Unknown · Shizuku unavailable";
 
         /// <summary>
         /// The placeholder letter of a mod without a name.
@@ -50,11 +50,11 @@ public static partial class DisplayableText
             fileCount == 1 ? "1 file" : $"{fileCount} files";
 
         /// <summary>
-        /// The line under a mod's name on its card: "Abercrombie (static) - 2 files".
+        /// The line under a mod's name on its card: "Abercrombie (static) · 2 files".
         /// </summary>
         /// <param name="subject">What the mod is (<see cref="Subject"/>, or only its kind).</param>
         /// <param name="fileCount">The number of files (<see cref="FileCount"/>).</param>
         public static string CardSubtitle(string subject, string fileCount) =>
-            $"{subject} - {fileCount}";
+            $"{subject} · {fileCount}";
     }
 }

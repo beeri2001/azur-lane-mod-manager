@@ -9,19 +9,19 @@ public static partial class DisplayableText
     /// </summary>
     public static class DesktopLibrary
     {
-        public const string TileHint = "Browse and search the mods";
+        public const string TileHint = "Browse and search mods";
 
-        public const string NotConnected = "Not connected to the mod server.";
-        public const string NotConnectedTitle = "Not connected to the mod server";
-        public const string NotConnectedHint = "The mods cannot be shown until the app finds the mod server.";
-        public const string VersionMismatch = "The app and the mod server are different versions.";
+        public const string NotConnected = "Not connected to mod server";
+        public const string NotConnectedTitle = "Not connected to mod server";
+        public const string NotConnectedHint = "Mods show once the app finds the mod server.";
+        public const string VersionMismatch = "App and mod server versions differ";
         public const string VersionMismatchTitle = "Version mismatch";
-        public const string VersionMismatchHint = "This app only works with a mod server of its own version. Install the same release of both, then search again.";
+        public const string VersionMismatchHint = "This app only works with a mod server of the same version. Update the apps, then search again.";
         public const string SearchAgain = "Search again";
-        public const string LoadFailed = "The mod server's library could not be read.";
-        public const string CatalogUnavailable = "The mod server cannot open its mod catalog.";
-        public const string CatalogUnavailableTitle = "The mod server cannot open its mod catalog";
-        public const string CatalogUnavailableHint = "It left the catalog as it is, and its tray icon or window says why. Fix that, then search again.";
+        public const string LoadFailed = "Could not read mod server's library";
+        public const string CatalogUnavailable = "Mod server cannot open its mod catalog";
+        public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalog";
+        public const string CatalogUnavailableHint = "Its tray icon or window says why. Fix that, then search again.";
 
         public const string Ship = "Ship";
         public const string Ships = "Ships";
@@ -43,7 +43,7 @@ public static partial class DisplayableText
         public const string Cancel = "Cancel";
         public const string Delete = "Delete";
         public const string StopSelecting = "Stop selecting";
-        public const string DeleteKeep = "Keep them";
+        public const string DeleteKeep = "Keep";
         public const string NotDeletedTitle = "Not every mod was deleted";
         public const string TagNotAddedTitle = "Not every mod got the tag";
         public const string SelectionNotConnectedTitle = "Not connected";

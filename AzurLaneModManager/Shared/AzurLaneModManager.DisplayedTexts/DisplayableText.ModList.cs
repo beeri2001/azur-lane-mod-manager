@@ -17,16 +17,16 @@ public static partial class DisplayableText
         public const string AllTypes = "All types";
         public const string AllSubTypes = "All subtypes";
 
-        public const string NoMods = "No mods in the library yet.";
-        public const string NoMatches = "No mods match the filters.";
-        public const string Loading = "Loading mods...";
-        public const string LoadFailed = "The mod library could not be read.";
+        public const string NoMods = "No mods yet";
+        public const string NoMatches = "No matching mods";
+        public const string Loading = "Loading mods…";
+        public const string LoadFailed = "Could not read mod library";
 
-        public const string NotFullySyncedProblem = "This mod is not completely on this phone yet. Sync the library, then try again.";
+        public const string NotFullySyncedProblem = "This mod is not fully on this device yet. Sync library, then try again.";
 
         /// <param name="modCount">All mods in the library.</param>
         public static string ModCount(int modCount) =>
-            $"{modCount} mods";
+            modCount == 1 ? "1 mod" : $"{modCount} mods";
 
         /// <param name="matchCount">The mods that match the search and the filters.</param>
         /// <param name="modCount">All mods in the library.</param>
@@ -37,6 +37,6 @@ public static partial class DisplayableText
         /// <param name="conflictNames">The installed mods in the way (<see cref="Common.QuotedNames"/>).</param>
         /// <param name="conflictCount">How many installed mods are in the way.</param>
         public static string ConflictProblem(string modName, string conflictNames, int conflictCount) =>
-            $"'{modName}' replaces the same game files as {conflictNames}. Installing it will uninstall {(conflictCount == 1 ? "that mod" : "those mods")}.";
+            $"'{modName}' replaces the same game files as {conflictNames}. Installing it uninstalls {(conflictCount == 1 ? "that mod" : "those mods")}.";
     }
 }

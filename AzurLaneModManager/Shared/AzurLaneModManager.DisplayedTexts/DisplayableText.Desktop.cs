@@ -17,21 +17,21 @@ public static partial class DisplayableText
 
         public const string ModServer = "Mod server";
         public const string ModServerSearching = "Searching…";
-        public const string ModServerSearchingHint = "On this PC and the network";
+        public const string ModServerSearchingHint = "On this device and network";
         public const string ModServerStarting = "Starting…";
         public const string ModServerStartingHint = "Shipped with this app";
         public const string ModServerConnected = "Connected";
         public const string ModServerNotFound = "Not found";
         public const string ModServerNotFoundHint = "Click to search again";
         public const string ModServerVersionMismatch = "Version mismatch";
-        public const string ModServerVersionMismatchHint = "App and mod server differ";
+        public const string ModServerVersionMismatchHint = "Update apps";
 
         public const string UnfinishedUploads = "Unfinished uploads";
         public const string UnfinishedUploadsNone = "None";
-        public const string UnfinishedUploadsNoneHint = "Every upload was finished";
-        public const string UnfinishedUploadsHint = "Click to see them on the import page";
-        public const string UnfinishedUploadsNotConnected = "Not connected to the mod server";
-        public const string UnfinishedUploadsReadFailed = "Could not be read from the mod server";
+        public const string UnfinishedUploadsNoneHint = "All uploads finished";
+        public const string UnfinishedUploadsHint = "Click to view on import page";
+        public const string UnfinishedUploadsNotConnected = "Not connected to mod server";
+        public const string UnfinishedUploadsReadFailed = "Could not read from mod server";
 
         /// <summary>
         /// The unfinished uploads' card: "2 left".
@@ -45,22 +45,22 @@ public static partial class DisplayableText
         public const string ImportMods = "Import mods";
         public const string ImportModsHint = "Drop a directory or file, or choose one";
         public const string LibraryMaintenance = "Library maintenance";
-        public const string LibraryMaintenanceHint = "Leftover directories in the mod server's library";
+        public const string LibraryMaintenanceHint = "Leftover directories in mod server's library";
 
         public const string Library = "Library";
         public const string Maintenance = "Maintenance";
         public const string LeftoverDirectories = "Leftover directories";
-        public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod, for example after an upload that was cut short. Deleting them frees the space; no mod loses anything.";
+        public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod, for example after an upload that was cut short. Deleting them frees space; no mod loses anything.";
         public const string LeftoverDirectoriesNone = "No leftover directories";
         public const string LeftoverDirectoriesLoading = "Looking…";
-        public const string LeftoverDirectoriesNotConnected = "Not connected to the mod server";
-        public const string LeftoverDirectoriesReadFailed = "Could not be read from the mod server";
+        public const string LeftoverDirectoriesNotConnected = "Not connected to mod server";
+        public const string LeftoverDirectoriesReadFailed = "Could not read from mod server";
         public const string LeftoverDirectoryEmpty = "empty";
-        public const string DeleteLeftoversTitle = "Delete the leftover directories?";
+        public const string DeleteLeftoversTitle = "Delete leftover directories?";
         public const string DeleteLeftoversAccept = "Delete";
-        public const string DeleteLeftoversCancel = "Keep them";
+        public const string DeleteLeftoversCancel = "Keep";
         public const string LeftoversNotDeletedTitle = "Not deleted";
-        public const string LeftoversDeleteFailed = "The mod server could not be reached, or failed. Try again.";
+        public const string LeftoversDeleteFailed = "Mod server could not be reached, or failed. Try again.";
 
         /// <summary>
         /// The settings' maintenance row: "3 leftover directories · 412 MB".
@@ -96,28 +96,28 @@ public static partial class DisplayableText
         private static string LeftoverDirectoryCount(int count) =>
             count == 1 ? "1 leftover directory" : $"{count} leftover directories";
 
-        public const string NotBuiltYet = "This part of the app is not built yet.";
+        public const string NotBuiltYet = "Not built yet";
 
-        public const string ServerAddressNotEntered = "None entered · searched for automatically";
+        public const string ServerAddressNotEntered = "None entered · searching automatically";
         public const string StartWithWindows = "Start with Windows";
         public const string StartWithWindowsHint = "Starts the mod server when you sign in to Windows";
-        public const string StartWithWindowsNotShipped = "The mod server is not next to this app";
-        public const string StartWithWindowsNotChangedTitle = "Starting with Windows was not changed";
+        public const string StartWithWindowsNotShipped = "Mod server not found next to this app";
+        public const string StartWithWindowsNotChangedTitle = "Could not change start with Windows";
         public const string StartWithWindowsNotChangedMessage = "Windows did not allow the change.";
 
         /// <summary>
-        /// The title of the dialog after an action failed: "Saving the mod's details failed".
+        /// The title of the dialog after an action failed: "Save mod details failed".
         /// </summary>
         /// <param name="actionName">One of the names in <see cref="Actions"/>.</param>
         public static string CommandFailedTitle(string actionName) =>
             $"{actionName} failed";
 
-        public const string OpenErrorLog = "Open the error log";
+        public const string OpenErrorLog = "Open error log";
 
-        public const string FailureServerUnreachable = "The mod server could not be reached.";
-        public const string FailureServerRefused = "The mod server refused it.";
-        public const string FailureServerCatalogUnavailable = "The mod server cannot open its mod catalog. Its tray icon or window says why.";
-        public const string FailureDatabaseRefused = "This app's list of failed uploads was left as it is: it belongs to another version of the app, or the file is not this app's.";
+        public const string FailureServerUnreachable = "Mod server could not be reached.";
+        public const string FailureServerRefused = "Mod server refused it.";
+        public const string FailureServerCatalogUnavailable = "Mod server cannot open its mod catalog. Its tray icon or window says why.";
+        public const string FailureDatabaseRefused = "The list of failed uploads was left as it is: it belongs to another version of the app, or is not this app's.";
         public const string FailureAccessDenied = "Windows did not allow access to a file or directory.";
         public const string FailureFileMissing = "A file or directory it needed is not there.";
         public const string FailureFileUnusable = "A file could not be read or written. It may be in use.";
@@ -129,6 +129,6 @@ public static partial class DisplayableText
         /// <param name="reason">One of the failure texts, such as <see cref="FailureServerUnreachable"/>.</param>
         /// <param name="logDirectory">The error log's directory.</param>
         public static string CommandFailedMessage(string reason, string logDirectory) =>
-            $"{reason}\n\n\nThe details are in the error log:\n{logDirectory}";
+            $"{reason}\n\n\nDetails are in the error log:\n{logDirectory}";
     }
 }

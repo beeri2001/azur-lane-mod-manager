@@ -20,22 +20,22 @@ public static partial class DisplayableText
         public const string CardSizeSmall = "Small";
         public const string CardSizeMedium = "Medium";
         public const string CardSizeLarge = "Large";
-        public const string CardSizePreviewSubtitle = "static - 1 file";
+        public const string CardSizePreviewSubtitle = "static · 1 file";
 
         public const string Connections = "Connections";
         public const string ServerAddress = "Mod server address";
         public const string ServerSearching = "Searching…";
         public const string ServerNotFound = "Not found";
-        public const string ServerVersionMismatch = "Version mismatch: app and mod server differ";
+        public const string ServerVersionMismatch = "Version mismatch · update apps";
         public const string ServerAddressTitle = "Mod server";
-        public const string ServerAddressMessage = "The address of the computer that runs the Api, for example 192.168.1.20 (add the port when it is not the default one: 192.168.1.20:6000)";
+        public const string ServerAddressMessage = "Address of the mod server, for example 192.168.1.20. Add the port when it is not the default: 192.168.1.20:6000.";
         public const string Connect = "Connect";
         public const string CouldNotConnectTitle = "Could not connect";
         public const string Shizuku = "Shizuku";
 
         public const string About = "About";
         public const string Credits = "Credits";
-        public const string CreditsDetail = "The work of others this app uses";
+        public const string CreditsDetail = "Work of others this app uses";
 
         /// <summary>
         /// The name of a made-up card in the card size's preview: "Mod #1".
@@ -45,7 +45,7 @@ public static partial class DisplayableText
             $"Mod #{number}";
 
         /// <summary>
-        /// The line under the card size's preview: "2 columns upright · 4 sideways on this phone".
+        /// The line under the card size's preview: "2 columns upright · 4 sideways on this device".
         /// </summary>
         /// <param name="uprightColumnCount">The columns of cards the library shows while the phone is held upright.</param>
         /// <param name="sidewaysColumnCount">The columns it shows while the phone is held sideways.</param>
@@ -53,7 +53,7 @@ public static partial class DisplayableText
         {
             string upright = uprightColumnCount == 1 ? "1 column" : $"{uprightColumnCount} columns";
 
-            return $"{upright} upright · {sidewaysColumnCount} sideways on this phone";
+            return $"{upright} upright · {sidewaysColumnCount} sideways on this device";
         }
 
         /// <summary>
@@ -72,6 +72,6 @@ public static partial class DisplayableText
 
         /// <param name="address">The address the user entered.</param>
         public static string CouldNotConnectMessage(string address) =>
-            $"Nothing at '{address}' answered like the mod server. Check the address, that the Api is running, and that the firewall allows it.";
+            $"Nothing at '{address}' answered like a mod server. Check the address, that the mod server is running, and that the firewall allows it.";
     }
 }

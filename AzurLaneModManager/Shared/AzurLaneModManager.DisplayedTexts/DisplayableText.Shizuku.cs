@@ -10,23 +10,23 @@ public static partial class DisplayableText
     {
         public const string Title = "Shizuku";
 
-        public const string NotInstalledStatus = "Shizuku is not installed";
-        public const string NotInstalledDetail = "This app needs Shizuku to read and change the game's files.";
+        public const string NotInstalledStatus = "Shizuku not installed";
+        public const string NotInstalledDetail = "Needed to read and change game files.";
         public const string GetShizuku = "Get Shizuku";
 
-        public const string NotRunningStatus = "Shizuku is not running";
-        public const string NotRunningDetail = "Open Shizuku and tap Start, then come back here.";
+        public const string NotRunningStatus = "Shizuku not running";
+        public const string NotRunningDetail = "Open Shizuku, tap Start, then come back.";
         public const string OpenShizuku = "Open Shizuku";
 
         public const string PermissionRequiredStatus = "Permission needed";
-        public const string PermissionRequiredDetail = "Allow this app in Shizuku so it can read and change the game's files.";
+        public const string PermissionRequiredDetail = "Allow this app in Shizuku to read and change game files.";
         public const string GrantPermission = "Grant permission";
 
         public const string PermissionDeniedStatus = "Permission denied";
-        public const string PermissionDeniedDetail = "Allow this app in Shizuku's list of authorized apps, then come back here.";
+        public const string PermissionDeniedDetail = "Allow this app in Shizuku's authorized apps, then come back.";
 
-        public const string ReadyStatus = "Shizuku is ready";
-        public const string ReadyDetail = "This app can access the game's files.";
+        public const string ReadyStatus = "Shizuku ready";
+        public const string ReadyDetail = "Game files are writable.";
 
         // The state in a few words, for where the title already says it is about Shizuku (the home page's card, the settings).
         public const string StateNotInstalled = "Not installed";

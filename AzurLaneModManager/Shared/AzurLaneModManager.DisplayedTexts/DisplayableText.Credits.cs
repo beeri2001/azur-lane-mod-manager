@@ -10,7 +10,7 @@ public static partial class DisplayableText
         public const string Title = "Credits";
         public const string Introduction = "Azur Lane Mod Manager is built with the work of others. Thank you!";
         public const string UseIcons = "Icons";
-        public const string UseGameFileAccess = "Access to the game's files";
+        public const string UseGameFileAccess = "Game file access";
         public const string Website = "Website";
 
         /// <summary>

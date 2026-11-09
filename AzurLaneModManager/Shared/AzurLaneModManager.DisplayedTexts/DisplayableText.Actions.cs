@@ -4,7 +4,7 @@ public static partial class DisplayableText
 {
     /// <summary>
     /// The names of what the user can do, one nested class per screen, for the commands that do it.
-    /// A name reads as the start of a sentence ("Saving the mod's details"), so the error log and the failure dialog can say it failed.
+    /// A name is written as a button is ("Save mod details"), so the error log and the failure dialog can say it failed.
     /// </summary>
     public static class Actions
     {
@@ -13,46 +13,46 @@ public static partial class DisplayableText
         /// </summary>
         public static class Navigation
         {
-            public const string OpenSection = "Opening a section";
-            public const string OpenModLibrary = "Opening the mod library";
-            public const string OpenImport = "Opening the import";
-            public const string OpenLibraryMaintenance = "Opening the library maintenance";
-            public const string OpenSettings = "Opening the settings";
-            public const string OpenShizukuForm = "Opening the Shizuku form";
-            public const string OpenCredits = "Opening the credits";
+            public const string OpenSection = "Open section";
+            public const string OpenModLibrary = "Open mod library";
+            public const string OpenImport = "Open import";
+            public const string OpenLibraryMaintenance = "Open library maintenance";
+            public const string OpenSettings = "Open settings";
+            public const string OpenShizukuForm = "Open Shizuku form";
+            public const string OpenCredits = "Open credits";
         }
 
         public static class Home
         {
-            public const string Start = "Starting the home page";
-            public const string OpenAzurLane = "Opening Azur Lane";
-            public const string ClickModServerStatus = "Clicking the mod server's status";
-            public const string TapModServerStatus = "Tapping the mod server's status";
-            public const string SyncLibrary = "Syncing the library";
+            public const string Start = "Start home page";
+            public const string OpenAzurLane = "Open Azur Lane";
+            public const string ClickModServerStatus = "Click mod server status";
+            public const string TapModServerStatus = "Tap mod server status";
+            public const string SyncLibrary = "Sync library";
         }
 
         public static class ModLibrary
         {
-            public const string Load = "Loading the mod library";
-            public const string ClickMod = "Clicking a mod";
-            public const string ToggleModSelection = "Selecting or deselecting a mod";
-            public const string SelectModRange = "Selecting a range of mods";
-            public const string SelectMod = "Selecting a mod";
-            public const string SelectAllShown = "Selecting every mod shown";
-            public const string ClearSelection = "Clearing the selected mods";
-            public const string StartAddingTag = "Starting to add a tag to the selected mods";
-            public const string AddTagToSelected = "Adding a tag to the selected mods";
-            public const string CancelAddingTag = "Cancelling adding a tag";
-            public const string DeleteSelected = "Deleting the selected mods";
-            public const string OpenExportOfSelected = "Opening the export of the selected mods";
-            public const string SearchModServerAgain = "Searching for the mod server again";
+            public const string Load = "Load mod library";
+            public const string ClickMod = "Click mod";
+            public const string ToggleModSelection = "Select or deselect mod";
+            public const string SelectModRange = "Select range of mods";
+            public const string SelectMod = "Select mod";
+            public const string SelectAllShown = "Select all shown mods";
+            public const string ClearSelection = "Clear selection";
+            public const string StartAddingTag = "Start adding tag";
+            public const string AddTagToSelected = "Add tag to selected mods";
+            public const string CancelAddingTag = "Cancel adding tag";
+            public const string DeleteSelected = "Delete selected mods";
+            public const string OpenExportOfSelected = "Export selected mods";
+            public const string SearchModServerAgain = "Search mod server again";
         }
 
         public static class ModList
         {
-            public const string Load = "Loading the mod list";
-            public const string CheckInstalledMods = "Checking the installed mods";
-            public const string OpenModDetails = "Opening the mod details";
+            public const string Load = "Load mod list";
+            public const string CheckInstalledMods = "Check installed mods";
+            public const string OpenModDetails = "Open mod details";
         }
 
         /// <summary>
@@ -60,52 +60,52 @@ public static partial class DisplayableText
         /// </summary>
         public static class ModInstall
         {
-            public const string InstallOrRemove = "Installing or removing a mod";
-            public const string Remove = "Removing a mod";
-            public const string ReplaceInstalled = "Replacing installed mods";
+            public const string InstallOrRemove = "Install or remove mod";
+            public const string Remove = "Remove mod";
+            public const string ReplaceInstalled = "Replace installed mods";
         }
 
         public static class ModDetails
         {
-            public const string Leave = "Leaving the mod details";
-            public const string ShowGameFiles = "Showing the game files";
-            public const string OpenPreviewEditor = "Opening the preview editor";
-            public const string PastePreview = "Pasting a mod's preview from the clipboard";
-            public const string Save = "Saving the mod's details";
-            public const string SaveAsNewMod = "Saving the mod's details as a new mod";
-            public const string DiscardChanges = "Discarding the changes to a mod";
-            public const string Delete = "Deleting a mod";
-            public const string AddTag = "Adding a tag";
-            public const string RemoveTag = "Removing a tag";
-            public const string ChooseFilesToAdd = "Choosing files to add to a mod";
-            public const string RemoveFile = "Removing a mod's file";
-            public const string ChooseUnusedFilesToAdd = "Choosing unused files to add to a mod";
-            public const string RemoveUnusedFile = "Removing a mod's unused file";
-            public const string ChoosePreview = "Choosing a mod's preview";
-            public const string RemovePreview = "Removing a mod's preview";
-            public const string ChooseShip = "Choosing a mod's ship";
-            public const string RemoveShip = "Removing a mod's ship";
-            public const string ChooseFirstShipFound = "Choosing the first ship found";
-            public const string CheckShipList = "Checking whether the mod server has another ship list";
-            public const string OpenModDirectory = "Opening a mod's directory";
+            public const string Leave = "Leave mod details";
+            public const string ShowGameFiles = "Show game files";
+            public const string OpenPreviewEditor = "Open preview editor";
+            public const string PastePreview = "Paste preview";
+            public const string Save = "Save mod details";
+            public const string SaveAsNewMod = "Save as new mod";
+            public const string DiscardChanges = "Discard changes";
+            public const string Delete = "Delete mod";
+            public const string AddTag = "Add tag";
+            public const string RemoveTag = "Remove tag";
+            public const string ChooseFilesToAdd = "Choose files to add";
+            public const string RemoveFile = "Remove file";
+            public const string ChooseUnusedFilesToAdd = "Choose unused files to add";
+            public const string RemoveUnusedFile = "Remove unused file";
+            public const string ChoosePreview = "Choose preview";
+            public const string RemovePreview = "Remove preview";
+            public const string ChooseShip = "Choose ship";
+            public const string RemoveShip = "Remove ship";
+            public const string ChooseFirstShipFound = "Choose first ship found";
+            public const string CheckShipList = "Check mod server's ship list";
+            public const string OpenModDirectory = "Open mod directory";
         }
 
         public static class PreviewEditor
         {
-            public const string ShowCardPosition = "Showing the card's preview position";
-            public const string ShowDetailsZoom = "Showing the details page's preview zoom";
-            public const string MoveCardPart = "Moving the card's part of a preview";
-            public const string ZoomWithMouseWheel = "Zooming a preview with the mouse wheel";
-            public const string ResetPosition = "Resetting a preview's position";
-            public const string SavePosition = "Saving a preview's position";
-            public const string Leave = "Leaving the preview editor";
+            public const string ShowCardPosition = "Show card position";
+            public const string ShowDetailsZoom = "Show details zoom";
+            public const string MoveCardPart = "Move card part";
+            public const string ZoomWithMouseWheel = "Zoom with mouse wheel";
+            public const string ResetPosition = "Reset position";
+            public const string SavePosition = "Save position";
+            public const string Leave = "Leave preview editor";
         }
 
         public static class Export
         {
-            public const string ChooseDestination = "Choosing where to export to";
-            public const string Cancel = "Cancelling an export";
-            public const string ExportMods = "Exporting mods";
+            public const string ChooseDestination = "Choose export destination";
+            public const string Cancel = "Cancel export";
+            public const string ExportMods = "Export mods";
         }
 
         /// <summary>
@@ -113,75 +113,75 @@ public static partial class DisplayableText
         /// </summary>
         public static class Import
         {
-            public const string ChooseDirectory = "Choosing a directory to import";
-            public const string ChooseFiles = "Choosing files to import";
-            public const string CancelReading = "Cancelling the reading of an import";
-            public const string OpenReview = "Opening the import review";
-            public const string ReadFailedUploads = "Reading the mods that were not uploaded";
-            public const string CheckFailedUploadsAgain = "Checking the mods that were not uploaded again";
-            public const string ForgetFailedUpload = "Forgetting a mod that was not uploaded";
-            public const string ReadUnfinishedUploads = "Reading the unfinished uploads";
-            public const string DropUnfinishedUpload = "Dropping an unfinished upload";
+            public const string ChooseDirectory = "Choose directory to import";
+            public const string ChooseFiles = "Choose files to import";
+            public const string CancelReading = "Cancel reading import";
+            public const string OpenReview = "Open import review";
+            public const string ReadFailedUploads = "Read failed uploads";
+            public const string CheckFailedUploadsAgain = "Check failed uploads again";
+            public const string ForgetFailedUpload = "Forget failed upload";
+            public const string ReadUnfinishedUploads = "Read unfinished uploads";
+            public const string DropUnfinishedUpload = "Drop unfinished upload";
         }
 
         public static class ImportReview
         {
-            public const string ShowProposedMod = "Showing a proposed mod";
-            public const string ShowLeftOut = "Showing what the importer left out";
-            public const string FilterProposedMods = "Filtering the proposed mods";
-            public const string OpenSourceDirectory = "Opening a mod's source directory";
-            public const string ImportDirectoryAgain = "Importing a mod's directory again";
-            public const string MarkToCheckAsChecked = "Marking the mods to check as checked";
-            public const string Upload = "Uploading the reviewed mods";
-            public const string Leave = "Leaving the import review";
-            public const string CreateThumbnails = "Creating the previews' small pictures";
+            public const string ShowProposedMod = "Show proposed mod";
+            public const string ShowLeftOut = "Show left-out files";
+            public const string FilterProposedMods = "Filter proposed mods";
+            public const string OpenSourceDirectory = "Open source directory";
+            public const string ImportDirectoryAgain = "Import directory again";
+            public const string MarkToCheckAsChecked = "Mark all as checked";
+            public const string Upload = "Upload reviewed mods";
+            public const string Leave = "Leave import review";
+            public const string CreateThumbnails = "Create preview thumbnails";
         }
 
         public static class LibraryMaintenance
         {
-            public const string ReadLeftovers = "Reading the leftover directories";
-            public const string DeleteLeftovers = "Deleting the leftover directories";
-            public const string GoBack = "Going back from the library maintenance";
+            public const string ReadLeftovers = "Read leftover directories";
+            public const string DeleteLeftovers = "Delete leftover directories";
+            public const string GoBack = "Leave library maintenance";
         }
 
         public static class Settings
         {
-            public const string Appear = "Showing the settings";
-            public const string ChooseTheme = "Choosing the theme";
-            public const string EnterServerAddress = "Entering the server address";
-            public const string SwitchStartWithWindows = "Switching starting with Windows";
-            public const string ChooseModCardSize = "Choosing the mod card size";
+            public const string Appear = "Show settings";
+            public const string ChooseTheme = "Choose theme";
+            public const string EnterServerAddress = "Enter mod server address";
+            public const string SwitchStartWithWindows = "Switch start with Windows";
+            public const string ChooseModCardSize = "Choose mod card size";
         }
 
         public static class Shizuku
         {
-            public const string DoAction = "Doing the Shizuku action";
-            public const string Close = "Closing the Shizuku form";
+            public const string DoAction = "Run Shizuku action";
+            public const string Close = "Close Shizuku form";
         }
 
         public static class Credits
         {
-            public const string GoBack = "Going back from the credits";
-            public const string ShowLicence = "Showing a licence";
-            public const string OpenWebsite = "Opening a credited work's website";
+            public const string GoBack = "Leave credits";
+            public const string ShowLicence = "Show licence";
+            public const string OpenWebsite = "Open website";
         }
 
         public static class Updates
         {
-            public const string OpenPage = "Opening the update's page";
+            public const string OpenPage = "Open update page";
         }
 
         public static class Filters
         {
-            public const string Open = "Opening a filter";
-            public const string ChooseOption = "Choosing a filter option";
-            public const string ClosePopup = "Closing the filter popup";
+            public const string Open = "Open filter";
+            public const string ChooseOption = "Choose filter option";
+            public const string ClosePopup = "Close filter";
         }
 
         public static class Progress
         {
-            public const string OpenWindow = "Opening the progress window";
-            public const string MinimiseWindow = "Minimising the progress window";
+            public const string OpenWindow = "Open progress window";
+            public const string MinimiseWindow = "Minimise progress window";
         }
     }
 }

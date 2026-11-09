@@ -22,7 +22,7 @@ public static partial class DisplayableText
 
         /// <param name="modName">The mod.</param>
         public static string NotFullySynced(string modName) =>
-            $"'{modName}' is not completely on this phone yet. Sync the library, then try again.";
+            $"'{modName}' is not fully on this device yet. Sync library, then try again.";
 
         /// <param name="modName">The mod.</param>
         public static string InstallFailed(string modName) =>

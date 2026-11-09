@@ -300,7 +300,7 @@ public sealed class MainViewModel : ViewModelBase
                 SyncCard.Show(DisplayableText.Home.SyncFilesFailed, DisplayableText.Home.SyncFilesFailedHint(status.Result.FailedFileCount), AppColors.StatusWarning, needsAttention: true);
                 break;
             case ModSyncState.Failed:
-                SyncCard.Show(DisplayableText.Home.SyncFailed, DisplayableText.Home.SyncFailedHint(DescribeFailure(status.Failure)), AppColors.StatusWarning, needsAttention: true);
+                SyncCard.Show(DisplayableText.Home.SyncFailed, DescribeFailure(status.Failure), AppColors.StatusWarning, needsAttention: true);
                 break;
             default:
                 SyncCard.Show(DisplayableText.Home.SyncNotSynced, DisplayableText.Home.SyncNotSyncedHint, AppColors.StatusNotInstalled, needsAttention: false);
@@ -311,14 +311,15 @@ public sealed class MainViewModel : ViewModelBase
     private static string DescribeResult(ModSyncResult result) =>
         DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount + result.ChangedModCount + result.RemovedModCount, result.DownloadedFileCount);
 
-    // A sync finds no mod server when only one of another version answered; it says so then.
+    // A sync finds no mod server when only one of another version answered; it says so then, with what to do instead of a retry, which cannot help.
     private string DescribeFailure(ModSyncFailure? failure)
     {
         if (failure == ModSyncFailure.NoApiFound && _apiDiscovery.State == ApiDiscoveryState.OtherVersion)
             return DisplayableText.Home.SyncApiVersionMismatch;
 
-        return failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? text)
-            ? text
+        string text = failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? knownText)
+            ? knownText
             : DisplayableText.Home.SyncUnexpected;
+        return DisplayableText.Home.SyncFailedHint(text);
     }
 }
