@@ -134,6 +134,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModEditClient>();
         builder.Services.AddSingleton<ShipCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
+        builder.Services.AddSingleton<ModDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<FetchableResourceVersionService>();
         builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();

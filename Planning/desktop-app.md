@@ -191,7 +191,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    selected card looks (its outline) is tried out in a couple of versions when the selection is built.
 4. **Mod details and editing.** Everything the catalog knows (name, category and subcategory, ship, tags, description,
    authors, source), its game files and its preview, editable, with the same validation as the import review (a unique
-   name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists).
+   name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists). When the mod server runs on the
+   same PC, a button next to the files' title opens the mod's directory in the library in Explorer (since 2026-11-09).
 5. **Import** ([importer.md](importer.md)): pick a directory or a file (or drop it on the window), the `ImportPlanner` proposes
    mods, and a **review screen** shows them with their issues; the user fixes what is marked (for example the category,
    a name that is not unique, or approves a mod with files left out) and only valid mods can be accepted. The ready, to

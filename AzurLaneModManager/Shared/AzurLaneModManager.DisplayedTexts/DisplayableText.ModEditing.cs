@@ -48,6 +48,11 @@ public static partial class DisplayableText
         public static string NamedOtherwise(string sourceDirectoryAndName, string gamePath) =>
             $"Named '{sourceDirectoryAndName}' on this PC, but the bundle is {gamePath}";
 
+        // The mod's directory in the mod server's library, when the mod server runs on this PC.
+        public const string OpenInExplorer = Import.OpenInExplorer;
+        public const string ModDirectoryNotOpenedTitle = Import.SourceDirectoryNotOpenedTitle;
+        public const string ModDirectoryNotOpened = "The mod server could not say where the mod's directory is, or it is not there.";
+
         // The preview: replaced (chosen, dropped on its card or pasted) or removed.
         public const string PreviewTitle = "Preview";
         public const string PreviewKept = "The mod server's image.";

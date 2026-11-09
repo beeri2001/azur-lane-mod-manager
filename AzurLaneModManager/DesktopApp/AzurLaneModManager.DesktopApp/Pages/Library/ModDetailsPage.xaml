@@ -281,6 +281,7 @@
                            TextColor="{x:Static theme:AppColors.StatusProblem}" />
 
                     <!--#region Badge and remove -->
+                    <!-- The remove's click area reaches into the row's padding, so a one-line row is as high as its text. -->
                     <Border Grid.Column="1"
                             Padding="8,2"
                             VerticalOptions="Center"
@@ -303,6 +304,7 @@
                            HorizontalTextAlignment="Center"
                            VerticalTextAlignment="Center"
                            VerticalOptions="Center"
+                           Margin="0,-6"
                            TextColor="{x:Static theme:AppColors.DetailsLabelText}"
                            SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveFile}">
                         <Label.GestureRecognizers>
@@ -354,6 +356,7 @@
                            TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
 
                     <!--#region Badge and remove -->
+                    <!-- The remove's click area reaches into the row's padding, so a one-line row is as high as its text. -->
                     <Border Grid.Column="1"
                             Padding="8,2"
                             VerticalOptions="Center"
@@ -376,6 +379,7 @@
                            HorizontalTextAlignment="Center"
                            VerticalTextAlignment="Center"
                            VerticalOptions="Center"
+                           Margin="0,-6"
                            TextColor="{x:Static theme:AppColors.DetailsLabelText}"
                            SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveFile}">
                         <Label.GestureRecognizers>
@@ -668,12 +672,31 @@
 
                     <!--#region Game files -->
                     <!-- Each file can be removed; files dropped on the area below them, or chosen, are added, each to the game
-                         path its bundle names. -->
+                         path its bundle names. Next to the title, when the mod server runs on this PC, a button opens the
+                         mod's directory in Explorer. -->
                     <Border Style="{StaticResource DetailsCard}"
                             IsEnabled="{Binding IsEditable}">
                         <VerticalStackLayout Spacing="8">
-                            <Label Text="{Binding GameFilesTitle}"
-                                   Style="{StaticResource FieldName}" />
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="10">
+                                <Label Text="{Binding GameFilesTitle}"
+                                       Style="{StaticResource FieldName}"
+                                       VerticalOptions="Center" />
+                                <Border Grid.Column="1"
+                                        Style="{StaticResource BarButton}"
+                                        HeightRequest="28"
+                                        Padding="12,0"
+                                        IsVisible="{Binding IsModDirectoryOnThisPc}"
+                                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenModDirectoryCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{x:Static texts:DisplayableText+ModEditing.OpenInExplorer}"
+                                           FontSize="13"
+                                           VerticalOptions="Center"
+                                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                </Border>
+                            </Grid>
                             <VerticalStackLayout Spacing="6"
                                                  BindableLayout.ItemsSource="{Binding GameFiles}"
                                                  BindableLayout.ItemTemplate="{StaticResource GameFileTemplate}" />

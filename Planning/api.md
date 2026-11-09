@@ -48,7 +48,9 @@ write through it rather than holding their own independent copies of the truth. 
   `AzurLaneModManager.Mods.Data` is likewise one `IEntityTypeConfiguration` class per entity (`Configurations/`).
 - Read endpoints: `GET /mods`, `GET /mods/{modId}`, `GET /mods/{modId}/files/{fileId}` (streams the file, supports
   range requests), `GET /mods/{modId}/preview` and `GET /mods/{modId}/card-image` (since 2026-10-20); 404 for unknown
-  ids, and for an image the mod does not have. A downloaded file was byte-identical to the
+  ids, and for an image the mod does not have. `GET /mods/{modId}/directory` (`GetModDirectoryRequest`, since 2026-11-09)
+  returns a `ModDirectoryInfo`: the mod's directory in the library and the Api's machine name, so the desktop app opens
+  the directory in Explorer only when the Api runs on the same machine. A downloaded file was byte-identical to the
   original (same SHA-256). `GET /` returns the app name, which is how the apps check that an address is the Api.
   `GET /version` (`GetVersionRequest`, since 2026-10-21) returns an `ApiVersion` with the commit the Api was built from
   (`AppBuild.Commit`, which the build writes after the "+" of the informational version); an app only uses an Api of

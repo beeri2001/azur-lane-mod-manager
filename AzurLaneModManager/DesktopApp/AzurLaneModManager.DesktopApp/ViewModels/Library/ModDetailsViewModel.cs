@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Windows.Input;
+using AzurLaneModManager.ApiContract.Mods;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
@@ -102,6 +103,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly ShipNameFormatter _shipNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly IErrorReporter _errorReporter;
+    private readonly ModDirectoryClient _modDirectoryClient;
+    private readonly DirectoryOpener _directoryOpener;
     private readonly AsyncRelayCommand _backCommand;
     private readonly AsyncRelayCommand _saveCommand;
     private readonly AsyncRelayCommand _saveAsNewCommand;
@@ -116,6 +119,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private string _newTag = string.Empty;
     private HashSet<string> _takenNames = [];
     private string? _takenNamesNote;
+    private bool _isModDirectoryOnThisPc;
     private IReadOnlyList<string> _problems = [];
     private IReadOnlyList<ModDetailsField> _changes = [];
     private bool _isSaving;
@@ -227,6 +231,15 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     public bool HasTakenNamesNote => _takenNamesNote is not null;
+
+    /// <summary>
+    /// Whether the mod server runs on this PC, so the mod's directory can be opened in the Explorer (<see cref="OpenModDirectoryCommand"/>).
+    /// </summary>
+    public bool IsModDirectoryOnThisPc
+    {
+        get => _isModDirectoryOnThisPc;
+        private set => SetProperty(ref _isModDirectoryOnThisPc, value);
+    }
 
     /// <summary>
     /// What keeps the details from being saved, in a sentence each.
@@ -398,6 +411,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand RemoveUnusedFileCommand { get; }
 
+    /// <summary>
+    /// Open the mod's directory in the Explorer, asking the mod server where it is now (a new name moves it).
+    /// </summary>
+    public ICommand OpenModDirectoryCommand { get; }
+
     public ModDetailsViewModel(
         INavigationService navigationService,
         IDialogService dialogService,
@@ -415,6 +433,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShipNameFormatter shipNameFormatter,
         ModCategoryNamer categoryNamer,
         ModDetailsPreview preview,
+        ModDirectoryClient modDirectoryClient,
+        DirectoryOpener directoryOpener,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -434,6 +454,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _shipNameFormatter = shipNameFormatter;
         _categoryNamer = categoryNamer;
         _errorReporter = errorReporter;
+        _modDirectoryClient = modDirectoryClient;
+        _directoryOpener = directoryOpener;
         Preview = preview;
 
         _backCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Leave, GoBackAsync, () => IsEditable);
@@ -448,7 +470,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         RemoveFileCommand = CreateCommand<GameFileRow>(DisplayableText.Actions.ModDetails.RemoveFile, RemoveFile);
         ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
         RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>(DisplayableText.Actions.ModDetails.RemoveUnusedFile, RemoveUnusedFile);
-        Ships = new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
+        OpenModDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.OpenModDirectory, OpenModDirectoryAsync);
+        Ships =new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
         Ships.Changed += OnShipsChosen;
         Preview.Changed += OnPreviewChanged;
 
@@ -469,6 +492,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowMod(card.Mod);
         Preview.Load(previewUri);
         ReadTakenNames(showNumber, card.Mod.Id);
+        ReadWhetherModDirectoryIsOnThisPc(showNumber, card.Mod.Id);
     }
 
     /// <summary>
@@ -777,6 +801,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         Card = new ModCard(copy, _shipService.Index, _modSearch, _shipNameFormatter);
         ShowMod(copy);
         ReadTakenNames(showNumber, copy.Id);
+        ReadWhetherModDirectoryIsOnThisPc(showNumber, copy.Id);
     }
 
     private void ShowSaveFailure(string failure)
@@ -979,6 +1004,67 @@ public sealed class ModDetailsViewModel : ViewModelBase
         TakenNamesNote = note;
         CheckDetails();
     }
+
+    // Whether the mod server runs on this PC, asked in the background; the button that opens the mod's directory shows only then, and not while it is not known yet.
+    private void ReadWhetherModDirectoryIsOnThisPc(int showNumber, Guid modId)
+    {
+        IsModDirectoryOnThisPc = false;
+        DiscoveredApi? api = _discovery.Api;
+        if (api is null)
+            return;
+
+        Task.Run(ReadAsync);
+
+        async Task ReadAsync()
+        {
+            try
+            {
+                ModDirectoryInfo info = await _modDirectoryClient.GetAsync(api, modId, CancellationToken.None);
+                MainThread.BeginInvokeOnMainThread(() => SetModDirectoryOnThisPc(showNumber, IsOnThisPc(info)));
+            }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+            {
+                // Without an answer the button stays hidden; opening the directory is not needed to work with the mod.
+            }
+            catch (Exception exception)
+            {
+                _errorReporter.Report(exception, "Asking the mod server where a mod's directory is");
+            }
+        }
+    }
+
+    private void SetModDirectoryOnThisPc(int showNumber, bool isOnThisPc)
+    {
+        if (showNumber == _showNumber)
+            IsModDirectoryOnThisPc = isOnThisPc;
+    }
+
+    private async Task OpenModDirectoryAsync()
+    {
+        DiscoveredApi? api = _discovery.Api;
+        EditedModDetails? details = _details;
+        if (api is null || details is null)
+            return;
+
+        string? directory = null;
+        try
+        {
+            ModDirectoryInfo info = await _modDirectoryClient.GetAsync(api, details.Mod.Id, CancellationToken.None);
+            if (IsOnThisPc(info))
+                directory = info.Path;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+        {
+            // Said in the dialog below, as a directory that is not there.
+        }
+
+        if (directory is null || !await _directoryOpener.OpenAsync(directory))
+            await _dialogService.AlertAsync(DisplayableText.ModEditing.ModDirectoryNotOpenedTitle, DisplayableText.ModEditing.ModDirectoryNotOpened, DisplayableText.Common.Ok);
+    }
+
+    // The mod server reports its machine's name; a path on another machine means nothing here, also when it looks like one on this PC.
+    private static bool IsOnThisPc(ModDirectoryInfo info) =>
+        string.Equals(info.MachineName, Environment.MachineName, StringComparison.OrdinalIgnoreCase);
 
     // The size of the file on this PC that gives a file its new content; null when there is none, or it was moved or cannot be read.
     private static long? ReadSourceLength(string? sourcePath)

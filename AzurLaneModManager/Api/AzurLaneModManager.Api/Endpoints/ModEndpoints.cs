@@ -18,6 +18,7 @@ public static class ModEndpoints
         [
             new GetModsEndpoint(),
             new GetModEndpoint(),
+            new GetModDirectoryEndpoint(),
             new GetModFileEndpoint(),
             new GetModUnusedFileEndpoint(),
             new GetModPreviewEndpoint(),
