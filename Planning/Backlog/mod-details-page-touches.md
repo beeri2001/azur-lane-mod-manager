@@ -1,7 +1,6 @@
 # Small touches to the desktop app's mod details page
 
-- **Status:** Desktop done (2026-11-09); the mobile app's details page is not checked yet, and opening the directory of a mod
-  server on another machine is an idea for later
+- **Status:** Done (2026-11-09); opening the directory of a mod server on another machine is an idea for later
 - **Origin:** user, 2026-11-09
 - **Related:** [small-mobile-ui-touches.md](small-mobile-ui-touches.md)
 
@@ -22,9 +21,11 @@ Two changes to the mod details page, seen in the desktop app.
   and the Api's machine name), and the button shows only when that machine is this PC. Each click asks again, since a
   new name moves the directory.
 
-## Open points
+- **The mobile app's details page needs neither (user).** Its file rows are a selectable path with no remove button, so
+  they are already as high as their text, and the phone cannot open a directory on the mod server's machine.
 
-- **A mod server on another machine (later, if wanted):** the button stays hidden. If the Api's data directory is shared
-  on the network (a Windows share, or Samba on a Pi), a setting for the share's address could let the button open the
-  mod's directory there.
-- Whether the mobile app's details page has the same row height problem.
+## Later, if wanted
+
+- **A mod server on another machine:** the button stays hidden. If the Api's data directory is shared on the network (a
+  Windows share, or Samba on a Pi), a setting for the share's address could let the button open the mod's directory
+  there.
