@@ -1,7 +1,7 @@
 # Review the whole project
 
-- **Status:** Open: a first pass for unused code is done (2026-11-07); workarounds and rarely used services are not
-  looked at yet
+- **Status:** Done (2026-11-09): unused code (2026-11-07), then workarounds and rarely used services; every workaround
+  stays (user), and no service serves only a rare case. A later review is an item of its own
 - **Origin:** user, 2026-10-28, after a workaround for a MAUI list (`ListItemNamer`) felt like bloat
 - **Related:** [replace-collection-views.md](replace-collection-views.md)
 
@@ -20,8 +20,18 @@ case, and code that is no longer used. Each find becomes a backlog item, or is r
   on objects the code creates (`ProgressChanged.HasEnded`, `ModMetadataFileReading.IsValid`), are extension properties
   in the tests instead. `AsyncRelayCommand.LastExecution` stays: a spy could only reach the running task if `Execute`
   were virtual.
-
-## Open points
-
-- When: after the desktop app's branch is done, before sharing the apps with others.
-- How: project by project, with the user deciding what goes.
+- **Workarounds (2026-11-09):** each project searched for code around a control, MAUI or the platform, with the user
+  deciding what goes. Everything stays:
+  - Desktop app: the handler tweaks for the look (a fixed sidebar, no back arrow in the title bar, text fields without
+    a frame, check boxes as wide as their box) and for drops (only the app's drop areas take a file); there is no other
+    way to get them.
+  - Desktop app: `ListItemNamer`, so a screen reader reads a list item by its name; the lists work otherwise (user).
+  - Desktop app: the gestures (`GestureListener`) and dragging pages and lists with the mouse (`MouseDragScroller`):
+    the games the app takes after scroll so, and their players are used to it (user).
+  - Desktop app: `SectionNavigator` keeps the section pages' views (`HandlerDisconnectPolicy.Manual`), the fix for
+    pages that lost their state.
+  - Mobile app: the lower navigation bar in landscape (`App`), set on Android's own bar since MAUI's setting does not
+    follow a turn; the bar's normal height was far too large there (user). The text fields without an underline,
+    selectable labels, the details page's light status bar and its preview set on Android's image view stay as well.
+- **Rarely used services (2026-11-09):** none found. The Api's services for fetched resources and the latest version,
+  the drafts, `ProgressRefreshThrottle`, `AspectRatioView` and `PropertyTweener` are all in regular use.

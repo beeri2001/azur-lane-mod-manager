@@ -11,7 +11,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Review the whole project](review-the-whole-project.md) | Open: go through every project for workarounds, rarely used services and unused code; unused code done (2026-11-07), methods only the tests used moved to spies in the tests |
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
@@ -36,6 +35,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Review the whole project](review-the-whole-project.md) | Done (2026-11-09): unused code (2026-11-07), methods only the tests used moved to spies in the tests; every workaround stays (user), and no service serves only a rare case |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Done (2026-11-09): a fresh import through the desktop app (2026-11-07) led to three naming changes the same day (a default skin's mod is named "<ship> - Default", a mod directory packed with its pictures is named after the outer one, mods named after their ship alone get their skin's name when it would clash); every collection planned as one drop (2026-11-09) found variants with other names, now read as variants; mods a drop holds twice stay for the user to leave out |
 | [Small touches to the desktop app's mod details page](mod-details-page-touches.md) | Done (2026-11-09): one-line file rows are as high as their text, and a button by the files opens the mod's directory in Explorer when the mod server runs on this PC; the mobile app's details page needs neither; a mod server on another machine is an idea for later |
 | [Doc comments on the public methods that have a plain comment](doc-comments-on-public-methods.md) | Done (2026-11-09): 13 of the 22 got a `///` doc comment; 6 belong to private nested types and 3 overrides only say why they run, so those keep `//` |
