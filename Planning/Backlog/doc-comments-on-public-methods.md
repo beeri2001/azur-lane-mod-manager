@@ -1,6 +1,6 @@
 # Doc comments on the public methods that have a plain comment
 
-- **Status:** To do
+- **Status:** Done (2026-11-09)
 - **Origin:** user, 2026-11-09
 - **Related:** [review-the-whole-project.md](review-the-whole-project.md)
 
@@ -22,8 +22,22 @@ The 22, as of 2026-11-09 (the line is the method's):
   `Progress/ProgressGroup.cs:62`, `Progress/ProgressService.cs:78`, `Progress/ProgressStep.cs:33`,
   `Ui/Views/AspectRatioView.cs:43`, `Ui.Animations/PropertyTweener.cs:142` and `:145`
 
+## Done (2026-11-09)
+
+- **13 got a `///` doc comment:** `App.OnStart`, `ImportPage.OnAppearing`, `ImportReviewPage.OnAppearing`,
+  `ShipCatalogLoading.RunAsync`, `DesktopProgressTexts.DescribeDetail`, the `ReviewedModItem` constructor (its summary
+  names `leftOutFileKeepers` with `<paramref>`: a single `<param>` tag fails the build, CS1573, unless every parameter
+  has one), the mobile `ModListPage.OnBackButtonPressed`, `ModSyncStatus.Factory.FilesFailed`, `ModCatalogStore.AddMod`,
+  `ProgressGroup.CreateSnapshot`, `ProgressService.EndOperation`, `ProgressStep.CreateSnapshot` and
+  `AspectRatioView.MeasureOverride`.
+- **6 are members of private nested types** and keep their `//` comment, like other private code:
+  `ModExportDialogViewModel.TreeDirectory.AddFile`, `ModSyncService.FileDownload.Factory.ForPreview`,
+  `UnityPaintingComposer.Canvas.Blend`, `EventBus.Subscription.Deliver`, and `PropertyTweener.Registration.Run` and
+  `Complete`.
+- **3 overrides keep their `//` comment**, which only says why they run: the desktop `SettingsPage.OnAppearing`, and the
+  mobile `ModDetailsPage.OnAppearing` and `ModListPage.OnAppearing`.
+
 ## Open points
 
-- Some may be members of private nested types, where a `//` comment fits the private methods' way; check each.
 - The tests' 130 or so public test methods with a `//` note above them stay as they are.
 - Private methods keep their `//` comments; whether that should be written down in `CLAUDE.md` is the user's call.

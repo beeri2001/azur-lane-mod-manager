@@ -26,7 +26,9 @@ public partial class ImportReviewPage : ContentPage
     private void OnShipSearchFocused(object? sender, FocusEventArgs eventArgs) =>
         _viewModel.CheckShipListCommand.Execute(null);
 
-    // The small pictures are created as large as the details show them, in the screen's own pixels, so they stay sharp.
+    /// <summary>
+    /// Has the small pictures created as large as the details show them, in the screen's own pixels, so they stay sharp.
+    /// </summary>
     protected override void OnAppearing()
     {
         base.OnAppearing();

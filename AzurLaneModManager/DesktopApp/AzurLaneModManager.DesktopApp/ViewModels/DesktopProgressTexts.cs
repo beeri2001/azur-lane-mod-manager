@@ -44,9 +44,12 @@ public sealed class DesktopProgressTexts : IProgressTexts
             : DisplayableText.Progress.ModCount(operation.DoneCount, operation.TotalCount);
     }
 
-    // The upload's steps carry the id the upload gave each mod, by which it knows the mod's name, and the export's the mod's own id; a save's steps carry the game
-    //  path of the file they send, or none for the preview.
-    // Tagging or deleting several mods shows only the count.
+    /// <summary>
+    /// The detail line for <paramref name="operation"/>'s current step, naming the mod or the file it works on, or null when there is nothing to name.
+    /// The upload's steps carry the id the upload gave each mod, by which it knows the mod's name, and the export's the mod's own id; a save's steps carry the game
+    ///  path of the file they send, or none for the preview.
+    /// Tagging or deleting several mods shows only the count.
+    /// </summary>
     public string? DescribeDetail(ProgressSnapshot operation)
     {
         ProgressStepSnapshot? step = operation.CurrentStep;

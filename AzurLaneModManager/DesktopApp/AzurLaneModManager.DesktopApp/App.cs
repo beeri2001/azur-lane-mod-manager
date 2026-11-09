@@ -32,7 +32,9 @@ public class App : Application
         Resources.MergedDictionaries.Add(new ProgressWindowResources());
     }
 
-    // The work registered to start with the app runs in the background, each piece on its own, while the window shows.
+    /// <summary>
+    /// Runs the work registered to start with the app in the background, each piece on its own, while the window shows.
+    /// </summary>
     protected override void OnStart()
     {
         foreach (IStartupWork work in _services.GetServices<IStartupWork>())

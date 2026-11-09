@@ -32,7 +32,9 @@ public sealed class ShipCatalogLoading : IStartupWork
         eventBus.Subscribe<FetchableResourceChanged>(OnFetchableResourceChangedAsync);
     }
 
-    // Reads the ships of a mod server that was found already.
+    /// <summary>
+    /// Reads the ships of a mod server that was found already.
+    /// </summary>
     public Task RunAsync() =>
         _fetchableResourceVersionService.CheckAsync();
 

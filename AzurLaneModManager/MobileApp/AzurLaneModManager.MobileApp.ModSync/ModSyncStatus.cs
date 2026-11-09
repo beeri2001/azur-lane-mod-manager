@@ -39,7 +39,9 @@ public sealed class ModSyncStatus
         public static ModSyncStatus Synced(ModSyncResult result) =>
             new ModSyncStatus(ModSyncState.Synced, result, null);
 
-        // The sync ran to its end, so the result says what it did, but some files are still missing.
+        /// <summary>
+        /// The sync ran to its end, so the result says what it did, but some files are still missing.
+        /// </summary>
         public static ModSyncStatus FilesFailed(ModSyncResult result) =>
             new ModSyncStatus(ModSyncState.Failed, result, ModSyncFailure.FilesFailed);
 

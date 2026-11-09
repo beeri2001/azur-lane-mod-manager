@@ -21,7 +21,9 @@ public partial class ImportPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    // A review read while another section showed opens now, and the mods not uploaded and the unfinished uploads are read again.
+    /// <summary>
+    /// Opens a review that was read while another section showed, and reads the mods not uploaded and the unfinished uploads again.
+    /// </summary>
     protected override void OnAppearing()
     {
         base.OnAppearing();

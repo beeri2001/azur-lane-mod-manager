@@ -74,7 +74,10 @@ public sealed class ProgressService : IProgressService
         _eventBus.Publish(new ProgressChanged(operationId, kind, null));
     }
 
-    // The last snapshot is taken under the same lock that removes the operation, so no change falls between them.
+    /// <summary>
+    /// Removes <paramref name="operation"/> from the running ones and publishes a <see cref="ProgressChanged"/> with its last snapshot; does nothing when it ended already.
+    /// The last snapshot is taken under the same lock that removes the operation, so no change falls between them.
+    /// </summary>
     internal void EndOperation(ProgressOperation operation)
     {
         ProgressSnapshot finalSnapshot;

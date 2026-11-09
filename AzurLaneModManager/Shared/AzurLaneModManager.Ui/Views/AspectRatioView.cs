@@ -39,7 +39,9 @@ public sealed class AspectRatioView : ContentView
         set => SetValue(ExtraHeightProperty, value);
     }
 
-    // Without a width to go by (a parent that lets it be as wide as it likes) the content decides the size.
+    /// <summary>
+    /// Without a width to go by (a parent that lets it be as wide as it likes) the content decides the size.
+    /// </summary>
     protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
     {
         if (double.IsInfinity(widthConstraint))

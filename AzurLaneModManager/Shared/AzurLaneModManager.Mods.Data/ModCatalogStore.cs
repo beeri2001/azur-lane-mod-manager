@@ -202,8 +202,11 @@ public class ModCatalogStore
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    // Its files, unused files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
-    // Also used by the draft store, which adds the mod in the same step as it removes the draft.
+    /// <summary>
+    /// Adds <paramref name="newMod"/> to <paramref name="database"/> without saving.
+    /// Its files, unused files and install state get the mod's id, and a mod without an install state starts as "not installed, not wanted".
+    /// Also used by the draft store, which adds the mod in the same step as it removes the draft.
+    /// </summary>
     internal static void AddMod(ModCatalogDbContext database, Mod newMod)
     {
         foreach (ModFile file in newMod.Files)

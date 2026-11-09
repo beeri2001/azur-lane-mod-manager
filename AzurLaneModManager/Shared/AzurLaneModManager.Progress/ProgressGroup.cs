@@ -58,7 +58,10 @@ public class ProgressGroup
         }
     }
 
-    // Called under the service's lock.
+    /// <summary>
+    /// The group, its nested groups and its steps as they are now.
+    /// The service calls it under its lock.
+    /// </summary>
     internal ProgressSnapshot CreateSnapshot()
     {
         IEnumerable<ProgressSnapshot> groupQuery =

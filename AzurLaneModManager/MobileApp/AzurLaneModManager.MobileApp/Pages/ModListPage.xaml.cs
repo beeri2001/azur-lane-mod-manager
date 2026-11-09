@@ -54,7 +54,9 @@ public partial class ModListPage : ContentPage
         _viewModel.VerifyInstalledCommand.Execute(null);
     }
 
-    // While a filter's popup is open, the back button closes it instead of leaving the page.
+    /// <summary>
+    /// While a filter's popup is open, the back button closes it instead of leaving the page.
+    /// </summary>
     protected override bool OnBackButtonPressed()
     {
         if (!_viewModel.Filters.Chooser.IsOpen)

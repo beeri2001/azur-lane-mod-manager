@@ -29,7 +29,10 @@ public sealed class ProgressStep
     public void Finish() =>
         _service.ApplyChange(_operationId, () => MoveTo(ProgressStepState.Done));
 
-    // Called under the service's lock.
+    /// <summary>
+    /// The step as it is now, in the group of <paramref name="groupKind"/>.
+    /// The service calls it under its lock.
+    /// </summary>
     internal ProgressStepSnapshot CreateSnapshot(Enum groupKind) =>
         new ProgressStepSnapshot(_state, groupKind, _modId, _filePath);
 

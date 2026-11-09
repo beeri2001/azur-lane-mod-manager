@@ -266,8 +266,10 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         set => SetProperty(ref _isPictureLoading, value);
     }
 
-    // leftOutFileKeepers: for each of the mod's files that cannot be among its game files and that a mod keeps as an unused file, that mod: this one, or the one that
-    //  keeps the name of the directory it was split from.
+    /// <summary>
+    /// <paramref name="leftOutFileKeepers"/> holds, for each of the mod's files that cannot be among its game files and that a mod keeps as an unused file, that mod:
+    ///  this one, or the one that keeps the name of the directory it was split from.
+    /// </summary>
     public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
