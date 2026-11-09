@@ -16,7 +16,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Review every text shown in the app](review-all-texts.md) | To do: the mobile app once all its UI is done, the desktop app later the same way; not done in the mobile UI redesign |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
-| [A cancellation token instead of the details page's show counter](details-page-cancellation-token.md) | To do: stops the mod server requests a page that moved on no longer needs |
 | [Small touches to the desktop app's mod details page](mod-details-page-touches.md) | Desktop done (2026-11-09): one-line file rows are as high as their text, and a button by the files opens the mod's directory in Explorer when the mod server runs on this PC; the mobile app is not checked yet, a mod server on another machine is an idea for later |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
@@ -40,6 +39,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Doc comments on the public methods that have a plain comment](doc-comments-on-public-methods.md) | Done (2026-11-09): 13 of the 22 got a `///` doc comment; 6 belong to private nested types and 3 overrides only say why they run, so those keep `//` |
+| [A cancellation token instead of the details page's show counter](details-page-cancellation-token.md) | Done (2026-11-09): showing another mod cancels the requests still running for the earlier one; leaving the page cancels nothing. The same for the import review (taken names, re-import, created pictures), the details page's preview and the update check |
 | [Cancel the import while it reads what was chosen](cancel-reading-an-import.md) | Done (2026-11-07): a Cancel beside the reading stops it, and the start shows again |
 | [Dropping several directories or files on the import page imports them all](import-several-dropped-items.md) | Done (2026-11-07): everything dropped, or several files chosen, is read into one review |
 | ["Azur Lane is running" while only a background process of it exists](game-running-check-background-process.md) | Done (2026-11-07): a game process without activities (started by Android in the background) no longer counts as running; checked on MuMu and a Samsung phone (Android 16), whose dump needed a reader fix |

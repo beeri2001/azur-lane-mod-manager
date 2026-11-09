@@ -112,8 +112,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly AsyncRelayCommand _deleteCommand;
     private EditedModDetails? _details;
     private ModCard? _card;
-    // Counts the mods the page was given, so the taken names that arrive after the page moved on are dropped, also when the same mod was opened again meanwhile.
-    private int _showNumber;
+    // One per mod the page is given, cancelled when it is given the next (also the same mod opened again): what is still read for the earlier one stops, and answers
+    //  that arrive after the page moved on are dropped.
+    // A cancelled one is not disposed, since a request that was given its token may still hold it.
+    private CancellationTokenSource _showCancellation = new CancellationTokenSource();
     private string _summary = string.Empty;
     private IReadOnlyList<string> _tags = [];
     private string _newTag = string.Empty;
@@ -487,12 +489,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public void Show(ModCard card, Uri? previewUri)
     {
-        int showNumber = ++_showNumber;
+        CancellationToken cancellationToken = StartShowing();
         Card = card;
         ShowMod(card.Mod);
         Preview.Load(previewUri);
-        ReadTakenNames(showNumber, card.Mod.Id);
-        ReadWhetherModDirectoryIsOnThisPc(showNumber, card.Mod.Id);
+        ReadTakenNames(card.Mod.Id, cancellationToken);
+        ReadWhetherModDirectoryIsOnThisPc(card.Mod.Id, cancellationToken);
     }
 
     /// <summary>
@@ -754,7 +756,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
         }
 
-        int showNumber = _showNumber;
+        // Only checked: a save stopped halfway is not wanted.
+        CancellationToken showCancellationToken = _showCancellation.Token;
         IsSaving = true;
         _saveFailure = null;
         CheckDetails();
@@ -768,7 +771,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
             IsSaving = false;
         }
 
-        if (showNumber != _showNumber)
+        if (showCancellationToken.IsCancellationRequested)
             return;
 
         if (result.EditedMod is null)
@@ -797,11 +800,19 @@ public sealed class ModDetailsViewModel : ViewModelBase
     //  is taken now.
     private void ShowCopy(Mod copy)
     {
-        int showNumber = ++_showNumber;
+        CancellationToken cancellationToken = StartShowing();
         Card = new ModCard(copy, _shipService.Index, _modSearch, _shipNameFormatter);
         ShowMod(copy);
-        ReadTakenNames(showNumber, copy.Id);
-        ReadWhetherModDirectoryIsOnThisPc(showNumber, copy.Id);
+        ReadTakenNames(copy.Id, cancellationToken);
+        ReadWhetherModDirectoryIsOnThisPc(copy.Id, cancellationToken);
+    }
+
+    // Cancels what the page still did for the mod it showed, and returns the token for the one it shows now.
+    private CancellationToken StartShowing()
+    {
+        _showCancellation.Cancel();
+        _showCancellation = new CancellationTokenSource();
+        return _showCancellation.Token;
     }
 
     private void ShowSaveFailure(string failure)
@@ -959,7 +970,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     // The names of the mod server's other mods and its unfinished uploads, read in the background; until they arrive, a taken name is not marked.
-    private void ReadTakenNames(int showNumber, Guid modId)
+    private void ReadTakenNames(Guid modId, CancellationToken cancellationToken)
     {
         _takenNames = [];
         TakenNamesNote = null;
@@ -976,24 +987,29 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             try
             {
-                IReadOnlyList<string> takenNames = await _takenNameReader.ReadForModAsync(api, modId);
-                MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(showNumber, takenNames, null));
+                IReadOnlyList<string> takenNames = await _takenNameReader.ReadForModAsync(api, modId, cancellationToken);
+                MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(takenNames, null, cancellationToken));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // The page shows another mod now.
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
             {
-                MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(showNumber, [], DisplayableText.ModEditing.TakenNamesFailed));
+                MainThread.BeginInvokeOnMainThread(() => ShowTakenNames([], DisplayableText.ModEditing.TakenNamesFailed, cancellationToken));
             }
             catch (Exception exception)
             {
                 _errorReporter.Report(exception, "Reading the names taken on the mod server");
-                MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(showNumber, [], DisplayableText.ModEditing.TakenNamesFailed));
+                MainThread.BeginInvokeOnMainThread(() => ShowTakenNames([], DisplayableText.ModEditing.TakenNamesFailed, cancellationToken));
             }
         }
     }
 
-    private void ShowTakenNames(int showNumber, IReadOnlyCollection<string> takenNames, string? note)
+    // The answer may have been queued just before the page moved on, so the token is checked here too.
+    private void ShowTakenNames(IReadOnlyCollection<string> takenNames, string? note, CancellationToken cancellationToken)
     {
-        if (showNumber != _showNumber)
+        if (cancellationToken.IsCancellationRequested)
             return;
 
         IEnumerable<string> normalizedNameQuery =
@@ -1006,7 +1022,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     // Whether the mod server runs on this PC, asked in the background; the button that opens the mod's directory shows only then, and not while it is not known yet.
-    private void ReadWhetherModDirectoryIsOnThisPc(int showNumber, Guid modId)
+    private void ReadWhetherModDirectoryIsOnThisPc(Guid modId, CancellationToken cancellationToken)
     {
         IsModDirectoryOnThisPc = false;
         DiscoveredApi? api = _discovery.Api;
@@ -1019,10 +1035,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         {
             try
             {
-                ModDirectoryInfo info = await _modDirectoryClient.GetAsync(api, modId, CancellationToken.None);
-                MainThread.BeginInvokeOnMainThread(() => SetModDirectoryOnThisPc(showNumber, IsOnThisPc(info)));
+                ModDirectoryInfo info = await _modDirectoryClient.GetAsync(api, modId, cancellationToken);
+                MainThread.BeginInvokeOnMainThread(() => SetModDirectoryOnThisPc(IsOnThisPc(info), cancellationToken));
             }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+            catch (Exception exception) when (exception is OperationCanceledException or HttpRequestException or JsonException or ModServerRefusedException)
             {
                 // Without an answer the button stays hidden; opening the directory is not needed to work with the mod.
             }
@@ -1033,9 +1049,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         }
     }
 
-    private void SetModDirectoryOnThisPc(int showNumber, bool isOnThisPc)
+    // The answer may have been queued just before the page moved on, so the token is checked here too.
+    private void SetModDirectoryOnThisPc(bool isOnThisPc, CancellationToken cancellationToken)
     {
-        if (showNumber == _showNumber)
+        if (!cancellationToken.IsCancellationRequested)
             IsModDirectoryOnThisPc = isOnThisPc;
     }
 

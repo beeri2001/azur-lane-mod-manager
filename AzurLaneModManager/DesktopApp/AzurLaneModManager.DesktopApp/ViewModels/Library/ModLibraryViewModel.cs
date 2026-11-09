@@ -379,7 +379,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         IReadOnlyList<Mod> mods;
         try
         {
-            mods = await _modCatalogClient.GetModsAsync(api);
+            mods = await _modCatalogClient.GetModsAsync(api, CancellationToken.None);
         }
         // The mod server answers so when it refuses its catalog; it is checked first, as it is an HttpRequestException too.
         catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.ServiceUnavailable)

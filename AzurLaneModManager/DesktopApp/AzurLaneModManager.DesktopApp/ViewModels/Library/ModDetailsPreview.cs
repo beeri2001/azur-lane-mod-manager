@@ -33,8 +33,10 @@ public sealed class ModDetailsPreview : ObservableObject
     private EditedModDetails? _details;
     private bool _isEditable;
     private bool _hasChanges;
-    // Counts the loads of the mod server's preview, so one that arrives after the page moved on, or after a save changed the preview, is dropped.
-    private int _catalogPreviewNumber;
+    // One per load of the mod server's preview, cancelled when the page loads another or a save changes the preview: the download stops, and an image that arrives
+    //  afterwards is dropped.
+    // A cancelled one is not disposed, since a request that was given its token may still hold it.
+    private CancellationTokenSource _catalogPreviewCancellation = new CancellationTokenSource();
     // The mod server's preview of the mod once it is loaded, and the image on this PC that replaces it in the edit.
     private PreviewImage? _catalogPreview;
     private PreviewImage? _newPreview;
@@ -188,7 +190,7 @@ public sealed class ModDetailsPreview : ObservableObject
         if (details.PreviewChange == ModPreviewChange.Keep)
             return;
 
-        _catalogPreviewNumber++;
+        CancelCatalogPreviewLoad();
         _catalogPreview = details.PreviewChange == ModPreviewChange.Replace ? _newPreview : null;
     }
 
@@ -372,7 +374,8 @@ public sealed class ModDetailsPreview : ObservableObject
     // The mod server's preview, read in the background; until it arrives, the frame stays empty.
     private void LoadCatalogPreview(Uri? previewUri)
     {
-        int previewNumber = ++_catalogPreviewNumber;
+        CancelCatalogPreviewLoad();
+        CancellationToken cancellationToken = _catalogPreviewCancellation.Token;
         _catalogPreview = null;
         ShowPreview();
 
@@ -383,13 +386,13 @@ public sealed class ModDetailsPreview : ObservableObject
         {
             try
             {
-                byte[] imageFile = await _modCatalogClient.GetPreviewAsync(previewUri);
+                byte[] imageFile = await _modCatalogClient.GetPreviewAsync(previewUri, cancellationToken);
                 double? widthPerHeight = await _imageShapeReader.ReadWidthPerHeightAsync(imageFile);
-                MainThread.BeginInvokeOnMainThread(() => ShowCatalogPreview(previewNumber, new PreviewImage(imageFile, widthPerHeight)));
+                MainThread.BeginInvokeOnMainThread(() => ShowCatalogPreview(new PreviewImage(imageFile, widthPerHeight), cancellationToken));
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
             {
-                // The mod server is gone or slow: the page keeps the empty frame, as a card does without its picture.
+                // The mod server is gone or slow, or the page moved on: the page keeps the empty frame, as a card does without its picture.
             }
             catch (Exception exception)
             {
@@ -398,13 +401,21 @@ public sealed class ModDetailsPreview : ObservableObject
         }
     }
 
-    private void ShowCatalogPreview(int previewNumber, PreviewImage image)
+    // The image may have been queued just before the load was cancelled, so the token is checked here too.
+    private void ShowCatalogPreview(PreviewImage image, CancellationToken cancellationToken)
     {
-        if (previewNumber != _catalogPreviewNumber)
+        if (cancellationToken.IsCancellationRequested)
             return;
 
         _catalogPreview = image;
         ShowPreview();
+    }
+
+    // Stops loading the mod server's preview; the next load gets a new token.
+    private void CancelCatalogPreviewLoad()
+    {
+        _catalogPreviewCancellation.Cancel();
+        _catalogPreviewCancellation = new CancellationTokenSource();
     }
 
     /// <summary>

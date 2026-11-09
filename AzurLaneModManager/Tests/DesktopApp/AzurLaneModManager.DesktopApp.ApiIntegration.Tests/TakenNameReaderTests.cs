@@ -17,7 +17,7 @@ public sealed class TakenNameReaderTests
         await TestMod.Factory.Create("Other mod").UploadAndCommitAsync(host);
         await TestMod.Factory.Create("Unfinished upload").StartDraftAsync(host);
 
-        IReadOnlyList<string> takenNames = await CreateReader(host).ReadForModAsync(CreateApi(host), editedMod.Id);
+        IReadOnlyList<string> takenNames = await CreateReader(host).ReadForModAsync(CreateApi(host), editedMod.Id, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Other mod", "Unfinished upload"], takenNames.Order());
     }
@@ -33,7 +33,7 @@ public sealed class TakenNameReaderTests
 
         HashSet<Guid> ownDraftIds = [ownDraftId];
 
-        IReadOnlyList<string> takenNames = await CreateReader(host).ReadForNewModsAsync(CreateApi(host), ownDraftIds);
+        IReadOnlyList<string> takenNames = await CreateReader(host).ReadForNewModsAsync(CreateApi(host), ownDraftIds, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Library mod", "Other upload"], takenNames.Order());
     }
@@ -44,7 +44,7 @@ public sealed class TakenNameReaderTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
 
-        IReadOnlyList<string> takenNames = await CreateReader(host).ReadForNewModsAsync(CreateApi(host), new HashSet<Guid>());
+        IReadOnlyList<string> takenNames = await CreateReader(host).ReadForNewModsAsync(CreateApi(host), new HashSet<Guid>(), TestContext.Current.CancellationToken);
 
         Assert.Empty(takenNames);
     }

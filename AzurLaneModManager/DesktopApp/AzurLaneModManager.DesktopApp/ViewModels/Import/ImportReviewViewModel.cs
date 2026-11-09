@@ -104,8 +104,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     // Whether the review's mods are on their way, so a second click does not send them again.
     private bool _isUploadStarted;
     private IReadOnlyCollection<string> _takenNames = [];
-    // Counts the reviews shown, so what is read in the background for an earlier one is dropped.
-    private int _reviewNumber;
+    // One per shown review, cancelled when the next is shown or the review is left: what is still read for it stops, and answers that arrive afterwards are dropped.
+    // A cancelled one is not disposed, since work that was given its token may still hold it.
+    private CancellationTokenSource _reviewCancellation = new CancellationTokenSource();
     private string? _creatingPreviewsText;
     private string? _reimportingText;
     // What the importer put in no proposed mod, kept to replace a directory's part of it when that is imported again.
@@ -577,7 +578,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     private void ShowMods(string source, string? leftOutRootPath, IReadOnlyList<ReviewedModItem> mods, IReadOnlyList<ImportIssue> leftOutIssues)
     {
-        int reviewNumber = ++_reviewNumber;
+        CancelReviewWork();
+        CancellationToken cancellationToken = _reviewCancellation.Token;
         _pictureCreator.Start(mods, _isUploadStarted);
         ShowPreviewProgress();
 
@@ -609,7 +611,14 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (api is null)
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
-            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), reviewNumber));
+            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), cancellationToken));
+    }
+
+    // Stops what is still done for the shown review; the next one gets a new token.
+    private void CancelReviewWork()
+    {
+        _reviewCancellation.Cancel();
+        _reviewCancellation = new CancellationTokenSource();
     }
 
     // Nothing is uploaded while previews are still being created; once the last is, the review may be.
@@ -650,7 +659,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (directory is null || IsReimporting || _isUploadStarted)
             return;
 
-        int reviewNumber = _reviewNumber;
+        CancellationToken cancellationToken = _reviewCancellation.Token;
         ReimportingText = DisplayableText.Import.Reading(directory);
         CheckMods();
         try
@@ -664,10 +673,14 @@ public sealed class ImportReviewViewModel : ViewModelBase
                 return;
             }
 
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, ships, null));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, ships, null, cancellationToken));
 
-            if (reviewNumber == _reviewNumber && await ConfirmReimportAsync(directory, plan) && reviewNumber == _reviewNumber)
+            if (!cancellationToken.IsCancellationRequested && await ConfirmReimportAsync(directory, plan) && !cancellationToken.IsCancellationRequested)
                 ReplaceMods(directory, plan);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The review was left or replaced while the directory was read.
         }
         catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
         {
@@ -818,7 +831,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     private async Task CancelAsync()
     {
-        _reviewNumber++;
+        CancelReviewWork();
         _pictureCreator.Leave(_isUploadStarted);
         await _navigationService.PopAsync();
     }
@@ -1005,7 +1018,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     // The names of the mod server's mods and of its drafts, which it refuses for a new mod; not those of the drafts the review's mods left when their upload failed,
     //  as their uploads go on with them.
-    private async Task ReadTakenNamesAsync(DiscoveredApi api, HashSet<Guid> proposedModIds, int reviewNumber)
+    private async Task ReadTakenNamesAsync(DiscoveredApi api, HashSet<Guid> proposedModIds, CancellationToken cancellationToken)
     {
         try
         {
@@ -1017,24 +1030,29 @@ public sealed class ImportReviewViewModel : ViewModelBase
                 select leftDraft.Value;
 
             HashSet<Guid> ownDraftIds = ownDraftIdQuery.ToHashSet();
-            IReadOnlyList<string> takenNames = await _takenNameReader.ReadForNewModsAsync(api, ownDraftIds);
-            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(reviewNumber, takenNames, null));
+            IReadOnlyList<string> takenNames = await _takenNameReader.ReadForNewModsAsync(api, ownDraftIds, cancellationToken);
+            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(takenNames, null, cancellationToken));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The review was left or replaced.
         }
         catch (Exception exception)
             when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
         {
-            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(reviewNumber, [], DisplayableText.Import.TakenNamesFailed));
+            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames([], DisplayableText.Import.TakenNamesFailed, cancellationToken));
         }
         catch (Exception exception)
         {
             _errorReporter.Report(exception, "Reading the names taken on the mod server");
-            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(reviewNumber, [], DisplayableText.Import.TakenNamesFailed));
+            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames([], DisplayableText.Import.TakenNamesFailed, cancellationToken));
         }
     }
 
-    private void ShowTakenNames(int reviewNumber, IReadOnlyCollection<string> takenNames, string? note)
+    // The answer may have been queued just before the review was left, so the token is checked here too.
+    private void ShowTakenNames(IReadOnlyCollection<string> takenNames, string? note, CancellationToken cancellationToken)
     {
-        if (reviewNumber != _reviewNumber)
+        if (cancellationToken.IsCancellationRequested)
             return;
 
         _takenNames = takenNames;

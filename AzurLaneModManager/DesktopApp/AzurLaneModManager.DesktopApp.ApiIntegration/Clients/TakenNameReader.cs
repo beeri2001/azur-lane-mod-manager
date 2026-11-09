@@ -23,30 +23,31 @@ public sealed class TakenNameReader
     /// The names taken for the mod <paramref name="modId"/> on <paramref name="api"/>: those of every other mod and of every draft.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
-    /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or <paramref name="cancellationToken"/> was cancelled.</exception>
     /// <exception cref="JsonException">An answer was not a list of mods or drafts.</exception>
     /// <exception cref="ModServerRefusedException">The mod server refused to list its drafts.</exception>
-    public Task<IReadOnlyList<string>> ReadForModAsync(DiscoveredApi api, Guid modId) =>
-        ReadAsync(api, mod => mod.Id != modId, _ => true);
+    public Task<IReadOnlyList<string>> ReadForModAsync(DiscoveredApi api, Guid modId, CancellationToken cancellationToken) =>
+        ReadAsync(api, mod => mod.Id != modId, _ => true, cancellationToken);
 
     /// <summary>
     /// The names taken for new mods on <paramref name="api"/>: those of every mod and of every draft but <paramref name="ownDraftIds"/>, the drafts the new mods left
     ///  when their upload failed, as their uploads go on with them.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
-    /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or <paramref name="cancellationToken"/> was cancelled.</exception>
     /// <exception cref="JsonException">An answer was not a list of mods or drafts.</exception>
     /// <exception cref="ModServerRefusedException">The mod server refused to list its drafts.</exception>
-    public Task<IReadOnlyList<string>> ReadForNewModsAsync(DiscoveredApi api, IReadOnlySet<Guid> ownDraftIds) =>
-        ReadAsync(api, _ => true, draft => !ownDraftIds.Contains(draft.Id));
+    public Task<IReadOnlyList<string>> ReadForNewModsAsync(DiscoveredApi api, IReadOnlySet<Guid> ownDraftIds, CancellationToken cancellationToken) =>
+        ReadAsync(api, _ => true, draft => !ownDraftIds.Contains(draft.Id), cancellationToken);
 
     private async Task<IReadOnlyList<string>> ReadAsync(
         DiscoveredApi api,
         Func<Mod, bool> modTakesName,
-        Func<ModDraft, bool> draftTakesName)
+        Func<ModDraft, bool> draftTakesName,
+        CancellationToken cancellationToken)
     {
-        IReadOnlyList<Mod> mods = await _modCatalogClient.GetModsAsync(api);
-        IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, CancellationToken.None);
+        IReadOnlyList<Mod> mods = await _modCatalogClient.GetModsAsync(api, cancellationToken);
+        IReadOnlyList<ModDraft> drafts = await _modDraftClient.GetDraftsAsync(api, cancellationToken);
 
         IEnumerable<string> modNameQuery =
             from mod in mods

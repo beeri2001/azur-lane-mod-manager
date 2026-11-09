@@ -26,10 +26,11 @@ public sealed class ReviewPictureCreator
     private readonly List<string> _createdPreviewPaths = [];
     // The shown review's mods: a preview created for a mod that left meanwhile goes.
     private readonly List<ReviewedModItem> _mods = [];
-    // Counts the reviews started and left, so what is created in the background for an earlier one is dropped.
-    private int _runNumber;
-    // The review whose small pictures are being created, so showing the page again does not start them twice.
-    private int _thumbnailRunNumber;
+    // One per shown review, cancelled when it is left: what is still created for it stops, and what arrives afterwards is dropped.
+    // A cancelled one is not disposed, since work that was given its token may still hold it.
+    private CancellationTokenSource _runCancellation = new CancellationTokenSource();
+    // The token of the review whose small pictures are being created, so showing the page again does not start them twice.
+    private CancellationToken _thumbnailRunCancellationToken;
     // How large the page shows the small pictures (in pixels), once it has said; 0 before.
     private uint _thumbnailSize;
 
@@ -83,13 +84,13 @@ public sealed class ReviewPictureCreator
     /// </summary>
     public void Add(IReadOnlyList<ReviewedModItem> newMods)
     {
-        int runNumber = _runNumber;
+        CancellationToken cancellationToken = _runCancellation.Token;
         _mods.AddRange(newMods);
         StartPreviews(newMods);
 
         uint size = _thumbnailSize;
         if (size > 0)
-            Task.Run(() => CreateThumbnailsAsync(newMods, runNumber, size));
+            Task.Run(() => CreateThumbnailsAsync(newMods, size, cancellationToken));
     }
 
     /// <summary>
@@ -108,12 +109,14 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
-    /// Leave the shown review: what is still being created for it is dropped, and the previews created in it go, unless its mods were sent
+    /// Leave the shown review: what is still being created for it stops, and the previews created in it go, unless its mods were sent
     ///  (<paramref name="isUploadStarted"/>): those go once uploaded, and a failed upload keeps its own.
     /// </summary>
     public void Leave(bool isUploadStarted)
     {
-        _runNumber++;
+        _runCancellation.Cancel();
+        _runCancellation = new CancellationTokenSource();
+
         if (!isUploadStarted)
         {
             foreach (string path in _createdPreviewPaths)
@@ -132,14 +135,14 @@ public sealed class ReviewPictureCreator
     /// </summary>
     public void StartThumbnails(uint size)
     {
-        if (_thumbnailRunNumber == _runNumber)
+        CancellationToken cancellationToken = _runCancellation.Token;
+        if (_thumbnailRunCancellationToken == cancellationToken)
             return;
 
-        int runNumber = _runNumber;
         List<ReviewedModItem> mods = [.. _mods];
-        _thumbnailRunNumber = runNumber;
+        _thumbnailRunCancellationToken = cancellationToken;
         _thumbnailSize = size;
-        Task.Run(() => CreateThumbnailsAsync(mods, runNumber, size));
+        Task.Run(() => CreateThumbnailsAsync(mods, size, cancellationToken));
     }
 
     // Every picture of these mods is still to come: a found preview's small picture, or a preview created from the bundles.
@@ -165,48 +168,50 @@ public sealed class ReviewPictureCreator
         PreviewsToCreateCount += modsWithoutPreview.Count;
         IsCreatingPreviews = PreviewsToCreateCount > 0;
 
-        int runNumber = _runNumber;
+        CancellationToken cancellationToken = _runCancellation.Token;
         if (modsWithoutPreview.Count > 0)
-            Task.Run(() => CreatePreviews(modsWithoutPreview, runNumber));
+            Task.Run(() => CreatePreviews(modsWithoutPreview, cancellationToken));
     }
 
     // A few at a time (PreviewsCreatedAtOnce).
     // A mod whose files give no picture, or cannot be read, stays without one.
     // The results are counted as they arrive, in the order they arrive.
-    private void CreatePreviews(IReadOnlyList<ReviewedModItem> mods, int runNumber)
+    private void CreatePreviews(IReadOnlyList<ReviewedModItem> mods, CancellationToken cancellationToken)
     {
-        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = PreviewsCreatedAtOnce };
+        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = PreviewsCreatedAtOnce, CancellationToken = cancellationToken };
         try
         {
             Parallel.ForEach(mods, options, CreateModPreview);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The review was left.
+        }
         catch (Exception exception)
         {
             _errorReporter.Report(exception, "Creating previews from the mods' bundles");
-            MainThread.BeginInvokeOnMainThread(() => FinishCreatingPreviews(runNumber));
+            MainThread.BeginInvokeOnMainThread(() => FinishCreatingPreviews(cancellationToken));
         }
 
-        void CreateModPreview(ReviewedModItem mod, ParallelLoopState loopState)
+        void CreateModPreview(ReviewedModItem mod)
         {
-            if (runNumber != _runNumber)
-            {
-                loopState.Stop();
-                return;
-            }
-
-            string? path = CreatePreview(mod.Mod.ProposedMod);
-            MainThread.BeginInvokeOnMainThread(() => ShowCreatedPreview(runNumber, mod, path));
+            string? path = CreatePreview(mod.Mod.ProposedMod, cancellationToken);
+            MainThread.BeginInvokeOnMainThread(() => ShowCreatedPreview(mod, path, cancellationToken));
         }
     }
 
-    // The path of the preview created and written for the mod, or null when its files give none.
+    // The path of the preview created and written for the mod, or null when its files give none or the review was left meanwhile.
     // The files come from the user: whatever drawing one mod's painting runs into (a texture without pixels, a size too large to hold) leaves only that mod without a preview.
-    private string? CreatePreview(ProposedMod proposedMod)
+    private string? CreatePreview(ProposedMod proposedMod, CancellationToken cancellationToken)
     {
         try
         {
-            BundlePreview? preview = _bundlePreviewCreator.Create(proposedMod.Files, CancellationToken.None);
+            BundlePreview? preview = _bundlePreviewCreator.Create(proposedMod.Files, cancellationToken);
             return preview is null ? null : _createdPreviewStorage.Write(proposedMod.Id, preview.Picture);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return null;
         }
         catch (Exception exception)
         {
@@ -216,9 +221,10 @@ public sealed class ReviewPictureCreator
     }
 
     // The mod takes its created preview, unless importing its directory again removed it meanwhile, and the count moves on.
-    private void ShowCreatedPreview(int runNumber, ReviewedModItem mod, string? path)
+    // The token is checked here too: a preview can be queued just before its review is left.
+    private void ShowCreatedPreview(ReviewedModItem mod, string? path, CancellationToken cancellationToken)
     {
-        if (runNumber != _runNumber || !IsCreatingPreviews)
+        if (cancellationToken.IsCancellationRequested || !IsCreatingPreviews)
         {
             if (path is not null)
                 _createdPreviewStorage.Delete(path);
@@ -241,20 +247,20 @@ public sealed class ReviewPictureCreator
             _createdPreviewPaths.Add(path);
             uint size = _thumbnailSize;
             if (size > 0)
-                Task.Run(() => CreateThumbnailsAsync([mod], runNumber, size));
+                Task.Run(() => CreateThumbnailsAsync([mod], size, cancellationToken));
         }
 
         CreatedPreviewCount++;
         if (CreatedPreviewCount < PreviewsToCreateCount)
             PreviewProgressChanged?.Invoke(this, EventArgs.Empty);
         else
-            FinishCreatingPreviews(runNumber);
+            FinishCreatingPreviews(cancellationToken);
     }
 
     // Once every mod is done, or something unexpected stopped the rest: the mods not reached stay without a preview.
-    private void FinishCreatingPreviews(int runNumber)
+    private void FinishCreatingPreviews(CancellationToken cancellationToken)
     {
-        if (runNumber != _runNumber)
+        if (cancellationToken.IsCancellationRequested)
             return;
 
         foreach (ReviewedModItem mod in _mods)
@@ -269,14 +275,17 @@ public sealed class ReviewPictureCreator
 
     // One after the other, so a large mod pack does not decode all its previews at once.
     // A preview that cannot be read leaves its mod without a picture.
-    private async Task CreateThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, int runNumber, uint size)
+    private async Task CreateThumbnailsAsync(IReadOnlyList<ReviewedModItem> mods, uint size, CancellationToken cancellationToken)
     {
         try
         {
             foreach (ReviewedModItem mod in mods)
             {
+                if (cancellationToken.IsCancellationRequested)
+                    return;
+
                 string? previewPath = mod.Mod.ProposedMod.PreviewImagePath;
-                if (previewPath is null || runNumber != _runNumber)
+                if (previewPath is null)
                     continue;
 
                 byte[]? thumbnail = await CreateThumbnailAsync(previewPath, size);

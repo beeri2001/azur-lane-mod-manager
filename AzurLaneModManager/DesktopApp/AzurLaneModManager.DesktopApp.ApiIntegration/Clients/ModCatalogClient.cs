@@ -24,15 +24,15 @@ public sealed class ModCatalogClient
     /// Every mod in <paramref name="api"/>'s catalog.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
-    /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or <paramref name="cancellationToken"/> was cancelled.</exception>
     /// <exception cref="JsonException">The answer was not a list of mods.</exception>
-    public async Task<IReadOnlyList<Mod>> GetModsAsync(DiscoveredApi api)
+    public async Task<IReadOnlyList<Mod>> GetModsAsync(DiscoveredApi api, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = new GetModsRequest().ToHttpRequest(api.BaseUri);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request);
+        using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<List<Mod>>(_jsonOptions) ?? [];
+        return await response.Content.ReadFromJsonAsync<List<Mod>>(_jsonOptions, cancellationToken) ?? [];
     }
 
     /// <summary>
@@ -53,9 +53,9 @@ public sealed class ModCatalogClient
     /// The image file at <paramref name="previewUri"/>, an address from <see cref="GetPreviewUri"/> or <see cref="GetCardImageUri"/>.
     /// </summary>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
-    /// <exception cref="TaskCanceledException">The mod server did not answer in time.</exception>
-    public Task<byte[]> GetPreviewAsync(Uri previewUri) =>
-        _httpClient.GetByteArrayAsync(previewUri);
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or <paramref name="cancellationToken"/> was cancelled.</exception>
+    public Task<byte[]> GetPreviewAsync(Uri previewUri, CancellationToken cancellationToken) =>
+        _httpClient.GetByteArrayAsync(previewUri, cancellationToken);
 
     public static class Factory
     {

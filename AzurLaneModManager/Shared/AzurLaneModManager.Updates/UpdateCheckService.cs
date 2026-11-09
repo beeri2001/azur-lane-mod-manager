@@ -32,8 +32,9 @@ public sealed class UpdateCheckService : IDisposable
     private readonly HttpClient _httpClient = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout };
     private readonly Lock _lock = new Lock();
     private readonly IDisposable _discoverySubscription;
-    // Counts the checks, so the answer of a check that a later one overtook is dropped.
-    private int _checkNumber;
+    // One per check, cancelled under the lock when a later check starts: the overtaken check's request stops, and its answer is dropped.
+    // A cancelled one is not disposed, since a request that was given its token may still hold it.
+    private CancellationTokenSource _checkCancellation = new CancellationTokenSource();
     private UpdateStatus _status = new UpdateStatus(UpdateState.NotChecked, null, false, false);
 
     public UpdateStatus Status
@@ -58,16 +59,23 @@ public sealed class UpdateCheckService : IDisposable
     /// </summary>
     public async Task CheckAsync(DiscoveredApi api)
     {
-        int checkNumber;
+        CancellationToken cancellationToken;
         lock (_lock)
-            checkNumber = ++_checkNumber;
+        {
+            _checkCancellation.Cancel();
+            _checkCancellation = new CancellationTokenSource();
+            cancellationToken = _checkCancellation.Token;
+        }
 
-        Report(checkNumber, new UpdateStatus(UpdateState.Checking, null, false, false));
-        Report(checkNumber, await AskAsync(api));
+        Report(new UpdateStatus(UpdateState.Checking, null, false, false), cancellationToken);
+        Report(await AskAsync(api, cancellationToken), cancellationToken);
     }
 
     public void Dispose()
     {
+        lock (_lock)
+            _checkCancellation.Cancel();
+
         _discoverySubscription.Dispose();
         _httpClient.Dispose();
     }
@@ -75,20 +83,21 @@ public sealed class UpdateCheckService : IDisposable
     private Task OnApiDiscoveryStateChangedAsync(ApiDiscoveryStateChanged discoveryChange) =>
         discoveryChange.Api is DiscoveredApi api ? CheckAsync(api) : Task.CompletedTask;
 
-    private async Task<UpdateStatus> AskAsync(DiscoveredApi api)
+    // An overtaken check also ends as "could not check", which Report drops.
+    private async Task<UpdateStatus> AskAsync(DiscoveredApi api, CancellationToken cancellationToken)
     {
         try
         {
             using HttpRequestMessage request = new GetLatestVersionRequest(_appBuild.Commit).ToHttpRequest(api.BaseUri);
-            using HttpResponseMessage response = await _httpClient.SendAsync(request);
+            using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
                 return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false);
 
-            LatestVersion? latest = await response.Content.ReadFromJsonAsync<LatestVersion>(_jsonOptions);
+            LatestVersion? latest = await response.Content.ReadFromJsonAsync<LatestVersion>(_jsonOptions, cancellationToken);
 
             return latest is null ? new UpdateStatus(UpdateState.CouldNotCheck, null, false, false) : ToStatus(latest);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or IOException or NotSupportedException)
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or JsonException or IOException or NotSupportedException)
         {
             return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false);
         }
@@ -113,11 +122,11 @@ public sealed class UpdateCheckService : IDisposable
     }
 
     // Only the latest check reports; one it overtook stays quiet.
-    private void Report(int checkNumber, UpdateStatus status)
+    private void Report(UpdateStatus status, CancellationToken cancellationToken)
     {
         lock (_lock)
         {
-            if (checkNumber != _checkNumber)
+            if (cancellationToken.IsCancellationRequested)
                 return;
 
             _status = status;
