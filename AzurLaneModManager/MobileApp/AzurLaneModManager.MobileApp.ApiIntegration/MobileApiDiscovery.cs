@@ -54,7 +54,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
     /// <summary>
     /// Start (or restart) looking for the Api.
-    /// Gives up after a while: with <see cref="ApiDiscoveryState.OtherVersion"/> when only Apis of another build answered, otherwise with
+    /// Gives up with <see cref="ApiDiscoveryState.OtherVersion"/> once every address was asked and only Apis of another build answered, else after a while with
     ///  <see cref="ApiDiscoveryState.NotFound"/>.
     /// </summary>
     public void Start()
@@ -79,9 +79,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             _nsdManager.DiscoverServices(ApiDiscovery.ServiceType, NsdProtocol.DnsSd, _discoveryListener);
         }
 
-        RunInBackground(() => TrySavedAddressAsync(searchId), "Trying the saved address");
-        RunInBackground(() => AskGatewaysAsync(searchId), "Asking the gateway");
-        RunInBackground(() => ScanLocalNetworkAsync(searchId), "Scanning the local network");
+        RunInBackground(() => AskEveryAddressAsync(searchId), "Asking the addresses");
         RunInBackground(() => GiveUpAfterTimeoutAsync(searchId), "Giving up the search");
     }
 
@@ -143,20 +141,38 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         }
     }
 
+    // The saved address, the gateway and the rest of the subnet.
+    // When all of them were asked and only an Api of another build answered, there is no reason to wait: one of the app's own build could only still be found by mDNS,
+    //  on a port other than the default.
+    private async Task AskEveryAddressAsync(int searchId)
+    {
+        await Task.WhenAll(TrySavedAddressAsync(searchId), AskGatewaysAsync(searchId), ScanLocalNetworkAsync(searchId));
+
+        if (HasOtherBuild(searchId))
+            GiveUp(searchId);
+    }
+
     private async Task GiveUpAfterTimeoutAsync(int searchId)
     {
         await Task.Delay(SearchTimeout);
+        GiveUp(searchId);
+    }
 
-        bool hasOtherBuild;
-        lock (_lock)
-            hasOtherBuild = _otherBuildSearchId == searchId;
-
-        bool isReported = hasOtherBuild ? _searchState.TryReportOtherVersion(searchId) : _searchState.TryReportNotFound(searchId);
+    // Ends the search, when it is still the current one: as the other version when an Api of another build answered, otherwise as not found.
+    private void GiveUp(int searchId)
+    {
+        bool isReported = HasOtherBuild(searchId) ? _searchState.TryReportOtherVersion(searchId) : _searchState.TryReportNotFound(searchId);
         if (!isReported)
             return;
 
         lock (_lock)
             StopFinishedDiscovery();
+    }
+
+    private bool HasOtherBuild(int searchId)
+    {
+        lock (_lock)
+            return _otherBuildSearchId == searchId;
     }
 
     // Only a discovery whose search no longer counts (finished or overtaken): a search that began since then runs its own.

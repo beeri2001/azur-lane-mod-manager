@@ -38,7 +38,7 @@ the same in every version, and stay usable while the versions differ; the update
   an Api as found. An Api of another build is passed over and the search goes on, so an old Api on another device, or
   an old tray program still running, does not keep the app from its own; the desktop app does not start the shipped
   Api while another answers on this PC (it holds the port). Only when no Api of the app's own build answered does the
-  search end as `ApiDiscoveryState.OtherVersion` (the phone when its search gives up, after 20 seconds), with no Api to
+  search end as `ApiDiscoveryState.OtherVersion` (the phone once it asked every address, since 2026-11-11, instead of when its search gives up after 20 seconds), with no Api to
   use, so nothing (the library, the sync, an upload) uses it. A typed address of another build is the user's choice:
   it is remembered, and ends as the other version at once.
 - **What the user sees:** the mod server's card is red and says "Version mismatch" with "App and mod server differ"
