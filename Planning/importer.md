@@ -421,7 +421,9 @@ only need the right extension and a size), and the plan it must give. They are m
 - **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle
   belongs to a known skin, or a new skin of a known ship, by the rules in "Bundle names" (since 2026-10-28), and the skin
   gets that ship when every bundle that belongs to a ship belongs to the same one. Any other mod gets no ship, and a mod in the suite's own format keeps
-  the ships of its metadata file. The mod's name is no longer read for a ship. The review then wants exactly one ship for a skin
+  the ships of its metadata file. A skin whose metadata file names none (written by hand, or exported before ships were
+  kept by id) gets the ship its bundles name, which the user approves (`ManualReviewReason.ShipFromBundles`, user,
+  2026-11-14); the format version stays 1, as no release had the old field. The mod's name is no longer read for a ship. The review then wants exactly one ship for a skin
   (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
   [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
 - **The story painting** (user, 2026-10-28): a skin none of whose bundles belongs to a known skin, or to a new skin of

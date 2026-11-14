@@ -69,7 +69,16 @@ public enum ManualReviewReason
     /// The mod is a story painting: none of its bundles is named after a skin of the game's ships.
     /// It may be the skin of a ship newer than the ships the importer knows.
     /// </summary>
-    StoryPainting = 40
+    StoryPainting = 40,
+
+    #endregion
+
+    #region The ships
+
+    /// <summary>
+    /// A skin in the suite's own format whose metadata file names no ship got the ship its bundles name instead.
+    /// </summary>
+    ShipFromBundles = 50
 
     #endregion
 }

@@ -160,6 +160,48 @@ public sealed class OwnFormatTests
         Assert.Empty(mod.ManualReviewReasons);
     }
 
+    // A skin whose metadata file names no ship (written by hand, or exported before ships were saved by id) gets the ship its bundles name, which the user approves.
+    [Fact]
+    public async Task AnExportedSkinWithoutShipsGetsTheShipItsBundlesNameToApprove()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle($"{BelfastDirectory}/painting/beierfasite_2");
+        ModMetadataFile file = CreateFileWithoutPreview(tree, BelfastDirectory, "painting/beierfasite_2", BelfastName);
+        file.ShipIds = [];
+        await WriteAsync(tree, BelfastDirectory, file);
+        ImportReviewValidator validator = new ImportReviewValidator(new ModMetadataValidator());
+
+        ProposedMod proposedMod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ReviewedMod mod = new ReviewedMod(proposedMod);
+        ModReviewState stateBefore = validator.GetState(mod, validator.Validate([mod], []).Single());
+        mod.IsChecked = true;
+        ModReviewState stateAfter = validator.GetState(mod, validator.Validate([mod], []).Single());
+
+        Assert.Equal([TestShips.Belfast], proposedMod.ModDraft.ShipIds);
+        Assert.Equal(ModConstants.Categories.Skin, proposedMod.ModDraft.Category);
+        Assert.Equal([ManualReviewReason.ShipFromBundles], mod.CheckReasons);
+        Assert.Equal(ModReviewState.ToCheck, stateBefore);
+        Assert.Equal(ModReviewState.Ready, stateAfter);
+    }
+
+    // Its bundles name no known skin either: it stays a skin without a ship, for the user to choose one, and is not taken for a story painting.
+    [Fact]
+    public async Task AnExportedSkinWithoutShipsWhoseBundlesNameNoneStaysWithout()
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Navigator/painting/linghangyuan1_1");
+        ModMetadataFile file = CreateFileWithoutPreview(tree, "Navigator", "painting/linghangyuan1_1", "Navigator");
+        file.ShipIds = [];
+        await WriteAsync(tree, "Navigator", file);
+
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+
+        ProposedMod mod = Assert.Single(plan.Mods);
+        Assert.Equal(ModConstants.Categories.Skin, mod.ModDraft.Category);
+        Assert.Empty(mod.ModDraft.ShipIds);
+        Assert.Empty(mod.ManualReviewReasons);
+    }
+
     [Fact]
     public async Task AListedFileNoTypeClaimsIsLeftOut()
     {

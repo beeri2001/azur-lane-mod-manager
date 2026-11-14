@@ -199,14 +199,17 @@ public sealed class ImportPlanner
     private static string GetPrefix(string directoryPath) =>
         Path.EndsInDirectorySeparator(directoryPath) ? directoryPath : directoryPath + Path.DirectorySeparatorChar;
 
-    // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its metadata file.
+    // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its metadata file, or gets those of its bundles when the file names none.
     // A skin none of whose bundles is named after a known skin is a story painting, which the user checks.
     private void FindShips(ImportPlanBuilder plan, ShipIndex ships)
     {
         foreach (ProposedMod mod in plan.Mods)
         {
             if (mod.Layout == ModLayout.MetadataFile)
+            {
+                FindMissingShips(mod, ships);
                 continue;
+            }
 
             if (mod.ModDraft.Category != ModConstants.Categories.Skin)
             {
@@ -214,11 +217,7 @@ public sealed class ImportPlanner
                 continue;
             }
 
-            IEnumerable<string> bundleNameQuery =
-                from file in mod.Files
-                select file.FileName;
-
-            List<string> bundleNames = bundleNameQuery.ToList();
+            List<string> bundleNames = ListBundleNames(mod);
             mod.ModDraft.ShipIds = _skinShipFinder.FindShipIds(bundleNames, ships);
             if (!_skinShipFinder.NamesNoKnownSkin(bundleNames, ships))
                 continue;
@@ -226,6 +225,29 @@ public sealed class ImportPlanner
             mod.ModDraft.Category = ModConstants.Categories.StoryPainting;
             mod.AddManualReviewReason(ManualReviewReason.StoryPainting);
         }
+    }
+
+    // A skin in the suite's own format whose metadata file names no ship gets the ship its bundles name, for the user to approve; it stays a skin when they name none.
+    private void FindMissingShips(ProposedMod mod, ShipIndex ships)
+    {
+        if (mod.ModDraft.Category != ModConstants.Categories.Skin || mod.ModDraft.ShipIds.Count > 0)
+            return;
+
+        List<int> shipIds = _skinShipFinder.FindShipIds(ListBundleNames(mod), ships);
+        if (shipIds.Count == 0)
+            return;
+
+        mod.ModDraft.ShipIds = shipIds;
+        mod.AddManualReviewReason(ManualReviewReason.ShipFromBundles);
+    }
+
+    private static List<string> ListBundleNames(ProposedMod mod)
+    {
+        IEnumerable<string> bundleNameQuery =
+            from file in mod.Files
+            select file.FileName;
+
+        return bundleNameQuery.ToList();
     }
 
     // What no recognizer claims is not a mod by itself: its files get an issue, its subdirectories are searched further.
