@@ -23,7 +23,7 @@ public sealed class SavedApiAddressTests : IDisposable
 
     [Theory]
     [InlineData("http://raspberrypi.local:80/")]
-    [InlineData("http://raspberrypi.local:5050/")]
+    [InlineData("http://raspberrypi.local:36363/")]
     [InlineData("http://raspberrypi.local:6000/")]
     public void KnowsTheSavedAddressOnItsOwnPort(string saved)
     {

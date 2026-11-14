@@ -15,5 +15,5 @@ public static class ApiDiscovery
     /// The port the Api listens on unless its configuration says otherwise.
     /// The apps read the actual port from the advertisement; this is what a manually typed address falls back to.
     /// </summary>
-    public const int DefaultPort = 5050;
+    public const int DefaultPort = 36363;
 }

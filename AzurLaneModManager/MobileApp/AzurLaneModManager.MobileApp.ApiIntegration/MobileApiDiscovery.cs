@@ -84,7 +84,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     }
 
     /// <summary>
-    /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:5050"), for networks where the automatic search cannot work.
+    /// Use an address typed in by the user (for example "192.168.1.20" or "192.168.1.20:36363"), for networks where the automatic search cannot work.
     /// The address is remembered when it answers like the Api.
     /// Returns whether it did; an Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
     /// </summary>

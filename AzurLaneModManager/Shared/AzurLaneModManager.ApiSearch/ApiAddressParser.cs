@@ -4,8 +4,8 @@ using AzurLaneModManager.ApiContract.Discovery;
 namespace AzurLaneModManager.ApiSearch;
 
 /// <summary>
-/// Reads an address of the Api typed in by the user, for networks where the apps cannot find it by themselves: "192.168.1.20", "192.168.1.20:5050",
-///  "raspberrypi.local" or "http://192.168.1.20:5050".
+/// Reads an address of the Api typed in by the user, for networks where the apps cannot find it by themselves: "192.168.1.20", "192.168.1.20:36363",
+///  "raspberrypi.local" or "http://192.168.1.20:36363".
 /// </summary>
 public sealed class ApiAddressParser
 {

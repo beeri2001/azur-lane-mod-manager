@@ -59,14 +59,14 @@ public static partial class DisplayableText
         /// <summary>
         /// The line under "Mod server address" when the app found the server by itself.
         /// </summary>
-        /// <param name="address">The server's address, for example "192.168.1.20:5050".</param>
+        /// <param name="address">The server's address, for example "192.168.1.20:36363".</param>
         public static string ServerFoundAutomatically(string address) =>
             $"Found automatically · {address}";
 
         /// <summary>
         /// The line under "Mod server address" when the server is at the address the user entered.
         /// </summary>
-        /// <param name="address">The server's address, for example "192.168.1.20:5050".</param>
+        /// <param name="address">The server's address, for example "192.168.1.20:36363".</param>
         public static string ServerAtEnteredAddress(string address) =>
             $"Entered by hand · {address}";
 

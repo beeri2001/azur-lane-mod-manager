@@ -47,7 +47,7 @@ public sealed class SavedApiAddress
     }
 
     /// <summary>
-    /// Check a typed <paramref name="address"/> (for example "192.168.1.20" or "raspberrypi.local:5050"), and remember it when it answers like the Api within
+    /// Check a typed <paramref name="address"/> (for example "192.168.1.20" or "raspberrypi.local:36363"), and remember it when it answers like the Api within
     ///  <paramref name="timeout"/>.
     /// Returns its base address then, otherwise null (not an address, or not the Api).
     /// </summary>

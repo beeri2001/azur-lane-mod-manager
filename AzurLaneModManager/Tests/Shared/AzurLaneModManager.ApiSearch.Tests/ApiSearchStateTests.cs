@@ -20,11 +20,11 @@ public sealed class ApiSearchStateTests
     [Fact]
     public void ASearchThatFoundTheApiIgnoresTheAnswersAfterIt()
     {
-        DiscoveredApi first = CreateApi("http://192.168.1.20:5050/");
+        DiscoveredApi first = CreateApi("http://192.168.1.20:36363/");
         int searchId = _searchState.BeginSearch();
 
         Assert.True(_searchState.TryReportFound(searchId, first));
-        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.21:5050/")));
+        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.21:36363/")));
         Assert.False(_searchState.TryReportNotFound(searchId));
 
         Assert.Equal(ApiDiscoveryState.Found, _searchState.State);
@@ -38,7 +38,7 @@ public sealed class ApiSearchStateTests
         int searchId = _searchState.BeginSearch();
 
         Assert.True(_searchState.TryReportOtherVersion(searchId));
-        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:5050/")));
+        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:36363/")));
 
         Assert.Equal(ApiDiscoveryState.OtherVersion, _searchState.State);
         Assert.Null(_searchState.Api);
@@ -48,7 +48,7 @@ public sealed class ApiSearchStateTests
     [Fact]
     public void ATypedAddressOvertakesTheSearch()
     {
-        DiscoveredApi typed = CreateApi("http://raspberrypi.local:5050/");
+        DiscoveredApi typed = CreateApi("http://raspberrypi.local:36363/");
         int searchId = _searchState.BeginSearch();
 
         _searchState.ReportFound(typed);
@@ -66,7 +66,7 @@ public sealed class ApiSearchStateTests
         int firstSearchId = _searchState.BeginSearch();
         int secondSearchId = _searchState.BeginSearch();
 
-        Assert.False(_searchState.TryReportFound(firstSearchId, CreateApi("http://192.168.1.20:5050/")));
+        Assert.False(_searchState.TryReportFound(firstSearchId, CreateApi("http://192.168.1.20:36363/")));
         Assert.True(_searchState.TryReportStarting(secondSearchId));
 
         Assert.True(_searchState.IsCurrent(secondSearchId));
@@ -80,7 +80,7 @@ public sealed class ApiSearchStateTests
         int searchId = _searchState.BeginSearch();
 
         Assert.True(_searchState.TryReportNotFound(searchId));
-        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:5050/")));
+        Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:36363/")));
 
         Assert.False(_searchState.IsCurrent(searchId));
         Assert.Equal(ApiDiscoveryState.NotFound, _searchState.State);
@@ -90,7 +90,7 @@ public sealed class ApiSearchStateTests
     [Fact]
     public void PublishesTheApiWithTheStateItBelongsTo()
     {
-        DiscoveredApi api = CreateApi("http://192.168.1.20:5050/");
+        DiscoveredApi api = CreateApi("http://192.168.1.20:36363/");
         int searchId = _searchState.BeginSearch();
 
         _searchState.TryReportFound(searchId, api);

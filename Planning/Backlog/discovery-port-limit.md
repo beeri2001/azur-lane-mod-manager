@@ -6,7 +6,7 @@
 
 ## What
 
-The Api's port comes from config (`Api:Port`, default 5050, `ApiDiscovery.DefaultPort` in ApiContract), and the Api may run on any
+The Api's port comes from config (`Api:Port`, default 36363, `ApiDiscovery.DefaultPort` in ApiContract), and the Api may run on any
 computer (a home server, a Pi), not only the phone owner's PC. The phone's `MobileApiDiscovery` finds it three ways:
 
 1. **mDNS.** The Api advertises its service with the port it really listens on, so a custom port is found without any

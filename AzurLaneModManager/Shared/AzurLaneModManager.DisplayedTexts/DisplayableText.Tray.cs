@@ -25,14 +25,14 @@ public static partial class DisplayableText
         public const string CatalogFromNewerVersionDetail = "A newer version of the mod server has updated the catalog, so this one leaves it alone. Install that version or a newer one.";
 
         /// <summary>
-        /// The tooltip while the mod server runs: "Mod server · running on port 5050".
+        /// The tooltip while the mod server runs: "Mod server · running on port 36363".
         /// </summary>
         /// <param name="port">The port it listens on.</param>
         public static string Running(int port) =>
             $"Mod server · running on port {port}";
 
         /// <summary>
-        /// The tooltip when another program has the port: "Mod server · port 5050 in use".
+        /// The tooltip when another program has the port: "Mod server · port 36363 in use".
         /// </summary>
         /// <param name="port">The port the mod server wanted.</param>
         public static string PortInUse(int port) =>

@@ -202,7 +202,9 @@ write through it rather than holding their own independent copies of the truth. 
 ### Networking and discovery (built 2026-09-25, on the `feature/api-discovery` branch)
 
 - The Api listens on **every network interface** (so the phone can reach it) on a **fixed port from the
-  configuration**: `Api:Port`, default 5050 (`ApiDiscovery.DefaultPort` in ApiContract). Decided with the user.
+  configuration**: `Api:Port`, default 36363 (`ApiDiscovery.DefaultPort` in ApiContract). Decided with the user: it was
+  5050 until 2026-11-14, which is close to common developer defaults (5000, 5001) and is pgAdmin's port; 36363 is
+  unassigned at IANA, below Windows' dynamic port range (49152 and up), and far from well-known services.
 - It advertises itself with mDNS/DNS-SD as `_azurlanemodmanager._tcp` (`ApiAdvertiser`, package
   `Makaretu.Dns.Multicast.New`, chosen over the unmaintained original `Makaretu.Dns.Multicast` 0.27 from 2019). The
   advertisement carries the real port. It advertises only the addresses of networks that have a gateway, because

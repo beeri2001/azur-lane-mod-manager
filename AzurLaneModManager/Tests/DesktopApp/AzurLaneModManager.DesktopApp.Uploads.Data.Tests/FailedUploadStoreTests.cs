@@ -6,7 +6,7 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Tests;
 
 public sealed class FailedUploadStoreTests
 {
-    private static readonly Uri ModServer = new Uri("http://127.0.0.1:5050/");
+    private static readonly Uri ModServer = new Uri("http://127.0.0.1:36363/");
 
     [Fact]
     public async Task KeepsAFailedUploadWithItsProposalAndFilesInTheirOrderAfterARestart()

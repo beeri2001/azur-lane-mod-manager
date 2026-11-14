@@ -65,7 +65,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         Task.Run(RunSearchAsync);
 
     /// <summary>
-    /// Use an address typed in by the user (for example "192.168.1.20" or "raspberrypi.local:5050"); a search that runs is overtaken.
+    /// Use an address typed in by the user (for example "192.168.1.20" or "raspberrypi.local:36363"); a search that runs is overtaken.
     /// The address is remembered when it answers like the Api.
     /// Returns whether it did; an Api of another build did too, but is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
     /// </summary>

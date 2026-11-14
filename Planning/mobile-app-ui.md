@@ -156,7 +156,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    this phone ([mod-card-size-setting.md](Backlog/mod-card-size-setting.md)). The library's columns follow that choice
    (`ModCardSizeService`), and a card's preview is a square frame at every size. "Connections" is one card with two
    rows, each a title, a line saying where it stands and an arrow: "Mod server address" ("Found automatically ·
-   192.168.1.20:5050", "Entered by hand · ..." when the server is at the address the user typed in, "Searching…" or
+   192.168.1.20:36363", "Entered by hand · ..." when the server is at the address the user typed in, "Searching…" or
    "Not found"; a tap asks for the address) and "Shizuku" (its state, for example "Not running"; a tap opens the
    Shizuku form). Both lines follow the live state (`SettingsViewModel`). **Since 2026-10-16** an "About" group under
    it has "Credits", which opens the credits page (`CreditsPage`): the works of others the app uses (Lucide,

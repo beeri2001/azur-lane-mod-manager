@@ -309,7 +309,7 @@ public sealed class ModUploadServiceTests
         UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         Guid leftDraftId = await StartDraftAsync(host, reviewedMod);
-        Uri otherModServer = new Uri("http://192.0.2.1:5050/");
+        Uri otherModServer = new Uri("http://192.0.2.1:36363/");
         await kept.CreateStore().SaveAsync([CreateFailedUpload(reviewedMod, leftDraftId, otherModServer)], [], TestContext.Current.CancellationToken);
 
         await services.FailedUploads.CheckAgainAsync();

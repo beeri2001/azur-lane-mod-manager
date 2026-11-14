@@ -2,14 +2,17 @@ namespace AzurLaneModManager.ApiSearch.Tests;
 
 public sealed class ApiAddressParserTests
 {
+    // The Api's default port as text, for the addresses below; an attribute takes only constants, so it cannot be built from ApiDiscovery.DefaultPort.
+    private const string DefaultPort = "36363";
+
     private readonly ApiAddressParser _parser = new ApiAddressParser();
 
     [Theory]
-    [InlineData("192.168.1.20", "http://192.168.1.20:5050/")]
-    [InlineData("  192.168.1.20  ", "http://192.168.1.20:5050/")]
+    [InlineData("192.168.1.20", "http://192.168.1.20:" + DefaultPort + "/")]
+    [InlineData("  192.168.1.20  ", "http://192.168.1.20:" + DefaultPort + "/")]
     [InlineData("192.168.1.20:6000", "http://192.168.1.20:6000/")]
-    [InlineData("raspberrypi.local", "http://raspberrypi.local:5050/")]
-    [InlineData("http://192.168.1.20", "http://192.168.1.20:5050/")]
+    [InlineData("raspberrypi.local", "http://raspberrypi.local:" + DefaultPort + "/")]
+    [InlineData("http://192.168.1.20", "http://192.168.1.20:" + DefaultPort + "/")]
     [InlineData("http://192.168.1.20:80", "http://192.168.1.20/")]
     [InlineData("http://localhost:6000/mods", "http://localhost:6000/")]
     public void ReadsATypedAddress(string address, string expected)
@@ -20,11 +23,11 @@ public sealed class ApiAddressParserTests
 
     // Only a colon between the host and the path is a port: not one in the path, the user name and password, or an IPv6 address.
     [Theory]
-    [InlineData("raspberrypi.local:", "http://raspberrypi.local:5050/")]
-    [InlineData("http://raspberrypi.local/a:b", "http://raspberrypi.local:5050/")]
-    [InlineData("http://user:password@raspberrypi.local", "http://raspberrypi.local:5050/")]
+    [InlineData("raspberrypi.local:", "http://raspberrypi.local:" + DefaultPort + "/")]
+    [InlineData("http://raspberrypi.local/a:b", "http://raspberrypi.local:" + DefaultPort + "/")]
+    [InlineData("http://user:password@raspberrypi.local", "http://raspberrypi.local:" + DefaultPort + "/")]
     [InlineData("http://user:password@raspberrypi.local:6000", "http://raspberrypi.local:6000/")]
-    [InlineData("http://[fe80::1]", "http://[fe80::1]:5050/")]
+    [InlineData("http://[fe80::1]", "http://[fe80::1]:" + DefaultPort + "/")]
     [InlineData("http://[fe80::1]:6000", "http://[fe80::1]:6000/")]
     public void UsesTheDefaultPortUnlessAPortIsTyped(string address, string expected)
     {
