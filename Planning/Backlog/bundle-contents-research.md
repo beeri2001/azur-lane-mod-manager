@@ -69,13 +69,15 @@ So:
 - Some dependencies are bundles outside the mod (one CAB of `painting/tiancheng_cv_h`, four of
   `spinepainting/duyisibao_2`, and `cab-53dec45a...`, which many of the game's paintings share): shared bundles of the
   game. Which ones was not looked up.
+- The game's CAB names are the MD5 of the bundle name, so a CAB name can be looked up in the hash lists' paths
+  (2026-11-14): `cab-53dec45a...` is `custom_builtin`, `cab-cc5b03ef...` is `painting/touming_tex`.
 
 **What the kinds of bundles hold:**
 
 | Bundle | Objects | Notes |
 |---|---|---|
 | `painting/<key>` | a prefab: GameObjects with RectTransforms, MonoBehaviours | The layout of the painting; the pieces are named (`face`, `duyisibao_rw`, `wedding`, `kanban` ...). Depends on the `_tex` bundles. |
-| `painting/<key>_tex`, `_rw_tex`, `_n_tex` ... | one Texture2D, one Sprite, often one Mesh | The picture (for example 2048×980), with a mesh that cuts it into its visible shape. `_rw_tex` is the character, `_tex` the rigging around it. |
+| `painting/<key>_tex`, `_rw_tex`, `_n_tex` ... | one Texture2D, one Sprite, often one Mesh | The picture (for example 2048×980), with a mesh that cuts it into its visible shape. `_rw_tex` is the character, `_tex` the rigging around it; some paintings name the character's layer otherwise (New Jersey's is `xinzexi_renwu_tex`). |
 | `paintingface/<key>` | a Texture2D and a Sprite per expression (`1` ... `10`) | The faces laid over the painting, each a small picture (139×143 to 455×435). |
 | `shipyardicon/<key>` | one Texture2D, one Sprite | The dock card (192×252, 216×288). |
 | `spinepainting/<key>` | a prefab with Spine components | Depends on `<key>_res`. |
@@ -95,6 +97,31 @@ the installed app. The CAB names inside the bundles carry the same information p
 
 **The hash lists** (`files/hashes*.csv`) give the path, size and MD5 of the game's painting, Live2D and other bundles,
 but not of the shipyard icons, so an icon cannot be checked against them.
+
+## Missing painting layers (looked into 2026-11-14)
+
+A created preview is the whole painting only when the mod brings every layer bundle its painting names
+([previews-from-bundles.md](previews-from-bundles.md)); otherwise `UnityPaintingReader` reports `LayerMissing` and the
+import falls back to the largest layer. Checked read-only on about 1,600 downloaded mods that hold a painting, with
+`UnityPaintingReader` on each mod's plain painting:
+
+- 1,503 are drawn whole; 91 report `LayerMissing`.
+- Of those 91, most bring the character (`_rw_tex`) and a changed painting, but not the rigging (`<key>_tex`), which
+  stays the game's own; a few miss a smaller piece (`_front_tex`, `_bg1_tex`). None misses the character, so the
+  fallback already shows the character's layer.
+- All of them come with a preview image of their own, so the import does not create one for them.
+
+**`painting/touming_tex`** ("touming": transparent) is a shared game bundle with a 4×4 picture and no visible pixel.
+The game's paintings point the layers that one version does not show at it (`xinzexi_n` points `xinzexi_front` and
+`xinzexi_n` there). About 1,100 mod paintings depend on it; mods never bring it, as the game has it. About 100 `_n`
+variants miss nothing else, but no plain painting is held up by it alone, so treating it as an empty layer would change
+no preview. 105 mod paintings point those layers at `cab-ca073fc8...` instead, a bundle that is neither in the game's
+hash lists nor in any downloaded mod; their own dependencies name `painting/touming_tex`, so it is most likely left
+over from the tool the mods were built with.
+
+**New Jersey and Ägir** read and draw whole from the game's own files, once every layer they name is there: New Jersey
+has `xinzexi_renwu_tex` (the character), `_jz1_tex`, `_jz2_tex` and `_front_tex`, Ägir `aijier_bg1_tex`. An earlier
+`LayerMissing` came from a copy that left those out, not from the reader.
 
 ## Unity versions (looked into 2026-10-22)
 

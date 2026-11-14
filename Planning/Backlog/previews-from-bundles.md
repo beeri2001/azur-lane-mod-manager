@@ -17,7 +17,9 @@ create a preview from them instead of leaving the mod without one.
   alone; then the dock card (`shipyardicon`); for a loading or login screen, its `loadingbg` picture. Otherwise no
   preview (Live2D and Spine textures are sprite sheets, of no use as a picture).
 - **A painting that names a layer the mod does not bring** (it relies on the game's own `_tex`) is not drawn half: the
-  next fallback is used.
+  next fallback is used. Drawing the layers a mod does bring was looked into (2026-11-14) and is not worth it: in
+  the downloaded mods, the paintings that miss a layer still bring the character, and all of them have a preview of
+  their own ([bundle-contents-research.md](bundle-contents-research.md), "Missing painting layers").
 - **Which painting:** the plain one (`x` before `x_n` or `x_hx`), and of those the first by name.
 - **Size:** as large as the textures allow: the painting is drawn at the scale where its most detailed layer keeps one
   texture pixel per pixel, never enlarged beyond that. Found while building it: a layer's detail is the texture pixels
