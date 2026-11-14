@@ -38,9 +38,7 @@ public static partial class DisplayableText
         /// </summary>
         public static string UnfinishedUploadsCount(int count) =>
             $"{count} left";
-        public const string LibraryStorage = "Library storage";
         public const string Unknown = "Unknown";
-        public const string ComesLater = "Comes in a later version";
 
         public const string ImportMods = "Import mods";
         public const string ImportModsHint = "Drop a directory or file, or choose one";

@@ -11,6 +11,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
 | [Review every text shown in the app](review-all-texts.md) | In progress: two passes over every text (2026-11-09, 2026-11-14); each screen still to be seen in the running apps |
 | [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Open (bug): after filtering or coming back from a mod, some cards show no image; fix decided: cache the images on disk |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
