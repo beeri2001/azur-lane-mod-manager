@@ -228,7 +228,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             serviceInfo = next;
         }
 
-        // ResolveService is deprecated from Android 34, where RegisterServiceInfoCallback replaces it; the app supports Android 12 (API 32) and up, so each is used only
+        // ResolveService is deprecated from Android 34, where RegisterServiceInfoCallback replaces it; the app supports Android 12L (API 32) and up, so each is used only
         //  on the versions that have it.
         if (OperatingSystem.IsAndroidVersionAtLeast(34))
             _nsdManager.RegisterServiceInfoCallback(serviceInfo, Android.App.Application.Context.MainExecutor!, new ServiceInfoCallback(this, searchId, _nsdManager));

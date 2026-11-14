@@ -10,7 +10,7 @@ including against real game data and a real mod (see "Verified against real game
 | Item | Emulator | Phone |
 |---|---|---|
 | Device | MuMu, `localhost:7555` (also `emulator-5558`) | Samsung SM-A566B, wireless debugging |
-| Android | 12 (API 32), x86_64 | 16 (API 36), arm64-v8a |
+| Android | 12L (API 32), x86_64 | 16 (API 36), arm64-v8a |
 | Users | single (`UserInfo{0:Owner}`) | single (`UserInfo{0}`) |
 | Shell identity | `uid=2000(shell)`, groups incl. `1078(ext_data_rw)`, `1079(ext_obb_rw)` | same groups |
 | SELinux context | `u:r:adbd:s0` | `u:r:shell:s0` (closer to what Shizuku's server uses) |
@@ -246,7 +246,7 @@ anything else — confirming there is no corruption, only an unsurprising "last 
 1. **A permission revoked while the app is running.** Shizuku kills the app when its permission is revoked, so this only matters at the
    next launch, and has not been specifically re-tested since M3.
 
-Older Android versions than the two tested here are no longer in scope: `minSdkVersion` was raised to 32 (Android 12, the older of
-the two tested devices) on 2026-09-23, at the user's request, specifically so nothing untested is supported. Android 12
+Older Android versions than the two tested here are no longer in scope: `minSdkVersion` was raised to 32 (Android 12L, the older of
+the two tested devices; the MuMu emulator reports itself as Android 12, but is API 32) on 2026-09-23, at the user's request, specifically so nothing untested is supported. Android 12
 (toybox 0.8.4) and Android 16 (toybox 0.8.12) agree on everything that matters in this document; the `ls -l` listing fallback is
 kept regardless, since it costs nothing to keep.
