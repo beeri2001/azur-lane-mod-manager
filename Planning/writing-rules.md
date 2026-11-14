@@ -41,14 +41,34 @@ Every text the apps show is in `DisplayableText` (`Shared/AzurLaneModManager.Dis
 3. Write as a person would: plain prose, "you", active voice.<br>
    No stock headings ("How it works"), no bold label at the start of every bullet, no repeated sentence openings.
 4. Feature lists are short bullets, one feature each, ending with a full stop ("Importing mods / mod directories."), not a description of every option.
-5. The apps are "the desktop app" and "the Android app", never "the mobile app": the Android app also runs on an emulator.
+5. The apps are "the desktop app" and "the Android app", never "the mobile app": the Android app also runs on an emulator.<br>
+   Next to another app (Shizuku), name it "the Azur Lane Mod Manager Android app" or "Azur Lane Mod Manager", and call the other one "a separate app", so "the Android app" never reads as either.
 6. The apps are only released on GitHub (perhaps also through winget for the desktop app).<br>
    The Android app is an APK the user installs by hand.<br>
-   Never mention the Play Store.
-7. No disclaimer, and no licence of the project's own (yet).<br>
+   Never mention the Play Store: a store is "the app store", never "your app store".
+7. No general disclaimer, and no licence of the project's own (yet).<br>
+   A note on what the app does with powerful access (Shizuku) is not a disclaimer: see "Content".<br>
    Third-party licences are linked through the credits' directory, `Docs/Credits/`.
 8. UI names are bold and written exactly as the app shows them, pages too (**Home**, **Settings**, **Mod library**).
 9. The author is "I", never "we": the project has one developer.
+10. No needless qualifiers such as "for now" or "for example" when the text is not an example.<br>
+    A button that does a step quickly is named as such ("The app's main page has an **Open Azur Lane** button to quickly do this."), not as an example.
+11. A text that changes with a count uses a placeholder in square brackets (**Import [amount] mods**), not an example number.
+12. Requirements are exact: a version is named with its API level ("Android 12L (API 32) or newer").<br>
+    For a version that is close but not supported, point to the GitHub issues ("On Android 12 (API 31)? Open an issue so I can look into supporting it.").
+
+### Content
+
+1. Every claim matches the code: check the behaviour, the texts and the order of steps in the code before writing them, and say who does what exactly (the apps check the mod server's version, not the other way round).
+2. Every line must be clear to a user; a line that even its author cannot explain is removed, not reworded.
+3. Where the app guides the user through something (Shizuku), say so, and mirror the app's own steps with its own texts and buttons, instead of telling the user to do it by hand first.
+4. Each section is about its own subject: editing and exporting mods is not explained under importing them.<br>
+   Within a section, a blank line separates parts on different subjects (editing, then selecting and exporting).
+5. Explain how something is done before what it allows: how to select mods first, then what can be done with the selected mods.
+6. The guide starts where the user starts: downloading the latest release, then setting up the PC and the phone or emulator.
+7. When the app needs powerful access (Shizuku's adb or root rights), a note says what that access could reach, what the app actually uses it for (verified in the code), and where in the code that can be checked.<br>
+   It speaks about the app, not to the reader: "the app is open source, so this can be verified by anyone", not "you can check this yourself".
+8. Something the app needs from the network, such as the resources the mod server downloads, gets its own short section: what it is, when it is downloaded, and what does not work without it.
 
 ### Notices
 

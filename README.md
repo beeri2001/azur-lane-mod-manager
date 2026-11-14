@@ -12,7 +12,7 @@ Import and edit mods in the desktop app on Windows.<br>
 The library lives in a small mod server that comes with the desktop app and runs in the tray.<br>
 The Android app copies the library over your local network and installs mods into the game through Shizuku, a free app that gives it access to game files.
 
-> **Important:** the Android app needs [Shizuku](https://github.com/RikkaApps/Shizuku/releases), a free Android app, to install mods into the game.<br>
+> **Important:** the Azur Lane Mod Manager Android app needs [Shizuku](https://github.com/RikkaApps/Shizuku/releases), a separate free app, to install mods into the game.<br>
 > The Android app tells you when Shizuku is missing or not running, and walks you through installing and setting it up.
 
 Only Azur Lane's English (Yostar EN) client is supported.<br>

@@ -1,6 +1,6 @@
 # Getting started
 
-> **Important:** the Android app needs [Shizuku](https://github.com/RikkaApps/Shizuku/releases), a free Android app, to install mods into the game.<br>
+> **Important:** the Azur Lane Mod Manager Android app needs [Shizuku](https://github.com/RikkaApps/Shizuku/releases), a separate free app, to install mods into the game.<br>
 > The Android app tells you when Shizuku is missing or not running, and walks you through installing and setting it up: see [Set up the phone or emulator](#set-up-the-phone-or-emulator).
 
 You need a Windows PC with internet access, for the ship and skin list the mod server downloads.<br>
@@ -38,16 +38,33 @@ To start the mod server each time you sign in to Windows, turn on **Start with W
 
 ## Set up the phone or emulator
 
-The Android app reads and changes game files through Shizuku, a separate free Android app.
+The Azur Lane Mod Manager Android app reads and changes game files through Shizuku, a separate free app.<br>
+You do not need to set up Shizuku first: the app guides you through it.
 
-1. Install the Android app's APK on your phone or Android emulator (see [Download the latest release](#download-the-latest-release)) and open it.<br>
-   Its Shizuku setup walks you through the next steps.
-2. Get Shizuku from its [GitHub releases](https://github.com/RikkaApps/Shizuku/releases).
-3. Open Shizuku and start it.<br>
-   Without root, Shizuku walks you through wireless debugging first.
-4. Allow the Android app in Shizuku.
+Install the Azur Lane Mod Manager APK on your phone or Android emulator (see [Download the latest release](#download-the-latest-release)) and open it.<br>
+Its Shizuku setup shows where Shizuku stands and what to do next, one step at a time:
 
-On a rooted phone or emulator, Shizuku can also start with root.
+1. **Shizuku not installed**: needed to read and change game files.<br>
+   Tap **Get Shizuku**: it opens Shizuku's page in the app store, or its [GitHub releases](https://github.com/RikkaApps/Shizuku/releases) when there is no app store.<br>
+   Install it from there.
+2. **Shizuku not running**: open Shizuku, tap **Start**, then come back.<br>
+   **Open Shizuku** takes you there.<br>
+   Without root, Shizuku first walks you through wireless debugging.<br>
+   On a rooted phone or emulator, Shizuku can start with root.
+3. **Permission needed**: allow this app in Shizuku to read and change game files.<br>
+   Tap **Grant permission** and allow it.<br>
+   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's authorized apps, then come back.
+4. **Shizuku ready**: game files are writable.
+
+> **About Shizuku's access:** Shizuku gives the apps you allow in it the same rights as a computer connected over adb, or root on a rooted phone or emulator.<br>
+> Those rights reach far beyond Azur Lane: the files of other apps and much of the system.<br>
+> Azur Lane Mod Manager only uses them for Azur Lane:
+>
+> - Reading, writing and deleting files inside Azur Lane's own files directory (`Android/data/com.YoStarEN.AzurLane/files`).<br>
+>   Every path is checked before a command runs, and a path outside that directory is refused.
+> - Checking whether Azur Lane is running.
+>
+> The app is open source, so this can be verified by anyone: all usage of Shizuku is in [MobileApp.ShizukuAccess](../AzurLaneModManager/MobileApp/AzurLaneModManager.MobileApp.ShizukuAccess/), and the path check is [AzurLaneFilePathGuard](../AzurLaneModManager/Shared/AzurLaneModManager.AzurLaneFiles/AzurLaneFilePathGuard.cs).
 
 ## Connect the apps
 
@@ -56,21 +73,33 @@ Once it has, the mod server card on its main page says **Connected**.<br>
 An emulator on the same PC usually finds it straight away.<br>
 If not, see [If the Android app cannot find the mod server](#if-the-android-app-cannot-find-the-mod-server).
 
+## Resources the mod server downloads
+
+The mod server downloads additional resources from this project's GitHub repository, so they stay current without a new release.<br>
+That is the ship and skin list, which the desktop app uses to work out which ship and skin each mod is for.<br>
+The mod server downloads them when it starts and every six hours after, so it needs internet access.<br>
+When a download fails, it keeps the copy it has.
+
+Until it has a first copy of the ship and skin list, the desktop app cannot import mods: the import page says the ship and skin lists are not there yet.
+
 ## Import mods
 
 1. In the desktop app, open **Import**.
 2. Drop your mods on the page, or choose them.<br>
-   You can drop one mod's directory, a directory with several mods in it, or single bundle files.<br>
-   Downloaded mods can keep their layout.
+   You can drop one mod's directory, a directory with several mods in it, or single bundle files.
 3. The app reads them and proposes the mods it finds.<br>
    It works out which files form one skin and which ship each mod is for, using a ship and skin list the mod server downloads.
 4. Each proposed mod is marked **Ready**, **Needs a look** or **Cannot be uploaded yet**.<br>
    Fix names, ships and previews where needed, and leave out mods you do not want.
-5. Click **Import 3 mods** (the button shows the count) to upload them to the mod server.
+5. Click **Import [amount] mods** to upload them to the mod server.
 
-Later, open any mod in **Mod library** to change its details, game files and preview, or to keep additional files with it.<br>
-Those files stay with the mod but are not installed into the game.<br>
-To tag, delete or export several mods at once, Ctrl+click or Shift+click to select them.<br>
+## Edit and export mods
+
+Open any mod in **Mod library** to change its details, game files and preview, or to keep additional files with it.<br>
+Those files stay with the mod but are not installed into the game.
+
+In **Mod library** you can select mods: Ctrl+click a card, Shift+click to select a range, or hold a card down.<br>
+With one or more mods selected, you can add a tag to them, export them or delete them.<br>
 Export saves one mod, or several as a mod pack, to a directory you can import from again.
 
 ## Install mods
@@ -81,7 +110,8 @@ To sync again later, tap the **Library sync** card on the app's main page.
 1. Close Azur Lane.
 2. Open **Mod library** and tap a mod card to install it.<br>
    Tap it again to uninstall.
-3. Open Azur Lane again, for example with **Open Azur Lane** on the app's main page.
+3. Open Azur Lane again.<br>
+   The app's main page has an **Open Azur Lane** button to quickly do this.
 
 Always close Azur Lane before installing or uninstalling mods.<br>
 Mods install from the copy on your phone or emulator, so the mod server does not need to be running.
@@ -101,6 +131,7 @@ Check these in order:
    If the mod server uses another port, add it: `192.168.1.20:6000`.
 
 If the apps say **Version mismatch**, the mod server and one of the apps are different versions.<br>
+The desktop app and the Android app only work with a mod server of exactly their own version: each checks the mod server's version when it connects.<br>
 Install the same version of all three.
 
 ---
