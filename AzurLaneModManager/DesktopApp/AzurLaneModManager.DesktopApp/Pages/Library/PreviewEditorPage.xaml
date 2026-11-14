@@ -327,7 +327,7 @@
                 <!--#endregion -->
             </Grid>
 
-            <!--#region The whole image and the phone's views -->
+            <!--#region The whole image and the result -->
             <Border Grid.Column="1"
                     Padding="18"
                     StrokeThickness="0"
@@ -342,7 +342,7 @@
                                             Source="{Binding Preview}"
                                             ImageWidthPerHeight="{Binding PreviewWidthPerHeight}"
                                             Crop="{Binding CardCrop}" />
-                    <Label Text="{x:Static texts:DisplayableText+PreviewEditor.OnThePhone}"
+                    <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Result}"
                            Margin="0,6,0,0"
                            Style="{StaticResource PanelTitle}" />
                     <HorizontalStackLayout Spacing="12">
@@ -377,6 +377,48 @@
                                 </Grid>
                             </Border>
                             <Label Text="{x:Static texts:DisplayableText+PreviewEditor.SmallDetails}"
+                                   Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="6"
+                                             VerticalOptions="End">
+                            <Border WidthRequest="138"
+                                    HeightRequest="64"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Grid ColumnDefinitions="*,46"
+                                      ColumnSpacing="5"
+                                      Padding="0,0,5,0">
+                                    <!-- The band left of the cards, as on the Landscape frame. -->
+                                    <Grid x:Name="SmallSidewaysBand"
+                                          SizeChanged="OnSidewaysBandSizeChanged">
+                                        <Grid x:Name="SmallSidewaysFrame"
+                                              HorizontalOptions="Start"
+                                              IsClippedToBounds="True">
+                                            <uiViews:FadingImage Source="{Binding Preview}"
+                                                                 InputTransparent="True"
+                                                                 Aspect="AspectFill"
+                                                                 Scale="{Binding DetailsZoom}" />
+                                        </Grid>
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         VerticalOptions="Center"
+                                                         Spacing="4">
+                                        <BoxView HeightRequest="11"
+                                                 CornerRadius="3"
+                                                 Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                        <BoxView HeightRequest="18"
+                                                 CornerRadius="3"
+                                                 Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                        <BoxView HeightRequest="11"
+                                                 CornerRadius="3"
+                                                 Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                            <Label Text="{x:Static texts:DisplayableText+PreviewEditor.SmallDetailsSideways}"
                                    Style="{StaticResource Caption}" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
