@@ -7,18 +7,18 @@ public static partial class DisplayableText
     /// </summary>
     public static class Import
     {
-        public const string Intro = "The app reads what you give it, proposes the mods it finds, and you check them before anything is uploaded.";
+        public const string Intro = "The app proposes the mods it finds, which can then be reviewed before importing them.";
         public const string DropHere = "Drop directories or files here";
-        public const string DropHint = "Mods' directories, a directory full of mods, or bundles";
+        public const string DropHint = "Mod directories, a directory of mods, or bundles";
         public const string DropCaption = "Import";
         public const string ChooseDirectory = "Choose a directory";
         public const string ChooseFiles = "Choose files";
         public const string NotFound = "Nothing there any more";
         public const string NoShipList = "Ship and skin lists are not here yet: the import needs them to tell which files form one skin and which ship a mod is for. They come from the mod server once the app is connected.";
 
-        public const string ReviewTitle = "Check proposed mods";
+        public const string ReviewTitle = "Review proposed mods";
         public const string NoMods = "No mods found";
-        public const string NoCategory = "No category yet";
+        public const string NoCategory = "No type yet";
         public const string PickAMod = "Choose a mod on the left";
 
         public const string ImportThisMod = "Import mod";
@@ -70,18 +70,18 @@ public static partial class DisplayableText
         public const string Live2D = "Live2D";
 
         public const string StateReady = "Ready";
-        public const string StateToCheck = "Needs a look";
-        public const string StateInvalid = "Cannot be uploaded yet";
+        public const string StateToCheck = "To check";
+        public const string StateInvalid = "To fix";
         public const string StateExcluded = "Left out";
 
-        public const string NotUploadedTitle = "Not uploaded";
+        public const string NotUploadedTitle = "Not imported";
         public const string NotUploadedIntro = "Kept on this device until imported or forgotten. Review them to fix what stopped them, then import them again.";
         public const string ReviewNotUploaded = "Review";
-        public const string LastUploadFailed = "Not uploaded last time";
+        public const string LastUploadFailed = "Not imported last time";
         public const string Forget = "Forget";
-        public const string CheckAgainSource = "Mods not uploaded";
+        public const string CheckAgainSource = "Mods not imported";
         public const string NotUploadedNameTaken = "Mod server already has a mod or unfinished upload with this name.";
-        public const string NotUploadedFileUnreadable = "One of its files could not be read.";
+        public const string NotUploadedFileUnreadable = "A file could not be read.";
         public const string NotUploadedFailed = "Mod server could not be reached, or did not take it.";
 
         /// <summary>
@@ -92,16 +92,16 @@ public static partial class DisplayableText
             count == 1 ? "Import 1 mod" : $"Import {count} mods";
 
         /// <summary>
-        /// What the last upload did, on the import's start: "Uploaded 11 mods" or "Uploaded 10 of 11 mods".
+        /// What the last upload did, on the import's start: "Imported 11 mods" or "Imported 10 of 11 mods".
         /// </summary>
         /// <param name="uploadedCount">The mods now in the mod server's library.</param>
         /// <param name="totalCount">The mods the upload was given.</param>
         public static string Uploaded(int uploadedCount, int totalCount) =>
             uploadedCount == totalCount
-                ? (totalCount == 1 ? "Uploaded 1 mod" : $"Uploaded {totalCount} mods")
-                : $"Uploaded {uploadedCount} of {totalCount} mods";
+                ? (totalCount == 1 ? "Imported 1 mod" : $"Imported {totalCount} mods")
+                : $"Imported {uploadedCount} of {totalCount} mods";
 
-        public const string LeftOutTitle = "Left out by the importer";
+        public const string LeftOutTitle = "Left out";
         public const string LeftOutOfMod = "Left out of the mod";
         public const string UnusedFilesKept = "Included in mod directory, kept as additional files but not used";
         public const string UnusedFilesLeftOut = "Included in mod directory, left out";
@@ -109,7 +109,7 @@ public static partial class DisplayableText
         public const string LeftOutNotGameFile = "Not one of the mod's game files";
         public const string LeftOutIntro = "Files and directories in none of the proposed mods, and why.";
         public const string LeftOutNotRecognized = "Not recognized";
-        public const string LeftOutNotRecognizedHint = "Unknown to the importer: check that nothing you need is among them.";
+        public const string LeftOutNotRecognizedHint = "Unknown to the app. Check that nothing needed is among them.";
         public const string LeftOutInvalid = "Not a valid mod";
         public const string LeftOutInvalidHint = "Meant as a mod, but they break a rule, so they are not proposed. Fix them on disk and import again.";
         public const string LeftOutIgnored = "Ignored";
@@ -128,10 +128,10 @@ public static partial class DisplayableText
         public const string LeftOutMetadataFileUnreadable = "Exported mod with an unreadable metadata file";
         public const string LeftOutMetadataFileVersionUnknown = "Exported mod with a metadata file from another version of the app";
         public const string LeftOutMetadataFileFilesMissing = "Exported mod with none of its files present";
-        public const string LeftOutNotUnityBundle = "Not a game file (Unity bundle)";
-        public const string LeftOutDamagedBundle = "Damaged game file: its Unity bundle cannot be read";
+        public const string LeftOutNotUnityBundle = "Not a Unity bundle";
+        public const string LeftOutDamagedBundle = "Damaged bundle: cannot be read";
         public const string LeftOutUnreadableFile = "Could not be read: may be in use";
-        public const string LeftOutPreviewWithoutMod = "Preview of a mod without usable game files";
+        public const string LeftOutPreviewWithoutMod = "Preview of a mod without usable bundles";
 
         /// <summary>
         /// A file of a kind of mod the manager cannot handle yet.
@@ -145,7 +145,7 @@ public static partial class DisplayableText
         /// </summary>
         /// <param name="gamePath">The game path both bundles name.</param>
         public static string LeftOutSameGamePath(string gamePath) =>
-            $"Same game file as another file of the mod: {gamePath}";
+            $"Replaces the same game file as another file of the mod: {gamePath}";
 
         /// <summary>
         /// An exported mod whose metadata file lists its files, or names its preview, wrongly.
@@ -163,14 +163,14 @@ public static partial class DisplayableText
             $"{kind} · {count}";
 
         /// <summary>
-        /// The line under the review's "Left out by the importer": "5 files and directories".
+        /// The line under the review's "Left out": "5 files and directories".
         /// </summary>
         public static string LeftOutCount(int count) =>
             count == 1 ? "1 file or directory" : $"{count} files and directories";
 
         public const string UnfinishedTitle = "Unfinished uploads";
-        public const string UnfinishedIntro = "Uploads that stopped before finishing. Each keeps its name on the mod server; drop it, then import its directory again.";
-        public const string Drop = "Drop";
+        public const string UnfinishedIntro = "Uploads that stopped before finishing. Each keeps its name on the mod server. Discard it, then import its directory again.";
+        public const string Drop = "Discard";
 
         /// <summary>
         /// The line under an unfinished upload's name: "4 of 10 files arrived · last change 18-10-2026 12:30".
@@ -186,36 +186,39 @@ public static partial class DisplayableText
         public const string ShipListTooNew = "Ship and skin lists can no longer be updated · mods of newer skins are not recognized";
 
         public const string ProblemNameMissing = "Give the mod a name.";
-        public const string ProblemNameUsedTwice = "Another mod in this import has the same name; give one of them another name.";
+        public const string ProblemNameUsedTwice = "Another mod in this import has the same name. Give one of them another name.";
         public const string ProblemNameTaken = "Mod server already has a mod, or an unfinished upload, with this name. Rename this one, or leave it out.";
         public const string ProblemShipMissing = "Choose the ship this skin is for.";
-        public const string ProblemMoreThanOneShip = "A skin is for one ship; keep only one.";
-        public const string ProblemFilesOfOtherSkin = "Its directory holds files of another skin. Remove them from the directory and import it again.";
-        public const string ProblemNotChecked = "Split from a dump, and named after what its bundles say. Change the name if you like, and tick 'Approved'.";
-        public const string ProblemSplitFromMixedTypeMod = "Split from a mod with more than one kind of file, so its name has its kind added. Rename it if you like, and tick 'Approved'.";
-        public const string ProblemSkinNameAdded = "Its directory had only the ship's name, like another mod's, so its skin's name was added. Rename it if you like, and tick 'Approved'.";
-        public const string ProblemStoryPainting = "No ship has a skin by this name, so it is taken as a story painting: a character that is no ship. Tick 'Approved' if it is one. If it is a skin of a ship newer than the ship list, leave it out and import it again once the ship list has that ship.";
+        public const string ProblemMoreThanOneShip = "A skin is for one ship. Keep only one.";
+        public const string ProblemFilesOfOtherSkin = "Directory holds files of another skin. Remove them from the directory and import it again.";
+        public const string ProblemNotChecked = "Split from a dump, and named after what the bundles say. Rename it if needed.";
+        public const string ProblemSplitFromMixedTypeMod = "Split from a mod with more than one kind of file, so the name has the kind added. Rename it if needed.";
+        public const string ProblemSkinNameAdded = "Directory had only the ship's name, like another mod's, so the skin's name was added. Rename it if needed.";
+        public const string ProblemStoryPainting = "No ship has a skin by this name, so it is taken as a story painting. If it is a newer ship's skin, leave it out and import it again once the ship list has that ship.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "preview placement reset to the middle";
 
         /// <summary>
-        /// What a mod with files that cannot be among its game files asks: "1 of its files is not a usable game file and is left out (see below).
-        /// Tick 'Approved' to upload it without."
+        /// What a mod with files that cannot be among its game files says: "1 file is not a usable bundle and is left out (see below)."
         /// </summary>
         public static string ProblemFilesLeftOut(int count) =>
             count == 1
-                ? $"1 of its files is not a usable game file and is left out (see below). Tick '{Approved}' to upload it without."
-                : $"{count} of its files are not usable game files and are left out (see below). Tick '{Approved}' to upload it without them.";
+                ? "1 file is not a usable bundle and is left out (see below)."
+                : $"{count} files are not usable bundles and are left out (see below).";
 
         /// <summary>
-        /// What a mod asks that keeps files that cannot be among its game files: "1 of its files is not a usable game file: it is kept with the mod, but not installed (see
-        ///  below).
-        /// Tick 'Approved' to upload it so."
+        /// What a mod says that keeps files that cannot be among its game files: "1 file is not a usable bundle.
+        /// It is kept with the mod, but not installed (see below)."
         /// </summary>
         public static string ProblemFilesKept(int count) =>
             count == 1
-                ? $"1 of its files is not a usable game file: it is kept with the mod, but not installed (see below). Tick '{Approved}' to upload it so."
-                : $"{count} of its files are not usable game files: they are kept with the mod, but not installed (see below). Tick '{Approved}' to upload them so.";
+                ? "1 file is not a usable bundle. It is kept with the mod, but not installed (see below)."
+                : $"{count} files are not usable bundles. They are kept with the mod, but not installed (see below).";
+
+        /// <summary>
+        /// The last line of what a mod to check says, under its reasons.
+        /// </summary>
+        public const string ProblemApprove = $"Tick '{Approved}' to import it this way.";
 
         /// <summary>
         /// A change since the export: "1 file changed", "3 files changed".
@@ -231,11 +234,11 @@ public static partial class DisplayableText
 
         /// <summary>
         /// What an exported mod that changed since the export asks: "Changes compared to metadata file: 1 file changed, no preview.
-        /// Verify ...".
+        /// Check the files below."
         /// </summary>
         /// <param name="changes">The changes, for example <see cref="ChangeFilesChanged"/> and <see cref="ChangeNoPreview"/>.</param>
         public static string ProblemChangedSinceExport(IReadOnlyList<string> changes) =>
-            $"Changes compared to metadata file: {string.Join(", ", changes)}.\nVerify mod files below, tick '{Approved}' to upload in the current state.";
+            $"Changes compared to metadata file: {string.Join(", ", changes)}. Check the files below.";
 
         /// <summary>
         /// The count of mods in one state, on the review's chips: "11 ready".
@@ -247,16 +250,16 @@ public static partial class DisplayableText
             $"{count} to check";
 
         public static string InvalidCount(int count) =>
-            $"{count} invalid";
+            $"{count} to fix";
 
         public static string ExcludedCount(int count) =>
-            $"{count} excluded";
+            $"{count} left out";
 
         public const string SourceDirectoryTitle = "Source directory";
         public const string OpenInExplorer = "Open in Explorer";
         public const string Reimport = "Import again";
         public const string ReimportConfirmTitle = "Import directory again?";
-        public const string ReimportAccept = "Reimport";
+        public const string ReimportAccept = "Import again";
         public const string SourceDirectoryNotOpenedTitle = "Could not open directory";
 
         /// <summary>
@@ -277,7 +280,7 @@ public static partial class DisplayableText
         }
 
         /// <summary>
-        /// The line in the review's bottom bar: "11 of 14 mods will be uploaded · 2 need a look · 1 cannot be uploaded yet".
+        /// The line in the review's bottom bar: "11 of 14 mods will be imported · 2 to check · 1 to fix".
         /// </summary>
         /// <param name="readyCount">The mods that are ready.</param>
         /// <param name="includedCount">The mods that are imported (not left out).</param>
@@ -285,12 +288,12 @@ public static partial class DisplayableText
         /// <param name="invalidCount">The mods with a problem to fix.</param>
         public static string UploadSummary(int readyCount, int includedCount, int toCheckCount, int invalidCount)
         {
-            string summary = includedCount == 1 ? $"{readyCount} of 1 mod will be uploaded" : $"{readyCount} of {includedCount} mods will be uploaded";
+            string summary = includedCount == 1 ? $"{readyCount} of 1 mod will be imported" : $"{readyCount} of {includedCount} mods will be imported";
             if (toCheckCount > 0)
-                summary += toCheckCount == 1 ? " · 1 needs a look" : $" · {toCheckCount} need a look";
+                summary += $" · {ToCheckCount(toCheckCount)}";
 
             if (invalidCount > 0)
-                summary += $" · {invalidCount} cannot be uploaded yet";
+                summary += $" · {InvalidCount(invalidCount)}";
 
             return summary;
         }
@@ -329,7 +332,7 @@ public static partial class DisplayableText
             $"Could not read {path}";
 
         /// <summary>
-        /// The line under a proposed mod's name: "skin, live2d · 7 files".
+        /// The line under a proposed mod's name: "Skin, Live2D · 7 files".
         /// </summary>
         /// <param name="kind">The mod's category and subcategory (<see cref="ModDetails.Kind"/>), or <see cref="NoCategory"/>.</param>
         /// <param name="fileCount">The number of game files.</param>

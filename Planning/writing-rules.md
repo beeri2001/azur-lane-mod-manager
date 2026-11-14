@@ -6,7 +6,8 @@ Apply them to new texts and to texts that are changed.
 
 ## Every text
 
-1. No "the" (nor "a", "this") where the text reads well without it: "Opening the mod library" becomes "Opening mod library".
+1. No "the" (nor "a", "this", "its") where the text reads well without it: "Opening the mod library" becomes "Opening mod library", "Its directory holds files of another skin" becomes "Directory holds files of another skin".<br>
+   "Its" stays where it says that something belongs to what the same text names: "Mod server cannot open its mod catalog".
 2. Short is good: say what happens, not how ("Syncing mods", not "Syncing to the mod server").
 3. "Mod server", never "Api" or "server" alone.
 4. "Directory", never "folder" (for now).
@@ -29,6 +30,12 @@ Every text the apps show is in `DisplayableText` (`Shared/AzurLaneModManager.Dis
    Otherwise it says only what failed.
 7. A button is a verb, one or two words where possible ("Save", "Open Azur Lane").<br>
    The names of the commands are written the same way, so a failure reads "Open mod library failed".
+8. The user imports mods: "import", never "upload", wherever the user acts.<br>
+   "Upload" is only for unfinished uploads, which really are uploads to the mod server that stopped.
+9. "Game files" for a mod's game files in general ("4 game files"), "bundle" for one actual file ("Not a Unity bundle").
+10. App texts do not speak to the user: no "you" ("Starts the mod server at Windows sign-in"); an instruction is a plain imperative ("Rename it if needed").<br>
+    The user reviews proposed mods, never "checks" them.
+11. These rules from "Markdown files" apply to app texts too: separate statements are separate sentences (Wording 2), plain words (Wording 3), the names of the apps (Wording 5), no needless qualifiers (Wording 10), UI names exactly as the app shows them (Wording 8), and every claim matches the code (Content 1).
 
 ## Markdown files
 

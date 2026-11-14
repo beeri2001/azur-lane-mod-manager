@@ -34,12 +34,12 @@ public static partial class DisplayableText
         public const string DropAddCaption = "Add to mod";
         public const string FilesNotAddedTitle = "Not added";
         public const string FilesNotAdded = "What was dropped or chosen could not be read.";
-        public const string FileNotBundle = "Not a game file (Unity bundle) · remove it";
-        public const string FileDamaged = "Damaged game file: its Unity bundle cannot be read · remove it";
+        public const string FileNotBundle = "Not a Unity bundle · remove it";
+        public const string FileDamaged = "Damaged bundle: cannot be read · remove it";
         public const string FileUnreadable = "Could not be read: in use or gone · remove and add it again";
         public const string FileOtherKind = "Game file of another type: a mod holds one type · remove it";
         public const string FileUnsupportedKind = "Kind of mod not supported yet · remove it";
-        public const string ProblemUnusableFiles = "A file is not a usable game file: remove it to save.";
+        public const string ProblemUnusableFiles = "A file is not a usable bundle. Remove it to save.";
 
         /// <summary>
         /// "Named 'Downloads\renamed_icon' on this device, but the bundle is shipyardicon/duyisibao": a file whose name or directory says another game path than its
@@ -55,7 +55,7 @@ public static partial class DisplayableText
 
         // The preview: replaced (chosen, dropped on its card or pasted) or removed.
         public const string PreviewTitle = "Preview";
-        public const string PreviewKept = "Mod server's image";
+        public const string PreviewKept = "Mod preview image";
         public const string PreviewNone = "No preview";
         public const string PreviewRemoved = "Removed on save";
         public const string PreviewPasted = "From clipboard";
@@ -71,14 +71,14 @@ public static partial class DisplayableText
         public const string FieldName = "name";
         public const string FieldShips = "ships";
         public const string FieldCategory = "type";
-        public const string FieldSubCategory = "how it is animated";
+        public const string FieldSubCategory = "subtype";
         public const string FieldDescription = "description";
         public const string FieldAuthors = "authors";
         public const string FieldSource = "source";
         public const string FieldTags = "tags";
         public const string FieldFiles = "game files";
         public const string FieldPreview = "preview";
-        public const string FieldUnusedFiles = "unused files";
+        public const string FieldUnusedFiles = "additional files";
 
         public const string Discard = "Discard";
         public const string Save = "Save";
@@ -105,8 +105,8 @@ public static partial class DisplayableText
         public const string DeleteCancel = "Keep";
         public const string NotDeletedTitle = "Not deleted";
         public const string DeleteNotConnected = "Not connected to mod server.";
-        public const string DeleteInUse = "A file of the mod is in use, perhaps by a phone downloading it. Try again in a moment.";
-        public const string DeleteFailed = "Mod server could not be reached, or failed. Try again.";
+        public const string DeleteInUse = "A file of the mod is in use, perhaps by the Android app downloading it. Try again in a moment.";
+        public const string DeleteFailed = "Mod server could not be reached or could not delete it. Try again.";
 
         /// <summary>
         /// "1.4 MB", "820 KB" or "512 bytes": a file's size.
@@ -149,6 +149,6 @@ public static partial class DisplayableText
         /// "\"Belfast Live2D\" and its files are deleted from the mod server, …": what deleting a mod does, asked first.
         /// </summary>
         public static string DeleteMessage(string modName) =>
-            $"\"{modName}\" and its files are deleted from the mod server, and from phones when they sync next. This cannot be undone.";
+            $"\"{modName}\" and its files are deleted from the mod server, and from the Android app when it syncs next. This cannot be undone.";
     }
 }

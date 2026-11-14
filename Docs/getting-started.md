@@ -51,10 +51,10 @@ Its Shizuku setup shows where Shizuku stands and what to do next, one step at a 
    **Open Shizuku** takes you there.<br>
    Without root, Shizuku first walks you through wireless debugging.<br>
    On a rooted phone or emulator, Shizuku can start with root.
-3. **Permission needed**: allow this app in Shizuku to read and change game files.<br>
-   Tap **Grant permission** and allow it.<br>
-   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's authorized apps, then come back.
-4. **Shizuku ready**: game files are writable.
+3. **Permission needed**: Azur Lane Mod Manager needs Shizuku's permission to read and change Azur Lane's files, and to check whether Azur Lane is running.<br>
+   Tap **Allow** and allow it.<br>
+   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's list of authorized apps, then come back.
+4. **Shizuku ready**: Shizuku is running, and Azur Lane Mod Manager can use it.
 
 > **About Shizuku's access:** Shizuku gives the apps you allow in it the same rights as a computer connected over adb, or root on a rooted phone or emulator.<br>
 > Those rights reach far beyond Azur Lane: the files of other apps and much of the system.<br>
@@ -89,7 +89,7 @@ Until it has a first copy of the ship and skin list, the desktop app cannot impo
    You can drop one mod's directory, a directory with several mods in it, or single bundle files.
 3. The app reads them and proposes the mods it finds.<br>
    It works out which files form one skin and which ship each mod is for, using a ship and skin list the mod server downloads.
-4. Each proposed mod is marked **Ready**, **Needs a look** or **Cannot be uploaded yet**.<br>
+4. Each proposed mod is marked **Ready**, **To check** or **To fix**.<br>
    Fix names, ships and previews where needed, and leave out mods you do not want.
 5. Click **Import [amount] mods** to upload them to the mod server.
 

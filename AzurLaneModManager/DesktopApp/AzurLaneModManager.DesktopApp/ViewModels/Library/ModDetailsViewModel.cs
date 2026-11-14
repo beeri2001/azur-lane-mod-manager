@@ -587,7 +587,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private void ShowSummary(Mod mod)
     {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        string kind = _categoryNamer.NameKind(mod.Category, mod.SubCategory);
         string ships = _shipNameFormatter.FormatNames(mod.ShipIds, _shipService.Index);
         Summary = DisplayableText.ModDetails.Summary(ships, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
@@ -801,7 +801,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowCopy(Mod copy)
     {
         CancellationToken cancellationToken = StartShowing();
-        Card = new ModCard(copy, _shipService.Index, _modSearch, _shipNameFormatter);
+        Card = new ModCard(copy, _shipService.Index, _modSearch, _shipNameFormatter, _categoryNamer);
         ShowMod(copy);
         ReadTakenNames(copy.Id, cancellationToken);
         ReadWhetherModDirectoryIsOnThisPc(copy.Id, cancellationToken);

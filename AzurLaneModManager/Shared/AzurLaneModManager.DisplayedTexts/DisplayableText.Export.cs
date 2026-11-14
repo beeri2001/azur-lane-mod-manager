@@ -16,7 +16,7 @@ public static partial class DisplayableText
         public const string ModPackNamePlaceholder = "Mod pack";
         public const string SaveTo = "Save to";
         public const string Browse = "Browse…";
-        public const string WhatIsWritten = "What is written";
+        public const string WhatIsWritten = "Files";
         public const string Cancel = Common.Cancel;
         public const string Start = "Export";
         public const string DestinationMissing = "Directory does not exist";
@@ -38,11 +38,11 @@ public static partial class DisplayableText
             modCount == 1 ? $"Export {firstModName}" : $"Export {modCount} mods as a mod pack";
 
         /// <summary>
-        /// The export's directory exists already: "D:\Mods\Belfast · Maid exists already.
+        /// The export's directory already exists: "D:\Mods\Belfast · Maid already exists.
         /// Choose another name or place."
         /// </summary>
         public static string DirectoryExists(string exportDirectory) =>
-            $"{exportDirectory} exists already. Choose another name or place.";
+            $"{exportDirectory} already exists. Choose another name or place.";
 
         /// <summary>
         /// Nothing could be written where the export goes.
@@ -61,8 +61,8 @@ public static partial class DisplayableText
         /// </summary>
         public static string NotSent(int count) =>
             count == 1
-                ? "1 mod was not exported: the mod server could not be reached, or did not send its files as its catalog says."
-                : $"{count} mods were not exported: the mod server could not be reached, or did not send their files as its catalog says.";
+                ? "1 mod was not exported. The mod server could not be reached, or sent incomplete files."
+                : $"{count} mods were not exported. The mod server could not be reached, or sent incomplete files.";
 
         /// <summary>
         /// The mods that could not be written on this device.

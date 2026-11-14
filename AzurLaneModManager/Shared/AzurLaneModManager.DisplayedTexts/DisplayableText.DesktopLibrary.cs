@@ -65,12 +65,11 @@ public static partial class DisplayableText
 
         public static string DeleteMessage(int count) =>
             count == 1
-                ? "The mod and its files are deleted from the mod server, and from phones when they sync next. This cannot be undone."
-                : $"These {count} mods and their files are deleted from the mod server, and from phones when they sync next. This cannot be undone.";
+                ? "The mod and its files are deleted from the mod server, and from the Android app when it syncs next. This cannot be undone."
+                : $"These {count} mods and their files are deleted from the mod server, and from the Android app when it syncs next. This cannot be undone.";
 
         public static string NotDeleted(int count) =>
-            $"{ModCount(count)} not deleted: a file in use (a phone downloading it, for example), or the mod server could not be reached. Try again in a moment.";
-
+            $"{ModCount(count)} not deleted. A file may be in use by the Android app, or the mod server could not be reached. Try again in a moment.";
         public static string TagNotAdded(int count) =>
             $"{ModCount(count)} not changed: being edited elsewhere, or the mod server could not be reached. Try again in a moment.";
 

@@ -37,12 +37,12 @@ public static partial class DisplayableText
         public const string SyncFailed = "Sync failed";
 
         public const string SyncNoApiFound = "No mod server found";
-        public const string SyncApiVersionMismatch = "Versions differ · update apps";
+        public const string SyncApiVersionMismatch = "Version mismatch · update apps";
         public const string SyncApiUnreachable = "Mod server not answering";
         public const string SyncApiError = "Mod server error";
         public const string SyncInvalidAnswer = "Unreadable answer from mod server";
         public const string SyncLocalStorageFailed = "Could not save on this device";
-        public const string SyncApiCatalogUnavailable = "Mod server cannot open its catalog";
+        public const string SyncApiCatalogUnavailable = "Mod server cannot open its mod catalog";
         public const string SyncPhoneCatalogRefused = "Cannot open mod catalog on this device";
         public const string LibraryCatalogOfAnotherKind = "Mod catalog of another app · clear app data";
         public const string LibraryCatalogTooOld = "Mod catalog too old · clear app data";
@@ -54,7 +54,7 @@ public static partial class DisplayableText
         public const string AzurLaneNotInstalled = "Azur Lane not installed";
 
         /// <summary>
-        /// The hint of a sync that ran to its end: "36 mods · 5 files downloaded", or "36 mods · no changes".
+        /// The hint of a sync that ran to its end: "36 mods · 5 files downloaded", "36 mods · 2 changed" (no file downloaded), or "36 mods · no changes".
         /// </summary>
         /// <param name="modCount">The mods in the library after the sync.</param>
         /// <param name="changeCount">The mods the sync added, changed or removed.</param>
@@ -63,6 +63,9 @@ public static partial class DisplayableText
         {
             if (changeCount == 0 && downloadedFileCount == 0)
                 return $"{Count(modCount, "mod", "mods")} · no changes";
+
+            if (downloadedFileCount == 0)
+                return $"{Count(modCount, "mod", "mods")} · {changeCount} changed";
 
             return $"{Count(modCount, "mod", "mods")} · {Count(downloadedFileCount, "file", "files")} downloaded";
         }

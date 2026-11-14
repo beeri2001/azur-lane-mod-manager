@@ -36,6 +36,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ModEditService _modEditService;
@@ -231,6 +232,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         ModSearch modSearch,
         ShipService shipService,
         ShipNameFormatter shipNameFormatter,
+        ModCategoryNamer categoryNamer,
         INavigationService navigationService,
         ModDetailsViewModel modDetailsViewModel,
         ModEditService modEditService,
@@ -247,13 +249,14 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _modSearch = modSearch;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
+        _categoryNamer = categoryNamer;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
         _modEditService = modEditService;
         ExportDialog = exportDialog;
         _dialogService = dialogService;
 
-        Filters = new ModFilters(modSearch, errorReporter);
+        Filters = new ModFilters(modSearch, categoryNamer, errorReporter);
         Filters.Changed += OnFiltersChanged;
         LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.Load, LoadAsync);
         ClickCardCommand = CreateAsyncCommand<ModCard>(DisplayableText.Actions.ModLibrary.ClickMod, ClickCardAsync);
@@ -442,7 +445,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         if (cardsById.TryGetValue(mod.Id, out ModCard? card))
             card.Update(mod, _shipService.Index);
         else
-            card = new ModCard(mod, _shipService.Index, _modSearch, _shipNameFormatter);
+            card = new ModCard(mod, _shipService.Index, _modSearch, _shipNameFormatter, _categoryNamer);
 
         ShowPreview(card, api);
         return card;

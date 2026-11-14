@@ -142,9 +142,9 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    [domain-model.md](domain-model.md)'s "Change tracking and conflicts".
 8. **Settings.** A link to the Shizuku form (1), Api reconnect / forget-and-rediscover, manual cache clear.
    **Theme built 2026-09-25** (user's request): `SettingsPage`, opened from the "Settings" button on the home page, has
-   a Theme section with three choices: "Follow phone" (the default), "Light" and "Dark". The choice applies at once,
+   a Theme section with three choices: "Follow device" (the default), "Light" and "Dark". The choice applies at once,
    is remembered (`Setting.Theme`, through the settings store) and is applied again at startup (`ThemeService`, which sets
-   `Application.UserAppTheme`). While the choice is "Follow phone", the app changes with the phone's theme even
+   `Application.UserAppTheme`). While the choice is "Follow device", the app changes with the phone's theme even
    while it is open. The rest of this screen was not built then: the Shizuku link and the mod server's address came on 2026-10-13 (below); a cache clear is still not built.
    **Since 2026-10-13** (the home page of the UI redesign, [main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)):
    the screen opens from a gear in the home page's navigation bar, and the "Server address" entry moved here from the

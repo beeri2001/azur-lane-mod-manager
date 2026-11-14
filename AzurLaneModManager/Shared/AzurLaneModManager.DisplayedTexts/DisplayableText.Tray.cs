@@ -13,14 +13,14 @@ public static partial class DisplayableText
         public const string StartWithWindows = "Start with Windows";
         public const string Stop = "Stop";
         public const string StartFailedTitle = "Mod server could not start";
-        public const string StartFailedDetail = "Something went wrong while starting. Stop it and start it again to retry.";
+        public const string StartFailedDetail = "Something went wrong while starting. Click Stop in the tray menu, then start the mod server again.";
         public const string DesktopAppNotOpenedTitle = "Could not open desktop app";
         public const string DesktopAppNotOpenedDetail = "Start it from where it is installed.";
         public const string StartWithWindowsNotChangedTitle = "Could not change start with Windows";
         public const string StartWithWindowsNotChangedDetail = "Windows did not allow the change.";
         public const string CatalogUnavailable = "Mod server · mod catalog unavailable";
         public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalog";
-        public const string CatalogOfAnotherKindDetail = "The catalog file in its settings is another kind of database, so it was left alone. Point the setting at the mod catalog.";
+        public const string CatalogOfAnotherKindDetail = "The catalog file named in the mod server's settings file is another kind of database, so it was left alone. Change that setting to the mod catalog's file.";
         public const string CatalogTooOldDetail = "The catalog is from a version too old to bring up to date, so it was left alone. Move it away and import the mods again.";
         public const string CatalogFromNewerVersionDetail = "A newer version of the mod server has updated the catalog, so this one leaves it alone. Install that version or a newer one.";
 
@@ -43,6 +43,6 @@ public static partial class DisplayableText
         /// </summary>
         /// <param name="port">The port the mod server wanted.</param>
         public static string PortInUseDetail(int port) =>
-            $"Another program already uses port {port}, possibly a mod server started another way. Close it, or give this one another port in its settings.";
+            $"Another program already uses port {port}, perhaps another mod server. Close it, or set another port in the mod server's settings file.";
     }
 }

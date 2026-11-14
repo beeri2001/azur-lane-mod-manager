@@ -128,7 +128,7 @@ images:
    kept file is still no game file. The review keeps them per mod unless the user leaves them out
    (`ReviewedMod.KeepsUnusedFiles`), and the upload sends them. It lists them in the mod's details, "Included in
    mod directory, kept as additional files but not used" (the name the library's details give them), each with its
-   finding's reason, under a tick that leaves them out ("left out" then); its "Left out by the importer" row no longer
+   finding's reason, under a tick that leaves them out ("left out" then); its "Left out" row no longer
    lists them, nor a directory whose files a mod keeps.
 6. **Every file is accounted for**: it is in a proposed mod, or it has a finding (ignored with a reason, or not
    recognized). Nothing disappears silently.

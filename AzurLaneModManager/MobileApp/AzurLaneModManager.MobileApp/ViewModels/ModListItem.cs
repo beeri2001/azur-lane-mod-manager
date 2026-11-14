@@ -117,12 +117,12 @@ public sealed class ModListItem : ObservableObject
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
-    public ModListItem(Mod mod, ShipIndex ships, string? previewPath, string? cardImagePath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch, ShipNameFormatter shipNameFormatter)
+    public ModListItem(Mod mod, ShipIndex ships, string? previewPath, string? cardImagePath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer)
     {
         CardTapCommand = cardTapCommand;
         OpenDetailsCommand = openDetailsCommand;
 
-        Card = new ModCard(mod, ships, modSearch, shipNameFormatter);
+        Card = new ModCard(mod, ships, modSearch, shipNameFormatter, categoryNamer);
         Update(mod, ships, previewPath, cardImagePath, isFullySynced);
     }
 

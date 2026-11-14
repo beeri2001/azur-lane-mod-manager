@@ -27,6 +27,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly AsyncRelayCommand _toggleInstallCommand;
     private readonly AsyncRelayCommand _uninstallCommand;
     private ModListItem? _item;
@@ -196,12 +197,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
+        _categoryNamer = categoryNamer;
 
         _toggleInstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, ToggleInstallAsync, CanToggleInstall);
         _uninstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.Remove, UninstallAsync, CanToggleInstall);
@@ -244,7 +246,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private void ShowSummary(Mod mod, ShipIndex ships)
     {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
+        string kind = _categoryNamer.NameKind(mod.Category, mod.SubCategory);
         string shipNames = _shipNameFormatter.FormatNames(mod.ShipIds, ships);
         Summary = DisplayableText.ModDetails.Summary(shipNames, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }

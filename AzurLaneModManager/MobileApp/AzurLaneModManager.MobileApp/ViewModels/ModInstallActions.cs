@@ -55,7 +55,7 @@ public sealed class ModInstallActions
         {
             string names = DisplayableText.Common.QuotedNames(conflicts.Select(conflict => conflict.Name));
 
-            return new ModInstallResult(isDone: false, new ModInstallProblem(DisplayableText.ModList.ConflictProblem(item.Mod.Name, names, conflicts.Count), conflicts));
+            return new ModInstallResult(isDone: false, new ModInstallProblem(DisplayableText.ModList.ConflictProblem(item.Mod.Name, names), conflicts));
         }
 
         return await RunAsync(InstallModAsync);

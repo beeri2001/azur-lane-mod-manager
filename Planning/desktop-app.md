@@ -377,7 +377,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       that fails again keeps its proposal, so its failed upload is updated in its place) and removes them one failed
       upload at a time. The
       importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
-      uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
+      uses. The import's start lists them under "Not imported", each with why and a Forget button; "Review" opens the
       review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
       files again), each mod's details saying why its last upload failed. The drafts they left on the mod server were
       dropped first at the time; since step 7, part 8, they are kept and the next upload goes on with them. A mod

@@ -24,18 +24,18 @@ public static partial class DisplayableText
 
         public static class Home
         {
-            public const string Start = "Start home page";
+            public const string Start = "Open home";
             public const string OpenAzurLane = "Open Azur Lane";
-            public const string ClickModServerStatus = "Click mod server status";
-            public const string TapModServerStatus = "Tap mod server status";
+            public const string ClickModServerStatus = "Open mod server status";
+            public const string TapModServerStatus = "Open mod server status";
             public const string SyncLibrary = "Sync library";
         }
 
         public static class ModLibrary
         {
             public const string Load = "Load mod library";
-            public const string ClickMod = "Click mod";
-            public const string ToggleModSelection = "Select or deselect mod";
+            public const string ClickMod = "Open mod";
+            public const string ToggleModSelection = "Select mod";
             public const string SelectModRange = "Select range of mods";
             public const string SelectMod = "Select mod";
             public const string SelectAllShown = "Select all shown mods";
@@ -79,8 +79,8 @@ public static partial class DisplayableText
             public const string RemoveTag = "Remove tag";
             public const string ChooseFilesToAdd = "Choose files to add";
             public const string RemoveFile = "Remove file";
-            public const string ChooseUnusedFilesToAdd = "Choose unused files to add";
-            public const string RemoveUnusedFile = "Remove unused file";
+            public const string ChooseUnusedFilesToAdd = "Choose additional files to add";
+            public const string RemoveUnusedFile = "Remove additional file";
             public const string ChoosePreview = "Choose preview";
             public const string RemovePreview = "Remove preview";
             public const string ChooseShip = "Choose ship";
@@ -94,8 +94,8 @@ public static partial class DisplayableText
         {
             public const string ShowCardPosition = "Show card position";
             public const string ShowDetailsZoom = "Show details zoom";
-            public const string MoveCardPart = "Move card part";
-            public const string ZoomWithMouseWheel = "Zoom with mouse wheel";
+            public const string MoveCardPart = "Move preview";
+            public const string ZoomWithMouseWheel = "Zoom preview";
             public const string ResetPosition = "Reset position";
             public const string SavePosition = "Save position";
             public const string Leave = "Leave preview editor";
@@ -117,11 +117,11 @@ public static partial class DisplayableText
             public const string ChooseFiles = "Choose files to import";
             public const string CancelReading = "Cancel reading import";
             public const string OpenReview = "Open import review";
-            public const string ReadFailedUploads = "Read failed uploads";
-            public const string CheckFailedUploadsAgain = "Check failed uploads again";
-            public const string ForgetFailedUpload = "Forget failed upload";
+            public const string ReadFailedUploads = "Read mods not imported";
+            public const string CheckFailedUploadsAgain = "Review mods not imported";
+            public const string ForgetFailedUpload = "Forget mod not imported";
             public const string ReadUnfinishedUploads = "Read unfinished uploads";
-            public const string DropUnfinishedUpload = "Drop unfinished upload";
+            public const string DropUnfinishedUpload = "Discard unfinished upload";
         }
 
         public static class ImportReview
@@ -131,8 +131,8 @@ public static partial class DisplayableText
             public const string FilterProposedMods = "Filter proposed mods";
             public const string OpenSourceDirectory = "Open source directory";
             public const string ImportDirectoryAgain = "Import directory again";
-            public const string MarkToCheckAsChecked = "Mark all as checked";
-            public const string Upload = "Upload reviewed mods";
+            public const string MarkToCheckAsChecked = "Mark all as approved";
+            public const string Upload = "Import mods";
             public const string Leave = "Leave import review";
             public const string CreateThumbnails = "Create preview thumbnails";
         }

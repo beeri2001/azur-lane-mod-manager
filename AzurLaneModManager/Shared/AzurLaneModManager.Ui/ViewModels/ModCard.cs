@@ -21,6 +21,7 @@ public sealed class ModCard : ObservableObject, INamedListItem
 
     private readonly ModSearch _modSearch;
     private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private string _name = string.Empty;
     private string _category = string.Empty;
     private string? _subCategory;
@@ -134,11 +135,12 @@ public sealed class ModCard : ObservableObject, INamedListItem
         set => SetProperty(ref _isSelected, value);
     }
 
-    public ModCard(Mod mod, ShipIndex ships, ModSearch modSearch, ShipNameFormatter shipNameFormatter)
+    public ModCard(Mod mod, ShipIndex ships, ModSearch modSearch, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer)
     {
         Mod = mod;
         _modSearch = modSearch;
         _shipNameFormatter = shipNameFormatter;
+        _categoryNamer = categoryNamer;
 
         Update(mod, ships);
     }
@@ -168,7 +170,7 @@ public sealed class ModCard : ObservableObject, INamedListItem
 
     private string DescribeMod(Mod mod, ShipIndex ships)
     {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : mod.SubCategory;
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? _categoryNamer.NameCategory(mod.Category) : _categoryNamer.NameSubCategory(mod.SubCategory);
         string subject = mod.ShipIds.Count == 0 ? kind : DisplayableText.Mod.Subject(_shipNameFormatter.FormatNames(mod.ShipIds, ships), kind);
 
         return DisplayableText.Mod.CardSubtitle(subject, DisplayableText.Mod.FileCount(mod.Files.Count));

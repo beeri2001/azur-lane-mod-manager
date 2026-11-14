@@ -12,6 +12,7 @@ namespace AzurLaneModManager.Ui.ViewModels;
 public sealed class ModFilters : ObservableObject
 {
     private readonly ModSearch _modSearch;
+    private readonly ModCategoryNamer _categoryNamer;
     private string _searchText = string.Empty;
     private string _resultSummary = string.Empty;
 
@@ -48,9 +49,10 @@ public sealed class ModFilters : ObservableObject
     /// </summary>
     public event EventHandler? Changed;
 
-    public ModFilters(ModSearch modSearch, IErrorReporter errorReporter)
+    public ModFilters(ModSearch modSearch, ModCategoryNamer categoryNamer, IErrorReporter errorReporter)
     {
         _modSearch = modSearch;
+        _categoryNamer = categoryNamer;
 
         Chooser = new FilterChooser(errorReporter);
         TypeFilter = new ChipFilter(DisplayableText.ModList.TypeFilter, DisplayableText.ModList.AllTypes, Chooser, errorReporter);
@@ -64,8 +66,8 @@ public sealed class ModFilters : ObservableObject
     /// </summary>
     public void ShowOptionsOf(IReadOnlyCollection<ModCard> cards)
     {
-        TypeFilter.ShowValues(cards.Select(card => card.Category), _ => AppColors.FilterAll);
-        SubTypeFilter.ShowValues(cards.Select(card => card.SubCategory), AppColors.ForSubType);
+        TypeFilter.ShowValues(cards.Select(card => card.Category), _categoryNamer.NameCategory, _ => AppColors.FilterAll);
+        SubTypeFilter.ShowValues(cards.Select(card => card.SubCategory), _categoryNamer.NameSubCategory, AppColors.ForSubType);
     }
 
     /// <summary>

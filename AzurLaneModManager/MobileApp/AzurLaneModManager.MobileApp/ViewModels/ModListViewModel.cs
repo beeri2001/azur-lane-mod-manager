@@ -33,6 +33,7 @@ public sealed class ModListViewModel : ViewModelBase
     private readonly ModSearch _modSearch;
     private readonly ShipService _shipService;
     private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly AsyncRelayCommand _openDetailsCommand;
     private readonly SemaphoreSlim _loadLock = new(1, 1);
     private readonly FilteredItems<ModListItem> _filteredItems = new FilteredItems<ModListItem>();
@@ -76,7 +77,7 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipService shipService, ShipNameFormatter shipNameFormatter, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipService shipService, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
@@ -89,6 +90,7 @@ public sealed class ModListViewModel : ViewModelBase
         _modSearch = modSearch;
         _shipService = shipService;
         _shipNameFormatter = shipNameFormatter;
+        _categoryNamer = categoryNamer;
 
         // The service and this view model live as long as the app, so the subscription is never removed.
         _shizukuService.StateChanged += OnShizukuStateChanged;
@@ -107,7 +109,7 @@ public sealed class ModListViewModel : ViewModelBase
         VerifyInstalledCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.CheckInstalledMods, VerifyInstalledAsync);
         _openDetailsCommand = CreateAsyncCommand<ModListItem>(DisplayableText.Actions.ModList.OpenModDetails, OpenDetailsAsync);
 
-        Filters = new ModFilters(modSearch, errorReporter);
+        Filters = new ModFilters(modSearch, categoryNamer, errorReporter);
         Filters.Changed += OnFiltersChanged;
         StateFilter = new ChipFilter(DisplayableText.ModList.StateFilter, DisplayableText.ModList.AllStates, Filters.Chooser, errorReporter);
         StateFilter.SelectionChanged += OnFiltersChanged;
@@ -266,7 +268,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         ModListItem item = null!;
         AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), () => item.IsGameInstalled);
-        item = new ModListItem(mod, _shipService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipNameFormatter);
+        item = new ModListItem(mod, _shipService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipNameFormatter, _categoryNamer);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 

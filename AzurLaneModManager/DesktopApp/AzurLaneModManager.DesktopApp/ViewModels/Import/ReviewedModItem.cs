@@ -307,7 +307,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public void ShowProblems(IReadOnlyList<ModReviewProblem> problems, ModReviewState state)
     {
         _state = state;
-        _problem = problems.Count == 0 ? null : string.Join(" ", problems.Select(DescribeProblem));
+        _problem = problems.Count == 0 ? null : DescribeProblems(problems);
 
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(StateText));
@@ -317,13 +317,28 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         OnPropertyChanged(nameof(HasProblemOrCheck));
     }
 
-    // A check says what the mod is checked for: a mod split from a dump its game-code name, a mod named after its ship alone its added skin name, files that are no
-    //  usable game files how many it keeps and how many are left out, an exported mod what changed since the export, in one line.
-    private string DescribeProblem(ModReviewProblem problem)
+    // One line per problem: first what must be fixed, then what the mod is to be checked for, ending in how to approve it.
+    private string DescribeProblems(IReadOnlyList<ModReviewProblem> problems)
     {
-        if (problem != ModReviewProblem.NotChecked)
-            return ProblemTexts[problem];
+        IEnumerable<string> fixQuery =
+            from problem in problems
+            where problem != ModReviewProblem.NotChecked
+            select ProblemTexts[problem];
 
+        List<string> lines = fixQuery.ToList();
+        if (problems.Contains(ModReviewProblem.NotChecked))
+        {
+            lines.AddRange(ListCheckReasons());
+            lines.Add(DisplayableText.Import.ProblemApprove);
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    // What the mod is checked for: a mod split from a dump its game-code name, a mod named after its ship alone its added skin name, files that are no usable game
+    //  files how many it keeps and how many are left out, an exported mod what changed since the export.
+    private List<string> ListCheckReasons()
+    {
         List<string> reasons = [];
         if (Mod.CheckReasons.Contains(ManualReviewReason.SplitFromDump))
             reasons.Add(DisplayableText.Import.ProblemNotChecked);
@@ -352,7 +367,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         if (changes.Count > 0)
             reasons.Add(DisplayableText.Import.ProblemChangedSinceExport(changes));
 
-        return string.Join(" ", reasons);
+        return reasons;
     }
 
     // The files that cannot be among the mod's game files and that a mod keeps as unused files, while it keeps them.
@@ -360,14 +375,17 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         _leftOutFileKeepers.Count(keeper => keeper.KeepsUnusedFiles);
 
     // What changed in an exported mod since the export; nothing for any other mod.
+    // A count of none is left out: a changed file that is also no usable bundle is left out of the mod, and counted among those (see ListCheckReasons).
     private List<string> ListChangesSinceExport()
     {
         List<string> changes = [];
-        if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileChanged))
-            changes.Add(DisplayableText.Import.ChangeFilesChanged(Mod.Files.Count(file => file.IsChangedSinceExport)));
+        int changedCount = Mod.Files.Count(file => file.IsChangedSinceExport);
+        if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileChanged) && changedCount > 0)
+            changes.Add(DisplayableText.Import.ChangeFilesChanged(changedCount));
 
-        if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileMissing))
-            changes.Add(DisplayableText.Import.ChangeFilesMissing(Mod.ProposedMod.MissingFilePaths.Count));
+        int missingCount = Mod.ProposedMod.MissingFilePaths.Count;
+        if (Mod.CheckReasons.Contains(ManualReviewReason.ListedFileMissing) && missingCount > 0)
+            changes.Add(DisplayableText.Import.ChangeFilesMissing(missingCount));
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.PreviewMissing))
             changes.Add(DisplayableText.Import.ChangeNoPreview);
@@ -387,12 +405,10 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     private void OnChanged() =>
         Changed?.Invoke(this, EventArgs.Empty);
 
-    private static string DescribeKind(ReviewedMod mod)
+    private string DescribeKind(ReviewedMod mod)
     {
         ModDraftStart draft = mod.Draft;
-        string kind = string.IsNullOrEmpty(draft.Category) ? DisplayableText.Import.NoCategory
-            : string.IsNullOrEmpty(draft.SubCategory) ? draft.Category
-            : DisplayableText.ModDetails.Kind(draft.Category, draft.SubCategory);
+        string kind = string.IsNullOrEmpty(draft.Category) ? DisplayableText.Import.NoCategory : _categoryNamer.NameKind(draft.Category, draft.SubCategory);
 
         return DisplayableText.Import.ProposedModDetails(kind, mod.Files.Count);
     }

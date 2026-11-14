@@ -19,7 +19,7 @@ public static partial class DisplayableText
         public const string ModServerSearching = "Searching…";
         public const string ModServerSearchingHint = "On this device and network";
         public const string ModServerStarting = "Starting…";
-        public const string ModServerStartingHint = "Shipped with this app";
+        public const string ModServerStartingHint = "Installed with this app";
         public const string ModServerConnected = "Connected";
         public const string ModServerNotFound = "Not found";
         public const string ModServerNotFoundHint = "Click to search again";
@@ -50,7 +50,7 @@ public static partial class DisplayableText
         public const string Library = "Library";
         public const string Maintenance = "Maintenance";
         public const string LeftoverDirectories = "Leftover directories";
-        public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod, for example after an upload that was cut short. Deleting them frees space; no mod loses anything.";
+        public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod or unfinished upload. They are left when an import or a delete is cut short. Deleting them frees space, and no mod loses anything.";
         public const string LeftoverDirectoriesNone = "No leftover directories";
         public const string LeftoverDirectoriesLoading = "Looking…";
         public const string LeftoverDirectoriesNotConnected = "Not connected to mod server";
@@ -60,7 +60,7 @@ public static partial class DisplayableText
         public const string DeleteLeftoversAccept = "Delete";
         public const string DeleteLeftoversCancel = "Keep";
         public const string LeftoversNotDeletedTitle = "Not deleted";
-        public const string LeftoversDeleteFailed = "Mod server could not be reached, or failed. Try again.";
+        public const string LeftoversDeleteFailed = "Mod server could not be reached or could not delete them. Try again.";
 
         /// <summary>
         /// The settings' maintenance row: "3 leftover directories · 412 MB".
@@ -100,7 +100,7 @@ public static partial class DisplayableText
 
         public const string ServerAddressNotEntered = "None entered · searching automatically";
         public const string StartWithWindows = "Start with Windows";
-        public const string StartWithWindowsHint = "Starts the mod server when you sign in to Windows";
+        public const string StartWithWindowsHint = "Starts the mod server at Windows sign-in";
         public const string StartWithWindowsNotShipped = "Mod server not found next to this app";
         public const string StartWithWindowsNotChangedTitle = "Could not change start with Windows";
         public const string StartWithWindowsNotChangedMessage = "Windows did not allow the change.";
@@ -117,11 +117,11 @@ public static partial class DisplayableText
         public const string FailureServerUnreachable = "Mod server could not be reached.";
         public const string FailureServerRefused = "Mod server refused it.";
         public const string FailureServerCatalogUnavailable = "Mod server cannot open its mod catalog. Its tray icon or window says why.";
-        public const string FailureDatabaseRefused = "The list of failed uploads was left as it is: it belongs to another version of the app, or is not this app's.";
+        public const string FailureDatabaseRefused = "The list of mods not imported was left as it is. It belongs to another version of the app, or is not this app's.";
         public const string FailureAccessDenied = "Windows did not allow access to a file or directory.";
         public const string FailureFileMissing = "A file or directory it needed is not there.";
         public const string FailureFileUnusable = "A file could not be read or written. It may be in use.";
-        public const string FailureUnexpected = "Something unexpected went wrong.";
+        public const string FailureUnexpected = "Something went wrong.";
 
         /// <summary>
         /// After an action failed: why, two empty lines, and where the error log is, with the path on a line of its own.

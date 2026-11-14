@@ -1,10 +1,10 @@
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 
-namespace AzurLaneModManager.DesktopApp.ViewModels;
+namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The names the desktop app shows for a mod's category ("Skin") and for how a skin or a story painting is animated ("Live2D").
+/// The names both apps show for a mod's category ("Skin") and for how a skin or a story painting is animated ("Live2D"), never the stored codes.
 /// A value the app does not know is shown as it is stored.
 /// </summary>
 public sealed class ModCategoryNamer
@@ -32,4 +32,10 @@ public sealed class ModCategoryNamer
     /// </summary>
     public string NameSubCategory(string? subCategory) =>
         subCategory is null ? string.Empty : SubCategoryTexts.GetValueOrDefault(subCategory, subCategory);
+
+    /// <summary>
+    /// The mod's kind as one text: "Skin, Live2D", or "Loading screen" when it has no subcategory.
+    /// </summary>
+    public string NameKind(string category, string? subCategory) =>
+        string.IsNullOrEmpty(subCategory) ? NameCategory(category) : DisplayableText.ModDetails.Kind(NameCategory(category), NameSubCategory(subCategory));
 }
