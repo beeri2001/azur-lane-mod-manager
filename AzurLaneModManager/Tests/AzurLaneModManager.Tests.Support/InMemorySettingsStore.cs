@@ -14,4 +14,7 @@ public sealed class InMemorySettingsStore : ISettingsStore
 
     public void Write(Setting setting, string value) =>
         _valuesBySetting[setting] = value;
+
+    public void Remove(Setting setting) =>
+        _valuesBySetting.Remove(setting);
 }

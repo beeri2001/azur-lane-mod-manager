@@ -174,9 +174,18 @@ public sealed class SettingsViewModel : ViewModelBase
         if (address is null)
             return;
 
-        if (await _discovery.UseAddressAsync(address))
+        // An empty address goes back to searching automatically.
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            await _discovery.ForgetAddressAsync();
             ShowServerAddress();
-        else
+            return;
+        }
+
+        ServerAddressDetail = DisplayableText.Settings.Connecting(address.Trim());
+        bool isUsed = await _discovery.UseAddressAsync(address);
+        ShowServerAddress();
+        if (!isUsed)
             await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
     }
 

@@ -23,4 +23,7 @@ public sealed class PreferencesSettingsStore : ISettingsStore
 
     public void Write(Setting setting, string value) =>
         Preferences.Default.Set(KeysBySetting[setting], value);
+
+    public void Remove(Setting setting) =>
+        Preferences.Default.Remove(KeysBySetting[setting]);
 }

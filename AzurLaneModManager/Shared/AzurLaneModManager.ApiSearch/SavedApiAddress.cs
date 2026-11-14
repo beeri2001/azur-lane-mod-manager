@@ -22,6 +22,18 @@ public sealed class SavedApiAddress
     public Uri? SavedBaseUri =>
         Saved is string saved && _addressParser.TryParse(saved, out Uri? baseUri) ? baseUri : null;
 
+    /// <summary>
+    /// The saved address as the user types one, host and port ("192.168.1.20:36363"), for the field they change it in; null when there is none.
+    /// </summary>
+    public string? SavedForTyping =>
+        SavedBaseUri is Uri baseUri ? $"{baseUri.Host}:{baseUri.Port}" : null;
+
+    /// <summary>
+    /// Forget the saved address: the apps search for the Api by themselves again.
+    /// </summary>
+    public void Forget() =>
+        _settingsStore.Remove(Setting.ApiAddress);
+
     public SavedApiAddress(ISettingsStore settingsStore, ApiAddressParser addressParser, ApiIdentityChecker identityChecker)
     {
         _settingsStore = settingsStore;
