@@ -13,25 +13,8 @@ a message tells the user what to do next.
 
 ## Rules (user, 2026-11-09)
 
-Every text is checked against these, also the texts already changed before.
-
-1. No "the" (nor "a", "this") where the text reads well without it: "Opening the mod library" becomes "Open mod library".
-2. Short is good: say what happens, not how ("Syncing mods", not "Syncing to the mod server").
-3. "Mod server", never "Api" or "server" alone.
-4. "Directory", never "folder" (for now).
-5. "Tap" in the mobile app, "click" in the desktop app.
-6. "Device" for the device the app runs on, in both apps ("Could not save on this device").
-7. Sentence case: only the first word and names (Azur Lane, Shizuku) start with a capital.
-8. A label (a title, state, hint, button, chip or list line) has no full stop; prose (a dialog's message, the
-   explanation under a setting) ends every sentence with one, also when it is one sentence.
-9. A state that is still going on ends in "…" ("Syncing…").
-10. " · " joins the parts of a line, the same everywhere: a state and what to do about it ("Sync failed · tap to
-    retry"), a mod's files, a warning.
-11. Counts use singular and plural ("1 mod", "2 mods").
-12. A failure says what to do next when the user can do something ("· update the app"); otherwise only what failed.
-13. No code names, exception messages or file names the user never sees.
-14. A button is a verb, one or two words where possible ("Save", "Open Azur Lane"). The names of the commands are
-    written the same way, so a failure reads "Open mod library failed".
+Every text is checked against the rules in [../writing-rules.md](../writing-rules.md) ("Every text" and "App texts"),
+also the texts already changed before.
 
 ## Done
 

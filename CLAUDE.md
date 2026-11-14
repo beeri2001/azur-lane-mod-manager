@@ -103,6 +103,7 @@ session works on a task.
 
 ## Docs
 
+- Every text a user reads (the apps' texts, the READMEs, `Docs/`) follows `Planning/writing-rules.md`.
 - When a task finishes a backlog item or changes its state, update its file in `Planning/Backlog/` (status and what was
   done) and its row in `Planning/Backlog/README.md`. Keep `Planning/*.md` in line with what the code now does.
 

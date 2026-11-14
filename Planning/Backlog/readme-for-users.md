@@ -1,6 +1,7 @@
 # A root README for users
 
-- **Status:** Idea, no priority; the solution layout is moved (2026-11-05), the rewrite is open
+- **Status:** Written (2026-11-14): the root README for users with screenshots, and `Docs/getting-started.md`; the
+  download waits for the first release (see "Open")
 - **Origin:** user, 2026-10-07
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md), [update-check.md](update-check.md)
 
@@ -16,3 +17,19 @@ which is for developers and is in [AzurLaneModManager/README.md](../../AzurLaneM
   separate "getting started" file it links to) then walks them through the setup: running the Api, installing the
   MobileApp, Shizuku, finding the Api on the network.
 - Look at how best to link to the other Markdown files; the way it is done now is probably not the best (user, 2026-11-05).
+
+## Done (2026-11-11)
+
+- The root `README.md` is for users, shaped like the front pages of well-known open-source apps: one sentence, how it
+  works, features, requirements, download, three steps to start, credits, and one line for developers. The technical
+  side stays out of it: the full setup is in [../../Docs/getting-started.md](../../Docs/getting-started.md), the
+  solution in [../../AzurLaneModManager/README.md](../../AzurLaneModManager/README.md).
+- The rules for these texts, their links, images and screenshots are in [../writing-rules.md](../writing-rules.md)
+  ("Markdown files").
+
+- Screenshots in `Docs/Resources/Images/`: the mod library in both apps, the import review and the Android app's home page,
+  showing only the game's own art.
+
+## Open
+
+- The download section and the start of the getting-started guide, once there are releases.
