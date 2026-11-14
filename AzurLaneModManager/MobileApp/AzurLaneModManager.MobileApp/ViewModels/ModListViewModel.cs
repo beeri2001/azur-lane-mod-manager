@@ -114,11 +114,12 @@ public sealed class ModListViewModel : ViewModelBase
         StateFilter = new ChipFilter(DisplayableText.ModList.StateFilter, DisplayableText.ModList.AllStates, Filters.Chooser, errorReporter);
         StateFilter.SelectionChanged += OnFiltersChanged;
 
-        // Installing and uninstalling last only a moment, so they are no use to filter on.
+        // Installing and uninstalling last only a moment, so they are no use to filter on, and neither is Unknown: it is every mod's state while Shizuku is unavailable.
         IEnumerable<ModListStatus> query =
             from status in Enum.GetValues<ModListStatus>()
             where status != ModListStatus.Installing
             where status != ModListStatus.Uninstalling
+            where status != ModListStatus.Unknown
             select status;
 
         StateFilter.ShowOptions(query
