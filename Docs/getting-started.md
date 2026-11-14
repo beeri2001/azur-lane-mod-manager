@@ -14,6 +14,17 @@ The desktop app on your PC is where you import and edit mods.<br>
 The mod server comes with the desktop app, runs next to it in the Windows tray and holds your mod library.<br>
 The Android app on your phone or emulator syncs the library and installs mods into the game.
 
+## Download the latest release
+
+Download the latest release from the [releases page](https://github.com/beeri2001/azur-lane-mod-manager/releases):
+
+- The desktop app, with the mod server, for your PC.
+- The Android app's APK, for your phone or emulator.
+
+The Android app is not in an app store: you install the APK yourself.<br>
+Copy it to your phone or emulator and open it there.<br>
+Android asks you to allow installing apps from that source the first time.
+
 ## Set up the PC
 
 Start the desktop app.<br>
@@ -29,7 +40,7 @@ To start the mod server each time you sign in to Windows, turn on **Start with W
 
 The Android app reads and changes game files through Shizuku, a separate free Android app.
 
-1. Install the Android app's APK on your phone or Android emulator and open it.<br>
+1. Install the Android app's APK on your phone or Android emulator (see [Download the latest release](#download-the-latest-release)) and open it.<br>
    Its Shizuku setup walks you through the next steps.
 2. Get Shizuku from its [GitHub releases](https://github.com/RikkaApps/Shizuku/releases).
 3. Open Shizuku and start it.<br>
