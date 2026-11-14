@@ -5,7 +5,7 @@
 
 You need a Windows PC with internet access, for the ship and skin list the mod server downloads.<br>
 You also need a phone or Android emulator with Android 12L (API 32) or newer, on the same local network as the PC.<br>
-On Android 12 (API 31)? [Open an issue](https://github.com/beeri2001/azur-lane-mod-manager/issues) so we can look into supporting it.<br>
+On Android 12 (API 31)? [Open an issue](https://github.com/beeri2001/azur-lane-mod-manager/issues) so I can look into supporting it.<br>
 Only Azur Lane's English (Yostar EN) client is supported.<br>
 JP, CN and other clients are not supported yet.
 

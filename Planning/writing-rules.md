@@ -48,6 +48,7 @@ Every text the apps show is in `DisplayableText` (`Shared/AzurLaneModManager.Dis
 7. No disclaimer, and no licence of the project's own (yet).<br>
    Third-party licences are linked through the credits' directory, `Docs/Credits/`.
 8. UI names are bold and written exactly as the app shows them, pages too (**Home**, **Settings**, **Mod library**).
+9. The author is "I", never "we": the project has one developer.
 
 ### Notices
 

@@ -51,7 +51,7 @@ Desktop app and mod server:
 Android app:
 
 - Phone or Android emulator with Android 12L (API 32) or newer.<br>
-  On Android 12 (API 31)? [Open an issue](https://github.com/beeri2001/azur-lane-mod-manager/issues) so we can look into supporting it.
+  On Android 12 (API 31)? [Open an issue](https://github.com/beeri2001/azur-lane-mod-manager/issues) so I can look into supporting it.
 - Shizuku
 - English (Yostar EN) client of Azur Lane
 - Same local network as the mod server
