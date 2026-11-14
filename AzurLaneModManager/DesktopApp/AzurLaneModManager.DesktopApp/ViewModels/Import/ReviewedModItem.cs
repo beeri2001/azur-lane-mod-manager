@@ -337,6 +337,9 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         if (Mod.CheckReasons.Contains(ManualReviewReason.StoryPainting))
             reasons.Add(DisplayableText.Import.ProblemStoryPainting);
 
+        if (Mod.CheckReasons.Contains(ManualReviewReason.ShipFromBundles))
+            reasons.Add(DisplayableText.Import.ProblemShipFromBundles);
+
         if (Mod.CheckReasons.Contains(ManualReviewReason.FilesLeftOut))
         {
             int keptCount = CountKeptLeftOutFiles();

@@ -23,7 +23,8 @@ public sealed class ReviewedMod
         ManualReviewReason.ListedFileChanged,
         ManualReviewReason.PreviewMissing,
         ManualReviewReason.PlacementOutOfLimits,
-        ManualReviewReason.StoryPainting
+        ManualReviewReason.StoryPainting,
+        ManualReviewReason.ShipFromBundles
     };
 
     public ProposedMod ProposedMod { get; }

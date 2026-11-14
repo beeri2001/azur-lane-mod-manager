@@ -194,6 +194,7 @@ public static partial class DisplayableText
         public const string ProblemNotChecked = "Split from a dump, and named after what its bundles say. Change the name if you like, and tick 'Approved'.";
         public const string ProblemSplitFromMixedTypeMod = "Split from a mod with more than one kind of file, so its name has its kind added. Rename it if you like, and tick 'Approved'.";
         public const string ProblemSkinNameAdded = "Its directory had only the ship's name, like another mod's, so its skin's name was added. Rename it if you like, and tick 'Approved'.";
+        public const string ProblemShipFromBundles = "Metadata file names no ship, so it got the ship the bundles name.";
         public const string ProblemStoryPainting = "No ship has a skin by this name, so it is taken as a story painting: a character that is no ship. Tick 'Approved' if it is one. If it is a skin of a ship newer than the ship list, leave it out and import it again once the ship list has that ship.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "preview placement reset to the middle";
