@@ -11,7 +11,11 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Review every text shown in the app](review-all-texts.md) | In progress: rules set and applied to every text (2026-11-09); each screen still to be checked in the apps |
+| [Review every text shown in the app](review-all-texts.md) | In progress: two passes over every text (2026-11-09, 2026-11-14); each screen still to be seen in the running apps |
+| [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Open (bug): after filtering or coming back from a mod, some cards show no image; fix decided: cache the images on disk |
+| [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
+| [Show the preview large from the import review](import-review-large-preview.md) | Open: clicking the review's preview picture shows the whole image large |
+| [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; the nicest fix is to be worked out |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
@@ -22,7 +26,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Move to .NET 11](dotnet-11.md) | Open |
+| [Move to .NET 11](dotnet-11.md) | Open: a first try (2026-11-14) found what the move needs, among them a fix for the desktop library's grid |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
