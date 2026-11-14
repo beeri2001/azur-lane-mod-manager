@@ -112,9 +112,18 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     }
 
     /// <summary>
-    /// The address the user typed in last time, when there is one.
+    /// The address the user typed in last time, as they type one ("192.168.1.20:36363"), when there is one.
     /// </summary>
-    public string? SavedAddress => _savedAddress.Saved;
+    public string? SavedAddress => _savedAddress.SavedForTyping;
+
+    /// <summary>
+    /// Forget the address the user typed in, and search for the Api by itself again.
+    /// </summary>
+    public void ForgetAddress()
+    {
+        _savedAddress.Forget();
+        Start();
+    }
 
     /// <summary>
     /// Whether <paramref name="baseUri"/> is the address the user typed in.

@@ -222,7 +222,17 @@ public sealed class SettingsViewModel : ViewModelBase
         if (address is null)
             return;
 
-        if (!await _apiDiscovery.UseAddressAsync(address))
+        // An empty address goes back to searching automatically; the search's state shows on the row.
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            _apiDiscovery.ForgetAddress();
+            return;
+        }
+
+        ServerAddressDetail = DisplayableText.Settings.Connecting(address.Trim());
+        bool isUsed = await _apiDiscovery.UseAddressAsync(address);
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
+        if (!isUsed)
             await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
     }
 }

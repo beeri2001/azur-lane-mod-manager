@@ -28,7 +28,7 @@ public static partial class DisplayableText
         public const string ServerNotFound = "Not found";
         public const string ServerVersionMismatch = "Version mismatch · update apps";
         public const string ServerAddressTitle = "Mod server";
-        public const string ServerAddressMessage = "Address of the mod server, for example 192.168.1.20. Add the port when it is not the default: 192.168.1.20:6000.";
+        public const string ServerAddressMessage = "Enter the mod server's address, such as 192.168.1.20.\nAdd the port if it is not 36363: 192.168.1.20:6000.\nLeave it empty to search automatically.";
         public const string Connect = "Connect";
         public const string CouldNotConnectTitle = "Could not connect";
         public const string Shizuku = "Shizuku";
@@ -69,6 +69,13 @@ public static partial class DisplayableText
         /// <param name="address">The server's address, for example "192.168.1.20:36363".</param>
         public static string ServerAtEnteredAddress(string address) =>
             $"Entered by hand · {address}";
+
+        /// <summary>
+        /// The address row while a typed address is checked: "Connecting to 192.168.1.20:36363…".
+        /// </summary>
+        /// <param name="address">The address the user entered.</param>
+        public static string Connecting(string address) =>
+            $"Connecting to {address}…";
 
         /// <param name="address">The address the user entered.</param>
         public static string CouldNotConnectMessage(string address) =>

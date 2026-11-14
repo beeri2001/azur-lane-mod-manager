@@ -51,6 +51,34 @@ public sealed class SavedApiAddressTests : IDisposable
         Assert.True(_savedAddress.IsSaved(new Uri($"http://127.0.0.1:{port}/")));
     }
 
+    // The dialog shows the saved address as typed, without the scheme and the slash it is saved with.
+    [Theory]
+    [InlineData("http://raspberrypi.local:36363/", "raspberrypi.local:36363")]
+    [InlineData("http://192.168.1.20:6000/", "192.168.1.20:6000")]
+    public void ShowsTheSavedAddressAsTyped(string saved, string shown)
+    {
+        _settingsStore.Write(Setting.ApiAddress, saved);
+
+        Assert.Equal(shown, _savedAddress.SavedForTyping);
+    }
+
+    [Fact]
+    public void ShowsNothingToTypeWithoutASavedAddress() =>
+        Assert.Null(_savedAddress.SavedForTyping);
+
+    // Forgetting the address leaves the apps to search by themselves again.
+    [Fact]
+    public void ForgetsTheSavedAddress()
+    {
+        _settingsStore.Write(Setting.ApiAddress, "http://raspberrypi.local:36363/");
+
+        _savedAddress.Forget();
+
+        Assert.Null(_settingsStore.Read(Setting.ApiAddress));
+        Assert.Null(_savedAddress.SavedBaseUri);
+        Assert.False(_savedAddress.IsSaved(new Uri("http://raspberrypi.local:36363/")));
+    }
+
     // Takes one connection, reads the request up to the empty line that ends it, and answers like the Api.
     private static async Task AnswerOnceLikeTheApiAsync(TcpListener listener)
     {
