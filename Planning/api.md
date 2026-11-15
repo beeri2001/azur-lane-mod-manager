@@ -15,8 +15,9 @@ write through it rather than holding their own independent copies of the truth. 
 - Configuration (the `Storage` section of `appsettings.json`, all optional): `DataDirectory` (default
   `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
   `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
-  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory` and `ShipDatabasePath` (since
-  2026-10-23), which default to `catalog.db`, `ModLibrary` and `ships.db` inside the data directory but can each point
+  `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory`, `ShipDatabasePath` (since
+  2026-10-23) and `CharacterDatabasePath` (since 2026-11-15), which default to `catalog.db`, `ModLibrary`, `ships.db`
+  and `characters.db` inside the data directory but can each point
   anywhere (for example the mod files on another drive). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
@@ -36,8 +37,18 @@ write through it rather than holding their own independent copies of the truth. 
   itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
   own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
   Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why
-  (the port is in use, or something else). A double-click opens the desktop app; the right-click menu has "Open the
-  desktop app", "Start with Windows" and "Stop" (which stops the Api and ends the program). The desktop app is looked
+  (the port is in use, or something else). The right-click menu's first line shows the same state as the tooltip
+  (2026-11-15). A double-click opens the desktop app; the right-click menu has "Open the
+  desktop app", "Start with Windows", "Open settings file", "Restart" and "Stop" (which stops the Api and ends the
+  program). "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
+  (chosen over `appsettings.Local.json` because it lists every setting with its default; there is no release yet whose
+  update could replace it); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
+  directory instead, with the file selected when it is there. "Restart" stops the Api and builds a new one, which reads the settings files again; it is
+  greyed out while the Api starts, and after the first restart it reads "Restart (last: 2026-01-01 23:59:59)", so a
+  restart that changes nothing still shows (2026-11-15; an italic note, drawn by a renderer of the menu's own, drew
+  over itself and was dropped). On Linux there is no tray: the settings file is edited by hand and the
+  Api restarted as it was started (for example `systemctl restart`). Restarting from another machine is
+  [Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md). The desktop app is looked
   for one directory up (`DesktopAppLocator`), as the two are packed; when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
@@ -63,6 +74,9 @@ write through it rather than holding their own independent copies of the truth. 
   only ever added to.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
+- **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a
+  `CharacterData`, the game's characters that are no ships with their paintings and outfits and the version of that
+  data; see "Character catalog" below.
 - **Fetchable resource versions** (`GetFetchableResourceVersionsEndpoint`, since 2026-11-06):
   `GET /fetchable-resources/versions` (`GetFetchableResourceVersionsRequest`) answers a `FetchableResourceVersions`,
   the version each fetchable resource holds by its file name (empty before its first fetch), so an app can tell that
@@ -83,7 +97,7 @@ write through it rather than holding their own independent copies of the truth. 
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
-  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
+  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, description, authors,
      source, the game paths of the files to expect, whether a preview and a card image follow, and the preview's
      placement) opens the draft and answers `201`.
      The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering
@@ -281,8 +295,9 @@ The in-game mod types the user means (2026-09-25): live2d skin, dynamic skin, st
 login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-screen`) and, for skins, a
 `SubCategory` (`live2d`, `dynamic`, `static`), so the apps can filter on either level. The catalog has several of
 each, and no other in-game mod type turned up in the user's sources. Since 2026-10-28 there is one more `Category`,
-`story-painting`: the painting of a story character that is no ship, which the importer tells apart from a skin by the
-ship list.
+`character-painting` (called `story-painting` until 2026-11-15, when a migration renamed it): the painting of a
+character that is no ship, which the importer tells apart from a skin by the ships and the characters it knows. Such a
+mod of a known character has the character's id among its ships or characters (see "Character catalog").
 
 The catalog database is migrated since 2026-11-06: the Api brings a database of an older build up to date, and refuses
 one with migrations it does not know, a file of a version before the migrations other than the last, and a file that
@@ -326,7 +341,10 @@ is built into the Api (user, 2026-10-23):
   [ships.json.shape.md](../FetchableResources/ships.json.shape.md).
 - `AzurLaneModManager.Ships` has the model (`Ship`, `ShipSkin`, `ShipSkinKind`, `ShipSkinFeature`, `ShipData`) and `ShipDataReader`,
   which refuses a file that is not ship data (`InvalidDataException`) and one of a format above
-  `ShipDataReader.HighestFormat` (`ShipDataTooNewException`, since 2026-11-06). It reads a skin kind it does not know as
+  `ShipDataReader.HighestFormat` (since 2026-11-06; `FetchableResourceFormatTooNewException` since 2026-11-15). Since
+  2026-11-15 it derives from `FetchableResourceReader<TData>` (`AzurLaneModManager.FetchableResources.Reading`, a project
+  without references so the ships and characters can use it), which checks what every fetchable file shares: the format,
+  the version and the required properties; each reader checks the rest of its data. It reads a skin kind it does not know as
   `ShipSkinKind.Unknown` and leaves out a feature it does not know, and marks such data (`ShipData.HasUnknownValues`).
   `AzurLaneModManager.Ships.Data` stores it in a
   database of its own (`ShipCatalogDbContext`, `ShipCatalogStore`; `DatabaseSchemas.ShipCatalog`), keyed by the game's
@@ -349,12 +367,39 @@ is built into the Api (user, 2026-10-23):
   start, and copies the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with
   the Api's `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's copy as it
   is. This is apart from the mods' sync, with no part in its status or progress.
-- A mod refers to its ships by id (`Mod.ShipIds`, since 2026-10-23; mod catalog schema 9), and the apps show their
-  names from their own ships, so the Api never looks a mod's ships up: it keeps each id once, and what the ids mean is
-  the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
+- A mod refers to its ships by id (since 2026-10-23; mod catalog schema 9), and since 2026-11-15 to a character that
+  is no ship the same way (`Mod.ShipOrCharacterIds`, `ShipIds` before; a migration renamed the column). The apps show
+  the names from their own ships and characters, so the Api never looks a mod's ships up: it keeps each id once, and
+  what the ids mean is the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
   catalog, as the desktop app's import does.
 - The desktop app's import review and details page choose a mod's ships (since 2026-10-27; see
   [Backlog/determine-ship-from-files.md](Backlog/determine-ship-from-files.md)).
+
+## Character catalog
+
+Built 2026-11-15 ([Backlog/import-characters-that-are-not-ships.md](Backlog/import-characters-that-are-not-ships.md)).
+The game's characters that are no ships (TB, Navi, the Explorer) are reference data of the same kind as the ships, in a
+fetchable file of their own, `FetchableResources/characters.json`, with its own version, so a change to either list does
+not make the apps read the other again:
+
+- The file holds a `format`, a `version` and the `characters`, each with its main painting key, its `paintings` and its
+  `outfits`; see [characters.json.shape.md](../FetchableResources/characters.json.shape.md). A character's id is the
+  game's group of its outfits, which no ship has, so a mod's ids name a ship or a character without saying which.
+- The projects mirror the ships': `AzurLaneModManager.Characters` has the model (`Character`, `CharacterPainting`,
+  `CharacterOutfit`, `CharacterData`), `CharacterDataReader` (a `FetchableResourceReader<TData>` as the ships' reader is),
+  `CharacterIndex` and `CharacterService` (`CharactersChanged`); `AzurLaneModManager.Characters.Data` stores the data
+  in a database of its own (`CharacterCatalogStore`; `DatabaseSchemas.CharacterCatalog`, recreated, as it is a copy).
+- `CharacterCatalogService` is the fetchable resource `characters.json`: it replaces the database's data with a fetched
+  copy of another version, and refuses a copy that is not character data. Before the first fetch that succeeds,
+  `GET /characters` answers no characters and an empty version. A file too new for the Api counts, for the apps'
+  update check, as a ship list too new (`UpdateStatus.IsShipOrCharacterListTooNew`).
+- The apps read the characters as they read the ships: the desktop app with `CharacterCatalogClient`
+  (`CharacterCatalogLoading`, when the mod server is found and when it holds another version), the phone into a
+  character catalog of its own (`characters.db`) with `CharacterSyncService`, shown at start.
+- `AzurLaneModManager.ShipsAndCharacters` puts the two together: `ShipAndCharacterIndex` holds the current
+  `ShipIndex` and `CharacterIndex` and names an id of either, and `ShipAndCharacterService` builds a new one whenever
+  the ships or the characters change and publishes `ShipsAndCharactersChanged`. The importer, the mod search and both
+  apps' pages take this index; what is about ships only (the ship picker's search) uses its ships.
 
 ## Fetchable resources
 

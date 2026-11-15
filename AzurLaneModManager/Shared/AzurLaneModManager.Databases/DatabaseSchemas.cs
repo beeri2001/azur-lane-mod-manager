@@ -56,4 +56,13 @@ public static class DatabaseSchemas
     /// </list>
     /// </summary>
     public static readonly DatabaseSchema ShipCatalog = new DatabaseSchema("ship catalog", 0x414C5348, 4);
+
+    /// <summary>
+    /// The game's characters that are no ships, with their paintings and outfits: the Api's copy, filled again from the character data it fetches, and the phone's
+    ///  copy of the Api's; recreated.
+    /// <list type="bullet">
+    /// <item>1: first version.</item>
+    /// </list>
+    /// </summary>
+    public static readonly DatabaseSchema CharacterCatalog = new DatabaseSchema("character catalog", 0x414C4348, 1);
 }

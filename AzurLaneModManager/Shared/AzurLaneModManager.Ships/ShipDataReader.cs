@@ -1,8 +1,6 @@
-using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
+using AzurLaneModManager.FetchableResources.Reading;
 
 namespace AzurLaneModManager.Ships;
 
@@ -11,16 +9,17 @@ namespace AzurLaneModManager.Ships;
 ///  kinds and features as text).
 /// It reads values a newer version of the data adds without a new format: a skin kind it does not know as <see cref="ShipSkinKind.Unknown"/>, and it leaves out a feature
 ///  it does not know (<see cref="ShipData.HasUnknownValues"/>).
+/// Besides what every fetchable resource's file must be (<see cref="FetchableResourceReader{TData}"/>), it refuses ship data without ships, with a ship without
+///  skins, with a skin of no painting key, with a main painting key that is not another main skin of its ship, or with two ships or two skins of the same id, or two
+///  skins of the same painting key.
+/// Each skin's <see cref="ShipSkin.ShipId"/> is set to its ship's id.
 /// </summary>
-public sealed class ShipDataReader
+public sealed class ShipDataReader : FetchableResourceReader<ShipData>
 {
     /// <summary>
     /// The highest format of ship data this build reads.
-    /// A file without a format is format 1; only removing or renaming a field, or changing what one means, raises it.
     /// </summary>
     public const int HighestFormat = 1;
-
-    private const string FormatPropertyName = "format";
 
     // The properties a file must have.
     // The names may be missing (a ship or skin not on that server), and so may what a skin has and its main key.
@@ -31,37 +30,12 @@ public sealed class ShipDataReader
         [typeof(ShipSkin)] = [nameof(ShipSkin.Id), nameof(ShipSkin.PaintingKey), nameof(ShipSkin.Kind)]
     };
 
-    private readonly JsonSerializerOptions _options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+    public ShipDataReader() : base("ship data", HighestFormat, RequiredProperties, [new KnownNameEnumConverter<ShipSkinKind>(), new KnownNameEnumConverter<ShipSkinFeature>()])
     {
-        Converters = { new KnownNameEnumConverter<ShipSkinKind>(), new KnownNameEnumConverter<ShipSkinFeature>() },
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { MarkRequiredProperties } }
-    };
+    }
 
-    /// <summary>
-    /// The ship data in <paramref name="stream"/>, with each skin's <see cref="ShipSkin.ShipId"/> set to its ship's id.
-    /// </summary>
-    /// <exception cref="ShipDataTooNewException">The data is of a format higher than <see cref="HighestFormat"/>.</exception>
-    /// <exception cref="InvalidDataException">
-    /// The stream is not ship data: not JSON of this shape, with a format that is not a whole number from 1, without a version or ships, with a ship without skins, with a
-    ///  skin of no painting key, with a main painting key that is not another main skin of its ship, or with two ships or two skins of the same id, or two skins of the
-    ///  same painting key.
-    /// </exception>
-    public async Task<ShipData> ReadAsync(Stream stream, CancellationToken cancellationToken)
+    protected override void CheckData(ShipData data)
     {
-        ShipData? data;
-        try
-        {
-            JsonNode? root = await JsonNode.ParseAsync(stream, cancellationToken: cancellationToken);
-            CheckFormat(root);
-            data = root.Deserialize<ShipData>(_options);
-        }
-        catch (JsonException exception)
-        {
-            throw new InvalidDataException("The ship data is not JSON of the expected shape.", exception);
-        }
-
-        if (data is null || string.IsNullOrWhiteSpace(data.Version))
-            throw new InvalidDataException("The ship data has no version.");
         if (data.Ships is null)
             throw new InvalidDataException("The ship data has no ships.");
 
@@ -106,19 +80,6 @@ public sealed class ShipDataReader
         }
 
         data.HasUnknownValues = hasUnknownValues;
-
-        return data;
-    }
-
-    private static void CheckFormat(JsonNode? root)
-    {
-        if (root is not JsonObject rootObject || !rootObject.TryGetPropertyValue(FormatPropertyName, out JsonNode? formatNode))
-            return;
-
-        if (formatNode is not JsonValue formatValue || formatValue.GetValueKind() != JsonValueKind.Number || !formatValue.TryGetValue(out int format) || format < 1)
-            throw new InvalidDataException("The ship data's format is not a whole number from 1.");
-        if (format > HighestFormat)
-            throw new ShipDataTooNewException(format);
     }
 
     private static void CheckMainPaintingKeys(Ship ship)
@@ -131,18 +92,6 @@ public sealed class ShipDataReader
             ShipSkin? mainSkin = ship.Skins.FirstOrDefault(otherSkin => otherSkin.PaintingKey == skin.MainPaintingKey);
             if (mainSkin is null || mainSkin == skin || mainSkin.MainPaintingKey is not null)
                 throw new InvalidDataException($"Skin {skin.PaintingKey} has the main painting key {skin.MainPaintingKey}, which is not another main skin of its ship.");
-        }
-    }
-
-    private static void MarkRequiredProperties(JsonTypeInfo typeInfo)
-    {
-        if (!RequiredProperties.TryGetValue(typeInfo.Type, out HashSet<string>? requiredNames))
-            return;
-
-        foreach (JsonPropertyInfo property in typeInfo.Properties)
-        {
-            if (property.AttributeProvider is MemberInfo member && requiredNames.Contains(member.Name))
-                property.IsRequired = true;
         }
     }
 

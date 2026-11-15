@@ -27,7 +27,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway 1_p.png", size: 50)
             .Image($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway 2.png", size: 250);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -66,7 +66,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/Vicksburg.png", size: 300)
             .Image($"{DumpDirectory}/VicksburgRacing.png", size: 400);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -87,7 +87,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/weikesibao.png", size: 300)
             .Image($"{DumpDirectory}/weikesibao_2.png", size: 400);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -109,7 +109,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/weikesibao_2.png", size: 500)
             .Image($"{DumpDirectory}/Vicksburg Default.png", size: 300);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -118,7 +118,7 @@ public sealed class SplitModPreviewTests
                 Name = "Lion - shi_2",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Lion],
+                ShipOrCharacterIds = [TestShips.Lion],
                 Layout = ModLayout.MergedDump,
                 Source = DumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -142,7 +142,7 @@ public sealed class SplitModPreviewTests
             Name = name,
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [TestShips.Vicksburg],
+            ShipOrCharacterIds = [TestShips.Vicksburg],
             Layout = ModLayout.MergedDump,
             Source = DumpDirectory,
             Preview = preview,

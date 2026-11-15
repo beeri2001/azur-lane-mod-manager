@@ -14,7 +14,7 @@ public static partial class DisplayableText
         /// <param name="modName">The mod the user wants to install.</param>
         /// <param name="conflictNames">The installed mods in the way (<see cref="Common.QuotedNames"/>).</param>
         public static string Conflict(string modName, string conflictNames) =>
-            $"'{modName}' replaces the same game files as {conflictNames}, which must be uninstalled first.";
+            $"'{modName}' replaces the same game files as {conflictNames}.";
 
         /// <param name="modName">The mod.</param>
         public static string Busy(string modName) =>
@@ -22,7 +22,7 @@ public static partial class DisplayableText
 
         /// <param name="modName">The mod.</param>
         public static string NotFullySynced(string modName) =>
-            $"'{modName}' is not fully on this device yet. Sync library, then try again.";
+            $"'{modName}' is not fully on this device yet. Sync the library on the home page, then try again.";
 
         /// <param name="modName">The mod.</param>
         public static string InstallFailed(string modName) =>

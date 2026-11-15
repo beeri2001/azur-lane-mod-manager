@@ -99,23 +99,25 @@ public sealed class ChipFilter : ObservableObject
     }
 
     /// <summary>
-    /// Offer every text in <paramref name="values"/> once, in alphabetical order, ignoring case and empty texts; see <see cref="ShowOptions"/>.
+    /// Offer every text in <paramref name="values"/> once, in alphabetical order of their labels, ignoring case and empty texts; see <see cref="ShowOptions"/>.
     /// </summary>
     /// <param name="values">The texts, for example the type of every mod.</param>
+    /// <param name="labelFor">What an option shows for its text.</param>
     /// <param name="colorFor">The colour of an option.</param>
-    public void ShowValues(IEnumerable<string?> values, Func<string, Color> colorFor)
+    public void ShowValues(IEnumerable<string?> values, Func<string, string> labelFor, Func<string, Color> colorFor)
     {
         IEnumerable<string> query =
             from value in values
             where !string.IsNullOrEmpty(value)
             select value!;
 
-        List<string> distinctValues = query
+        List<FilterOption> options = query
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+            .Select(value => new FilterOption(labelFor(value), value, colorFor(value)))
+            .OrderBy(option => option.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        ShowOptions(distinctValues.Select(value => new FilterOption(value, value, colorFor(value))));
+        ShowOptions(options);
     }
 
     /// <summary>

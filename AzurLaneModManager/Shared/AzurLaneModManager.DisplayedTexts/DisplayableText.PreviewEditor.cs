@@ -20,13 +20,14 @@ public static partial class DisplayableText
         public const string Save = ModEditing.Save;
         public const string Saving = ModEditing.Saving;
         public const string CardHint = "Drag to move · scroll to zoom · square stays filled";
-        public const string DetailsHint = "Image stays centred · zoom is mostly for the sideways view";
-        public const string Upright = "Upright · fills page";
-        public const string Sideways = "Sideways · band next to cards";
+        public const string DetailsHint = "Image stays centred · zoom is mostly for landscape";
+        public const string Upright = "Portrait · fills page";
+        public const string Sideways = "Landscape · band next to cards";
         public const string WholeImage = "Whole image";
-        public const string OnThePhone = "On phone";
+        public const string Result = "Result";
         public const string SmallCard = "Card";
-        public const string SmallDetails = "Details";
+        public const string SmallDetails = "Portrait";
+        public const string SmallDetailsSideways = "Landscape";
         public const string CardImageNote = "Saving also creates the small image the mod cards show.";
 
         public const string SaveNotConnected = ModEditing.SaveNotConnected;

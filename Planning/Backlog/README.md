@@ -11,18 +11,26 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Review every text shown in the app](review-all-texts.md) | In progress: rules set and applied to every text (2026-11-09); each screen still to be checked in the apps |
-| [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
+| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Open, high priority (user, 2026-11-15): many projects keep most files in their root; the non-test projects first |
+| [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
+| [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Open, later: rename all six `IStartupWork` classes together |
+| [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
+| [Review every text shown in the app](review-all-texts.md) | In progress: two passes over every text (2026-11-09, 2026-11-14); each screen still to be seen in the running apps |
+| [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
+| [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; the nicest fix is to be worked out |
+| [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
+| [The structure of a release](release-structure.md) | Open: the user wants it a bit different; to be looked at later |
+| [Restart the mod server from another machine](restart-mod-server-remotely.md) | Deferred: waits for auth between devices; the Windows tray can restart its own mod server (2026-11-15) |
 | [A root README for users](readme-for-users.md) | Written (2026-11-14): the README for users with screenshots, and the getting-started guide; the download waits for the first release |
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Move to .NET 11](dotnet-11.md) | Open |
+| [Move to .NET 11](dotnet-11.md) | Open: a first try (2026-11-14) found what the move needs, among them a fix for the desktop library's grid |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
@@ -36,6 +44,11 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check. The ship picker does not offer characters yet |
+| [Tapping several mods quickly to install or remove them lags](quick-install-taps-lag.md) | Done (2026-11-15): only the Debug build lags; a Release build is fine, nothing to change |
+| [Show the preview large from the import review](import-review-large-preview.md) | Done (2026-11-15): a click on the review's picture shows the whole preview fitted over the page; a click or Escape closes it |
+| [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Done (2026-11-15): the cards' pictures are downloaded once per revision into a cache directory and shown from the file |
+| [Remove the tags of mods](remove-mod-tags.md) | Done (2026-11-14): no tags on mods, drafts, edits or metadata files; migrations drop the columns, an exported file's tags are left out, and the desktop app's Add tag is gone |
 | [Review the whole project](review-the-whole-project.md) | Done (2026-11-09): unused code (2026-11-07), methods only the tests used moved to spies in the tests; every workaround stays (user), and no service serves only a rare case |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Done (2026-11-09): a fresh import through the desktop app (2026-11-07) led to three naming changes the same day (a default skin's mod is named "<ship> - Default", a mod directory packed with its pictures is named after the outer one, mods named after their ship alone get their skin's name when it would clash); every collection planned as one drop (2026-11-09) found variants with other names, now read as variants; mods a drop holds twice stay for the user to leave out |
 | [Small touches to the desktop app's mod details page](mod-details-page-touches.md) | Done (2026-11-09): one-line file rows are as high as their text, and a button by the files opens the mod's directory in Explorer when the mod server runs on this PC; the mobile app's details page needs neither; a mod server on another machine is an idea for later |

@@ -1,6 +1,7 @@
 using System.Net;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
@@ -68,8 +69,9 @@ public sealed class ApiRequestSender
 
         /// <summary>
         /// A sender for a mod server on this PC or the local network: without the system's proxy, as the identity check.
+        /// A request that cannot connect to the found mod server loses it, so the app searches again (<see cref="ApiConnectionLossHandler"/>).
         /// </summary>
-        public static ApiRequestSender ForLocalNetwork() =>
-            new ApiRequestSender(new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout });
+        public static ApiRequestSender ForLocalNetwork(ApiSearchState searchState, IEventBus eventBus) =>
+            new ApiRequestSender(new HttpClient(new ApiConnectionLossHandler(searchState, eventBus, new SocketsHttpHandler { UseProxy = false })) { Timeout = RequestTimeout });
     }
 }

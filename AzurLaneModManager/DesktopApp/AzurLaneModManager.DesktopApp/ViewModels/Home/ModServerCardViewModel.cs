@@ -20,6 +20,9 @@ public sealed class ModServerCardViewModel : ViewModelBase
     private readonly SectionNavigator _sectionNavigator;
     private readonly UpdateCardViewModel _updateCard;
 
+    // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of "Connected" until it ends.
+    private bool _isChecking;
+
     public StatusCard Card { get; }
 
     public ModServerCardViewModel(
@@ -39,6 +42,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
 
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<UpdateStatusChanged>(_ => Show(_discovery.State, _discovery.Api), EventDelivery.OnMainThread);
+        eventBus.Subscribe<ApiConnectionCheckChanged>(OnApiConnectionCheckChanged, EventDelivery.OnMainThread);
         Show(_discovery.State, _discovery.Api);
     }
 
@@ -57,10 +61,19 @@ public sealed class ModServerCardViewModel : ViewModelBase
     private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         Show(discoveryChange.State, discoveryChange.Api);
 
+    private void OnApiConnectionCheckChanged(ApiConnectionCheckChanged checkChange)
+    {
+        _isChecking = checkChange.IsChecking;
+        Show(_discovery.State, _discovery.Api);
+    }
+
     private void Show(ApiDiscoveryState state, DiscoveredApi? api)
     {
         switch (state)
         {
+            case ApiDiscoveryState.Found when api is not null && _isChecking:
+                Card.Show(DisplayableText.Desktop.ModServerChecking, api.BaseUri.Authority, AppColors.StatusPending, needsAttention: false);
+                break;
             // The settings say which version, or what the ship list means.
             case ApiDiscoveryState.Found when api is not null && _updateCard.ModServerNotice is string notice:
                 Card.Show(DisplayableText.Desktop.ModServerConnected, notice, AppColors.StatusWarning, needsAttention: true);

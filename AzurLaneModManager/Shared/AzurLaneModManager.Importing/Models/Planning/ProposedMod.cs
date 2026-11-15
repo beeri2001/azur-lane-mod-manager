@@ -207,7 +207,7 @@ public sealed class ProposedMod
 
         ModDraft.FilePaths = GetKnownTargetPaths(files);
         (string category, string? subCategory) = ModCategoryRules.Classify(files);
-        // A category that holds the files' stays: an exported story painting, whose files are a skin's.
+        // A category that holds the files' stays: an exported character painting, whose files are a skin's.
         ModDraft.Category = ModCategoryRules.CanHold(ModDraft.Category, category) ? ModDraft.Category : category;
         ModDraft.SubCategory = subCategory;
     }
@@ -249,7 +249,7 @@ public sealed class ProposedMod
         }
 
         /// <summary>
-        /// A mod in the suite's own format: its details, its preview's placement and its tags as its metadata file (<paramref name="metadataFile"/>) has them (its kind
+        /// A mod in the suite's own format: its details and its preview's placement as its metadata file (<paramref name="metadataFile"/>) has them (its kind
         ///  follows from the files once they are placed), with these <paramref name="files"/> (those of its listed files that are there, in their fixed order), marked for a
         ///  manual review for each of <paramref name="manualReviewReasons"/>, and without the listed files at <paramref name="missingFilePaths"/>.
         /// A placement outside its limits is left for the middle.

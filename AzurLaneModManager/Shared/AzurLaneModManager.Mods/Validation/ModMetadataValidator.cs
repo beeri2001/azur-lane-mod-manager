@@ -21,18 +21,18 @@ public sealed class ModMetadataValidator
         NormalizeName(name).Length == 0 ? [ModMetadataProblem.NameMissing] : [];
 
     /// <summary>
-    /// The problem with the ships <paramref name="shipIds"/> of a mod of <paramref name="category"/>, or null when there is none: a skin is for exactly one ship, any
-    ///  other mod for any number.
+    /// The problem with the ships or characters <paramref name="shipOrCharacterIds"/> of a mod of <paramref name="category"/>, or null when there is none: a skin
+    ///  is for exactly one ship, any other mod for any number.
     /// </summary>
-    public ModMetadataProblem? FindShipProblem(string category, IReadOnlyCollection<int> shipIds)
+    public ModMetadataProblem? FindShipProblem(string category, IReadOnlyCollection<int> shipOrCharacterIds)
     {
         if (category != ModConstants.Categories.Skin)
             return null;
 
-        if (shipIds.Count == 0)
+        if (shipOrCharacterIds.Count == 0)
             return ModMetadataProblem.ShipMissing;
 
-        return shipIds.Count > 1 ? ModMetadataProblem.MoreThanOneShip : null;
+        return shipOrCharacterIds.Count > 1 ? ModMetadataProblem.MoreThanOneShip : null;
     }
 
     /// <summary>

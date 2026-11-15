@@ -5,7 +5,6 @@ using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
-using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.Home;
@@ -28,8 +27,6 @@ public sealed class HomeViewModel : ViewModelBase
     /// Counts the unfinished uploads, which the import's start lists.
     /// </summary>
     public StatusCard UploadsCard { get; }
-
-    public StatusCard StorageCard { get; }
 
     /// <summary>
     /// Whether a newer version is available; the same card the settings show.
@@ -64,9 +61,6 @@ public sealed class HomeViewModel : ViewModelBase
         OpenLibraryCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenModLibrary, DesktopSection.ModLibrary);
         OpenImportCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenImport, DesktopSection.Import);
         OpenMaintenanceCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, OpenMaintenanceAsync);
-        StorageCard = new StatusCard(DisplayableText.Desktop.LibraryStorage, OpenLibraryCommand);
-
-        StorageCard.Show(DisplayableText.Desktop.Unknown, DisplayableText.Desktop.ComesLater, AppColors.StatusNotInstalled, needsAttention: false);
     }
 
     private ICommand CreateSectionCommand(string name, DesktopSection section) =>

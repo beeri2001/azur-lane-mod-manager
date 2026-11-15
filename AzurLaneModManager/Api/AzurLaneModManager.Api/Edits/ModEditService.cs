@@ -421,7 +421,7 @@ public sealed class ModEditService
         checkedStart.CopyDetailsFrom(start);
         checkedStart.Name = name;
         checkedStart.Category = checkedStart.Category.Trim();
-        checkedStart.ShipIds = checkedStart.ShipIds.Distinct().ToList();
+        checkedStart.ShipOrCharacterIds = checkedStart.ShipOrCharacterIds.Distinct().ToList();
 
         return checkedStart;
     }

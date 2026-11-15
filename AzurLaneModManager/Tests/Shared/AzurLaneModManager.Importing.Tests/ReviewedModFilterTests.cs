@@ -29,7 +29,7 @@ public sealed class ReviewedModFilterTests
             .Bundle("Amagi Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        Assert.True(_filter.IsShown(mod, state, new HashSet<ModReviewState> { state }, string.Empty, TestShips.Index));
+        Assert.True(_filter.IsShown(mod, state, new HashSet<ModReviewState> { state }, string.Empty, TestShipsAndCharacters.Index));
     }
 
     [Theory]
@@ -44,7 +44,7 @@ public sealed class ReviewedModFilterTests
             .Bundle("Amagi Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        Assert.False(_filter.IsShown(mod, state, new HashSet<ModReviewState> { shownState }, string.Empty, TestShips.Index));
+        Assert.False(_filter.IsShown(mod, state, new HashSet<ModReviewState> { shownState }, string.Empty, TestShipsAndCharacters.Index));
     }
 
     [Fact]
@@ -55,9 +55,9 @@ public sealed class ReviewedModFilterTests
         ReviewedMod mod = PlanSingleMod(tree);
         HashSet<ModReviewState> shownStates = [ModReviewState.Ready, ModReviewState.Invalid];
 
-        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, shownStates, string.Empty, TestShips.Index));
-        Assert.True(_filter.IsShown(mod, ModReviewState.Invalid, shownStates, string.Empty, TestShips.Index));
-        Assert.False(_filter.IsShown(mod, ModReviewState.ToCheck, shownStates, string.Empty, TestShips.Index));
+        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, shownStates, string.Empty, TestShipsAndCharacters.Index));
+        Assert.True(_filter.IsShown(mod, ModReviewState.Invalid, shownStates, string.Empty, TestShipsAndCharacters.Index));
+        Assert.False(_filter.IsShown(mod, ModReviewState.ToCheck, shownStates, string.Empty, TestShipsAndCharacters.Index));
     }
 
     [Theory]
@@ -71,7 +71,7 @@ public sealed class ReviewedModFilterTests
             .Bundle("Amagi Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        Assert.False(_filter.IsShown(mod, state, new HashSet<ModReviewState>(), string.Empty, TestShips.Index));
+        Assert.False(_filter.IsShown(mod, state, new HashSet<ModReviewState>(), string.Empty, TestShipsAndCharacters.Index));
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public sealed class ReviewedModFilterTests
             .Bundle("Amagi Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, AllStates, query, TestShips.Index));
+        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, AllStates, query, TestShipsAndCharacters.Index));
     }
 
     [Fact]
@@ -96,10 +96,10 @@ public sealed class ReviewedModFilterTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Some Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
-        mod.Draft.ShipIds = [TestShips.Belfast];
+        mod.Draft.ShipOrCharacterIds = [TestShips.Belfast];
 
-        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, AllStates, "belfast", TestShips.Index));
-        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, AllStates, "ベルファスト", TestShips.Index));
+        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, AllStates, "belfast", TestShipsAndCharacters.Index));
+        Assert.True(_filter.IsShown(mod, ModReviewState.Ready, AllStates, "ベルファスト", TestShipsAndCharacters.Index));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class ReviewedModFilterTests
             .Bundle("Amagi Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        Assert.False(_filter.IsShown(mod, ModReviewState.Ready, AllStates, "belfast", TestShips.Index));
+        Assert.False(_filter.IsShown(mod, ModReviewState.Ready, AllStates, "belfast", TestShipsAndCharacters.Index));
     }
 
     [Fact]
@@ -119,12 +119,12 @@ public sealed class ReviewedModFilterTests
             .Bundle("Amagi Mod/live2d/tiancheng_cv_2");
         ReviewedMod mod = PlanSingleMod(tree);
 
-        Assert.False(_filter.IsShown(mod, ModReviewState.Ready, new HashSet<ModReviewState> { ModReviewState.Invalid }, "amagi", TestShips.Index));
+        Assert.False(_filter.IsShown(mod, ModReviewState.Ready, new HashSet<ModReviewState> { ModReviewState.Invalid }, "amagi", TestShipsAndCharacters.Index));
     }
 
     private static ReviewedMod PlanSingleMod(DirectoryTreeBuilder tree)
     {
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
         return new ReviewedMod(Assert.Single(plan.Mods));
     }
 }

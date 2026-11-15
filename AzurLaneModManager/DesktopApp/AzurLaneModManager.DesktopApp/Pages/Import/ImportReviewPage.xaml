@@ -308,11 +308,12 @@
         <!--#endregion -->
     </ContentPage.Resources>
 
+    <!-- No padding of its own: the large preview covers the whole page, and the rows keep their distance from its edges. -->
     <Grid RowDefinitions="Auto,*,Auto"
-          RowSpacing="16"
-          Padding="32,24,32,0">
+          RowSpacing="16">
         <!--#region Title, what was found and how it stands -->
         <Grid Grid.Row="0"
+              Margin="32,24,32,0"
               ColumnDefinitions="*,Auto"
               ColumnSpacing="16">
             <VerticalStackLayout Grid.Column="0"
@@ -337,13 +338,13 @@
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Spacing="8"
-                                       IsVisible="{Binding IsShipListTooNew}">
+                                       IsVisible="{Binding IsShipOrCharacterListTooNew}">
                     <BoxView WidthRequest="10"
                              HeightRequest="10"
                              CornerRadius="5"
                              VerticalOptions="Center"
                              Color="{x:Static theme:AppColors.StatusWarning}" />
-                    <Label Text="{x:Static texts:DisplayableText+Import.ShipListTooNew}"
+                    <Label Text="{x:Static texts:DisplayableText+Import.ShipOrCharacterListTooNew}"
                            Style="{StaticResource SecondaryLabel}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
@@ -458,6 +459,7 @@
 
         <!-- The list takes two fifths of the width, the details the rest. -->
         <Grid Grid.Row="1"
+              Margin="32,0"
               ColumnDefinitions="2*,3*"
               ColumnSpacing="16">
             <!--#region Proposed mods, and what was left out -->
@@ -581,6 +583,10 @@
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="14" />
                             </Border.StrokeShape>
+                            <!-- A click shows the whole preview large. -->
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowLargePreviewCommand}" />
+                            </Border.GestureRecognizers>
                             <Grid>
                                 <uiViews:FadingImage Source="{Binding SelectedMod.Thumbnail}"
                                                      IsVisible="{Binding SelectedMod.HasThumbnail}"
@@ -897,6 +903,7 @@
 
         <!--#region What will be uploaded -->
         <Border Grid.Row="2"
+                Margin="32,0"
                 Padding="16,12"
                 StrokeThickness="0"
                 BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
@@ -961,6 +968,21 @@
                 </Border>
             </Grid>
         </Border>
+        <!--#endregion -->
+
+        <!--#region The large preview -->
+        <!-- Last, so it is on top: the whole preview fitted to the page over a dimmed backdrop; a click anywhere or Escape
+             (the page's code-behind) closes it. The image takes no clicks, so they reach the backdrop. -->
+        <uiViews:PopupOverlay x:Name="LargePreviewOverlay"
+                              Grid.RowSpan="3"
+                              HandlerChanged="OnLargePreviewOverlayHandlerChanged"
+                              IsOpen="{Binding IsLargePreviewShown}"
+                              BackdropCommand="{Binding CloseLargePreviewCommand}">
+            <uiViews:FadingImage Source="{Binding LargePreview}"
+                                 Aspect="AspectFit"
+                                 Margin="32"
+                                 InputTransparent="True" />
+        </uiViews:PopupOverlay>
         <!--#endregion -->
     </Grid>
 </ContentPage>

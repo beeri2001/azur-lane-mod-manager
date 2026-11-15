@@ -63,7 +63,18 @@ public sealed class UpdateCheckServiceTests : IDisposable
         (UpdateStatus status, _) = await CheckWithAnswerAsync(answer.Replace("RELEASE", ReleaseJson));
 
         Assert.Equal(expectedState, status.State);
-        Assert.True(status.IsShipListTooNew);
+        Assert.True(status.IsShipOrCharacterListTooNew);
+    }
+
+    // The characters that are no ships are listed apart, but are part of what the apps call the ship list.
+    [Fact]
+    public async Task TellsWhenTheModServerCannotReadTheCharacterList()
+    {
+        string answer = """{"lookup":"Found","release":RELEASE,"apiBuild":"UpToDate","askedBuild":"UpToDate","tooNewResources":["characters.json"]}""";
+
+        (UpdateStatus status, _) = await CheckWithAnswerAsync(answer.Replace("RELEASE", ReleaseJson));
+
+        Assert.True(status.IsShipOrCharacterListTooNew);
     }
 
     [Theory]
@@ -75,7 +86,7 @@ public sealed class UpdateCheckServiceTests : IDisposable
     {
         (UpdateStatus status, _) = await CheckWithAnswerAsync(answer.Replace("RELEASE", ReleaseJson));
 
-        Assert.False(status.IsShipListTooNew);
+        Assert.False(status.IsShipOrCharacterListTooNew);
     }
 
     [Fact]

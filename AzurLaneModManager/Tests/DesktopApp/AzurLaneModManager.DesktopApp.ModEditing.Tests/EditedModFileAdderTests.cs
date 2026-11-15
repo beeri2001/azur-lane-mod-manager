@@ -13,7 +13,7 @@ public sealed class EditedModFileAdderTests
         new AddedFileFinder(),
         new UnityBundleIdentityReader(new UnityBundleSignatureChecker()),
         new ModCategoryClassifier(),
-        new SkinShipFinder(new PaintingGroupFinder(new BundleNameParser())),
+        new ShipOrCharacterFinder(new PaintingGroupFinder(new BundleNameParser())),
         new SkinAnimationClassifier());
 
     // The bundle says which of the mod's files it is, whatever it is called.
@@ -27,7 +27,7 @@ public sealed class EditedModFileAdderTests
             "AssetBundles/live2d/beierfasite_2", "AssetBundles/painting/beierfasite_2_tex");
         EditedModDetails details = new EditedModDetails(mod);
 
-        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]), TestShips.Index);
+        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]), TestShipsAndCharacters.Index);
 
         EditedModFile file = Assert.Single(details.Files,
             file => file.TargetPath == "AssetBundles/painting/beierfasite_2_tex");
@@ -51,7 +51,7 @@ public sealed class EditedModFileAdderTests
         Mod mod = CreateMod([TestShips.Belfast], ModConstants.SkinSubCategories.Live2D, "AssetBundles/live2d/beierfasite_2");
         EditedModDetails details = new EditedModDetails(mod);
 
-        _adder.AddFiles(details, _adder.ReadFiles([textPath, damagedPath]), TestShips.Index);
+        _adder.AddFiles(details, _adder.ReadFiles([textPath, damagedPath]), TestShipsAndCharacters.Index);
 
         IEnumerable<EditedModFileProblem?> problemQuery =
             from file in details.Files
@@ -73,10 +73,10 @@ public sealed class EditedModFileAdderTests
             .Write(Path.Combine(directory.Path, "aidang_4"));
         EditedModDetails details = new EditedModDetails(CreateMod([], ModConstants.SkinSubCategories.Static));
 
-        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]), TestShips.Index);
+        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]), TestShipsAndCharacters.Index);
 
         Assert.True(found);
-        Assert.Equal([TestShips.Atago], details.ShipIds);
+        Assert.Equal([TestShips.Atago], details.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class EditedModFileAdderTests
             "AssetBundles/painting/beierfasite_2_tex");
         EditedModDetails details = new EditedModDetails(mod);
 
-        _adder.AddFiles(details, _adder.ReadFiles([path]), TestShips.Index);
+        _adder.AddFiles(details, _adder.ReadFiles([path]), TestShipsAndCharacters.Index);
 
         Assert.Equal(ModConstants.SkinSubCategories.Dynamic, details.SubCategory);
     }
@@ -129,7 +129,7 @@ public sealed class EditedModFileAdderTests
             Authors = ["Someone"],
             Category = ModConstants.Categories.Skin,
             SubCategory = subCategory,
-            ShipIds = shipIds,
+            ShipOrCharacterIds = shipIds,
             Files = fileQuery.ToList()
         };
     }

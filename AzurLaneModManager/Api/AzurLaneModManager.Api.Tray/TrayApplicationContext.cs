@@ -9,13 +9,15 @@ using Microsoft.AspNetCore.Connections;
 namespace AzurLaneModManager.Api.Tray;
 
 /// <summary>
-/// The tray program: runs the Api in this process and shows its state as a tray icon.
-/// A double-click on the icon opens the desktop app; its menu opens the desktop app, switches starting with Windows, and stops the Api (which ends the program).
+/// The tray program: runs the Api in this process and shows its state as a tray icon, in the icon's tooltip and on the first line of its menu.
+/// A double-click on the icon opens the desktop app; its menu opens the desktop app, switches starting with Windows, opens the Api's settings file, restarts the Api
+///  (which reads its settings again), and stops the Api (which ends the program).
 /// </summary>
 public sealed class TrayApplicationContext : ApplicationContext
 {
     private const int NotificationMilliseconds = 10000;
     private const string IconResourceName = "appicon.ico";
+    private const string ExplorerProgram = "explorer.exe";
     private static readonly IReadOnlyDictionary<DatabaseRefusal, TrayServerState> CatalogRefusalStates = new Dictionary<DatabaseRefusal, TrayServerState>
     {
         [DatabaseRefusal.OtherKindOfDatabase] = TrayServerState.CatalogOfAnotherKind,
@@ -26,12 +28,19 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly string[] _settingArguments;
     private readonly WindowsStartupEntry _startupEntry;
     private readonly string? _desktopAppPath;
+    private readonly string _settingsFilePath = Path.Combine(AppContext.BaseDirectory, ApiServer.SettingsFileName);
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _startWithWindowsItem;
+    private readonly ToolStripMenuItem _restartItem;
+
+    // The menu's first line: the same state as the icon's tooltip.
+    private readonly ToolStripLabel _stateLabel = new ToolStripLabel(DisplayableText.Tray.Starting);
     private readonly Icon _icon;
     private readonly NotifyIcon _notifyIcon;
     private readonly SynchronizationContext _uiContext;
-    private readonly Task<ApiServer?> _startTask;
+
+    // The server's latest start (or restart); a restart and the shutdown wait for it.
+    private Task<ApiServer?> _serverTask;
 
     /// <param name="settingArguments">The Api's "--key=value" settings.</param>
     /// <param name="startupEntry">The entry that starts the tray program with Windows.</param>
@@ -47,9 +56,13 @@ public sealed class TrayApplicationContext : ApplicationContext
         openDesktopAppItem.Enabled = desktopAppPath is not null;
         openDesktopAppItem.Font = new Font(openDesktopAppItem.Font, FontStyle.Bold);
         _startWithWindowsItem = new ToolStripMenuItem(DisplayableText.Tray.StartWithWindows, null, OnStartWithWindowsClicked);
+        ToolStripMenuItem openSettingsFileItem = new ToolStripMenuItem(DisplayableText.Tray.OpenSettingsFile, null, OnOpenSettingsFileClicked);
+
+        // Enabled once the server has started (or failed to), so a restart never overlaps a start.
+        _restartItem = new ToolStripMenuItem(DisplayableText.Tray.Restart, null, OnRestartClicked) { Enabled = false };
         ToolStripMenuItem stopItem = new ToolStripMenuItem(DisplayableText.Tray.Stop, null, OnStopClicked);
         _menu = new ContextMenuStrip();
-        _menu.Items.AddRange([openDesktopAppItem, _startWithWindowsItem, new ToolStripSeparator(), stopItem]);
+        _menu.Items.AddRange([_stateLabel, new ToolStripSeparator(), openDesktopAppItem, _startWithWindowsItem, new ToolStripSeparator(), openSettingsFileItem, _restartItem, stopItem]);
         _menu.Opening += OnMenuOpening;
         _icon = LoadTrayIcon();
 
@@ -65,22 +78,15 @@ public sealed class TrayApplicationContext : ApplicationContext
         // Creating the menu (a control) installed the message loop's context; the Api starts off that thread and reports back through it.
         _uiContext = SynchronizationContext.Current
             ?? throw new InvalidOperationException("The tray program needs a Windows Forms message loop.");
-        _startTask = Task.Run(StartServerAsync);
+        _serverTask = Task.Run(StartServerAsync);
     }
 
     /// <summary>
     /// Stop the Api and release it, once the program's message loop has ended.
     /// Nothing happens when it never started.
     /// </summary>
-    public async Task ShutDownServerAsync()
-    {
-        ApiServer? server = await _startTask;
-        if (server is null)
-            return;
-
-        await server.StopAsync(CancellationToken.None);
-        await server.DisposeAsync();
-    }
+    public Task ShutDownServerAsync() =>
+        StopServerAsync(_serverTask);
 
     protected override void ExitThreadCore()
     {
@@ -110,6 +116,41 @@ public sealed class TrayApplicationContext : ApplicationContext
         return new Icon(stream, SystemInformation.SmallIconSize);
     }
 
+    // The server that start left running, if any, stops before the new one starts: both listen on a port, often the same one.
+    // The icon says so at once: stopping waits for the requests in progress, which can take a while.
+    private async Task<ApiServer?> RestartServerAsync(Task<ApiServer?> previousStart)
+    {
+        ShowState(TrayServerState.Starting, port: 0);
+
+        try
+        {
+            await StopServerAsync(previousStart);
+        }
+        catch (Exception)
+        {
+            // It is released even so; should it still hold its port, the start says the port is in use.
+        }
+
+        return await StartServerAsync();
+    }
+
+    private static async Task StopServerAsync(Task<ApiServer?> start)
+    {
+        ApiServer? server = await start;
+        if (server is null)
+            return;
+
+        try
+        {
+            await server.StopAsync(CancellationToken.None);
+        }
+        finally
+        {
+            await server.DisposeAsync();
+        }
+    }
+
+    // Reads the settings files again each time, so a restart picks up what was changed in them.
     private async Task<ApiServer?> StartServerAsync()
     {
         ApiServer server;
@@ -131,8 +172,15 @@ public sealed class TrayApplicationContext : ApplicationContext
         }
         catch (Exception exception)
         {
-            await server.DisposeAsync();
             ShowState(IsPortInUse(exception) ? TrayServerState.PortInUse : TrayServerState.CouldNotStart, port);
+            try
+            {
+                await server.DisposeAsync();
+            }
+            catch (Exception)
+            {
+                // Releasing a server that never started has nothing left to clean up that matters; the state is shown and Restart is enabled again.
+            }
 
             return null;
         }
@@ -171,20 +219,22 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     private void ShowStateOnIcon(TrayServerState state, int port)
     {
+        _restartItem.Enabled = state is not TrayServerState.Starting;
+
         switch (state)
         {
             case TrayServerState.Starting:
-                _notifyIcon.Text = DisplayableText.Tray.Starting;
+                ShowStateText(DisplayableText.Tray.Starting);
                 break;
             case TrayServerState.Running:
-                _notifyIcon.Text = DisplayableText.Tray.Running(port);
+                ShowStateText(DisplayableText.Tray.Running(port));
                 break;
             case TrayServerState.PortInUse:
-                _notifyIcon.Text = DisplayableText.Tray.PortInUse(port);
+                ShowStateText(DisplayableText.Tray.PortInUse(port));
                 ShowError(DisplayableText.Tray.StartFailedTitle, DisplayableText.Tray.PortInUseDetail(port));
                 break;
             case TrayServerState.CouldNotStart:
-                _notifyIcon.Text = DisplayableText.Tray.CouldNotStart;
+                ShowStateText(DisplayableText.Tray.CouldNotStart);
                 ShowError(DisplayableText.Tray.StartFailedTitle, DisplayableText.Tray.StartFailedDetail);
                 break;
             case TrayServerState.CatalogOfAnotherKind:
@@ -200,9 +250,15 @@ public sealed class TrayApplicationContext : ApplicationContext
 
         void ShowCatalogUnavailable(string detail)
         {
-            _notifyIcon.Text = DisplayableText.Tray.CatalogUnavailable;
+            ShowStateText(DisplayableText.Tray.CatalogUnavailable);
             ShowError(DisplayableText.Tray.CatalogUnavailableTitle, detail);
         }
+    }
+
+    private void ShowStateText(string text)
+    {
+        _notifyIcon.Text = text;
+        _stateLabel.Text = text;
     }
 
     private void ShowError(string title, string text) =>
@@ -239,6 +295,41 @@ public sealed class TrayApplicationContext : ApplicationContext
         {
             ShowError(DisplayableText.Tray.StartWithWindowsNotChangedTitle, DisplayableText.Tray.StartWithWindowsNotChangedDetail);
         }
+    }
+
+    // When Windows has no program for it (or it is missing), Explorer opens its directory instead, with the file selected when it is there.
+    private void OnOpenSettingsFileClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(_settingsFilePath) { UseShellExecute = true });
+        }
+        catch (Win32Exception)
+        {
+            OpenSettingsFileDirectory();
+        }
+    }
+
+    private void OpenSettingsFileDirectory()
+    {
+        string arguments = File.Exists(_settingsFilePath) ? $"/select,\"{_settingsFilePath}\"" : $"\"{AppContext.BaseDirectory}\"";
+        try
+        {
+            Process.Start(new ProcessStartInfo(ExplorerProgram, arguments) { UseShellExecute = true });
+        }
+        catch (Win32Exception)
+        {
+            ShowError(DisplayableText.Tray.SettingsFileNotOpenedTitle, DisplayableText.Tray.SettingsFileNotOpenedDetail);
+        }
+    }
+
+    // Disabled at once, not only when the start shows its state, so a second click cannot start another restart behind it.
+    private void OnRestartClicked(object? sender, EventArgs e)
+    {
+        _restartItem.Enabled = false;
+        _restartItem.Text = DisplayableText.Tray.RestartWithLast(DateTime.Now);
+        Task<ApiServer?> previousStart = _serverTask;
+        _serverTask = Task.Run(() => RestartServerAsync(previousStart));
     }
 
     private void OnStopClicked(object? sender, EventArgs e) =>

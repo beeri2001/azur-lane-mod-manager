@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.ApiSearch;
@@ -110,6 +111,29 @@ public sealed class ApiSearchState
     /// </summary>
     public void ReportFound(DiscoveredApi api) =>
         ReportOutsideSearch(ApiDiscoveryState.Found, api);
+
+    /// <summary>
+    /// A request to <paramref name="requestUri"/> could not connect; when that is the found Api's address, the Api is lost (<see cref="ApiDiscoveryState.NotFound"/>),
+    ///  and <paramref name="lostApi"/> is the Api that was lost.
+    /// Returns false when nothing changed: no Api was found (a search may run), the request went to another address, or the Api was lost already.
+    /// </summary>
+    public bool TryReportLost(Uri requestUri, [NotNullWhen(true)] out DiscoveredApi? lostApi)
+    {
+        lock (_lock)
+        {
+            lostApi = _api;
+            if (_state != ApiDiscoveryState.Found || lostApi is null || !lostApi.BaseUri.IsBaseOf(requestUri))
+            {
+                lostApi = null;
+                return false;
+            }
+
+            Change(ApiDiscoveryState.NotFound, null);
+        }
+
+        PublishChanges();
+        return true;
+    }
 
     private void ReportOutsideSearch(ApiDiscoveryState state, DiscoveredApi? api)
     {

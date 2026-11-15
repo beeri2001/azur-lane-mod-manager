@@ -6,7 +6,7 @@ using AzurLaneModManager.Tests.Support;
 namespace AzurLaneModManager.Importing.Tests;
 
 /// <summary>
-/// The skins a dump is split into, when the game's ships are known: a bundle belongs to the longest painting key its name starts with, a story painting to its
+/// The skins a dump is split into, when the game's ships are known: a bundle belongs to the longest painting key its name starts with, a character painting to its
 ///  character, and any other bundle to its base name.
 /// </summary>
 public sealed class PaintingGroupingTests
@@ -22,7 +22,7 @@ public sealed class PaintingGroupingTests
             .Bundle("Vicksburg/painting/npcgaoxiong_4_n", "painting/npcgaoxiong_4_n")
             .Bundle("Vicksburg/painting/aidang_9_tex", "painting/aidang_9_tex");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Vicksburg/painting"), TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Vicksburg/painting"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -31,7 +31,7 @@ public sealed class PaintingGroupingTests
                 Name = "Takao - gaoxiong_4",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Takao],
+                ShipOrCharacterIds = [TestShips.Takao],
                 Layout = ModLayout.LooseBundle,
                 Source = "Vicksburg/painting",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -47,7 +47,7 @@ public sealed class PaintingGroupingTests
                 Name = "aidang_9_tex",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Atago],
+                ShipOrCharacterIds = [TestShips.Atago],
                 Layout = ModLayout.LooseBundle,
                 Source = "Vicksburg/painting",
                 Files = [("Vicksburg/painting/aidang_9_tex", "AssetBundles/painting/aidang_9_tex")]
@@ -71,13 +71,13 @@ public sealed class PaintingGroupingTests
 
         Assert.Equal(["Atago - aidang_9", "Takao - gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([1, 3, 2], mods.Select(mod => mod.Files.Count));
-        Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipIds);
-        Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipIds);
-        Assert.Empty(mods[2].ModDraft.ShipIds);
+        Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipOrCharacterIds);
+        Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipOrCharacterIds);
+        Assert.Empty(mods[2].ModDraft.ShipOrCharacterIds);
     }
 
     [Fact]
-    public void AStoryPaintingJoinsTheOnlySkinInItsDumpWithTheSameFirstWord()
+    public void ACharacterPaintingJoinsTheOnlySkinInItsDumpWithTheSameFirstWord()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Dump/painting/tiancheng_cv_2")
@@ -88,7 +88,7 @@ public sealed class PaintingGroupingTests
 
         Assert.Equal(["Amagi(CV) - tiancheng_cv_2", "Atago - aidang_4"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal(2, mods[0].Files.Count);
-        Assert.Equal([TestShips.AmagiCv], mods[0].ModDraft.ShipIds);
+        Assert.Equal([TestShips.AmagiCv], mods[0].ModDraft.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class PaintingGroupingTests
 
         Assert.Equal("Takao Bunny", mod.ModDraft.Name);
         Assert.Equal(ModLayout.ModDirectory, mod.Layout);
-        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipOrCharacterIds);
     }
 
     // Some parts have no "_" before their ending ("dafeng_5f1_tex"); they were split off as the ship's default skin.
@@ -133,7 +133,7 @@ public sealed class PaintingGroupingTests
         Assert.Equal("Takao Bunny", mod.ModDraft.Name);
         Assert.Equal(ModLayout.ModDirectory, mod.Layout);
         Assert.Equal(3, mod.Files.Count);
-        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class PaintingGroupingTests
         Assert.Equal("Takao Bunny", mod.ModDraft.Name);
         Assert.Equal(ModLayout.ModDirectory, mod.Layout);
         Assert.Equal(3, mod.Files.Count);
-        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -182,5 +182,5 @@ public sealed class PaintingGroupingTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 }

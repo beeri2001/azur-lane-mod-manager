@@ -29,20 +29,27 @@ public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
         if (eventArgs.PropertyName == nameof(PreviewEditorViewModel.PreviewWidthPerHeight))
-            ShowSidewaysFrame();
+            ShowSidewaysFrames();
     }
 
     private void OnSidewaysBandSizeChanged(object? sender, EventArgs eventArgs) =>
-        ShowSidewaysFrame();
+        ShowSidewaysFrames();
 
-    // Sideways, the details page shows the image as tall as the page, as wide as its shape makes that within its band.
-    private void ShowSidewaysFrame()
+    // The Landscape frame and its small version in the result.
+    private void ShowSidewaysFrames()
     {
-        double bandWidth = SidewaysBand.Width;
-        double height = SidewaysBand.Height;
+        ShowSidewaysFrame(SidewaysBand, SidewaysFrame);
+        ShowSidewaysFrame(SmallSidewaysBand, SmallSidewaysFrame);
+    }
+
+    // In landscape, the details page shows the image as tall as the page, as wide as its shape makes that within its band.
+    private void ShowSidewaysFrame(Grid band, Grid frame)
+    {
+        double bandWidth = band.Width;
+        double height = band.Height;
         if (bandWidth <= 0 || height <= 0)
             return;
 
-        SidewaysFrame.WidthRequest = Math.Min(height * _viewModel.PreviewWidthPerHeight, bandWidth);
+        frame.WidthRequest = Math.Min(height * _viewModel.PreviewWidthPerHeight, bandWidth);
     }
 }

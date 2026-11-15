@@ -419,7 +419,7 @@ public sealed class ModDraftService
         draft.CopyDetailsFrom(start);
         draft.Name = name;
         draft.Category = draft.Category.Trim();
-        draft.ShipIds = draft.ShipIds.Distinct().ToList();
+        draft.ShipOrCharacterIds = draft.ShipOrCharacterIds.Distinct().ToList();
 
         return draft;
     }

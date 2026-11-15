@@ -42,13 +42,13 @@ public sealed class DuplicateTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         TestMod testMod = TestMod.Factory.Create("Original", fileCount: 1);
-        testMod.Start.ShipIds = [TestShips.Takao, TestShips.Atago];
+        testMod.Start.ShipOrCharacterIds = [TestShips.Takao, TestShips.Atago];
         Mod mod = await testMod.UploadAndCommitAsync(host);
 
         using HttpResponseMessage response = await host.SendAsync(new DuplicateModRequest(mod.Id, new ModDuplicate { Name = "Copy" }));
         Mod copy = await ApiTestHost.ReadJsonAsync<Mod>(response);
 
-        Assert.Equal([TestShips.Takao, TestShips.Atago], copy.ShipIds);
+        Assert.Equal([TestShips.Takao, TestShips.Atago], copy.ShipOrCharacterIds);
     }
 
     [Fact]

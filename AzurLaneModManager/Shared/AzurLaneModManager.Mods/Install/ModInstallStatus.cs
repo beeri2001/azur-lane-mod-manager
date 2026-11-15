@@ -18,7 +18,7 @@ public enum ModInstallStatus
     /// <summary>Only some of the mod's files were written, for example because the disk filled up.</summary>
     BrokenInstall = 2,
 
-    /// <summary>The mod was installed, but the game has since replaced one of its files (a game update).</summary>
+    /// <summary>The mod was installed, but one of its files in the game has since been replaced or removed: by a game update, by hand or by another tool.</summary>
     NoLongerApplied = 3,
 
     #endregion

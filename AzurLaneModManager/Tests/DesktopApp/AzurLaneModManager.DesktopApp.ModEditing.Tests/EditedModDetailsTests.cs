@@ -24,12 +24,12 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.Tags.Add("maid");
+        details.Authors.Add("Someone else");
         details.Description = "Changed";
         details.Name = "Belfast · Maid 2";
         details.SubCategory = ModConstants.SkinSubCategories.Static;
 
-        Assert.Equal([ModDetailsField.Name, ModDetailsField.SubCategory, ModDetailsField.Description, ModDetailsField.Tags], details.FindChanges());
+        Assert.Equal([ModDetailsField.Name, ModDetailsField.SubCategory, ModDetailsField.Description, ModDetailsField.Authors], details.FindChanges());
     }
 
     [Fact]
@@ -48,10 +48,10 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.ShipIds = [TestShips.Takao, TestShips.Belfast];
+        details.ShipOrCharacterIds = [TestShips.Takao, TestShips.Belfast];
 
         Assert.Equal([ModDetailsField.Ships], details.FindChanges());
-        Assert.Equal([TestShips.Takao, TestShips.Belfast], details.ToEditStart().ShipIds);
+        Assert.Equal([TestShips.Takao, TestShips.Belfast], details.ToEditStart().ShipOrCharacterIds);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class EditedModDetailsTests
         Mod mod = CreateMod();
         EditedModDetails details = new EditedModDetails(mod);
         details.Name = " New name ";
-        details.ShipIds = [];
+        details.ShipOrCharacterIds = [];
         details.Source = " https://example.org/mod ";
         details.Category = ModConstants.Categories.LoadingScreen;
         details.SubCategory = null;
@@ -68,7 +68,7 @@ public sealed class EditedModDetailsTests
         ModEditStart start = details.ToEditStart();
 
         Assert.Equal("New name", start.Name);
-        Assert.Empty(start.ShipIds);
+        Assert.Empty(start.ShipOrCharacterIds);
         Assert.Equal("https://example.org/mod", start.Source);
         Assert.Equal(ModConstants.Categories.LoadingScreen, start.Category);
         Assert.Null(start.SubCategory);
@@ -83,10 +83,8 @@ public sealed class EditedModDetailsTests
         Mod mod = CreateMod();
         EditedModDetails details = new EditedModDetails(mod);
 
-        details.Tags.Add("maid");
         details.Authors.Clear();
 
-        Assert.Equal(["royal navy"], mod.Tags);
         Assert.Equal(["Someone"], mod.Authors);
     }
 
@@ -346,8 +344,7 @@ public sealed class EditedModDetailsTests
             Authors = ["Someone"],
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Live2D,
-            ShipIds = [TestShips.Belfast],
-            Tags = ["royal navy"],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Files =
             [
                 new ModFile { Id = Guid.NewGuid(), TargetPath = "AssetBundles/live2d/beierfasite_2" },

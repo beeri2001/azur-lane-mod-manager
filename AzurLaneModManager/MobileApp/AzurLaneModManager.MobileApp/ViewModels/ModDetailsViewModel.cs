@@ -4,7 +4,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.ViewModels;
 
@@ -25,8 +25,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
-    private readonly ShipService _shipService;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly AsyncRelayCommand _toggleInstallCommand;
     private readonly AsyncRelayCommand _uninstallCommand;
     private ModListItem? _item;
@@ -36,7 +37,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private string _description = string.Empty;
     private bool _hasDescription;
     private string _authors = string.Empty;
-    private IReadOnlyList<string> _tags = [];
     private IReadOnlyList<string> _files = [];
     private string _fileCountText = string.Empty;
     private bool _isFileListOpen;
@@ -98,21 +98,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         get => _authors;
         private set => SetProperty(ref _authors, value);
     }
-
-    public IReadOnlyList<string> Tags
-    {
-        get => _tags;
-        private set
-        {
-            if (SetProperty(ref _tags, value))
-                OnPropertyChanged(nameof(HasTags));
-        }
-    }
-
-    /// <summary>
-    /// Whether the mod has tags; the page leaves the tags row out when it has none.
-    /// </summary>
-    public bool HasTags => _tags.Count > 0;
 
     /// <summary>
     /// The game files the mod replaces, shown while <see cref="IsFileListOpen"/>.
@@ -196,12 +181,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipService shipService, ShipNameFormatter shipNameFormatter, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipAndCharacterService shipAndCharacterService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
-        _shipService = shipService;
-        _shipNameFormatter = shipNameFormatter;
+        _shipAndCharacterService = shipAndCharacterService;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
+        _categoryNamer = categoryNamer;
 
         _toggleInstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, ToggleInstallAsync, CanToggleInstall);
         _uninstallCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.Remove, UninstallAsync, CanToggleInstall);
@@ -209,7 +195,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ToggleFileListCommand = CreateCommand(DisplayableText.Actions.ModDetails.ShowGameFiles, ToggleFileList);
         BackCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Leave, _navigationService.CloseModalAsync<ModDetailsViewModel>);
 
-        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -228,11 +214,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowProblem(problem);
         ShowInstallButton();
 
-        ShowSummary(mod, _shipService.Index);
+        ShowSummary(mod, _shipAndCharacterService.Index);
         HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
-        Tags = mod.Tags.ToList();
         IEnumerable<string> query =
             from file in mod.Files
             select file.TargetPath;
@@ -242,18 +227,18 @@ public sealed class ModDetailsViewModel : ViewModelBase
         IsFileListOpen = false;
     }
 
-    private void ShowSummary(Mod mod, ShipIndex ships)
+    private void ShowSummary(Mod mod, ShipAndCharacterIndex index)
     {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : DisplayableText.ModDetails.Kind(mod.Category, mod.SubCategory);
-        string shipNames = _shipNameFormatter.FormatNames(mod.ShipIds, ships);
+        string kind = _categoryNamer.NameKind(mod.Category, mod.SubCategory);
+        string shipNames = _shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds, index);
         Summary = DisplayableText.ModDetails.Summary(shipNames, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
 
     // New ships can name the mod's ships, which showed by id until then.
-    private void OnShipsChanged(ShipsChanged shipsChanged)
+    private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         if (_item is not null)
-            ShowSummary(_item.Mod, shipsChanged.Index);
+            ShowSummary(_item.Mod, change.Index);
     }
 
     // The card changes when the mod was installed or uninstalled, also from elsewhere: the button follows it.

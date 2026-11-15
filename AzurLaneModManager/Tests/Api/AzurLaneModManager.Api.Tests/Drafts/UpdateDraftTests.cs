@@ -160,10 +160,10 @@ public sealed class UpdateDraftTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         TestMod testMod = TestMod.Factory.Create("Loading screen", fileCount: 1);
-        testMod.Start.ShipIds = [TestShips.Takao];
+        testMod.Start.ShipOrCharacterIds = [TestShips.Takao];
         Guid modId = await testMod.StartDraftAsync(host);
         ModDraftStart changedStart = CopyStart(testMod.Start, testMod.Start.Name, testMod.Start.FilePaths);
-        changedStart.ShipIds = [TestShips.Atago, TestShips.Belfast];
+        changedStart.ShipOrCharacterIds = [TestShips.Atago, TestShips.Belfast];
 
         using HttpResponseMessage updateResponse = await host.SendAsync(new UpdateModDraftRequest(modId, changedStart));
         ModDraft draft = Assert.Single(await host.GetDraftsAsync());
@@ -171,9 +171,9 @@ public sealed class UpdateDraftTests
         using HttpResponseMessage commitResponse = await host.SendAsync(new CommitModDraftRequest(modId));
 
         Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
-        Assert.Equal([TestShips.Atago, TestShips.Belfast], draft.ShipIds);
+        Assert.Equal([TestShips.Atago, TestShips.Belfast], draft.ShipOrCharacterIds);
         Assert.Equal(HttpStatusCode.Created, commitResponse.StatusCode);
-        Assert.Equal([TestShips.Atago, TestShips.Belfast], Assert.Single(await host.GetModsAsync()).ShipIds);
+        Assert.Equal([TestShips.Atago, TestShips.Belfast], Assert.Single(await host.GetModsAsync()).ShipOrCharacterIds);
     }
 
     // The same details as a test mod's start, with another name and other files.

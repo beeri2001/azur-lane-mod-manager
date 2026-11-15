@@ -15,4 +15,9 @@ public interface ISettingsStore
     /// Save <paramref name="value"/> for <paramref name="setting"/>, replacing what was saved.
     /// </summary>
     void Write(Setting setting, string value);
+
+    /// <summary>
+    /// Forget what was saved for <paramref name="setting"/>, so that what holds when nothing is saved holds again.
+    /// </summary>
+    void Remove(Setting setting);
 }

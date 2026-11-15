@@ -177,13 +177,12 @@ public sealed class ReviewTests
         ModDraftStart draft = mod.Draft;
 
         Assert.Equal("Amagi (CV) · Throne of Fallen Petals", draft.Name);
-        Assert.Empty(draft.Tags);
         Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], draft.FilePaths);
     }
 
     private static IReadOnlyList<ReviewedMod> PlanMods(DirectoryTreeBuilder tree)
     {
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

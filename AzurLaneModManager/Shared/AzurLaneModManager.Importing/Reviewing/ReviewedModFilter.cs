@@ -1,6 +1,6 @@
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Mods;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Reviewing;
 
@@ -20,6 +20,6 @@ public sealed class ReviewedModFilter
     /// <summary>
     /// Whether <paramref name="mod"/>, standing at <paramref name="state"/>, is shown.
     /// </summary>
-    public bool IsShown(ReviewedMod mod, ModReviewState state, IReadOnlySet<ModReviewState> shownStates, string query, ShipIndex ships) =>
-        shownStates.Contains(state) && _modSearch.Matches(_modSearch.BuildSearchText(mod.Draft, ships), query);
+    public bool IsShown(ReviewedMod mod, ModReviewState state, IReadOnlySet<ModReviewState> shownStates, string query, ShipAndCharacterIndex index) =>
+        shownStates.Contains(state) && _modSearch.Matches(_modSearch.BuildSearchText(mod.Draft, index), query);
 }

@@ -5,6 +5,7 @@ using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModEditing.Events;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;
@@ -14,7 +15,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.ViewModels;
@@ -25,7 +26,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 /// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
 /// A click on a card opens the mod's details.
 /// Several mods can be selected (<see cref="ToggleCardCommand"/>, <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds
-///  or removes a card (<see cref="ClickCardCommand"/>), and a bar adds a tag to them, exports them (<see cref="ExportDialog"/>) or deletes them.
+///  or removes a card (<see cref="ClickCardCommand"/>), and a bar exports them (<see cref="ExportDialog"/>) or deletes them.
 /// Only cards the search and the filters show stay selected.
 /// The library reads the mod server again each time it shows, and when the search for the mod server ends.
 /// </summary>
@@ -34,16 +35,18 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly ModCatalogClient _modCatalogClient;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModSearch _modSearch;
-    private readonly ShipService _shipService;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ModEditService _modEditService;
     private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
     private readonly FilteredItems<ModCard> _filteredCards = new FilteredItems<ModCard>();
-    // The preview each card shows, so a reload gives a card a new image only when its preview changed.
+    // The picture each card shows or is getting, so a reload gives a card a new image only when its picture changed.
     private readonly Dictionary<Guid, Uri> _previewUrisById = [];
+    private readonly CardImageCache _cardImageCache;
     private List<ModCard> _allCards = [];
     private static readonly IReadOnlyDictionary<UnavailableReason, string> UnavailableTexts = new Dictionary<UnavailableReason, string>
     {
@@ -70,8 +73,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     // The card a Shift+click selects from: the last one clicked to select or deselect.
     private ModCard? _selectionAnchor;
     private int _selectedCount;
-    private bool _isAddingTag;
-    private string _newTag = string.Empty;
     private bool _isBusy;
 
     /// <summary>
@@ -172,43 +173,13 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public string SelectAllText => DisplayableText.DesktopLibrary.SelectAll(Cards.Count);
 
     /// <summary>
-    /// Whether the bar shows the box for the tag to add, instead of its Add tag button.
-    /// </summary>
-    public bool IsAddingTag
-    {
-        get => _isAddingTag;
-        private set => SetProperty(ref _isAddingTag, value);
-    }
-
-    /// <summary>
-    /// The tag being typed in the bar, added with <see cref="AddTagCommand"/>.
-    /// </summary>
-    public string NewTag
-    {
-        get => _newTag;
-        set => SetProperty(ref _newTag, value);
-    }
-
-    /// <summary>
-    /// Whether the bar can be used: not while a tag is added or mods are deleted.
+    /// Whether the bar can be used: not while mods are deleted.
     /// </summary>
     public bool IsBarEnabled => !_isBusy;
 
     public ICommand SelectAllCommand { get; }
 
     public ICommand ClearSelectionCommand { get; }
-
-    /// <summary>
-    /// Show the box for the tag to add.
-    /// </summary>
-    public ICommand StartAddingTagCommand { get; }
-
-    /// <summary>
-    /// Add <see cref="NewTag"/> to every selected mod.
-    /// </summary>
-    public ICommand AddTagCommand { get; }
-
-    public ICommand CancelAddingTagCommand { get; }
 
     /// <summary>
     /// Delete the selected mods, after asking.
@@ -227,10 +198,12 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     public ModLibraryViewModel(
         ModCatalogClient modCatalogClient,
+        CardImageCache cardImageCache,
         DesktopApiDiscovery discovery,
         ModSearch modSearch,
-        ShipService shipService,
-        ShipNameFormatter shipNameFormatter,
+        ShipAndCharacterService shipAndCharacterService,
+        ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
+        ModCategoryNamer categoryNamer,
         INavigationService navigationService,
         ModDetailsViewModel modDetailsViewModel,
         ModEditService modEditService,
@@ -243,17 +216,19 @@ public sealed class ModLibraryViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _modCatalogClient = modCatalogClient;
+        _cardImageCache = cardImageCache;
         _discovery = discovery;
         _modSearch = modSearch;
-        _shipService = shipService;
-        _shipNameFormatter = shipNameFormatter;
+        _shipAndCharacterService = shipAndCharacterService;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
+        _categoryNamer = categoryNamer;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
         _modEditService = modEditService;
         ExportDialog = exportDialog;
         _dialogService = dialogService;
 
-        Filters = new ModFilters(modSearch, errorReporter);
+        Filters = new ModFilters(modSearch, categoryNamer, errorReporter);
         Filters.Changed += OnFiltersChanged;
         LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.Load, LoadAsync);
         ClickCardCommand = CreateAsyncCommand<ModCard>(DisplayableText.Actions.ModLibrary.ClickMod, ClickCardAsync);
@@ -263,9 +238,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OpenImportCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenImport, () => sectionNavigator.ShowAsync(DesktopSection.Import));
         SelectAllCommand = CreateCommand(DisplayableText.Actions.ModLibrary.SelectAllShown, SelectAll);
         ClearSelectionCommand = CreateCommand(DisplayableText.Actions.ModLibrary.ClearSelection, ClearSelection);
-        StartAddingTagCommand = CreateCommand(DisplayableText.Actions.ModLibrary.StartAddingTag, () => IsAddingTag = true);
-        AddTagCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.AddTagToSelected, AddTagAsync);
-        CancelAddingTagCommand = CreateCommand(DisplayableText.Actions.ModLibrary.CancelAddingTag, StopAddingTag);
         DeleteSelectedCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.DeleteSelected, DeleteSelectedAsync);
         ExportSelectedCommand = CreateCommand(DisplayableText.Actions.ModLibrary.OpenExportOfSelected, ExportSelected);
         SearchAgainCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.SearchModServerAgain, _discovery.SearchAsync);
@@ -275,9 +247,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModCopied>(OnModCopied, EventDelivery.OnMainThread);
-        eventBus.Subscribe<ModsEdited>(OnModsEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsDeleted>(OnModsDeleted, EventDelivery.OnMainThread);
-        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -423,6 +394,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         foreach (Guid removedId in removedIds)
             _previewUrisById.Remove(removedId);
 
+        _cardImageCache.DeleteAllBut(mods);
+
         Filters.ShowOptionsOf(_allCards);
         ApplyFilters();
     }
@@ -440,9 +413,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private ModCard ShowMod(Mod mod, Dictionary<Guid, ModCard> cardsById, DiscoveredApi api)
     {
         if (cardsById.TryGetValue(mod.Id, out ModCard? card))
-            card.Update(mod, _shipService.Index);
+            card.Update(mod, _shipAndCharacterService.Index);
         else
-            card = new ModCard(mod, _shipService.Index, _modSearch, _shipNameFormatter);
+            card = new ModCard(mod, _shipAndCharacterService.Index, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
 
         ShowPreview(card, api);
         return card;
@@ -459,25 +432,57 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
         // The card image is the card's part of the preview, made small; a mod without one yet shows its whole preview, which the card crops the same way.
         Uri previewUri = card.Mod.HasCardImage ? _modCatalogClient.GetCardImageUri(api, card.Mod) : _modCatalogClient.GetPreviewUri(api, card.Mod);
-        if (_previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri)
+        if (IsShownPreview(card, previewUri))
             return;
 
+        // A card shows a local file, which a view built again reads at once; downloading the image for every view built left some cards empty.
+        // A new card shows its letter until the file is there, a changed one its earlier picture.
         _previewUrisById[card.Id] = previewUri;
-        card.ShowPreview(CreatePreviewSource(previewUri));
+        Mod mod = card.Mod;
+        Task.Run(() => ShowCachedPreviewAsync(card, mod, api, previewUri));
     }
 
-    // Without MAUI's download cache: with it, a card that was filtered out and shown again stayed empty on Windows.
-    private static ImageSource CreatePreviewSource(Uri previewUri) =>
-        new UriImageSource { Uri = previewUri, CachingEnabled = false };
+    private async Task ShowCachedPreviewAsync(ModCard card, Mod mod, DiscoveredApi api, Uri previewUri)
+    {
+        try
+        {
+            string path = await _cardImageCache.GetAsync(api, mod, CancellationToken.None);
+            MainThread.BeginInvokeOnMainThread(() => ShowPreviewFile(card, previewUri, path));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException)
+        {
+            // The card shows its letter, and the next load tries again.
+            MainThread.BeginInvokeOnMainThread(() => ForgetPreview(card, previewUri));
+        }
+    }
+
+    // A later load may have given the card another picture meanwhile; that one stays.
+    private void ShowPreviewFile(ModCard card, Uri previewUri, string path)
+    {
+        if (IsShownPreview(card, previewUri))
+            card.ShowPreview(ImageSource.FromFile(path));
+    }
+
+    private void ForgetPreview(ModCard card, Uri previewUri)
+    {
+        if (!IsShownPreview(card, previewUri))
+            return;
+
+        _previewUrisById.Remove(card.Id);
+        card.ShowPreview(null);
+    }
+
+    private bool IsShownPreview(ModCard card, Uri previewUri) =>
+        _previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri;
 
     private void OnFiltersChanged(object? sender, EventArgs eventArgs) =>
         ApplyFilters();
 
     // The ships' names are on the cards and in what the search looks in.
-    private void OnShipsChanged(ShipsChanged shipsChanged)
+    private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ModCard card in _allCards)
-            card.Update(card.Mod, shipsChanged.Index);
+            card.Update(card.Mod, change.Index);
 
         ApplyFilters();
     }
@@ -534,9 +539,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private void OnSelectionChanged()
     {
         _selectedCount = Cards.Count(card => card.IsSelected);
-        if (_selectedCount == 0)
-            StopAddingTag();
-
         OnPropertyChanged(nameof(IsSelecting));
         OnPropertyChanged(nameof(SelectedText));
         OnPropertyChanged(nameof(SelectAllText));
@@ -565,12 +567,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OnSelectionChanged();
     }
 
-    private void StopAddingTag()
-    {
-        IsAddingTag = false;
-        NewTag = string.Empty;
-    }
-
     private List<ModCard> FindSelectedCards()
     {
         IEnumerable<ModCard> query =
@@ -579,32 +575,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
             select card;
 
         return query.ToList();
-    }
-
-    // Each selected mod gets the tag; the selection stays, for what comes next.
-    private async Task AddTagAsync()
-    {
-        string tag = NewTag.Trim();
-        List<ModCard> selectedCards = FindSelectedCards();
-        if (_isBusy || tag.Length == 0 || selectedCards.Count == 0)
-            return;
-
-        DiscoveredApi? api = _discovery.Api;
-        if (api is null)
-        {
-            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);
-            return;
-        }
-
-        IEnumerable<Mod> modQuery =
-            from card in selectedCards
-            select card.Mod;
-
-        List<Mod> mods = modQuery.ToList();
-        ModBatchResult result = await RunBusyAsync(() => _modEditService.AddTagAsync(api, mods, tag));
-        StopAddingTag();
-        if (result.FailedCount > 0)
-            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.TagNotAddedTitle, DisplayableText.DesktopLibrary.TagNotAdded(result.FailedCount), DisplayableText.Common.Ok);
     }
 
     // After asking; the deleted mods' cards go with the reload that follows.
@@ -689,10 +659,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     // The copy gets a card of its own.
     private Task OnModCopied(ModCopied copy) =>
-        LoadAsync();
-
-    // The changed mods' cards show their new details.
-    private Task OnModsEdited(ModsEdited edit) =>
         LoadAsync();
 
     // The deleted mods' cards go.

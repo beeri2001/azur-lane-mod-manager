@@ -13,7 +13,12 @@ public sealed class ModCatalogDatabaseTests
 
     // The tables and columns a migration may drop, as DatabaseMigrations.GetDroppedTablesAndColumns describes them; one goes in only once it is checked that
     //  nothing still needed is lost with it.
-    private static readonly HashSet<string> ApprovedDrops = new HashSet<string>();
+    // Mods no longer have tags (user, 2026-11-14).
+    private static readonly HashSet<string> ApprovedDrops = new HashSet<string>
+    {
+        "20261114175719_RemoveModTags: column Mods.Tags",
+        "20261114175719_RemoveModTags: column ModDrafts.Tags"
+    };
 
     [Fact]
     public async Task InitializesAFreshDatabaseSafelyUnderConcurrentFirstUse()
@@ -104,6 +109,40 @@ public sealed class ModCatalogDatabaseTests
 
         Assert.Equal(1, modCount);
         Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, cancellationToken));
+    }
+
+    // The category of a painting of a character that is no ship was called "story-painting" before.
+    [Fact]
+    public async Task TurnsStoryPaintingsIntoCharacterPaintings()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, DatabaseSchemas.ModCatalog, cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO Mods VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, '2026-11-06 12:00:00', 1, 0.5, 0.5, 1, 1, 'Painting', '', '[]', NULL, 'story-painting', 'static', '[]', '[]');", cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO Mods VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, '2026-11-06 12:00:00', 1, 0.5, 0.5, 1, 1, 'Skin', '', '[]', NULL, 'skin', 'static', '[]', '[]');", cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO ModDrafts VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, 0, 0, '2026-11-06 12:00:00', 0.5, 0.5, 1, 1, 'Painting', '', '[]', NULL, 'story-painting', 'static', '[]', '[]');", cancellationToken);
+
+        await fixture.ModCatalogStore.CountModsAsync(cancellationToken);
+
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, $"SELECT COUNT(*) FROM Mods WHERE Category = '{ModConstants.Categories.CharacterPainting}'", cancellationToken));
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, $"SELECT COUNT(*) FROM Mods WHERE Category = '{ModConstants.Categories.Skin}'", cancellationToken));
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, $"SELECT COUNT(*) FROM ModDrafts WHERE Category = '{ModConstants.Categories.CharacterPainting}'", cancellationToken));
+    }
+
+    // The ids were called the ship ids before, when a mod could only be for ships.
+    [Fact]
+    public async Task KeepsTheShipsOfModsAsTheirShipsOrCharacters()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, DatabaseSchemas.ModCatalog, cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO Mods VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, '2026-11-06 12:00:00', 1, 0.5, 0.5, 1, 1, 'Takao', '', '[]', NULL, 'skin', 'static', '[30311]', '[]');", cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO ModDrafts VALUES ('{Guid.NewGuid()}', '2026-11-06 12:00:00', 0, 0, 0, 0, '2026-11-06 12:00:00', 0.5, 0.5, 1, 1, 'Atago', '', '[]', NULL, 'skin', 'static', '[30312]', '[]');", cancellationToken);
+
+        IReadOnlyList<Mod> mods = await fixture.ModCatalogStore.GetModsAsync(cancellationToken);
+
+        Assert.Equal([30311], Assert.Single(mods).ShipOrCharacterIds);
+        Assert.Equal(1, await ReadNumberAsync(fixture.DatabasePath, "SELECT COUNT(*) FROM ModDrafts WHERE ShipOrCharacterIds = '[30312]'", cancellationToken));
     }
 
     // A migration that is cut off halfway, or one that loses data, can be undone by putting the copy back.

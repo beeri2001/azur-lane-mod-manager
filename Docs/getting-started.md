@@ -33,7 +33,8 @@ The mod server card on **Home** should say **Connected**.
 
 The mod server now has a tray icon.<br>
 Its tooltip shows the mod server's state and port (36363 by default).<br>
-Its menu has **Open desktop app**, **Start with Windows** and **Stop**.<br>
+Its menu has **Open desktop app**, **Start with Windows**, **Open settings file**, **Restart** and **Stop**.<br>
+After changing a setting, such as the port, click **Restart** so the mod server uses it.<br>
 To start the mod server each time you sign in to Windows, turn on **Start with Windows**, in that menu or in the desktop app's **Settings**.
 
 ## Set up the phone or emulator
@@ -51,10 +52,10 @@ Its Shizuku setup shows where Shizuku stands and what to do next, one step at a 
    **Open Shizuku** takes you there.<br>
    Without root, Shizuku first walks you through wireless debugging.<br>
    On a rooted phone or emulator, Shizuku can start with root.
-3. **Permission needed**: allow this app in Shizuku to read and change game files.<br>
-   Tap **Grant permission** and allow it.<br>
-   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's authorized apps, then come back.
-4. **Shizuku ready**: game files are writable.
+3. **Permission needed**: Azur Lane Mod Manager needs Shizuku's permission to read and change Azur Lane's files, and to check whether Azur Lane is running.<br>
+   Tap **Allow** and allow it.<br>
+   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's list of authorized apps, then come back.
+4. **Shizuku ready**: Shizuku is running, and Azur Lane Mod Manager can use it.
 
 > **About Shizuku's access:** Shizuku gives the apps you allow in it the same rights as a computer connected over adb, or root on a rooted phone or emulator.<br>
 > Those rights reach far beyond Azur Lane: the files of other apps and much of the system.<br>
@@ -89,7 +90,7 @@ Until it has a first copy of the ship and skin list, the desktop app cannot impo
    You can drop one mod's directory, a directory with several mods in it, or single bundle files.
 3. The app reads them and proposes the mods it finds.<br>
    It works out which files form one skin and which ship each mod is for, using a ship and skin list the mod server downloads.
-4. Each proposed mod is marked **Ready**, **Needs a look** or **Cannot be uploaded yet**.<br>
+4. Each proposed mod is marked **Ready**, **To check** or **To fix**.<br>
    Fix names, ships and previews where needed, and leave out mods you do not want.
 5. Click **Import [amount] mods** to upload them to the mod server.
 
@@ -99,7 +100,7 @@ Open any mod in **Mod library** to change its details, game files and preview, o
 Those files stay with the mod but are not installed into the game.
 
 In **Mod library** you can select mods: Ctrl+click a card, Shift+click to select a range, or hold a card down.<br>
-With one or more mods selected, you can add a tag to them, export them or delete them.<br>
+With one or more mods selected, you can export them or delete them.<br>
 Export saves one mod, or several as a mod pack, to a directory you can import from again.
 
 ## Install mods

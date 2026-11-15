@@ -18,7 +18,7 @@ public sealed class SeveralPathsTests
         Name = AmagiDirectory,
         Category = "skin",
         SubCategory = "live2d",
-        ShipIds = [TestShips.AmagiCv],
+        ShipOrCharacterIds = [TestShips.AmagiCv],
         Layout = ModLayout.ModDirectory,
         Source = AmagiDirectory,
         Files = [($"{AmagiDirectory}/live2d/tiancheng_cv_2", "AssetBundles/live2d/tiancheng_cv_2")]
@@ -29,7 +29,7 @@ public sealed class SeveralPathsTests
         Name = BelfastDirectory,
         Category = "skin",
         SubCategory = "static",
-        ShipIds = [TestShips.Belfast],
+        ShipOrCharacterIds = [TestShips.Belfast],
         Layout = ModLayout.ModDirectory,
         Source = BelfastDirectory,
         Files = [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -149,11 +149,11 @@ public sealed class SeveralPathsTests
         Assert.Throws<ArgumentException>(PlanNothing);
 
         void PlanNothing() =>
-            planner.Plan([], TestShips.Index, null, TestContext.Current.CancellationToken);
+            planner.Plan([], TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree, params string[] relativePaths) =>
-        new ImportPlanner().Plan(relativePaths.Select(tree.GetFullPath).ToList(), TestShips.Index, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(relativePaths.Select(tree.GetFullPath).ToList(), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
     // Each mod's name, layout, files and preview, and each issue, with paths within the tree, so plans of two trees compare.
     private static List<string> Describe(DirectoryTreeBuilder tree, ImportPlan plan)

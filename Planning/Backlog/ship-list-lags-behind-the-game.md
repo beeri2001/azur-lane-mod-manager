@@ -11,13 +11,13 @@ repository. The game adds ships and skins every few weeks, and until a new `ship
 know them. A mod of such a skin then:
 - gets no ship, when its ship is not in the list either; a new skin of a known ship does get its ship, as its painting
   key starts with the ship's own (see "Bundle names" in [../importer.md](../importer.md));
-- is taken for a story painting, when none of its bundles belongs to a known skin: a new ship's skin looks the same as
-  the painting of a story character that is no ship.
+- is taken for a character painting (a story painting until 2026-11-15), when none of its bundles belongs to a known
+  skin: a new ship's skin looks the same as the painting of a character that is no ship and that the suite does not know.
 
 ## Done
 
-- The import review's text for a story painting (2026-10-28) says to tick "Approved" only for a real story painting,
-  and to leave a new ship's skin out and import it again once the ship list has that ship.
+- The import review's text for a character painting (2026-10-28) says the mod is taken as one because no ship has a
+  skin by its name, and to leave a new ship's skin out and import it again once the ship list has that ship.
 - When the Api can no longer read a newer `ships.json` (2026-11-06), the apps say so and recommend updating, and the
   import review says that mods of newer skins are not recognized
   ([fetched-resources-and-older-versions.md](fetched-resources-and-older-versions.md)).
@@ -25,5 +25,5 @@ know them. A mod of such a skin then:
 ## Open points
 
 - A quicker way to publish a new `ships.json` after a game update, so the lag is days, not weeks.
-- Turning a story painting into a skin later, once the ship list has its ship (on the details page, or a check over
+- Turning a character painting into a skin later, once the ship list has its ship (on the details page, or a check over
   the library after the list is updated). Not needed while leaving the mod out and importing it again works.

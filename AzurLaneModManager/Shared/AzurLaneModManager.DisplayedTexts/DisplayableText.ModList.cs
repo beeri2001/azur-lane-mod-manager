@@ -22,7 +22,7 @@ public static partial class DisplayableText
         public const string Loading = "Loading mods…";
         public const string LoadFailed = "Could not read mod library";
 
-        public const string NotFullySyncedProblem = "This mod is not fully on this device yet. Sync library, then try again.";
+        public const string NotFullySyncedProblem = "This mod is not fully on this device yet. Sync the library on the home page, then try again.";
 
         /// <param name="modCount">All mods in the library.</param>
         public static string ModCount(int modCount) =>
@@ -35,8 +35,7 @@ public static partial class DisplayableText
 
         /// <param name="modName">The mod the user wants to install.</param>
         /// <param name="conflictNames">The installed mods in the way (<see cref="Common.QuotedNames"/>).</param>
-        /// <param name="conflictCount">How many installed mods are in the way.</param>
-        public static string ConflictProblem(string modName, string conflictNames, int conflictCount) =>
-            $"'{modName}' replaces the same game files as {conflictNames}. Installing it uninstalls {(conflictCount == 1 ? "that mod" : "those mods")}.";
+        public static string ConflictProblem(string modName, string conflictNames) =>
+            $"'{modName}' replaces the same game files as {conflictNames}.";
     }
 }

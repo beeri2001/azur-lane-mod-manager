@@ -23,7 +23,6 @@ public static partial class DisplayableText
         public const string CheckingInstalledMods = "Checking installed mods";
         public const string UploadingMods = "Uploading mods";
         public const string SavingMod = "Saving mod";
-        public const string AddingTag = "Adding tag";
         public const string DeletingMods = "Deleting mods";
         public const string ExportingMods = "Exporting mods";
 

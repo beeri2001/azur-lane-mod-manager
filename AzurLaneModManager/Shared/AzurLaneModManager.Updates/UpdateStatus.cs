@@ -20,15 +20,16 @@ public sealed class UpdateStatus
     public bool IsModServerOutdated { get; }
 
     /// <summary>
-    /// Whether the mod server said the ship list it fetched last is of a newer format than its build reads, so its ships and skins are no longer updated.
+    /// Whether the mod server said the ship list it fetched last is of a newer format than its build reads, so its ships and skins are no longer updated; or the
+    ///  list of characters that are no ships, which goes with it.
     /// </summary>
-    public bool IsShipListTooNew { get; }
+    public bool IsShipOrCharacterListTooNew { get; }
 
-    public UpdateStatus(UpdateState state, ReleaseInfo? release, bool isModServerOutdated, bool isShipListTooNew)
+    public UpdateStatus(UpdateState state, ReleaseInfo? release, bool isModServerOutdated, bool isShipOrCharacterListTooNew)
     {
         State = state;
         Release = release;
         IsModServerOutdated = isModServerOutdated;
-        IsShipListTooNew = isShipListTooNew;
+        IsShipOrCharacterListTooNew = isShipOrCharacterListTooNew;
     }
 }

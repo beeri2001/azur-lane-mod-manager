@@ -22,13 +22,13 @@ public sealed class EditTests
         ModEditStart start = CreateStartKeepingEverything(mod);
         start.Name = "New name";
         start.Description = "Changed";
-        start.Tags = ["changed"];
+        start.Authors = ["Changed"];
 
         Mod editedMod = await EditAsync(host, mod.Id, start);
 
         Assert.Equal("New name", editedMod.Name);
         Assert.Equal("Changed", editedMod.Description);
-        Assert.Equal(["changed"], editedMod.Tags);
+        Assert.Equal(["Changed"], editedMod.Authors);
         Assert.Equal(mod.Revision + 1, editedMod.Revision);
         Assert.Equal(mod.Files.Select(file => (file.Id, file.ContentHash)).Order(), editedMod.Files.Select(file => (file.Id, file.ContentHash)).Order());
         Assert.True(editedMod.HasPreviewImage);
@@ -44,13 +44,13 @@ public sealed class EditTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         TestMod testMod = TestMod.Factory.Create("Takao - Bunny");
-        testMod.Start.ShipIds = [TestShips.Takao];
+        testMod.Start.ShipOrCharacterIds = [TestShips.Takao];
         Mod editedMod;
         await using (ApiTestHost host = await ApiTestHost.StartAsync(directory.Path))
         {
             Mod mod = await testMod.UploadAndCommitAsync(host);
             ModEditStart start = CreateStartKeepingEverything(mod);
-            start.ShipIds = [TestShips.Atago];
+            start.ShipOrCharacterIds = [TestShips.Atago];
 
             editedMod = await EditAsync(host, mod.Id, start);
         }
@@ -58,8 +58,8 @@ public sealed class EditTests
         await using ApiTestHost restartedHost = await ApiTestHost.StartAsync(directory.Path);
         Mod restartedMod = Assert.Single(await restartedHost.GetModsAsync());
 
-        Assert.Equal([TestShips.Atago], editedMod.ShipIds);
-        Assert.Equal([TestShips.Atago], restartedMod.ShipIds);
+        Assert.Equal([TestShips.Atago], editedMod.ShipOrCharacterIds);
+        Assert.Equal([TestShips.Atago], restartedMod.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -308,8 +308,7 @@ public sealed class EditTests
             Source = mod.Source,
             Category = mod.Category,
             SubCategory = mod.SubCategory,
-            ShipIds = mod.ShipIds.ToList(),
-            Tags = mod.Tags.ToList(),
+            ShipOrCharacterIds = mod.ShipOrCharacterIds.ToList(),
             KeptFilePaths = mod.Files.Select(file => file.TargetPath).ToList()
         };
 

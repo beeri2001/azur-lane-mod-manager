@@ -21,15 +21,16 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     private readonly IApiNetworkBrowser _networkBrowser;
     private readonly IShippedApiLauncher _shippedApiLauncher;
     private readonly ApiSearchSettings _searchSettings;
+    private readonly ApiConnectionCheck _connectionCheck;
 
     public ApiDiscoveryState State => _searchState.State;
 
     public DiscoveredApi? Api => _searchState.Api;
 
     /// <summary>
-    /// The address the user typed in last time, when there is one.
+    /// The address the user typed in last time, as they type one ("192.168.1.20:36363"), when there is one.
     /// </summary>
-    public string? SavedAddress => _savedAddress.Saved;
+    public string? SavedAddress => _savedAddress.SavedForTyping;
 
     /// <summary>
     /// <see cref="SavedAddress"/> as the Api's base address, when there is one.
@@ -43,7 +44,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         ApiBuildChecker buildChecker,
         IApiNetworkBrowser networkBrowser,
         IShippedApiLauncher shippedApiLauncher,
-        ApiSearchSettings searchSettings)
+        ApiSearchSettings searchSettings,
+        ApiConnectionCheck connectionCheck)
     {
         _searchState = searchState;
         _savedAddress = savedAddress;
@@ -52,7 +54,11 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         _networkBrowser = networkBrowser;
         _shippedApiLauncher = shippedApiLauncher;
         _searchSettings = searchSettings;
+        _connectionCheck = connectionCheck;
     }
+
+    public Task CheckConnectionAsync() =>
+        _connectionCheck.CheckAsync(ApiIdentityChecker.DefaultTimeout);
 
     /// <summary>
     /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>, <see cref="ApiDiscoveryState.OtherVersion"/>
@@ -63,6 +69,17 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     /// <exception cref="Exception">A step failed unexpectedly; the search ended as not found first.</exception>
     public Task SearchAsync() =>
         Task.Run(RunSearchAsync);
+
+    /// <summary>
+    /// Forget the address the user typed in, and search for the Api by itself again.
+    /// </summary>
+    /// <exception cref="Exception">A step of the search failed unexpectedly; see <see cref="SearchAsync"/>.</exception>
+    public Task ForgetAddressAsync()
+    {
+        _savedAddress.Forget();
+
+        return SearchAsync();
+    }
 
     /// <summary>
     /// Use an address typed in by the user (for example "192.168.1.20" or "raspberrypi.local:36363"); a search that runs is overtaken.

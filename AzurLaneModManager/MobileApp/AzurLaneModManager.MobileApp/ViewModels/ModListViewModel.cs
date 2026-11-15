@@ -8,7 +8,7 @@ using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.ViewModels;
@@ -31,8 +31,9 @@ public sealed class ModListViewModel : ViewModelBase
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ShizukuService _shizukuService;
     private readonly ModSearch _modSearch;
-    private readonly ShipService _shipService;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private readonly AsyncRelayCommand _openDetailsCommand;
     private readonly SemaphoreSlim _loadLock = new(1, 1);
     private readonly FilteredItems<ModListItem> _filteredItems = new FilteredItems<ModListItem>();
@@ -76,7 +77,7 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipService shipService, ShipNameFormatter shipNameFormatter, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipAndCharacterService shipAndCharacterService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
@@ -87,8 +88,9 @@ public sealed class ModListViewModel : ViewModelBase
         _modDetailsViewModel = modDetailsViewModel;
         _shizukuService = shizukuService;
         _modSearch = modSearch;
-        _shipService = shipService;
-        _shipNameFormatter = shipNameFormatter;
+        _shipAndCharacterService = shipAndCharacterService;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
+        _categoryNamer = categoryNamer;
 
         // The service and this view model live as long as the app, so the subscription is never removed.
         _shizukuService.StateChanged += OnShizukuStateChanged;
@@ -101,22 +103,23 @@ public sealed class ModListViewModel : ViewModelBase
         eventBus.Subscribe<ModInstallProgressChanged>(OnModInstallProgressChanged, EventDelivery.OnMainThread);
 
         // The ships' names are on the cards and in what the search looks in.
-        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
 
         LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.Load, LoadAsync);
         VerifyInstalledCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.CheckInstalledMods, VerifyInstalledAsync);
         _openDetailsCommand = CreateAsyncCommand<ModListItem>(DisplayableText.Actions.ModList.OpenModDetails, OpenDetailsAsync);
 
-        Filters = new ModFilters(modSearch, errorReporter);
+        Filters = new ModFilters(modSearch, categoryNamer, errorReporter);
         Filters.Changed += OnFiltersChanged;
         StateFilter = new ChipFilter(DisplayableText.ModList.StateFilter, DisplayableText.ModList.AllStates, Filters.Chooser, errorReporter);
         StateFilter.SelectionChanged += OnFiltersChanged;
 
-        // Installing and uninstalling last only a moment, so they are no use to filter on.
+        // Installing and uninstalling last only a moment, so they are no use to filter on, and neither is Unknown: it is every mod's state while Shizuku is unavailable.
         IEnumerable<ModListStatus> query =
             from status in Enum.GetValues<ModListStatus>()
             where status != ModListStatus.Installing
             where status != ModListStatus.Uninstalling
+            where status != ModListStatus.Unknown
             select status;
 
         StateFilter.ShowOptions(query
@@ -251,7 +254,7 @@ public sealed class ModListViewModel : ViewModelBase
         if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
             return CreateModListItem(mod, previewPath, cardImagePath, isFullySynced, isGameInstalled);
 
-        item.Update(mod, _shipService.Index, previewPath, cardImagePath, isFullySynced);
+        item.Update(mod, _shipAndCharacterService.Index, previewPath, cardImagePath, isFullySynced);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
@@ -266,17 +269,17 @@ public sealed class ModListViewModel : ViewModelBase
     {
         ModListItem item = null!;
         AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), () => item.IsGameInstalled);
-        item = new ModListItem(mod, _shipService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipNameFormatter);
+        item = new ModListItem(mod, _shipAndCharacterService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
         return item;
     }
 
-    private void OnShipsChanged(ShipsChanged shipsChanged)
+    private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ModListItem item in _allItems)
-            item.ShowShips(shipsChanged.Index);
+            item.ShowShips(change.Index);
 
         ApplyFilters();
     }

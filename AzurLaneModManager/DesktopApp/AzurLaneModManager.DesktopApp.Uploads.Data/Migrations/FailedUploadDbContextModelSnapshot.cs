@@ -175,7 +175,7 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Migrations
                                 .IsRequired()
                                 .HasColumnType("TEXT");
 
-                            b1.PrimitiveCollection<string>("ShipIds")
+                            b1.PrimitiveCollection<string>("ShipOrCharacterIds")
                                 .IsRequired()
                                 .HasColumnType("TEXT");
 
@@ -183,10 +183,6 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Migrations
                                 .HasColumnType("TEXT");
 
                             b1.Property<string>("SubCategory")
-                                .HasColumnType("TEXT");
-
-                            b1.PrimitiveCollection<string>("Tags")
-                                .IsRequired()
                                 .HasColumnType("TEXT");
 
                             b1.PrimitiveCollection<string>("UnusedFilePaths")

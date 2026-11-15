@@ -29,7 +29,6 @@ public static class AppIcons
     public const string Search = "\uE151";
     public const string Server = "\uE153";
     public const string Settings = "\uE154";
-    public const string Tag = "\uE17F";
     public const string Trash2 = "\uE18D";
     public const string TriangleAlert = "\uE193";
     public const string Wrench = "\uE1B1";

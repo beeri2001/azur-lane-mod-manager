@@ -11,7 +11,7 @@
 ## What
 
 The suite gets a feature to export mods from the library and import them again, in its own format, so a mod keeps
-everything it has in the catalog (description, authors, source, category, tags, ship, preview) and not only what a
+everything it has in the catalog (description, authors, source, category, ship, preview) and not only what a
 directory name can say.
 
 An exported mod will probably be a directory with the game directories and the preview, plus a metadata file. That
@@ -42,8 +42,7 @@ this file next to them, JSON with the web's camelCase names, indented:
   "source": "https://example.org/belfast",
   "category": "skin",
   "subCategory": "live2d",
-  "shipIds": [20212],
-  "tags": ["royal navy"],
+  "shipOrCharacterIds": [20212],
   "files": [
     { "targetPath": "AssetBundles/live2d/beierfasite_2", "contentHash": "<sha-256>", "contentLength": 1452340 }
   ],
@@ -65,6 +64,8 @@ which checks them as any proposed mod's. A null where a list or a text belongs i
 is dropped. The game paths come back as the catalog writes them (`AssetBundles/live2d/x`, also when the file says
 `live2d\x`), so one game file written two ways is found as listed twice, and the hashes in lowercase. The property
 names must be written exactly; names and other text in any script are written as they are, not as `\u` escapes.
+A file written while mods had tags (until 2026-11-14) still lists `"tags"`; the reader leaves them out, as it does any
+property it does not know, and the format stays version 1.
 
 ## The importer
 
@@ -83,7 +84,7 @@ file in the directory is left out ("Not listed in the mod's metadata file", amon
   as it is now; a missing preview leaves the mod without one; a placement outside its limits is put back in the middle
   (`ManualReviewReason.ListedFileMissing`, `ListedFileChanged`, `PreviewMissing`, `PlacementOutOfLimits`). The mod's
   file list shows which (user, 2026-10-20): a changed file with "· changed", and after the files each missing one with
-  "· missing", both in the colour of the "Needs a look" pip (`ProposedFile.IsChangedSinceExport`,
+  "· missing", both in the colour of the "To check" pip (`ProposedFile.IsChangedSinceExport`,
   `ProposedMod.MissingFilePaths`, kept with a failed upload: the failed uploads' schema 5).
 
 ## Idea: keep the files the import does not use (user, 2026-10-13)
@@ -112,7 +113,7 @@ on MuMu the cards were fast enough with the full-size image, so that is not need
   inside it (user, 2026-10-28: a subdirectory, so they can never collide with the game files, the preview or the
   metadata file), and the metadata file lists them, so importing it again gives them back as unused files instead of
   "Not listed in the mod's metadata file".
-- **The review:** a damaged bundle or one no type claims still makes its mod "Needs a look" (user, 2026-10-28), now
+- **The review:** a damaged bundle or one no type claims still makes its mod "To check" (user, 2026-10-28), now
   because it is kept without being installed; notes, images and archives do not, as today.
 - **The details page** shows a mod's unused files, and they can be added and removed there.
 - **The phone** never downloads them: they are not installed, so the sync leaves them on the mod server.

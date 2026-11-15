@@ -5,6 +5,7 @@ using Android.Net.Nsd;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.MobileApp.ApiIntegration;
 
@@ -28,6 +29,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     private readonly SavedApiAddress _savedAddress;
     private readonly ApiIdentityChecker _identityChecker;
     private readonly ApiBuildChecker _buildChecker;
+    private readonly ApiConnectionCheck _connectionCheck;
     private readonly NsdManager _nsdManager;
     // Guards Android's discovery and the queue of services to resolve; the search's own state is in the ApiSearchState.
     private readonly Lock _lock = new();
@@ -37,20 +39,33 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     // The search in which an Api of another build answered; it ends as the other version when no Api of the app's own build answers before it gives up.
     private int _otherBuildSearchId = -1;
 
-    public MobileApiDiscovery(ApiSearchState searchState, SavedApiAddress savedAddress, ApiIdentityChecker identityChecker, ApiBuildChecker buildChecker)
+    public MobileApiDiscovery(
+        ApiSearchState searchState,
+        SavedApiAddress savedAddress,
+        ApiIdentityChecker identityChecker,
+        ApiBuildChecker buildChecker,
+        ApiConnectionCheck connectionCheck,
+        IEventBus eventBus)
     {
         _searchState = searchState;
         _savedAddress = savedAddress;
         _identityChecker = identityChecker;
         _buildChecker = buildChecker;
+        _connectionCheck = connectionCheck;
 
         _nsdManager = (NsdManager)(Android.App.Application.Context.GetSystemService(Context.NsdService)
             ?? throw new InvalidOperationException("Android has no network service discovery."));
+
+        // A request that can no longer reach the found Api (for example one restarted on another port) starts a new search.
+        eventBus.Subscribe<ApiConnectionLost>(_ => Start());
     }
 
     public ApiDiscoveryState State => _searchState.State;
 
     public DiscoveredApi? Api => _searchState.Api;
+
+    public Task CheckConnectionAsync() =>
+        _connectionCheck.CheckAsync(ApiIdentityChecker.DefaultTimeout);
 
     /// <summary>
     /// Start (or restart) looking for the Api.
@@ -112,9 +127,18 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     }
 
     /// <summary>
-    /// The address the user typed in last time, when there is one.
+    /// The address the user typed in last time, as they type one ("192.168.1.20:36363"), when there is one.
     /// </summary>
-    public string? SavedAddress => _savedAddress.Saved;
+    public string? SavedAddress => _savedAddress.SavedForTyping;
+
+    /// <summary>
+    /// Forget the address the user typed in, and search for the Api by itself again.
+    /// </summary>
+    public void ForgetAddress()
+    {
+        _savedAddress.Forget();
+        Start();
+    }
 
     /// <summary>
     /// Whether <paramref name="baseUri"/> is the address the user typed in.

@@ -1,6 +1,8 @@
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.Characters;
+using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Mvvm;
@@ -21,6 +23,7 @@ using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -47,6 +50,7 @@ public static class MauiProgram
 
         builder.Services.AddModCatalog(Path.Combine(FileSystem.AppDataDirectory, "mod-catalog.db"));
         builder.Services.AddShipCatalog(Path.Combine(FileSystem.AppDataDirectory, "ships.db"));
+        builder.Services.AddCharacterCatalog(Path.Combine(FileSystem.AppDataDirectory, "characters.db"));
         AndroidErrorReporter errorReporter = new();
         builder.Services.AddSingleton<IErrorReporter>(errorReporter);
         builder.Services.AddSingleton<ICommandFailureHandler, GameFileAccessFailureHandler>();
@@ -67,6 +71,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<ApiConnectionCheck>();
         builder.Services.AddSingleton<AppBuild>();
         builder.Services.AddSingleton<ApiBuildChecker>();
         builder.Services.AddSingleton<UpdateCheckService>();
@@ -78,10 +83,19 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModDirectoryLayout>();
         builder.Services.AddSingleton(services =>
             new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
-        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
+        // The managed handler, as the identity and build checks use, so a request that cannot connect says so (HttpRequestError) and loses the found Api, which starts a
+        //  new search (ApiConnectionLossHandler); Android's own handler reports it as an exception without that detail.
+        builder.Services.AddSingleton(services => new HttpClient(new ApiConnectionLossHandler(
+                services.GetRequiredService<ApiSearchState>(),
+                services.GetRequiredService<IEventBus>(),
+                new SocketsHttpHandler { UseProxy = false }))
+            { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ShipSyncService>();
+        builder.Services.AddSingleton<CharacterService>();
+        builder.Services.AddSingleton<CharacterSyncService>();
+        builder.Services.AddSingleton<ShipAndCharacterService>();
         builder.Services.AddSingleton<FetchableResourceVersionService>();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
@@ -89,7 +103,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();
         builder.Services.AddSingleton<ModSearch>();
-        builder.Services.AddSingleton<ShipNameFormatter>();
+        builder.Services.AddSingleton<ShipOrCharacterNameFormatter>();
+        builder.Services.AddSingleton<ModCategoryNamer>();
         builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.MobileApp));
 
         AddPage<ModListPage, ModListViewModel>();
@@ -106,7 +121,8 @@ public static class MauiProgram
 
         MauiApp app = builder.Build();
         WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
-        LoadShips(app.Services.GetRequiredService<ShipSyncService>());
+        Load(app.Services.GetRequiredService<ShipSyncService>().LoadAsync, "Loading the ships");
+        Load(app.Services.GetRequiredService<CharacterSyncService>().LoadAsync, "Loading the characters");
 
         return app;
 
@@ -138,8 +154,9 @@ public static class MauiProgram
             }
         }
 
-        // The ships the phone kept are shown from the start, without the Api; created now, the ship sync also hears the first check of the Api's ships, made when it is found.
-        void LoadShips(ShipSyncService shipSyncService)
+        // The ships and characters the phone kept are shown from the start, without the Api; created now, each sync also hears the first check of the Api's copy,
+        //  done when it is found.
+        void Load(Func<Task> loadAsync, string description)
         {
             Task.Run(LoadAsync);
 
@@ -147,11 +164,11 @@ public static class MauiProgram
             {
                 try
                 {
-                    await shipSyncService.LoadAsync();
+                    await loadAsync();
                 }
                 catch (Exception exception)
                 {
-                    errorReporter.Report(exception, "Loading the ships");
+                    errorReporter.Report(exception, description);
                 }
             }
         }

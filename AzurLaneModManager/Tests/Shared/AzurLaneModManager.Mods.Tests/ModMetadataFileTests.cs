@@ -32,9 +32,8 @@ public sealed class ModMetadataFileTests
         Assert.Equal(ModMetadataFile.CurrentFormatVersion, file.FormatVersion);
         Assert.Equal(("Belfast · Maid", "In her maid outfit.", "https://example.org/belfast"), (file.Name, file.Description, file.Source));
         Assert.Equal((ModConstants.Categories.Skin, ModConstants.SkinSubCategories.Live2D), (file.Category, file.SubCategory));
-        Assert.Equal([TestShips.Belfast], file.ShipIds);
+        Assert.Equal([TestShips.Belfast], file.ShipOrCharacterIds);
         Assert.Equal(["Someone", "Someone else"], file.Authors);
-        Assert.Equal(["royal navy"], file.Tags);
         Assert.Equal([LivePath, PaintingPath], file.Files.Select(entry => entry.TargetPath));
         Assert.Equal(mod.Files.Single(modFile => modFile.TargetPath == LivePath).ContentHash, file.Files[0].ContentHash);
         Assert.Equal("preview.png", file.Preview);
@@ -182,9 +181,22 @@ public sealed class ModMetadataFileTests
 
         Assert.NotNull(reading.File);
         Assert.Equal(string.Empty, reading.File.Name);
-        Assert.Empty(reading.File.Tags);
         Assert.Equal(["Someone"], reading.File.Authors);
         Assert.Equal(ModMetadataFileProblem.PathInvalid, Assert.Single(reading.Issues).Problem);
+    }
+
+    // A file exported while mods had tags still lists them (user, 2026-11-14: tags are gone); the rest of it reads as before.
+    [Fact]
+    public void TheTagsOfAFileExportedWhileModsHadThemAreLeftOut()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), "{ \"formatVersion\": 1, \"name\": \"Belfast · Maid\", \"tags\": [\"royal navy\"], \"authors\": [\"Someone\"] }");
+
+        ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(reading.File);
+        Assert.Equal("Belfast · Maid", reading.File.Name);
+        Assert.Equal(["Someone"], reading.File.Authors);
     }
 
     [Fact]
@@ -250,12 +262,12 @@ public sealed class ModMetadataFileTests
     public void ShipsAreReadOnceEachAndANullAsNone(string shipIds, int[] expectedShipIds)
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
-        File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), $"{{ \"formatVersion\": 1, \"name\": \"Takao\", \"shipIds\": {shipIds} }}");
+        File.WriteAllText(Path.Combine(directory.Path, ModMetadataFile.FileName), $"{{ \"formatVersion\": 1, \"name\": \"Takao\", \"shipOrCharacterIds\": {shipIds} }}");
 
         ModMetadataFileReading reading = _reader.Read(directory.Path, TestContext.Current.CancellationToken);
 
         Assert.NotNull(reading.File);
-        Assert.Equal(expectedShipIds, reading.File.ShipIds);
+        Assert.Equal(expectedShipIds, reading.File.ShipOrCharacterIds);
     }
 
     // A mod with two game files, written into the directory at their places.
@@ -270,8 +282,7 @@ public sealed class ModMetadataFileTests
             Source = "https://example.org/belfast",
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Live2D,
-            ShipIds = [TestShips.Belfast],
-            Tags = ["royal navy"],
+            ShipOrCharacterIds = [TestShips.Belfast],
             PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.3, CardCenterY = 0.6, CardZoom = 2, DetailsZoom = 1.5 },
             Files = [CreateFile(PaintingPath, [1, 2, 3]), CreateFile(LivePath, [4, 5])]
         };

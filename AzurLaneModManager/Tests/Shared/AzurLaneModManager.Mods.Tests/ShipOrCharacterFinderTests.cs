@@ -5,14 +5,14 @@ using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;
 
-public sealed class SkinShipFinderTests
+public sealed class ShipOrCharacterFinderTests
 {
-    private readonly SkinShipFinder _finder = new SkinShipFinder(new PaintingGroupFinder(new BundleNameParser()));
+    private readonly ShipOrCharacterFinder _finder = new ShipOrCharacterFinder(new PaintingGroupFinder(new BundleNameParser()));
 
     [Fact]
     public void TheBundlesForThePartsOfASkinGiveItsShipOnce()
     {
-        List<int> shipIds = _finder.FindShipIds(["lituoliao_5", "lituoliao_5_n", "lituoliao_5_tex"], TestShips.Index);
+        List<int> shipIds = _finder.FindShipIds(["lituoliao_5", "lituoliao_5_n", "lituoliao_5_tex"], TestShipsAndCharacters.Index);
 
         Assert.Equal([TestShips.Littorio], shipIds);
     }
@@ -20,7 +20,7 @@ public sealed class SkinShipFinderTests
     [Fact]
     public void BundlesNoSkinKnowsDoNotCount()
     {
-        List<int> shipIds = _finder.FindShipIds(["gaoxiong_4", "gaoxiong_99"], TestShips.Index);
+        List<int> shipIds = _finder.FindShipIds(["gaoxiong_4", "gaoxiong_99"], TestShipsAndCharacters.Index);
 
         Assert.Equal([TestShips.Takao], shipIds);
     }
@@ -28,7 +28,7 @@ public sealed class SkinShipFinderTests
     [Fact]
     public void BundlesOfTwoShipsGiveNoShip()
     {
-        List<int> shipIds = _finder.FindShipIds(["gaoxiong_4", "aidang_4"], TestShips.Index);
+        List<int> shipIds = _finder.FindShipIds(["gaoxiong_4", "aidang_4"], TestShipsAndCharacters.Index);
 
         Assert.Empty(shipIds);
     }
@@ -36,7 +36,7 @@ public sealed class SkinShipFinderTests
     [Fact]
     public void BundlesNoSkinKnowsGiveNoShip()
     {
-        List<int> shipIds = _finder.FindShipIds(["unknownship_1"], TestShips.Index);
+        List<int> shipIds = _finder.FindShipIds(["unknownship_1"], TestShipsAndCharacters.Index);
 
         Assert.Empty(shipIds);
     }
@@ -49,7 +49,7 @@ public sealed class SkinShipFinderTests
     [InlineData(false, "gaoxiong_4", "aidang_4")]
     public void BundlesNoneOfWhichBelongsToAKnownSkinNameNoSkin(bool expected, params string[] bundleNames)
     {
-        bool namesNoSkin = _finder.NamesNoKnownSkin(bundleNames, TestShips.Index);
+        bool namesNoSkin = _finder.NamesNoKnownSkin(bundleNames, TestShipsAndCharacters.Index);
 
         Assert.Equal(expected, namesNoSkin);
     }
@@ -58,7 +58,7 @@ public sealed class SkinShipFinderTests
     [Fact]
     public void WithoutShipsBundlesDoNotNameNoSkin()
     {
-        bool namesNoSkin = _finder.NamesNoKnownSkin(["lingyangzhe1_1"], new ShipIndex([]));
+        bool namesNoSkin = _finder.NamesNoKnownSkin(["lingyangzhe1_1"], TestShipsAndCharacters.WithShips(new ShipIndex([])));
 
         Assert.False(namesNoSkin);
     }

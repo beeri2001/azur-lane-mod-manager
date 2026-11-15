@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The cards of the mod details page: the install problem, "About", and the authors, tags and game files. They lie
+<!-- The cards of the mod details page: the install problem, "About", and the authors and game files. They lie
      over the mod's preview image, so their colours are the details page's own and not the theme's. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -43,22 +43,7 @@
         </Style>
         <!--#endregion -->
 
-        <!--#region Tag and file templates -->
-        <DataTemplate x:Key="TagTemplate"
-                      x:DataType="x:String">
-            <Border Padding="10,4"
-                    Margin="0,0,6,6"
-                    StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
-                </Border.StrokeShape>
-                <Label Text="{Binding}"
-                       FontSize="12"
-                       TextColor="{x:Static theme:AppColors.DetailsText}" />
-            </Border>
-        </DataTemplate>
-
+        <!--#region File template -->
         <DataTemplate x:Key="FileTemplate"
                       x:DataType="x:String">
             <!-- Selectable, so a path can be copied. A long path wraps and is not shortened: Android does not shorten
@@ -134,7 +119,7 @@
         </Border>
         <!--#endregion -->
 
-        <!--#region Authors, tags and files -->
+        <!--#region Authors and files -->
         <Border Style="{StaticResource DetailsCard}"
                 Padding="0">
             <VerticalStackLayout Spacing="0">
@@ -148,27 +133,6 @@
                            Text="{Binding Authors}"
                            Style="{StaticResource RowValue}" />
                 </Grid>
-
-                <!--#region Tags -->
-                <!-- Left out for a mod without tags. -->
-                <VerticalStackLayout Spacing="0"
-                                     IsVisible="{Binding HasTags}">
-                    <BoxView Style="{StaticResource RowDivider}" />
-                    <!-- Each tag brings a margin below it for when the tags wrap, so the row's bottom padding is that much less. -->
-                    <Grid ColumnDefinitions="Auto,*"
-                          ColumnSpacing="12"
-                          Padding="14,12,14,6">
-                        <Label Grid.Column="0"
-                               Text="{x:Static texts:DisplayableText+ModDetails.Tags}"
-                               Style="{StaticResource RowName}"
-                               Margin="0,4,0,0" />
-                        <FlexLayout Grid.Column="1"
-                                    Wrap="Wrap"
-                                    BindableLayout.ItemsSource="{Binding Tags}"
-                                    BindableLayout.ItemTemplate="{StaticResource TagTemplate}" />
-                    </Grid>
-                </VerticalStackLayout>
-                <!--#endregion -->
 
                 <BoxView Style="{StaticResource RowDivider}" />
 

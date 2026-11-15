@@ -9,7 +9,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods and the export of mods, each with how many mods are done and
-///  which one it works on, the save of an edited mod, with how many files are sent and which one, and adding a tag to or deleting several mods, with how many are done.
+///  which one it works on, the save of an edited mod, with how many files are sent and which one, and deleting several mods, with how many are done.
 /// </summary>
 public sealed class DesktopProgressTexts : IProgressTexts
 {
@@ -17,7 +17,6 @@ public sealed class DesktopProgressTexts : IProgressTexts
     {
         [ModUploadProgressKind.Upload] = DisplayableText.Progress.UploadingMods,
         [ModEditProgressKind.Save] = DisplayableText.Progress.SavingMod,
-        [ModEditProgressKind.AddTag] = DisplayableText.Progress.AddingTag,
         [ModEditProgressKind.Delete] = DisplayableText.Progress.DeletingMods,
         [ModExportProgressKind.Export] = DisplayableText.Progress.ExportingMods
     };

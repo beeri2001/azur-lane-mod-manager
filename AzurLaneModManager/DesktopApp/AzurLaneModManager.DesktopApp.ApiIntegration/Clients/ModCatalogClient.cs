@@ -3,6 +3,7 @@ using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
@@ -57,14 +58,31 @@ public sealed class ModCatalogClient
     public Task<byte[]> GetPreviewAsync(Uri previewUri, CancellationToken cancellationToken) =>
         _httpClient.GetByteArrayAsync(previewUri, cancellationToken);
 
+    /// <summary>
+    /// Write the image file at <paramref name="imageUri"/>, an address from <see cref="GetPreviewUri"/> or <see cref="GetCardImageUri"/>, to <paramref name="destination"/>.
+    /// Returns the image's content type as the mod server sent it ("image/png"), or null when it sent none.
+    /// </summary>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or answered with an error.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or <paramref name="cancellationToken"/> was cancelled.</exception>
+    /// <exception cref="IOException">Writing to <paramref name="destination"/> failed.</exception>
+    public async Task<string?> DownloadImageAsync(Uri imageUri, Stream destination, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _httpClient.GetAsync(imageUri, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        await response.Content.CopyToAsync(destination, cancellationToken);
+
+        return response.Content.Headers.ContentType?.MediaType;
+    }
+
     public static class Factory
     {
         private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
         /// <summary>
         /// A client for a mod server on this PC or the local network: without the system's proxy, as the identity check.
+        /// A request that cannot connect to the found mod server loses it, so the app searches again (<see cref="ApiConnectionLossHandler"/>).
         /// </summary>
-        public static ModCatalogClient ForLocalNetwork() =>
-            new ModCatalogClient(new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout });
+        public static ModCatalogClient ForLocalNetwork(ApiSearchState searchState, IEventBus eventBus) =>
+            new ModCatalogClient(new HttpClient(new ApiConnectionLossHandler(searchState, eventBus, new SocketsHttpHandler { UseProxy = false })) { Timeout = RequestTimeout });
     }
 }

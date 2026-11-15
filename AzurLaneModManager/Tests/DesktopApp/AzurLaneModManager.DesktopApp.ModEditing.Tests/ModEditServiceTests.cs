@@ -32,7 +32,7 @@ public sealed class ModEditServiceTests
         Mod mod = await TestMod.Factory.Create("Old name").UploadAndCommitAsync(host);
         EditedModDetails details = new EditedModDetails(mod);
         details.Name = "New name";
-        details.Tags.Add("edited");
+        details.Authors.Add("Editor");
 
         ModEditResult result = await service.SaveAsync(CreateApi(host), details);
         Mod catalogMod = Assert.Single(await host.GetModsAsync());
@@ -53,7 +53,7 @@ public sealed class ModEditServiceTests
         Assert.Equal(ModEditOutcome.Saved, result.Outcome);
         Assert.Equal("New name", result.EditedMod?.Name);
         Assert.Equal("New name", catalogMod.Name);
-        Assert.Contains("edited", catalogMod.Tags);
+        Assert.Contains("Editor", catalogMod.Authors);
         Assert.Equal(mod.Revision + 1, catalogMod.Revision);
         Assert.Equal(uploadedFiles, savedFiles);
         Assert.Equal("New name", Assert.Single(published).Mod.Name);
@@ -408,65 +408,6 @@ public sealed class ModEditServiceTests
         ModDeleteOutcome outcome = await service.DeleteAsync(CreateApi(host), Guid.NewGuid());
 
         Assert.Equal(ModDeleteOutcome.Deleted, outcome);
-    }
-
-    [Fact]
-    public async Task AddsATagToSeveralModsAndLeavesOnesThatHaveIt()
-    {
-        using TemporaryDirectory directory = new TemporaryDirectory();
-        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        EventBus eventBus = new EventBus(null, exception => throw exception);
-        List<ModsEdited> published = [];
-        List<ProgressChanged> progress = [];
-        using IDisposable subscription = eventBus.Subscribe<ModsEdited>(published.Add);
-        using IDisposable progressSubscription = eventBus.Subscribe<ProgressChanged>(progress.Add);
-        ModEditService service = CreateService(host, eventBus);
-        Mod first = await TestMod.Factory.Create("First").UploadAndCommitAsync(host);
-        Mod second = await TestMod.Factory.Create("Second").UploadAndCommitAsync(host);
-        EditedModDetails tagged = new EditedModDetails(await TestMod.Factory.Create("Tagged already").UploadAndCommitAsync(host));
-        tagged.Tags.Add("Favourite");
-        ModEditResult taggedResult = await service.SaveAsync(CreateApi(host), tagged);
-
-        ModBatchResult result = await service.AddTagAsync(CreateApi(host), [first, second, taggedResult.EditedMod!], " favourite ");
-        IReadOnlyList<Mod> catalogMods = await host.GetModsAsync();
-
-        IEnumerable<string> editedNameQuery =
-            from mod in Assert.Single(published).Mods
-            orderby mod.Name
-            select mod.Name;
-
-        List<string> editedNames = editedNameQuery.ToList();
-
-        Assert.Equal(3, result.DoneCount);
-        Assert.Equal(0, result.FailedCount);
-        Assert.Contains("favourite", Assert.Single(catalogMods, mod => mod.Id == first.Id).Tags);
-        Assert.Contains("favourite", Assert.Single(catalogMods, mod => mod.Id == second.Id).Tags);
-        Mod taggedMod = Assert.Single(catalogMods, mod => mod.Id == taggedResult.EditedMod!.Id);
-        Assert.Equal(taggedResult.EditedMod!.Revision, taggedMod.Revision);
-        Assert.Equal(["First", "Second"], editedNames);
-        ProgressSnapshot finalProgress = Assert.Single(progress, change => change.HasEnded).FinalSnapshot!;
-        Assert.Equal(ModEditProgressKind.AddTag, finalProgress.Kind);
-        Assert.Equal(3, finalProgress.TotalCount);
-    }
-
-    [Fact]
-    public async Task AModThatCannotBeTaggedDoesNotStopTheOthers()
-    {
-        using TemporaryDirectory directory = new TemporaryDirectory();
-        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
-        Mod busy = await TestMod.Factory.Create("Edited elsewhere").UploadAndCommitAsync(host);
-        Mod free = await TestMod.Factory.Create("Free").UploadAndCommitAsync(host);
-        ModEditClient otherClient = new ModEditClient(new ApiRequestSender(host.Client));
-        await otherClient.StartAsync(CreateApi(host), busy.Id, new EditedModDetails(busy).ToEditStart(), TestContext.Current.CancellationToken);
-
-        ModBatchResult result = await service.AddTagAsync(CreateApi(host), [busy, free], "tagged");
-        IReadOnlyList<Mod> catalogMods = await host.GetModsAsync();
-
-        Assert.Equal(1, result.DoneCount);
-        Assert.Equal(1, result.FailedCount);
-        Assert.DoesNotContain("tagged", Assert.Single(catalogMods, mod => mod.Id == busy.Id).Tags);
-        Assert.Contains("tagged", Assert.Single(catalogMods, mod => mod.Id == free.Id).Tags);
     }
 
     [Fact]

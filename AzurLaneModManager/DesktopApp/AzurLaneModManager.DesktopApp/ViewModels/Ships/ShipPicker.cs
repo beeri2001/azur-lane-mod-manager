@@ -3,7 +3,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.Ships;
@@ -13,7 +13,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Ships;
 ///  inside it for a mod of one ship, <see cref="IsSingleShip"/>), and under the search box the ships found for what is typed, which are chosen by tapping them or
 ///  with the keyboard (Enter in the search box chooses the first).
 /// A choice follows <see cref="ModShipChooser"/>: it replaces a skin's ship and adds to any other mod's.
-/// Every change raises <see cref="Changed"/>; the owner takes <see cref="ShipIds"/> then.
+/// Every change raises <see cref="Changed"/>; the owner takes <see cref="ShipOrCharacterIds"/> then.
 /// </summary>
 public sealed class ShipPicker : ObservableObject
 {
@@ -21,11 +21,11 @@ public sealed class ShipPicker : ObservableObject
     private const int ChoiceCount = 8;
 
     private readonly ModShipChooser _shipChooser;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ICommand _chooseCommand;
     private readonly ICommand _removeCommand;
-    private ShipIndex _ships;
-    private List<int> _shipIds = [];
+    private ShipAndCharacterIndex _index;
+    private List<int> _shipOrCharacterIds = [];
     private string _category = string.Empty;
     private string _searchText = string.Empty;
     private IReadOnlyList<ShipChip> _chosenShips = [];
@@ -38,9 +38,9 @@ public sealed class ShipPicker : ObservableObject
     public event EventHandler? Changed;
 
     /// <summary>
-    /// The mod's ships, as the picker has them now.
+    /// The mod's ships or characters, as the picker has them now.
     /// </summary>
-    public IReadOnlyList<int> ShipIds => _shipIds;
+    public IReadOnlyList<int> ShipOrCharacterIds => _shipOrCharacterIds;
 
     /// <summary>
     /// Whether the mod can have one ship only, which a choice replaces (a skin): its ship shows inside the search field.
@@ -98,11 +98,11 @@ public sealed class ShipPicker : ObservableObject
     /// </summary>
     public ICommand ChooseFirstCommand { get; }
 
-    public ShipPicker(ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, ShipIndex ships, IErrorReporter errorReporter)
+    public ShipPicker(ModShipChooser shipChooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ShipAndCharacterIndex index, IErrorReporter errorReporter)
     {
         _shipChooser = shipChooser;
-        _shipNameFormatter = shipNameFormatter;
-        _ships = ships;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
+        _index = index;
 
         _chooseCommand = new RelayCommand(Choose, null, errorReporter, DisplayableText.Actions.ModDetails.ChooseShip);
         _removeCommand = new RelayCommand(Remove, null, errorReporter, DisplayableText.Actions.ModDetails.RemoveShip);
@@ -110,11 +110,11 @@ public sealed class ShipPicker : ObservableObject
     }
 
     /// <summary>
-    /// Show the ships <paramref name="shipIds"/> of a mod of <paramref name="category"/>; what is typed is cleared.
+    /// Show the ships or characters <paramref name="shipOrCharacterIds"/> of a mod of <paramref name="category"/>; what is typed is cleared.
     /// </summary>
-    public void Show(IReadOnlyList<int> shipIds, string category)
+    public void Show(IReadOnlyList<int> shipOrCharacterIds, string category)
     {
-        _shipIds = shipIds.ToList();
+        _shipOrCharacterIds = shipOrCharacterIds.ToList();
         _category = category;
         _searchText = string.Empty;
         OnPropertyChanged(nameof(SearchText));
@@ -122,19 +122,19 @@ public sealed class ShipPicker : ObservableObject
         OnPropertyChanged(nameof(HasSeveralShips));
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(SearchPlaceholder));
-        ShowShips(_ships);
+        ShowShips(_index);
     }
 
     /// <summary>
-    /// Name the ships as <paramref name="ships"/> has them, and search in them from now on.
+    /// Name the ships as <paramref name="index"/> has them (a character too), and search in its ships from now on.
     /// </summary>
-    public void ShowShips(ShipIndex ships)
+    public void ShowShips(ShipAndCharacterIndex index)
     {
-        _ships = ships;
+        _index = index;
 
         IEnumerable<ShipChip> query =
-            from shipId in _shipIds
-            select new ShipChip(shipId, _shipNameFormatter.FormatName(shipId, ships), _removeCommand);
+            from shipId in _shipOrCharacterIds
+            select new ShipChip(shipId, _shipOrCharacterNameFormatter.FormatName(shipId, index), _removeCommand);
 
         ChosenShips = query.ToList();
         ShowChoices();
@@ -143,11 +143,11 @@ public sealed class ShipPicker : ObservableObject
     private void ShowChoices()
     {
         IEnumerable<ShipChip> query =
-            from ship in _shipChooser.FindChoices(_ships, _searchText, _shipIds, ChoiceCount)
-            select new ShipChip(ship.Id, _shipNameFormatter.FormatName(ship.Id, _ships), _chooseCommand);
+            from ship in _shipChooser.FindChoices(_index.Ships, _searchText, _shipOrCharacterIds, ChoiceCount)
+            select new ShipChip(ship.Id, _shipOrCharacterNameFormatter.FormatName(ship.Id, _index), _chooseCommand);
 
         Choices = query.ToList();
-        HasNoChoice = _choices.Count == 0 && !string.IsNullOrWhiteSpace(_searchText) && _ships.Search(_searchText).Count == 0;
+        HasNoChoice = _choices.Count == 0 && !string.IsNullOrWhiteSpace(_searchText) && _index.Ships.Search(_searchText).Count == 0;
     }
 
     private void Choose(object? parameter)
@@ -155,10 +155,10 @@ public sealed class ShipPicker : ObservableObject
         if (parameter is not ShipChip chip)
             return;
 
-        _shipIds = _shipChooser.Choose(_shipIds, chip.ShipId, _category);
+        _shipOrCharacterIds = _shipChooser.Choose(_shipOrCharacterIds, chip.ShipId, _category);
         _searchText = string.Empty;
         OnPropertyChanged(nameof(SearchText));
-        ShowShips(_ships);
+        ShowShips(_index);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -173,8 +173,8 @@ public sealed class ShipPicker : ObservableObject
         if (parameter is not ShipChip chip)
             return;
 
-        _shipIds.Remove(chip.ShipId);
-        ShowShips(_ships);
+        _shipOrCharacterIds.Remove(chip.ShipId);
+        ShowShips(_index);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

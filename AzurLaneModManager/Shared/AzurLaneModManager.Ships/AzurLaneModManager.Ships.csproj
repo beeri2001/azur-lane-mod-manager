@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.FetchableResources.Reading\AzurLaneModManager.FetchableResources.Reading.csproj" />
   </ItemGroup>
 
 </Project>

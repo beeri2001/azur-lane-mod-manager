@@ -22,10 +22,12 @@ sidebar (`SidebarPage`) as a fixed 240-wide pane on the left (Windows' fold-away
 Home, Mod library, Import, Settings); each is a `NavigationPage` of its own, so a section keeps its pages while another
 one shows, and choosing the section that shows already goes back to its first page. The shared `NavigationService`
 pushes onto the section that shows, so the sidebar stays. Home (`HomePage`, `HomeViewModel`) has the design's layout:
-four status cards (mod server, unfinished uploads, library storage, and since 2026-10-21 updates, whose
+three status cards (mod server, unfinished uploads, and since 2026-10-21 updates, whose
 `UpdateCardViewModel` the settings show too; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
-counts the mod server's drafts (step 3, part 5), and the storage's card says it comes in a later version. The library and the settings are below; the import (step 3 of "The order to build it in")
+counts the mod server's drafts (step 3, part 5). A fourth card, library storage, only ever said it would come in a
+later version; it was taken off on 2026-11-14 (user: not needed at all times), see
+[Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
 details' fields at their smallest width still fit side by side.
@@ -50,7 +52,8 @@ the settings page that asks for it is the next part), overtakes a search that ru
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
 (`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with the update check's notice:
 "Update recommended", or that the ship and skin lists can no longer be updated) or not found;
-clicking it searches again when it was not found or is another version, and otherwise opens the settings. The mDNS
+clicking it searches again when it was not found or is another version, and otherwise opens the settings, which check
+the connection (see "A mod server that went away" below). The mDNS
 browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
 the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);
 otherwise the search ends as `ApiDiscoveryState.OtherVersion`, the card is red with "Version mismatch" (app and mod
@@ -74,7 +77,8 @@ own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `M
 build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
 `%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
 has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`, and
-`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, and `LogDirectory`, for
+`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, `CardImagesDirectory`,
+for the library cards' pictures in `card-images`, and `LogDirectory`, for
 the error log's `logs`; names the Api's settings do not use). The error log has one file a day (`errors-<date>.log`)
 with every failure the app reports, and the files of the days before the last two weeks are deleted at the start. It
 also gets every exception nothing handled (WinUI's, the app domain's and an unobserved task's), written before the app
@@ -101,15 +105,17 @@ in the smallest window, four in the design's; at 140 the fixed-height text made 
 "Styling"), without the install state; the preview is square in both apps (`ModCard.PreviewHeightPerWidth`), so a preview
 position saved later looks the same everywhere. `ModCatalogClient` (in `ApiIntegration`, not through the system's proxy)
 reads the catalog (`GET /mods`) each time the page shows and when the search for the mod server ends, keeping a card per
-mod as the phone does; a preview is shown straight from the mod server (the card image, `GET /mods/{id}/card-image`,
-when the mod has one since step 5, otherwise `GET /mods/{id}/preview`; with the mod's revision in the address so a
-changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
-once it was filtered out and shown again). While the mod server is looked for, the cards that show stay (or the library
+mod as the phone does; a card's picture (the card image, `GET /mods/{id}/card-image`, when the mod has one since
+step 5, otherwise `GET /mods/{id}/preview`) is downloaded once per revision into `card-images` in the data directory
+(setting `CardImagesDirectory`, `CardImageCache` in `ApiIntegration`) and shown from that file; a new card shows its
+letter until the file is there. Pictures of older revisions and of mods no longer in the library are deleted after each
+load. Shown straight from the mod server, a card whose view was built again (filtering, coming back from a mod)
+downloaded its image again, and a download cut off left it empty (2026-11-15). While the mod server is looked for, the cards that show stay (or the library
 says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed
 band was its look, not its layout): a dark page whatever the theme, the whole preview on the left with the name and the
-summary over its darkened bottom, and the ship, type, subtype, authors, description, source, tags and game files in the
+summary over its darkened bottom, and the ship, type, subtype, authors, description, source and game files in the
 phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card shows the
 crop saved in the preview editor and the details the whole image with a zoom of its own. As on the phone, the image is
 as tall as the page in a frame as wide as its shape makes that, within a band of the page's width: here from the left
@@ -127,6 +133,31 @@ the saved address (`SavedApiAddress`), and the state of a search (`ApiSearchStat
 stands, the Api it found, each change published in order and outside its lock). The rest stays per app: the phone's
 Android search and subnet scan; the desktop's mDNS browser, this PC and start of the shipped Api; and how each app shows
 the state on its card.
+
+**A mod server that went away (2026-11-15),** for example one restarted on another port from the tray, is noticed in
+two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
+
+- A request that cannot connect to the found Api at all (refused, or its name no longer resolves) goes through
+  `ApiConnectionLossHandler`, which sits under the apps' clients for the Api (the desktop's `ModCatalogClient` and
+  `ApiRequestSender`, the phone's sync `HttpClient`, which uses the managed `SocketsHttpHandler` for this, as Android's
+  own handler does not say what failed). It loses the Api (`ApiSearchState.TryReportLost`: not found) and publishes
+  `ApiConnectionLost` once, however many requests failed; the apps search again on it (the desktop's
+  `ModServerSearch`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
+  was made and a cancelled request lose nothing. The request still fails for its page, which says so as before.
+- The settings check the found Api each time they show (`IApiDiscovery.CheckConnectionAsync`, `ApiConnectionCheck`): the
+  identity question, with the search's timeout of three seconds (one second was tried; a busy mod server or a phone
+  saving power on Wi-Fi could miss it and be searched for for nothing). When it does not answer like the Api, it is
+  lost the same way. A
+  check that takes longer than 100 ms says so (`ApiConnectionCheckChanged`), and the mod server cards show "Checking
+  connection…" until it ends; one answered sooner says nothing, so the card does not flicker. Windows takes about two
+  seconds to give up on a port where nothing listens, also on this PC, so the state shows on the desktop; on MuMu the
+  refusal comes within the 100 ms and the card goes straight to searching. The desktop settings read the library's
+  maintenance after the check, and the maintenance reads again once the mod server is found, so it shows neither a
+  failure nor "not connected" of before.
+
+Checked on the desktop app (the tray restarted on another port: checking, searching, connected on the new port, through
+mDNS) and on MuMu (connected at a typed address, the mod server moved: a sync or the settings lost it, the search found
+it again through the subnet scan and the sync ran).
 
 **Known limit:** the desktop app looks for its own Api at the default port. When the Api's port is changed
 (`Api:Port`), the shipped Api is started but only found through mDNS; without mDNS every search waits for it and ends as
@@ -186,10 +217,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 3. **Library** (decided 2026-10-16: "Style the mod library like in the app"): the catalog as a grid of cards in the
    phone's style (square preview, name, subtitle), without an install state; the same search and type and subtype
    filters; a mod's details open as a page of their own, as on the phone. **Several mods can be selected at once**
-   (decided 2026-10-16), to delete, tag or export them together. A click on a card opens its details; Ctrl+click
+   (decided 2026-10-16), to delete or export them together. A click on a card opens its details; Ctrl+click
    selects or deselects a card and Shift+click selects a range, as in Windows Explorer (user, 2026-10-16). How a
    selected card looks (its outline) is tried out in a couple of versions when the selection is built.
-4. **Mod details and editing.** Everything the catalog knows (name, category and subcategory, ship, tags, description,
+4. **Mod details and editing.** Everything the catalog knows (name, category and subcategory, ship, description,
    authors, source), its game files and its preview, editable, with the same validation as the import review (a unique
    name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists). When the mod server runs on the
    same PC, a button next to the files' title opens the mod's directory in the library in Explorer (since 2026-11-09).
@@ -304,6 +335,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       Changed 2026-10-28 (user): a mod with a found preview shows the loading spinner too, until its small picture is
       made; before, its picture stayed empty meanwhile, which for a large preview took long while previews were
       extracted.
+      Added 2026-11-15 (user): a click on the mod's picture shows its whole preview fitted over the dimmed page, read
+      from the preview's file only then; a click anywhere or Escape closes it. Only a preview with its small picture
+      opens (one Windows cannot read shows nothing). The library's details page does not get it: it shows the preview
+      large already, placed as the preview editor sets it
+      ([import-review-large-preview.md](Backlog/import-review-large-preview.md)).
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
       Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the
@@ -377,7 +413,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       that fails again keeps its proposal, so its failed upload is updated in its place) and removes them one failed
       upload at a time. The
       importer's `ProposedMod` and `ProposedFile` got an `Id` for this, and `ProposedMod` a private constructor EF Core
-      uses. The import's start lists them under "Not uploaded", each with why and a Forget button; "Review" opens the
+      uses. The import's start lists them under "Not imported", each with why and a Forget button; "Review" opens the
       review with them as they were reviewed (`ReviewedMod.Factory.Restore` keeps a chosen category when it places the
       files again), each mod's details saying why its last upload failed. The drafts they left on the mod server were
       dropped first at the time; since step 7, part 8, they are kept and the next upload goes on with them. A mod
@@ -510,6 +546,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       so its rounded edge shows no light line. Delete has Lucide's `trash-2`, the only bin in the font. Checked in the
       Windows Sandbox against its own Api: Ctrl+click, Shift+click, a click while selecting, a tag added with Add and
       with Enter, and two mods deleted after asking (gone from the catalog and their directories).
+      Since 2026-11-14 mods have no tags (user): the bar's Add tag, `AddTagAsync` and `ModsEdited` are gone, and so are
+      the tags on the details page.
       Added 2026-10-20 (user: hold to start selecting, as on a phone; the gestures bound to the view model's commands,
       not handled in the page's code-behind): holding a card down for half a second selects it. The app has two
       gestures of its own, used in XAML like MAUI's (`DesktopApp.Gestures`): `ClickGestureRecognizer` runs `Command`,

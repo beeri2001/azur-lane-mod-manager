@@ -19,7 +19,7 @@ public sealed class PlanTests
             .Bundle("Pack A/Amagi Mod/live2d/tiancheng_cv_2")
             .Bundle("Pack B/Amagi Mod/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -34,7 +34,7 @@ public sealed class PlanTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder();
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Empty(plan.Mods);
         Assert.Empty(plan.Issues);
@@ -49,7 +49,7 @@ public sealed class PlanTests
         Assert.Throws<DirectoryNotFoundException>(PlanMissingPath);
 
         void PlanMissingPath() =>
-            planner.Plan(tree.GetFullPath("Missing/Deeper"), TestShips.Index, null, TestContext.Current.CancellationToken);
+            planner.Plan(tree.GetFullPath("Missing/Deeper"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class PlanTests
         Assert.Throws<FileNotFoundException>(PlanMissingPath);
 
         void PlanMissingPath() =>
-            planner.Plan(tree.GetFullPath("missing"), TestShips.Index, null, TestContext.Current.CancellationToken);
+            planner.Plan(tree.GetFullPath("missing"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class PlanTests
         Assert.ThrowsAny<OperationCanceledException>(PlanCancelled);
 
         void PlanCancelled() =>
-            planner.Plan(tree.RootPath, TestShips.Index, null, cancellation.Token);
+            planner.Plan(tree.RootPath, TestShipsAndCharacters.Index, null, cancellation.Token);
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class PlanTests
         Assert.Throws<ArgumentException>(PlanWithoutShips);
 
         void PlanWithoutShips() =>
-            planner.Plan(tree.RootPath, new ShipIndex([]), null, TestContext.Current.CancellationToken);
+            planner.Plan(tree.RootPath, TestShipsAndCharacters.WithShips(new ShipIndex([])), null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class PlanTests
         using DirectoryTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
         List<string> before = TakeSnapshot(tree);
 
-        new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         List<string> after = TakeSnapshot(tree);
         Assert.Equal(before, after);
@@ -108,7 +108,7 @@ public sealed class PlanTests
             Name = "Amagi Mod",
             Category = "skin",
             SubCategory = "live2d",
-            ShipIds = [TestShips.AmagiCv],
+            ShipOrCharacterIds = [TestShips.AmagiCv],
             Layout = ModLayout.ModDirectory,
             Source = source,
             ManualReviewReasons = [ManualReviewReason.NameNotUnique],

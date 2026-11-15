@@ -1,7 +1,7 @@
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.Ui.ViewModels;
@@ -20,7 +20,8 @@ public sealed class ModCard : ObservableObject, INamedListItem
     public const double PreviewHeightPerWidth = 1.0;
 
     private readonly ModSearch _modSearch;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
+    private readonly ModCategoryNamer _categoryNamer;
     private string _name = string.Empty;
     private string _category = string.Empty;
     private string? _subCategory;
@@ -134,19 +135,21 @@ public sealed class ModCard : ObservableObject, INamedListItem
         set => SetProperty(ref _isSelected, value);
     }
 
-    public ModCard(Mod mod, ShipIndex ships, ModSearch modSearch, ShipNameFormatter shipNameFormatter)
+    public ModCard(Mod mod, ShipAndCharacterIndex index, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer)
     {
         Mod = mod;
         _modSearch = modSearch;
-        _shipNameFormatter = shipNameFormatter;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
+        _categoryNamer = categoryNamer;
 
-        Update(mod, ships);
+        Update(mod, index);
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again), with its ships' names as <paramref name="ships"/> has them; also when only the ships changed.
+    /// Show the mod as it is now (the same mod, read again), with its ships' names as <paramref name="index"/> has them; also when only the ships or characters
+    ///  changed.
     /// </summary>
-    public void Update(Mod mod, ShipIndex ships)
+    public void Update(Mod mod, ShipAndCharacterIndex index)
     {
         Mod = mod;
         Name = mod.Name;
@@ -155,9 +158,9 @@ public sealed class ModCard : ObservableObject, INamedListItem
         Initial = mod.Name.Length > 0 ? mod.Name[..1].ToUpperInvariant() : DisplayableText.Mod.UnknownInitial;
         // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name, so a mod always gets the same one.
         PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
-        Subtitle = DescribeMod(mod, ships);
+        Subtitle = DescribeMod(mod, index);
         SubTypeTint = AppColors.SubTypeTintFor(mod.SubCategory);
-        SearchText = _modSearch.BuildSearchText(mod, ships);
+        SearchText = _modSearch.BuildSearchText(mod, index);
     }
 
     /// <summary>
@@ -166,10 +169,10 @@ public sealed class ModCard : ObservableObject, INamedListItem
     public void ShowPreview(ImageSource? preview) =>
         Preview = preview;
 
-    private string DescribeMod(Mod mod, ShipIndex ships)
+    private string DescribeMod(Mod mod, ShipAndCharacterIndex index)
     {
-        string kind = string.IsNullOrEmpty(mod.SubCategory) ? mod.Category : mod.SubCategory;
-        string subject = mod.ShipIds.Count == 0 ? kind : DisplayableText.Mod.Subject(_shipNameFormatter.FormatNames(mod.ShipIds, ships), kind);
+        string kind = string.IsNullOrEmpty(mod.SubCategory) ? _categoryNamer.NameCategory(mod.Category) : _categoryNamer.NameSubCategory(mod.SubCategory);
+        string subject = mod.ShipOrCharacterIds.Count == 0 ? kind : DisplayableText.Mod.Subject(_shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds, index), kind);
 
         return DisplayableText.Mod.CardSubtitle(subject, DisplayableText.Mod.FileCount(mod.Files.Count));
     }

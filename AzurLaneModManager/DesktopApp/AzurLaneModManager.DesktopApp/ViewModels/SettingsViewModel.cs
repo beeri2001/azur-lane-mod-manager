@@ -136,11 +136,14 @@ public sealed class SettingsViewModel : ViewModelBase
         Refresh();
     }
 
-    private Task AppearAsync()
+    // The connection is checked each time, so a mod server that went away (or moved to another port) is searched for again while the page shows it.
+    // The maintenance reads after the check, so it does not ask a mod server that is gone; it reads again once the search finds one.
+    private async Task AppearAsync()
     {
         Refresh();
 
-        return Maintenance.LoadAsync();
+        await _discovery.CheckConnectionAsync();
+        await Maintenance.LoadAsync();
     }
 
     private void Refresh()
@@ -174,9 +177,18 @@ public sealed class SettingsViewModel : ViewModelBase
         if (address is null)
             return;
 
-        if (await _discovery.UseAddressAsync(address))
+        // An empty address goes back to searching automatically.
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            await _discovery.ForgetAddressAsync();
             ShowServerAddress();
-        else
+            return;
+        }
+
+        ServerAddressDetail = DisplayableText.Settings.Connecting(address.Trim());
+        bool isUsed = await _discovery.UseAddressAsync(address);
+        ShowServerAddress();
+        if (!isUsed)
             await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
     }
 
