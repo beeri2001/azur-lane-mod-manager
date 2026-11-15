@@ -60,7 +60,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         [ModDetailsField.Description] = DisplayableText.ModEditing.FieldDescription,
         [ModDetailsField.Authors] = DisplayableText.ModEditing.FieldAuthors,
         [ModDetailsField.Source] = DisplayableText.ModEditing.FieldSource,
-        [ModDetailsField.Tags] = DisplayableText.ModEditing.FieldTags,
         [ModDetailsField.Files] = DisplayableText.ModEditing.FieldFiles,
         [ModDetailsField.Preview] = DisplayableText.ModEditing.FieldPreview,
         [ModDetailsField.UnusedFiles] = DisplayableText.ModEditing.FieldUnusedFiles
@@ -117,8 +116,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     // A cancelled one is not disposed, since a request that was given its token may still hold it.
     private CancellationTokenSource _showCancellation = new CancellationTokenSource();
     private string _summary = string.Empty;
-    private IReadOnlyList<string> _tags = [];
-    private string _newTag = string.Empty;
     private HashSet<string> _takenNames = [];
     private string? _takenNamesNote;
     private bool _isModDirectoryOnThisPc;
@@ -204,21 +201,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public bool IsAnimated => _details is not null && ModConstants.AnimatedCategories.Contains(_details.Category);
 
-    public IReadOnlyList<string> Tags
-    {
-        get => _tags;
-        private set => SetProperty(ref _tags, value);
-    }
-
-    /// <summary>
-    /// The tag being typed, added with <see cref="AddTagCommand"/>.
-    /// </summary>
-    public string NewTag
-    {
-        get => _newTag;
-        set => SetProperty(ref _newTag, value);
-    }
-
     /// <summary>
     /// Why the names taken on the mod server are not checked (not connected, or they could not be read); null when they are.
     /// </summary>
@@ -264,7 +246,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool HasChanges => _changes.Count > 0;
 
     /// <summary>
-    /// "Unsaved changes: description, tags", or why the last save did not get through.
+    /// "Unsaved changes: description, authors", or why the last save did not get through.
     /// </summary>
     public string ChangesText => _saveFailure ?? DisplayableText.ModEditing.Changes(DescribeChanges());
 
@@ -386,13 +368,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand CheckShipListCommand { get; }
 
-    public ICommand AddTagCommand { get; }
-
-    /// <summary>
-    /// Remove the tag it is given.
-    /// </summary>
-    public ICommand RemoveTagCommand { get; }
-
     /// <summary>
     /// Choose files or a directory's files to add, with Windows' picker.
     /// </summary>
@@ -466,8 +441,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _discardCommand = CreateCommand(DisplayableText.Actions.ModDetails.DiscardChanges, Discard, () => IsEditable);
         _deleteCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Delete, DeleteAsync, () => IsEditable);
         CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, fetchableResourceVersionService.CheckAsync);
-        AddTagCommand = CreateCommand(DisplayableText.Actions.ModDetails.AddTag, AddTag);
-        RemoveTagCommand = CreateCommand<string>(DisplayableText.Actions.ModDetails.RemoveTag, RemoveTag);
         ChooseNewFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseFilesToAdd, ChooseNewFilesAsync);
         RemoveFileCommand = CreateCommand<GameFileRow>(DisplayableText.Actions.ModDetails.RemoveFile, RemoveFile);
         ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
@@ -580,7 +553,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _details = new EditedModDetails(mod);
         Preview.Show(_details);
         _saveFailure = null;
-        NewTag = string.Empty;
         ShowSummary(mod);
         ShowDetails();
     }
@@ -600,7 +572,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(Authors));
         OnPropertyChanged(nameof(Source));
-        Tags = _details?.Tags.ToList() ?? [];
         ShowKind();
         ShowFiles();
         ShowUnusedFiles();
@@ -882,31 +853,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     // Whether the page still edits these details after something was awaited: the same mod, not discarded or saved, and no save or delete started meanwhile.
     private bool IsStillEditing(EditedModDetails details) =>
         ReferenceEquals(_details, details) && IsEditable;
-
-    // A tag the mod has already, in any letter case, is not added again.
-    private void AddTag()
-    {
-        string tag = NewTag.Trim();
-        if (_details is null || tag.Length == 0)
-            return;
-
-        if (!_details.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
-            _details.Tags.Add(tag);
-
-        NewTag = string.Empty;
-        Tags = _details.Tags.ToList();
-        CheckDetails();
-    }
-
-    private void RemoveTag(string tag)
-    {
-        if (_details is null)
-            return;
-
-        _details.Tags.Remove(tag);
-        Tags = _details.Tags.ToList();
-        CheckDetails();
-    }
 
     private async Task ChooseNewFilesAsync()
     {

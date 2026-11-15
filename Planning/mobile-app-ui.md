@@ -70,7 +70,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    again), and cards show the mod's real preview image once it is on the phone (the letter placeholder until then, and
    for mods without a preview). Not built then: tapping into a mod (it opens the mod details page since the UI redesign, 2026-10-13); still not built: a refresh on the library page itself.
    **Filters (built 2026-09-25, user's request):** a search box (broad since 2026-09-26: every word typed must appear
-   somewhere in the mod's name, ship, category, subcategory, description, authors, tags or file names; case, accents and
+   somewhere in the mod's name, ship, category, subcategory, description, authors or file names; case, accents and
    word order do not matter, and there is no ranking, see `ModSearch` in Mods) plus a State, a Type and a Subtype filter (Subtype: static, dynamic, live2d; added
    2026-09-25 so skins can be filtered by how they are animated). They apply live as they change, with no filter
    button. The State options are generated from the `ModListStatus` enum, without "Installing" and "Uninstalling"
@@ -122,7 +122,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    nothing shifts while it opens and closes) with a round back button; over it the name, a line with the
    ship, the type and the number of files, the state with an **Install** / **Uninstall** button (the page can now
    install and uninstall a mod too), a tinted card for what stopped an install with "Replace ... and install" inside
-   it, "About", and a card with the authors, the tags and the files (closed to "N game files", a tap shows the list).
+   it, "About", and a card with the authors and the files (closed to "N game files", a tap shows the list).
    Portrait puts all of it at the bottom of the page under the image; landscape puts the head in the image's
    bottom-left corner and the cards on the right. The page looks the same in the light and the dark theme. What a
    card tap and the page's buttons do is in one place, `ModInstallActions`.

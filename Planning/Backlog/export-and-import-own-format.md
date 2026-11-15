@@ -11,7 +11,7 @@
 ## What
 
 The suite gets a feature to export mods from the library and import them again, in its own format, so a mod keeps
-everything it has in the catalog (description, authors, source, category, tags, ship, preview) and not only what a
+everything it has in the catalog (description, authors, source, category, ship, preview) and not only what a
 directory name can say.
 
 An exported mod will probably be a directory with the game directories and the preview, plus a metadata file. That
@@ -43,7 +43,6 @@ this file next to them, JSON with the web's camelCase names, indented:
   "category": "skin",
   "subCategory": "live2d",
   "shipIds": [20212],
-  "tags": ["royal navy"],
   "files": [
     { "targetPath": "AssetBundles/live2d/beierfasite_2", "contentHash": "<sha-256>", "contentLength": 1452340 }
   ],
@@ -65,6 +64,8 @@ which checks them as any proposed mod's. A null where a list or a text belongs i
 is dropped. The game paths come back as the catalog writes them (`AssetBundles/live2d/x`, also when the file says
 `live2d\x`), so one game file written two ways is found as listed twice, and the hashes in lowercase. The property
 names must be written exactly; names and other text in any script are written as they are, not as `\u` escapes.
+A file written while mods had tags (until 2026-11-14) still lists `"tags"`; the reader leaves them out, as it does any
+property it does not know, and the format stays version 1.
 
 ## The importer
 

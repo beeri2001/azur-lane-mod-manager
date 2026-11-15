@@ -40,8 +40,6 @@ public sealed class EditedModDetails
 
     public string Source { get; set; }
 
-    public List<string> Tags { get; set; }
-
     /// <summary>
     /// The files the mod will have, in the order of the mod's, then the gained files in the order they were added.
     /// </summary>
@@ -75,7 +73,6 @@ public sealed class EditedModDetails
         Description = mod.Description;
         Authors = mod.Authors.ToList();
         Source = mod.Source ?? string.Empty;
-        Tags = mod.Tags.ToList();
         PreviewChange = ModPreviewChange.Keep;
 
         IEnumerable<EditedModFile> fileQuery =
@@ -278,9 +275,6 @@ public sealed class EditedModDetails
         if (OrNull(Source) != OrNull(Mod.Source))
             changes.Add(ModDetailsField.Source);
 
-        if (!Tags.SequenceEqual(Mod.Tags))
-            changes.Add(ModDetailsField.Tags);
-
         if (_files.Count != Mod.Files.Count || _files.Any(file => file.IsAdded || file.IsReplaced))
             changes.Add(ModDetailsField.Files);
 
@@ -335,7 +329,6 @@ public sealed class EditedModDetails
             Category = Category,
             SubCategory = OrNull(SubCategory),
             ShipIds = ShipIds.ToList(),
-            Tags = Tags.ToList(),
             KeptFilePaths = keptPaths,
             UploadedFilePaths = uploadedPaths,
             RemovedUnusedFilePaths = removedUnusedPaths,

@@ -5,7 +5,7 @@ public static partial class DisplayableText
     /// <summary>
     /// The desktop app's mod library and a mod's details.
     /// The search and the filters say what the phone's say (<see cref="ModList"/>).
-    /// With mods selected, a bar adds a tag to them or deletes them.
+    /// With mods selected, a bar exports or deletes them.
     /// </summary>
     public static class DesktopLibrary
     {
@@ -30,22 +30,16 @@ public static partial class DisplayableText
         public const string Description = "Description";
         public const string Authors = "Authors";
         public const string Source = "Source";
-        public const string Tags = "Tags";
 
         /// <summary>
         /// What an empty field shows.
         /// </summary>
         public const string None = "None";
 
-        public const string AddTag = "Add tag";
-        public const string TagPlaceholder = "Tag";
-        public const string Add = "Add";
-        public const string Cancel = "Cancel";
         public const string Delete = "Delete";
         public const string StopSelecting = "Stop selecting";
         public const string DeleteKeep = "Keep";
         public const string NotDeletedTitle = "Not every mod was deleted";
-        public const string TagNotAddedTitle = "Not every mod got the tag";
         public const string SelectionNotConnectedTitle = "Not connected";
 
         /// <summary>
@@ -70,8 +64,6 @@ public static partial class DisplayableText
 
         public static string NotDeleted(int count) =>
             $"{ModCount(count)} not deleted. A file may be in use by the Android app, or the mod server could not be reached. Try again in a moment.";
-        public static string TagNotAdded(int count) =>
-            $"{ModCount(count)} not changed: being edited elsewhere, or the mod server could not be reached. Try again in a moment.";
 
         /// <summary>
         /// The title of the list of game files: "Game files · 4".

@@ -111,7 +111,7 @@ says it is loading); not found, or a catalog that cannot be read, says so instea
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed
 band was its look, not its layout): a dark page whatever the theme, the whole preview on the left with the name and the
-summary over its darkened bottom, and the ship, type, subtype, authors, description, source, tags and game files in the
+summary over its darkened bottom, and the ship, type, subtype, authors, description, source and game files in the
 phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card shows the
 crop saved in the preview editor and the details the whole image with a zoom of its own. As on the phone, the image is
 as tall as the page in a frame as wide as its shape makes that, within a band of the page's width: here from the left
@@ -188,10 +188,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
 3. **Library** (decided 2026-10-16: "Style the mod library like in the app"): the catalog as a grid of cards in the
    phone's style (square preview, name, subtitle), without an install state; the same search and type and subtype
    filters; a mod's details open as a page of their own, as on the phone. **Several mods can be selected at once**
-   (decided 2026-10-16), to delete, tag or export them together. A click on a card opens its details; Ctrl+click
+   (decided 2026-10-16), to delete or export them together. A click on a card opens its details; Ctrl+click
    selects or deselects a card and Shift+click selects a range, as in Windows Explorer (user, 2026-10-16). How a
    selected card looks (its outline) is tried out in a couple of versions when the selection is built.
-4. **Mod details and editing.** Everything the catalog knows (name, category and subcategory, ship, tags, description,
+4. **Mod details and editing.** Everything the catalog knows (name, category and subcategory, ship, description,
    authors, source), its game files and its preview, editable, with the same validation as the import review (a unique
    name, valid category and subcategory). Deleting a mod (`DELETE /mods/{id}` exists). When the mod server runs on the
    same PC, a button next to the files' title opens the mod's directory in the library in Explorer (since 2026-11-09).
@@ -512,6 +512,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       so its rounded edge shows no light line. Delete has Lucide's `trash-2`, the only bin in the font. Checked in the
       Windows Sandbox against its own Api: Ctrl+click, Shift+click, a click while selecting, a tag added with Add and
       with Enter, and two mods deleted after asking (gone from the catalog and their directories).
+      Since 2026-11-14 mods have no tags (user): the bar's Add tag, `AddTagAsync` and `ModsEdited` are gone, and so are
+      the tags on the details page.
       Added 2026-10-20 (user: hold to start selecting, as on a phone; the gestures bound to the view model's commands,
       not handled in the page's code-behind): holding a card down for half a second selects it. The app has two
       gestures of its own, used in XAML like MAUI's (`DesktopApp.Gestures`): `ClickGestureRecognizer` runs `Command`,

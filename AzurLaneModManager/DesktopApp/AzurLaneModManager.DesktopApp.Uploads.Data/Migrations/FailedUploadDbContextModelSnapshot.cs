@@ -185,10 +185,6 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Migrations
                             b1.Property<string>("SubCategory")
                                 .HasColumnType("TEXT");
 
-                            b1.PrimitiveCollection<string>("Tags")
-                                .IsRequired()
-                                .HasColumnType("TEXT");
-
                             b1.PrimitiveCollection<string>("UnusedFilePaths")
                                 .IsRequired()
                                 .HasColumnType("TEXT");

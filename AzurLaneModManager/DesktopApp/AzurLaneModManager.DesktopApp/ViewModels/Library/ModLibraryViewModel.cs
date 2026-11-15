@@ -25,7 +25,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 /// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
 /// A click on a card opens the mod's details.
 /// Several mods can be selected (<see cref="ToggleCardCommand"/>, <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds
-///  or removes a card (<see cref="ClickCardCommand"/>), and a bar adds a tag to them, exports them (<see cref="ExportDialog"/>) or deletes them.
+///  or removes a card (<see cref="ClickCardCommand"/>), and a bar exports them (<see cref="ExportDialog"/>) or deletes them.
 /// Only cards the search and the filters show stay selected.
 /// The library reads the mod server again each time it shows, and when the search for the mod server ends.
 /// </summary>
@@ -71,8 +71,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     // The card a Shift+click selects from: the last one clicked to select or deselect.
     private ModCard? _selectionAnchor;
     private int _selectedCount;
-    private bool _isAddingTag;
-    private string _newTag = string.Empty;
     private bool _isBusy;
 
     /// <summary>
@@ -173,43 +171,13 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public string SelectAllText => DisplayableText.DesktopLibrary.SelectAll(Cards.Count);
 
     /// <summary>
-    /// Whether the bar shows the box for the tag to add, instead of its Add tag button.
-    /// </summary>
-    public bool IsAddingTag
-    {
-        get => _isAddingTag;
-        private set => SetProperty(ref _isAddingTag, value);
-    }
-
-    /// <summary>
-    /// The tag being typed in the bar, added with <see cref="AddTagCommand"/>.
-    /// </summary>
-    public string NewTag
-    {
-        get => _newTag;
-        set => SetProperty(ref _newTag, value);
-    }
-
-    /// <summary>
-    /// Whether the bar can be used: not while a tag is added or mods are deleted.
+    /// Whether the bar can be used: not while mods are deleted.
     /// </summary>
     public bool IsBarEnabled => !_isBusy;
 
     public ICommand SelectAllCommand { get; }
 
     public ICommand ClearSelectionCommand { get; }
-
-    /// <summary>
-    /// Show the box for the tag to add.
-    /// </summary>
-    public ICommand StartAddingTagCommand { get; }
-
-    /// <summary>
-    /// Add <see cref="NewTag"/> to every selected mod.
-    /// </summary>
-    public ICommand AddTagCommand { get; }
-
-    public ICommand CancelAddingTagCommand { get; }
 
     /// <summary>
     /// Delete the selected mods, after asking.
@@ -266,9 +234,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OpenImportCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenImport, () => sectionNavigator.ShowAsync(DesktopSection.Import));
         SelectAllCommand = CreateCommand(DisplayableText.Actions.ModLibrary.SelectAllShown, SelectAll);
         ClearSelectionCommand = CreateCommand(DisplayableText.Actions.ModLibrary.ClearSelection, ClearSelection);
-        StartAddingTagCommand = CreateCommand(DisplayableText.Actions.ModLibrary.StartAddingTag, () => IsAddingTag = true);
-        AddTagCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.AddTagToSelected, AddTagAsync);
-        CancelAddingTagCommand = CreateCommand(DisplayableText.Actions.ModLibrary.CancelAddingTag, StopAddingTag);
         DeleteSelectedCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.DeleteSelected, DeleteSelectedAsync);
         ExportSelectedCommand = CreateCommand(DisplayableText.Actions.ModLibrary.OpenExportOfSelected, ExportSelected);
         SearchAgainCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.SearchModServerAgain, _discovery.SearchAsync);
@@ -278,7 +243,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         eventBus.Subscribe<ModsUploaded>(OnModsUploaded, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModCopied>(OnModCopied, EventDelivery.OnMainThread);
-        eventBus.Subscribe<ModsEdited>(OnModsEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsDeleted>(OnModsDeleted, EventDelivery.OnMainThread);
         eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
     }
@@ -537,9 +501,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private void OnSelectionChanged()
     {
         _selectedCount = Cards.Count(card => card.IsSelected);
-        if (_selectedCount == 0)
-            StopAddingTag();
-
         OnPropertyChanged(nameof(IsSelecting));
         OnPropertyChanged(nameof(SelectedText));
         OnPropertyChanged(nameof(SelectAllText));
@@ -568,12 +529,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OnSelectionChanged();
     }
 
-    private void StopAddingTag()
-    {
-        IsAddingTag = false;
-        NewTag = string.Empty;
-    }
-
     private List<ModCard> FindSelectedCards()
     {
         IEnumerable<ModCard> query =
@@ -582,32 +537,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
             select card;
 
         return query.ToList();
-    }
-
-    // Each selected mod gets the tag; the selection stays, for what comes next.
-    private async Task AddTagAsync()
-    {
-        string tag = NewTag.Trim();
-        List<ModCard> selectedCards = FindSelectedCards();
-        if (_isBusy || tag.Length == 0 || selectedCards.Count == 0)
-            return;
-
-        DiscoveredApi? api = _discovery.Api;
-        if (api is null)
-        {
-            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.SelectionNotConnectedTitle, DisplayableText.DesktopLibrary.NotConnected, DisplayableText.Common.Ok);
-            return;
-        }
-
-        IEnumerable<Mod> modQuery =
-            from card in selectedCards
-            select card.Mod;
-
-        List<Mod> mods = modQuery.ToList();
-        ModBatchResult result = await RunBusyAsync(() => _modEditService.AddTagAsync(api, mods, tag));
-        StopAddingTag();
-        if (result.FailedCount > 0)
-            await _dialogService.AlertAsync(DisplayableText.DesktopLibrary.TagNotAddedTitle, DisplayableText.DesktopLibrary.TagNotAdded(result.FailedCount), DisplayableText.Common.Ok);
     }
 
     // After asking; the deleted mods' cards go with the reload that follows.
@@ -692,10 +621,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     // The copy gets a card of its own.
     private Task OnModCopied(ModCopied copy) =>
-        LoadAsync();
-
-    // The changed mods' cards show their new details.
-    private Task OnModsEdited(ModsEdited edit) =>
         LoadAsync();
 
     // The deleted mods' cards go.

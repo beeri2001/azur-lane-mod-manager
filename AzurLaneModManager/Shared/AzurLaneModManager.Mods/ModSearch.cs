@@ -13,17 +13,17 @@ public sealed class ModSearch
 
     /// <summary>
     /// The one text a mod is searched in: its name, the English and Japanese names of its ships as <paramref name="ships"/> has them, its category, subcategory,
-    ///  description, authors, tags and the names of its files.
+    ///  description, authors and the names of its files.
     /// The preview, the source link and the ids are left out: they are not something a user types.
     /// </summary>
     public string BuildSearchText(Mod mod, ShipIndex ships) =>
-        BuildSearchText(mod.Name, mod.ShipIds, mod.Category, mod.SubCategory, mod.Description, mod.Authors, mod.Tags, mod.Files.Select(file => file.TargetPath), ships);
+        BuildSearchText(mod.Name, mod.ShipIds, mod.Category, mod.SubCategory, mod.Description, mod.Authors, mod.Files.Select(file => file.TargetPath), ships);
 
     /// <summary>
     /// The same text for a mod that is not uploaded yet: the same parts of its <paramref name="draft"/>.
     /// </summary>
     public string BuildSearchText(ModDraftStart draft, ShipIndex ships) =>
-        BuildSearchText(draft.Name, draft.ShipIds, draft.Category, draft.SubCategory, draft.Description, draft.Authors, draft.Tags, draft.FilePaths, ships);
+        BuildSearchText(draft.Name, draft.ShipIds, draft.Category, draft.SubCategory, draft.Description, draft.Authors, draft.FilePaths, ships);
 
     /// <summary>
     /// Whether the search text contains every word of the query, in any order.
@@ -32,7 +32,7 @@ public sealed class ModSearch
     public bool Matches(string searchText, string query) =>
         SplitWords(query).All(word => Contains(searchText, word));
 
-    private static string BuildSearchText(string name, IEnumerable<int> shipIds, string? category, string? subCategory, string? description, IEnumerable<string> authors, IEnumerable<string> tags, IEnumerable<string> filePaths, ShipIndex ships)
+    private static string BuildSearchText(string name, IEnumerable<int> shipIds, string? category, string? subCategory, string? description, IEnumerable<string> authors, IEnumerable<string> filePaths, ShipIndex ships)
     {
         IEnumerable<string?> shipNameQuery =
             from ship in shipIds.Select(ships.FindShip).OfType<Ship>()
@@ -43,7 +43,6 @@ public sealed class ModSearch
             .Concat(shipNameQuery)
             .Concat(new[] { category, subCategory, description })
             .Concat(authors)
-            .Concat(tags)
             .Concat(filePaths.Select(Path.GetFileName));
 
         return string.Join(' ', texts.Where(text => !string.IsNullOrWhiteSpace(text)));

@@ -24,7 +24,7 @@ public sealed class FailedUploadStoreTests
         Assert.Equal(leftDraftId, kept.LeftDraftId);
         Assert.Equal(ModServer, kept.LeftDraftServer);
         Assert.Equal("Takao - Bunny", kept.ProposedMod.ModDraft.Name);
-        Assert.Equal(["dynamic"], kept.ProposedMod.ModDraft.Tags);
+        Assert.Equal(["Someone"], kept.ProposedMod.ModDraft.Authors);
         Assert.Equal([ManualReviewReason.NameNotUnique], kept.ProposedMod.ManualReviewReasons);
         Assert.Equal(["gaoxiong_4_tex", "gaoxiong_4"], kept.ProposedMod.Files.Select(file => file.FileName));
         Assert.Equal("AssetBundles/painting/gaoxiong_4_tex", kept.ProposedMod.Files[0].TargetPath);
@@ -167,7 +167,7 @@ public sealed class FailedUploadStoreTests
 
         List<ProposedFile> files = fileQuery.ToList();
 
-        ModDraftStart draft = new ModDraftStart { Name = name, Category = "skin", Tags = ["dynamic"] };
+        ModDraftStart draft = new ModDraftStart { Name = name, Category = "skin", Authors = ["Someone"] };
         return new ProposedMod(draft, files, null, Path.Combine("C:", "Mods", name), ModLayout.ModDirectory, [ManualReviewReason.NameNotUnique]);
     }
 }

@@ -24,12 +24,12 @@ public sealed class EditedModDetailsTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod());
 
-        details.Tags.Add("maid");
+        details.Authors.Add("Someone else");
         details.Description = "Changed";
         details.Name = "Belfast · Maid 2";
         details.SubCategory = ModConstants.SkinSubCategories.Static;
 
-        Assert.Equal([ModDetailsField.Name, ModDetailsField.SubCategory, ModDetailsField.Description, ModDetailsField.Tags], details.FindChanges());
+        Assert.Equal([ModDetailsField.Name, ModDetailsField.SubCategory, ModDetailsField.Description, ModDetailsField.Authors], details.FindChanges());
     }
 
     [Fact]
@@ -83,10 +83,8 @@ public sealed class EditedModDetailsTests
         Mod mod = CreateMod();
         EditedModDetails details = new EditedModDetails(mod);
 
-        details.Tags.Add("maid");
         details.Authors.Clear();
 
-        Assert.Equal(["royal navy"], mod.Tags);
         Assert.Equal(["Someone"], mod.Authors);
     }
 
@@ -347,7 +345,6 @@ public sealed class EditedModDetailsTests
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Live2D,
             ShipIds = [TestShips.Belfast],
-            Tags = ["royal navy"],
             Files =
             [
                 new ModFile { Id = Guid.NewGuid(), TargetPath = "AssetBundles/live2d/beierfasite_2" },

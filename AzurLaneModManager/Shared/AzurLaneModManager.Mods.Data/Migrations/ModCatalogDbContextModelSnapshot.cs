@@ -41,7 +41,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
 
                     b.HasIndex("ModId");
 
-                    b.ToTable("ModDraftFiles", (string)null);
+                    b.ToTable("ModDraftFiles");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.Drafts.ModDraftUnusedFile", b =>
@@ -67,7 +67,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
 
                     b.HasIndex("ModId");
 
-                    b.ToTable("ModDraftUnusedFiles", (string)null);
+                    b.ToTable("ModDraftUnusedFiles");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.Install.InstalledModFile", b =>
@@ -87,7 +87,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
 
                     b.HasKey("ModId", "TargetPath");
 
-                    b.ToTable("InstalledModFiles", (string)null);
+                    b.ToTable("InstalledModFiles");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.Install.ModInstallState", b =>
@@ -100,7 +100,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
 
                     b.HasKey("ModId");
 
-                    b.ToTable("ModInstallStates", (string)null);
+                    b.ToTable("ModInstallStates");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.ModFile", b =>
@@ -127,7 +127,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
 
                     b.HasIndex("ModId");
 
-                    b.ToTable("ModFiles", (string)null);
+                    b.ToTable("ModFiles");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.ModMetadata", b =>
@@ -164,10 +164,6 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                     b.Property<string>("SubCategory")
                         .HasColumnType("TEXT");
 
-                    b.PrimitiveCollection<string>("Tags")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
                     b.ToTable((string)null);
@@ -199,7 +195,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
 
                     b.HasIndex("ModId");
 
-                    b.ToTable("ModUnusedFiles", (string)null);
+                    b.ToTable("ModUnusedFiles");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.Drafts.ModDraft", b =>
@@ -238,7 +234,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                                 .HasColumnType("REAL");
                         });
 
-                    b.ToTable("ModDrafts", (string)null);
+                    b.ToTable("ModDrafts");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.Mod", b =>
@@ -274,7 +270,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                                 .HasColumnType("REAL");
                         });
 
-                    b.ToTable("Mods", (string)null);
+                    b.ToTable("Mods");
                 });
 
             modelBuilder.Entity("AzurLaneModManager.Mods.Drafts.ModDraftFile", b =>

@@ -17,11 +17,6 @@ public enum ModEditProgressKind
     #region Several mods
 
     /// <summary>
-    /// Adding a tag to several mods: one step per mod, with its id.
-    /// </summary>
-    AddTag = 20,
-
-    /// <summary>
     /// Deleting several mods: one step per mod, with its id.
     /// </summary>
     Delete = 21

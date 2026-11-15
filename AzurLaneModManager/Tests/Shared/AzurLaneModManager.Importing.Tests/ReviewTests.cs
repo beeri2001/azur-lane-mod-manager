@@ -177,7 +177,6 @@ public sealed class ReviewTests
         ModDraftStart draft = mod.Draft;
 
         Assert.Equal("Amagi (CV) · Throne of Fallen Petals", draft.Name);
-        Assert.Empty(draft.Tags);
         Assert.Equal(["AssetBundles/live2d/tiancheng_cv_2"], draft.FilePaths);
     }
 

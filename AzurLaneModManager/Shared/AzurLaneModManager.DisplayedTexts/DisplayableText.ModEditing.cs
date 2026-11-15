@@ -10,9 +10,6 @@ public static partial class DisplayableText
     {
         public const string Name = Import.Name;
         public const string AuthorsHint = "Several separated by commas";
-        public const string AddTag = "Add tag";
-        public const string AddTagButton = "Add";
-        public const string RemoveTag = "Remove tag";
 
         public const string ProblemNameMissing = Import.ProblemNameMissing;
         public const string ProblemNameTaken = "Mod server already has another mod, or an unfinished upload, with this name.";
@@ -75,7 +72,6 @@ public static partial class DisplayableText
         public const string FieldDescription = "description";
         public const string FieldAuthors = "authors";
         public const string FieldSource = "source";
-        public const string FieldTags = "tags";
         public const string FieldFiles = "game files";
         public const string FieldPreview = "preview";
         public const string FieldUnusedFiles = "additional files";
@@ -132,13 +128,13 @@ public static partial class DisplayableText
             $"From {sourcePath}";
 
         /// <summary>
-        /// "Unsaved changes: description, tags".
+        /// "Unsaved changes: description, authors".
         /// </summary>
         public static string Changes(IReadOnlyList<string> fieldNames) =>
             $"Unsaved changes: {string.Join(", ", fieldNames)}";
 
         /// <summary>
-        /// "The changes to the description and tags are not saved."
+        /// "The changes to the description and authors are not saved."
         /// </summary>
         public static string LeaveMessage(IReadOnlyList<string> fieldNames) =>
             fieldNames.Count == 1

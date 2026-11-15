@@ -22,13 +22,13 @@ public sealed class EditTests
         ModEditStart start = CreateStartKeepingEverything(mod);
         start.Name = "New name";
         start.Description = "Changed";
-        start.Tags = ["changed"];
+        start.Authors = ["Changed"];
 
         Mod editedMod = await EditAsync(host, mod.Id, start);
 
         Assert.Equal("New name", editedMod.Name);
         Assert.Equal("Changed", editedMod.Description);
-        Assert.Equal(["changed"], editedMod.Tags);
+        Assert.Equal(["Changed"], editedMod.Authors);
         Assert.Equal(mod.Revision + 1, editedMod.Revision);
         Assert.Equal(mod.Files.Select(file => (file.Id, file.ContentHash)).Order(), editedMod.Files.Select(file => (file.Id, file.ContentHash)).Order());
         Assert.True(editedMod.HasPreviewImage);
@@ -309,7 +309,6 @@ public sealed class EditTests
             Category = mod.Category,
             SubCategory = mod.SubCategory,
             ShipIds = mod.ShipIds.ToList(),
-            Tags = mod.Tags.ToList(),
             KeptFilePaths = mod.Files.Select(file => file.TargetPath).ToList()
         };
 
