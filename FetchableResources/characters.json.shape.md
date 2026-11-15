@@ -1,6 +1,6 @@
 # The shape of `characters.json`
 
-The game's characters that are no ships, such as TB, Navi or the Explorer, with their paintings and outfits, as the Api
+The game's characters that are not ships, such as TB, Navi or the Explorer, with their paintings and outfits, as the Api
 reads them (`CharacterDataReader`). The Api refuses the whole file when it breaks anything below, and keeps the copy it
 has. It ignores a field it does not know.
 
@@ -20,7 +20,7 @@ Every installed version of the Api fetches the newest file, so a file has to sta
 |---|---|---|---|
 | `format` | whole number from 1 | No | The format of the file, see above; missing means 1. The Api reads up to `CharacterDataReader.HighestFormat` |
 | `version` | text | Yes | The date and time the data was built, kept as long as the data does not change. The Api takes in a file only when this differs from what it holds |
-| `characters` | list of characters | Yes | Every character of the game that is no ship and has paintings of its own |
+| `characters` | list of characters | Yes | Every character of the game that is not a ship and has paintings of its own |
 
 ## A character
 

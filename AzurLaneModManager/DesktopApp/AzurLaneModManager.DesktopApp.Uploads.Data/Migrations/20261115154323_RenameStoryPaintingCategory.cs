@@ -5,7 +5,7 @@
 namespace AzurLaneModManager.DesktopApp.Uploads.Data.Migrations
 {
     /// <summary>
-    /// The category of a painting of a character that is no ship, "story-painting" before, is "character-painting".
+    /// The category of a painting of a character that is not a ship, "story-painting" before, is "character-painting".
     /// </summary>
     public partial class RenameStoryPaintingCategory : Migration
     {

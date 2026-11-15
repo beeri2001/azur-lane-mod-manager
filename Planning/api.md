@@ -75,7 +75,7 @@ write through it rather than holding their own independent copies of the truth. 
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
 - **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a
-  `CharacterData`, the game's characters that are no ships with their paintings and outfits and the version of that
+  `CharacterData`, the game's characters that are not ships with their paintings and outfits and the version of that
   data; see "Character catalog" below.
 - **Fetchable resource versions** (`GetFetchableResourceVersionsEndpoint`, since 2026-11-06):
   `GET /fetchable-resources/versions` (`GetFetchableResourceVersionsRequest`) answers a `FetchableResourceVersions`,
@@ -296,7 +296,7 @@ login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-
 `SubCategory` (`live2d`, `dynamic`, `static`), so the apps can filter on either level. The catalog has several of
 each, and no other in-game mod type turned up in the user's sources. Since 2026-10-28 there is one more `Category`,
 `character-painting` (called `story-painting` until 2026-11-15, when a migration renamed it): the painting of a
-character that is no ship, which the importer tells apart from a skin by the ships and the characters it knows. Such a
+character that is not a ship, which the importer tells apart from a skin by the ships and the characters it knows. Such a
 mod of a known character has the character's id among its ships or characters (see "Character catalog").
 
 The catalog database is migrated since 2026-11-06: the Api brings a database of an older build up to date, and refuses
@@ -368,7 +368,7 @@ is built into the Api (user, 2026-10-23):
   the Api's `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's copy as it
   is. This is apart from the mods' sync, with no part in its status or progress.
 - A mod refers to its ships by id (since 2026-10-23; mod catalog schema 9), and since 2026-11-15 to a character that
-  is no ship the same way (`Mod.ShipOrCharacterIds`, `ShipIds` before; a migration renamed the column). The apps show
+  is not a ship the same way (`Mod.ShipOrCharacterIds`, `ShipIds` before; a migration renamed the column). The apps show
   the names from their own ships and characters, so the Api never looks a mod's ships up: it keeps each id once, and
   what the ids mean is the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
   catalog, as the desktop app's import does.
@@ -378,7 +378,7 @@ is built into the Api (user, 2026-10-23):
 ## Character catalog
 
 Built 2026-11-15 ([Backlog/import-characters-that-are-not-ships.md](Backlog/import-characters-that-are-not-ships.md)).
-The game's characters that are no ships (TB, Navi, the Explorer) are reference data of the same kind as the ships, in a
+The game's characters that are not ships (TB, Navi, the Explorer) are reference data of the same kind as the ships, in a
 fetchable file of their own, `FetchableResources/characters.json`, with its own version, so a change to either list does
 not make the apps read the other again:
 

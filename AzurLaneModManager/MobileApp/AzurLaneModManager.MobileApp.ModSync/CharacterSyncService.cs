@@ -13,7 +13,7 @@ using AzurLaneModManager.FetchableResources;
 namespace AzurLaneModManager.MobileApp.ModSync;
 
 /// <summary>
-/// Copies the Api's characters that are no ships to the phone's own character catalog each time the Api holds another version of them
+/// Copies the Api's characters that are not ships to the phone's own character catalog each time the Api holds another version of them
 ///  (<see cref="FetchableResourceChanged"/>, also when the Api is found), so the phone knows the characters without the Api, and shows them
 ///  (<see cref="CharacterService"/>).
 /// Separate from the mods' sync and the ships': the characters have no part in their status or progress.

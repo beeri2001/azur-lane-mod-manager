@@ -41,7 +41,7 @@ public sealed class FailedUploadDatabaseTests
         Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<FailedUploadDbContext>(fixture.DatabasePath, cancellationToken));
     }
 
-    // The category of a painting of a character that is no ship was called "story-painting" before.
+    // The category of a painting of a character that is not a ship was called "story-painting" before.
     [Fact]
     public async Task TurnsStoryPaintingsIntoCharacterPaintings()
     {

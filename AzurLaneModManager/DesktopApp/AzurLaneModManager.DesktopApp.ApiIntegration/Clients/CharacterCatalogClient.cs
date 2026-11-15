@@ -8,7 +8,7 @@ using AzurLaneModManager.Characters;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Reads the mod server's character catalog: the game's characters that are no ships, with their paintings and outfits.
+/// Reads the mod server's character catalog: the game's characters that are not ships, with their paintings and outfits.
 /// </summary>
 public sealed class CharacterCatalogClient
 {

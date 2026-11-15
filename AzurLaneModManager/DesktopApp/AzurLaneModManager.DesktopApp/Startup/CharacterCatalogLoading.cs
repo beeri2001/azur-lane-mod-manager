@@ -10,7 +10,7 @@ using AzurLaneModManager.FetchableResources;
 namespace AzurLaneModManager.DesktopApp.Startup;
 
 /// <summary>
-/// The app knows the mod server's characters that are no ships (<see cref="CharacterService"/>) from the moment it finds the mod server, and reads them again each
+/// The app knows the mod server's characters that are not ships (<see cref="CharacterService"/>) from the moment it finds the mod server, and reads them again each
 ///  time the mod server holds another version of them (<see cref="FetchableResourceChanged"/>).
 /// When they cannot be read, the app keeps the characters it knew.
 /// </summary>

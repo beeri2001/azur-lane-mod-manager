@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.Characters;
 
 /// <summary>
-/// A character of the game that is no ship, such as TB, Navi or the Explorer, as reference data, kept apart from the ships as the game keeps them.
+/// A character of the game that is not a ship, such as TB, Navi or the Explorer, as reference data, kept apart from the ships as the game keeps them.
 /// It has many paintings (such as its stages and endings), which the game links to it, and outfits sold as a ship's skins are.
 /// </summary>
 public class Character

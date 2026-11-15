@@ -5,7 +5,7 @@ using AzurLaneModManager.Ships;
 namespace AzurLaneModManager.ShipsAndCharacters;
 
 /// <summary>
-/// One version of the game's ships and of its characters that are no ships, together, for whatever a mod can be of: a mod links to ships and characters by the
+/// One version of the game's ships and of its characters that are not ships, together, for whatever a mod can be of: a mod links to ships and characters by the
 ///  game's ids, which they do not share.
 /// It looks them up by id and searches them by name.
 /// It never changes; a new version of either is a new index.

@@ -111,7 +111,7 @@ public sealed class ModCatalogDatabaseTests
         Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<ModCatalogDbContext>(fixture.DatabasePath, cancellationToken));
     }
 
-    // The category of a painting of a character that is no ship was called "story-painting" before.
+    // The category of a painting of a character that is not a ship was called "story-painting" before.
     [Fact]
     public async Task TurnsStoryPaintingsIntoCharacterPaintings()
     {

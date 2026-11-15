@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.ShipsAndCharacters;
 
 /// <summary>
-/// The names of a ship or a character that is no ship, as the game shows them on its servers (<see cref="ShipAndCharacterIndex.FindNames"/>).
+/// The names of a ship or a character that is not a ship, as the game shows them on its servers (<see cref="ShipAndCharacterIndex.FindNames"/>).
 /// </summary>
 public sealed class ShipOrCharacterNames
 {

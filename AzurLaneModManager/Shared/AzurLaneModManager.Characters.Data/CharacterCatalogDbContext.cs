@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AzurLaneModManager.Characters.Data;
 
 /// <summary>
-/// The character catalog database: the game's characters that are no ships, with their paintings and outfits, and which version of the character data they are.
+/// The character catalog database: the game's characters that are not ships, with their paintings and outfits, and which version of the character data they are.
 /// Maps the models in Characters to SQLite tables; each entity's mapping is in its own class in the Configurations directory.
 /// </summary>
 public class CharacterCatalogDbContext : DbContext
