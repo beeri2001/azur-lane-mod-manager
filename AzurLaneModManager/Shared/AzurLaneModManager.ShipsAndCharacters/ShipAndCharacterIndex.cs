@@ -1,3 +1,4 @@
+using System.Globalization;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.Ships;
 
@@ -6,10 +7,16 @@ namespace AzurLaneModManager.ShipsAndCharacters;
 /// <summary>
 /// One version of the game's ships and of its characters that are no ships, together, for whatever a mod can be of: a mod links to ships and characters by the
 ///  game's ids, which they do not share.
+/// It looks them up by id and searches them by name.
 /// It never changes; a new version of either is a new index.
 /// </summary>
 public sealed class ShipAndCharacterIndex
 {
+    // Case, accents, kana type and full or half width do not matter, as a user types a name.
+    private const CompareOptions ForgivingComparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth;
+
+    private static readonly CompareInfo Comparer = CultureInfo.InvariantCulture.CompareInfo;
+
     public ShipIndex Ships { get; }
 
     public CharacterIndex Characters { get; }
@@ -39,5 +46,33 @@ public sealed class ShipAndCharacterIndex
         Character? character = Characters.FindCharacter(id);
 
         return character is null ? null : new ShipOrCharacterNames(character.EnglishName, character.JapaneseName);
+    }
+
+    /// <summary>
+    /// The ids of the ships and characters whose English or Japanese name contains every word of <paramref name="text"/>, in any order, with case, accents, kana
+    ///  type and width ignored: first those with a name that starts with the whole text, then the others, each by id.
+    /// An empty text finds every ship and character.
+    /// </summary>
+    public IReadOnlyList<int> Search(string text)
+    {
+        string trimmedText = text.Trim();
+        string[] words = trimmedText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        IEnumerable<(int Id, string?[] Names)> shipQuery =
+            from ship in Ships.Ships
+            select (ship.Id, new[] { ship.EnglishName, ship.JapaneseName });
+
+        IEnumerable<(int Id, string?[] Names)> characterQuery =
+            from character in Characters.Characters
+            select (character.Id, new[] { character.EnglishName, character.JapaneseName });
+
+        IEnumerable<int> query =
+            from shipOrCharacter in shipQuery.Concat(characterQuery)
+            let names = shipOrCharacter.Names.OfType<string>().ToArray()
+            where words.All(word => names.Any(name => Comparer.IndexOf(name, word, ForgivingComparison) >= 0))
+            orderby names.Any(name => Comparer.IsPrefix(name, trimmedText, ForgivingComparison)) descending, shipOrCharacter.Id
+            select shipOrCharacter.Id;
+
+        return query.ToList();
     }
 }

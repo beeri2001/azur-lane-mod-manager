@@ -86,5 +86,7 @@ Decided (user, 2026-11-15, after a first version that kept the characters in `sh
 
 ## Left for later
 
-- The ship picker (the import review, the details page) does not offer the characters, and its title says "Ship" over a
-  character: a linked character shows and can be removed, but not chosen again. Next step (user, 2026-11-15).
+- Done (2026-11-15): the ship picker (the import review, the details page) did not offer the characters, and its title
+  said "Ship" over a character. It is the ship or character picker now: it offers the characters to any mod but a skin, a
+  character painting holds one ship or character, and the title says "Ship", "Character" or "Ships and characters"
+  (decided with the user, 2026-11-15).

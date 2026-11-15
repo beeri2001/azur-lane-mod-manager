@@ -44,7 +44,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check. The ship picker does not offer characters yet |
+| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check; the ship or character picker offers them too |
 | [Tapping several mods quickly to install or remove them lags](quick-install-taps-lag.md) | Done (2026-11-15): only the Debug build lags; a Release build is fine, nothing to change |
 | [Show the preview large from the import review](import-review-large-preview.md) | Done (2026-11-15): a click on the review's picture shows the whole preview fitted over the page; a click or Escape closes it |
 | [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Done (2026-11-15): the cards' pictures are downloaded once per revision into a cache directory and shown from the file |

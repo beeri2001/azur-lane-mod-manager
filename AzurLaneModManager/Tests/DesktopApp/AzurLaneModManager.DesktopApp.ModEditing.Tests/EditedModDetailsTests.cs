@@ -50,7 +50,7 @@ public sealed class EditedModDetailsTests
 
         details.ShipOrCharacterIds = [TestShips.Takao, TestShips.Belfast];
 
-        Assert.Equal([ModDetailsField.Ships], details.FindChanges());
+        Assert.Equal([ModDetailsField.ShipsOrCharacters], details.FindChanges());
         Assert.Equal([TestShips.Takao, TestShips.Belfast], details.ToEditStart().ShipOrCharacterIds);
     }
 

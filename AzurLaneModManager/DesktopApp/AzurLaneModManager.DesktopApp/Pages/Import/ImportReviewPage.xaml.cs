@@ -23,9 +23,10 @@ public partial class ImportReviewPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control; it goes back to the search, for the next ship.
-    private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
-        ShipSearchEntry.Focus();
+    // A ship or character chosen with the keyboard takes its button away, and Windows would move the focus on to the next control; it goes back to the search, for
+    //  the next one.
+    private void OnShipOrCharacterChoiceClicked(object? sender, EventArgs eventArgs) =>
+        ShipOrCharacterSearchEntry.Focus();
 
     // Escape closes the large preview: the key belongs to the overlay, and a hidden element's keys do nothing, so it works only while the preview shows.
     // Without a tooltip naming the key, which Windows would show over the image.
@@ -46,9 +47,9 @@ public partial class ImportReviewPage : ContentPage
         _viewModel.CloseLargePreviewCommand.Execute(null);
     }
 
-    // A ship is about to be chosen, so the ships are read again when the mod server has another version of them.
-    private void OnShipSearchFocused(object? sender, FocusEventArgs eventArgs) =>
-        _viewModel.CheckShipListCommand.Execute(null);
+    // A ship or character is about to be chosen, so the ships and characters are read again when the mod server has another version of them.
+    private void OnShipOrCharacterSearchFocused(object? sender, FocusEventArgs eventArgs) =>
+        _viewModel.CheckShipAndCharacterListsCommand.Execute(null);
 
     /// <summary>
     /// Has the small pictures created as large as the details show them, in the screen's own pixels, so they stay sharp.

@@ -24,7 +24,8 @@ public static partial class DisplayableText
         public const string CatalogUnavailableHint = "Its tray icon or window says why. Fix that, then search again.";
 
         public const string Ship = "Ship";
-        public const string Ships = "Ships";
+        public const string Character = "Character";
+        public const string ShipsAndCharacters = "Ships and characters";
         public const string Type = "Type";
         public const string SubType = "Subtype";
         public const string Description = "Description";

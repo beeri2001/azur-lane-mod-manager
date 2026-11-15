@@ -35,11 +35,13 @@ public static partial class DisplayableText
         public const string Name = "Name";
         public const string Files = "Files";
 
-        // The ship picker: the mod's ships as chips, and the ships found for what is typed.
+        // The ship or character picker: the mod's ships and characters as chips, and those found for what is typed.
         public const string SetShip = "Set ship";
-        public const string AddShip = "Add ship";
-        public const string RemoveShip = "Remove ship";
+        public const string SetCharacter = "Set character";
+        public const string AddShipOrCharacter = "Add ship or character";
+        public const string RemoveShipOrCharacter = "Remove ship or character";
         public const string NoShipFound = "No ship by that name";
+        public const string NoShipOrCharacterFound = "No ship or character by that name";
 
         /// <summary>
         /// A file of an exported mod that changed since the export: "AssetBundles/painting/x · changed".

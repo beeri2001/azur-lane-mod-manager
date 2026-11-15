@@ -370,10 +370,13 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       mod's whole path; and "Import N mods" on its button (the user imports; that the mods go to
       the mod server is not theirs to know). Since 2026-10-23 the ship is no text field: the review and the
       details page show the mod's ships, which the importer found from a skin's bundles, and a skin without exactly
-      one ship cannot be imported. Since 2026-10-27 the user chooses them on both pages (`ShipPicker`): the mod's ships
+      one ship cannot be imported. Since 2026-10-27 the user chooses them on both pages (`ShipOrCharacterPicker`): the mod's ships
       are chips with a cross that removes them, and under the search box are the ships found for what is typed (at
       most 8, by English or Japanese name, without the mod's own), chosen by a tap or Enter for the first; a choice
-      replaces a skin's ship and adds to any other mod's (`ModShipChooser`). The details page cannot save a skin
+      replaces a skin's ship and adds to any other mod's (`ModShipOrCharacterChooser`). Since 2026-11-15 the search
+      offers the characters that are not ships too, except to a skin; a character painting holds one ship or character,
+      which a choice replaces, as a skin holds one ship; the title says "Ship" for a skin, "Character" for a character
+      painting and "Ships and characters" for any other mod. The details page cannot save a skin
       without exactly one ship either (`ModMetadataValidator.FindShipProblem`, shared with the review)
       ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)). Since 2026-10-27 a mod's type and a
       skin's animation follow from its files and are only shown, as chips that cannot be pressed, on both pages, no longer

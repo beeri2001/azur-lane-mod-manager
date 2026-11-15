@@ -35,6 +35,7 @@ name before ` - `. A mod's ship is to come from the mod itself, and otherwise fr
 
 - Choosing the ships in the desktop app's import review and on its details page, as decided above: `ModShipChooser`
   (what a choice, a removal and a change of category do, and which ships the search offers) and the `ShipPicker` view
-  model with the same chips and search box on both pages (see [../desktop-app.md](../desktop-app.md)).
+  model with the same chips and search box on both pages (see [../desktop-app.md](../desktop-app.md)); since
+  2026-11-15 `ModShipOrCharacterChooser` and `ShipOrCharacterPicker`, which offer the characters too.
 - `ModMetadataValidator.FindShipProblem` holds the rule that a skin has exactly one ship, for the review and for the
   details page, which cannot save a skin without it.

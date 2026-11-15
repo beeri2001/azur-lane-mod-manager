@@ -66,7 +66,7 @@ public static partial class DisplayableText
         public const string PreviewNotAnImage = "File could not be read as an image.";
 
         public const string FieldName = "name";
-        public const string FieldShips = "ships";
+        public const string FieldShipsOrCharacters = "ships and characters";
         public const string FieldCategory = "type";
         public const string FieldSubCategory = "subtype";
         public const string FieldDescription = "description";
