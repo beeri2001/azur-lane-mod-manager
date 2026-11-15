@@ -21,6 +21,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
+| [The structure of a release](release-structure.md) | Open: the user wants it a bit different; to be looked at later |
+| [Restart the mod server from another machine](restart-mod-server-remotely.md) | Deferred: waits for auth between devices; the Windows tray can restart its own mod server (2026-11-15) |
 | [A root README for users](readme-for-users.md) | Written (2026-11-14): the README for users with screenshots, and the getting-started guide; the download waits for the first release |
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |

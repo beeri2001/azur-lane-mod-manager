@@ -33,7 +33,8 @@ The mod server card on **Home** should say **Connected**.
 
 The mod server now has a tray icon.<br>
 Its tooltip shows the mod server's state and port (36363 by default).<br>
-Its menu has **Open desktop app**, **Start with Windows** and **Stop**.<br>
+Its menu has **Open desktop app**, **Start with Windows**, **Open settings file**, **Restart** and **Stop**.<br>
+After changing a setting, such as the port, click **Restart** so the mod server uses it.<br>
 To start the mod server each time you sign in to Windows, turn on **Start with Windows**, in that menu or in the desktop app's **Settings**.
 
 ## Set up the phone or emulator
