@@ -27,6 +27,11 @@ namespace AzurLaneModManager.Api;
 /// </summary>
 public sealed class ApiServer : IAsyncDisposable
 {
+    /// <summary>
+    /// The settings file the server reads from its content root, ASP.NET Core's own name for it; it lists every setting with its default.
+    /// </summary>
+    public const string SettingsFileName = "appsettings.json";
+
     private const string LocalSettingsFileName = "appsettings.Local.json";
     private static readonly TimeSpan GitHubTimeout = TimeSpan.FromSeconds(10);
 

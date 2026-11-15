@@ -36,8 +36,18 @@ write through it rather than holding their own independent copies of the truth. 
   itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
   own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
   Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why
-  (the port is in use, or something else). A double-click opens the desktop app; the right-click menu has "Open the
-  desktop app", "Start with Windows" and "Stop" (which stops the Api and ends the program). The desktop app is looked
+  (the port is in use, or something else). The right-click menu's first line shows the same state as the tooltip
+  (2026-11-15). A double-click opens the desktop app; the right-click menu has "Open the
+  desktop app", "Start with Windows", "Open settings file", "Restart" and "Stop" (which stops the Api and ends the
+  program). "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
+  (chosen over `appsettings.Local.json` because it lists every setting with its default; there is no release yet whose
+  update could replace it); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
+  directory instead, with the file selected when it is there. "Restart" stops the Api and builds a new one, which reads the settings files again; it is
+  greyed out while the Api starts, and after the first restart it reads "Restart (last: 2026-01-01 23:59:59)", so a
+  restart that changes nothing still shows (2026-11-15; an italic note, drawn by a renderer of the menu's own, drew
+  over itself and was dropped). On Linux there is no tray: the settings file is edited by hand and the
+  Api restarted as it was started (for example `systemctl restart`). Restarting from another machine is
+  [Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md). The desktop app is looked
   for one directory up (`DesktopAppLocator`), as the two are packed; when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
