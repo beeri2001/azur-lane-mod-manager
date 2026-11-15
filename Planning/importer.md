@@ -190,8 +190,8 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
   skin first (layout D), so this only applies to files of one skin. This holds in every layout, a mod in
   the suite's own format included: its metadata file no longer decides the category and subcategory (user,
   2026-10-28, [mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).
-- Tags: none (user, 2026-10-28). Tags are the user's own words; the importer added `live2d` and `dynamic` from the
-  bundles until then, which only repeated the subcategory. A mod in the suite's own format keeps its metadata file's.
+- Tags: none. The importer added `live2d` and `dynamic` from the bundles until 2026-10-28, which only repeated the
+  subcategory; since 2026-11-14 mods have no tags at all (user), and the tags a metadata file still lists are left out.
 - Ships (since 2026-10-23): for a skin, the ship its bundles' names give (see "Open points", "The ship"); none otherwise.
   Until then the part of the mod name before ` - ` was taken as free text.
 - Preview: in the mod (or variant) directory, the largest image file, whatever its name (since 2026-10-13; before

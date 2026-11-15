@@ -16,7 +16,6 @@ public static partial class DisplayableText
 
         public const string About = "About";
         public const string Authors = "Authors";
-        public const string Tags = "Tags";
         public const string Files = "Files";
 
         public const string NoDescription = "No description";

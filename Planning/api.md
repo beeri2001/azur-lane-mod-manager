@@ -83,7 +83,7 @@ write through it rather than holding their own independent copies of the truth. 
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
   in steps, so it is atomic and a failed file can be retried without starting over. The draft's id is the id the mod gets,
   so the draft lives under the mod's own route, `/mods/{modId}/draft`:
-  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, tags, description, authors,
+  1. `POST /mods/{modId}/draft` with `ModDraftStart` (name, category, subcategory, ship, description, authors,
      source, the game paths of the files to expect, whether a preview and a card image follow, and the preview's
      placement) opens the draft and answers `201`.
      The client chooses the id the mod will get (since 2026-10-18; before that it was `POST /mods/drafts`, answering

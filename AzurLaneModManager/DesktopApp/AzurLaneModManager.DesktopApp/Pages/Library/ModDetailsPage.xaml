@@ -77,45 +77,9 @@
         </Style>
         <!--#endregion -->
 
-        <!--#region Tag, ship, problem and file templates -->
-        <!-- The gap to the next tag is the padding around the chip: a margin was not counted when the tags measured their
-             rows, which cut the chips' bottom off. -->
-        <DataTemplate x:Key="TagTemplate"
-                      x:DataType="x:String">
-            <ContentView Padding="0,0,8,8">
-                <Border Padding="12,0,4,0"
-                        HeightRequest="30"
-                        StrokeThickness="0"
-                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="15" />
-                    </Border.StrokeShape>
-                    <HorizontalStackLayout Spacing="2">
-                        <Label Text="{Binding}"
-                               FontSize="13"
-                               VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsText}" />
-                        <Label Text="{x:Static theme:AppIcons.X}"
-                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
-                               FontSize="14"
-                               WidthRequest="22"
-                               HeightRequest="22"
-                               HorizontalTextAlignment="Center"
-                               VerticalTextAlignment="Center"
-                               VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsLabelText}"
-                               SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveTag}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding RemoveTagCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
-                                                      CommandParameter="{Binding}" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                    </HorizontalStackLayout>
-                </Border>
-            </ContentView>
-        </DataTemplate>
-
-        <!-- One of the mod's ships, as a tag, with its own cross that removes it. -->
+        <!--#region Ship, problem and file templates -->
+        <!-- One of the mod's ships, as a chip, with its own cross that removes it. The gap to the next chip is the padding
+             around it: a margin was not counted when the chips measured their rows, which cut the chips' bottom off. -->
         <DataTemplate x:Key="ShipTemplate"
                       x:DataType="ships:ShipChip">
             <ContentView Padding="0,0,8,8">
@@ -635,35 +599,6 @@
                                 <Border Style="{StaticResource TextField}">
                                     <Entry Text="{Binding Source}" />
                                 </Border>
-                            </VerticalStackLayout>
-                            <!--#endregion -->
-
-                            <!--#region Tags -->
-                            <VerticalStackLayout Spacing="6">
-                                <Label Text="{x:Static texts:DisplayableText+DesktopLibrary.Tags}"
-                                       Style="{StaticResource FieldName}" />
-                                <FlexLayout Wrap="Wrap"
-                                            BindableLayout.ItemsSource="{Binding Tags}"
-                                            BindableLayout.ItemTemplate="{StaticResource TagTemplate}" />
-                                <Grid ColumnDefinitions="*,Auto"
-                                      ColumnSpacing="8">
-                                    <Border Style="{StaticResource TextField}">
-                                        <Entry Text="{Binding NewTag}"
-                                               Placeholder="{x:Static texts:DisplayableText+ModEditing.AddTag}"
-                                               ReturnCommand="{Binding AddTagCommand}" />
-                                    </Border>
-                                    <Border Grid.Column="1"
-                                            Style="{StaticResource BarButton}"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding AddTagCommand}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{x:Static texts:DisplayableText+ModEditing.AddTagButton}"
-                                               FontSize="14"
-                                               VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
-                                    </Border>
-                                </Grid>
                             </VerticalStackLayout>
                             <!--#endregion -->
                         </VerticalStackLayout>

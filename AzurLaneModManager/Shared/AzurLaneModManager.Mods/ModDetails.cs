@@ -5,7 +5,7 @@ using AzurLaneModManager.Mods.MetadataFiles;
 namespace AzurLaneModManager.Mods;
 
 /// <summary>
-/// The details a person gives a mod: its name, description, credits, kind, ships and tags.
+/// The details a person gives a mod: its name, description, credits, kind and ships.
 /// A mod and a draft have them (<see cref="ModMetadata"/>), and so has everything that carries a mod's details from one place to another: a draft's start
 ///  (<see cref="ModDraftStart"/>), an edit's start (<see cref="ModEditStart"/>) and the suite's own file (<see cref="ModMetadataFile"/>).
 /// </summary>
@@ -45,8 +45,6 @@ public abstract class ModDetails
     /// </summary>
     public List<int> ShipIds { get; set; } = [];
 
-    public List<string> Tags { get; set; } = [];
-
     /// <summary>
     /// Take over every detail of <paramref name="details"/>, with lists of its own.
     /// </summary>
@@ -59,6 +57,5 @@ public abstract class ModDetails
         Category = details.Category;
         SubCategory = details.SubCategory;
         ShipIds = details.ShipIds.ToList();
-        Tags = details.Tags.ToList();
     }
 }

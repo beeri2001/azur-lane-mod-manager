@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 namespace AzurLaneModManager.DesktopApp.Pages.Library;
@@ -23,9 +22,6 @@ public partial class ModLibraryPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
-
-        // The page and its view model live as long as the app, so the subscription is never removed.
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     protected override void OnAppearing()
@@ -33,13 +29,6 @@ public partial class ModLibraryPage : ContentPage
         base.OnAppearing();
 
         _viewModel.LoadCommand.Execute(null);
-    }
-
-    // The box for a tag gets the focus when it shows, so the tag can be typed straight away.
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
-    {
-        if (eventArgs.PropertyName == nameof(ModLibraryViewModel.IsAddingTag) && _viewModel.IsAddingTag)
-            Dispatcher.Dispatch(() => TagEntry.Focus());
     }
 
     // As many columns as cards of the minimum width fit, with the spacing between them.

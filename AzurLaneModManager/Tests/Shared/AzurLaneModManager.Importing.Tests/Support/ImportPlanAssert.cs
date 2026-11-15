@@ -96,7 +96,7 @@ internal static class ImportPlanAssert
         List<string> lines = [];
 
         foreach (ExpectedMod mod in mods)
-            AddModLines(lines, mod.Name, mod.Category, mod.SubCategory, mod.Tags, mod.ShipIds, mod.Layout, mod.Source, mod.Preview, mod.ManualReviewReasons, mod.Files, mod.NamedOtherwise, mod.LeftOut);
+            AddModLines(lines, mod.Name, mod.Category, mod.SubCategory, mod.ShipIds, mod.Layout, mod.Source, mod.Preview, mod.ManualReviewReasons, mod.Files, mod.NamedOtherwise, mod.LeftOut);
 
         foreach (ExpectedIssue issue in issues)
             AddIssueLine(lines, issue.Path, issue.Kind, issue.Reason, issue.Detail);
@@ -130,7 +130,7 @@ internal static class ImportPlanAssert
             List<string> namedOtherwise = namedOtherwiseQuery.ToList();
             List<string> leftOut = leftOutQuery.ToList();
 
-            AddModLines(lines, draft.Name, draft.Category, draft.SubCategory, draft.Tags, draft.ShipIds, mod.Layout, tree.GetRelativePath(mod.SourcePath), preview, mod.ManualReviewReasons, files, namedOtherwise, leftOut);
+            AddModLines(lines, draft.Name, draft.Category, draft.SubCategory, draft.ShipIds, mod.Layout, tree.GetRelativePath(mod.SourcePath), preview, mod.ManualReviewReasons, files, namedOtherwise, leftOut);
         }
 
         foreach (ImportIssue issue in plan.Issues)
@@ -139,11 +139,10 @@ internal static class ImportPlanAssert
         return string.Join("\n", lines);
     }
 
-    private static void AddModLines(List<string> lines, string name, string category, string? subCategory, IReadOnlyList<string> tags, IReadOnlyList<int> shipIds, ModLayout layout, string source, string? preview, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<(string Source, string? Target)> files, IReadOnlyList<string> namedOtherwise, IReadOnlyList<string> leftOut)
+    private static void AddModLines(List<string> lines, string name, string category, string? subCategory, IReadOnlyList<int> shipIds, ModLayout layout, string source, string? preview, IReadOnlyList<ManualReviewReason> manualReviewReasons, IReadOnlyList<(string Source, string? Target)> files, IReadOnlyList<string> namedOtherwise, IReadOnlyList<string> leftOut)
     {
         lines.Add($"Mod: {name}");
         lines.Add($"  Category: {category} / {subCategory ?? "-"}");
-        lines.Add($"  Tags: {string.Join(", ", tags)}");
         lines.Add($"  Ships: {string.Join(", ", shipIds)}");
         lines.Add($"  Layout: {layout}");
         lines.Add($"  Source: {source}");

@@ -9,7 +9,11 @@ public sealed class FailedUploadDatabaseTests
 {
     // The tables and columns a migration may drop, as DatabaseMigrations.GetDroppedTablesAndColumns describes them; one goes in only once it is checked that
     //  nothing still needed is lost with it.
-    private static readonly HashSet<string> ApprovedDrops = new HashSet<string>();
+    // Mods no longer have tags (user, 2026-11-14).
+    private static readonly HashSet<string> ApprovedDrops = new HashSet<string>
+    {
+        "20261114175724_RemoveModTags: column ProposedMods.ModDraft_Tags"
+    };
 
     [Fact]
     public void TheModelHasNoChangesWithoutAMigration() =>

@@ -59,7 +59,6 @@ public sealed class OwnFormatTests
                 Name = BelfastName,
                 Category = ModConstants.Categories.Skin,
                 SubCategory = ModConstants.SkinSubCategories.Static,
-                Tags = ["maid"],
                 ShipIds = [TestShips.Belfast],
                 Layout = ModLayout.MetadataFile,
                 Source = BelfastDirectory,
@@ -118,8 +117,7 @@ public sealed class OwnFormatTests
         issues);
     }
 
-    // The user decided (2026-10-28): the type and the animation follow from the files, also in the suite's own format; the tags are the user's own words, and stay as
-    //  the metadata file has them.
+    // The user decided (2026-10-28): the type and the animation follow from the files, also in the suite's own format.
     [Fact]
     public async Task AnExportedModsTypeAndAnimationFollowFromItsFiles()
     {
@@ -136,7 +134,6 @@ public sealed class OwnFormatTests
         ModDraftStart draft = Assert.Single(plan.Mods).ModDraft;
         Assert.Equal(ModConstants.Categories.Skin, draft.Category);
         Assert.Equal(ModConstants.SkinSubCategories.Live2D, draft.SubCategory);
-        Assert.Equal(["maid"], draft.Tags);
         Assert.Empty(plan.Issues);
     }
 
@@ -361,7 +358,6 @@ public sealed class OwnFormatTests
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Static,
             ShipIds = [TestShips.Belfast],
-            Tags = ["maid"],
             Files = entries,
             Preview = preview,
             PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, CardCenterY = 0.75, CardZoom = 1.5, DetailsZoom = 2 }

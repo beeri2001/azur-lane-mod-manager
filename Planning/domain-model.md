@@ -57,7 +57,7 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
   stay empty until the file has arrived), kept in its own tables in the same database. `Mod` and `ModDraft` both derive from
   the abstract `ModMetadata` (id, imported-at, and the details), so the
   description exists once.
-  The details (name, description, authors, source, category, sub-category, ships, tags) are the abstract `ModDetails` (since 2026-11-06), which `ModMetadata`, `ModDraftStart`, `ModEditStart` and `ModMetadataFile` extend; `CopyDetailsFrom` copies them from one to another.
+  The details (name, description, authors, source, category, sub-category, ships) are the abstract `ModDetails` (since 2026-11-06), which `ModMetadata`, `ModDraftStart`, `ModEditStart` and `ModMetadataFile` extend; `CopyDetailsFrom` copies them from one to another.
   It is not part of EF Core's model, which puts its columns last; tables created before keep their order, which makes no difference, as columns are found by name.
   The base is mapped as table per concrete type and has no set of its own; deriving `ModDraft` from
   `Mod` itself would make every query for mods return drafts too, because EF queries cover the whole hierarchy whatever the
@@ -91,7 +91,9 @@ A single importable mod, made of one or more target files.
 - `ShipIds` (list of the game's ship ids, see "Ships" below) - the ships the mod is for, each once: exactly one for a
   skin (the import review insists on it), any number for other mods (the ships a loading screen shows). Its names come
   from the ships of the app that shows it: English, else Japanese, else "Ship 30311".
-- `Tags` (list of strings)
+- No tags since 2026-11-14 (user): the type, the subtype and the ships, all worked out from the files, already say
+  what tags were added for; a migration dropped the column, and a metadata file that still lists tags is read without
+  them.
 - `ImportedAt`
 - `LastChangedAt` (UTC timestamp) - when the mod's metadata or files last changed, on whichever side made the
   change. Decided 2026-09-25 (user); see "Change tracking and conflicts" below.

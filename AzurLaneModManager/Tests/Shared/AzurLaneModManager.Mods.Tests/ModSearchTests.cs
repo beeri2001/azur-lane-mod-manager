@@ -18,12 +18,11 @@ public sealed class ModSearchTests
     [InlineData("live2d")]
     [InlineData("voice")]
     [InlineData("porter")]
-    [InlineData("bunny")]
     [InlineData("amagi_2")]
     [InlineData("fall")]
-    [InlineData("amagi bunny")]
-    [InlineData("bunny amagi")]
-    [InlineData("  amagi   bunny  ")]
+    [InlineData("amagi creator")]
+    [InlineData("creator amagi")]
+    [InlineData("  amagi   creator  ")]
     [InlineData("unicode cafe")]
     [InlineData("ünïcode")]
     public void MatchesAQueryAgainstTheSearchText(string query)
@@ -80,7 +79,6 @@ public sealed class ModSearchTests
             SubCategory = "live2d",
             Description = "A Live2D skin with new voice lines, Ünïcode café",
             Authors = ["Some Creator", "Porter Name"],
-            Tags = ["summer", "bunny"],
             Source = "https://discord.example/secret-link",
             Files = [new ModFile { TargetPath = "AssetBundles/live2d/amagi_2" }]
         };

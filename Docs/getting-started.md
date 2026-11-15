@@ -99,7 +99,7 @@ Open any mod in **Mod library** to change its details, game files and preview, o
 Those files stay with the mod but are not installed into the game.
 
 In **Mod library** you can select mods: Ctrl+click a card, Shift+click to select a range, or hold a card down.<br>
-With one or more mods selected, you can add a tag to them, export them or delete them.<br>
+With one or more mods selected, you can export them or delete them.<br>
 Export saves one mod, or several as a mod pack, to a directory you can import from again.
 
 ## Install mods

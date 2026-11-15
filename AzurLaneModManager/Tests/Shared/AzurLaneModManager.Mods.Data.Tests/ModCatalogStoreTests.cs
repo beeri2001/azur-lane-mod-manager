@@ -93,7 +93,7 @@ public sealed class ModCatalogStoreTests
             Id = modId,
             Name = "Original name",
             Description = "Original description",
-            Tags = ["old"],
+            Authors = ["old"],
             Files =
             [
                 BuildFile(keptFileId, "AssetBundles/live2d/kept", "old-hash", 1),
@@ -107,7 +107,7 @@ public sealed class ModCatalogStoreTests
             Id = modId,
             Name = "Updated name",
             Description = "Updated description",
-            Tags = ["new"],
+            Authors = ["new"],
             Files =
             [
                 BuildFile(keptFileId, "AssetBundles/live2d/kept", "new-hash", 2),
@@ -121,7 +121,7 @@ public sealed class ModCatalogStoreTests
         Assert.NotNull(storedMod);
         Assert.Equal("Updated name", storedMod.Name);
         Assert.Equal("Updated description", storedMod.Description);
-        Assert.Equal(new[] { "new" }, storedMod.Tags);
+        Assert.Equal(new[] { "new" }, storedMod.Authors);
         Assert.Equal(2, storedMod.Files.Count);
         Assert.DoesNotContain(storedMod.Files, file => file.Id == removedFileId);
         ModFile keptFile = Assert.Single(storedMod.Files, file => file.Id == keptFileId);

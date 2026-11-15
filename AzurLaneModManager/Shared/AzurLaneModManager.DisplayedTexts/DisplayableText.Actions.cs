@@ -40,9 +40,6 @@ public static partial class DisplayableText
             public const string SelectMod = "Select mod";
             public const string SelectAllShown = "Select all shown mods";
             public const string ClearSelection = "Clear selection";
-            public const string StartAddingTag = "Start adding tag";
-            public const string AddTagToSelected = "Add tag to selected mods";
-            public const string CancelAddingTag = "Cancel adding tag";
             public const string DeleteSelected = "Delete selected mods";
             public const string OpenExportOfSelected = "Export selected mods";
             public const string SearchModServerAgain = "Search mod server again";
@@ -75,8 +72,6 @@ public static partial class DisplayableText
             public const string SaveAsNewMod = "Save as new mod";
             public const string DiscardChanges = "Discard changes";
             public const string Delete = "Delete mod";
-            public const string AddTag = "Add tag";
-            public const string RemoveTag = "Remove tag";
             public const string ChooseFilesToAdd = "Choose files to add";
             public const string RemoveFile = "Remove file";
             public const string ChooseUnusedFilesToAdd = "Choose additional files to add";

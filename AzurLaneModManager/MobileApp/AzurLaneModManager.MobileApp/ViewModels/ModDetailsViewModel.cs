@@ -37,7 +37,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private string _description = string.Empty;
     private bool _hasDescription;
     private string _authors = string.Empty;
-    private IReadOnlyList<string> _tags = [];
     private IReadOnlyList<string> _files = [];
     private string _fileCountText = string.Empty;
     private bool _isFileListOpen;
@@ -99,21 +98,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         get => _authors;
         private set => SetProperty(ref _authors, value);
     }
-
-    public IReadOnlyList<string> Tags
-    {
-        get => _tags;
-        private set
-        {
-            if (SetProperty(ref _tags, value))
-                OnPropertyChanged(nameof(HasTags));
-        }
-    }
-
-    /// <summary>
-    /// Whether the mod has tags; the page leaves the tags row out when it has none.
-    /// </summary>
-    public bool HasTags => _tags.Count > 0;
 
     /// <summary>
     /// The game files the mod replaces, shown while <see cref="IsFileListOpen"/>.
@@ -234,7 +218,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
-        Tags = mod.Tags.ToList();
         IEnumerable<string> query =
             from file in mod.Files
             select file.TargetPath;

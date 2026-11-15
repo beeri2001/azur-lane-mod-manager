@@ -41,6 +41,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Remove the tags of mods](remove-mod-tags.md) | Done (2026-11-14): no tags on mods, drafts, edits or metadata files; migrations drop the columns, an exported file's tags are left out, and the desktop app's Add tag is gone |
 | [Review the whole project](review-the-whole-project.md) | Done (2026-11-09): unused code (2026-11-07), methods only the tests used moved to spies in the tests; every workaround stays (user), and no service serves only a rare case |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Done (2026-11-09): a fresh import through the desktop app (2026-11-07) led to three naming changes the same day (a default skin's mod is named "<ship> - Default", a mod directory packed with its pictures is named after the outer one, mods named after their ship alone get their skin's name when it would clash); every collection planned as one drop (2026-11-09) found variants with other names, now read as variants; mods a drop holds twice stay for the user to leave out |
 | [Small touches to the desktop app's mod details page](mod-details-page-touches.md) | Done (2026-11-09): one-line file rows are as high as their text, and a button by the files opens the mod's directory in Explorer when the mod server runs on this PC; the mobile app's details page needs neither; a mod server on another machine is an idea for later |

@@ -13,8 +13,8 @@ using AzurLaneModManager.Progress;
 namespace AzurLaneModManager.DesktopApp.ModEditing;
 
 /// <summary>
-/// Saves edits of mods on the mod server (<see cref="ModEditClient"/>), saves them as a new mod, adds a tag to several mods and deletes mods; it publishes
-///  <see cref="ModEdited"/>, <see cref="ModCopied"/>, <see cref="ModsEdited"/> and <see cref="ModsDeleted"/> when one of them is done.
+/// Saves edits of mods on the mod server (<see cref="ModEditClient"/>), saves them as a new mod and deletes mods; it publishes <see cref="ModEdited"/>, <see cref="ModCopied"/>
+///  and <see cref="ModsDeleted"/> when one of them is done.
 /// The files and the preview that change are sent from this PC, reported as progress, one step per file; a new preview goes with a card image created from it
 ///  (<see cref="ICardImageCreator"/>).
 /// An edit that did not get through is cancelled, so the mod stays as it was; one the mod server could not be told to cancel would make it refuse the next edit of
@@ -157,54 +157,6 @@ public sealed class ModEditService
             _eventBus.Publish(new ModsDeleted(deletedIds));
 
         return new ModBatchResult(deletedIds.Count, modIds.Count - deletedIds.Count);
-    }
-
-    /// <summary>
-    /// Add <paramref name="tag"/> to each of <paramref name="mods"/> on <paramref name="api"/>, one edit per mod, reported as progress one step per mod; a mod that has
-    ///  the tag already, in any letter case, is left as it is and counts as done.
-    /// One that cannot be changed does not stop the others.
-    /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="tag"/> is empty or only spaces.</exception>
-    public async Task<ModBatchResult> AddTagAsync(DiscoveredApi api, IReadOnlyList<Mod> mods, string tag)
-    {
-        string trimmedTag = tag.Trim();
-        if (trimmedTag.Length == 0)
-            throw new ArgumentException("A tag needs a name.", nameof(tag));
-
-        List<Mod> editedMods = [];
-        int failedCount = 0;
-        using (ProgressOperation operation = _progressService.StartOperation(ModEditProgressKind.AddTag))
-        {
-            IEnumerable<Guid> modIdQuery =
-                from mod in mods
-                select mod.Id;
-
-            List<Guid> modIds = modIdQuery.ToList();
-            List<ProgressStep> steps = AddModSteps(operation, modIds);
-            for (int index = 0; index < mods.Count; index++)
-            {
-                Mod mod = mods[index];
-                ProgressStep step = steps[index];
-                step.Start();
-                EditedModDetails details = new EditedModDetails(mod);
-                if (!details.Tags.Contains(trimmedTag, StringComparer.OrdinalIgnoreCase))
-                {
-                    details.Tags.Add(trimmedTag);
-                    ModEditResult result = await EditAsync(api, mod.Id, details.ToEditStart(), details);
-                    if (result.EditedMod is null)
-                        failedCount++;
-                    else
-                        editedMods.Add(result.EditedMod);
-                }
-
-                step.Finish();
-            }
-        }
-
-        if (editedMods.Count > 0)
-            _eventBus.Publish(new ModsEdited(editedMods));
-
-        return new ModBatchResult(mods.Count - failedCount, failedCount);
     }
 
     private static List<ProgressStep> AddModSteps(ProgressOperation operation, IReadOnlyList<Guid> modIds)

@@ -25,8 +25,6 @@ public enum ModDetailsField
 
     Source = 22,
 
-    Tags = 23,
-
     #endregion
 
     #region What the mod holds

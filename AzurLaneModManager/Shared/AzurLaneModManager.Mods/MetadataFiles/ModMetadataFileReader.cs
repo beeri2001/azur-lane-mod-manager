@@ -82,12 +82,10 @@ public class ModMetadataFileReader
         file.Description ??= string.Empty;
         file.Category ??= string.Empty;
         file.Authors ??= [];
-        file.Tags ??= [];
         file.Files ??= [];
         file.UnusedFiles ??= [];
         file.PreviewPlacement ??= new ModPreviewPlacement();
         file.Authors.RemoveAll(author => author is null);
-        file.Tags.RemoveAll(tag => tag is null);
         file.ShipIds = file.ShipIds?.Distinct().ToList() ?? [];
 
         return file;
