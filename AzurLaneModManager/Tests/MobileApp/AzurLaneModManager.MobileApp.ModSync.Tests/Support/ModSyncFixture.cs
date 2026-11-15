@@ -10,6 +10,8 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Tests.Support.Bundles;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

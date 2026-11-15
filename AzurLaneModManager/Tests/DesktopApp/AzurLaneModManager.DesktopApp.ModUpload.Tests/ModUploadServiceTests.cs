@@ -14,6 +14,8 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Tests.Support.Bundles;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload.Tests;

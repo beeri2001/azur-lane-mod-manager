@@ -1,6 +1,6 @@
 # Organize the files in the projects' roots into subdirectories
 
-- **Status:** In progress (2026-11-15): the shared projects are done; the test projects are next
+- **Status:** Done (2026-11-15): the crowded shared and test projects have subdirectories, with namespaces that follow them
 - **Origin:** user, 2026-11-15: "Lots of projects have a ton of files in their root, create sub-directories to organize
   them."
 - **Related:** [mobile-services-structure.md](mobile-services-structure.md) (Done: the mobile app's services were split
@@ -51,3 +51,6 @@ most files in a root (2026-11-15, `.cs` and `.xaml`):
 | `Mods` | `Files`, `Directories` |
 | `Ships` | `Fetching`, `Skins` |
 | `Characters` | `Fetching` (not `Data`: `AzurLaneModManager.Characters.Data` is a project) |
+| `Tests.Support` | `Catalogs`, `Bundles`, `ShipsAndCharacters` |
+| `Mods.Tests` | `Classification`, `MetadataFiles`, `Validation`, `Previews`, `Directories`, as in `Mods` |
+| `Importing.Tests` | `Layouts`, `Bundles`, `ShipsAndCharacters`, `Previews`, `Reviewing` |

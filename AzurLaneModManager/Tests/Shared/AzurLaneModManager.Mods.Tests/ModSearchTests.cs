@@ -1,5 +1,5 @@
 using AzurLaneModManager.Mods.Files;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Mods.Tests;
 

@@ -7,6 +7,7 @@ using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Mods;

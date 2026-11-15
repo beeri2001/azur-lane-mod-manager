@@ -11,7 +11,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | In progress (2026-11-15): the shared projects are done (namespaces follow the subdirectories; `DisplayedTexts` stays); the test projects are next |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
 | [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
@@ -42,6 +41,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Done (2026-11-15): the crowded shared and test projects have subdirectories, with namespaces that follow them; `DisplayedTexts` stays as it is |
 | [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Done (2026-11-15): `IStartupJob`, and the six jobs named for what they do (`FetchAndLoadShipCatalog`, `FindModServer`, ...) |
 | [Review every text shown in the app](review-all-texts.md) | Done (2026-11-15): two passes in the code, and the user went through every screen of both apps; texts written since are reviewed with the user later |
 | [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check; the ship or character picker offers them too |

@@ -9,6 +9,7 @@ using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;

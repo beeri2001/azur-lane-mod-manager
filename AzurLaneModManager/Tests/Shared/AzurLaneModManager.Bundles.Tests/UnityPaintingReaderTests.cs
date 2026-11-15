@@ -1,5 +1,6 @@
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
+using AzurLaneModManager.Tests.Support.Bundles;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Bundles.Tests;
