@@ -67,6 +67,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<ApiConnectionCheck>();
         builder.Services.AddSingleton<AppBuild>();
         builder.Services.AddSingleton<ApiBuildChecker>();
         builder.Services.AddSingleton<UpdateCheckService>();
@@ -78,7 +79,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModDirectoryLayout>();
         builder.Services.AddSingleton(services =>
             new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
-        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
+        // The managed handler, as the identity and build checks use, so a request that cannot connect says so (HttpRequestError) and loses the found Api, which starts a
+        //  new search (ApiConnectionLossHandler); Android's own handler reports it as an exception without that detail.
+        builder.Services.AddSingleton(services => new HttpClient(new ApiConnectionLossHandler(
+                services.GetRequiredService<ApiSearchState>(),
+                services.GetRequiredService<IEventBus>(),
+                new SocketsHttpHandler { UseProxy = false }))
+            { Timeout = TimeSpan.FromSeconds(60) });
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ShipSyncService>();

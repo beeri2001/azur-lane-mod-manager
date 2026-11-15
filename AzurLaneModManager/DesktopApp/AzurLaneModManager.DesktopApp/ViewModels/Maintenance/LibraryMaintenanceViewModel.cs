@@ -5,6 +5,7 @@ using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
@@ -15,7 +16,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 /// The library's maintenance: the leftover directories in the mod server's library (its stale directories, see <see cref="StaleDirectoryClient"/>), listed on a
 ///  page of their own and deleted all at once after the user agrees.
 /// The settings' row shows how many there are.
-/// The list is read whenever the settings or the page show.
+/// The list is read whenever the settings or the page show, and when the mod server is found (again).
 /// </summary>
 public sealed class LibraryMaintenanceViewModel : ViewModelBase
 {
@@ -100,6 +101,7 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         IDialogService dialogService,
         INavigationService navigationService,
+        IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -112,6 +114,8 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         OpenCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, navigationService.PushAsync<LibraryMaintenanceViewModel>);
         DeleteAllCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.DeleteLeftovers, DeleteAllAsync);
         BackCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.GoBack, navigationService.PopAsync);
+
+        eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -132,6 +136,10 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
             _loadLock.Release();
         }
     }
+
+    // A mod server found again (for example after a search for one that moved) is read, so the list does not keep the failure or "not connected" of before.
+    private Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
+        discoveryChange.State == ApiDiscoveryState.Found ? LoadAsync() : Task.CompletedTask;
 
     private async Task ReadAndShowAsync()
     {

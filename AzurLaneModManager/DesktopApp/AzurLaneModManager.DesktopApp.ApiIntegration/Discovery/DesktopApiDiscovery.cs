@@ -21,6 +21,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     private readonly IApiNetworkBrowser _networkBrowser;
     private readonly IShippedApiLauncher _shippedApiLauncher;
     private readonly ApiSearchSettings _searchSettings;
+    private readonly ApiConnectionCheck _connectionCheck;
 
     public ApiDiscoveryState State => _searchState.State;
 
@@ -43,7 +44,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         ApiBuildChecker buildChecker,
         IApiNetworkBrowser networkBrowser,
         IShippedApiLauncher shippedApiLauncher,
-        ApiSearchSettings searchSettings)
+        ApiSearchSettings searchSettings,
+        ApiConnectionCheck connectionCheck)
     {
         _searchState = searchState;
         _savedAddress = savedAddress;
@@ -52,7 +54,11 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         _networkBrowser = networkBrowser;
         _shippedApiLauncher = shippedApiLauncher;
         _searchSettings = searchSettings;
+        _connectionCheck = connectionCheck;
     }
+
+    public Task CheckConnectionAsync() =>
+        _connectionCheck.CheckAsync(ApiIdentityChecker.DefaultTimeout);
 
     /// <summary>
     /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>, <see cref="ApiDiscoveryState.OtherVersion"/>

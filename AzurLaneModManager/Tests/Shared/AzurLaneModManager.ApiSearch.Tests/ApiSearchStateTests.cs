@@ -100,6 +100,61 @@ public sealed class ApiSearchStateTests
         Assert.Same(api, change.Api);
     }
 
+    [Fact]
+    public void AFoundApiThatCannotBeReachedIsLost()
+    {
+        DiscoveredApi api = FindApi("http://127.0.0.1:36363/");
+
+        Assert.True(_searchState.TryReportLost(new Uri("http://127.0.0.1:36363/mods"), out DiscoveredApi? lostApi));
+
+        Assert.Same(api, lostApi);
+        Assert.Equal(ApiDiscoveryState.NotFound, _searchState.State);
+        Assert.Null(_searchState.Api);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.Found, ApiDiscoveryState.NotFound], GetPublishedStates());
+    }
+
+    [Fact]
+    public void AnotherAddressThatCannotBeReachedLosesNothing()
+    {
+        DiscoveredApi api = FindApi("http://127.0.0.1:36364/");
+
+        Assert.False(_searchState.TryReportLost(new Uri("http://127.0.0.1:36363/mods"), out _));
+
+        Assert.Equal(ApiDiscoveryState.Found, _searchState.State);
+        Assert.Same(api, _searchState.Api);
+    }
+
+    [Fact]
+    public void ALostApiIsLostOnlyOnce()
+    {
+        FindApi("http://127.0.0.1:36363/");
+
+        Assert.True(_searchState.TryReportLost(new Uri("http://127.0.0.1:36363/mods"), out _));
+        Assert.False(_searchState.TryReportLost(new Uri("http://127.0.0.1:36363/ships"), out _));
+
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.Found, ApiDiscoveryState.NotFound], GetPublishedStates());
+    }
+
+    [Fact]
+    public void NothingIsLostWhileSearching()
+    {
+        int searchId = _searchState.BeginSearch();
+
+        Assert.False(_searchState.TryReportLost(new Uri("http://127.0.0.1:36363/mods"), out _));
+
+        Assert.Equal(ApiDiscoveryState.Searching, _searchState.State);
+        Assert.True(_searchState.IsCurrent(searchId));
+    }
+
+    private DiscoveredApi FindApi(string baseUri)
+    {
+        DiscoveredApi api = CreateApi(baseUri);
+        int searchId = _searchState.BeginSearch();
+        _searchState.TryReportFound(searchId, api);
+
+        return api;
+    }
+
     private static DiscoveredApi CreateApi(string baseUri) =>
         new DiscoveredApi(AppIdentity.Name, new Uri(baseUri));
 

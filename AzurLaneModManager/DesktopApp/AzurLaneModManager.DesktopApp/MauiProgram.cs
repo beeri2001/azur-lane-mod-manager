@@ -106,6 +106,7 @@ public static class MauiProgram
         // The mod server: found like the phone finds it, or started from the "Api" directory next to the app.
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddSingleton<ApiConnectionCheck>();
         builder.Services.AddSingleton<AppBuild>();
         builder.Services.AddSingleton<ApiBuildChecker>();
         builder.Services.AddSingleton<SavedApiAddress>();
@@ -123,12 +124,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<UpdateCheckService>();
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
-        builder.Services.AddSingleton(ModCatalogClient.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ShipNameFormatter>();
         builder.Services.AddSingleton<ModCategoryNamer>();
         builder.Services.AddSingleton<ImageShapeReader>();
-        builder.Services.AddSingleton(ApiRequestSender.Factory.ForLocalNetwork());
+        builder.Services.AddSingleton(services => ApiRequestSender.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<TakenNameReader>();
         builder.Services.AddSingleton<ModEditClient>();

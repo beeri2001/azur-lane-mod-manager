@@ -249,7 +249,10 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
         ApiBuildChecker buildChecker = new ApiBuildChecker(new AppBuild());
         _buildCheckers.Add(buildChecker);
 
-        return new DesktopApiDiscovery(new ApiSearchState(eventBus), savedAddress, identityChecker, buildChecker, network, launcher, searchSettings);
+        ApiSearchState searchState = new ApiSearchState(eventBus);
+        ApiConnectionCheck connectionCheck = new ApiConnectionCheck(searchState, identityChecker, eventBus);
+
+        return new DesktopApiDiscovery(searchState, savedAddress, identityChecker, buildChecker, network, launcher, searchSettings, connectionCheck);
     }
 
     private void RecordState(ApiDiscoveryStateChanged change)
