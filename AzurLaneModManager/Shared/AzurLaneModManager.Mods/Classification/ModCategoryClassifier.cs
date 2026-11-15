@@ -28,7 +28,7 @@ public sealed class ModCategoryClassifier
     // The category of the files of a mod whose files are classified as another category's.
     private static readonly IReadOnlyDictionary<string, string> FileCategories = new Dictionary<string, string>
     {
-        [ModConstants.Categories.StoryPainting] = ModConstants.Categories.Skin
+        [ModConstants.Categories.CharacterPainting] = ModConstants.Categories.Skin
     };
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class ModCategoryClassifier
 
     /// <summary>
     /// Whether a mod of <paramref name="category"/> holds a file of <paramref name="fileCategory"/>, as <see cref="Classify"/> says: one of its own category, and a
-    ///  story painting a skin's, whose files go where a skin's go.
+    ///  character painting a skin's, whose files go where a skin's go.
     /// </summary>
     public bool CanHold(string category, string fileCategory) =>
         FileCategories.GetValueOrDefault(category, category) == fileCategory;

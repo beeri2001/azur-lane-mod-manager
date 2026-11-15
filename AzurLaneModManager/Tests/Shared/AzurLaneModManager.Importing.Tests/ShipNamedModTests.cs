@@ -90,5 +90,5 @@ public sealed class ShipNamedModTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 }

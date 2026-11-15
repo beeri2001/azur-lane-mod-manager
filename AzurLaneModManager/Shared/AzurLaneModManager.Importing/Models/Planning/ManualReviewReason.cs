@@ -66,10 +66,10 @@ public enum ManualReviewReason
     #region The type
 
     /// <summary>
-    /// The mod is a story painting: none of its bundles is named after a skin of the game's ships.
+    /// The mod is a character painting: none of its bundles is named after a skin of the game's ships.
     /// It may be the skin of a ship newer than the ships the importer knows.
     /// </summary>
-    StoryPainting = 40,
+    CharacterPainting = 40,
 
     #endregion
 

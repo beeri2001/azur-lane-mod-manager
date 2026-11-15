@@ -27,10 +27,10 @@ public static partial class DisplayableText
         public const string ApiCardUpdateRecommended = "Update recommended";
 
         // The mod server could not read the ship list it fetched last, as a hint on the update and mod server cards, and on its own row in the settings.
-        public const string ShipListTooNew = "Cannot update ship and skin lists";
-        public const string ShipListTitle = "Ship and skin lists";
-        public const string ShipListTooNewWithUpdate = "They can no longer be updated, so importing and editing may not recognize newer skins. Update the apps.";
-        public const string ShipListTooNewWithoutUpdate = "This version can no longer update them. Importing and editing may not recognize newer skins.";
+        public const string ShipOrCharacterListTooNew = "Cannot update ship, character and skin lists";
+        public const string ShipOrCharacterListTitle = "Ship, character and skin lists";
+        public const string ShipOrCharacterListTooNewWithUpdate = "They can no longer be updated, so importing and editing may not recognize newer skins. Update the apps.";
+        public const string ShipOrCharacterListTooNewWithoutUpdate = "This version can no longer update them. Importing and editing may not recognize newer skins.";
 
         /// <summary>
         /// A newer release is available: "Update to v1.2 recommended".

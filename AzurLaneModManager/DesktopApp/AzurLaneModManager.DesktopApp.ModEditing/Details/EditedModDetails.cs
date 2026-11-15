@@ -3,7 +3,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
@@ -26,9 +26,9 @@ public sealed class EditedModDetails
     public string Name { get; set; }
 
     /// <summary>
-    /// The game's ids of the mod's ships (see <see cref="ModDetails.ShipIds"/>).
+    /// The game's ids of the mod's ships or characters (see <see cref="ModDetails.ShipOrCharacterIds"/>).
     /// </summary>
-    public List<int> ShipIds { get; set; }
+    public List<int> ShipOrCharacterIds { get; set; }
 
     public string Category { get; set; }
 
@@ -67,7 +67,7 @@ public sealed class EditedModDetails
         Mod = mod;
 
         Name = mod.Name;
-        ShipIds = mod.ShipIds.ToList();
+        ShipOrCharacterIds = mod.ShipOrCharacterIds.ToList();
         Category = mod.Category;
         SubCategory = mod.SubCategory;
         Description = mod.Description;
@@ -94,7 +94,7 @@ public sealed class EditedModDetails
     /// A bundle whose game path the mod has already replaces that file.
     /// A bundle that names no game directory is damaged, and one that a mod of the mod's <see cref="Category"/> does not hold (as <paramref name="categoryClassifier"/>
     ///  says), or that no category claims, is refused (<see cref="AddUnusableFile"/>).
-    /// The category stays: a story painting holds a skin's bundles.
+    /// The category stays: a character painting holds a skin's bundles.
     /// </summary>
     public void AddFile(string sourcePath, string bundleGamePath, ModCategoryClassifier categoryClassifier)
     {
@@ -175,13 +175,13 @@ public sealed class EditedModDetails
         _unusedFiles.Remove(file);
 
     /// <summary>
-    /// Give a skin that has no ship the one its bundles name (<see cref="SkinShipFinder"/>), as the importer does; the ships of any other mod, and of a skin that has
+    /// Give a skin that has no ship the one its bundles name (<see cref="ShipOrCharacterFinder"/>), as the importer does; the ships of any other mod, and of a skin that has
     ///  one, stay.
     /// Returns whether a ship was found.
     /// </summary>
-    public bool FindShips(SkinShipFinder shipFinder, ShipIndex ships)
+    public bool FindShips(ShipOrCharacterFinder shipFinder, ShipAndCharacterIndex index)
     {
-        if (Category != ModConstants.Categories.Skin || ShipIds.Count > 0)
+        if (Category != ModConstants.Categories.Skin || ShipOrCharacterIds.Count > 0)
             return false;
 
         IEnumerable<string> bundleNameQuery =
@@ -189,13 +189,13 @@ public sealed class EditedModDetails
             where file.Problem is null
             select file.FileName;
 
-        ShipIds = shipFinder.FindShipIds(bundleNameQuery, ships);
+        ShipOrCharacterIds = shipFinder.FindShipIds(bundleNameQuery, index);
 
-        return ShipIds.Count > 0;
+        return ShipOrCharacterIds.Count > 0;
     }
 
     /// <summary>
-    /// Work out again how a skin or a story painting is animated from the files it will have
+    /// Work out again how a skin or a character painting is animated from the files it will have
     /// (<see cref="SkinAnimationClassifier"/>), as the importer does; a file that cannot be one of the mod's counts for nothing.
     /// Any other mod has no subcategory.
     /// </summary>
@@ -257,7 +257,7 @@ public sealed class EditedModDetails
         if (Name.Trim() != Mod.Name)
             changes.Add(ModDetailsField.Name);
 
-        if (!ShipIds.SequenceEqual(Mod.ShipIds))
+        if (!ShipOrCharacterIds.SequenceEqual(Mod.ShipOrCharacterIds))
             changes.Add(ModDetailsField.Ships);
 
         if (Category != Mod.Category)
@@ -328,7 +328,7 @@ public sealed class EditedModDetails
             Source = OrNull(Source),
             Category = Category,
             SubCategory = OrNull(SubCategory),
-            ShipIds = ShipIds.ToList(),
+            ShipOrCharacterIds = ShipOrCharacterIds.ToList(),
             KeptFilePaths = keptPaths,
             UploadedFilePaths = uploadedPaths,
             RemovedUnusedFilePaths = removedUnusedPaths,

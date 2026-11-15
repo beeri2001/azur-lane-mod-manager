@@ -1,6 +1,8 @@
+using AzurLaneModManager.Api.Characters;
 using AzurLaneModManager.Api.Drafts;
 using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.Api.Endpoints;
+using AzurLaneModManager.Api.Endpoints.Characters;
 using AzurLaneModManager.Api.Endpoints.FetchableResources;
 using AzurLaneModManager.Api.Endpoints.Ships;
 using AzurLaneModManager.Api.FetchableResources;
@@ -11,6 +13,8 @@ using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.Characters;
+using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
@@ -128,6 +132,10 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ShipDataReader>();
             builder.Services.AddSingleton<ShipCatalogService>();
             builder.Services.AddSingleton<IFetchableResource>(services => services.GetRequiredService<ShipCatalogService>());
+            builder.Services.AddCharacterCatalog(storageLocations.CharacterDatabasePath);
+            builder.Services.AddSingleton<CharacterDataReader>();
+            builder.Services.AddSingleton<CharacterCatalogService>();
+            builder.Services.AddSingleton<IFetchableResource>(services => services.GetRequiredService<CharacterCatalogService>());
             builder.Services.AddFetchableResources(builder.Configuration);
             builder.Services.AddSingleton(storageLocations);
             builder.Services.AddSingleton<ModDirectoryLayout>();
@@ -149,6 +157,7 @@ public sealed class ApiServer : IAsyncDisposable
             application.MapGet(GetLatestVersionRequest.Route, GetLatestVersionAsync);
             application.MapModEndpoints();
             new GetShipsEndpoint().Map(application);
+            new GetCharactersEndpoint().Map(application);
             new GetFetchableResourceVersionsEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);

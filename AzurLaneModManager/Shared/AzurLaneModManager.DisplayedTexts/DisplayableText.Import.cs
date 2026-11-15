@@ -64,7 +64,7 @@ public static partial class DisplayableText
         public const string Skin = "Skin";
         public const string LoadingScreen = "Loading screen";
         public const string LoginScreen = "Login screen";
-        public const string StoryPainting = "Story painting";
+        public const string CharacterPainting = "Character painting";
         public const string Static = "Static";
         public const string Dynamic = "Dynamic";
         public const string Live2D = "Live2D";
@@ -183,7 +183,7 @@ public static partial class DisplayableText
 
         public const string NotConnected = "Not connected to mod server · names already on it are not checked";
         public const string TakenNamesFailed = "Could not read mod server's names · they are not checked";
-        public const string ShipListTooNew = "Ship and skin lists can no longer be updated · mods of newer skins are not recognized";
+        public const string ShipOrCharacterListTooNew = "Ship, character and skin lists can no longer be updated · mods of newer skins are not recognized";
 
         public const string ProblemNameMissing = "Give the mod a name.";
         public const string ProblemNameUsedTwice = "Another mod in this import has the same name. Give one of them another name.";
@@ -195,7 +195,7 @@ public static partial class DisplayableText
         public const string ProblemSplitFromMixedTypeMod = "Split from a mod with more than one kind of file, so the name has the kind added. Rename it if needed.";
         public const string ProblemSkinNameAdded = "Directory had only the ship's name, like another mod's, so the skin's name was added. Rename it if needed.";
         public const string ProblemShipFromBundles = "Metadata file names no ship, so it got the ship the bundles name.";
-        public const string ProblemStoryPainting = "No ship has a skin by this name, so it is taken as a story painting. If it is a newer ship's skin, leave it out and import it again once the ship list has that ship.";
+        public const string ProblemCharacterPainting = "No ship has a skin by this name, so it is taken as a character painting. If it is a newer ship's skin, leave it out and import it again once the ship list has that ship.";
         public const string ChangeNoPreview = "no preview";
         public const string ChangePlacementReset = "preview placement reset to the middle";
 

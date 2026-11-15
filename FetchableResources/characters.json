@@ -1,0 +1,167 @@
+{
+  "version": "2026-11-15T16:51:39",
+  "characters": [
+    {
+      "id": 990002,
+      "englishName": "TB",
+      "japaneseName": "TB",
+      "mainPaintingKey": "linghangyuan1_1",
+      "paintings": [
+        {
+          "paintingKey": "linghangyuan1_1"
+        },
+        {
+          "paintingKey": "linghangyuan1_2"
+        },
+        {
+          "paintingKey": "linghangyuan1_3"
+        },
+        {
+          "paintingKey": "linghangyuan1_4"
+        },
+        {
+          "paintingKey": "linghangyuan1_5"
+        },
+        {
+          "paintingKey": "linghangyuan1_6"
+        },
+        {
+          "paintingKey": "linghangyuan2_1"
+        },
+        {
+          "paintingKey": "linghangyuan2_2"
+        },
+        {
+          "paintingKey": "linghangyuan2_3"
+        },
+        {
+          "paintingKey": "linghangyuan2_4"
+        },
+        {
+          "paintingKey": "linghangyuan2_5"
+        },
+        {
+          "paintingKey": "linghangyuan31_1"
+        },
+        {
+          "paintingKey": "linghangyuan31_2"
+        },
+        {
+          "paintingKey": "linghangyuan32_1"
+        },
+        {
+          "paintingKey": "linghangyuan32_2"
+        },
+        {
+          "paintingKey": "linghangyuan33_1"
+        },
+        {
+          "paintingKey": "linghangyuan33_2"
+        },
+        {
+          "paintingKey": "tbniang"
+        }
+      ],
+      "outfits": [
+        {
+          "paintingKey": "linghangyuan3_2",
+          "englishName": "Data Set: My Countless Selves",
+          "japaneseName": "データセット：無数の自己"
+        }
+      ]
+    },
+    {
+      "id": 990001,
+      "englishName": "Navi",
+      "japaneseName": "ナビゲーター",
+      "mainPaintingKey": "lingyangzhe1_1",
+      "paintings": [
+        {
+          "paintingKey": "lingyangzhe1_1"
+        },
+        {
+          "paintingKey": "lingyangzhe1_2"
+        },
+        {
+          "paintingKey": "lingyangzhe21_1"
+        },
+        {
+          "paintingKey": "lingyangzhe22_1"
+        },
+        {
+          "paintingKey": "lingyangzhe22_2"
+        },
+        {
+          "paintingKey": "lingyangzhe31_1"
+        },
+        {
+          "paintingKey": "lingyangzhe31_2"
+        },
+        {
+          "paintingKey": "lingyangzhe32_1"
+        },
+        {
+          "paintingKey": "lingyangzhe32_2"
+        },
+        {
+          "paintingKey": "lingyangzhe32_3"
+        }
+      ],
+      "outfits": [
+        {
+          "paintingKey": "lingyangzhe3_2",
+          "englishName": "Imp of the Bathtub",
+          "japaneseName": "小悪魔inバスタブ"
+        }
+      ]
+    },
+    {
+      "id": 990003,
+      "englishName": "Explorer",
+      "japaneseName": "スカベンジャー",
+      "mainPaintingKey": "tansuozhe1_1",
+      "paintings": [
+        {
+          "paintingKey": "tansuozhe1_1"
+        },
+        {
+          "paintingKey": "tansuozhe1_2"
+        },
+        {
+          "paintingKey": "tansuozhe21_1"
+        },
+        {
+          "paintingKey": "tansuozhe21_2"
+        },
+        {
+          "paintingKey": "tansuozhe22_1"
+        },
+        {
+          "paintingKey": "tansuozhe22_2"
+        },
+        {
+          "paintingKey": "tansuozhe31_1"
+        },
+        {
+          "paintingKey": "tansuozhe31_2"
+        },
+        {
+          "paintingKey": "tansuozhe32_1"
+        },
+        {
+          "paintingKey": "tansuozhe32_2"
+        },
+        {
+          "paintingKey": "tansuozhe32_3"
+        }
+      ],
+      "outfits": [
+        {
+          "paintingKey": "tansuozhe_2",
+          "englishName": "Closeness on a Holiday",
+          "japaneseName": "休日、睦まじいひととき"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.FetchableResources.Reading;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 
@@ -45,7 +46,7 @@ public sealed class ShipCatalogService : IFetchableResource
         {
             data = await _shipDataReader.ReadAsync(content, cancellationToken);
         }
-        catch (ShipDataTooNewException exception)
+        catch (FetchableResourceFormatTooNewException exception)
         {
             throw new FetchableResourceTooNewException(FileName, exception);
         }

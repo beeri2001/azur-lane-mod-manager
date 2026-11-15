@@ -23,14 +23,14 @@ public sealed class ModTypeTests
             .Bundle($"{ModDirectory}/loadingbg/beierfasite_2")
             .Image($"{ModDirectory}/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod skin = new ExpectedMod
         {
             Name = ModDirectory,
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [TestShips.Belfast],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = ModDirectory,
             Preview = $"{ModDirectory}/p.png",
@@ -55,14 +55,14 @@ public sealed class ModTypeTests
             .Bundle($"{ModDirectory}/painting/beierfasite_2")
             .Bundle($"{ModDirectory}/painting/beierfasite_2_n", "bg/beierfasite_2_n");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod skin = new ExpectedMod
         {
             Name = ModDirectory,
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [TestShips.Belfast],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = ModDirectory,
             ManualReviewReasons = [ManualReviewReason.FilesLeftOut],
@@ -79,7 +79,7 @@ public sealed class ModTypeTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{ModDirectory}/painting/beierfasite_2_n", "bg/beierfasite_2_n");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue issue = new ExpectedIssue($"{ModDirectory}/painting/beierfasite_2_n", ImportIssueKind.NotRecognized, ImportIssueReason.UnsupportedKind, "bg/beierfasite_2_n");
         ImportPlanAssert.Matches(tree, plan, [], [issue]);

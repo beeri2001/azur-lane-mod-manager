@@ -2,6 +2,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Ships;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests;
 
@@ -51,7 +52,7 @@ public sealed class DualFormSkinTests
         Assert.Equal("Soyuz Stringed", mod.ModDraft.Name);
         Assert.Equal(ModLayout.ModDirectory, mod.Layout);
         Assert.Equal(5, mod.Files.Count);
-        Assert.Equal([SovetskySoyuz], mod.ModDraft.ShipIds);
+        Assert.Equal([SovetskySoyuz], mod.ModDraft.ShipOrCharacterIds);
         Assert.Equal("dynamic", mod.ModDraft.SubCategory);
     }
 
@@ -71,5 +72,5 @@ public sealed class DualFormSkinTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, Ships, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(Ships), null, TestContext.Current.CancellationToken);
 }

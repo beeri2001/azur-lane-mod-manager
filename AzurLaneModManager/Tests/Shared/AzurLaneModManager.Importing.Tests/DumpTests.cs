@@ -16,7 +16,7 @@ public sealed class DumpTests
         Name = "Belfast Maid",
         Category = "skin",
         SubCategory = "static",
-        ShipIds = [TestShips.Belfast],
+        ShipOrCharacterIds = [TestShips.Belfast],
         Layout = ModLayout.ModDirectory,
         Source = "Belfast Maid",
         Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -30,7 +30,7 @@ public sealed class DumpTests
             .Bundle("spinepainting -New5/jianye_5_res")
             .Bundle("loadingbg (don't know)/login");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -39,7 +39,7 @@ public sealed class DumpTests
                 Name = "Kashino - jianye_5",
                 Category = "skin",
                 SubCategory = "dynamic",
-                ShipIds = [TestShips.Kashino],
+                ShipOrCharacterIds = [TestShips.Kashino],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -70,7 +70,7 @@ public sealed class DumpTests
             .Image("live2d/Texture2D/1.png")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -79,7 +79,7 @@ public sealed class DumpTests
                 Name = "Amagi(CV) - tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                ShipIds = [TestShips.AmagiCv],
+                ShipOrCharacterIds = [TestShips.AmagiCv],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -100,7 +100,7 @@ public sealed class DumpTests
             .Bundle("live2d/extra/shi_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -109,7 +109,7 @@ public sealed class DumpTests
                 Name = "Amagi(CV) - tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                ShipIds = [TestShips.AmagiCv],
+                ShipOrCharacterIds = [TestShips.AmagiCv],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -120,7 +120,7 @@ public sealed class DumpTests
                 Name = "Lion - shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                ShipIds = [TestShips.Lion],
+                ShipOrCharacterIds = [TestShips.Lion],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -145,7 +145,7 @@ public sealed class DumpTests
             .Bundle($"{dumpDirectory}/live2d/shi_2")
             .Bundle($"{dumpDirectory}/loadingbg/login_0227");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -154,7 +154,7 @@ public sealed class DumpTests
                 Name = "Albion - aerbien_4",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Albion],
+                ShipOrCharacterIds = [TestShips.Albion],
                 Layout = ModLayout.MergedDump,
                 Source = dumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -170,7 +170,7 @@ public sealed class DumpTests
                 Name = "Lion - shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                ShipIds = [TestShips.Lion],
+                ShipOrCharacterIds = [TestShips.Lion],
                 Layout = ModLayout.MergedDump,
                 Source = dumpDirectory,
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],

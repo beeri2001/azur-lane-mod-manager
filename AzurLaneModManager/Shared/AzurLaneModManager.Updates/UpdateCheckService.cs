@@ -107,18 +107,18 @@ public sealed class UpdateCheckService : IDisposable
     private static UpdateStatus ToStatus(LatestVersion latest)
     {
         bool isModServerOutdated = latest.ApiBuild == BuildFreshness.Outdated;
-        bool isShipListTooNew = latest.TooNewResources.Contains(FetchableResourceNames.Ships);
+        bool isShipOrCharacterListTooNew = latest.TooNewResources.Contains(FetchableResourceNames.Ships) || latest.TooNewResources.Contains(FetchableResourceNames.Characters);
         if (latest.Lookup == ReleaseLookup.NoRelease)
-            return new UpdateStatus(UpdateState.NoRelease, null, false, isShipListTooNew);
+            return new UpdateStatus(UpdateState.NoRelease, null, false, isShipOrCharacterListTooNew);
 
         if (latest.Lookup != ReleaseLookup.Found || latest.Release is null)
-            return new UpdateStatus(UpdateState.CouldNotCheck, null, false, isShipListTooNew);
+            return new UpdateStatus(UpdateState.CouldNotCheck, null, false, isShipOrCharacterListTooNew);
 
         UpdateState state = latest.AskedBuild is BuildFreshness askedBuild
             ? StatesByFreshness.GetValueOrDefault(askedBuild, UpdateState.NotComparable)
             : UpdateState.NotComparable;
 
-        return new UpdateStatus(state, latest.Release, isModServerOutdated, isShipListTooNew);
+        return new UpdateStatus(state, latest.Release, isModServerOutdated, isShipOrCharacterListTooNew);
     }
 
     // Only the latest check reports; one it overtook stays quiet.

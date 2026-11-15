@@ -20,24 +20,24 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private readonly IApiDiscovery _discovery;
     private readonly ILauncher _launcher;
     private bool _isShowRequested;
-    private string? _shipListNote;
+    private string? _shipOrCharacterListNote;
 
     public StatusCard Card { get; }
 
     /// <summary>
     /// What it means that the mod server can no longer read the ship list, for the settings; null while it can.
     /// </summary>
-    public string? ShipListNote
+    public string? ShipOrCharacterListNote
     {
-        get => _shipListNote;
+        get => _shipOrCharacterListNote;
         private set
         {
-            if (SetProperty(ref _shipListNote, value))
-                OnPropertyChanged(nameof(HasShipListNote));
+            if (SetProperty(ref _shipOrCharacterListNote, value))
+                OnPropertyChanged(nameof(HasShipOrCharacterListNote));
         }
     }
 
-    public bool HasShipListNote => _shipListNote is not null;
+    public bool HasShipOrCharacterListNote => _shipOrCharacterListNote is not null;
 
     /// <summary>
     /// What the mod server cards add to "Connected" for the update check (a newer version, or a ship list the mod server can no longer read), or null.
@@ -51,7 +51,7 @@ public sealed class UpdateCardViewModel : ViewModelBase
             if (status.State == UpdateState.NewerVersion)
                 return DisplayableText.Updates.ApiCardUpdateRecommended;
 
-            return status.IsShipListTooNew ? DisplayableText.Updates.ShipListTooNew : null;
+            return status.IsShipOrCharacterListTooNew ? DisplayableText.Updates.ShipOrCharacterListTooNew : null;
         }
     }
 
@@ -142,14 +142,14 @@ public sealed class UpdateCardViewModel : ViewModelBase
     {
         string? releaseName = status.Release?.Name;
         bool isNewerVersion = status.State == UpdateState.NewerVersion && releaseName is not null;
-        ShipListNote = !status.IsShipListTooNew ? null
-            : isNewerVersion ? DisplayableText.Updates.ShipListTooNewWithUpdate
-            : DisplayableText.Updates.ShipListTooNewWithoutUpdate;
+        ShipOrCharacterListNote = !status.IsShipOrCharacterListTooNew ? null
+            : isNewerVersion ? DisplayableText.Updates.ShipOrCharacterListTooNewWithUpdate
+            : DisplayableText.Updates.ShipOrCharacterListTooNewWithoutUpdate;
         switch (status.State)
         {
             case UpdateState.NewerVersion when releaseName is not null:
                 // Only an up-to-date mod server can read the newest fetched files, so a warning.
-                Card.Show(DisplayableText.Updates.UpdateRecommended(releaseName), status.IsShipListTooNew ? DisplayableText.Updates.ShipListTooNew : OpenReleaseHint, AppColors.StatusWarning, needsAttention: true);
+                Card.Show(DisplayableText.Updates.UpdateRecommended(releaseName), status.IsShipOrCharacterListTooNew ? DisplayableText.Updates.ShipOrCharacterListTooNew : OpenReleaseHint, AppColors.StatusWarning, needsAttention: true);
                 break;
             case UpdateState.UpToDate when releaseName is not null:
                 ShowChecked(status, DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);
@@ -175,9 +175,9 @@ public sealed class UpdateCardViewModel : ViewModelBase
     // Without a newer version to recommend, a ship list the mod server can no longer read is what the card says.
     private void ShowChecked(UpdateStatus status, string state, string hint, Color color, bool needsAttention)
     {
-        if (status.IsShipListTooNew)
+        if (status.IsShipOrCharacterListTooNew)
         {
-            Card.Show(state, DisplayableText.Updates.ShipListTooNew, AppColors.StatusWarning, needsAttention: true);
+            Card.Show(state, DisplayableText.Updates.ShipOrCharacterListTooNew, AppColors.StatusWarning, needsAttention: true);
             return;
         }
 

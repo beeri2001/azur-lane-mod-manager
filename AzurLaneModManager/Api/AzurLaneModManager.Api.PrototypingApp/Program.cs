@@ -1,11 +1,14 @@
 using AzurLaneModManager.Api.PrototypingApp.Importing;
 using AzurLaneModManager.Api.Storage;
+using AzurLaneModManager.Characters;
+using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
+using AzurLaneModManager.ShipsAndCharacters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -43,6 +46,7 @@ StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(c
 ServiceCollection services = new ServiceCollection();
 services.AddModCatalog(storageLocations.DatabasePath);
 services.AddShipCatalog(storageLocations.ShipDatabasePath);
+services.AddCharacterCatalog(storageLocations.CharacterDatabasePath);
 services.AddSingleton(storageLocations);
 services.AddSingleton<ModDirectoryLayout>();
 services.AddSingleton<ModLibraryStorage>();
@@ -84,9 +88,10 @@ async Task RunImportAsync()
     Console.WriteLine($"  database: {storageLocations.DatabasePath}");
     Console.WriteLine($"  mod library: {storageLocations.ModLibraryDirectory}");
 
-    // The ships the Api fetched last: the plan depends on them, so there is no import before the Api has fetched them.
+    // The ships and characters the Api fetched last: the plan depends on them, so there is no import before the Api has fetched the ships.
     IReadOnlyList<Ship> ships = await serviceProvider.GetRequiredService<ShipCatalogStore>().GetShipsAsync(CancellationToken.None);
-    Console.WriteLine($"  ships: {ships.Count}");
+    IReadOnlyList<Character> characters = await serviceProvider.GetRequiredService<CharacterCatalogStore>().GetCharactersAsync(CancellationToken.None);
+    Console.WriteLine($"  ships: {ships.Count}, characters: {characters.Count}");
     if (ships.Count == 0)
     {
         Console.WriteLine("The data directory holds no ships: start the Api on it once, so it fetches the ship and skin lists, and import again.");
@@ -97,7 +102,7 @@ async Task RunImportAsync()
     ImportPlan plan;
     try
     {
-        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path, new ShipIndex(ships), null);
+        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path, new ShipAndCharacterIndex(new ShipIndex(ships), new CharacterIndex(characters)), null);
     }
     catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
     {

@@ -10,7 +10,7 @@ using AzurLaneModManager.Importing.Scanning;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.MetadataFiles;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Planning;
 
@@ -20,7 +20,7 @@ namespace AzurLaneModManager.Importing.Planning;
 ///  names, each bundle where it names; what cannot be a game file is left out of its mod (<see cref="InvalidGameFileFilter"/>), a mod of more than one type becomes
 ///  one mod per type (<see cref="MixedTypeModSplitter"/>), the preview of a mod no longer proposed gets an issue of its own (<see cref="OrphanPreviewReporter"/>),
 ///  what a mod's own directory holds besides its game files is kept with it as its unused files (<see cref="UnusedFileFinder"/>), each skin gets the ship its
-///  bundles name (<see cref="SkinShipFinder"/>), and skins named after their ship alone that would share a name get their skin's name too (<see cref="SkinNameAdder"/>).
+///  bundles name (<see cref="ShipOrCharacterFinder"/>), and skins named after their ship alone that would share a name get their skin's name too (<see cref="SkinNameAdder"/>).
 /// A mod in the suite's own format has its metadata file and listed files read in full (<see cref="MetadataFileRecognizer"/>).
 /// It never changes anything on disk.
 /// </summary>
@@ -30,7 +30,7 @@ public sealed class ImportPlanner
     private readonly MixedTypeModSplitter _mixedTypeModSplitter = new MixedTypeModSplitter();
     private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
     private readonly UnusedFileFinder _unusedFileFinder;
-    private readonly SkinShipFinder _skinShipFinder;
+    private readonly ShipOrCharacterFinder _shipOrCharacterFinder;
     private readonly SkinNameAdder _skinNameAdder;
     private readonly ScannedBundleReader _scannedBundleReader;
     private readonly InvalidGameFileFilter _invalidGameFileFilter;
@@ -61,7 +61,7 @@ public sealed class ImportPlanner
         BundleGrouper bundleGrouper = new BundleGrouper(bundleNameParser, paintingGroupFinder);
         LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer(bundleGrouper);
 
-        _skinShipFinder = new SkinShipFinder(paintingGroupFinder);
+        _shipOrCharacterFinder = new ShipOrCharacterFinder(paintingGroupFinder);
         _skinNameAdder = new SkinNameAdder(bundleGrouper);
 
         _rootRecognizers =
@@ -77,36 +77,38 @@ public sealed class ImportPlanner
     }
 
     /// <summary>
-    /// Plans the import of the directory or file at <paramref name="path"/>, giving each skin its ship as <paramref name="ships"/> knows it
-    ///  (<see cref="SkinShipFinder"/>), and reporting to <paramref name="progress"/> how many of its bundles it has read: now and then while it reads them, and always
+    /// Plans the import of the directory or file at <paramref name="path"/>, giving each skin its ship as <paramref name="index"/> knows it
+    ///  (<see cref="ShipOrCharacterFinder"/>), and reporting to <paramref name="progress"/> how many of its bundles it has read: now and then while it reads them, and always
     ///  once all are read.
-    /// The plan depends on the game's ships: they decide which bundles form one skin, what each mod is named, and which painting is no skin.
+    /// The plan depends on the game's ships and characters: they decide which bundles form one skin or character painting, what each mod is named, and which
+    ///  painting is no skin.
     /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="ships"/> holds no ships.</exception>
+    /// <exception cref="ArgumentException"><paramref name="index"/> holds no ships.</exception>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(string path, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default) =>
-        Plan([path], ships, progress, cancellationToken);
+    public ImportPlan Plan(string path, ShipAndCharacterIndex index, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default) =>
+        Plan([path], index, progress, cancellationToken);
 
     /// <summary>
     /// Plans the import of the directories and files at <paramref name="paths"/> as one, as
-    ///  <see cref="Plan(string, ShipIndex, IProgress{ImportPlanningProgress}?, CancellationToken)"/> plans one of them, with one count of the bundles of all of them.
+    ///  <see cref="Plan(string, ShipAndCharacterIndex, IProgress{ImportPlanningProgress}?, CancellationToken)"/> plans one of them, with one count of the bundles of
+    ///  all of them.
     /// The paths in one directory are planned together, as that directory with only them in it, so everything chosen in a directory gives that directory's plan; a
     ///  directory chosen alone in its directory is planned as itself.
     /// A path inside a directory that is also in <paramref name="paths"/> is part of that directory, and is not planned again.
     /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="paths"/> or <paramref name="ships"/> is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="paths"/> is empty, or <paramref name="index"/> holds no ships.</exception>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold one of the <paramref name="paths"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like that path.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    public ImportPlan Plan(IReadOnlyList<string> paths, ShipIndex ships, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
+    public ImportPlan Plan(IReadOnlyList<string> paths, ShipAndCharacterIndex index, IProgress<ImportPlanningProgress>? progress, CancellationToken cancellationToken = default)
     {
         if (paths.Count == 0)
             throw new ArgumentException("An import is planned for at least one path.", nameof(paths));
 
-        if (ships.Ships.Count == 0)
-            throw new ArgumentException("An import is only planned with the game's ships.", nameof(ships));
+        if (index.Ships.Ships.Count == 0)
+            throw new ArgumentException("An import is only planned with the game's ships.", nameof(index));
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -115,7 +117,7 @@ public sealed class ImportPlanner
         List<ScannedDirectory> readRoots = _scannedBundleReader.ReadBundles(roots, progress, cancellationToken);
 
         foreach (ScannedDirectory root in readRoots)
-            PlanDirectory(root, _rootRecognizers, ships, plan, cancellationToken);
+            PlanDirectory(root, _rootRecognizers, index, plan, cancellationToken);
 
         // Every layout's mods go through these, in this order: the split needs every file to have a type, and the previews are only known to be without a mod once both
         //  have removed and added mods.
@@ -124,8 +126,8 @@ public sealed class ImportPlanner
         _mixedTypeModSplitter.Split(plan);
         _orphanPreviewReporter.Report(foundMods, plan);
         _unusedFileFinder.Find(readRoots, plan);
-        FindShips(plan, ships);
-        _skinNameAdder.AddSkinNames(plan, ships);
+        FindShips(plan, index);
+        _skinNameAdder.AddSkinNames(plan, index);
         return plan.Build();
     }
 
@@ -200,44 +202,47 @@ public sealed class ImportPlanner
         Path.EndsInDirectorySeparator(directoryPath) ? directoryPath : directoryPath + Path.DirectorySeparatorChar;
 
     // A skin gets the ship its bundles name, any other mod none; a mod in the suite's own format keeps the ships of its metadata file, or gets those of its bundles when the file names none.
-    // A skin none of whose bundles is named after a known skin is a story painting, which the user checks.
-    private void FindShips(ImportPlanBuilder plan, ShipIndex ships)
+    // A skin none of whose bundles is named after a known skin is a character painting: of the known character its bundles name, whose id it gets as its ship, or one
+    //  the user checks (a character that is not known, or a ship newer than the ships).
+    private void FindShips(ImportPlanBuilder plan, ShipAndCharacterIndex index)
     {
         foreach (ProposedMod mod in plan.Mods)
         {
             if (mod.Layout == ModLayout.MetadataFile)
             {
-                FindMissingShips(mod, ships);
+                FindMissingShips(mod, index);
                 continue;
             }
 
             if (mod.ModDraft.Category != ModConstants.Categories.Skin)
             {
-                mod.ModDraft.ShipIds = [];
+                mod.ModDraft.ShipOrCharacterIds = [];
                 continue;
             }
 
             List<string> bundleNames = ListBundleNames(mod);
-            mod.ModDraft.ShipIds = _skinShipFinder.FindShipIds(bundleNames, ships);
-            if (!_skinShipFinder.NamesNoKnownSkin(bundleNames, ships))
+            mod.ModDraft.ShipOrCharacterIds = _shipOrCharacterFinder.FindShipIds(bundleNames, index);
+            if (!_shipOrCharacterFinder.NamesNoKnownSkin(bundleNames, index))
                 continue;
 
-            mod.ModDraft.Category = ModConstants.Categories.StoryPainting;
-            mod.AddManualReviewReason(ManualReviewReason.StoryPainting);
+            mod.ModDraft.Category = ModConstants.Categories.CharacterPainting;
+            mod.ModDraft.ShipOrCharacterIds = _shipOrCharacterFinder.FindCharacterIds(bundleNames, index);
+            if (mod.ModDraft.ShipOrCharacterIds.Count == 0)
+                mod.AddManualReviewReason(ManualReviewReason.CharacterPainting);
         }
     }
 
     // A skin in the suite's own format whose metadata file names no ship gets the ship its bundles name, for the user to approve; it stays a skin when they name none.
-    private void FindMissingShips(ProposedMod mod, ShipIndex ships)
+    private void FindMissingShips(ProposedMod mod, ShipAndCharacterIndex index)
     {
-        if (mod.ModDraft.Category != ModConstants.Categories.Skin || mod.ModDraft.ShipIds.Count > 0)
+        if (mod.ModDraft.Category != ModConstants.Categories.Skin || mod.ModDraft.ShipOrCharacterIds.Count > 0)
             return;
 
-        List<int> shipIds = _skinShipFinder.FindShipIds(ListBundleNames(mod), ships);
+        List<int> shipIds = _shipOrCharacterFinder.FindShipIds(ListBundleNames(mod), index);
         if (shipIds.Count == 0)
             return;
 
-        mod.ModDraft.ShipIds = shipIds;
+        mod.ModDraft.ShipOrCharacterIds = shipIds;
         mod.AddManualReviewReason(ManualReviewReason.ShipFromBundles);
     }
 
@@ -251,7 +256,7 @@ public sealed class ImportPlanner
     }
 
     // What no recognizer claims is not a mod by itself: its files get an issue, its subdirectories are searched further.
-    private void PlanDirectory(ScannedDirectory directory, IReadOnlyList<IDirectoryRecognizer> recognizers, ShipIndex ships, ImportPlanBuilder plan, CancellationToken cancellationToken)
+    private void PlanDirectory(ScannedDirectory directory, IReadOnlyList<IDirectoryRecognizer> recognizers, ShipAndCharacterIndex index, ImportPlanBuilder plan, CancellationToken cancellationToken)
     {
         if (_metadataFileRecognizer.TryRecognize(directory, plan, cancellationToken))
             return;
@@ -260,7 +265,7 @@ public sealed class ImportPlanner
 
         foreach (IDirectoryRecognizer recognizer in recognizers)
         {
-            recognizer.Recognize(claim, ships, plan);
+            recognizer.Recognize(claim, index, plan);
 
             if (claim.IsWhollyClaimed)
                 break;
@@ -270,7 +275,7 @@ public sealed class ImportPlanner
             plan.AddFileIssue(file, isInGameDirectory: false);
 
         foreach (ScannedDirectory subdirectory in claim.UnclaimedDirectories)
-            PlanDirectory(subdirectory, _recognizers, ships, plan, cancellationToken);
+            PlanDirectory(subdirectory, _recognizers, index, plan, cancellationToken);
     }
 
     private static IOException CreateNotFoundException(string fullPath)

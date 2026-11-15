@@ -182,7 +182,7 @@ public sealed class ReviewTests
 
     private static IReadOnlyList<ReviewedMod> PlanMods(DirectoryTreeBuilder tree)
     {
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

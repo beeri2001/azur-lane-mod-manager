@@ -33,7 +33,7 @@ public sealed class OwnFormatTests
         ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2");
         await WriteAsync(tree, BelfastDirectory, file);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(tree.GetFullPath(BelfastDirectory), Assert.Single(plan.Mods).ReimportDirectoryPath);
     }
@@ -50,7 +50,7 @@ public sealed class OwnFormatTests
         ModMetadataFile file = CreateFile(tree, BelfastDirectory, "painting/beierfasite_2", "painting/beierfasite_2_tex");
         await WriteAsync(tree, BelfastDirectory, file);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan,
         [
@@ -59,7 +59,7 @@ public sealed class OwnFormatTests
                 Name = BelfastName,
                 Category = ModConstants.Categories.Skin,
                 SubCategory = ModConstants.SkinSubCategories.Static,
-                ShipIds = [TestShips.Belfast],
+                ShipOrCharacterIds = [TestShips.Belfast],
                 Layout = ModLayout.MetadataFile,
                 Source = BelfastDirectory,
                 Preview = $"{BelfastDirectory}/preview.png",
@@ -96,7 +96,7 @@ public sealed class OwnFormatTests
         file.UnusedFiles = [CreateUnusedEntry(tree, BelfastDirectory, "notes/readme.txt"), CreateUnusedEntry(tree, BelfastDirectory, "p.png")];
         await WriteAsync(tree, BelfastDirectory, file);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         IEnumerable<(string, ImportIssueKind, ImportIssueReason)> issueQuery =
             from issue in plan.Issues
@@ -129,7 +129,7 @@ public sealed class OwnFormatTests
         file.SubCategory = null;
         await WriteAsync(tree, BelfastDirectory, file);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ModDraftStart draft = Assert.Single(plan.Mods).ModDraft;
         Assert.Equal(ModConstants.Categories.Skin, draft.Category);
@@ -137,23 +137,23 @@ public sealed class OwnFormatTests
         Assert.Empty(plan.Issues);
     }
 
-    // Its files are a skin's, which a story painting holds: the user approved it as one before it was exported.
+    // Its files are a skin's, which a character painting holds: the user approved it as one before it was exported.
     [Fact]
-    public async Task AnExportedStoryPaintingStaysOneWithItsShips()
+    public async Task AnExportedCharacterPaintingStaysOneWithItsShips()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Navigator/painting/linghangyuan1_1");
         ModMetadataFile file = CreateFileWithoutPreview(tree, "Navigator", "painting/linghangyuan1_1", "Navigator");
-        file.Category = ModConstants.Categories.StoryPainting;
-        file.ShipIds = [TestShips.Takao, TestShips.Atago];
+        file.Category = ModConstants.Categories.CharacterPainting;
+        file.ShipOrCharacterIds = [TestShips.Takao, TestShips.Atago];
         await WriteAsync(tree, "Navigator", file);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ProposedMod mod = Assert.Single(plan.Mods);
-        Assert.Equal(ModConstants.Categories.StoryPainting, mod.ModDraft.Category);
+        Assert.Equal(ModConstants.Categories.CharacterPainting, mod.ModDraft.Category);
         Assert.Equal(ModConstants.SkinSubCategories.Static, mod.ModDraft.SubCategory);
-        Assert.Equal([TestShips.Takao, TestShips.Atago], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Takao, TestShips.Atago], mod.ModDraft.ShipOrCharacterIds);
         Assert.Empty(mod.ManualReviewReasons);
     }
 
@@ -164,38 +164,38 @@ public sealed class OwnFormatTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2");
         ModMetadataFile file = CreateFileWithoutPreview(tree, BelfastDirectory, "painting/beierfasite_2", BelfastName);
-        file.ShipIds = [];
+        file.ShipOrCharacterIds = [];
         await WriteAsync(tree, BelfastDirectory, file);
         ImportReviewValidator validator = new ImportReviewValidator(new ModMetadataValidator());
 
-        ProposedMod proposedMod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod proposedMod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
         ReviewedMod mod = new ReviewedMod(proposedMod);
         ModReviewState stateBefore = validator.GetState(mod, validator.Validate([mod], []).Single());
         mod.IsChecked = true;
         ModReviewState stateAfter = validator.GetState(mod, validator.Validate([mod], []).Single());
 
-        Assert.Equal([TestShips.Belfast], proposedMod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Belfast], proposedMod.ModDraft.ShipOrCharacterIds);
         Assert.Equal(ModConstants.Categories.Skin, proposedMod.ModDraft.Category);
         Assert.Equal([ManualReviewReason.ShipFromBundles], mod.CheckReasons);
         Assert.Equal(ModReviewState.ToCheck, stateBefore);
         Assert.Equal(ModReviewState.Ready, stateAfter);
     }
 
-    // Its bundles name no known skin either: it stays a skin without a ship, for the user to choose one, and is not taken for a story painting.
+    // Its bundles name no known skin either: it stays a skin without a ship, for the user to choose one, and is not taken for a character painting.
     [Fact]
     public async Task AnExportedSkinWithoutShipsWhoseBundlesNameNoneStaysWithout()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Navigator/painting/linghangyuan1_1");
         ModMetadataFile file = CreateFileWithoutPreview(tree, "Navigator", "painting/linghangyuan1_1", "Navigator");
-        file.ShipIds = [];
+        file.ShipOrCharacterIds = [];
         await WriteAsync(tree, "Navigator", file);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ProposedMod mod = Assert.Single(plan.Mods);
         Assert.Equal(ModConstants.Categories.Skin, mod.ModDraft.Category);
-        Assert.Empty(mod.ModDraft.ShipIds);
+        Assert.Empty(mod.ModDraft.ShipOrCharacterIds);
         Assert.Empty(mod.ManualReviewReasons);
     }
 
@@ -207,7 +207,7 @@ public sealed class OwnFormatTests
             .Bundle($"{BelfastDirectory}/bg/bg_church", "bg/bg_church");
         await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "painting/beierfasite_2", "bg/bg_church"));
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
         ProposedMod mod = Assert.Single(plan.Mods);
@@ -226,7 +226,7 @@ public sealed class OwnFormatTests
         await WriteAsync(tree, "Pack/Belfast", CreateFileWithoutPreview(tree, "Pack/Belfast", "painting/beierfasite_2", "Belfast"));
         await WriteAsync(tree, "Pack/Takao", CreateFileWithoutPreview(tree, "Pack/Takao", "painting/gaoxiong_4", "Takao"));
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Pack"), TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Pack"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
         Assert.Equal(["Belfast", "Takao"], plan.Mods.Select(mod => mod.ModDraft.Name));
@@ -248,7 +248,7 @@ public sealed class OwnFormatTests
         File.Delete(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_n"));
         File.AppendAllText(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_tex"), "changed since the export");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
         ProposedMod mod = Assert.Single(plan.Mods);
@@ -272,7 +272,7 @@ public sealed class OwnFormatTests
             .Image($"{BelfastDirectory}/preview.png");
         await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "Painting/beierfasite_2", "unknown/beierfasite_2_tex"));
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
         ProposedMod mod = Assert.Single(plan.Mods);
@@ -290,7 +290,7 @@ public sealed class OwnFormatTests
         await WriteAsync(tree, BelfastDirectory, CreateFile(tree, BelfastDirectory, "painting/beierfasite_2"));
         ImportReviewValidator validator = new ImportReviewValidator(new ModMetadataValidator());
 
-        ReviewedMod mod = new ReviewedMod(Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods));
+        ReviewedMod mod = new ReviewedMod(Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods));
         ModReviewState stateBefore = validator.GetState(mod, validator.Validate([mod], []).Single());
         mod.IsChecked = true;
         ModReviewState stateAfter = validator.GetState(mod, validator.Validate([mod], []).Single());
@@ -321,7 +321,7 @@ public sealed class OwnFormatTests
         allMissing.Files[0].TargetPath = "AssetBundles/painting/gone";
         await WriteAsync(tree, "All missing", allMissing);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan, [],
         [
@@ -357,7 +357,7 @@ public sealed class OwnFormatTests
             Source = "https://example.org/belfast",
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Static,
-            ShipIds = [TestShips.Belfast],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Files = entries,
             Preview = preview,
             PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, CardCenterY = 0.75, CardZoom = 1.5, DetailsZoom = 2 }

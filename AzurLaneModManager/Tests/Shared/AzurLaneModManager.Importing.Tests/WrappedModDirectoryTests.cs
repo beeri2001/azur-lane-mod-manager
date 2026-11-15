@@ -20,14 +20,14 @@ public sealed class WrappedModDirectoryTests
             .Image("Belfast Maid/artwork.png", 900)
             .Image("Belfast Maid/p.png", 200);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [TestShips.Belfast],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             Preview = "Belfast Maid/artwork.png",
@@ -44,7 +44,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Belfast Maid [static]/mod/painting/beierfasite_2")
             .Image("Belfast Maid [static]/artwork.png");
 
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
 
         Assert.Equal("Belfast Maid", mod.ModDraft.Name);
     }
@@ -58,7 +58,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Taihou Wedding/mod/painting/dafeng_4")
             .Image("Taihou Wedding/artwork.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Belfast Maid", "Taihou Wedding"], plan.Mods.Select(mod => mod.ModDraft.Name));
         Assert.All(plan.Mods, mod => Assert.Empty(mod.ManualReviewReasons));
@@ -72,7 +72,7 @@ public sealed class WrappedModDirectoryTests
             .Image("Belfast Maid/mod/artwork.png", 900)
             .Image("Belfast Maid/p.png", 200);
 
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
 
         Assert.Equal(tree.GetFullPath("Belfast Maid/mod/artwork.png"), mod.PreviewImagePath);
     }
@@ -87,14 +87,14 @@ public sealed class WrappedModDirectoryTests
             .Image("Belfast Maid/Texture2D/beierfasite_2.png")
             .EmptyDirectory("Belfast Maid/old");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Belfast Maid",
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [TestShips.Belfast],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = "Belfast Maid",
             Preview = "Belfast Maid/artwork.png",
@@ -116,7 +116,7 @@ public sealed class WrappedModDirectoryTests
             .Image("Downloads/artwork.png")
             .Image("Downloads/Pictures/2026/artwork.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Belfast Maid"], plan.Mods.Select(mod => mod.ModDraft.Name));
     }
@@ -128,7 +128,7 @@ public sealed class WrappedModDirectoryTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Downloads/Belfast Maid/painting/beierfasite_2");
 
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
 
         Assert.Equal("Belfast Maid", mod.ModDraft.Name);
     }
@@ -141,7 +141,7 @@ public sealed class WrappedModDirectoryTests
             .Image("Downloads/artwork.png")
             .Text("Downloads/readme.txt");
 
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
 
         Assert.Equal("Belfast Maid", mod.ModDraft.Name);
     }
@@ -154,7 +154,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Downloads/Taihou Wedding/painting/dafeng_4")
             .Image("Downloads/artwork.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Belfast Maid", "Taihou Wedding"], plan.Mods.Select(mod => mod.ModDraft.Name));
     }
@@ -169,7 +169,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Taihou Wedding/v1/painting/dafeng_4")
             .Image("Taihou Wedding/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -178,7 +178,7 @@ public sealed class WrappedModDirectoryTests
                 Name = "Taihou Wedding (pube)",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Taihou],
+                ShipOrCharacterIds = [TestShips.Taihou],
                 Layout = ModLayout.Variant,
                 Source = "Taihou Wedding/pube",
                 Preview = "Taihou Wedding/p.png",
@@ -193,7 +193,7 @@ public sealed class WrappedModDirectoryTests
                 Name = "Taihou Wedding (v1)",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Taihou],
+                ShipOrCharacterIds = [TestShips.Taihou],
                 Layout = ModLayout.Variant,
                 Source = "Taihou Wedding/v1",
                 Preview = "Taihou Wedding/p.png",
@@ -212,7 +212,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Belfast Maid/For JP/painting/beierfasite_2")
             .Image("Belfast Maid/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Belfast Maid (For Global)", "Belfast Maid (For JP)"], plan.Mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal([tree.GetFullPath("Belfast Maid/For Global/global.png"), tree.GetFullPath("Belfast Maid/p.png")], plan.Mods.Select(mod => mod.PreviewImagePath));
@@ -227,7 +227,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Belfast Maid/For JP/painting/beierfasite_2")
             .Image("Belfast Maid/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.All(plan.Mods, mod => Assert.Equal(tree.GetFullPath("Belfast Maid"), mod.ReimportDirectoryPath));
     }
@@ -241,7 +241,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Downloads/Belfast Maid/painting/beierfasite_2")
             .Bundle("Downloads/Belfast Maid Edit/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Belfast Maid", "Belfast Maid Edit"], plan.Mods.Select(mod => mod.ModDraft.Name));
     }
@@ -255,7 +255,7 @@ public sealed class WrappedModDirectoryTests
             .Bundle("Heavy Cruisers/mod/painting/aidang_4")
             .Image("Heavy Cruisers/artwork.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Atago - aidang_4", "Takao - gaoxiong_4"], plan.Mods.Select(mod => mod.ModDraft.Name));
     }

@@ -188,7 +188,7 @@ public sealed class ModUploadServiceTests
         UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept);
         ReviewedMod reviewedMod = Assert.Single(PlanMods(mods.Path));
         reviewedMod.Draft.Name = "Takao - Renamed";
-        reviewedMod.Draft.ShipIds = [TestShips.Takao];
+        reviewedMod.Draft.ShipOrCharacterIds = [TestShips.Takao];
         reviewedMod.Draft.PreviewPlacement = new ModPreviewPlacement { CardCenterX = 0.25, DetailsZoom = 2 };
         File.Delete(bundlePath);
 
@@ -200,7 +200,7 @@ public sealed class ModUploadServiceTests
         Assert.Equal(Assert.Single(await host.GetDraftsAsync()).Id, failedUpload.LeftDraftId);
         Assert.Equal(reviewedMod.ProposedMod.Id, restored.ProposedMod.Id);
         Assert.Equal("Takao - Renamed", restored.Draft.Name);
-        Assert.Equal([TestShips.Takao], restored.Draft.ShipIds);
+        Assert.Equal([TestShips.Takao], restored.Draft.ShipOrCharacterIds);
         Assert.Equal((0.25, 2.0), (restored.Draft.PreviewPlacement.CardCenterX, restored.Draft.PreviewPlacement.DetailsZoom));
         Assert.Equal(reviewedMod.Draft.FilePaths, restored.Draft.FilePaths);
         Assert.Equal(reviewedMod.ProposedMod.PreviewImagePath, restored.ProposedMod.PreviewImagePath);
@@ -493,7 +493,7 @@ public sealed class ModUploadServiceTests
 
     private static IReadOnlyList<ReviewedMod> PlanMods(string root)
     {
-        ImportPlan plan = new ImportPlanner().Plan(root, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(root, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

@@ -19,7 +19,7 @@ public sealed class BundlePlacementTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/renamed", "painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/painting/renamed", "AssetBundles/painting/beierfasite_2")],
@@ -34,7 +34,7 @@ public sealed class BundlePlacementTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/live2d/beierfasite_2", "painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/live2d/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
@@ -49,7 +49,7 @@ public sealed class BundlePlacementTests
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .File($"{BelfastDirectory}/painting/beierfasite_2_tex");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
@@ -66,7 +66,7 @@ public sealed class BundlePlacementTests
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .DamagedBundle($"{BelfastDirectory}/painting/beierfasite_2_tex", "painting/beierfasite_2_tex");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
@@ -86,7 +86,7 @@ public sealed class BundlePlacementTests
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2_tex");
         using FileStream heldFile = new FileStream(tree.GetFullPath($"{BelfastDirectory}/painting/beierfasite_2_tex"), FileMode.Open, FileAccess.Read, FileShare.None);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
@@ -104,7 +104,7 @@ public sealed class BundlePlacementTests
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2_copy", "painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
@@ -122,7 +122,7 @@ public sealed class BundlePlacementTests
             .Bundle($"{BelfastDirectory}/painting/1", "painting/beierfasite_2")
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = CreateBelfast(
             [($"{BelfastDirectory}/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")],
@@ -138,7 +138,7 @@ public sealed class BundlePlacementTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .File($"{BelfastDirectory}/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue expectedIssue = new ExpectedIssue($"{BelfastDirectory}/painting/beierfasite_2", ImportIssueKind.NotRecognized, ImportIssueReason.NotUnityBundle);
         ImportPlanAssert.Matches(tree, plan, [], [expectedIssue]);
@@ -153,7 +153,7 @@ public sealed class BundlePlacementTests
             .Bundle($"{BelfastDirectory}/paintingface/beierfasite_2");
         RecordingProgress progress = new RecordingProgress();
 
-        new ImportPlanner().Plan(tree.RootPath, TestShips.Index, progress, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, progress, TestContext.Current.CancellationToken);
 
         ImportPlanningProgress last = progress.Reports[^1];
         Assert.Equal((3, 3), (last.ReadBundleCount, last.BundleCount));
@@ -173,7 +173,7 @@ public sealed class BundlePlacementTests
         RecordingProgress progress = new RecordingProgress();
         List<string> paths = [tree.GetFullPath(BelfastDirectory), tree.GetFullPath("Amagi Mod"), tree.GetFullPath("bg_10")];
 
-        new ImportPlanner().Plan(paths, TestShips.Index, progress, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(paths, TestShipsAndCharacters.Index, progress, TestContext.Current.CancellationToken);
 
         ImportPlanningProgress last = progress.Reports[^1];
         Assert.Equal((4, 4), (last.ReadBundleCount, last.BundleCount));
@@ -187,7 +187,7 @@ public sealed class BundlePlacementTests
             Name = BelfastDirectory,
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [TestShips.Belfast],
+            ShipOrCharacterIds = [TestShips.Belfast],
             Layout = ModLayout.ModDirectory,
             Source = BelfastDirectory,
             ManualReviewReasons = manualReviewReasons ?? [],

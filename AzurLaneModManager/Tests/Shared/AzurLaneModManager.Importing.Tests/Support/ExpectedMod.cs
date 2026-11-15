@@ -14,7 +14,7 @@ internal sealed class ExpectedMod
 
     public string? SubCategory { get; init; }
 
-    public IReadOnlyList<int> ShipIds { get; init; } = [];
+    public IReadOnlyList<int> ShipOrCharacterIds { get; init; } = [];
 
     public required ModLayout Layout { get; init; }
 

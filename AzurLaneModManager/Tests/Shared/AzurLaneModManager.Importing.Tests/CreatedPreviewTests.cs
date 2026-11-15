@@ -15,7 +15,7 @@ public sealed class CreatedPreviewTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2");
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
         string previewPath = Path.Combine(tree.RootPath, "created.png");
 
         bool wasPreviewCreated = mod.IsPreviewCreated;
@@ -34,7 +34,7 @@ public sealed class CreatedPreviewTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid/painting/beierfasite_2")
             .Image("Belfast Maid/p.png");
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
 
         Assert.Throws<InvalidOperationException>(() => mod.UseCreatedPreview(Path.Combine(tree.RootPath, "created.png")));
     }

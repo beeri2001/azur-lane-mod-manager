@@ -6,7 +6,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
@@ -110,7 +110,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     public bool NeedsCheck => Mod.NeedsCheck;
 
     /// <summary>
-    /// Whether the mod is a skin or a story painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
+    /// Whether the mod is a skin or a character painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
     /// </summary>
     public bool IsAnimated => ModConstants.AnimatedCategories.Contains(Mod.Draft.Category);
 
@@ -126,7 +126,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         _categoryNamer.NameCategory(Mod.Draft.Category);
 
     /// <summary>
-    /// How a skin or a story painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
+    /// How a skin or a character painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
     /// </summary>
     public string SubCategoryText =>
         _categoryNamer.NameSubCategory(Mod.Draft.SubCategory);
@@ -270,7 +270,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     /// <paramref name="leftOutFileKeepers"/> holds, for each of the mod's files that cannot be among its game files and that a mod keeps as an unused file, that mod:
     ///  this one, or the one that keeps the name of the directory it was split from.
     /// </summary>
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipIndex ships, ModShipChooser shipChooser, ShipNameFormatter shipNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipAndCharacterIndex index, ModShipChooser shipChooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         UnusedFiles = unusedFiles;
@@ -279,16 +279,16 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         _categoryNamer = categoryNamer;
         LastFailure = lastFailure;
 
-        Ships = new ShipPicker(shipChooser, shipNameFormatter, ships, errorReporter);
-        Ships.Show(mod.Draft.ShipIds, mod.Draft.Category);
+        Ships = new ShipPicker(shipChooser, shipOrCharacterNameFormatter, index, errorReporter);
+        Ships.Show(mod.Draft.ShipOrCharacterIds, mod.Draft.Category);
         Ships.Changed += OnShipsChosen;
     }
 
     /// <summary>
-    /// Name the mod's ships as <paramref name="ships"/> has them, and search in them from now on.
+    /// Name the mod's ships as <paramref name="index"/> has them, and search in its ships from now on.
     /// </summary>
-    public void ShowShips(ShipIndex ships) =>
-        Ships.ShowShips(ships);
+    public void ShowShips(ShipAndCharacterIndex index) =>
+        Ships.ShowShips(index);
 
     /// <summary>
     /// Give the mod the preview created from its bundles at <paramref name="path"/>
@@ -349,8 +349,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         if (Mod.CheckReasons.Contains(ManualReviewReason.SkinNameAdded))
             reasons.Add(DisplayableText.Import.ProblemSkinNameAdded);
 
-        if (Mod.CheckReasons.Contains(ManualReviewReason.StoryPainting))
-            reasons.Add(DisplayableText.Import.ProblemStoryPainting);
+        if (Mod.CheckReasons.Contains(ManualReviewReason.CharacterPainting))
+            reasons.Add(DisplayableText.Import.ProblemCharacterPainting);
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.ShipFromBundles))
             reasons.Add(DisplayableText.Import.ProblemShipFromBundles);
@@ -401,7 +401,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
 
     private void OnShipsChosen(object? sender, EventArgs eventArgs)
     {
-        Mod.Draft.ShipIds = Ships.ShipIds.ToList();
+        Mod.Draft.ShipOrCharacterIds = Ships.ShipOrCharacterIds.ToList();
         OnChanged();
     }
 

@@ -338,13 +338,13 @@
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Spacing="8"
-                                       IsVisible="{Binding IsShipListTooNew}">
+                                       IsVisible="{Binding IsShipOrCharacterListTooNew}">
                     <BoxView WidthRequest="10"
                              HeightRequest="10"
                              CornerRadius="5"
                              VerticalOptions="Center"
                              Color="{x:Static theme:AppColors.StatusWarning}" />
-                    <Label Text="{x:Static texts:DisplayableText+Import.ShipListTooNew}"
+                    <Label Text="{x:Static texts:DisplayableText+Import.ShipOrCharacterListTooNew}"
                            Style="{StaticResource SecondaryLabel}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>

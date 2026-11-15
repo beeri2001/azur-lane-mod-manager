@@ -86,7 +86,7 @@ public class ModMetadataFileReader
         file.UnusedFiles ??= [];
         file.PreviewPlacement ??= new ModPreviewPlacement();
         file.Authors.RemoveAll(author => author is null);
-        file.ShipIds = file.ShipIds?.Distinct().ToList() ?? [];
+        file.ShipOrCharacterIds = file.ShipOrCharacterIds?.Distinct().ToList() ?? [];
 
         return file;
     }

@@ -1,5 +1,6 @@
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.DesktopApp.Tests.Support;
+using AzurLaneModManager.Mods;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Data.Sqlite;
 
@@ -38,6 +39,38 @@ public sealed class FailedUploadDatabaseTests
 
         Assert.Equal(proposedModId, Assert.Single(failedUploads).ProposedMod.Id);
         Assert.Empty(await DatabaseMigrations.GetPendingMigrationsAsync<FailedUploadDbContext>(fixture.DatabasePath, cancellationToken));
+    }
+
+    // The category of a painting of a character that is no ship was called "story-painting" before.
+    [Fact]
+    public async Task TurnsStoryPaintingsIntoCharacterPaintings()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<FailedUploadDbContext>(fixture.DatabasePath, DatabaseSchemas.FailedUploads, cancellationToken);
+        Guid proposedModId = Guid.NewGuid();
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO ProposedMods VALUES ('{proposedModId}', '[]', '[]', 0, 0, 0.5, 0.5, 1, 1, 'Painting', '', '[]', NULL, 'story-painting', 'static', '[]', '[]', NULL, 0, 'mods/Painting', 10, '[]', '[]', '[]', '[]', '[]');", cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO FailedUploads VALUES ('{proposedModId}', 1, 0, NULL, NULL, '2026-11-06 12:00:00');", cancellationToken);
+
+        IReadOnlyList<FailedUpload> failedUploads = await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken);
+
+        Assert.Equal(ModConstants.Categories.CharacterPainting, Assert.Single(failedUploads).ProposedMod.ModDraft.Category);
+    }
+
+    // The ids were called the ship ids before, when a mod could only be for ships.
+    [Fact]
+    public async Task KeepsTheShipsOfDraftsAsTheirShipsOrCharacters()
+    {
+        await using FailedUploadFixture fixture = new FailedUploadFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await DatabaseMigrations.CreateBeforeMigrationsAsync<FailedUploadDbContext>(fixture.DatabasePath, DatabaseSchemas.FailedUploads, cancellationToken);
+        Guid proposedModId = Guid.NewGuid();
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO ProposedMods VALUES ('{proposedModId}', '[]', '[]', 0, 0, 0.5, 0.5, 1, 1, 'Takao', '', '[]', NULL, 'skin', 'static', '[30311]', '[]', NULL, 0, 'mods/Takao', 10, '[]', '[]', '[]', '[]', '[]');", cancellationToken);
+        await ExecuteAsync(fixture.DatabasePath, $"INSERT INTO FailedUploads VALUES ('{proposedModId}', 1, 0, NULL, NULL, '2026-11-06 12:00:00');", cancellationToken);
+
+        IReadOnlyList<FailedUpload> failedUploads = await fixture.CreateStore().GetFailedUploadsAsync(cancellationToken);
+
+        Assert.Equal([30311], Assert.Single(failedUploads).ProposedMod.ModDraft.ShipOrCharacterIds);
     }
 
     // Only the last version before the migrations can be adopted; an older file is left as it is.

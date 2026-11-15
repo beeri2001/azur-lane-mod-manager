@@ -13,7 +13,7 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -36,7 +36,7 @@ public sealed class ImportViewModel : ViewModelBase
     };
 
     private readonly ImportPlanner _importPlanner;
-    private readonly ShipService _shipService;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly PathPicker _pathPicker;
     private readonly INavigationService _navigationService;
@@ -202,7 +202,7 @@ public sealed class ImportViewModel : ViewModelBase
 
     public ImportViewModel(
         ImportPlanner importPlanner,
-        ShipService shipService,
+        ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
         PathPicker pathPicker,
         INavigationService navigationService,
@@ -218,7 +218,7 @@ public sealed class ImportViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _importPlanner = importPlanner;
-        _shipService = shipService;
+        _shipAndCharacterService = shipAndCharacterService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
         _pathPicker = pathPicker;
         _navigationService = navigationService;
@@ -271,17 +271,18 @@ public sealed class ImportViewModel : ViewModelBase
         _readingCancellation = readingCancellation;
         try
         {
-            // The plan depends on the game's ships: they are read again first when the mod server holds another version, and there is no import before it has sent them.
+            // The plan depends on the game's ships and characters: they are read again first when the mod server holds another version, and there is no import before
+            //  it has sent the ships.
             await _fetchableResourceVersionService.CheckAsync();
-            ShipIndex ships = _shipService.Index;
-            if (ships.Ships.Count == 0)
+            ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+            if (index.Ships.Ships.Count == 0)
             {
                 Problem = DisplayableText.Import.NoShipList;
                 return;
             }
 
             Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, ships, progress, readingCancellation.Token));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, index, progress, readingCancellation.Token));
             // A Cancel that came just as the reading ended drops its plan too.
             readingCancellation.Token.ThrowIfCancellationRequested();
 

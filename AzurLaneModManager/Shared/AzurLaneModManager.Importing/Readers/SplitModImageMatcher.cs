@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Importing.Recognizers;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Readers;
 
@@ -9,7 +9,7 @@ namespace AzurLaneModManager.Importing.Readers;
 /// Finds the images of the mods split off a merged dump among the images in its directory, by their names (user, 2026-11-06).
 /// Names are compared on their letters and digits only, ignoring case.
 /// An image's name is compared with the names and keys of the split mods, and with the names every skin of the game gets as a mod
-///  (<see cref="BundleGrouper.GetSkinModNames"/>) and their painting keys: the longest of them it starts with decides.
+///  (<see cref="BundleGrouper.GetSkinModNames"/>, a known character's and its outfits' too) and their painting keys: the longest of them it starts with decides.
 /// Packs name a skin's image after either ("Vicksburg Default.png", "u31_2.png").
 /// The image belongs to the split mod of that name, as long as all that follows the name is "Default", a number and a "p" (of a small copy), each optional.
 /// So a name is compared without the "Default" it ends with: a default skin's mod ("Vicksburg - Default") goes by its ship's name too ("Vicksburg.png").
@@ -33,7 +33,7 @@ internal sealed class SplitModImageMatcher
     /// <summary>
     /// The images in <paramref name="directory"/> of each split mod that has any, by the mod's key; <paramref name="namesByKey"/> holds the split mods' names.
     /// </summary>
-    internal IReadOnlyDictionary<string, List<ScannedFile>> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey, ShipIndex ships)
+    internal IReadOnlyDictionary<string, List<ScannedFile>> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey, ShipAndCharacterIndex index)
     {
         // The keys of the split mods by their compared names: a split mod goes by its name and by its key.
         IEnumerable<IGrouping<string, string>> splitModQuery =
@@ -45,13 +45,20 @@ internal sealed class SplitModImageMatcher
 
         Dictionary<string, List<string>> keysByName = splitModQuery.ToDictionary(keys => keys.Key, keys => keys.Distinct().ToList());
 
-        IEnumerable<string> paintingKeyQuery =
-            from ship in ships.Ships
+        IEnumerable<string> skinKeyQuery =
+            from ship in index.Ships.Ships
             from skin in ship.Skins
             select skin.PaintingKey;
 
+        IEnumerable<string> characterKeyQuery =
+            from character in index.Characters.Characters
+            from key in character.Outfits.Select(outfit => outfit.PaintingKey).Prepend(character.MainPaintingKey)
+            select key;
+
+        IEnumerable<string> paintingKeyQuery = skinKeyQuery.Concat(characterKeyQuery);
+
         IEnumerable<string> knownNameQuery =
-            from name in _bundleGrouper.GetSkinModNames(ships).Concat(paintingKeyQuery)
+            from name in _bundleGrouper.GetSkinModNames(index).Concat(paintingKeyQuery)
             let comparedName = GetComparedModName(name)
             where comparedName.Length > 0
             select comparedName;

@@ -9,7 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
-    <ProjectReference Include="..\AzurLaneModManager.Ships\AzurLaneModManager.Ships.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.ShipsAndCharacters\AzurLaneModManager.ShipsAndCharacters.csproj" />
   </ItemGroup>
 
 </Project>

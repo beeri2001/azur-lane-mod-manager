@@ -17,7 +17,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Validation;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.ViewModels;
 
@@ -98,8 +98,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly PathPicker _pathPicker;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
-    private readonly ShipService _shipService;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly IErrorReporter _errorReporter;
     private readonly ModDirectoryClient _modDirectoryClient;
@@ -191,13 +191,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _details is null ? string.Empty : _categoryNamer.NameCategory(_details.Category);
 
     /// <summary>
-    /// How a skin or a story painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
+    /// How a skin or a character painting is animated, "Live2D", as its files show; only for those (<see cref="IsAnimated"/>).
     /// </summary>
     public string SubCategoryText =>
         _categoryNamer.NameSubCategory(_details?.SubCategory);
 
     /// <summary>
-    /// Whether the mod is a skin or a story painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
+    /// Whether the mod is a skin or a character painting, which are animated (<see cref="ModConstants.AnimatedCategories"/>).
     /// </summary>
     public bool IsAnimated => _details is not null && ModConstants.AnimatedCategories.Contains(_details.Category);
 
@@ -404,10 +404,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         PathPicker pathPicker,
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
-        ShipService shipService,
+        ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
         ModShipChooser shipChooser,
-        ShipNameFormatter shipNameFormatter,
+        ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
         ModDetailsPreview preview,
         ModDirectoryClient modDirectoryClient,
@@ -427,8 +427,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _pathPicker = pathPicker;
         _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
-        _shipService = shipService;
-        _shipNameFormatter = shipNameFormatter;
+        _shipAndCharacterService = shipAndCharacterService;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
         _errorReporter = errorReporter;
         _modDirectoryClient = modDirectoryClient;
@@ -446,13 +446,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
         RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>(DisplayableText.Actions.ModDetails.RemoveUnusedFile, RemoveUnusedFile);
         OpenModDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.OpenModDirectory, OpenModDirectoryAsync);
-        Ships =new ShipPicker(shipChooser, shipNameFormatter, shipService.Index, errorReporter);
+        Ships =new ShipPicker(shipChooser, shipOrCharacterNameFormatter, shipAndCharacterService.Index, errorReporter);
         Ships.Changed += OnShipsChosen;
         Preview.Changed += OnPreviewChanged;
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
-        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
     }
 
     /// <summary>
@@ -519,8 +519,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (!IsStillEditing(details))
             return;
 
-        if (_fileAdder.AddFiles(details, readings, _shipService.Index))
-            Ships.Show(details.ShipIds, details.Category);
+        if (_fileAdder.AddFiles(details, readings, _shipAndCharacterService.Index))
+            Ships.Show(details.ShipOrCharacterIds, details.Category);
 
         ShowKind();
         ShowFiles();
@@ -560,7 +560,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowSummary(Mod mod)
     {
         string kind = _categoryNamer.NameKind(mod.Category, mod.SubCategory);
-        string ships = _shipNameFormatter.FormatNames(mod.ShipIds, _shipService.Index);
+        string ships = _shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds, _shipAndCharacterService.Index);
         Summary = DisplayableText.ModDetails.Summary(ships, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
 
@@ -568,7 +568,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowDetails()
     {
         OnPropertyChanged(nameof(Name));
-        Ships.Show(_details?.ShipIds ?? [], _details?.Category ?? string.Empty);
+        Ships.Show(_details?.ShipOrCharacterIds ?? [], _details?.Category ?? string.Empty);
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(Authors));
         OnPropertyChanged(nameof(Source));
@@ -634,24 +634,24 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null || edited.Mod.Id != _details.Mod.Id || _isSaving || HasChanges)
             return;
 
-        Card?.Update(edited.Mod, _shipService.Index);
+        Card?.Update(edited.Mod, _shipAndCharacterService.Index);
         ShowMod(edited.Mod);
     }
 
     // New ships can name the mod's ships, which showed by id until then.
     // Changes on the page stay.
-    private void OnShipsChanged(ShipsChanged shipsChanged)
+    private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         if (_details is null)
             return;
 
-        Card?.Update(Card.Mod, shipsChanged.Index);
+        Card?.Update(Card.Mod, change.Index);
         ShowSummary(_details.Mod);
-        Ships.ShowShips(shipsChanged.Index);
+        Ships.ShowShips(change.Index);
     }
 
     private void OnShipsChosen(object? sender, EventArgs eventArgs) =>
-        EditDetails(details => details.ShipIds = Ships.ShipIds.ToList());
+        EditDetails(details => details.ShipOrCharacterIds = Ships.ShipOrCharacterIds.ToList());
 
     private void OnPreviewChanged(object? sender, EventArgs eventArgs) =>
         CheckDetails();
@@ -685,7 +685,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         List<string> fileProblems = fileProblemQuery.ToList();
 
-        ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(details.Category, details.ShipIds);
+        ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(details.Category, details.ShipOrCharacterIds);
         if (shipProblem is not null)
             problems.Add(ShipProblemTexts[shipProblem.Value]);
 
@@ -763,7 +763,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         }
 
         // The library updates its card when it reads the catalog again, but not the card of a copy saved from this page.
-        Card?.Update(result.EditedMod, _shipService.Index);
+        Card?.Update(result.EditedMod, _shipAndCharacterService.Index);
         ShowMod(result.EditedMod);
     }
 
@@ -772,7 +772,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowCopy(Mod copy)
     {
         CancellationToken cancellationToken = StartShowing();
-        Card = new ModCard(copy, _shipService.Index, _modSearch, _shipNameFormatter, _categoryNamer);
+        Card = new ModCard(copy, _shipAndCharacterService.Index, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
         ShowMod(copy);
         ReadTakenNames(copy.Id, cancellationToken);
         ReadWhetherModDirectoryIsOnThisPc(copy.Id, cancellationToken);

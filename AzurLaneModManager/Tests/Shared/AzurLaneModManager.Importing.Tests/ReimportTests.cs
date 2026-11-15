@@ -176,5 +176,5 @@ public sealed class ReimportTests
     }
 
     private static ImportPlan Plan(string path) =>
-        new ImportPlanner().Plan(path, TestShips.Index, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(path, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 }

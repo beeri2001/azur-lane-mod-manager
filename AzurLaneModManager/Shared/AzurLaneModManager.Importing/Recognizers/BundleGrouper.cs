@@ -3,12 +3,14 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Rules;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Characters;
 using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// Groups the bundles of a dump into one group per mod: a skin's bundles by the skin or story character they belong to
+/// Groups the bundles of a dump into one group per mod: a skin's bundles by the skin or character they belong to
 ///  (<see cref="PaintingGroupFinder.FindGroups"/>), any other bundle by its base name
 /// (<see cref="BundleNameParser.GetBaseName"/>).
 /// <see cref="GetModName"/> gives the name of a group's mod.
@@ -27,7 +29,7 @@ internal sealed class BundleGrouper
         _paintingGroupFinder = paintingGroupFinder;
     }
 
-    internal List<IGrouping<string, ProposedFile>> Group(IEnumerable<ProposedFile> bundles, ShipIndex ships)
+    internal List<IGrouping<string, ProposedFile>> Group(IEnumerable<ProposedFile> bundles, ShipAndCharacterIndex index)
     {
         List<ProposedFile> bundleList = bundles.ToList();
 
@@ -36,7 +38,7 @@ internal sealed class BundleGrouper
             where IsSkinBundle(bundle)
             select bundle.FileName;
 
-        IReadOnlyDictionary<string, PaintingGroup> paintingGroups = _paintingGroupFinder.FindGroups(skinBundleNameQuery, ships);
+        IReadOnlyDictionary<string, PaintingGroup> paintingGroups = _paintingGroupFinder.FindGroups(skinBundleNameQuery, index);
 
         IEnumerable<IGrouping<string, ProposedFile>> groupQuery =
             from bundle in bundleList
@@ -50,33 +52,49 @@ internal sealed class BundleGrouper
     /// A default skin is "Default" after its ship, such as "Takao - Default" (user, 2026-11-07).
     /// A retrofit's own name already says the ship and that it is the retrofit, so it is that name alone.
     /// A skin the ships know no name of, or do not know yet, keeps its code after its ship.
-    /// A group that is no known ship's skin keeps its code.
+    /// A known character's paintings are its name alone, such as "Explorer"; its outfit is the outfit's name after it, as a skin's is.
+    /// A group that is neither keeps its code.
     /// </summary>
-    internal string GetModName(IGrouping<string, ProposedFile> group, ShipIndex ships)
+    internal string GetModName(IGrouping<string, ProposedFile> group, ShipAndCharacterIndex index)
     {
         if (!group.Any(IsSkinBundle))
             return group.Key;
 
-        int? shipId = _paintingGroupFinder.Find(group.Key, ships).ShipId;
-        string? shipName = shipId is null ? null : ships.FindName(shipId.Value);
+        PaintingGroup paintingGroup = _paintingGroupFinder.Find(group.Key, index);
+        if (paintingGroup.CharacterId is not null)
+            return GetCharacterModName(paintingGroup.CharacterId.Value, group.Key, index.Characters);
+
+        int? shipId = paintingGroup.ShipId;
+        string? shipName = shipId is null ? null : index.Ships.FindName(shipId.Value);
         if (shipName is null)
             return group.Key;
 
-        ShipSkin? skin = ships.FindSkin(group.Key);
+        ShipSkin? skin = index.Ships.FindSkin(group.Key);
         return skin is null
             ? $"{shipName}{ShipAndSkinSeparator}{group.Key}"
             : GetSkinModName(shipName, skin, group.Key);
     }
 
     /// <summary>
-    /// The name a mod of each skin of the <paramref name="ships"/> gets (<see cref="GetModName"/>), whether or not a dump holds it.
+    /// The name a mod of each skin of the ships of <paramref name="index"/> gets (<see cref="GetModName"/>), whether or not a dump holds it, and of each known
+    ///  character's paintings and outfits.
     /// </summary>
-    internal IEnumerable<string> GetSkinModNames(ShipIndex ships) =>
-        from ship in ships.Ships
-        let shipName = ship.EnglishName ?? ship.JapaneseName
-        where shipName is not null
-        from skin in ship.Skins
-        select GetSkinModName(shipName!, skin, skin.PaintingKey);
+    internal IEnumerable<string> GetSkinModNames(ShipAndCharacterIndex index)
+    {
+        IEnumerable<string> skinNameQuery =
+            from ship in index.Ships.Ships
+            let shipName = ship.EnglishName ?? ship.JapaneseName
+            where shipName is not null
+            from skin in ship.Skins
+            select GetSkinModName(shipName!, skin, skin.PaintingKey);
+
+        IEnumerable<string> characterNameQuery =
+            from character in index.Characters.Characters
+            from key in character.Outfits.Select(outfit => outfit.PaintingKey).Prepend(character.MainPaintingKey)
+            select GetCharacterModName(character.Id, key, index.Characters);
+
+        return skinNameQuery.Concat(characterNameQuery);
+    }
 
     /// <summary>
     /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least one has a painting texture, the bundles of
@@ -118,6 +136,20 @@ internal sealed class BundleGrouper
 
     private static bool IsSkinBundle(ProposedFile bundle) =>
         bundle.GameDirectory is not null && ModCategoryRules.GetCategory(bundle) == ModConstants.Categories.Skin;
+
+    // The character's name, with the outfit's name (or key, when it has none) after it for an outfit; the key alone when the character has no name.
+    private static string GetCharacterModName(int characterId, string key, CharacterIndex characters)
+    {
+        string? characterName = characters.FindName(characterId);
+        if (characterName is null)
+            return key;
+
+        CharacterOutfit? outfit = characters.FindOutfit(key);
+        if (outfit is null)
+            return characterName;
+
+        return $"{characterName}{ShipAndSkinSeparator}{outfit.EnglishName ?? outfit.JapaneseName ?? key}";
+    }
 
     // A skin without a name keeps its key after its ship's name.
     private static string GetSkinModName(string shipName, ShipSkin skin, string key)

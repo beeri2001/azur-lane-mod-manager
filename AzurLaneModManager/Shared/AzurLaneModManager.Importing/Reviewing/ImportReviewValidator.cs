@@ -83,7 +83,7 @@ public sealed class ImportReviewValidator
         else if (importedNameCounts[name] > 1)
             problems.Add(ModReviewProblem.NameUsedTwice);
 
-        ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(mod.Draft.Category, mod.Draft.ShipIds);
+        ModMetadataProblem? shipProblem = _metadataValidator.FindShipProblem(mod.Draft.Category, mod.Draft.ShipOrCharacterIds);
         if (shipProblem is not null)
             problems.Add(ReviewProblemsByShipProblem[shipProblem.Value]);
 
