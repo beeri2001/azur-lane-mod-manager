@@ -93,6 +93,26 @@ public static partial class DisplayableText
         public static string Upload(int count) =>
             count == 1 ? "Import 1 mod" : $"Import {count} mods";
 
+        public const string UploadSpaceShortTitle = "Not enough storage space";
+
+        /// <summary>
+        /// The storage space the ready mods need, and the mod server's free space: "Requires 3.4 GB · 120 GB free on mod server".
+        /// </summary>
+        public static string UploadSpace(long neededBytes, long freeBytes) =>
+            $"Requires {ModEditing.Size(neededBytes)} · {ModEditing.Size(freeBytes)} free on mod server";
+
+        /// <summary>
+        /// The storage space the ready mods need, when the mod server's free space is not known: "Requires 3.4 GB".
+        /// </summary>
+        public static string UploadSpaceNeeded(long neededBytes) =>
+            $"Requires {ModEditing.Size(neededBytes)}";
+
+        /// <summary>
+        /// The ready mods do not fit: "Not enough storage space on mod server: these mods need 3.4 GB, plus 500 MB kept free; its disk has 2.1 GB free".
+        /// </summary>
+        public static string UploadSpaceShort(long neededBytes, long keptFreeBytes, long freeBytes) =>
+            $"Not enough storage space on mod server: these mods need {ModEditing.Size(neededBytes)}, plus {ModEditing.Size(keptFreeBytes)} kept free; its disk has {ModEditing.Size(freeBytes)} free";
+
         /// <summary>
         /// What the last upload did, on the import's start: "Imported 11 mods" or "Imported 10 of 11 mods".
         /// </summary>

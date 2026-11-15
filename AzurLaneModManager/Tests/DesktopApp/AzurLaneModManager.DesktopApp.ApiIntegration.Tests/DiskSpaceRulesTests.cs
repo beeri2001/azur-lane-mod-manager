@@ -30,4 +30,30 @@ public sealed class DiskSpaceRulesTests
     {
         Assert.False(_rules.IsAlmostFull(new DiskSpaceInfo()));
     }
+
+    [Theory]
+    // Room for the upload with exactly what is kept free left over.
+    [InlineData(0, true)]
+    // One byte short of that.
+    [InlineData(-1, false)]
+    [InlineData(1, true)]
+    public void SaysWhetherAnUploadFitsWithRoomKeptFree(long spareBytes, bool fits)
+    {
+        const long neededBytes = 3 * Gigabyte;
+        DiskSpaceInfo diskSpace = new DiskSpaceInfo { FreeBytes = neededBytes + DiskSpaceRules.KeptFreeBytes + spareBytes, TotalBytes = 500 * Gigabyte };
+
+        Assert.Equal(fits, _rules.HasRoomFor(neededBytes, diskSpace));
+    }
+
+    [Fact]
+    public void KeepsFiveHundredMegabytesFree()
+    {
+        Assert.Equal(500L * 1024 * 1024, DiskSpaceRules.KeptFreeBytes);
+    }
+
+    [Fact]
+    public void LetsAnUploadGoWhenTheSpaceIsUnknown()
+    {
+        Assert.True(_rules.HasRoomFor(500 * Gigabyte, new DiskSpaceInfo()));
+    }
 }

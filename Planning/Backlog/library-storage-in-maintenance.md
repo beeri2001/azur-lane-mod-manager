@@ -1,7 +1,7 @@
 # Show the library's storage in maintenance, and warn when it runs full
 
-- **Status:** In progress: the storage in maintenance and the mod server card's warning are built (2026-11-15); the import
-  review's space check is next
+- **Status:** Done (2026-11-15): the storage in maintenance, the mod server card's warning, and the import review's space
+  check
 - **Origin:** user, 2026-11-14 ("I don't think we need to show this card at all times. Maybe we could just move it to
   the settings > Maintenance screen. And display something in the mod-server card when (almost) full.")
 - **Related:** [../desktop-app.md](../desktop-app.md), [phone-storage-limits.md](phone-storage-limits.md)
@@ -36,4 +36,13 @@ the home page says something when the disk is (almost) full.
   when the mod server is found and after an upload, edit, copy or delete, and when maintenance shows;
   `DiskSpaceRules` says when it is almost full. Tests: `LibraryStorageTests` (Api), `LibraryStorageClientTests` and
   `DiskSpaceRulesTests` (ApiIntegration).
-- **The import review's space check:** next.
+- **The import review's space check (2026-11-15):** `UploadSizeReader` adds up what uploading a mod sends (its files,
+  the unused files it keeps, its preview; the card image is small and left to the room kept free), once per mod. The
+  review reads `GET /disk-space` when it shows and every 10 seconds after (a timer of the page, stopped when it is left),
+  shows "Requires 3.4 GB · 120 GB free on mod server" under the upload summary, and when the ready mods do not fit with
+  500 MB kept free (`DiskSpaceRules.HasRoomFor`) says so in the problem colour and blocks the import. Pressing import
+  reads the space once more, and a dialog says why when it no longer fits. An unknown space blocks nothing. Tests:
+  `UploadSizeReaderTests` (ModUpload) and the rule's tests in `DiskSpaceRulesTests`.
+- **Not done:** the mod server does not check the space itself when a draft starts (that would cover two apps
+  uploading at once, but needs the draft to state its size); a disk that fills up during an upload still fails that
+  mod's upload as before.

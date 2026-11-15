@@ -148,6 +148,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<LibraryStorageClient>();
         builder.Services.AddSingleton<DiskSpaceRules>();
+        builder.Services.AddSingleton<UploadSizeReader>();
         builder.Services.AddSingleton<ModServerStorage>();
         builder.Services.AddSingleton<ModDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
