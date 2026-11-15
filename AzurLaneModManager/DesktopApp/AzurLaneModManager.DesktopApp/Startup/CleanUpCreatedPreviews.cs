@@ -9,7 +9,7 @@ namespace AzurLaneModManager.DesktopApp.Startup;
 ///  uploads use stay.
 /// Only files from before this start are looked at, so a review opened meanwhile keeps the previews it creates.
 /// </summary>
-public sealed class CreatedPreviewCleanup : IStartupWork
+public sealed class CleanUpCreatedPreviews : IStartupJob
 {
     private readonly FailedUploadStore _failedUploadStore;
     private readonly CreatedPreviewStorage _createdPreviewStorage;
@@ -17,7 +17,7 @@ public sealed class CreatedPreviewCleanup : IStartupWork
 
     public string Description => "Deleting the previews created in earlier runs that are no longer needed";
 
-    public CreatedPreviewCleanup(FailedUploadStore failedUploadStore, CreatedPreviewStorage createdPreviewStorage)
+    public CleanUpCreatedPreviews(FailedUploadStore failedUploadStore, CreatedPreviewStorage createdPreviewStorage)
     {
         _failedUploadStore = failedUploadStore;
         _createdPreviewStorage = createdPreviewStorage;

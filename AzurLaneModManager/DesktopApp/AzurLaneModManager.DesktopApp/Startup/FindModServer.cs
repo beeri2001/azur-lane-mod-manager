@@ -8,13 +8,13 @@ namespace AzurLaneModManager.DesktopApp.Startup;
 /// The mod server is looked for (and started) as soon as the app runs, while the window shows that it searches.
 /// It is looked for again whenever a request can no longer reach it (<see cref="ApiConnectionLost"/>), for example after it was restarted on another port.
 /// </summary>
-public sealed class ModServerSearch : IStartupWork
+public sealed class FindModServer : IStartupJob
 {
     private readonly DesktopApiDiscovery _apiDiscovery;
 
     public string Description => "Searching for the mod server";
 
-    public ModServerSearch(DesktopApiDiscovery apiDiscovery, IEventBus eventBus)
+    public FindModServer(DesktopApiDiscovery apiDiscovery, IEventBus eventBus)
     {
         _apiDiscovery = apiDiscovery;
 

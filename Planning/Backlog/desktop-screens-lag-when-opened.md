@@ -24,9 +24,9 @@ where the time went:
 ## Done
 
 - The failed uploads' database, the desktop app's only one, is prepared in the background when the app starts
-  (`FailedUploadStore.PrepareAsync`, by `FailedUploadDatabasePreparation`). The Import screen's first open is now as
+  (`FailedUploadStore.PrepareAsync`, by `PrepareFailedUploadDatabase`). The Import screen's first open is now as
   quick as every later one.
-- What starts with the app is an `IStartupWork` registered in `MauiProgram`, which `App.OnStart` runs in the
+- What starts with the app is an `IStartupJob` registered in `MauiProgram`, which `App.OnStart` runs in the
   background without knowing what it is (user, 2026-10-21): the database's preparation, and the mod server's search
   that `App` started itself before.
 - Left as they are (user, 2026-10-21): the library's first open (building its page in the background at start would

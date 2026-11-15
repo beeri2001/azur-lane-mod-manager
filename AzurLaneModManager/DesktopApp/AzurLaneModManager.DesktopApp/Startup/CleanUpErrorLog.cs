@@ -5,7 +5,7 @@ namespace AzurLaneModManager.DesktopApp.Startup;
 /// <summary>
 /// The error log's files of the days before the last two weeks go at the start, so the log does not keep growing.
 /// </summary>
-public sealed class ErrorLogCleanup : IStartupWork
+public sealed class CleanUpErrorLog : IStartupJob
 {
     private const int KeptDayCount = 14;
 
@@ -13,7 +13,7 @@ public sealed class ErrorLogCleanup : IStartupWork
 
     public string Description => "Deleting the old files of the error log";
 
-    public ErrorLogCleanup(ErrorLogStorage errorLogStorage)
+    public CleanUpErrorLog(ErrorLogStorage errorLogStorage)
     {
         _errorLogStorage = errorLogStorage;
     }

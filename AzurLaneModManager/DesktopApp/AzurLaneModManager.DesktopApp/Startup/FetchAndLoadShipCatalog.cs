@@ -14,7 +14,7 @@ namespace AzurLaneModManager.DesktopApp.Startup;
 ///  another version of them (<see cref="FetchableResourceChanged"/>).
 /// When they cannot be read, the app keeps the ships it knew.
 /// </summary>
-public sealed class ShipCatalogLoading : IStartupWork
+public sealed class FetchAndLoadShipCatalog : IStartupJob
 {
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly ShipCatalogClient _shipCatalogClient;
@@ -22,7 +22,7 @@ public sealed class ShipCatalogLoading : IStartupWork
 
     public string Description => "Reading the mod server's ships";
 
-    public ShipCatalogLoading(FetchableResourceVersionService fetchableResourceVersionService, ShipCatalogClient shipCatalogClient, ShipService shipService, IEventBus eventBus)
+    public FetchAndLoadShipCatalog(FetchableResourceVersionService fetchableResourceVersionService, ShipCatalogClient shipCatalogClient, ShipService shipService, IEventBus eventBus)
     {
         _fetchableResourceVersionService = fetchableResourceVersionService;
         _shipCatalogClient = shipCatalogClient;

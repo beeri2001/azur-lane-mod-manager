@@ -362,7 +362,7 @@ is built into the Api (user, 2026-10-23):
   for `ships.json`, also when the mod server is found; see "Fetchable resources" and
   [Backlog/apps-follow-the-mod-servers-ship-list.md](Backlog/apps-follow-the-mod-servers-ship-list.md)). The desktop
   app checks before it plans an import ("Import" and "Import again") and when a ship search box gets the focus, and
-  reads the ships with `ShipCatalogClient` (`ShipCatalogLoading`). The phone checks when its library is synced by hand,
+  reads the ships with `ShipCatalogClient` (`FetchAndLoadShipCatalog`). The phone checks when its library is synced by hand,
   and keeps a copy in a ship catalog of its own (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at
   start, and copies the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with
   the Api's `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's copy as it
@@ -394,7 +394,7 @@ not make the apps read the other again:
   `GET /characters` answers no characters and an empty version. A file too new for the Api counts, for the apps'
   update check, as a ship list too new (`UpdateStatus.IsShipOrCharacterListTooNew`).
 - The apps read the characters as they read the ships: the desktop app with `CharacterCatalogClient`
-  (`CharacterCatalogLoading`, when the mod server is found and when it holds another version), the phone into a
+  (`FetchAndLoadCharacterCatalog`, when the mod server is found and when it holds another version), the phone into a
   character catalog of its own (`characters.db`) with `CharacterSyncService`, shown at start.
 - `AzurLaneModManager.ShipsAndCharacters` puts the two together: `ShipAndCharacterIndex` holds the current
   `ShipIndex` and `CharacterIndex` and names an id of either, and `ShipAndCharacterService` builds a new one whenever

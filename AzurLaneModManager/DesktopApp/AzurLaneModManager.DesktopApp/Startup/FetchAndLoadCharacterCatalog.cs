@@ -14,7 +14,7 @@ namespace AzurLaneModManager.DesktopApp.Startup;
 ///  time the mod server holds another version of them (<see cref="FetchableResourceChanged"/>).
 /// When they cannot be read, the app keeps the characters it knew.
 /// </summary>
-public sealed class CharacterCatalogLoading : IStartupWork
+public sealed class FetchAndLoadCharacterCatalog : IStartupJob
 {
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly CharacterCatalogClient _characterCatalogClient;
@@ -22,7 +22,7 @@ public sealed class CharacterCatalogLoading : IStartupWork
 
     public string Description => "Reading the mod server's characters";
 
-    public CharacterCatalogLoading(FetchableResourceVersionService fetchableResourceVersionService, CharacterCatalogClient characterCatalogClient, CharacterService characterService, IEventBus eventBus)
+    public FetchAndLoadCharacterCatalog(FetchableResourceVersionService fetchableResourceVersionService, CharacterCatalogClient characterCatalogClient, CharacterService characterService, IEventBus eventBus)
     {
         _fetchableResourceVersionService = fetchableResourceVersionService;
         _characterCatalogClient = characterCatalogClient;

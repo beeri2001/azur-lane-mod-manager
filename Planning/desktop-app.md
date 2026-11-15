@@ -142,7 +142,7 @@ two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
   `ApiRequestSender`, the phone's sync `HttpClient`, which uses the managed `SocketsHttpHandler` for this, as Android's
   own handler does not say what failed). It loses the Api (`ApiSearchState.TryReportLost`: not found) and publishes
   `ApiConnectionLost` once, however many requests failed; the apps search again on it (the desktop's
-  `ModServerSearch`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
+  `FindModServer`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
   was made and a cancelled request lose nothing. The request still fails for its page, which says so as before.
 - The settings check the found Api each time they show (`IApiDiscovery.CheckConnectionAsync`, `ApiConnectionCheck`): the
   identity question, with the search's timeout of three seconds (one second was tried; a busy mod server or a phone
@@ -737,7 +737,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       slower. The worst, Import's, was mostly EF Core's first use of the failed uploads'
       database on the window's thread; the database is now prepared in the background when the app starts
       (`FailedUploadStore.PrepareAsync`), and Import's first open is as quick as a later one. What starts with the app is now an
-      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open and
+      `IStartupJob` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open and
       the details page's are left as they are (user, 2026-10-21). Timed in the Windows Sandbox.
    Four more, added by the user on 2026-10-21, each its own commit:
    5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).

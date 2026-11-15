@@ -7,13 +7,13 @@ namespace AzurLaneModManager.DesktopApp.Startup;
 ///  (<see cref="FailedUploadStore.PrepareAsync"/>).
 /// A database that cannot be opened is reported again by the page that reads it.
 /// </summary>
-public sealed class FailedUploadDatabasePreparation : IStartupWork
+public sealed class PrepareFailedUploadDatabase : IStartupJob
 {
     private readonly FailedUploadStore _failedUploadStore;
 
     public string Description => "Preparing the failed uploads' database";
 
-    public FailedUploadDatabasePreparation(FailedUploadStore failedUploadStore)
+    public PrepareFailedUploadDatabase(FailedUploadStore failedUploadStore)
     {
         _failedUploadStore = failedUploadStore;
     }

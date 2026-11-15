@@ -151,12 +151,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<EditedModFileAdder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
 
-        builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
-        builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
-        builder.Services.AddSingleton<IStartupWork, CreatedPreviewCleanup>();
-        builder.Services.AddSingleton<IStartupWork, ShipCatalogLoading>();
-        builder.Services.AddSingleton<IStartupWork, CharacterCatalogLoading>();
-        builder.Services.AddSingleton<IStartupWork, ErrorLogCleanup>();
+        builder.Services.AddSingleton<IStartupJob, FindModServer>();
+        builder.Services.AddSingleton<IStartupJob, PrepareFailedUploadDatabase>();
+        builder.Services.AddSingleton<IStartupJob, CleanUpCreatedPreviews>();
+        builder.Services.AddSingleton<IStartupJob, FetchAndLoadShipCatalog>();
+        builder.Services.AddSingleton<IStartupJob, FetchAndLoadCharacterCatalog>();
+        builder.Services.AddSingleton<IStartupJob, CleanUpErrorLog>();
 
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();

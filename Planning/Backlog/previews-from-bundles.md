@@ -66,7 +66,7 @@ background piece: about 1 s a painting.
 - **Desktop app:** the review creates them one per two logical processors at once (measured: processor-bound, about
   150 MB each; 8 at once was four times as fast as one, at 1.7 GB), into `CreatedPreviewStorage` (the data directory's
   `created-previews`, setting `CreatedPreviewsDirectory`). A created preview goes once its mod is uploaded, its failed
-  upload is forgotten, or the review is cancelled or followed by another without an upload; `CreatedPreviewCleanup`
+  upload is forgotten, or the review is cancelled or followed by another without an upload; `CleanUpCreatedPreviews`
   deletes what is left over (a mod left out of an upload, a review open when the app closed) at the next start. Each
   write gets a name of its own (the proposal's id and a new one), as a failed upload checked again is the same proposal
   in a second review. A mod whose bundles cannot be drawn (whatever the drawing runs into) is left without a preview,
