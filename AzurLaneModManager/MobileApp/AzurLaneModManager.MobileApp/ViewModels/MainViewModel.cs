@@ -67,6 +67,9 @@ public sealed class MainViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
     private readonly UpdateCardViewModel _updateCard;
+
+    // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of "Connected" until it ends.
+    private bool _isCheckingApi;
     private readonly RelayCommand _openGameCommand;
     private bool _startupDone;
     private bool _isGameInstalled;
@@ -179,6 +182,7 @@ public sealed class MainViewModel : ViewModelBase
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ApiConnectionCheckChanged>(OnApiConnectionCheckChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModInstallStateChanged>(OnModInstallStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<UpdateStatusChanged>(_ => ShowApiState(_apiDiscovery.State, _apiDiscovery.Api), EventDelivery.OnMainThread);
@@ -225,6 +229,12 @@ public sealed class MainViewModel : ViewModelBase
     private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         ShowApiState(discoveryChange.State, discoveryChange.Api);
 
+    private void OnApiConnectionCheckChanged(ApiConnectionCheckChanged checkChange)
+    {
+        _isCheckingApi = checkChange.IsChecking;
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
+    }
+
     // A sync that ended may have added or removed mods.
     private async Task OnSyncStateChanged(SyncStateChanged syncChange)
     {
@@ -266,6 +276,9 @@ public sealed class MainViewModel : ViewModelBase
     {
         switch (state)
         {
+            case ApiDiscoveryState.Found when api is not null && _isCheckingApi:
+                ApiCard.Show(DisplayableText.Home.ApiChecking, api.BaseUri.Authority, AppColors.StatusPending, needsAttention: false);
+                break;
             // A tap opens the settings, which say which version (and open its page) or what the ship list means.
             case ApiDiscoveryState.Found when api is not null && _updateCard.ModServerNotice is string notice:
                 ApiCard.Show(DisplayableText.Home.ApiConnected, notice, AppColors.StatusWarning, needsAttention: true);

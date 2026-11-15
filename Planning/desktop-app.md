@@ -52,7 +52,8 @@ the settings page that asks for it is the next part), overtakes a search that ru
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
 (`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with the update check's notice:
 "Update recommended", or that the ship and skin lists can no longer be updated) or not found;
-clicking it searches again when it was not found or is another version, and otherwise opens the settings. The mDNS
+clicking it searches again when it was not found or is another version, and otherwise opens the settings, which check
+the connection (see "A mod server that went away" below). The mDNS
 browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
 the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);
 otherwise the search ends as `ApiDiscoveryState.OtherVersion`, the card is red with "Version mismatch" (app and mod
@@ -129,6 +130,31 @@ the saved address (`SavedApiAddress`), and the state of a search (`ApiSearchStat
 stands, the Api it found, each change published in order and outside its lock). The rest stays per app: the phone's
 Android search and subnet scan; the desktop's mDNS browser, this PC and start of the shipped Api; and how each app shows
 the state on its card.
+
+**A mod server that went away (2026-11-15),** for example one restarted on another port from the tray, is noticed in
+two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
+
+- A request that cannot connect to the found Api at all (refused, or its name no longer resolves) goes through
+  `ApiConnectionLossHandler`, which sits under the apps' clients for the Api (the desktop's `ModCatalogClient` and
+  `ApiRequestSender`, the phone's sync `HttpClient`, which uses the managed `SocketsHttpHandler` for this, as Android's
+  own handler does not say what failed). It loses the Api (`ApiSearchState.TryReportLost`: not found) and publishes
+  `ApiConnectionLost` once, however many requests failed; the apps search again on it (the desktop's
+  `ModServerSearch`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
+  was made and a cancelled request lose nothing. The request still fails for its page, which says so as before.
+- The settings check the found Api each time they show (`IApiDiscovery.CheckConnectionAsync`, `ApiConnectionCheck`): the
+  identity question, with the search's timeout of three seconds (one second was tried; a busy mod server or a phone
+  saving power on Wi-Fi could miss it and be searched for for nothing). When it does not answer like the Api, it is
+  lost the same way. A
+  check that takes longer than 100 ms says so (`ApiConnectionCheckChanged`), and the mod server cards show "Checking
+  connection…" until it ends; one answered sooner says nothing, so the card does not flicker. Windows takes about two
+  seconds to give up on a port where nothing listens, also on this PC, so the state shows on the desktop; on MuMu the
+  refusal comes within the 100 ms and the card goes straight to searching. The desktop settings read the library's
+  maintenance after the check, and the maintenance reads again once the mod server is found, so it shows neither a
+  failure nor "not connected" of before.
+
+Checked on the desktop app (the tray restarted on another port: checking, searching, connected on the new port, through
+mDNS) and on MuMu (connected at a typed address, the mod server moved: a sync or the settings lost it, the search found
+it again through the subnet scan and the sync ran).
 
 **Known limit:** the desktop app looks for its own Api at the default port. When the Api's port is changed
 (`Api:Port`), the shipped Api is started but only found through mDNS; without mDNS every search waits for it and ends as

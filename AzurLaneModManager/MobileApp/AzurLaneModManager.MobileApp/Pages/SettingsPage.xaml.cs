@@ -15,10 +15,21 @@ public partial class SettingsPage : SettingsPageBase
 
     protected override View UpdateRow => UpdatesRow;
 
+    private readonly SettingsViewModel _viewModel;
+
     public SettingsPage(SettingsViewModel viewModel, UpdateCardViewModel updateCard, IErrorReporter errorReporter)
         : base(updateCard, errorReporter)
     {
+        _viewModel = viewModel;
+
         InitializeComponent();
-        BindingContext = viewModel;
+        BindingContext = _viewModel;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        _viewModel.AppearingCommand.Execute(null);
     }
 }

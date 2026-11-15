@@ -21,6 +21,7 @@ public static partial class DisplayableText
         public const string ApiTitle = "Mod server";
         public const string ApiConnected = "Connected";
         public const string ApiSearching = "Searching…";
+        public const string ApiChecking = "Checking connection…";
         public const string ApiSearchingHint = "On local network";
         public const string ApiNotFound = "Not found";
         public const string ApiNotFoundHint = "Tap to search again";

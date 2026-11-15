@@ -24,6 +24,9 @@ public sealed class SettingsViewModel : ViewModelBase
     private readonly ModCardSizeService _modCardSizeService;
     private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ShizukuService _shizukuService;
+
+    // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of where it was found until it ends.
+    private bool _isCheckingApi;
     private readonly IDialogService _dialogService;
     private IReadOnlyList<ModCardPreview> _cardSizePreviewCards = [];
     private double _cardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth;
@@ -108,6 +111,11 @@ public sealed class SettingsViewModel : ViewModelBase
     /// </summary>
     public ICommand OpenCreditsCommand { get; }
 
+    /// <summary>
+    /// The page is shown: the connection to the mod server is checked, so one that went away (or moved to another port) is searched for again.
+    /// </summary>
+    public ICommand AppearingCommand { get; }
+
     public SettingsViewModel(
         ThemeService themeService,
         ModCardSizeService modCardSizeService,
@@ -129,6 +137,7 @@ public sealed class SettingsViewModel : ViewModelBase
         EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
         OpenShizukuFormCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, shizukuFormLauncher.ShowAsync);
         OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
+        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, _apiDiscovery.CheckConnectionAsync);
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
         ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
@@ -146,6 +155,7 @@ public sealed class SettingsViewModel : ViewModelBase
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ApiConnectionCheckChanged>(OnApiConnectionCheckChanged, EventDelivery.OnMainThread);
     }
 
     // The user tapped a card size: it is remembered, and the library uses it the next time it appears.
@@ -185,12 +195,20 @@ public sealed class SettingsViewModel : ViewModelBase
     private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         ShowApiState(discoveryChange.State, discoveryChange.Api);
 
+    private void OnApiConnectionCheckChanged(ApiConnectionCheckChanged checkChange)
+    {
+        _isCheckingApi = checkChange.IsChecking;
+        ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
+    }
+
     private void OnShizukuStateChanged(object? sender, EventArgs eventArgs) =>
         ShowShizukuState();
 
     private void ShowApiState(ApiDiscoveryState state, DiscoveredApi? api)
     {
-        if (state == ApiDiscoveryState.Found && api is not null)
+        if (state == ApiDiscoveryState.Found && api is not null && _isCheckingApi)
+            ServerAddressDetail = DisplayableText.Settings.ServerChecking;
+        else if (state == ApiDiscoveryState.Found && api is not null)
             ServerAddressDetail = DescribeFoundServer(api.BaseUri);
         else if (state == ApiDiscoveryState.NotFound)
             ServerAddressDetail = DisplayableText.Settings.ServerNotFound;

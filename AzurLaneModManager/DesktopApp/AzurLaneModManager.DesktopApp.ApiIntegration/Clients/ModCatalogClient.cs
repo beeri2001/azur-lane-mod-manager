@@ -3,6 +3,7 @@ using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
@@ -63,8 +64,9 @@ public sealed class ModCatalogClient
 
         /// <summary>
         /// A client for a mod server on this PC or the local network: without the system's proxy, as the identity check.
+        /// A request that cannot connect to the found mod server loses it, so the app searches again (<see cref="ApiConnectionLossHandler"/>).
         /// </summary>
-        public static ModCatalogClient ForLocalNetwork() =>
-            new ModCatalogClient(new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout });
+        public static ModCatalogClient ForLocalNetwork(ApiSearchState searchState, IEventBus eventBus) =>
+            new ModCatalogClient(new HttpClient(new ApiConnectionLossHandler(searchState, eventBus, new SocketsHttpHandler { UseProxy = false })) { Timeout = RequestTimeout });
     }
 }

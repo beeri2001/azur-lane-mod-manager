@@ -11,4 +11,7 @@ internal sealed class FakeApiDiscovery : IApiDiscovery
     public ApiDiscoveryState State { get; set; } = ApiDiscoveryState.NotStarted;
 
     public DiscoveredApi? Api { get; set; }
+
+    public Task CheckConnectionAsync() =>
+        Task.CompletedTask;
 }

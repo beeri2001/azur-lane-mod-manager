@@ -25,6 +25,7 @@ public static partial class DisplayableText
         public const string Connections = "Connections";
         public const string ServerAddress = "Mod server address";
         public const string ServerSearching = "Searching…";
+        public const string ServerChecking = "Checking connection…";
         public const string ServerNotFound = "Not found";
         public const string ServerVersionMismatch = "Version mismatch · update apps";
         public const string ServerAddressTitle = "Mod server";
