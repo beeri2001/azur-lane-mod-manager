@@ -156,7 +156,7 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
   A part ending may follow that number without a `_` (`dafeng_5f1_tex` belongs to `dafeng_5`).
 - A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
-- A bundle that no ship has but a known character does (the characters that are no ships, see "The character
+- A bundle that no ship has but a known character does (the characters that are not ships, see "The character
   painting" below) belongs to that character, by the same longest key: every painting of the character is one group,
   under its main painting (`tansuozhe21_2` belongs to `tansuozhe1_1`, as the game links them all to the Explorer), and
   each outfit a group of its own, as a ship's skin is (`tansuozhe_2`). The `npc` rule above applies to them too.
@@ -267,7 +267,7 @@ recognizer, so it never gets that issue itself.
 ## The review (2026-10-17)
 
 The desktop app's review screen works on a `ReviewedMod` per proposed mod. The user edits the proposal's draft (name and
-ships, chosen as `ModShipChooser` says; the category and subcategory are only shown since 2026-10-27), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
+ships or characters, chosen as `ModShipOrCharacterChooser` says; the category and subcategory are only shown since 2026-10-27), leaves a mod out, and ticks a mod split from a dump, or one with files left out, as
 checked (user, 2026-10-17: a "Checked" tick, with a way to tick all at once; called "Approved" since 2026-10-20). Until
 2026-10-22 the user also picked the game directory of a loose bundle there; its bundle gives it now.
 
@@ -434,10 +434,10 @@ only need the right extension and a size), and the plan it must give. They are m
   [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
 - **The character painting** (user, 2026-10-28, as the story painting; renamed 2026-11-15): a skin none of whose
   bundles belongs to a known skin, or to a new skin of a known ship (`ShipOrCharacterFinder.NamesNoKnownSkin`), is a painting
-  of a character that is no ship, so its category becomes `character-painting`. It keeps how it is animated (its
+  of a character that is not a ship, so its category becomes `character-painting`. It keeps how it is animated (its
   subcategory) and may have any number of ships or characters.
   When its bundles belong to one known character (since 2026-11-15, `ShipOrCharacterFinder.FindCharacterIds`; the characters
-  that are no ships, TB, Navi and the Explorer, with their paintings and outfits, are fetched apart from the ships, see
+  that are not ships, TB, Navi and the Explorer, with their paintings and outfits, are fetched apart from the ships, see
   [api.md](api.md), "Character catalog"), it gets that character's id among its ships or characters: the ids of the
   characters are no ship's, so the apps name it as they name a ship (`ShipAndCharacterIndex.FindName`), and it needs no
   check. Otherwise it waits for the user's approval (`ManualReviewReason.CharacterPainting`): a skin of a ship newer

@@ -258,7 +258,7 @@ public sealed class EditedModDetails
             changes.Add(ModDetailsField.Name);
 
         if (!ShipOrCharacterIds.SequenceEqual(Mod.ShipOrCharacterIds))
-            changes.Add(ModDetailsField.Ships);
+            changes.Add(ModDetailsField.ShipsOrCharacters);
 
         if (Category != Mod.Category)
             changes.Add(ModDetailsField.Category);

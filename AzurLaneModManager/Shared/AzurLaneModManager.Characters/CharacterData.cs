@@ -3,7 +3,7 @@ using AzurLaneModManager.FetchableResources.Reading;
 namespace AzurLaneModManager.Characters;
 
 /// <summary>
-/// One version of the game's characters that are no ships, as the character data file holds it (read by <see cref="CharacterDataReader"/>) and the Api serves it.
+/// One version of the game's characters that are not ships, as the character data file holds it (read by <see cref="CharacterDataReader"/>) and the Api serves it.
 /// </summary>
 public class CharacterData : IFetchableResourceData
 {

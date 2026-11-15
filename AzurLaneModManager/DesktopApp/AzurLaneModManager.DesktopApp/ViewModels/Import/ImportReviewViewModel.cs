@@ -94,7 +94,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly FailedUploadService _failedUploadService;
     private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
-    private readonly ModShipChooser _shipChooser;
+    private readonly ModShipOrCharacterChooser _shipOrCharacterChooser;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly UpdateCheckService _updateCheckService;
@@ -470,7 +470,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     /// <summary>
     /// Read the ships again when the mod server has another version of them, for when a ship is about to be chosen; the mods show them once read.
     /// </summary>
-    public ICommand CheckShipListCommand { get; }
+    public ICommand CheckShipAndCharacterListsCommand { get; }
 
     public ImportReviewViewModel(
         INavigationService navigationService,
@@ -488,7 +488,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         FailedUploadService failedUploadService,
         ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
-        ModShipChooser shipChooser,
+        ModShipOrCharacterChooser shipOrCharacterChooser,
         ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
         UpdateCheckService updateCheckService,
@@ -512,7 +512,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _failedUploadService = failedUploadService;
         _shipAndCharacterService = shipAndCharacterService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
-        _shipChooser = shipChooser;
+        _shipOrCharacterChooser = shipOrCharacterChooser;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
         _updateCheckService = updateCheckService;
@@ -529,7 +529,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CreateThumbnailsCommand = CreateCommand<uint>(DisplayableText.Actions.ImportReview.CreateThumbnails, _pictureCreator.StartThumbnails);
         ShowLargePreviewCommand = CreateCommand(DisplayableText.Actions.ImportReview.ShowLargePreview, ShowLargePreview);
         CloseLargePreviewCommand = CreateCommand(DisplayableText.Actions.ImportReview.CloseLargePreview, () => IsLargePreviewShown = false);
-        CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, _fetchableResourceVersionService.CheckAsync);
+        CheckShipAndCharacterListsCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipAndCharacterLists, _fetchableResourceVersionService.CheckAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
@@ -801,7 +801,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ReviewedModItem mod in _mods)
-            mod.ShowShips(change.Index);
+            mod.ShowShipsAndCharacters(change.Index);
 
         ApplyFilters();
     }
@@ -936,7 +936,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             leftOutFiles,
             files.LeftOutFileKeepers,
             _shipAndCharacterService.Index,
-            _shipChooser,
+            _shipOrCharacterChooser,
             _shipOrCharacterNameFormatter,
             _categoryNamer,
             _errorReporter,

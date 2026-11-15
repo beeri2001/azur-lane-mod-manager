@@ -173,7 +173,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ModMetadataValidator>();
-        builder.Services.AddSingleton<ModShipChooser>();
+        builder.Services.AddSingleton<ModShipOrCharacterChooser>();
         builder.Services.AddSingleton<BundleNameParser>();
         builder.Services.AddSingleton<ModCategoryClassifier>();
         builder.Services.AddSingleton<PaintingGroupFinder>();

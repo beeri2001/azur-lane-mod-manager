@@ -3,7 +3,7 @@ using AzurLaneModManager.Characters;
 namespace AzurLaneModManager.Tests.Support;
 
 /// <summary>
-/// Two of the game's characters that are no ships, with their real ids, names and some of their painting keys, for the tests of what the suite does with such a
+/// Two of the game's characters that are not ships, with their real ids, names and some of their painting keys, for the tests of what the suite does with such a
 ///  character's paintings.
 /// </summary>
 public static class TestCharacters

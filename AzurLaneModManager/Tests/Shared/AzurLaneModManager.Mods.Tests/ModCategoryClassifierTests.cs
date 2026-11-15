@@ -67,7 +67,7 @@ public sealed class ModCategoryClassifierTests
         Assert.Null(category);
     }
 
-    // A character painting is a painting of a character that is no ship: its files go where a skin's go.
+    // A character painting is a painting of a character that is not a ship: its files go where a skin's go.
     [Theory]
     [InlineData(ModConstants.Categories.Skin, ModConstants.Categories.Skin, true)]
     [InlineData(ModConstants.Categories.CharacterPainting, ModConstants.Categories.Skin, true)]

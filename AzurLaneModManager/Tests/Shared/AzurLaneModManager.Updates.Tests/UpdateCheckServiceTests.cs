@@ -66,7 +66,7 @@ public sealed class UpdateCheckServiceTests : IDisposable
         Assert.True(status.IsShipOrCharacterListTooNew);
     }
 
-    // The characters that are no ships are listed apart, but are part of what the apps call the ship list.
+    // The characters that are not ships are listed apart, but are part of what the apps call the ship list.
     [Fact]
     public async Task TellsWhenTheModServerCannotReadTheCharacterList()
     {

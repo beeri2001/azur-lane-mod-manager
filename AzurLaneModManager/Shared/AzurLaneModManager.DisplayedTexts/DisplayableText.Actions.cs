@@ -78,10 +78,10 @@ public static partial class DisplayableText
             public const string RemoveUnusedFile = "Remove additional file";
             public const string ChoosePreview = "Choose preview";
             public const string RemovePreview = "Remove preview";
-            public const string ChooseShip = "Choose ship";
-            public const string RemoveShip = "Remove ship";
-            public const string ChooseFirstShipFound = "Choose first ship found";
-            public const string CheckShipList = "Check mod server's ship list";
+            public const string ChooseShipOrCharacter = "Choose ship or character";
+            public const string RemoveShipOrCharacter = "Remove ship or character";
+            public const string ChooseFirstShipOrCharacterFound = "Choose first ship or character found";
+            public const string CheckShipAndCharacterLists = "Check mod server's ship and character lists";
             public const string OpenModDirectory = "Open mod directory";
         }
 

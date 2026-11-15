@@ -3,7 +3,7 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.Characters;
 
 /// <summary>
-/// The characters that are no ships an app knows at the moment, as a <see cref="CharacterIndex"/>; none until the app has some to show.
+/// The characters that are not ships an app knows at the moment, as a <see cref="CharacterIndex"/>; none until the app has some to show.
 /// Each app fills it from where it gets its characters (the desktop app from the mod server, the phone from its own copy).
 /// </summary>
 public sealed class CharacterService

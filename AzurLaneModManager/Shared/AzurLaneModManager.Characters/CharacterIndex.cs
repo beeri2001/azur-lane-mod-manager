@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.Characters;
 
 /// <summary>
-/// One version of the game's characters that are no ships, to look them up: a character by its id, and its paintings and outfits by their painting keys.
+/// One version of the game's characters that are not ships, to look them up: a character by its id, and its paintings and outfits by their painting keys.
 /// It never changes; a new version of the characters is a new index.
 /// </summary>
 public sealed class CharacterIndex

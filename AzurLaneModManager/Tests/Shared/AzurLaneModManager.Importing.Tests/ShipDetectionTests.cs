@@ -53,7 +53,7 @@ public sealed class ShipDetectionTests
         Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipOrCharacterIds);
     }
 
-    // A painting of a character that is no ship, or a skin of a ship newer than the ships, so the user checks it.
+    // A painting of a character that is not a ship, or a skin of a ship newer than the ships, so the user checks it.
     [Fact]
     public void APaintingNoKnownSkinIsNamedAfterIsACharacterPaintingToCheck()
     {

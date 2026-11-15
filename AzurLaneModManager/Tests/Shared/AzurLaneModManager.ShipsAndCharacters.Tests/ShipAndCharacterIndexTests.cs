@@ -6,6 +6,44 @@ namespace AzurLaneModManager.ShipsAndCharacters.Tests;
 
 public sealed class ShipAndCharacterIndexTests
 {
+    private readonly ShipAndCharacterIndex _searchIndex = new ShipAndCharacterIndex(
+        new ShipIndex(
+        [
+            new Ship { Id = 30311, EnglishName = "Takao", JapaneseName = "高雄" },
+            new Ship { Id = 30701, EnglishName = "Amagi (CV)", JapaneseName = "天城(空母)" },
+            new Ship { Id = 40123, EnglishName = "Z23", JapaneseName = "Z23" },
+            new Ship { Id = 10501, EnglishName = "Ayanami", JapaneseName = "綾波" },
+            new Ship { Id = 30501, EnglishName = "Nagato", JapaneseName = "長門" },
+            new Ship { Id = 99901, JapaneseName = "大和" }
+        ]),
+        TestCharacters.Index);
+
+    [Fact]
+    public void SearchesTheEnglishAndTheJapaneseNames()
+    {
+        Assert.Equal(new[] { 30311 }, Search("takao"));
+        Assert.Equal(new[] { 30311 }, Search("高雄"));
+        Assert.Equal(new[] { 99901 }, Search("大和"));
+        Assert.Equal(new[] { TestCharacters.Explorer }, Search("explorer"));
+        Assert.Equal(new[] { TestCharacters.Explorer }, Search("スカベンジャー"));
+    }
+
+    [Fact]
+    public void SearchIgnoresCaseAndWordOrder() =>
+        Assert.Equal(new[] { 30701 }, Search("cv AMAGI"));
+
+    [Fact]
+    public void PutsTheShipsWhoseNameStartsWithTheSearchFirst() =>
+        Assert.Equal(new[] { 30501, 10501 }, Search("na"));
+
+    [Fact]
+    public void SearchesTheShipsAndTheCharactersTogether() =>
+        Assert.Equal(new[] { 30311, TestCharacters.TB, 30501 }, Search("t"));
+
+    [Fact]
+    public void AnEmptySearchFindsEveryShipAndCharacterById() =>
+        Assert.Equal(new[] { 10501, 30311, 30501, 30701, 40123, 99901, TestCharacters.TB, TestCharacters.Explorer }, Search(" "));
+
     [Fact]
     public void NamesAShipOrACharacterByItsId()
     {
@@ -64,4 +102,7 @@ public sealed class ShipAndCharacterIndexTests
         Assert.Same(ships, index.Ships);
         Assert.Same(characters, index.Characters);
     }
+
+    private int[] Search(string text) =>
+        _searchIndex.Search(text).ToArray();
 }

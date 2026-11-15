@@ -28,7 +28,7 @@ public static class ModConstants
         public const string LoginScreen = "login-screen";
 
         /// <summary>
-        /// A painting of a character of the game that is no ship, such as TB, Navi or the Explorer; its files go where a skin's go.
+        /// A painting of a character of the game that is not a ship, such as TB, Navi or the Explorer; its files go where a skin's go.
         /// </summary>
         public const string CharacterPainting = "character-painting";
     }

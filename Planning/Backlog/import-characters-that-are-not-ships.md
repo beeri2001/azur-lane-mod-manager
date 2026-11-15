@@ -38,7 +38,7 @@ The data the ship list is provided from holds these characters, apart from the s
   (`…31_1`, `…32_1`, `…32_3`), each with a second version (`…_2`). Every key of the imported directory belongs to its
   character; `tansuozhe21_2` is a real painting, the `_2` version of stage 21.
 - **One outfit each, sold as a skin:** `linghangyuan3_2` "Data Set: My Countless Selves", `lingyangzhe3_2` "Imp of the
-  Bathtub" and `tansuozhe_2` "Closeness on a Holiday", under groups that are no ships.
+  Bathtub" and `tansuozhe_2` "Closeness on a Holiday", under groups that are not ships.
 - **Not part of this item:** other characters of the story (and story versions of ships) are units with one painting
   each.
 
@@ -72,7 +72,7 @@ Decided (user, 2026-11-15, after a first version that kept the characters in `sh
 - **Their own file, projects and services:** the characters are fetched, stored, served and synced apart from the
   ships (`AzurLaneModManager.Characters` and `.Characters.Data`), and `AzurLaneModManager.ShipsAndCharacters` holds
   the shared index.
-- **The name `Character`**: a character of the game that is no ship; TB is also a secretary of the home screen, so it
+- **The name `Character`**: a character of the game that is not a ship; TB is also a secretary of the home screen, so it
   is not only the story's.
 - **The category is `character-painting`** (`story-painting` before; migrations rewrote the mod catalog's and the
   failed uploads' values), with `ManualReviewReason.CharacterPainting`.
@@ -86,5 +86,7 @@ Decided (user, 2026-11-15, after a first version that kept the characters in `sh
 
 ## Left for later
 
-- The ship picker (the import review, the details page) does not offer the characters, and its title says "Ship" over a
-  character: a linked character shows and can be removed, but not chosen again. Next step (user, 2026-11-15).
+- Done (2026-11-15): the ship picker (the import review, the details page) did not offer the characters, and its title
+  said "Ship" over a character. It is the ship or character picker now: it offers the characters to any mod but a skin, a
+  character painting holds one ship or character, and the title says "Ship", "Character" or "Ships and characters"
+  (decided with the user, 2026-11-15).
