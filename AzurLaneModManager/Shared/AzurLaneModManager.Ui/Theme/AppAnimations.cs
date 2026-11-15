@@ -17,6 +17,9 @@ public static class AppAnimations
     /// <summary>An image fading in once it is loaded, such as a preview that took longer than the page.</summary>
     public static readonly TimeSpan ImageFade = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>A popup over the page, with its dimmed backdrop, fading in as it opens and out as it closes.</summary>
+    public static readonly TimeSpan Popup = TimeSpan.FromMilliseconds(150);
+
     /// <summary>How every animation speeds up and slows down.</summary>
     public static readonly Easing Easing = Easing.Linear;
 }

@@ -335,6 +335,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       Changed 2026-10-28 (user): a mod with a found preview shows the loading spinner too, until its small picture is
       made; before, its picture stayed empty meanwhile, which for a large preview took long while previews were
       extracted.
+      Added 2026-11-15 (user): a click on the mod's picture shows its whole preview fitted over the dimmed page, read
+      from the preview's file only then; a click anywhere or Escape closes it. Only a preview with its small picture
+      opens (one Windows cannot read shows nothing). The library's details page does not get it: it shows the preview
+      large already, placed as the preview editor sets it
+      ([import-review-large-preview.md](Backlog/import-review-large-preview.md)).
    4. The upload. Its progress shows in the shared progress window, per mod, as the phone's sync; after Upload the app
       goes back to the import's start page and can be used meanwhile (user, 2026-10-17: not the mockup's upload page).
       Done 2026-10-18: `ModUploadService` (in `DesktopApp.ModUpload`, tested against the real Api in-process) uploads the

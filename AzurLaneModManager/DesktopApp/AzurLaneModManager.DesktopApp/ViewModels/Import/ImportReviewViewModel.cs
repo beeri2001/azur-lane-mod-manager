@@ -126,6 +126,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private string _emptyText = string.Empty;
     private bool _hasNoShownMods;
     private ReviewedModItem? _selectedMod;
+    private ImageSource? _largePreview;
+    private bool _isLargePreviewShown;
     private IReadOnlyList<LeftOutGroup> _leftOutGroups = [];
     private bool _isLeftOutShown;
     private string _readyText = string.Empty;
@@ -231,6 +233,24 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     public bool HasSelectedMod => _selectedMod is not null;
+
+    /// <summary>
+    /// The whole preview last shown large over the page, read from its file; kept once it is closed, so it fades out with the popup.
+    /// </summary>
+    public ImageSource? LargePreview
+    {
+        get => _largePreview;
+        private set => SetProperty(ref _largePreview, value);
+    }
+
+    /// <summary>
+    /// Whether <see cref="LargePreview"/> shows over the page.
+    /// </summary>
+    public bool IsLargePreviewShown
+    {
+        get => _isLargePreviewShown;
+        private set => SetProperty(ref _isLargePreviewShown, value);
+    }
 
     /// <summary>
     /// Whether the details show neither a mod nor what the importer left out.
@@ -441,6 +461,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public ICommand CreateThumbnailsCommand { get; }
 
     /// <summary>
+    /// Shows the selected mod's whole preview large over the page (<see cref="LargePreview"/>).
+    /// </summary>
+    public ICommand ShowLargePreviewCommand { get; }
+
+    public ICommand CloseLargePreviewCommand { get; }
+
+    /// <summary>
     /// Read the ships again when the mod server has another version of them, for when a ship is about to be chosen; the mods show them once read.
     /// </summary>
     public ICommand CheckShipListCommand { get; }
@@ -500,6 +527,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         UploadCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.Upload, UploadAsync);
         CancelCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.Leave, CancelAsync);
         CreateThumbnailsCommand = CreateCommand<uint>(DisplayableText.Actions.ImportReview.CreateThumbnails, _pictureCreator.StartThumbnails);
+        ShowLargePreviewCommand = CreateCommand(DisplayableText.Actions.ImportReview.ShowLargePreview, ShowLargePreview);
+        CloseLargePreviewCommand = CreateCommand(DisplayableText.Actions.ImportReview.CloseLargePreview, () => IsLargePreviewShown = false);
         CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, _fetchableResourceVersionService.CheckAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
@@ -843,6 +872,16 @@ public sealed class ImportReviewViewModel : ViewModelBase
             select mod.Mod.ProposedMod.Id;
 
         return query.ToHashSet();
+    }
+
+    // Only a preview with its small picture: one Windows could not read for that shows nothing large either.
+    private void ShowLargePreview()
+    {
+        if (_selectedMod is not { HasThumbnail: true } mod || mod.Mod.ProposedMod.PreviewImagePath is not string path)
+            return;
+
+        LargePreview = ImageSource.FromFile(path);
+        IsLargePreviewShown = true;
     }
 
     private void SelectMod(ReviewedModItem? mod)

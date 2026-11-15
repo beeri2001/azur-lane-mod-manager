@@ -130,6 +130,8 @@ public static partial class DisplayableText
             public const string Upload = "Import mods";
             public const string Leave = "Leave import review";
             public const string CreateThumbnails = "Create preview thumbnails";
+            public const string ShowLargePreview = "Show large preview";
+            public const string CloseLargePreview = "Close large preview";
         }
 
         public static class LibraryMaintenance
