@@ -4,7 +4,7 @@ using AzurLaneModManager.Mods;
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// The names both apps show for a mod's category ("Skin") and for how a skin or a story painting is animated ("Live2D"), never the stored codes.
+/// The names both apps show for a mod's category ("Skin") and for how a skin or a character painting is animated ("Live2D"), never the stored codes.
 /// A value the app does not know is shown as it is stored.
 /// </summary>
 public sealed class ModCategoryNamer
@@ -14,7 +14,7 @@ public sealed class ModCategoryNamer
         [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
         [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
         [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen,
-        [ModConstants.Categories.StoryPainting] = DisplayableText.Import.StoryPainting
+        [ModConstants.Categories.CharacterPainting] = DisplayableText.Import.CharacterPainting
     };
 
     private static readonly IReadOnlyDictionary<string, string> SubCategoryTexts = new Dictionary<string, string>

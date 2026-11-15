@@ -96,7 +96,7 @@ internal static class ImportPlanAssert
         List<string> lines = [];
 
         foreach (ExpectedMod mod in mods)
-            AddModLines(lines, mod.Name, mod.Category, mod.SubCategory, mod.ShipIds, mod.Layout, mod.Source, mod.Preview, mod.ManualReviewReasons, mod.Files, mod.NamedOtherwise, mod.LeftOut);
+            AddModLines(lines, mod.Name, mod.Category, mod.SubCategory, mod.ShipOrCharacterIds, mod.Layout, mod.Source, mod.Preview, mod.ManualReviewReasons, mod.Files, mod.NamedOtherwise, mod.LeftOut);
 
         foreach (ExpectedIssue issue in issues)
             AddIssueLine(lines, issue.Path, issue.Kind, issue.Reason, issue.Detail);
@@ -130,7 +130,7 @@ internal static class ImportPlanAssert
             List<string> namedOtherwise = namedOtherwiseQuery.ToList();
             List<string> leftOut = leftOutQuery.ToList();
 
-            AddModLines(lines, draft.Name, draft.Category, draft.SubCategory, draft.ShipIds, mod.Layout, tree.GetRelativePath(mod.SourcePath), preview, mod.ManualReviewReasons, files, namedOtherwise, leftOut);
+            AddModLines(lines, draft.Name, draft.Category, draft.SubCategory, draft.ShipOrCharacterIds, mod.Layout, tree.GetRelativePath(mod.SourcePath), preview, mod.ManualReviewReasons, files, namedOtherwise, leftOut);
         }
 
         foreach (ImportIssue issue in plan.Issues)

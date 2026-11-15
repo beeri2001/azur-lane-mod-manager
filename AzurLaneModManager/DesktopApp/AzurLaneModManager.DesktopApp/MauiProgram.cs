@@ -4,6 +4,7 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
+using AzurLaneModManager.Characters;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
@@ -44,6 +45,7 @@ using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Credits;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -128,7 +130,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
         builder.Services.AddSingleton(services => new CardImageCache(storageLocations.CardImagesDirectory, services.GetRequiredService<ModCatalogClient>()));
         builder.Services.AddSingleton<ModSearch>();
-        builder.Services.AddSingleton<ShipNameFormatter>();
+        builder.Services.AddSingleton<ShipOrCharacterNameFormatter>();
         builder.Services.AddSingleton<ModCategoryNamer>();
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddSingleton(services => ApiRequestSender.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
@@ -136,9 +138,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<TakenNameReader>();
         builder.Services.AddSingleton<ModEditClient>();
         builder.Services.AddSingleton<ShipCatalogClient>();
+        builder.Services.AddSingleton<CharacterCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<ModDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
+        builder.Services.AddSingleton<CharacterService>();
+        builder.Services.AddSingleton<ShipAndCharacterService>();
         builder.Services.AddSingleton<FetchableResourceVersionService>();
         builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();
         builder.Services.AddSingleton<ModEditService>();
@@ -150,6 +155,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
         builder.Services.AddSingleton<IStartupWork, CreatedPreviewCleanup>();
         builder.Services.AddSingleton<IStartupWork, ShipCatalogLoading>();
+        builder.Services.AddSingleton<IStartupWork, CharacterCatalogLoading>();
         builder.Services.AddSingleton<IStartupWork, ErrorLogCleanup>();
 
         builder.Services.AddSingleton<UnfinishedUploadService>();
@@ -171,7 +177,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<BundleNameParser>();
         builder.Services.AddSingleton<ModCategoryClassifier>();
         builder.Services.AddSingleton<PaintingGroupFinder>();
-        builder.Services.AddSingleton<SkinShipFinder>();
+        builder.Services.AddSingleton<ShipOrCharacterFinder>();
         builder.Services.AddSingleton<SkinAnimationClassifier>();
         builder.Services.AddSingleton<UnityBundleSignatureChecker>();
         builder.Services.AddSingleton<UnityBundleIdentityReader>();

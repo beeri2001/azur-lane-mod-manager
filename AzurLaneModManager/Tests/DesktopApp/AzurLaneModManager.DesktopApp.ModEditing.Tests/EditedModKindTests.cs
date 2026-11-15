@@ -9,7 +9,7 @@ namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 public sealed class EditedModKindTests
 {
     private readonly ModCategoryClassifier _categoryClassifier = new ModCategoryClassifier();
-    private readonly SkinShipFinder _shipFinder = new SkinShipFinder(new PaintingGroupFinder(new BundleNameParser()));
+    private readonly ShipOrCharacterFinder _shipFinder = new ShipOrCharacterFinder(new PaintingGroupFinder(new BundleNameParser()));
     private readonly SkinAnimationClassifier _animationClassifier = new SkinAnimationClassifier();
 
     [Fact]
@@ -43,25 +43,25 @@ public sealed class EditedModKindTests
         Assert.Equal(EditedModFileProblem.OtherKind, loginFile.Problem);
     }
 
-    // Its files go where a skin's go; it stays a story painting, even with a bundle named after a known skin.
+    // Its files go where a skin's go; it stays a character painting, even with a bundle named after a known skin.
     [Fact]
-    public void AStoryPaintingTakesASkinsBundlesAndStaysAStoryPainting()
+    public void ACharacterPaintingTakesASkinsBundlesAndStaysACharacterPainting()
     {
-        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.StoryPainting, [], "AssetBundles/painting/linghangyuan1_1"));
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.CharacterPainting, [], "AssetBundles/painting/linghangyuan1_1"));
 
         details.AddFile(Path.Combine("Downloads", "beierfasite_2"), "painting/beierfasite_2", _categoryClassifier);
-        bool found = details.FindShips(_shipFinder, TestShips.Index);
+        bool found = details.FindShips(_shipFinder, TestShipsAndCharacters.Index);
 
         Assert.Null(details.Files[^1].Problem);
         Assert.False(found);
-        Assert.Equal(ModConstants.Categories.StoryPainting, details.Category);
+        Assert.Equal(ModConstants.Categories.CharacterPainting, details.Category);
         Assert.DoesNotContain(ModDetailsField.Category, details.FindChanges());
     }
 
     [Fact]
-    public void AStoryPaintingsAnimationFollowsItsFiles()
+    public void ACharacterPaintingsAnimationFollowsItsFiles()
     {
-        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.StoryPainting, [], "AssetBundles/painting/linghangyuan1_1"));
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.CharacterPainting, [], "AssetBundles/painting/linghangyuan1_1"));
 
         details.AddFile(Path.Combine("Downloads", "linghangyuan1_1"), "spinepainting/linghangyuan1_1", _categoryClassifier);
         details.ClassifyAnimation(_animationClassifier);
@@ -97,10 +97,10 @@ public sealed class EditedModKindTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [], "AssetBundles/painting/lituoliao_5"));
 
-        bool found = details.FindShips(_shipFinder, TestShips.Index);
+        bool found = details.FindShips(_shipFinder, TestShipsAndCharacters.Index);
 
         Assert.True(found);
-        Assert.Equal([TestShips.Littorio], details.ShipIds);
+        Assert.Equal([TestShips.Littorio], details.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -108,10 +108,10 @@ public sealed class EditedModKindTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [TestShips.Belfast], "AssetBundles/painting/lituoliao_5"));
 
-        bool found = details.FindShips(_shipFinder, TestShips.Index);
+        bool found = details.FindShips(_shipFinder, TestShipsAndCharacters.Index);
 
         Assert.False(found);
-        Assert.Equal([TestShips.Belfast], details.ShipIds);
+        Assert.Equal([TestShips.Belfast], details.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -119,10 +119,10 @@ public sealed class EditedModKindTests
     {
         EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.LoadingScreen, [], "AssetBundles/loadingbg/lituoliao_5"));
 
-        bool found = details.FindShips(_shipFinder, TestShips.Index);
+        bool found = details.FindShips(_shipFinder, TestShipsAndCharacters.Index);
 
         Assert.False(found);
-        Assert.Empty(details.ShipIds);
+        Assert.Empty(details.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -131,10 +131,10 @@ public sealed class EditedModKindTests
         EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.Skin, [], "AssetBundles/painting/unknown_1"));
         details.AddUnusableFile(Path.Combine("Downloads", "lituoliao_5"), EditedModFileProblem.NotBundle);
 
-        bool found = details.FindShips(_shipFinder, TestShips.Index);
+        bool found = details.FindShips(_shipFinder, TestShipsAndCharacters.Index);
 
         Assert.False(found);
-        Assert.Empty(details.ShipIds);
+        Assert.Empty(details.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class EditedModKindTests
             Name = "A mod",
             Category = category,
             SubCategory = ModConstants.AnimatedCategories.Contains(category) ? ModConstants.SkinSubCategories.Static : null,
-            ShipIds = shipIds,
+            ShipOrCharacterIds = shipIds,
             Files = [new ModFile { Id = Guid.NewGuid(), TargetPath = targetPath }]
         };
 }

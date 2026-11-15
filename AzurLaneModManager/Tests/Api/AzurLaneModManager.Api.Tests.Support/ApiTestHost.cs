@@ -7,6 +7,7 @@ using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Ships.Data;
@@ -30,6 +31,7 @@ public sealed class ApiTestHost : IAsyncDisposable
     private const string DatabasePathVariable = "Storage__DatabasePath";
     private const string ModLibraryDirectoryVariable = "Storage__ModLibraryDirectory";
     private const string ShipDatabasePathVariable = "Storage__ShipDatabasePath";
+    private const string CharacterDatabasePathVariable = "Storage__CharacterDatabasePath";
 
     // Environment variables are shared by the whole process: two hosts starting at the same time would mix them up.
     private static readonly SemaphoreSlim StartGate = new SemaphoreSlim(1, 1);
@@ -60,7 +62,8 @@ public sealed class ApiTestHost : IAsyncDisposable
             [DataDirectoryVariable] = fullDataDirectory,
             [DatabasePathVariable] = Path.Combine(fullDataDirectory, "catalog.db"),
             [ModLibraryDirectoryVariable] = Path.Combine(fullDataDirectory, "ModLibrary"),
-            [ShipDatabasePathVariable] = Path.Combine(fullDataDirectory, "ships.db")
+            [ShipDatabasePathVariable] = Path.Combine(fullDataDirectory, "ships.db"),
+            [CharacterDatabasePathVariable] = Path.Combine(fullDataDirectory, "characters.db")
         };
 
         await StartGate.WaitAsync(TestContext.Current.CancellationToken);
@@ -81,6 +84,7 @@ public sealed class ApiTestHost : IAsyncDisposable
                 EnsureInside(fullDataDirectory, storageLocations.DatabasePath);
                 EnsureInside(fullDataDirectory, storageLocations.ModLibraryDirectory);
                 EnsureInside(fullDataDirectory, storageLocations.ShipDatabasePath);
+                EnsureInside(fullDataDirectory, storageLocations.CharacterDatabasePath);
             }
             catch
             {
@@ -154,6 +158,7 @@ public sealed class ApiTestHost : IAsyncDisposable
         Client.Dispose();
         CatalogConnectionPool.Clear(Services);
         CatalogConnectionPool.Clear<ShipCatalogDbContext>(Services);
+        CatalogConnectionPool.Clear<CharacterCatalogDbContext>(Services);
         await _factory.DisposeAsync();
     }
 

@@ -42,8 +42,8 @@ cannot drift apart; both apps register it with `AddModCatalog(<db file>)`. Choic
   derives from): the kinds are kept together in `DatabaseSchemas`, and the SQLite header records the kind as its
   `application_id` and a version as its `user_version`. A file of another kind is never touched, only refused, so a
   setting that points one app at another's database cannot cost it. A database is either migrated (the catalog, the
-  desktop app's failed uploads) or recreated empty when its version changes (the ship catalog, a copy of fetched
-  data), as `SchemaChangeHandling` says. A migrated database adopts a file of the last version before its migrations
+  desktop app's failed uploads) or recreated empty when its version changes (the ship and character catalogs, copies of
+  fetched data), as `SchemaChangeHandling` says. A migrated database adopts a file of the last version before its migrations
   (catalog 10, failed uploads 11) as having had the first one, and refuses an older file and one with migrations the
   build does not know. A refused file is left as it is and every open of it throws a `DatabaseRefusedException` with
   its `DatabaseRefusal` (another kind, older than the migrations, migrated by a newer build), which the apps turn into
@@ -84,13 +84,16 @@ A single importable mod, made of one or more target files.
 - `PreviewPlacement` (`ModPreviewPlacement`) - how the preview is placed: the card's centre point and zoom, and the
   details page's zoom (see "Preview image" below). Stored as columns of the mod's own row.
 - `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
-  `"skin"`, `"story-painting"` (a story character that is no ship; its files go where a skin's go),
-  `"loading-screen"` or `"login-screen"`. Purely for UI grouping/filtering; has no bearing on where a file gets written.
-- `SubCategory` (optional, free-form string) - narrows the category; for skins and story paintings it is how the
+  `"skin"`, `"character-painting"` (a painting of a character that is no ship, such as TB, Navi or the Explorer; its
+  files go where a skin's go; `"story-painting"` until 2026-11-15), `"loading-screen"` or `"login-screen"`. Purely for
+  UI grouping/filtering; has no bearing on where a file gets written.
+- `SubCategory` (optional, free-form string) - narrows the category; for skins and character paintings it is how the
   painting is animated: `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
-- `ShipIds` (list of the game's ship ids, see "Ships" below) - the ships the mod is for, each once: exactly one for a
-  skin (the import review insists on it), any number for other mods (the ships a loading screen shows). Its names come
-  from the ships of the app that shows it: English, else Japanese, else "Ship 30311".
+- `ShipOrCharacterIds` (list of the game's ids of ships or characters, see "Ships" below; `ShipIds` until 2026-11-15) -
+  the ships or characters the mod is for, each once: exactly one ship for a skin (the import review insists on it), any
+  number for other mods (the ships a loading screen shows, the character of a character painting). A character that is
+  no ship has an id no ship has, so the id alone says which. The names come from the ships and characters of the app
+  that shows them: English, else Japanese, else "#30311".
 - No tags since 2026-11-14 (user): the type, the subtype and the ships, all worked out from the files, already say
   what tags were added for; a migration dropped the column, and a metadata file that still lists tags is read without
   them.
@@ -183,7 +186,13 @@ Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalo
   Spine painting on a skin the game gives no features, see `FetchableResources/ships.json.shape.md`). The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
   kind.
 
-Decided 2026-10-23 (user): a mod refers to its ships by id only (`Mod.ShipIds`), in place of the free-text
+The game's characters that are no ships (TB, Navi, the Explorer) are reference data of their own since 2026-11-15
+(`AzurLaneModManager.Characters`, see [api.md](api.md), "Character catalog"): `Character` (the game's group of its
+outfits as its id, names, `MainPaintingKey`), its `CharacterPainting`s (the paintings the game links to it) and its
+`CharacterOutfit`s (bought like a ship's skins).
+
+Decided 2026-10-23 (user): a mod refers to its ships by id only (`Mod.ShipIds`, `Mod.ShipOrCharacterIds` since it may
+name a character too), in place of the free-text
 `CharacterOrShip` it had until then (mod catalog schema 9). The importer finds a skin's ship from its bundles' names (see
 [importer.md](importer.md)); a mod refers to a ship, not to one of its skins.
 

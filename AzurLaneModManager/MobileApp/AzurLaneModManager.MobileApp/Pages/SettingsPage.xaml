@@ -249,18 +249,18 @@
                     </Grid>
                     <!--#endregion -->
 
-                    <!--#region Ship and skin lists -->
+                    <!--#region Ship, character and skin lists -->
                     <!-- Only while the mod server can no longer read the ship list. -->
                     <VerticalStackLayout Spacing="0"
-                                         IsVisible="{Binding Updates.HasShipListNote}">
+                                         IsVisible="{Binding Updates.HasShipOrCharacterListNote}">
                         <BoxView HeightRequest="1"
                                  Margin="14,0"
                                  Color="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}" />
                         <VerticalStackLayout Spacing="2"
                                              Padding="38,8,14,14">
-                            <Label Text="{x:Static texts:DisplayableText+Updates.ShipListTitle}"
+                            <Label Text="{x:Static texts:DisplayableText+Updates.ShipOrCharacterListTitle}"
                                    Style="{StaticResource EntryTitle}" />
-                            <Label Text="{Binding Updates.ShipListNote}"
+                            <Label Text="{Binding Updates.ShipOrCharacterListNote}"
                                    Style="{StaticResource EntryDetail}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>

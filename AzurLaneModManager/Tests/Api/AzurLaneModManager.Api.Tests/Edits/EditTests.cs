@@ -44,13 +44,13 @@ public sealed class EditTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         TestMod testMod = TestMod.Factory.Create("Takao - Bunny");
-        testMod.Start.ShipIds = [TestShips.Takao];
+        testMod.Start.ShipOrCharacterIds = [TestShips.Takao];
         Mod editedMod;
         await using (ApiTestHost host = await ApiTestHost.StartAsync(directory.Path))
         {
             Mod mod = await testMod.UploadAndCommitAsync(host);
             ModEditStart start = CreateStartKeepingEverything(mod);
-            start.ShipIds = [TestShips.Atago];
+            start.ShipOrCharacterIds = [TestShips.Atago];
 
             editedMod = await EditAsync(host, mod.Id, start);
         }
@@ -58,8 +58,8 @@ public sealed class EditTests
         await using ApiTestHost restartedHost = await ApiTestHost.StartAsync(directory.Path);
         Mod restartedMod = Assert.Single(await restartedHost.GetModsAsync());
 
-        Assert.Equal([TestShips.Atago], editedMod.ShipIds);
-        Assert.Equal([TestShips.Atago], restartedMod.ShipIds);
+        Assert.Equal([TestShips.Atago], editedMod.ShipOrCharacterIds);
+        Assert.Equal([TestShips.Atago], restartedMod.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class EditTests
             Source = mod.Source,
             Category = mod.Category,
             SubCategory = mod.SubCategory,
-            ShipIds = mod.ShipIds.ToList(),
+            ShipOrCharacterIds = mod.ShipOrCharacterIds.ToList(),
             KeptFilePaths = mod.Files.Select(file => file.TargetPath).ToList()
         };
 

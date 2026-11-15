@@ -28,7 +28,7 @@ public sealed class ModSearchTests
     public void MatchesAQueryAgainstTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
+        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
 
         Assert.True(_modSearch.Matches(searchText, query));
     }
@@ -41,7 +41,7 @@ public sealed class ModSearchTests
     public void DoesNotMatchAQueryForSomethingNotInTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
+        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
 
         Assert.False(_modSearch.Matches(searchText, query));
     }
@@ -51,7 +51,7 @@ public sealed class ModSearchTests
     {
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen" };
 
-        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
+        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
 
         Assert.Equal("Login screen", searchText);
         Assert.True(_modSearch.Matches(searchText, "login"));
@@ -61,9 +61,9 @@ public sealed class ModSearchTests
     [Fact]
     public void SearchesTheShipsOfAModByTheirEnglishAndJapaneseNames()
     {
-        Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen", ShipIds = [TestShips.Takao, 1, TestShips.Belfast] };
+        Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen", ShipOrCharacterIds = [TestShips.Takao, 1, TestShips.Belfast] };
 
-        string searchText = _modSearch.BuildSearchText(mod, TestShips.Index);
+        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
 
         Assert.Equal("Login screen Takao 高雄 Belfast ベルファスト", searchText);
         Assert.True(_modSearch.Matches(searchText, "高雄 belfast"));
@@ -74,7 +74,7 @@ public sealed class ModSearchTests
         {
             Id = ModId,
             Name = "Amagi(CV) - Throne of Fallen Petals Mod",
-            ShipIds = [TestShips.AmagiCv],
+            ShipOrCharacterIds = [TestShips.AmagiCv],
             Category = "skin",
             SubCategory = "live2d",
             Description = "A Live2D skin with new voice lines, Ünïcode café",

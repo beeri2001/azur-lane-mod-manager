@@ -15,7 +15,7 @@ public sealed class MixedModPackTests
     {
         using DirectoryTreeBuilder tree = BuildMixedModPack();
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -24,7 +24,7 @@ public sealed class MixedModPackTests
                 Name = "Amagi(CV) - tiancheng_cv_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                ShipIds = [TestShips.AmagiCv],
+                ShipOrCharacterIds = [TestShips.AmagiCv],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -35,7 +35,7 @@ public sealed class MixedModPackTests
                 Name = "Lion - shi_2",
                 Category = "skin",
                 SubCategory = "live2d",
-                ShipIds = [TestShips.Lion],
+                ShipOrCharacterIds = [TestShips.Lion],
                 Layout = ModLayout.LooseGameDirectory,
                 Source = ".",
                 ManualReviewReasons = [ManualReviewReason.SplitFromDump],
@@ -46,7 +46,7 @@ public sealed class MixedModPackTests
                 Name = "beianpudunii_2",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.NorthamptonII],
+                ShipOrCharacterIds = [TestShips.NorthamptonII],
                 Layout = ModLayout.LooseBundle,
                 Source = ".",
                 Files = [("beianpudunii_2", "AssetBundles/painting/beianpudunii_2")]
@@ -56,7 +56,7 @@ public sealed class MixedModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Belfast],
+                ShipOrCharacterIds = [TestShips.Belfast],
                 Layout = ModLayout.ModDirectory,
                 Source = "Belfast Maid",
                 Preview = "Belfast Maid/p.png",
@@ -67,7 +67,7 @@ public sealed class MixedModPackTests
                 Name = "Massachusetts Party Dress (v1)",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Massachusetts],
+                ShipOrCharacterIds = [TestShips.Massachusetts],
                 Layout = ModLayout.Variant,
                 Source = "Massachusetts Party Dress/v1",
                 Files = [("Massachusetts Party Dress/v1/painting/masazhusai_3", "AssetBundles/painting/masazhusai_3")]
@@ -77,7 +77,7 @@ public sealed class MixedModPackTests
                 Name = "Massachusetts Party Dress (v2)",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Massachusetts],
+                ShipOrCharacterIds = [TestShips.Massachusetts],
                 Layout = ModLayout.Variant,
                 Source = "Massachusetts Party Dress/v2",
                 Files = [("Massachusetts Party Dress/v2/painting/masazhusai_3", "AssetBundles/painting/masazhusai_3")]
@@ -87,7 +87,7 @@ public sealed class MixedModPackTests
                 Name = "Cheshire Party",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Cheshire],
+                ShipOrCharacterIds = [TestShips.Cheshire],
                 Layout = ModLayout.ModDirectory,
                 Source = "More/Cheshire Party",
                 Files = [("More/Cheshire Party/painting/chaijun_3", "AssetBundles/painting/chaijun_3")]

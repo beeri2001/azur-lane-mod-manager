@@ -8,12 +8,12 @@ namespace AzurLaneModManager.Mods;
 public static class ModConstants
 {
     /// <summary>
-    /// The categories animated as <see cref="SkinSubCategories"/> says: a skin, and a story painting.
+    /// The categories animated as <see cref="SkinSubCategories"/> says: a skin, and a character painting.
     /// </summary>
     public static readonly IReadOnlySet<string> AnimatedCategories = new HashSet<string>
     {
         Categories.Skin,
-        Categories.StoryPainting
+        Categories.CharacterPainting
     };
 
     /// <summary>
@@ -28,13 +28,13 @@ public static class ModConstants
         public const string LoginScreen = "login-screen";
 
         /// <summary>
-        /// A painting of a character of the story that is no ship; its files go where a skin's go.
+        /// A painting of a character of the game that is no ship, such as TB, Navi or the Explorer; its files go where a skin's go.
         /// </summary>
-        public const string StoryPainting = "story-painting";
+        public const string CharacterPainting = "character-painting";
     }
 
     /// <summary>
-    /// The values of <see cref="ModDetails.SubCategory"/> for a skin or a story painting: how it is animated (see <see cref="SkinSubType"/>).
+    /// The values of <see cref="ModDetails.SubCategory"/> for a skin or a character painting: how it is animated (see <see cref="SkinSubType"/>).
     /// </summary>
     public static class SkinSubCategories
     {

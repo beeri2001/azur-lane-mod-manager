@@ -5,7 +5,8 @@ namespace AzurLaneModManager.Api.Storage;
 /// <summary>
 /// Where the Api keeps its databases and its mod library, read from the "Storage" configuration section (<see cref="AppStorageSettings"/>).
 /// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\Api\Data), and the database file ("DatabasePath"), the mod
-///  library ("ModLibraryDirectory") and the ship catalog's database file ("ShipDatabasePath") each default to a place inside it but can be moved anywhere.
+///  library ("ModLibraryDirectory"), the ship catalog's database file ("ShipDatabasePath") and the character catalog's ("CharacterDatabasePath") each default to a
+///  place inside it but can be moved anywhere.
 /// The mod library holds one directory per mod, with the mod's files and its preview image in it.
 /// </summary>
 public sealed class StorageLocations
@@ -16,6 +17,8 @@ public sealed class StorageLocations
     private const string ModLibraryDirectoryName = "ModLibrary";
     private const string ShipDatabasePathKey = "ShipDatabasePath";
     private const string ShipDatabaseFileName = "ships.db";
+    private const string CharacterDatabasePathKey = "CharacterDatabasePath";
+    private const string CharacterDatabaseFileName = "characters.db";
 
     /// <summary>
     /// The SQLite file holding the catalog.
@@ -32,11 +35,17 @@ public sealed class StorageLocations
     /// </summary>
     public string ShipDatabasePath { get; }
 
-    public StorageLocations(string databasePath, string modLibraryDirectory, string shipDatabasePath)
+    /// <summary>
+    /// The SQLite file holding the character catalog, a copy of the character data the Api fetched last.
+    /// </summary>
+    public string CharacterDatabasePath { get; }
+
+    public StorageLocations(string databasePath, string modLibraryDirectory, string shipDatabasePath, string characterDatabasePath)
     {
         DatabasePath = databasePath;
         ModLibraryDirectory = modLibraryDirectory;
         ShipDatabasePath = shipDatabasePath;
+        CharacterDatabasePath = characterDatabasePath;
     }
 
     /// <summary>
@@ -47,6 +56,7 @@ public sealed class StorageLocations
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(DatabasePath))!);
         Directory.CreateDirectory(ModLibraryDirectory);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(ShipDatabasePath))!);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(CharacterDatabasePath))!);
     }
 
     /// <summary>
@@ -64,7 +74,8 @@ public sealed class StorageLocations
             return new StorageLocations(
                 settings.GetPath(DatabasePathKey, DatabaseFileName),
                 settings.GetPath(ModLibraryDirectoryKey, ModLibraryDirectoryName),
-                settings.GetPath(ShipDatabasePathKey, ShipDatabaseFileName));
+                settings.GetPath(ShipDatabasePathKey, ShipDatabaseFileName),
+                settings.GetPath(CharacterDatabasePathKey, CharacterDatabaseFileName));
         }
     }
 }

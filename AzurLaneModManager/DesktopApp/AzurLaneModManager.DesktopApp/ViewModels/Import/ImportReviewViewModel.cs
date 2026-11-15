@@ -15,7 +15,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -92,10 +92,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
     private readonly FailedUploadService _failedUploadService;
-    private readonly ShipService _shipService;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly ModShipChooser _shipChooser;
-    private readonly ShipNameFormatter _shipNameFormatter;
+    private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly UpdateCheckService _updateCheckService;
     private readonly IErrorReporter _errorReporter;
@@ -380,9 +380,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
     public bool HasTakenNamesNote => _takenNamesNote is not null;
 
     /// <summary>
-    /// Whether the mod server can no longer read the ship list (<see cref="UpdateStatus.IsShipListTooNew"/>), so mods of newer skins are not recognized.
+    /// Whether the mod server can no longer read the ship list (<see cref="UpdateStatus.IsShipOrCharacterListTooNew"/>), so mods of newer skins are not recognized.
     /// </summary>
-    public bool IsShipListTooNew => _updateCheckService.Status.IsShipListTooNew;
+    public bool IsShipOrCharacterListTooNew => _updateCheckService.Status.IsShipOrCharacterListTooNew;
 
     /// <summary>
     /// How far the previews created from the bundles are ("Extracting previews: 3 of 10"), while they are created; null otherwise.
@@ -486,10 +486,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
         FailedUploadService failedUploadService,
-        ShipService shipService,
+        ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
         ModShipChooser shipChooser,
-        ShipNameFormatter shipNameFormatter,
+        ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
         UpdateCheckService updateCheckService,
         IEventBus eventBus,
@@ -510,10 +510,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _discovery = discovery;
         _modUploadService = modUploadService;
         _failedUploadService = failedUploadService;
-        _shipService = shipService;
+        _shipAndCharacterService = shipAndCharacterService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
         _shipChooser = shipChooser;
-        _shipNameFormatter = shipNameFormatter;
+        _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
         _updateCheckService = updateCheckService;
         _errorReporter = errorReporter;
@@ -532,8 +532,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, _fetchableResourceVersionService.CheckAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
-        eventBus.Subscribe<ShipsChanged>(OnShipsChanged, EventDelivery.OnMainThread);
-        eventBus.Subscribe<UpdateStatusChanged>(_ => OnPropertyChanged(nameof(IsShipListTooNew)), EventDelivery.OnMainThread);
+        eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<UpdateStatusChanged>(_ => OnPropertyChanged(nameof(IsShipOrCharacterListTooNew)), EventDelivery.OnMainThread);
         _pictureCreator.PreviewProgressChanged += OnPreviewProgressChanged;
     }
 
@@ -693,16 +693,16 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckMods();
         try
         {
-            // The plan depends on the game's ships, as for the first import.
+            // The plan depends on the game's ships and characters, as for the first import.
             await _fetchableResourceVersionService.CheckAsync();
-            ShipIndex ships = _shipService.Index;
-            if (ships.Ships.Count == 0)
+            ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+            if (index.Ships.Ships.Count == 0)
             {
                 await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipList, DisplayableText.Common.Ok);
                 return;
             }
 
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, ships, null, cancellationToken));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, index, null, cancellationToken));
 
             if (!cancellationToken.IsCancellationRequested && await ConfirmReimportAsync(directory, plan) && !cancellationToken.IsCancellationRequested)
                 ReplaceMods(directory, plan);
@@ -798,10 +798,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     // New ships can name the mods' ships, which showed by id until then; the ships the importer found stay as they are.
-    private void OnShipsChanged(ShipsChanged shipsChanged)
+    private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ReviewedModItem mod in _mods)
-            mod.ShowShips(shipsChanged.Index);
+            mod.ShowShips(change.Index);
 
         ApplyFilters();
     }
@@ -846,7 +846,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in _mods
-            where _modFilter.IsShown(mod.Mod, mod.State, _shownStates, searchQuery, _shipService.Index)
+            where _modFilter.IsShown(mod.Mod, mod.State, _shownStates, searchQuery, _shipAndCharacterService.Index)
             select mod;
 
         List<ReviewedModItem> matches = query.ToList();
@@ -935,9 +935,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
             unusedFiles,
             leftOutFiles,
             files.LeftOutFileKeepers,
-            _shipService.Index,
+            _shipAndCharacterService.Index,
             _shipChooser,
-            _shipNameFormatter,
+            _shipOrCharacterNameFormatter,
             _categoryNamer,
             _errorReporter,
             lastFailure);

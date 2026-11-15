@@ -21,7 +21,7 @@ public sealed class ShipReviewTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Takao - Bunny/painting/gaoxiong_4");
         ReviewedMod mod = PlanSingleMod(tree);
-        mod.Draft.ShipIds = [];
+        mod.Draft.ShipOrCharacterIds = [];
 
         IReadOnlyList<ModReviewProblem> problems = Validate(mod);
 
@@ -35,7 +35,7 @@ public sealed class ShipReviewTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Takao - Bunny/painting/gaoxiong_4");
         ReviewedMod mod = PlanSingleMod(tree);
-        mod.Draft.ShipIds = [TestShips.Takao, TestShips.Atago];
+        mod.Draft.ShipOrCharacterIds = [TestShips.Takao, TestShips.Atago];
 
         IReadOnlyList<ModReviewProblem> problems = Validate(mod);
 
@@ -61,14 +61,14 @@ public sealed class ShipReviewTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Small Files/bg_10", "loadingbg/bg_10");
         ReviewedMod mod = PlanSingleMod(tree);
-        mod.Draft.ShipIds = shipIds.ToList();
+        mod.Draft.ShipOrCharacterIds = shipIds.ToList();
 
         Assert.Empty(Validate(mod));
     }
 
     // It is no ship's, so it needs none; the user checks that it is no skin of a ship newer than the ships.
     [Fact]
-    public void AStoryPaintingWithoutAShipIsToCheckUntilTheUserChecksIt()
+    public void ACharacterPaintingWithoutAShipIsToCheckUntilTheUserChecksIt()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Navigator/painting/linghangyuan1_1");
@@ -79,7 +79,7 @@ public sealed class ShipReviewTests
         mod.IsChecked = true;
         ModReviewState stateAfter = _validator.GetState(mod, Validate(mod));
 
-        Assert.Equal([ManualReviewReason.StoryPainting], mod.CheckReasons);
+        Assert.Equal([ManualReviewReason.CharacterPainting], mod.CheckReasons);
         Assert.Equal(ModReviewState.ToCheck, stateBefore);
         Assert.Equal(ModReviewState.Ready, stateAfter);
     }
@@ -91,14 +91,15 @@ public sealed class ShipReviewTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Takao - Bunny/painting/gaoxiong_4");
         ReviewedMod mod = PlanSingleMod(tree);
-        mod.Draft.ShipIds = [];
+        mod.Draft.ShipOrCharacterIds = [];
         mod.IsIncluded = false;
 
         Assert.Empty(Validate(mod));
     }
 
+    // Only the ships, so a character's painting stands for one the data does not know.
     private static ReviewedMod PlanSingleMod(DirectoryTreeBuilder tree) =>
-        new ReviewedMod(Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken).Mods));
+        new ReviewedMod(Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(TestShips.Index), null, TestContext.Current.CancellationToken).Mods));
 
     private IReadOnlyList<ModReviewProblem> Validate(ReviewedMod mod) =>
         _validator.Validate([mod], []).Single();

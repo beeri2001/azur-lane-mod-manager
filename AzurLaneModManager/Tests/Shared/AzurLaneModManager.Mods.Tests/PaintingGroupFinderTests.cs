@@ -17,7 +17,7 @@ public sealed class PaintingGroupFinderTests
     [InlineData("gaoxiong_4_1", "gaoxiong_4", TestShips.Takao)]
     public void ABundleBelongsToTheLongestKnownPaintingKeyItsNameStartsWith(string bundleName, string expectedKey, int expectedShipId)
     {
-        PaintingGroup group = _finder.Find(bundleName, TestShips.Index);
+        PaintingGroup group = _finder.Find(bundleName, TestShipsAndCharacters.Index);
 
         Assert.Equal(expectedKey, group.Key);
         Assert.Equal(expectedShipId, group.ShipId);
@@ -28,7 +28,7 @@ public sealed class PaintingGroupFinderTests
     [InlineData("gaoxiong_9_front", "gaoxiong_9")]
     public void ANumberAfterAShipsDefaultKeyIsANewSkinOfThatShip(string bundleName, string expectedKey)
     {
-        PaintingGroup group = _finder.Find(bundleName, TestShips.Index);
+        PaintingGroup group = _finder.Find(bundleName, TestShipsAndCharacters.Index);
 
         Assert.Equal(expectedKey, group.Key);
         Assert.Equal(TestShips.Takao, group.ShipId);
@@ -37,7 +37,7 @@ public sealed class PaintingGroupFinderTests
     [Fact]
     public void AStoryVersionOfASkinBelongsToThatSkin()
     {
-        PaintingGroup group = _finder.Find("npcgaoxiong_4_tex", TestShips.Index);
+        PaintingGroup group = _finder.Find("npcgaoxiong_4_tex", TestShipsAndCharacters.Index);
 
         Assert.Equal("gaoxiong_4", group.Key);
         Assert.Equal(TestShips.Takao, group.ShipId);
@@ -49,7 +49,7 @@ public sealed class PaintingGroupFinderTests
     [InlineData("unknownship", "unknownship")]
     public void ABundleNoKnownKeyStartsBelongsToItsCharacterWithoutAShip(string bundleName, string expectedKey)
     {
-        PaintingGroup group = _finder.Find(bundleName, TestShips.Index);
+        PaintingGroup group = _finder.Find(bundleName, TestShipsAndCharacters.Index);
 
         Assert.Equal(expectedKey, group.Key);
         Assert.Null(group.ShipId);
@@ -58,7 +58,7 @@ public sealed class PaintingGroupFinderTests
     [Fact]
     public void WithoutShipsABundleBelongsToItsBaseName()
     {
-        PaintingGroup group = _finder.Find("gaoxiong_4_tex", new ShipIndex([]));
+        PaintingGroup group = _finder.Find("gaoxiong_4_tex", TestShipsAndCharacters.WithShips(new ShipIndex([])));
 
         Assert.Equal("gaoxiong_4", group.Key);
         Assert.Null(group.ShipId);
@@ -67,7 +67,7 @@ public sealed class PaintingGroupFinderTests
     [Fact]
     public void AnUnknownBundleJoinsTheOnlySkinNextToItWithTheSameFirstWord()
     {
-        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tiancheng_cv_2", "tiancheng_pt"], TestShips.Index);
+        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tiancheng_cv_2", "tiancheng_pt"], TestShipsAndCharacters.Index);
 
         Assert.Equal("tiancheng_cv_2", groups["tiancheng_pt"].Key);
         Assert.Equal(TestShips.AmagiCv, groups["tiancheng_pt"].ShipId);
@@ -76,7 +76,7 @@ public sealed class PaintingGroupFinderTests
     [Fact]
     public void AnUnknownBundleNextToTwoSkinsWithTheSameFirstWordStaysOnItsOwn()
     {
-        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tiancheng_cv", "tiancheng_cv_2", "tiancheng_pt"], TestShips.Index);
+        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tiancheng_cv", "tiancheng_cv_2", "tiancheng_pt"], TestShipsAndCharacters.Index);
 
         Assert.Equal("tiancheng_pt", groups["tiancheng_pt"].Key);
         Assert.Null(groups["tiancheng_pt"].ShipId);
@@ -85,7 +85,7 @@ public sealed class PaintingGroupFinderTests
     [Fact]
     public void AnUnknownBundleWithAnotherFirstWordStaysOnItsOwn()
     {
-        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["gaoxiong_4", "lingyangzhe1_1"], TestShips.Index);
+        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["gaoxiong_4", "lingyangzhe1_1"], TestShipsAndCharacters.Index);
 
         Assert.Equal("lingyangzhe1", groups["lingyangzhe1_1"].Key);
         Assert.Null(groups["lingyangzhe1_1"].ShipId);
@@ -120,7 +120,7 @@ public sealed class PaintingGroupFinderTests
             }
         ]);
 
-        PaintingGroup group = _finder.Find(bundleName, ships);
+        PaintingGroup group = _finder.Find(bundleName, TestShipsAndCharacters.WithShips(ships));
 
         Assert.Equal(expectedKey, group.Key);
     }

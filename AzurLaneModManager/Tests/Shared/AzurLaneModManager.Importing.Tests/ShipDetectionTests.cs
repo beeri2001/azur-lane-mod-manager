@@ -21,7 +21,7 @@ public sealed class ShipDetectionTests
 
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
-        Assert.Equal([TestShips.AmagiCv], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.AmagiCv], mod.ModDraft.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class ShipDetectionTests
 
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
-        Assert.Equal([TestShips.Littorio], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Littorio], mod.ModDraft.ShipOrCharacterIds);
     }
 
     [Fact]
@@ -49,13 +49,13 @@ public sealed class ShipDetectionTests
         IReadOnlyList<ProposedMod> mods = Plan(tree).Mods;
 
         Assert.Equal(["Atago - aidang_4", "Takao - gaoxiong_4"], mods.Select(mod => mod.ModDraft.Name));
-        Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipIds);
-        Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipIds);
+        Assert.Equal([TestShips.Atago], mods[0].ModDraft.ShipOrCharacterIds);
+        Assert.Equal([TestShips.Takao], mods[1].ModDraft.ShipOrCharacterIds);
     }
 
     // A painting of a character that is no ship, or a skin of a ship newer than the ships, so the user checks it.
     [Fact]
-    public void APaintingNoKnownSkinIsNamedAfterIsAStoryPaintingToCheck()
+    public void APaintingNoKnownSkinIsNamedAfterIsACharacterPaintingToCheck()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Navigator/painting/linghangyuan1_1")
@@ -63,14 +63,14 @@ public sealed class ShipDetectionTests
 
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
-        Assert.Equal(ModConstants.Categories.StoryPainting, mod.ModDraft.Category);
+        Assert.Equal(ModConstants.Categories.CharacterPainting, mod.ModDraft.Category);
         Assert.Equal(ModConstants.SkinSubCategories.Static, mod.ModDraft.SubCategory);
-        Assert.Empty(mod.ModDraft.ShipIds);
-        Assert.Equal([ManualReviewReason.StoryPainting], mod.ManualReviewReasons);
+        Assert.Empty(mod.ModDraft.ShipOrCharacterIds);
+        Assert.Equal([ManualReviewReason.CharacterPainting], mod.ManualReviewReasons);
     }
 
     [Fact]
-    public void EachCharacterSplitFromADumpIsAStoryPaintingOfItsOwn()
+    public void EachCharacterSplitFromADumpIsACharacterPaintingOfItsOwn()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Dump/painting/gaoxiong_4")
@@ -81,8 +81,8 @@ public sealed class ShipDetectionTests
 
         Assert.Equal(["Takao - gaoxiong_4", "lingyangzhe1"], mods.Select(mod => mod.ModDraft.Name));
         Assert.Equal(ModConstants.Categories.Skin, mods[0].ModDraft.Category);
-        Assert.Equal(ModConstants.Categories.StoryPainting, mods[1].ModDraft.Category);
-        Assert.Equal([ManualReviewReason.SplitFromDump, ManualReviewReason.StoryPainting], mods[1].ManualReviewReasons);
+        Assert.Equal(ModConstants.Categories.CharacterPainting, mods[1].ModDraft.Category);
+        Assert.Equal([ManualReviewReason.SplitFromDump, ManualReviewReason.CharacterPainting], mods[1].ManualReviewReasons);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class ShipDetectionTests
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
         Assert.Equal(ModConstants.Categories.LoadingScreen, mod.ModDraft.Category);
-        Assert.Empty(mod.ModDraft.ShipIds);
+        Assert.Empty(mod.ModDraft.ShipOrCharacterIds);
     }
 
     // Its metadata file decides, even when its bundles name another ship.
@@ -109,7 +109,7 @@ public sealed class ShipDetectionTests
             Name = "Belfast · Maid",
             Category = ModConstants.Categories.Skin,
             SubCategory = ModConstants.SkinSubCategories.Static,
-            ShipIds = [TestShips.Takao],
+            ShipOrCharacterIds = [TestShips.Takao],
             Files = [new ModMetadataFileEntry { TargetPath = "AssetBundles/painting/beierfasite_2", ContentHash = Convert.ToHexStringLower(SHA256.HashData(content)), ContentLength = content.Length }]
         };
         await new ModMetadataFileWriter().WriteAsync(tree.GetFullPath("Belfast"), file, TestContext.Current.CancellationToken);
@@ -117,9 +117,10 @@ public sealed class ShipDetectionTests
         ProposedMod mod = Assert.Single(Plan(tree).Mods);
 
         Assert.Equal(ModLayout.MetadataFile, mod.Layout);
-        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipIds);
+        Assert.Equal([TestShips.Takao], mod.ModDraft.ShipOrCharacterIds);
     }
 
+    // Only the ships, so a character's painting stands for one the data does not know.
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(TestShips.Index), null, TestContext.Current.CancellationToken);
 }

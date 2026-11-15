@@ -27,7 +27,7 @@ public abstract class ModDetails
     public string? Source { get; set; }
 
     /// <summary>
-    /// The kind of mod, free-form: "skin", "story-painting", "loading-screen" or "login-screen".
+    /// The kind of mod, free-form: "skin", "character-painting", "loading-screen" or "login-screen".
     /// Has no bearing on where files are written.
     /// </summary>
     public string Category { get; set; } = string.Empty;
@@ -40,10 +40,11 @@ public abstract class ModDetails
     public string? SubCategory { get; set; }
 
     /// <summary>
-    /// The game's ids of the ships this mod is for (see the ship catalog), each once, in the order they were chosen.
-    /// Exactly one for a skin, any number for any other mod (the ships a loading screen shows, for example).
+    /// The game's ids of the ships or characters this mod is for, each once, in the order they were chosen: a ship's (see the ship catalog), or a character's that is
+    ///  no ship (see the character catalog), as no ship has a character's id.
+    /// Exactly one ship for a skin, any number for any other mod (the ships a loading screen shows, or the character of a character painting).
     /// </summary>
-    public List<int> ShipIds { get; set; } = [];
+    public List<int> ShipOrCharacterIds { get; set; } = [];
 
     /// <summary>
     /// Take over every detail of <paramref name="details"/>, with lists of its own.
@@ -56,6 +57,6 @@ public abstract class ModDetails
         Source = details.Source;
         Category = details.Category;
         SubCategory = details.SubCategory;
-        ShipIds = details.ShipIds.ToList();
+        ShipOrCharacterIds = details.ShipOrCharacterIds.ToList();
     }
 }

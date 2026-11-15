@@ -11,13 +11,14 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Open, high priority (user, 2026-11-15): many projects keep most files in their root; the non-test projects first |
+| [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
+| [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Open, later: rename all six `IStartupWork` classes together |
 | [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
 | [Review every text shown in the app](review-all-texts.md) | In progress: two passes over every text (2026-11-09, 2026-11-14); each screen still to be seen in the running apps |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; the nicest fix is to be worked out |
-| [Tapping several mods quickly to install or remove them lags](quick-install-taps-lag.md) | Open: seen on a Debug build in the Android app; check on a Release build first |
-| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Open: they become story paintings without a name, and one character's paintings may show as several mods; to research whether the ship list's data holds them (then they are named from the database) and links one character's paintings |
-| [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a story painting; the import review says to leave it out and import it again once the list has the ship |
+| [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship |
 | [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
@@ -43,6 +44,8 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check. The ship picker does not offer characters yet |
+| [Tapping several mods quickly to install or remove them lags](quick-install-taps-lag.md) | Done (2026-11-15): only the Debug build lags; a Release build is fine, nothing to change |
 | [Show the preview large from the import review](import-review-large-preview.md) | Done (2026-11-15): a click on the review's picture shows the whole preview fitted over the page; a click or Escape closes it |
 | [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Done (2026-11-15): the cards' pictures are downloaded once per revision into a cache directory and shown from the file |
 | [Remove the tags of mods](remove-mod-tags.md) | Done (2026-11-14): no tags on mods, drafts, edits or metadata files; migrations drop the columns, an exported file's tags are left out, and the desktop app's Add tag is gone |

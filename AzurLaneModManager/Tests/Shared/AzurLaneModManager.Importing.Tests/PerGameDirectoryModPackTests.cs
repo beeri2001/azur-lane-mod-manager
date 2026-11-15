@@ -17,14 +17,14 @@ public sealed class PerGameDirectoryModPackTests
     {
         using DirectoryTreeBuilder tree = BuildSkins("Amagi Pack", "tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
             Name = "Amagi Pack",
             Category = "skin",
             SubCategory = "live2d",
-            ShipIds = [TestShips.AmagiCv],
+            ShipOrCharacterIds = [TestShips.AmagiCv],
             Layout = ModLayout.ModDirectory,
             Source = "Amagi Pack",
             Files = BuildFiles("Amagi Pack", "tiancheng_cv_2")
@@ -37,7 +37,7 @@ public sealed class PerGameDirectoryModPackTests
     {
         using DirectoryTreeBuilder tree = BuildSkins("Pack", "tiancheng_cv_2", "shi_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -53,7 +53,7 @@ public sealed class PerGameDirectoryModPackTests
         using DirectoryTreeBuilder tree = BuildSkins(".", "tiancheng_cv_2", "shi_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -64,7 +64,7 @@ public sealed class PerGameDirectoryModPackTests
                 Name = "Belfast Maid",
                 Category = "skin",
                 SubCategory = "static",
-                ShipIds = [TestShips.Belfast],
+                ShipOrCharacterIds = [TestShips.Belfast],
                 Layout = ModLayout.ModDirectory,
                 Source = "Belfast Maid",
                 Files = [("Belfast Maid/painting/beierfasite_2", "AssetBundles/painting/beierfasite_2")]
@@ -93,7 +93,7 @@ public sealed class PerGameDirectoryModPackTests
             Name = name,
             Category = "skin",
             SubCategory = "live2d",
-            ShipIds = [shipId],
+            ShipOrCharacterIds = [shipId],
             Layout = layout,
             Source = directory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],

@@ -175,7 +175,7 @@ namespace AzurLaneModManager.DesktopApp.Uploads.Data.Migrations
                                 .IsRequired()
                                 .HasColumnType("TEXT");
 
-                            b1.PrimitiveCollection<string>("ShipIds")
+                            b1.PrimitiveCollection<string>("ShipOrCharacterIds")
                                 .IsRequired()
                                 .HasColumnType("TEXT");
 

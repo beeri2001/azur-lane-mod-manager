@@ -46,7 +46,7 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -67,7 +67,7 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShips.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -94,7 +94,7 @@ public sealed class BundleNameTests
             Name = name,
             Category = "skin",
             SubCategory = "static",
-            ShipIds = [shipId],
+            ShipOrCharacterIds = [shipId],
             Layout = ModLayout.MergedDump,
             Source = DumpDirectory,
             ManualReviewReasons = [ManualReviewReason.SplitFromDump],

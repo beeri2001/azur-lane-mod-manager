@@ -49,7 +49,8 @@ images:
    group, marked for review because the split and the name are worked out from the bundles' names. The mod is named after
    its ship and skin (user, 2026-11-05), such as `Takao - School Romanza`; a default skin is `Takao - Default` (user,
    2026-11-07), and a retrofit's own name already says the ship (`Takao (Retrofit)`). A skin the ships know no name of keeps its code after its ship (`Takao - gaoxiong_9`),
-   and what is no known ship's skin keeps its code (`bg_10`, a story character).
+   and what is no known ship's skin keeps its code (`bg_10`, a character the suite does not know). A known character's
+   paintings are its name (`Explorer`), and its outfit the outfit's name after it (`Explorer - Closeness on a Holiday`).
 3. **Loose bundles**: a loose bundle goes to the game path its bundle names inside it, which gives its category, like
    any mod's (user, 2026-10-22; see "Reading the bundles" below). Never by name patterns such as `bg_*` or `login*`
    (user, 2026-10-04: a pattern per bundle type does not scale). Until 2026-10-22 the user picked a loose bundle's game
@@ -155,12 +156,16 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   the skin `weida_9` of the ship with `weida`); after a skin's key it is a part (`nengdai_6_1` belongs to `nengdai_6`).
   A part ending may follow that number without a `_` (`dafeng_5f1_tex` belongs to `dafeng_5`).
 - A name starting with `npc` is the story version of the skin it names (`npcjianye_5` belongs to `jianye_5`).
-- A bundle that no ship has is a story character's painting (a story painting, see "The story painting" below), grouped
+- A bundle that no ship has but a known character does (the characters that are no ships, see "The character
+  painting" below) belongs to that character, by the same longest key: every painting of the character is one group,
+  under its main painting (`tansuozhe21_2` belongs to `tansuozhe1_1`, as the game links them all to the Explorer), and
+  each outfit a group of its own, as a ship's skin is (`tansuozhe_2`). The `npc` rule above applies to them too.
+- Any other bundle that no ship has is the painting of a character the suite does not know (a character painting), grouped
   without its trailing number (`lingyangzhe1_1` and
   `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
   word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
 - Bundles of other types (`loadingbg`) keep their base names.
-The ship lookup (`SkinShipFinder`) uses the same rules, so a new skin of a known ship gets that ship.
+The ship lookup (`ShipOrCharacterFinder`) uses the same rules, so a new skin of a known ship gets that ship.
 
 The game lists some skins twice, such as the Dual-Form skin `suweiaitongmeng_3` and `suweiaitongmeng_4`, and links the two
 keys (`ShipSkin.MainPaintingKey`). Two linked keys are one skin (user, 2026-11-05): their bundles are one mod, under the key
@@ -231,7 +236,7 @@ in with the functionality make it hard to read what each part does):
   names), `ModCategoryRules` (category and subcategory from the bundles; how a skin is animated is
   `SkinAnimationClassifier` in Mods; the desktop app only shows both, they are not chosen there).
   A bundle's base name is `BundleNameParser` in AzurLaneFiles; the type of mod a file belongs to (`ModCategoryClassifier`)
-  and a skin's ship (`SkinShipFinder`) are in Mods, for the desktop app's details page too.
+  and a skin's ship (`ShipOrCharacterFinder`) are in Mods, for the desktop app's details page too.
 - `Building/`: `ImportPlanBuilder` (collects mods and issues, settles names, sorts), and the three steps after the
   recognizers, in this order: `InvalidGameFileFilter` (leaves out of each mod what cannot be among its game files),
   `MixedTypeModSplitter` (one mod per type) and `OrphanPreviewReporter` (an issue for each preview of a mod no longer
@@ -415,10 +420,11 @@ only need the right extension and a size), and the plan it must give. They are m
   as an alternative preview) is still open.
 - **Only with the ship list** (user, 2026-11-06): the plan depends on the game's ships (which bundles form one skin,
   each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `ArgumentException` for a
-  `ShipIndex` without ships. The desktop import and "Import again" refuse with a message while the ship and skin lists are
+  `ShipAndCharacterIndex` without ships. Without the characters (since 2026-11-15) it still plans: their paintings are
+  then those of characters it does not know, which wait for a check. The desktop import and "Import again" refuse with a message while the ship and skin lists are
   not there, and so does the prototyping app's `import` command; see
   [import-needs-the-ship-list.md](Backlog/import-needs-the-ship-list.md).
-- **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`SkinShipFinder`): each bundle
+- **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`ShipOrCharacterFinder`): each bundle
   belongs to a known skin, or a new skin of a known ship, by the rules in "Bundle names" (since 2026-10-28), and the skin
   gets that ship when every bundle that belongs to a ship belongs to the same one. Any other mod gets no ship, and a mod in the suite's own format keeps
   the ships of its metadata file. A skin whose metadata file names none (written by hand, or exported before ships were
@@ -426,13 +432,20 @@ only need the right extension and a size), and the plan it must give. They are m
   2026-11-14); the format version stays 1, as no release had the old field. The mod's name is no longer read for a ship. The review then wants exactly one ship for a skin
   (`ModReviewProblem.ShipMissing`, `MoreThanOneShip`) and allows any number for other mods; see
   [determine-ship-from-files.md](Backlog/determine-ship-from-files.md).
-- **The story painting** (user, 2026-10-28): a skin none of whose bundles belongs to a known skin, or to a new skin of
-  a known ship (`SkinShipFinder.NamesNoKnownSkin`), is a painting of a story character that is no ship, so its category
-  becomes `story-painting`. It keeps how it is animated (its subcategory), may have any number of ships, and always
-  waits for the user's approval (`ManualReviewReason.StoryPainting`): a skin of a ship newer than the ship list looks the
-  same. Its files go where a skin's go
-  (`ModCategoryClassifier.CanHold`), so the details page takes a skin's bundles for it and keeps it a story painting,
-  and an exported one is imported as a story painting again, with its ships and without a review.
+- **The character painting** (user, 2026-10-28, as the story painting; renamed 2026-11-15): a skin none of whose
+  bundles belongs to a known skin, or to a new skin of a known ship (`ShipOrCharacterFinder.NamesNoKnownSkin`), is a painting
+  of a character that is no ship, so its category becomes `character-painting`. It keeps how it is animated (its
+  subcategory) and may have any number of ships or characters.
+  When its bundles belong to one known character (since 2026-11-15, `ShipOrCharacterFinder.FindCharacterIds`; the characters
+  that are no ships, TB, Navi and the Explorer, with their paintings and outfits, are fetched apart from the ships, see
+  [api.md](api.md), "Character catalog"), it gets that character's id among its ships or characters: the ids of the
+  characters are no ship's, so the apps name it as they name a ship (`ShipAndCharacterIndex.FindName`), and it needs no
+  check. Otherwise it waits for the user's approval (`ManualReviewReason.CharacterPainting`): a skin of a ship newer
+  than the ship list looks the same. The category is `character-painting` for a known character too (user's decisions
+  and the reasons: [import-characters-that-are-not-ships.md](Backlog/import-characters-that-are-not-ships.md)). Its
+  files go where a skin's go (`ModCategoryClassifier.CanHold`), so the details page takes a skin's bundles for it and
+  keeps it a character painting, and an exported one is imported as a character painting again, with its ships or
+  characters and without a review.
 - **Tags instead of the skin subtype?** (user, 2026-10-04, an idea): settled on 2026-10-28 the other way round: the
   subcategory stays, worked out from the files, and the importer no longer adds the `live2d` and `dynamic` tags
   ([mod-type-subcategory-and-tags-overlap.md](Backlog/mod-type-subcategory-and-tags-overlap.md)).

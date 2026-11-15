@@ -10,4 +10,9 @@ public static class FetchableResourceNames
     /// The game's ships and their skins.
     /// </summary>
     public const string Ships = "ships.json";
+
+    /// <summary>
+    /// The game's characters that are no ships, with their paintings and outfits.
+    /// </summary>
+    public const string Characters = "characters.json";
 }

@@ -1,4 +1,5 @@
 using System.Text;
+using AzurLaneModManager.FetchableResources.Reading;
 
 namespace AzurLaneModManager.Ships.Tests;
 
@@ -187,7 +188,7 @@ public sealed class ShipDataReaderTests
 
         Exception? exception = await Record.ExceptionAsync(() => ReadAsync(json));
 
-        ShipDataTooNewException tooNew = Assert.IsType<ShipDataTooNewException>(exception);
+        FetchableResourceFormatTooNewException tooNew = Assert.IsType<FetchableResourceFormatTooNewException>(exception);
         Assert.Equal(newerFormat, tooNew.Format);
     }
 
