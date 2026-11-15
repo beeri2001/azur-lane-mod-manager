@@ -26,7 +26,8 @@ three status cards (mod server, unfinished uploads, and since 2026-10-21 updates
 `UpdateCardViewModel` the settings show too; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
 counts the mod server's drafts (step 3, part 5). A fourth card, library storage, only ever said it would come in a
-later version; it was taken off on 2026-11-14 (user: not needed at all times), see
+later version; it was taken off on 2026-11-14 (user: not needed at all times): the storage is in maintenance since
+2026-11-15, and the mod server's card warns when its disk is almost full, see
 [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
@@ -50,9 +51,11 @@ and the search waits up to 20 seconds for it (`ApiDiscoveryState.Starting`); wit
 step fails, the search ends as not found. A new search, or a typed address (`UseAddressAsync`, checked and remembered;
 the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
-(`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with the update check's notice:
-"Update recommended", or that the ship and skin lists can no longer be updated) or not found;
-clicking it searches again when it was not found or is another version, and otherwise opens the settings, which check
+(`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with "Mod server's disk almost
+full: 3.2 GB free" or else the update check's notice: "Update recommended", or that the ship and skin lists can no longer
+be updated) or not found;
+clicking it searches again when it was not found or is another version, opens Settings > Maintenance when the disk is
+almost full (`SectionNavigator.ShowFirstPageAsync`, then the page on top), and otherwise opens the settings, which check
 the connection (see "A mod server that went away" below). The mDNS
 browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
 the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);
@@ -772,7 +775,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    read the list each time they show (`StaleDirectoryClient`, `GET /stale-directories`); not connected, or a list that
    cannot be read, says so instead. The home page's maintenance tile shows the settings with this page on top
    (`NavigationService.PushAsync` does nothing for a page already in the stack). Tested in the Windows Sandbox with two
-   leftover directories: the row, the page, deleting both, and the home tile.
+   leftover directories: the row, the page, deleting both, and the home tile. Since 2026-11-15 the page starts with the
+   library's size and the disk's free and total space (`ModServerStorage`, `GET /library-storage`), the free space in
+   the warning colour when the disk is almost full (`DiskSpaceRules`: less than a tenth or 5 GB free).
 
 ### Open questions
 

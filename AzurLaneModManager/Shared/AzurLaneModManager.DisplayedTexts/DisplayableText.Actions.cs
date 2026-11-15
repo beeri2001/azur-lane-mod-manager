@@ -137,6 +137,7 @@ public static partial class DisplayableText
         public static class LibraryMaintenance
         {
             public const string ReadLeftovers = "Read leftover directories";
+            public const string ReadStorage = "Read library storage";
             public const string DeleteLeftovers = "Delete leftover directories";
             public const string GoBack = "Leave library maintenance";
         }

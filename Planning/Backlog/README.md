@@ -12,7 +12,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
-| [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
+| [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | In progress: the storage in maintenance and the mod server card's warning are built (2026-11-15); the import review's space check is next |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; the nicest fix is to be worked out |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship |

@@ -1,9 +1,11 @@
 using System.Text.Json;
 using System.Windows.Input;
+using AzurLaneModManager.ApiContract.LibraryStorage;
 using AzurLaneModManager.ApiContract.StaleDirectories;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
@@ -13,15 +15,17 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 
 /// <summary>
-/// The library's maintenance: the leftover directories in the mod server's library (its stale directories, see <see cref="StaleDirectoryClient"/>), listed on a
-///  page of their own and deleted all at once after the user agrees.
-/// The settings' row shows how many there are.
-/// The list is read whenever the settings or the page show, and when the mod server is found (again).
+/// The library's maintenance: the library's size and the space on its disk (<see cref="ModServerStorage"/>), and the leftover directories in the mod server's
+///  library (its stale directories, see <see cref="StaleDirectoryClient"/>), listed on a page of their own and deleted all at once after the user agrees.
+/// The settings' row shows how many leftover directories there are.
+/// The list is read whenever the settings or the page show, and when the mod server is found (again); the storage is read when the page shows (the settings' row
+///  does not show it), and is shown whenever it was read.
 /// </summary>
 public sealed class LibraryMaintenanceViewModel : ViewModelBase
 {
     private readonly StaleDirectoryClient _staleDirectoryClient;
     private readonly DesktopApiDiscovery _discovery;
+    private readonly ModServerStorage _storage;
     private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
     private IReadOnlyList<LeftoverDirectoryItem> _directories = [];
@@ -30,6 +34,39 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
     private int _count;
     private long _totalBytes;
     private bool _isDeleting;
+    private string _libraryStorageText = DisplayableText.Desktop.LibraryStorageLoading;
+    private string _diskSpaceText = string.Empty;
+    private bool _isDiskAlmostFull;
+
+    /// <summary>
+    /// The storage's first line: the library's size, or why it is not known.
+    /// </summary>
+    public string LibraryStorageText
+    {
+        get => _libraryStorageText;
+        private set => SetProperty(ref _libraryStorageText, value);
+    }
+
+    /// <summary>
+    /// The storage's second line: the free and the total space on the disk; empty when the library's size is not known either.
+    /// </summary>
+    public string DiskSpaceText
+    {
+        get => _diskSpaceText;
+        private set
+        {
+            if (SetProperty(ref _diskSpaceText, value))
+                OnPropertyChanged(nameof(HasDiskSpaceText));
+        }
+    }
+
+    public bool HasDiskSpaceText => _diskSpaceText.Length > 0;
+
+    public bool IsDiskAlmostFull
+    {
+        get => _isDiskAlmostFull;
+        private set => SetProperty(ref _isDiskAlmostFull, value);
+    }
 
     public IReadOnlyList<LeftoverDirectoryItem> Directories
     {
@@ -85,6 +122,11 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
     public ICommand LoadCommand { get; }
 
     /// <summary>
+    /// Read the library's storage again, for when the page shows.
+    /// </summary>
+    public ICommand ReadStorageCommand { get; }
+
+    /// <summary>
     /// Show the leftover directories on a page of their own.
     /// </summary>
     public ICommand OpenCommand { get; }
@@ -99,6 +141,7 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
     public LibraryMaintenanceViewModel(
         StaleDirectoryClient staleDirectoryClient,
         DesktopApiDiscovery discovery,
+        ModServerStorage storage,
         IDialogService dialogService,
         INavigationService navigationService,
         IEventBus eventBus,
@@ -108,14 +151,18 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
     {
         _staleDirectoryClient = staleDirectoryClient;
         _discovery = discovery;
+        _storage = storage;
         _dialogService = dialogService;
 
         LoadCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.ReadLeftovers, LoadAsync);
+        ReadStorageCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.ReadStorage, storage.ReadAsync);
         OpenCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, navigationService.PushAsync<LibraryMaintenanceViewModel>);
         DeleteAllCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.DeleteLeftovers, DeleteAllAsync);
         BackCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.GoBack, navigationService.PopAsync);
 
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModServerStorageChanged>(_ => ShowStorage(), EventDelivery.OnMainThread);
+        ShowStorage();
     }
 
     /// <summary>
@@ -173,6 +220,23 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         Show(staleDirectories, summary);
     }
 
+    private void ShowStorage()
+    {
+        (LibraryStorageText, DiskSpaceText) = _storage switch
+        {
+            { Storage: { } storage } => (DisplayableText.Desktop.LibrarySize(storage.LibraryBytes), DescribeDiskSpace(storage.DiskSpace)),
+            { ReadFailed: true } => (DisplayableText.Desktop.LibraryStorageReadFailed, string.Empty),
+            _ when _discovery.Api is null => (DisplayableText.Desktop.LibraryStorageNotConnected, string.Empty),
+            _ => (DisplayableText.Desktop.LibraryStorageLoading, string.Empty)
+        };
+        IsDiskAlmostFull = _storage.IsDiskAlmostFull;
+    }
+
+    private static string DescribeDiskSpace(DiskSpaceInfo diskSpace) =>
+        diskSpace is { FreeBytes: long freeBytes, TotalBytes: long totalBytes }
+            ? DisplayableText.Desktop.DiskSpace(freeBytes, totalBytes)
+            : DisplayableText.Desktop.DiskSpaceUnknown;
+
     private void Show(IReadOnlyList<StaleDirectoryInfo> staleDirectories, string summary)
     {
         IEnumerable<LeftoverDirectoryItem> query =
@@ -212,6 +276,7 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         }
 
         await LoadAsync();
+        await _storage.ReadAsync();
     }
 
     private async Task DeleteAndReportAsync()
