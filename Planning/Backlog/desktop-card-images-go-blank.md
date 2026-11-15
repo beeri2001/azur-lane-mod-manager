@@ -1,6 +1,6 @@
 # Cards in the desktop app's library lose their image
 
-- **Status:** Open (bug): fix decided, not built
+- **Status:** Done (2026-11-15)
 - **Origin:** user, 2026-11-14, while going through the apps after the text review
 - **Related:** [import-full-size-preview.md](import-full-size-preview.md), [preload-preview-images.md](preload-preview-images.md),
   [replace-collection-views.md](replace-collection-views.md), [../desktop-app.md](../desktop-app.md)
@@ -33,3 +33,13 @@ Images of older revisions and of mods no longer in the library are deleted, as t
 
 Not chosen: keeping the images in memory (hundreds of MB for a large library, the full previews of mods without a
 card image), and having the image load its source again when it ends without a picture (treats the symptom).
+
+## Done (2026-11-15)
+
+`CardImageCache` (in `DesktopApp.ApiIntegration`, directory `Images`) downloads a card's picture once into `card-images`
+in the data directory (setting `CardImagesDirectory`), named by mod id, revision and kind (card image or preview), with
+the extension of the image's type; a download is written under a name of its own first, so one cut off never looks kept,
+and pictures asked for while they download are downloaded once.
+The library shows the card's letter until the file is there (a changed card keeps its earlier picture), then the file;
+a failed download shows the letter, and the next load tries again.
+After each load, the files of older revisions and of mods no longer in the library are deleted.

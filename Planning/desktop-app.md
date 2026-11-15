@@ -77,7 +77,8 @@ own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `M
 build their data directory the same way, with the shared `AzurLaneModManager.AppStorage` (`AppStorageSettings`):
 `%LocalAppData%\<Company>\<Product>\Data` unless the `Storage` section's `DataDirectory` moves it, and each file there
 has a setting of its own (the desktop app's `FailedUploadsDatabasePath`, for `failed-uploads.db`, and
-`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, and `LogDirectory`, for
+`CreatedPreviewsDirectory`, for the `created-previews` the import review creates from bundles, `CardImagesDirectory`,
+for the library cards' pictures in `card-images`, and `LogDirectory`, for
 the error log's `logs`; names the Api's settings do not use). The error log has one file a day (`errors-<date>.log`)
 with every failure the app reports, and the files of the days before the last two weeks are deleted at the start. It
 also gets every exception nothing handled (WinUI's, the app domain's and an unobserved task's), written before the app
@@ -104,10 +105,12 @@ in the smallest window, four in the design's; at 140 the fixed-height text made 
 "Styling"), without the install state; the preview is square in both apps (`ModCard.PreviewHeightPerWidth`), so a preview
 position saved later looks the same everywhere. `ModCatalogClient` (in `ApiIntegration`, not through the system's proxy)
 reads the catalog (`GET /mods`) each time the page shows and when the search for the mod server ends, keeping a card per
-mod as the phone does; a preview is shown straight from the mod server (the card image, `GET /mods/{id}/card-image`,
-when the mod has one since step 5, otherwise `GET /mods/{id}/preview`; with the mod's revision in the address so a
-changed preview is never an old one, and without MAUI's download cache, which left a card empty on Windows
-once it was filtered out and shown again). While the mod server is looked for, the cards that show stay (or the library
+mod as the phone does; a card's picture (the card image, `GET /mods/{id}/card-image`, when the mod has one since
+step 5, otherwise `GET /mods/{id}/preview`) is downloaded once per revision into `card-images` in the data directory
+(setting `CardImagesDirectory`, `CardImageCache` in `ApiIntegration`) and shown from that file; a new card shows its
+letter until the file is there. Pictures of older revisions and of mods no longer in the library are deleted after each
+load. Shown straight from the mod server, a card whose view was built again (filtering, coming back from a mod)
+downloaded its image again, and a download cut off left it empty (2026-11-15). While the mod server is looked for, the cards that show stay (or the library
 says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed

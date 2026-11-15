@@ -5,6 +5,7 @@ using System.Windows.Input;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModEditing.Events;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;
@@ -43,8 +44,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
     private readonly FilteredItems<ModCard> _filteredCards = new FilteredItems<ModCard>();
-    // The preview each card shows, so a reload gives a card a new image only when its preview changed.
+    // The picture each card shows or is getting, so a reload gives a card a new image only when its picture changed.
     private readonly Dictionary<Guid, Uri> _previewUrisById = [];
+    private readonly CardImageCache _cardImageCache;
     private List<ModCard> _allCards = [];
     private static readonly IReadOnlyDictionary<UnavailableReason, string> UnavailableTexts = new Dictionary<UnavailableReason, string>
     {
@@ -196,6 +198,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
     public ModLibraryViewModel(
         ModCatalogClient modCatalogClient,
+        CardImageCache cardImageCache,
         DesktopApiDiscovery discovery,
         ModSearch modSearch,
         ShipService shipService,
@@ -213,6 +216,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _modCatalogClient = modCatalogClient;
+        _cardImageCache = cardImageCache;
         _discovery = discovery;
         _modSearch = modSearch;
         _shipService = shipService;
@@ -390,6 +394,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         foreach (Guid removedId in removedIds)
             _previewUrisById.Remove(removedId);
 
+        _cardImageCache.DeleteAllBut(mods);
+
         Filters.ShowOptionsOf(_allCards);
         ApplyFilters();
     }
@@ -426,16 +432,48 @@ public sealed class ModLibraryViewModel : ViewModelBase
 
         // The card image is the card's part of the preview, made small; a mod without one yet shows its whole preview, which the card crops the same way.
         Uri previewUri = card.Mod.HasCardImage ? _modCatalogClient.GetCardImageUri(api, card.Mod) : _modCatalogClient.GetPreviewUri(api, card.Mod);
-        if (_previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri)
+        if (IsShownPreview(card, previewUri))
             return;
 
+        // A card shows a local file, which a view built again reads at once; downloading the image for every view built left some cards empty.
+        // A new card shows its letter until the file is there, a changed one its earlier picture.
         _previewUrisById[card.Id] = previewUri;
-        card.ShowPreview(CreatePreviewSource(previewUri));
+        Mod mod = card.Mod;
+        Task.Run(() => ShowCachedPreviewAsync(card, mod, api, previewUri));
     }
 
-    // Without MAUI's download cache: with it, a card that was filtered out and shown again stayed empty on Windows.
-    private static ImageSource CreatePreviewSource(Uri previewUri) =>
-        new UriImageSource { Uri = previewUri, CachingEnabled = false };
+    private async Task ShowCachedPreviewAsync(ModCard card, Mod mod, DiscoveredApi api, Uri previewUri)
+    {
+        try
+        {
+            string path = await _cardImageCache.GetAsync(api, mod, CancellationToken.None);
+            MainThread.BeginInvokeOnMainThread(() => ShowPreviewFile(card, previewUri, path));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException)
+        {
+            // The card shows its letter, and the next load tries again.
+            MainThread.BeginInvokeOnMainThread(() => ForgetPreview(card, previewUri));
+        }
+    }
+
+    // A later load may have given the card another picture meanwhile; that one stays.
+    private void ShowPreviewFile(ModCard card, Uri previewUri, string path)
+    {
+        if (IsShownPreview(card, previewUri))
+            card.ShowPreview(ImageSource.FromFile(path));
+    }
+
+    private void ForgetPreview(ModCard card, Uri previewUri)
+    {
+        if (!IsShownPreview(card, previewUri))
+            return;
+
+        _previewUrisById.Remove(card.Id);
+        card.ShowPreview(null);
+    }
+
+    private bool IsShownPreview(ModCard card, Uri previewUri) =>
+        _previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri;
 
     private void OnFiltersChanged(object? sender, EventArgs eventArgs) =>
         ApplyFilters();
