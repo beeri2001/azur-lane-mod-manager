@@ -3,7 +3,7 @@ using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Mods;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 

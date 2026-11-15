@@ -1,8 +1,9 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Mods;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;

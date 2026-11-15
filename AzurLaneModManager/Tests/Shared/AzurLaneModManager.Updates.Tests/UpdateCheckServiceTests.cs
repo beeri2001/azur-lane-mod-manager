@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.Updates.Tests;

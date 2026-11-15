@@ -1,4 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.Files;
 
 namespace AzurLaneModManager.AzurLaneFiles.Tests;
 

@@ -1,4 +1,6 @@
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Progress.Snapshots;
+using AzurLaneModManager.Progress.Steps;
 
 namespace AzurLaneModManager.Progress;
 

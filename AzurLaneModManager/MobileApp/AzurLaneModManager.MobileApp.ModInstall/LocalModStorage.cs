@@ -1,3 +1,5 @@
+using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.MobileApp.ModInstall;

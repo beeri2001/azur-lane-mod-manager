@@ -1,4 +1,4 @@
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.DesktopApp.Uploads.Data;
 using AzurLaneModManager.Events;

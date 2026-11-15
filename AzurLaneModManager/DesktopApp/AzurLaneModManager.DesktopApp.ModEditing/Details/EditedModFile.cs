@@ -1,5 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Files;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 

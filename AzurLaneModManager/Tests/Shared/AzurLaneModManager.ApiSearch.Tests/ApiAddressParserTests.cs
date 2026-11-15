@@ -1,3 +1,5 @@
+using AzurLaneModManager.ApiSearch.Addresses;
+
 namespace AzurLaneModManager.ApiSearch.Tests;
 
 public sealed class ApiAddressParserTests

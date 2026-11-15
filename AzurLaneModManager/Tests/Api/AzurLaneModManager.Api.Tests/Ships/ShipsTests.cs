@@ -3,6 +3,8 @@ using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Ships;
+using AzurLaneModManager.Ships.Fetching;
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

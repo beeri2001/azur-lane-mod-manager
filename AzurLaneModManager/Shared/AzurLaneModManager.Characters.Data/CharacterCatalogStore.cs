@@ -1,3 +1,4 @@
+using AzurLaneModManager.Characters.Fetching;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 

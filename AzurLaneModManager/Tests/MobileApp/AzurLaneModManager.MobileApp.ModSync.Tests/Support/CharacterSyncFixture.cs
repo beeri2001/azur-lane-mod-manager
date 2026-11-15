@@ -1,10 +1,13 @@
 using System.Text;
 using AzurLaneModManager.Api.Characters;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Tests.Support.Bundles;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

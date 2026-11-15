@@ -4,7 +4,10 @@ using Android.Content;
 using Android.Net.Nsd;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Addresses;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.MobileApp.ApiIntegration;

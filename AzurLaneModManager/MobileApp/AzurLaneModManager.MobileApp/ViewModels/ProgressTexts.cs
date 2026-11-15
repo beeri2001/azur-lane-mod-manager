@@ -7,7 +7,7 @@ using AzurLaneModManager.MobileApp.ModSync;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Progress;
+using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress.Ui;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;

@@ -3,7 +3,7 @@ using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.Updates;

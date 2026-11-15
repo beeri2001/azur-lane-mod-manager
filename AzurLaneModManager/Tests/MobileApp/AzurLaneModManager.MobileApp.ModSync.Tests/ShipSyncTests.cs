@@ -1,8 +1,9 @@
 using AzurLaneModManager.ApiContract.Requests.Ships;
 using AzurLaneModManager.ApiContract.Updates;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;

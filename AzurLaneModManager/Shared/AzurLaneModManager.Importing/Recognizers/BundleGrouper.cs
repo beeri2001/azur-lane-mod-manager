@@ -4,7 +4,7 @@ using AzurLaneModManager.Importing.Rules;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Characters;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;

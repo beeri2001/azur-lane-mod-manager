@@ -3,6 +3,8 @@ using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Edits;
 using AzurLaneModManager.ApiContract.Requests.Mods;
+using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Tests.Support;

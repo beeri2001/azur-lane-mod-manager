@@ -1,8 +1,8 @@
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.FetchableResources.Reading;
-using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
+using AzurLaneModManager.Ships.Fetching;
 
 namespace AzurLaneModManager.Api.Ships;
 

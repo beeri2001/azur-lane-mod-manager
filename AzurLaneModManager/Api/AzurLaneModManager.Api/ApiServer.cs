@@ -13,13 +13,13 @@ using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Versions;
 using AzurLaneModManager.ApiContract.Updates;
-using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.Databases;
-using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
-using AzurLaneModManager.Ships;
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Ships.Data;
+using AzurLaneModManager.Ships.Fetching;
 using Microsoft.AspNetCore.Http.Json;
 using FromQueryAttribute = Microsoft.AspNetCore.Mvc.FromQueryAttribute;
 

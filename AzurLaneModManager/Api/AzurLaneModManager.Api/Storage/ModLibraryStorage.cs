@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 

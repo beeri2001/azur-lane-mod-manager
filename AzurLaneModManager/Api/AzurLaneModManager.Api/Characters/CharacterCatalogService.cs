@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.FetchableResources.Reading;
-using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
 
 namespace AzurLaneModManager.Api.Characters;

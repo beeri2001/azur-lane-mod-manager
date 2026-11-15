@@ -1,9 +1,10 @@
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 

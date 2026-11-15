@@ -1,5 +1,5 @@
 using AzurLaneModManager.Bundles.Pictures;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.Bundles;
 using StbImageSharp;
 
 namespace AzurLaneModManager.Bundles.Tests;

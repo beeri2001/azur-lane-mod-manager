@@ -1,7 +1,8 @@
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Progress;

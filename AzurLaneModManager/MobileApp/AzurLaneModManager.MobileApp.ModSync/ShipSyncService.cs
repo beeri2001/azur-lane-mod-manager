@@ -4,9 +4,10 @@ using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Ships;
 using AzurLaneModManager.ApiContract.Updates;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
+using AzurLaneModManager.Ships.Fetching;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 

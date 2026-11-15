@@ -1,5 +1,6 @@
 using System.Text;
 using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.Tests.Support.Bundles;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Importing.Tests.Support;

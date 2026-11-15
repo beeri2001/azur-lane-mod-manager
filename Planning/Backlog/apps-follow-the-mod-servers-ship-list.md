@@ -32,7 +32,7 @@ then found no ships for the skins; restarting the app was the only way out.
 - `FetchableResourceVersionService` (`AzurLaneModManager.FetchableResources`) checks the versions and publishes a
   `FetchableResourceChanged` for each resource of another version than it saw last of that mod server; it waits for the
   handlers with the new `IEventBus.PublishAsync`, so the ships are read again when the check returns.
-- The desktop app's `ShipCatalogLoading` and the phone's `ShipSyncService` read the ships on that event instead of on
+- The desktop app's `FetchAndLoadShipCatalog` and the phone's `ShipSyncService` read the ships on that event instead of on
   finding the mod server.
 - The desktop import and "Import again" wait for the check before they plan; the ship search boxes of the import review
   and the details page check when they get the focus; the phone's "Sync library" checks alongside the mods' sync.

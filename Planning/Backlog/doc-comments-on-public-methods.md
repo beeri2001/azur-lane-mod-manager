@@ -14,18 +14,18 @@ can stay a `//` comment; that is decided per method.
 The 22, as of 2026-11-09 (the line is the method's):
 
 - Desktop app: `App.cs:36`, `Pages/Import/ImportPage.xaml.cs:25`, `Pages/Import/ImportReviewPage.xaml.cs:30`,
-  `Pages/SettingsPage.xaml.cs:30`, `Startup/ShipCatalogLoading.cs:36`, `ViewModels/DesktopProgressTexts.cs:50`,
+  `Pages/SettingsPage.xaml.cs:30`, `Startup/FetchAndLoadShipCatalog.cs:36`, `ViewModels/DesktopProgressTexts.cs:50`,
   `ViewModels/Import/ReviewedModItem.cs:271`, `ViewModels/Library/ModExportDialogViewModel.cs:359`
 - Mobile app: `Pages/ModDetailsPage.xaml.cs:54`, `Pages/ModListPage.xaml.cs:48` and `:58`,
   `MobileApp.ModSync/ModSyncService.cs:504`, `MobileApp.ModSync/ModSyncStatus.cs:43`
 - Shared: `Bundles/Paintings/UnityPaintingComposer.cs:234`, `Events/EventBus.cs:113`, `Mods.Data/ModCatalogStore.cs:207`,
-  `Progress/ProgressGroup.cs:62`, `Progress/ProgressService.cs:78`, `Progress/ProgressStep.cs:33`,
+  `Progress/Steps/ProgressGroup.cs:62`, `Progress/ProgressService.cs:78`, `Progress/Steps/ProgressStep.cs:33`,
   `Ui/Views/AspectRatioView.cs:43`, `Ui.Animations/PropertyTweener.cs:142` and `:145`
 
 ## Done (2026-11-09)
 
 - **13 got a `///` doc comment:** `App.OnStart`, `ImportPage.OnAppearing`, `ImportReviewPage.OnAppearing`,
-  `ShipCatalogLoading.RunAsync`, `DesktopProgressTexts.DescribeDetail`, the `ReviewedModItem` constructor (its summary
+  `FetchAndLoadShipCatalog.RunAsync`, `DesktopProgressTexts.DescribeDetail`, the `ReviewedModItem` constructor (its summary
   names `leftOutFileKeepers` with `<paramref>`: a single `<param>` tag fails the build, CS1573, unless every parameter
   has one), the mobile `ModListPage.OnBackButtonPressed`, `ModSyncStatus.Factory.FilesFailed`, `ModCatalogStore.AddMod`,
   `ProgressGroup.CreateSnapshot`, `ProgressService.EndOperation`, `ProgressStep.CreateSnapshot` and

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Lies over the whole page, but only the window and the pill take touches: everywhere else they reach the page below.
+     The window is a layout itself, as only a layout can let touches through while its children still take them; a view
+     around it took every click on the page below on Windows. No safe area of its own, as the view before it had none: the
+     page template places it. -->
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      xmlns:viewModels="clr-namespace:AzurLaneModManager.Progress.Ui.ViewModels"
+      xmlns:views="clr-namespace:AzurLaneModManager.Progress.Ui.Views"
+      xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+      xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+      x:Class="AzurLaneModManager.Progress.Ui.Views.ProgressWindow"
+      x:DataType="viewModels:ProgressWindowViewModel"
+      InputTransparent="True"
+      CascadeInputTransparent="False"
+      SafeAreaEdges="None">
+    <!--#region Sizes the code-behind applies -->
+    <Grid.Resources>
+        <!-- In landscape the window sits in the bottom-right corner at this width; in portrait it spans the page. -->
+        <x:Double x:Key="LandscapeWindowWidth">340</x:Double>
+        <!-- The share of the page height the list of jobs may take before it scrolls, in either orientation. -->
+        <x:Double x:Key="ListHeightShare">0.35</x:Double>
+    </Grid.Resources>
+    <!--#endregion -->
+
+    <!--#region Window -->
+    <!-- Shown and hidden by the code-behind, which slides it. -->
+    <Border x:Name="WindowBorder"
+            IsVisible="False"
+            VerticalOptions="End"
+            Margin="12,0,12,16"
+            Padding="16,0,4,4"
+            StrokeThickness="0"
+            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.FloatingBackgroundLight}, Dark={x:Static theme:AppColors.FloatingBackgroundDark}}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="18" />
+        </Border.StrokeShape>
+        <Border.Shadow>
+            <Shadow Brush="{x:Static theme:AppColors.FloatingShadow}"
+                    Opacity="0.35"
+                    Radius="24"
+                    Offset="0,8" />
+        </Border.Shadow>
+        <VerticalStackLayout>
+            <!-- A slim header: the title and the button that minimises the window. -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{x:Static texts:DisplayableText+Progress.Title}"
+                       FontAttributes="Bold"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+                <Button Grid.Column="1"
+                        Text="{x:Static theme:AppIcons.ChevronDown}"
+                        FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                        FontSize="20"
+                        WidthRequest="44"
+                        HeightRequest="36"
+                        Padding="0"
+                        BorderWidth="0"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
+                        SemanticProperties.Description="{x:Static texts:DisplayableText+Progress.Minimise}"
+                        Command="{Binding MinimiseCommand}" />
+            </Grid>
+            <ScrollView x:Name="EntryScrollView"
+                        Padding="0,0,12,0">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Entries}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:ProgressEntry">
+                            <views:ProgressEntryView />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+        </VerticalStackLayout>
+    </Border>
+    <!--#endregion -->
+
+    <!--#region Minimised pill -->
+    <!-- A title and one small bar per job, no details; tapping it opens the window again. A fixed width, so it does not
+         narrow when its last bar shrinks away. -->
+    <Border x:Name="PillBorder"
+            IsVisible="False"
+            VerticalOptions="End"
+            HorizontalOptions="End"
+            WidthRequest="192"
+            Margin="16"
+            Padding="16,10,16,4"
+            StrokeThickness="0"
+            SemanticProperties.Description="{x:Static texts:DisplayableText+Progress.ShowProgress}"
+            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.FloatingBackgroundLight}, Dark={x:Static theme:AppColors.FloatingBackgroundDark}}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="20" />
+        </Border.StrokeShape>
+        <Border.Shadow>
+            <Shadow Brush="{x:Static theme:AppColors.FloatingShadow}"
+                    Opacity="0.35"
+                    Radius="16"
+                    Offset="0,4" />
+        </Border.Shadow>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding ExpandCommand}" />
+        </Border.GestureRecognizers>
+        <VerticalStackLayout Spacing="6">
+            <Label Text="{x:Static texts:DisplayableText+Progress.Title}"
+                   FontAttributes="Bold"
+                   FontSize="13" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Entries}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="viewModels:ProgressEntry">
+                        <views:ProgressEntryView ShowsDetails="False" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Border>
+    <!--#endregion -->
+
+</Grid>

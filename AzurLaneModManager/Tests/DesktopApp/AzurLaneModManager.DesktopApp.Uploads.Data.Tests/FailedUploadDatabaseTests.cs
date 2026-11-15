@@ -1,7 +1,7 @@
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Mods;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using Microsoft.Data.Sqlite;
 
 namespace AzurLaneModManager.DesktopApp.Uploads.Data.Tests;
