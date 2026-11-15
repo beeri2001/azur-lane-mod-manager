@@ -1,3 +1,5 @@
+using AzurLaneModManager.Mods.Files;
+
 namespace AzurLaneModManager.Mods.Install;
 
 /// <summary>

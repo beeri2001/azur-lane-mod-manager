@@ -1,6 +1,7 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;

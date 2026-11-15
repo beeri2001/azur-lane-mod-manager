@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.Net;
 using System.Text.Json;
 using System.Windows.Input;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;

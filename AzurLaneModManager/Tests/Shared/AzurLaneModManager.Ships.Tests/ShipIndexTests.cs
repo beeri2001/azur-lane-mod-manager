@@ -1,3 +1,5 @@
+using AzurLaneModManager.Ships.Skins;
+
 namespace AzurLaneModManager.Ships.Tests;
 
 public sealed class ShipIndexTests

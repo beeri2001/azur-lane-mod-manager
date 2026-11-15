@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.ApiContract.Requests.Mods;
 
 /// <summary>
-/// The bytes of one of a mod's unused files (see <see cref="AzurLaneModManager.Mods.ModUnusedFile"/>).
+/// The bytes of one of a mod's unused files (see <see cref="AzurLaneModManager.Mods.Files.ModUnusedFile"/>).
 /// </summary>
 public sealed class GetModUnusedFileRequest : ApiRequest
 {

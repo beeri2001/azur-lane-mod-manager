@@ -2,7 +2,7 @@ using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DisplayedTexts;
-using AzurLaneModManager.Progress;
+using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress.Ui;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;

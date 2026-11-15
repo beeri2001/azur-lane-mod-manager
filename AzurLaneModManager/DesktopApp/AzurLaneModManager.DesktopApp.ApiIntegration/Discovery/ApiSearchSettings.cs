@@ -1,6 +1,6 @@
 using System.Net;
 using AzurLaneModManager.ApiContract.Discovery;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Identity;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 

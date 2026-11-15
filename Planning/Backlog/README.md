@@ -11,7 +11,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Open, high priority (user, 2026-11-15): many projects keep most files in their root; the non-test projects first |
+| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | In progress (2026-11-15): the shared projects are done (namespaces follow the subdirectories; `DisplayedTexts` stays); the test projects are next |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
 | [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |

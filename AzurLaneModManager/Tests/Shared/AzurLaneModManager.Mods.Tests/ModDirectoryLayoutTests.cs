@@ -1,3 +1,4 @@
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Mods.Tests;

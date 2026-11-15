@@ -1,4 +1,5 @@
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Edits;

@@ -1,6 +1,7 @@
 using System.Net;
 using AzurLaneModManager.ApiContract.Requests;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;

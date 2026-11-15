@@ -1,5 +1,8 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Addresses;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
 using AzurLaneModManager.Events;

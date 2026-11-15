@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.ApiSearch.Tests;

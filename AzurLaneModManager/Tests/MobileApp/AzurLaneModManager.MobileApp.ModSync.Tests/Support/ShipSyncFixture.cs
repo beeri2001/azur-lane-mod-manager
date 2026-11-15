@@ -1,8 +1,9 @@
 using System.Text;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Tests.Support;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Ships.Fetching;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Tests.Support;

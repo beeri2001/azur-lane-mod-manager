@@ -1,7 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract.Updates;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;

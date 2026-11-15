@@ -1,4 +1,5 @@
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
+
 
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests.Support;

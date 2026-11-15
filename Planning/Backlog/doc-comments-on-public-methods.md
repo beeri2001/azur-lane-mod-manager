@@ -19,7 +19,7 @@ The 22, as of 2026-11-09 (the line is the method's):
 - Mobile app: `Pages/ModDetailsPage.xaml.cs:54`, `Pages/ModListPage.xaml.cs:48` and `:58`,
   `MobileApp.ModSync/ModSyncService.cs:504`, `MobileApp.ModSync/ModSyncStatus.cs:43`
 - Shared: `Bundles/Paintings/UnityPaintingComposer.cs:234`, `Events/EventBus.cs:113`, `Mods.Data/ModCatalogStore.cs:207`,
-  `Progress/ProgressGroup.cs:62`, `Progress/ProgressService.cs:78`, `Progress/ProgressStep.cs:33`,
+  `Progress/Steps/ProgressGroup.cs:62`, `Progress/ProgressService.cs:78`, `Progress/Steps/ProgressStep.cs:33`,
   `Ui/Views/AspectRatioView.cs:43`, `Ui.Animations/PropertyTweener.cs:142` and `:145`
 
 ## Done (2026-11-09)

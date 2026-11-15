@@ -1,3 +1,4 @@
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.Tests.Support;

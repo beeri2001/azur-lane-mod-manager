@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Characters;
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.ShipsAndCharacters;
 

@@ -1,5 +1,7 @@
 using System.Text;
 using AzurLaneModManager.FetchableResources.Reading;
+using AzurLaneModManager.Ships.Fetching;
+using AzurLaneModManager.Ships.Skins;
 
 namespace AzurLaneModManager.Ships.Tests;
 

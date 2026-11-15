@@ -2,8 +2,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Characters;
-using AzurLaneModManager.ApiSearch;
-using AzurLaneModManager.Characters;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.Characters.Fetching;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 

@@ -1,10 +1,11 @@
 using System.Net;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract.Updates;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
+using AzurLaneModManager.Ships.Fetching;
 using AzurLaneModManager.Ships;
 
 namespace AzurLaneModManager.DesktopApp.Startup;

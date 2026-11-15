@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.DesktopApp.ModEditing.Events;
@@ -8,6 +8,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
+using AzurLaneModManager.Progress.Steps;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing;

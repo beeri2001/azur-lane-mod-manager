@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Addresses;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;

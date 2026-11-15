@@ -1,3 +1,5 @@
+using AzurLaneModManager.AzurLaneFiles.Processes;
+
 namespace AzurLaneModManager.AzurLaneFiles.Tests;
 
 public sealed class AndroidProcessDumpReaderTests

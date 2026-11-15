@@ -1,3 +1,4 @@
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Mods.Previews;
 

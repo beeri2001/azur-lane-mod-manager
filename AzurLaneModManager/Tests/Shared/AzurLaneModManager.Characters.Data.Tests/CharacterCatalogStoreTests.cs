@@ -1,3 +1,4 @@
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Data.Sqlite;

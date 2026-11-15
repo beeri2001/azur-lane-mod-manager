@@ -4,6 +4,7 @@ using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Ships;

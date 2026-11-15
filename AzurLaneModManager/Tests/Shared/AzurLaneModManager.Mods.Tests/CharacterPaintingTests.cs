@@ -1,5 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;

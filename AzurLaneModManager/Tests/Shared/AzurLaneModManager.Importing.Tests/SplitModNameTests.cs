@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.Tests.Support;
 

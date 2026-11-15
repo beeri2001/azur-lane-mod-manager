@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 

@@ -1,4 +1,4 @@
-using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.AzurLaneFiles.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Commands;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
