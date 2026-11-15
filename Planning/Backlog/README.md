@@ -13,7 +13,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 |---|---|
 | [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
 | [Review every text shown in the app](review-all-texts.md) | In progress: two passes over every text (2026-11-09, 2026-11-14); each screen still to be seen in the running apps |
-| [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Open (bug): after filtering or coming back from a mod, some cards show no image; fix decided: cache the images on disk |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [Show the preview large from the import review](import-review-large-preview.md) | Open: clicking the review's preview picture shows the whole image large |
 | [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; the nicest fix is to be worked out |
@@ -43,6 +42,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Done (2026-11-15): the cards' pictures are downloaded once per revision into a cache directory and shown from the file |
 | [Remove the tags of mods](remove-mod-tags.md) | Done (2026-11-14): no tags on mods, drafts, edits or metadata files; migrations drop the columns, an exported file's tags are left out, and the desktop app's Add tag is gone |
 | [Review the whole project](review-the-whole-project.md) | Done (2026-11-09): unused code (2026-11-07), methods only the tests used moved to spies in the tests; every workaround stays (user), and no service serves only a rare case |
 | [Problems found importing real downloaded mods](importer-real-world-problems.md) | Done (2026-11-09): a fresh import through the desktop app (2026-11-07) led to three naming changes the same day (a default skin's mod is named "<ship> - Default", a mod directory packed with its pictures is named after the outer one, mods named after their ship alone get their skin's name when it would clash); every collection planned as one drop (2026-11-09) found variants with other names, now read as variants; mods a drop holds twice stay for the user to leave out |

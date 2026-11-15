@@ -6,6 +6,7 @@ using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
@@ -125,6 +126,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
         builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
+        builder.Services.AddSingleton(services => new CardImageCache(storageLocations.CardImagesDirectory, services.GetRequiredService<ModCatalogClient>()));
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ShipNameFormatter>();
         builder.Services.AddSingleton<ModCategoryNamer>();
