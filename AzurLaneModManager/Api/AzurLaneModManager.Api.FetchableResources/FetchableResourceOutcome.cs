@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.Api.FetchableResources;
 
 /// <summary>
-/// What fetching one resource did (<see cref="FetchableResourceClient.FetchAsync"/>).
+/// What fetching one resource did (<see cref="GitHubFetchableResourceClient.FetchAsync"/>, and <see cref="Failed"/> from <see cref="FetchableResourceFetchService"/>).
 /// </summary>
 public enum FetchableResourceOutcome
 {
@@ -34,7 +34,17 @@ public enum FetchableResourceOutcome
     /// <summary>
     /// The file is of a newer format than this build of its resource reads.
     /// </summary>
-    TooNew = 22
+    TooNew = 22,
+
+    #endregion
+
+    #region Taking the file in failed
+
+    /// <summary>
+    /// The resource failed otherwise while taking the file in, such as when its database cannot be used.
+    /// The client lets such a failure through; <see cref="FetchableResourceFetchService"/> records it as this.
+    /// </summary>
+    Failed = 30
 
     #endregion
 }

@@ -22,6 +22,17 @@ public sealed class FetchableResourceVersionsTests
     }
 
     [Fact]
+    public async Task TellsNoLastFetchBeforeTheFirstFetch()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+
+        FetchableResourceVersions versions = await GetVersionsAsync(host);
+
+        Assert.Empty(versions.LastFetches);
+    }
+
+    [Fact]
     public async Task TellsTheVersionOfTheShipDataItHolds()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();

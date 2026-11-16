@@ -82,7 +82,12 @@ write through it rather than holding their own independent copies of the truth. 
 - **Fetchable resource versions** (`GetFetchableResourceVersionsEndpoint`, since 2026-11-06):
   `GET /fetchable-resources/versions` (`GetFetchableResourceVersionsRequest`) answers a `FetchableResourceVersions`,
   the version each fetchable resource holds by its file name (empty before its first fetch), so an app can tell that
-  a resource changed without reading it; see "Fetchable resources" below.
+  a resource changed without reading it, and since 2026-11-16 `LastFetches`: how each resource's last fetch ended
+  (`FetchableResourceFetch`: a `FetchableResourceFetchOutcome` and the time), for the resources fetched since the Api
+  started; see "Fetchable resources" below.
+- **Refresh the fetchable resources** (`RefreshFetchableResourcesEndpoint`, since 2026-11-16):
+  `POST /fetchable-resources/refresh` (`RefreshFetchableResourcesRequest`) fetches every resource now, after a round
+  that runs already, and answers the same `FetchableResourceVersions` once the fetches have ended.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
@@ -412,6 +417,8 @@ not make the apps read the other again:
 
 ## Fetchable resources
 
+The apps call them "Online resources" (the desktop app's library maintenance, since 2026-11-16).
+
 Built 2026-10-23, in a project of its own, `AzurLaneModManager.Api.FetchableResources` (user's choice). Data the Api keeps
 current while it runs, without a new release of the suite, is a file in the repository's `FetchableResources/`
 directory (its README lists them). They are published together by moving the `fetchable-resources` tag to the newest
@@ -422,11 +429,16 @@ commit; a file changed on a branch reaches nobody until the tag is moved.
   of a newer format than this build reads (`FetchableResourceTooNewException`, since 2026-11-06), and since 2026-11-06
   `GetVersionAsync`, the version of the copy it holds (empty while it holds none), which
   `GET /fetchable-resources/versions` lists for every resource.
-- `FetchableResourceRefresher` (a background service, registered by `AddFetchableResources`) fetches every resource when
-  the Api starts and every six hours after, through `FetchableResourceClient`. One resource failing does not keep the
-  others from being fetched, and nothing that fails stops the Api; each fetch is logged with its
-  `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`, `TooNew`). When a file cannot be
-  fetched, is not valid or is too new, its resource keeps what it holds.
+- `FetchableResourceFetchService` (since 2026-11-16) fetches every resource, one round at a time, through
+  `GitHubFetchableResourceClient` (`FetchableResourceClient` until 2026-11-16, renamed to tell it from the desktop app's
+  client). `FetchableResourceRefresher` (a background service) has it fetch when the Api starts and every six hours
+  after, and `POST /fetchable-resources/refresh` when the user asks; both are registered by `AddFetchableResources`. One
+  resource failing does not keep the others from being fetched, and nothing that fails stops the Api; each fetch is
+  logged with its `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`, `TooNew`), and
+  a resource that failed otherwise (such as an unusable database) is logged as an error with its exception and
+  recorded as `Failed`. When a file cannot be fetched, is not
+  valid or is too new, its resource keeps what it holds. The service keeps each resource's last outcome and its time in
+  memory (`LastFetch`), and `FetchableResourceVersionsReader` puts them in the versions' answer.
 - `TooNewResourceService` holds which resources were too new at the last fetch that read their file (a fetch that could
   not reach or read it changes nothing), and `GET /latest-version` lists them (`LatestVersion.TooNewResources`, by the
   names in `ApiContract`'s `FetchableResourceNames`), so the apps can recommend updating. A higher format is only
@@ -436,7 +448,9 @@ commit; a file changed on a branch reaches nobody until the tag is moved.
   `https://raw.githubusercontent.com/<repository>/fetchable-resources/FetchableResources/`, the repository being
   `AppIdentity.Repository`) and `RefreshInterval`. Raw files are not GitHub's REST API, so they do not count against its
   limit of 60 questions an hour.
-- The Api's tests never fetch: their host leaves the refresher out, and the project's own tests use a stand-in server.
+- The Api's tests never fetch: their host leaves the refresher out and replaces `GitHubFetchableResourceClient` with
+  one that cannot reach anything (a refresh in a test is then `Unreachable`), and the project's own tests use a
+  stand-in server.
 - The apps follow the resources with `FetchableResourceVersionService` (`AzurLaneModManager.FetchableResources`,
   since 2026-11-06). Its `CheckAsync` asks `GET /fetchable-resources/versions` of the mod server that was found, and
   publishes a `FetchableResourceChanged` for each resource of another version than it saw last of that mod server (all

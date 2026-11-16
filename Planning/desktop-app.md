@@ -813,7 +813,12 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    library's size and the disk's free and total space (`ModServerStorage`, `GET /library-storage`), the free space in
    the warning colour when the disk is almost full (`DiskSpaceRules`). Since 2026-11-16 almost full is less free space
    than the user's threshold, 5 GB unless set (0: never), which a row under the storage changes
-   (`Setting.DiskAlmostFullGigabytes`, kept by the desktop app; the mod server only reports the space).
+   (`Setting.DiskAlmostFullGigabytes`, kept by the desktop app; the mod server only reports the space). Since
+   2026-11-16 the page also has "Ship and character lists" (`FetchableResourcesViewModel`, `FetchableResourceClient`):
+   each list's version on the mod server and its last fetch since the mod server started (time and outcome; one that did
+   not take the list in is in the warning colour), and "Fetch now" (`POST /fetchable-resources/refresh`), after which
+   `FetchableResourceVersionService.CheckAsync` has the app read lists that changed. It is read when the page shows, when
+   the mod server is found, and after "Fetch now". The Android app does not show it.
 
 ### Open questions
 

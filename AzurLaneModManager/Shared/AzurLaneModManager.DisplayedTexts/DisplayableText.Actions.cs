@@ -140,6 +140,8 @@ public static partial class DisplayableText
             public const string ReadLeftovers = "Read leftover directories";
             public const string ReadStorage = "Read library storage";
             public const string ChangeDiskAlmostFull = "Change when disk is almost full";
+            public const string ReadFetchableResources = "Read online resources";
+            public const string FetchNow = "Fetch online resources";
             public const string DeleteLeftovers = "Delete leftover directories";
             public const string GoBack = "Leave library maintenance";
         }

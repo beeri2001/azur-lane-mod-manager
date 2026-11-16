@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace AzurLaneModManager.Api.Tests.Support;
 
@@ -165,8 +166,8 @@ public sealed class ApiTestHost : IAsyncDisposable
     private static void ConfigureHost(IWebHostBuilder builder) =>
         builder.ConfigureTestServices(KeepOffTheNetwork);
 
-    // No mDNS announcements from tests, and no questions to GitHub: its client answers as if GitHub could not be reached, and the ship data is not fetched (a test
-    //  fetches it itself, from a stand-in).
+    // No mDNS announcements from tests, and no questions to GitHub: its clients answer as if GitHub could not be reached, and the fetchable resources are not fetched
+    //  on their own (a test fetches the ship data itself, from a stand-in, or asks the Api to fetch, which is then unreachable).
     private static void KeepOffTheNetwork(IServiceCollection services)
     {
         ServiceDescriptor[] networkServices = services.Where(IsNetworkService).ToArray();
@@ -174,6 +175,8 @@ public sealed class ApiTestHost : IAsyncDisposable
             services.Remove(networkService);
 
         services.AddSingleton(new GitHubReleaseClient(new HttpClient(new UnreachableHandler())));
+        services.RemoveAll<GitHubFetchableResourceClient>();
+        services.AddSingleton(serviceProvider => new GitHubFetchableResourceClient(new HttpClient(new UnreachableHandler()), serviceProvider.GetRequiredService<FetchableResourceSettings>()));
 
         static bool IsNetworkService(ServiceDescriptor descriptor) =>
             descriptor.ImplementationType == typeof(ApiAdvertiser) || descriptor.ImplementationType == typeof(FetchableResourceRefresher);
