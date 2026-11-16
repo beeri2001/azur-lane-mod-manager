@@ -76,11 +76,10 @@ public static partial class DisplayableText
 
         public const string DiskAlmostFull = "Warn when disk is almost full";
         public const string DiskAlmostFullNever = "Never";
-        public const string DiskAlmostFullTitle = "Disk almost full";
-        public const string DiskAlmostFullMessage = "Warn when the mod server's disk has less free space than this, in GB.\nEnter 0 to never warn.";
+        public const string DiskAlmostFullBefore = "Below";
+        public const string DiskAlmostFullAfter = "GB free · 0 never warns";
         public const string DiskAlmostFullSave = "Save";
-        public const string DiskAlmostFullNotValidTitle = "Not a valid amount";
-        public const string DiskAlmostFullNotValidMessage = "Enter a whole number of GB, such as 5, or 0 to never warn.";
+        public const string DiskAlmostFullNotValid = "Enter a whole number";
 
         /// <summary>
         /// The threshold row's detail: "Below 5 GB free".

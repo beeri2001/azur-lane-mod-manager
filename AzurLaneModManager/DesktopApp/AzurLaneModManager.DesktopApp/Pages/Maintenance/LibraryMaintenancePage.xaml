@@ -3,11 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Maintenance"
              x:Class="AzurLaneModManager.DesktopApp.Pages.Maintenance.LibraryMaintenancePage"
              x:DataType="viewModels:LibraryMaintenanceViewModel"
              Title="{x:Static texts:DisplayableText+Desktop.LibraryMaintenance}"
              NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <!--#region Styles -->
+        <Style x:Key="RowTitle"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style x:Key="RowDetail"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+        <!--#endregion -->
+    </ContentPage.Resources>
+
     <ScrollView>
         <VerticalStackLayout Padding="40,24"
                              Spacing="14">
@@ -77,27 +93,17 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="16" />
                     </Border.StrokeShape>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ChangeDiskAlmostFullCommand}" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*,Auto"
-                          ColumnSpacing="12"
-                          Padding="16,14">
-                        <VerticalStackLayout Grid.Column="0"
-                                             Spacing="2">
-                            <Label Text="{x:Static texts:DisplayableText+Desktop.DiskAlmostFull}"
-                                   FontSize="14" />
-                            <Label Text="{Binding DiskAlmostFullText}"
-                                   FontSize="12"
-                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1"
-                               Text="{x:Static theme:AppIcons.ChevronRight}"
-                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
-                               FontSize="18"
-                               VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
-                    </Grid>
+                    <uiViews:InlineValueEntryView Padding="16,14"
+                                                  Entry="{Binding DiskAlmostFullEntry}"
+                                                  Title="{x:Static texts:DisplayableText+Desktop.DiskAlmostFull}"
+                                                  Detail="{Binding DiskAlmostFullText}"
+                                                  TitleStyle="{StaticResource RowTitle}"
+                                                  DetailStyle="{StaticResource RowDetail}"
+                                                  Prefix="{x:Static texts:DisplayableText+Desktop.DiskAlmostFullBefore}"
+                                                  Suffix="{x:Static texts:DisplayableText+Desktop.DiskAlmostFullAfter}"
+                                                  AcceptText="{x:Static texts:DisplayableText+Desktop.DiskAlmostFullSave}"
+                                                  Keyboard="Numeric"
+                                                  FieldWidth="80" />
                 </Border>
                 <!--#endregion -->
 

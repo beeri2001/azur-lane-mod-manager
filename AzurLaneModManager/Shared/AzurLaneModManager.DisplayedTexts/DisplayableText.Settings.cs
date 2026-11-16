@@ -28,10 +28,8 @@ public static partial class DisplayableText
         public const string ServerChecking = "Checking connection…";
         public const string ServerNotFound = "Not found";
         public const string ServerVersionMismatch = "Version mismatch · update apps";
-        public const string ServerAddressTitle = "Mod server";
-        public const string ServerAddressMessage = "Enter the mod server's address, such as 192.168.1.20.\nAdd the port if it is not 36363: 192.168.1.20:6000.\nLeave it empty to search automatically.";
+        public const string ServerAddressPlaceholder = "Empty to search automatically";
         public const string Connect = "Connect";
-        public const string CouldNotConnectTitle = "Could not connect";
         public const string Shizuku = "Shizuku";
 
         public const string About = "About";
@@ -78,8 +76,11 @@ public static partial class DisplayableText
         public static string Connecting(string address) =>
             $"Connecting to {address}…";
 
+        /// <summary>
+        /// The warning under the address row when nothing answered at a typed address: "No mod server at 192.168.1.20 · check address, port and firewall".
+        /// </summary>
         /// <param name="address">The address the user entered.</param>
-        public static string CouldNotConnectMessage(string address) =>
-            $"Nothing at '{address}' answered like a mod server. Check the address. Check that the mod server is running and that the firewall allows it.";
+        public static string CouldNotConnect(string address) =>
+            $"No mod server at {address} · check address, port and firewall";
     }
 }

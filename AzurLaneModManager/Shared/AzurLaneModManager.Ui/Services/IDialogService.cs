@@ -7,12 +7,6 @@ namespace AzurLaneModManager.Ui.Services;
 public interface IDialogService
 {
     /// <summary>
-    /// Ask for a line of text.
-    /// Returns null when the user cancels.
-    /// </summary>
-    Task<string?> PromptAsync(string title, string message, string acceptText, string cancelText, string initialValue, Keyboard keyboard);
-
-    /// <summary>
     /// Tell the user something, with a single button.
     /// </summary>
     Task AlertAsync(string title, string message, string closeText);

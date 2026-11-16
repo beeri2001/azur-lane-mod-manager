@@ -11,7 +11,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Enter values in place instead of in a pop-up](inline-value-entry-instead-of-prompts.md) | Open (2026-11-16): the disk threshold and both apps' mod server address open a pop-up to enter one value |
+| [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Open (to research, 2026-11-16): a modder's loading screen only showed once the game's custom loading screen setting was on, which takes the pictures from elsewhere |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship |
@@ -38,6 +38,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Enter values in place instead of in a pop-up](inline-value-entry-instead-of-prompts.md) | Done (2026-11-16): the disk threshold and both apps' mod server address slide a field open in their row, with a warning line instead of a pop-up |
 | [Show the fetchable resources in maintenance](fetchable-resources-in-maintenance.md) | Done (2026-11-16): maintenance shows each list's version and last fetch, with a "Fetch now" button |
 | [Configurable thresholds for a disk that is almost full](configurable-disk-almost-full-thresholds.md) | Done (2026-11-16): the disk is almost full below a size the user sets in library maintenance (5 GB by default); the share of the disk is dropped |
 | [The import review's import button turns orange while mods are still to check](import-button-warns-of-mods-to-check.md) | Done (2026-11-16): the Upload button has the warning colour while one or more mods are to check, and stays usable |

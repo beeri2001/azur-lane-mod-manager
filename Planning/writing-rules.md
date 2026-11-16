@@ -36,6 +36,7 @@ Every text the apps show is in `DisplayableText` (`Shared/AzurLaneModManager.Dis
 10. App texts do not speak to the user: no "you" ("Starts the mod server at Windows sign-in"); an instruction is a plain imperative ("Rename it if needed").<br>
     The user reviews proposed mods, never "checks" them.
 11. These rules from "Markdown files" apply to app texts too: separate statements are separate sentences (Wording 2), plain words (Wording 3), the names of the apps (Wording 5), no needless qualifiers (Wording 10), UI names exactly as the app shows them (Wording 8), and every claim matches the code (Content 1).
+12. A value typed in that is not valid gets a warning saying what to enter, as a plain imperative: "Enter a whole number", not "Not a whole number of GB · enter 5, for example".
 
 ## Markdown files
 

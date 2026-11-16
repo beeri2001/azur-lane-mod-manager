@@ -28,7 +28,6 @@ public sealed class SettingsViewModel : ViewModelBase
 
     // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of where it was found until it ends.
     private bool _isCheckingApi;
-    private readonly IDialogService _dialogService;
     private IReadOnlyList<ModCardPreview> _cardSizePreviewCards = [];
     private double _cardSizePreviewHeightPerWidth = ModCard.PreviewHeightPerWidth;
     private string _cardSizeDetail = string.Empty;
@@ -91,9 +90,9 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask for the address of the computer that runs the Api, for networks where the automatic search cannot work.
+    /// The address of the computer that runs the Api, typed in the row, for networks where the automatic search cannot work.
     /// </summary>
-    public ICommand EnterServerAddressCommand { get; }
+    public InlineValueEntry ServerAddressEntry { get; }
 
     public ICommand OpenShizukuFormCommand { get; }
 
@@ -124,7 +123,6 @@ public sealed class SettingsViewModel : ViewModelBase
         ShizukuService shizukuService,
         ShizukuFormLauncher shizukuFormLauncher,
         UpdateCardViewModel updateCard,
-        IDialogService dialogService,
         INavigationService navigationService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -133,9 +131,13 @@ public sealed class SettingsViewModel : ViewModelBase
         _modCardSizeService = modCardSizeService;
         _apiDiscovery = apiDiscovery;
         _shizukuService = shizukuService;
-        _dialogService = dialogService;
 
-        EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
+        ServerAddressEntry = new InlineValueEntry(
+            DisplayableText.Actions.Settings.EnterServerAddress,
+            ReadServerAddress,
+            UseServerAddressAsync,
+            errorReporter,
+            commandFailureHandler);
         OpenShizukuFormCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, shizukuFormLauncher.ShowAsync);
         OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
         AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, _apiDiscovery.CheckConnectionAsync);
@@ -228,30 +230,23 @@ public sealed class SettingsViewModel : ViewModelBase
     private void ShowShizukuState() =>
         ShizukuDetail = _shizukuService.State.ToLabel();
 
-    private async Task EnterServerAddressAsync()
+    private string ReadServerAddress() =>
+        _apiDiscovery.SavedAddress ?? string.Empty;
+
+    // An empty address goes back to searching automatically; the search's state shows on the row.
+    private async Task<string?> UseServerAddressAsync(string entered)
     {
-        string? address = await _dialogService.PromptAsync(
-            DisplayableText.Settings.ServerAddressTitle,
-            DisplayableText.Settings.ServerAddressMessage,
-            DisplayableText.Settings.Connect,
-            DisplayableText.Common.Cancel,
-            _apiDiscovery.SavedAddress ?? string.Empty,
-            Keyboard.Url);
-
-        if (address is null)
-            return;
-
-        // An empty address goes back to searching automatically; the search's state shows on the row.
-        if (string.IsNullOrWhiteSpace(address))
+        string address = entered.Trim();
+        if (address.Length == 0)
         {
             _apiDiscovery.ForgetAddress();
-            return;
+            return null;
         }
 
-        ServerAddressDetail = DisplayableText.Settings.Connecting(address.Trim());
+        ServerAddressDetail = DisplayableText.Settings.Connecting(address);
         bool isUsed = await _apiDiscovery.UseAddressAsync(address);
         ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
-        if (!isUsed)
-            await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
+
+        return isUsed ? null : DisplayableText.Settings.CouldNotConnect(address);
     }
 }

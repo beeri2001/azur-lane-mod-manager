@@ -66,8 +66,8 @@ Api is not started while another answers on this PC.
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
-card as the sidebar's), its address (the phone's dialog: checked, remembered and used at once; the line shows the address
-typed in, or that there is none) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
+card as the sidebar's), its address (checked, remembered and used at once; the line shows the address
+typed in, or that there is none; since 2026-11-16 typed in the row itself, see below) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
 `WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
 greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
 Library > Maintenance, the leftover directories in the mod server's library, came with step 8 (see "The order to build
@@ -813,7 +813,11 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    library's size and the disk's free and total space (`ModServerStorage`, `GET /library-storage`), the free space in
    the warning colour when the disk is almost full (`DiskSpaceRules`). Since 2026-11-16 almost full is less free space
    than the user's threshold, 5 GB unless set (0: never), which a row under the storage changes
-   (`Setting.DiskAlmostFullGigabytes`, kept by the desktop app; the mod server only reports the space). Since
+   (`Setting.DiskAlmostFullGigabytes`, kept by the desktop app; the mod server only reports the space). That row and
+   the settings' mod server address are typed in place, not in a pop-up (`InlineValueEntry`, `InlineValueEntryView`,
+   also on the phone): a click slides a field open between the title and the description, with Save or Connect and
+   Cancel; Enter takes the value too, and a click on the open row does nothing. A value that is not taken (not a whole
+   number, or no mod server at the address) keeps the field open with a warning line under the description. Since
    2026-11-16 the page also has "Ship and character lists" (`FetchableResourcesViewModel`, `FetchableResourceClient`):
    each list's version on the mod server and its last fetch since the mod server started (time and outcome; one that did
    not take the list in is in the warning colour), and "Fetch now" (`POST /fetchable-resources/refresh`), after which

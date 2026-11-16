@@ -207,7 +207,7 @@ public static partial class DisplayableText
         public const string TakenNamesFailed = "Could not read mod server's names · they are not checked";
         public const string ShipOrCharacterListTooNew = "Ship, character and skin lists can no longer be updated · mods of newer skins are not recognized";
 
-        public const string ProblemNameMissing = "Give the mod a name.";
+        public const string ProblemNameMissing = "Enter a name.";
         public const string ProblemNameUsedTwice = "Another mod in this import has the same name. Give one of them another name.";
         public const string ProblemNameTaken = "Mod server already has a mod, or an unfinished upload, with this name. Rename this one, or leave it out.";
         public const string ProblemShipMissing = "Choose the ship this skin is for.";

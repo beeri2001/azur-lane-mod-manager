@@ -12,7 +12,7 @@ public static partial class DisplayableText
         public const string AuthorsHint = "Several separated by commas";
 
         public const string ProblemNameMissing = Import.ProblemNameMissing;
-        public const string ProblemNameTaken = "Mod server already has another mod, or an unfinished upload, with this name.";
+        public const string ProblemNameTaken = "Enter another name. Mod server already has a mod, or an unfinished upload, with this one.";
         public const string ProblemShipMissing = Import.ProblemShipMissing;
         public const string ProblemMoreThanOneShip = Import.ProblemMoreThanOneShip;
         public const string ProblemFilesMissing = "A mod needs at least one game file.";
