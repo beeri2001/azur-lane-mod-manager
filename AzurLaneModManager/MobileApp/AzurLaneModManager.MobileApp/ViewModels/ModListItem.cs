@@ -230,6 +230,10 @@ public sealed class ModListItem : ObservableObject
         if (installState.Status == ModInstallStatus.Uninstalling)
             return (ModListStatus.Uninstalling, ModListStatus.Uninstalling.ToLabel());
 
+        // Whatever else its state, uninstalling is all that is left for it.
+        if (installState.IsDeletedOnModServer)
+            return (ModListStatus.DeletedOnModServer, ModListStatus.DeletedOnModServer.ToLabel());
+
         // These two need the user's attention, so they show even when the mod is also waiting to be applied.
         if (installState.Status == ModInstallStatus.BrokenInstall)
             return (ModListStatus.BrokenInstall, ModListStatus.BrokenInstall.ToLabel());

@@ -146,6 +146,6 @@ public static partial class DisplayableText
         /// "\"Belfast Live2D\" and its files are deleted from the mod server, …": what deleting a mod does, asked first.
         /// </summary>
         public static string DeleteMessage(string modName) =>
-            $"\"{modName}\" and its files are deleted from the mod server, and from the Android app when it syncs next. This cannot be undone.";
+            $"\"{modName}\" and its files are deleted from the mod server. This cannot be undone.";
     }
 }

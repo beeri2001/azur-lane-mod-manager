@@ -15,7 +15,8 @@ public sealed class ModCatalogChanged : AppEvent
     public IReadOnlyList<Mod> AddedMods { get; }
 
     /// <summary>
-    /// Mods the local catalog already had, whose revision changed.
+    /// Mods the local catalog already had, whose revision changed, and mods the Api no longer has that may still be in the game: they stay, marked as deleted on
+    ///  the mod server (see <see cref="Install.ModInstallState.IsDeletedOnModServer"/>).
     /// </summary>
     public IReadOnlyList<Mod> ChangedMods { get; }
 

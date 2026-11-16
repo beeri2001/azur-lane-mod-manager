@@ -20,7 +20,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private static readonly Dictionary<ModListStatus, string> InstallButtonTextsByStatus = new Dictionary<ModListStatus, string>
     {
         [ModListStatus.Installed] = DisplayableText.ModDetails.Uninstall,
-        [ModListStatus.InstalledOutdated] = DisplayableText.ModDetails.Update
+        [ModListStatus.InstalledOutdated] = DisplayableText.ModDetails.Update,
+        [ModListStatus.DeletedOnModServer] = DisplayableText.ModDetails.Uninstall
     };
 
     private readonly ModInstallActions _modInstallActions;
@@ -136,7 +137,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public bool IsInstallButtonVisible => _conflicts.Count == 0;
 
     /// <summary>
-    /// "Uninstall" for an installed mod, "Update" for one that changed since it was installed, "Install" for every other state.
+    /// "Uninstall" for an installed mod and for one the mod server no longer has, "Update" for one that changed since it was installed, "Install" for every other state.
     /// </summary>
     public string InstallButtonText => _item is null
         ? DisplayableText.ModDetails.Install
@@ -270,12 +271,20 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _item is not null && _item.IsGameInstalled && _item.Status is not (ModListStatus.Installing or ModListStatus.Uninstalling);
 
     // What stops it shows on the page; an earlier problem is gone once the mod was installed or uninstalled.
+    // A mod the mod server no longer has leaves the library once it is uninstalled, and the page with it.
     private async Task ToggleInstallAsync()
     {
         if (_item is null)
             return;
 
+        bool isDeletedOnModServer = _item.Status == ModListStatus.DeletedOnModServer;
         ModInstallResult result = await _modInstallActions.ToggleAsync(_item);
+
+        if (result.IsDone && isDeletedOnModServer)
+        {
+            await _navigationService.CloseModalAsync<ModDetailsViewModel>();
+            return;
+        }
 
         if (result.IsDone || result.Problem is not null)
             ShowProblem(result.Problem);

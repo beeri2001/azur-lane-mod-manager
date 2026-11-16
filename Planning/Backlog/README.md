@@ -13,7 +13,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 |---|---|
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
-| [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; decided (2026-11-16): the Android app keeps it, with only Uninstall left, until it is uninstalled |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
@@ -39,6 +38,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [Move to .NET 11](dotnet-11.md) | Done (2026-11-16): the solution is on .NET 11, with the library's grid, list names and empty-list texts working on MAUI 11's new list handler; tested in the Windows Sandbox and on MuMu |
+| [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Done (2026-11-16): the Android app keeps a deleted mod while it is installed, with only Uninstall left; tested on MuMu |
 | [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Done (2026-11-15): maintenance shows the library's size and its disk's space, the mod server's card warns when the disk is almost full, and the import review blocks an import that does not fit |
 | [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Done (2026-11-15): the crowded shared and test projects have subdirectories, with namespaces that follow them; `DisplayedTexts` stays as it is |
 | [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Done (2026-11-15): `IStartupJob`, and the six jobs named for what they do (`FetchAndLoadShipCatalog`, `FindModServer`, ...) |
