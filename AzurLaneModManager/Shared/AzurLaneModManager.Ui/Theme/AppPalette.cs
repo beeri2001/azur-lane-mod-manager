@@ -31,6 +31,9 @@ public static class AppPalette
         public const string Pending = "#1565C0";
         public const string Warning = "#EF6C00";
         public const string Problem = "#C62828";
+
+        /// <summary>A mod the mod server deleted while it is installed: between the warning and the problem, to tell it from both.</summary>
+        public const string Deleted = "#D84315";
         public const string NotInstalled = "#616161";
 
         /// <summary>Something new the user may take or leave, such as a newer version: no problem, so not a warning colour.</summary>

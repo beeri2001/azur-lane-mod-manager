@@ -260,6 +260,12 @@ progress instead of a stale value):
   installed. The install state's record of the written files differs from the mod's files by path or hash; an edit of
   only the details does not count. Installing it again takes out the files the edit removed and writes the new version.
 
+- **Deleted from mod server** (built 2026-11-16; a mark next to the status, `IsDeletedOnModServer`) - the mod
+  server no longer has the mod, but it may still be in the game. The sync keeps such a mod (with its files and
+  pictures) instead of removing it, as uninstalling is the only way to take its files out of the game; uninstalling it
+  (also when another mod replaces it) removes it from the phone. See
+  [deleted-mod-stays-installed.md](Backlog/deleted-mod-stays-installed.md).
+
 **Detecting a game update (built 2026-09-27, on the phone only):** the size and hash of the mod's file(s) on disk are
 compared against what its install wrote (since 2026-10-22 the recorded files, so an edit since does not count as a
 game update); a mismatch (or a missing file) means "no longer applied". Run once for
