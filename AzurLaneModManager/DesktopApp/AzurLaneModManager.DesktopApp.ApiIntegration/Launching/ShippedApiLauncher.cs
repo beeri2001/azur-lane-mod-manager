@@ -5,7 +5,8 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 
 /// <summary>
 /// Starts the Windows tray program that runs the Api.
-/// As they are packed, it is in the "Api" directory next to the desktop app's program; once it is moved from there, the user manages the Api themselves.
+/// As they are packed, it is in an "Api" directory: inside the desktop app's directory in a build, next to it in a release (Scripts/publish-release.cs).
+/// Once it is moved from there, the user manages the Api themselves.
 /// </summary>
 public sealed class ShippedApiLauncher : IShippedApiLauncher
 {
@@ -13,7 +14,7 @@ public sealed class ShippedApiLauncher : IShippedApiLauncher
     private const string ProgramFileName = "AzurLaneModManager.Api.Tray.exe";
 
     /// <summary>
-    /// Where the tray program is as it was packed, whether it is there or not.
+    /// Where the tray program is as it was packed, whether it is there or not: where it was found when the launcher was created, or else where a build has it.
     /// </summary>
     public string ProgramPath { get; }
 
@@ -25,7 +26,12 @@ public sealed class ShippedApiLauncher : IShippedApiLauncher
     /// <param name="appDirectory">The directory of the desktop app's program.</param>
     public ShippedApiLauncher(string appDirectory)
     {
-        ProgramPath = Path.Combine(appDirectory, DirectoryName, ProgramFileName);
+        string fullAppDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(appDirectory));
+        string buildProgramPath = Path.Combine(fullAppDirectory, DirectoryName, ProgramFileName);
+        string? parentDirectory = Path.GetDirectoryName(fullAppDirectory);
+        string? releaseProgramPath = parentDirectory is null ? null : Path.Combine(parentDirectory, DirectoryName, ProgramFileName);
+
+        ProgramPath = !File.Exists(buildProgramPath) && releaseProgramPath is not null && File.Exists(releaseProgramPath) ? releaseProgramPath : buildProgramPath;
     }
 
     public bool TryStart()

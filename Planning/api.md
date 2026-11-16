@@ -18,7 +18,9 @@ write through it rather than holding their own independent copies of the truth. 
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory`, `ShipDatabasePath` (since
   2026-10-23) and `CharacterDatabasePath` (since 2026-11-15), which default to `catalog.db`, `ModLibrary`, `ships.db`
   and `characters.db` inside the data directory but can each point
-  anywhere (for example the mod files on another drive). Machine-specific values belong in
+  anywhere (for example the mod files on another drive). A relative path in a `Storage` setting is read from the
+  program's directory, not the current directory (since 2026-11-16): a release sets `DataDirectory` to `..\ApiData`,
+  next to its `Api` directory ([Backlog/release-structure.md](Backlog/release-structure.md)). Machine-specific values belong in
   `appsettings.Local.json` next to `appsettings.json` (optional, ignored by git); environment variables
   (`Storage__DatabasePath`) and command-line arguments (`--Storage:DatabasePath=<path>`, `--key=value` form only) work too.
   Environment variables inside a path, such as `%LocalAppData%`, are expanded. On the development PC the data
@@ -49,7 +51,7 @@ write through it rather than holding their own independent copies of the truth. 
   over itself and was dropped). On Linux there is no tray: the settings file is edited by hand and the
   Api restarted as it was started (for example `systemctl restart`). Restarting from another machine is
   [Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md). The desktop app is looked
-  for one directory up (`DesktopAppLocator`), as the two are packed; when it is not there, the menu item is greyed
+  for one directory up, as a build has them, and else in `..\DesktopApp`, as a release has them (`DesktopAppLocator`); when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
   only when it starts this copy of the program. Its icon is the suite's, from its own `appicon.ico`

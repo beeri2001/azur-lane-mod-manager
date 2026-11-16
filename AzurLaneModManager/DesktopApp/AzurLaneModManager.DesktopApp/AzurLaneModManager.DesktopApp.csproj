@@ -27,9 +27,9 @@
               ForegroundFile="..\..\Shared\AzurLaneModManager.Ui\Resources\AppIcon\appiconfg.svg" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The settings, next to the program (MauiProgram); a local appsettings.Local.json beside it is not committed. -->
+    <!-- The settings, next to the program (MauiProgram); a local appsettings.Local.json beside it is not committed, and stays out of a release. -->
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
+    <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
@@ -56,7 +56,9 @@
   </ItemGroup>
 
   <!-- The mod server ships with the desktop app: its Windows tray program goes into the "Api" directory next to the app's
-       program, where the app starts it from (ShippedApiLauncher) and the tray program finds the app again. -->
+       program, where the app starts it from (ShippedApiLauncher) and the tray program finds the app again
+       (DesktopAppLocator). A release puts it next to the app's directory instead (Scripts/publish-release.cs, through
+       ShippedApiPublishDir). -->
   <PropertyGroup>
     <ShippedApiProject>..\..\Api\AzurLaneModManager.Api.Tray\AzurLaneModManager.Api.Tray.csproj</ShippedApiProject>
     <!-- Visual Studio's quick check would skip building the app when only the tray program or the Api changed, and with
@@ -89,11 +91,22 @@
           DestinationFiles="@(ShippedApiFile->'$(OutDir)Api\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
-  <!-- After "dotnet publish": the tray program published next to the published app. -->
+  <!-- After "dotnet publish": the tray program published into the published app's "Api" directory, or into the directory
+       ShippedApiPublishDir names. A self-contained publish of the app (a release's) publishes the tray program
+       self-contained for the app's runtime too, so it does not need .NET installed either, and as a single file, so
+       its directory holds the program, its settings and the native libraries rather than every assembly. -->
   <Target Name="PublishShippedApiIntoPublishDirectory" AfterTargets="Publish">
+    <PropertyGroup>
+      <ShippedApiPublishDir Condition="'$(ShippedApiPublishDir)' == ''">$(PublishDir)Api</ShippedApiPublishDir>
+      <ShippedApiPublishProperties>Configuration=$(Configuration);PublishDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ShippedApiPublishDir)'))</ShippedApiPublishProperties>
+      <ShippedApiRemovedProperties>TargetFramework;RuntimeIdentifier;SelfContained</ShippedApiRemovedProperties>
+      <ShippedApiPublishProperties Condition="'$(SelfContained)' == 'true'">$(ShippedApiPublishProperties);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=true;PublishSingleFile=true</ShippedApiPublishProperties>
+      <!-- Removing them would also remove the ones given above. -->
+      <ShippedApiRemovedProperties Condition="'$(SelfContained)' == 'true'">TargetFramework</ShippedApiRemovedProperties>
+    </PropertyGroup>
     <MSBuild Projects="$(ShippedApiProject)"
              Targets="Publish"
-             Properties="Configuration=$(Configuration);PublishDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)', 'Api'))"
-             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained" />
+             Properties="$(ShippedApiPublishProperties)"
+             RemoveProperties="$(ShippedApiRemovedProperties)" />
   </Target>
 </Project>

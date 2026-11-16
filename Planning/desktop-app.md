@@ -168,11 +168,13 @@ not found (as the phone's scan, which also only tries the default port).
 
 The tray program is a project reference of the desktop app (without using its code), so every build of the app builds it
 too, once. After a build, the tray program's build output is copied into the app's `Api` directory; "dotnet publish" of
-the app publishes it into the published app's `Api` directory (targets in the desktop app's project file). **Before a
-release:** both also take the Api's `appsettings.Local.json` (the developer's own data directory) and
-`appsettings.Development.json` along; a release must leave them out. And the tray program is always framework-dependent
-(the targets do not pass a runtime or self-contained setting on), so a self-contained desktop app would still ship a tray
-program that needs .NET installed; a release decides how both are packed.
+the app publishes it into the published app's `Api` directory, or into the directory `ShippedApiPublishDir` names
+(targets in the desktop app's project file); a publish leaves `appsettings.Local.json` (the developer's own data
+directory) out. A release (`Scripts/publish-release.cs`, since 2026-11-16) puts `Api` next to the app's `DesktopApp`
+directory instead, so `ShippedApiLauncher` looks in the app's `Api` directory first and then in `..\Api`
+([Backlog/release-structure.md](Backlog/release-structure.md)). A self-contained publish of the app (a release's) publishes
+the tray program self-contained for the same runtime and as a single file; any other publish leaves it
+framework-dependent, as the builds are.
 
 The mod cards: the phone's card shows the install state, which the desktop does not have, so the two cards differ
 (user, 2026-10-06). Their common part (the preview, the name and the line under it) is shared since 2026-10-17 (see

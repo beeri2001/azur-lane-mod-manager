@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A release's launchers: the programs at the top of the release directory that start the desktop app and the mod
+       server one directory down (Scripts/publish-release.cs publishes it once for each). Published as Native AOT, so
+       they are small and need nothing installed. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The message box is called through LibraryImport, whose generated code is unsafe. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The suite's icon with all its sizes, the same as the tray program's. -->
+    <ApplicationIcon>..\..\Api\AzurLaneModManager.Api.Tray\appicon.ico</ApplicationIcon>
+    <!-- Which program this launcher starts: DesktopApp or ModServer (LaunchedProgram). -->
+    <LaunchedProgram Condition="'$(LaunchedProgram)' == ''">DesktopApp</LaunchedProgram>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="LaunchedProgram" Value="$(LaunchedProgram)" />
+  </ItemGroup>
+
+  <Target Name="CheckLaunchedProgram" BeforeTargets="CoreCompile">
+    <Error Condition="'$(LaunchedProgram)' != 'DesktopApp' and '$(LaunchedProgram)' != 'ModServer'"
+           Text="LaunchedProgram is '$(LaunchedProgram)'; it must be DesktopApp or ModServer." />
+  </Target>
+
+</Project>
