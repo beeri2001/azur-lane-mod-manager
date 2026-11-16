@@ -1,5 +1,7 @@
 // Builds a release of the whole suite into one directory, in the shape a user gets it:
 //
+//   <output>/AzurLaneModManager/AzurLaneModManager - Desktop.exe   starts the desktop app
+//   <output>/AzurLaneModManager/AzurLaneModManager - Api.exe       starts the mod server
 //   <output>/AzurLaneModManager/DesktopApp/   the desktop app
 //   <output>/AzurLaneModManager/Api/          the mod server (its Windows tray program and the Api), with its data set to ../ApiData
 //   <output>/AzurLaneModManager/MobileApp/    the Android app's APK
@@ -19,6 +21,7 @@
 // One is created once with the JDK's keytool:
 //   keytool -genkeypair -keystore azurlanemodmanager.keystore -alias azurlanemodmanager -keyalg RSA -keysize 4096 -validity 36500
 // The Android build needs a JDK and the Android SDK: --java-sdk and --android-sdk, or AZLM_JAVA_SDK_DIR and AZLM_ANDROID_SDK_DIR.
+// The launchers are Native AOT, which needs Visual Studio's "Desktop development with C++" workload (its linker).
 
 // The suite needs the .NET 11 SDK: a "dotnet" with an older one fails here already, before it asks for the keystore's password.
 #:property TargetFramework=net11.0
@@ -169,6 +172,15 @@ internal sealed class ReleasePublisher
     private const string DesktopAppProject = "AzurLaneModManager/DesktopApp/AzurLaneModManager.DesktopApp/AzurLaneModManager.DesktopApp.csproj";
     private const string DesktopAppTargetFramework = "net11.0-windows10.0.19041.0";
     private const string WindowsRuntimeIdentifier = "win-x64";
+    private const string LauncherProject = "AzurLaneModManager/Launcher/AzurLaneModManager.Launcher/AzurLaneModManager.Launcher.csproj";
+    private const string LauncherProgramFileName = "AzurLaneModManager.Launcher.exe";
+
+    // The launcher's LaunchedProgram, and the file name each launcher gets at the top of the release.
+    private static readonly IReadOnlyDictionary<string, string> LauncherFileNames = new Dictionary<string, string>
+    {
+        ["DesktopApp"] = "AzurLaneModManager - Desktop.exe",
+        ["ModServer"] = "AzurLaneModManager - Api.exe"
+    };
     private const string MobileAppProject = "AzurLaneModManager/MobileApp/AzurLaneModManager.MobileApp/AzurLaneModManager.MobileApp.csproj";
     private const string MobileAppTargetFramework = "net11.0-android";
 
@@ -198,6 +210,7 @@ internal sealed class ReleasePublisher
 
         PublishDesktopAppAndApi();
         PointApiToItsDataDirectory();
+        PublishLaunchers();
 
         if (keystorePassword is not null)
             PublishMobileApp(keystorePassword);
@@ -307,6 +320,9 @@ internal sealed class ReleasePublisher
                 Directory.Delete(directory, recursive: true);
         }
 
+        foreach (string launcherFileName in LauncherFileNames.Values)
+            File.Delete(Path.Combine(_releaseDirectory, launcherFileName));
+
         foreach (string fileName in new[] { ReleaseName + ".zip", ApkFileName })
             File.Delete(Path.Combine(_options.OutputDirectory, fileName));
     }
@@ -349,6 +365,36 @@ internal sealed class ReleasePublisher
         storage["DataDirectory"] = Path.Combine("..", ApiDataDirectoryName);
 
         File.WriteAllText(settingsPath, settings.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
+    }
+
+    // The same launcher once for each program, each into a directory of its own (the launcher's file name is the same for both), then renamed at the top of the release.
+    private void PublishLaunchers()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Publishing the launchers...");
+        foreach (KeyValuePair<string, string> launcher in LauncherFileNames)
+        {
+            string publishDirectory = Path.Combine(Path.GetTempPath(), $"{ReleaseName}-launcher-publish-{Guid.NewGuid():N}");
+            try
+            {
+                RunDotnet(
+                    [
+                        "publish", Path.Combine(_options.RepositoryDirectory, LauncherProject),
+                        "--configuration", "Release",
+                        "--runtime", WindowsRuntimeIdentifier,
+                        "--output", publishDirectory,
+                        $"-p:LaunchedProgram={launcher.Key}"
+                    ],
+                    environment: []);
+
+                File.Copy(Path.Combine(publishDirectory, LauncherProgramFileName), Path.Combine(_releaseDirectory, launcher.Value));
+            }
+            finally
+            {
+                if (Directory.Exists(publishDirectory))
+                    Directory.Delete(publishDirectory, recursive: true);
+            }
+        }
     }
 
     // One APK for phones and emulators (a release build holds every Android architecture), signed with the release key.
@@ -415,6 +461,9 @@ internal sealed class ReleasePublisher
         Console.WriteLine("Creating the zip...");
         string zipPath = Path.Combine(_options.OutputDirectory, ReleaseName + ".zip");
         using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+        foreach (string launcherFileName in LauncherFileNames.Values)
+            AddToZip(zip, Path.Combine(_releaseDirectory, launcherFileName));
+
         foreach (string directoryName in new[] { DesktopAppDirectoryName, ApiDirectoryName, MobileAppDirectoryName })
         {
             string directory = Path.Combine(_releaseDirectory, directoryName);
@@ -422,11 +471,14 @@ internal sealed class ReleasePublisher
                 continue;
 
             foreach (string filePath in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
-            {
-                string entryName = Path.Combine(ReleaseName, Path.GetRelativePath(_releaseDirectory, filePath)).Replace(Path.DirectorySeparatorChar, '/');
-                zip.CreateEntryFromFile(filePath, entryName, CompressionLevel.Optimal);
-            }
+                AddToZip(zip, filePath);
         }
+    }
+
+    private void AddToZip(ZipArchive zip, string filePath)
+    {
+        string entryName = Path.Combine(ReleaseName, Path.GetRelativePath(_releaseDirectory, filePath)).Replace(Path.DirectorySeparatorChar, '/');
+        zip.CreateEntryFromFile(filePath, entryName, CompressionLevel.Optimal);
     }
 
     private void RunDotnet(IReadOnlyList<string> arguments, Dictionary<string, string> environment)

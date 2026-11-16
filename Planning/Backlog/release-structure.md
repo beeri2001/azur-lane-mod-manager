@@ -1,7 +1,7 @@
 # The structure of a release
 
-- **Status:** Open: the release tool, the release key and a test of the whole release are done (2026-11-16); how the
-  programs are started from the top directory and the GitHub release are not
+- **Status:** Open: the release tool, the release key, a standalone release with its launchers and a test of the whole
+  release are done (2026-11-16); the GitHub release is not
 - **Origin:** user, 2026-11-15, after testing a release-style publish of the desktop app with the tray's new
   "Open settings file" and "Restart"
 - **Related:** [../desktop-app.md](../desktop-app.md) (how the tray program is shipped), [../api.md](../api.md),
@@ -61,6 +61,12 @@ What a release still has to deal with:
   directory of files: a single file needs the Windows App SDK's base directory set before MAUI's generated entry point,
   and the launcher at the top is what a user starts. Its language subdirectories (mostly the Windows App SDK's) stay
   for now (user, 2026-11-16).
+- The launchers (user, 2026-11-16): `AzurLaneModManager - Desktop.exe` and `AzurLaneModManager - Api.exe` at
+  the top of the release start the desktop app and the mod server's tray program one directory down, in that program's
+  own directory and with the launcher's arguments, and end. One project (`Launcher/AzurLaneModManager.Launcher`),
+  published by the release tool once for each program (`LaunchedProgram`), as Native AOT: about 2 MB each, with the
+  suite's icon, needing nothing installed. When the program is missing or Windows cannot start it, a message box says
+  so. Building them needs Visual Studio's "Desktop development with C++" workload.
 
 Tested: a release with a test key gave `DesktopApp\`, `Api\` (its data set to `..\ApiData`, no
 `appsettings.Local.json`) and `MobileApp\`, a signed APK for phones (arm64) and emulators (x86_64), and a zip that
@@ -77,9 +83,6 @@ repository, which was still private, so the test used copies of them.
 
 ## Open points
 
-- How the two programs are started from the top directory (to be decided later). A `.lnk` shortcut has the icon but
-  holds an absolute path, so it breaks when the directory is moved; a script (`.cmd`, `.ps1`) cannot have an icon of its
-  own; a small launcher program can have both.
 - The GitHub release: the zip's and the APK's names once there are version numbers, and where the user edits the mod
   server's settings, which the tray's "Open settings file" opens next to the program.
 - A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
