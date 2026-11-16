@@ -168,6 +168,7 @@ internal sealed class ReleasePublisher
     private const string KeystorePasswordVariable = "AZLM_KEYSTORE_PASSWORD";
     private const string DesktopAppProject = "AzurLaneModManager/DesktopApp/AzurLaneModManager.DesktopApp/AzurLaneModManager.DesktopApp.csproj";
     private const string DesktopAppTargetFramework = "net11.0-windows10.0.19041.0";
+    private const string WindowsRuntimeIdentifier = "win-x64";
     private const string MobileAppProject = "AzurLaneModManager/MobileApp/AzurLaneModManager.MobileApp/AzurLaneModManager.MobileApp.csproj";
     private const string MobileAppTargetFramework = "net11.0-android";
 
@@ -311,6 +312,8 @@ internal sealed class ReleasePublisher
     }
 
     // The desktop app's project publishes the tray program along with it, here into the Api directory next to the app's.
+    // Both self-contained, so a user does not need .NET installed; the tray program as a single file (the desktop app's project does that).
+    // The runtime as an override, which (unlike --runtime) is the app's only and not also its libraries' (a WinUI library built for one gives the app no resources).
     private void PublishDesktopAppAndApi()
     {
         Console.WriteLine();
@@ -320,6 +323,13 @@ internal sealed class ReleasePublisher
                 "publish", Path.Combine(_options.RepositoryDirectory, DesktopAppProject),
                 "--configuration", "Release",
                 "--framework", DesktopAppTargetFramework,
+                $"-p:RuntimeIdentifierOverride={WindowsRuntimeIdentifier}",
+                "-p:SelfContained=true",
+                // The debug symbols inside the assemblies, so an error log's stack traces keep their line numbers without a .pdb next to every one.
+                "-p:DebugType=embedded",
+                // The doc comments are for building against the code, not for running it.
+                "-p:PublishDocumentationFile=false",
+                "-p:PublishReferencesDocumentationFiles=false",
                 "--output", Path.Combine(_releaseDirectory, DesktopAppDirectoryName),
                 $"-p:ShippedApiPublishDir={Path.Combine(_releaseDirectory, ApiDirectoryName)}{Path.DirectorySeparatorChar}"
             ],

@@ -18,6 +18,11 @@
     <!-- The suite's icon with all its sizes (the desktop app's is generated with one size only), for the program file;
          the tray shows the same file, embedded. -->
     <ApplicationIcon>appicon.ico</ApplicationIcon>
+    <!-- Restored for the runtime a release publishes it for, self-contained (with the desktop app's publish). -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <!-- As a single file, the bundle leaves out the Api's runtimeconfig.json (the Api is a program of its own) and warns
+         about it; the tray program runs the Api in its own process, which has its own runtimeconfig. -->
+    <NoWarn>$(NoWarn);NETSDK1236</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
