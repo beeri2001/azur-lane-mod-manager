@@ -12,7 +12,7 @@ public static class FetchableResourceNames
     public const string Ships = "ships.json";
 
     /// <summary>
-    /// The game's characters that are no ships, with their paintings and outfits.
+    /// The game's characters that are not ships, with their paintings and outfits.
     /// </summary>
     public const string Characters = "characters.json";
 }

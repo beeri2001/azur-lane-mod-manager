@@ -8,7 +8,7 @@ write through it rather than holding their own independent copies of the truth. 
 
 ## Current state
 
-`AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net10.0`, so it builds for Windows and Linux; plain
+`AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net11.0`, so it builds for Windows and Linux; plain
 `MapGet` endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
 - SQLite catalog through the shared `AzurLaneModManager.Mods.Data` project (the same mapping the phone uses) and the
   mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
@@ -33,7 +33,7 @@ write through it rather than holding their own independent copies of the truth. 
   the command line (`ApiServer.Factory.Create`, settings files read from the current directory, as `dotnet run` does),
   and another program can run it in its own process (`ApiServer.Factory.CreateIn`, settings files read from a given
   directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program runs it (see below).
-- **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net10.0-windows`, so the Api
+- **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net11.0-windows`, so the Api
   itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
   own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
   Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why
@@ -75,7 +75,7 @@ write through it rather than holding their own independent copies of the truth. 
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
 - **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a
-  `CharacterData`, the game's characters that are no ships with their paintings and outfits and the version of that
+  `CharacterData`, the game's characters that are not ships with their paintings and outfits and the version of that
   data; see "Character catalog" below.
 - **Fetchable resource versions** (`GetFetchableResourceVersionsEndpoint`, since 2026-11-06):
   `GET /fetchable-resources/versions` (`GetFetchableResourceVersionsRequest`) answers a `FetchableResourceVersions`,
@@ -92,6 +92,13 @@ write through it rather than holding their own independent copies of the truth. 
   a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
   delete anything, and like all of them they have no login (see
   [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
+- **Library storage** (`GetLibraryStorageEndpoint`, `GetDiskSpaceEndpoint`, since 2026-11-15): `GET /library-storage`
+  answers a `LibraryStorageInfo`, the size of every file in the mod library (mods, previews, edits and stale directories,
+  `ModLibraryStorage.MeasureLibraryBytes`) with the space on its disk; `GET /disk-space` answers only the space
+  (`DiskSpaceInfo`: free and total bytes), which is quick, for the desktop app's import review to ask every few seconds.
+  The disk is the one the library's own path is on (`DriveInfo` of that path: on Linux the mount it is on, not the one at
+  "/"); when it cannot be read (on Windows, a library on a network share) both numbers are null. See
+  [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md).
 - **Drafts: uploading and deleting mods** (built 2026-09-26, for the desktop app; `AzurLaneModManager/Api/AzurLaneModManager.Api/Drafts` and
   the `...ModDraft...`/`UploadMod...`/`DeleteMod` endpoints). The Api never reads directories over HTTP: the desktop UI reads a
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled
@@ -296,7 +303,7 @@ login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-
 `SubCategory` (`live2d`, `dynamic`, `static`), so the apps can filter on either level. The catalog has several of
 each, and no other in-game mod type turned up in the user's sources. Since 2026-10-28 there is one more `Category`,
 `character-painting` (called `story-painting` until 2026-11-15, when a migration renamed it): the painting of a
-character that is no ship, which the importer tells apart from a skin by the ships and the characters it knows. Such a
+character that is not a ship, which the importer tells apart from a skin by the ships and the characters it knows. Such a
 mod of a known character has the character's id among its ships or characters (see "Character catalog").
 
 The catalog database is migrated since 2026-11-06: the Api brings a database of an older build up to date, and refuses
@@ -362,13 +369,13 @@ is built into the Api (user, 2026-10-23):
   for `ships.json`, also when the mod server is found; see "Fetchable resources" and
   [Backlog/apps-follow-the-mod-servers-ship-list.md](Backlog/apps-follow-the-mod-servers-ship-list.md)). The desktop
   app checks before it plans an import ("Import" and "Import again") and when a ship search box gets the focus, and
-  reads the ships with `ShipCatalogClient` (`ShipCatalogLoading`). The phone checks when its library is synced by hand,
+  reads the ships with `ShipCatalogClient` (`FetchAndLoadShipCatalog`). The phone checks when its library is synced by hand,
   and keeps a copy in a ship catalog of its own (`ships.db`, the same `ShipCatalogStore`): `ShipSyncService` shows it at
   start, and copies the Api's ships unless it holds a current copy of their version (the same rule as the Api's, with
   the Api's `HasUnknownValues` stored); an Api without ships, or one that cannot be reached, leaves the phone's copy as it
   is. This is apart from the mods' sync, with no part in its status or progress.
 - A mod refers to its ships by id (since 2026-10-23; mod catalog schema 9), and since 2026-11-15 to a character that
-  is no ship the same way (`Mod.ShipOrCharacterIds`, `ShipIds` before; a migration renamed the column). The apps show
+  is not a ship the same way (`Mod.ShipOrCharacterIds`, `ShipIds` before; a migration renamed the column). The apps show
   the names from their own ships and characters, so the Api never looks a mod's ships up: it keeps each id once, and
   what the ids mean is the apps' business. The test-import command (`Api.PrototypingApp import`) gives skins their ship from the Api's ship
   catalog, as the desktop app's import does.
@@ -378,7 +385,7 @@ is built into the Api (user, 2026-10-23):
 ## Character catalog
 
 Built 2026-11-15 ([Backlog/import-characters-that-are-not-ships.md](Backlog/import-characters-that-are-not-ships.md)).
-The game's characters that are no ships (TB, Navi, the Explorer) are reference data of the same kind as the ships, in a
+The game's characters that are not ships (TB, Navi, the Explorer) are reference data of the same kind as the ships, in a
 fetchable file of their own, `FetchableResources/characters.json`, with its own version, so a change to either list does
 not make the apps read the other again:
 
@@ -394,7 +401,7 @@ not make the apps read the other again:
   `GET /characters` answers no characters and an empty version. A file too new for the Api counts, for the apps'
   update check, as a ship list too new (`UpdateStatus.IsShipOrCharacterListTooNew`).
 - The apps read the characters as they read the ships: the desktop app with `CharacterCatalogClient`
-  (`CharacterCatalogLoading`, when the mod server is found and when it holds another version), the phone into a
+  (`FetchAndLoadCharacterCatalog`, when the mod server is found and when it holds another version), the phone into a
   character catalog of its own (`characters.db`) with `CharacterSyncService`, shown at start.
 - `AzurLaneModManager.ShipsAndCharacters` puts the two together: `ShipAndCharacterIndex` holds the current
   `ShipIndex` and `CharacterIndex` and names an id of either, and `ShipAndCharacterService` builds a new one whenever

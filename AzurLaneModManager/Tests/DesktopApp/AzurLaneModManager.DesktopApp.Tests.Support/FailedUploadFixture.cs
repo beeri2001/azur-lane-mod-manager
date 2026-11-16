@@ -1,4 +1,5 @@
 using AzurLaneModManager.DesktopApp.Uploads.Data;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

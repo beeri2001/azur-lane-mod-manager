@@ -1,6 +1,6 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Mods;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
@@ -11,6 +11,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Previews;
+using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support;
 

@@ -3,7 +3,6 @@
 - **Status:** Done (2026-11-09): unused code (2026-11-07), then workarounds and rarely used services; every workaround
   stays (user), and no service serves only a rare case. A later review is an item of its own
 - **Origin:** user, 2026-10-28, after a workaround for a MAUI list (`ListItemNamer`) felt like bloat
-- **Related:** [replace-collection-views.md](replace-collection-views.md)
 
 ## What
 
@@ -26,6 +25,7 @@ case, and code that is no longer used. Each find becomes a backlog item, or is r
     a frame, check boxes as wide as their box) and for drops (only the app's drop areas take a file); there is no other
     way to get them.
   - Desktop app: `ListItemNamer`, so a screen reader reads a list item by its name; the lists work otherwise (user).
+    Removed 2026-11-16 with the move to .NET 11: MAUI 11 names a list item after its view's description.
   - Desktop app: the gestures (`GestureListener`) and dragging pages and lists with the mouse (`MouseDragScroller`):
     the games the app takes after scroll so, and their players are used to it (user).
   - Desktop app: `SectionNavigator` keeps the section pages' views (`HandlerDisconnectPolicy.Manual`), the fix for

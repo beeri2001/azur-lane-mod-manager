@@ -11,7 +11,7 @@ using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Ships.Data;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

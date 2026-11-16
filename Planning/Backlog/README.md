@@ -11,18 +11,13 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Open, high priority (user, 2026-11-15): many projects keep most files in their root; the non-test projects first |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
-| [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Open, later: rename all six `IStartupWork` classes together |
-| [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Open: the placeholder card is gone from the home page (2026-11-14); what the mod server reports and when it warns is to be decided |
-| [Review every text shown in the app](review-all-texts.md) | In progress: two passes over every text (2026-11-09, 2026-11-14); each screen still to be seen in the running apps |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
-| [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; the nicest fix is to be worked out |
+| [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Open: the sync removes it from the Android app's library but leaves its files in the game; decided (2026-11-16): the Android app keeps it, with only Uninstall left, until it is uninstalled |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship |
-| [Replace the CollectionViews](replace-collection-views.md) | Open: each of the three lists needed a workaround (empty view, screen-reader names, Android sizing); what replaces them is not decided |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
-| [The structure of a release](release-structure.md) | Open: the user wants it a bit different; to be looked at later |
+| [The structure of a release](release-structure.md) | Open: the layout is decided (2026-11-16: `DesktopApp`, `Api` and `ApiData` under one directory); how the programs are started and how it is packed are not |
 | [Restart the mod server from another machine](restart-mod-server-remotely.md) | Deferred: waits for auth between devices; the Windows tray can restart its own mod server (2026-11-15) |
 | [A root README for users](readme-for-users.md) | Written (2026-11-14): the README for users with screenshots, and the getting-started guide; the download waits for the first release |
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
@@ -30,7 +25,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Move to .NET 11](dotnet-11.md) | Open: a first try (2026-11-14) found what the move needs, among them a fix for the desktop library's grid |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
@@ -44,7 +38,12 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check. The ship picker does not offer characters yet |
+| [Move to .NET 11](dotnet-11.md) | Done (2026-11-16): the solution is on .NET 11, with the library's grid, list names and empty-list texts working on MAUI 11's new list handler; tested in the Windows Sandbox and on MuMu |
+| [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Done (2026-11-15): maintenance shows the library's size and its disk's space, the mod server's card warns when the disk is almost full, and the import review blocks an import that does not fit |
+| [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Done (2026-11-15): the crowded shared and test projects have subdirectories, with namespaces that follow them; `DisplayedTexts` stays as it is |
+| [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Done (2026-11-15): `IStartupJob`, and the six jobs named for what they do (`FetchAndLoadShipCatalog`, `FindModServer`, ...) |
+| [Review every text shown in the app](review-all-texts.md) | Done (2026-11-15): two passes in the code, and the user went through every screen of both apps; texts written since are reviewed with the user later |
+| [Importing mods of characters that are not ships](import-characters-that-are-not-ships.md) | Done (2026-11-15): TB, Navi and Explorer are fetched in a list of their own (`characters.json`); a character's paintings are one character painting of that character, each outfit one of its own, named after it and without a check; the ship or character picker offers them too |
 | [Tapping several mods quickly to install or remove them lags](quick-install-taps-lag.md) | Done (2026-11-15): only the Debug build lags; a Release build is fine, nothing to change |
 | [Show the preview large from the import review](import-review-large-preview.md) | Done (2026-11-15): a click on the review's picture shows the whole preview fitted over the page; a click or Escape closes it |
 | [Cards in the desktop app's library lose their image](desktop-card-images-go-blank.md) | Done (2026-11-15): the cards' pictures are downloaded once per revision into a cache directory and shown from the file |

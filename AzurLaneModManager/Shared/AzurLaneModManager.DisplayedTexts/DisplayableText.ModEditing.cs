@@ -66,7 +66,7 @@ public static partial class DisplayableText
         public const string PreviewNotAnImage = "File could not be read as an image.";
 
         public const string FieldName = "name";
-        public const string FieldShips = "ships";
+        public const string FieldShipsOrCharacters = "ships and characters";
         public const string FieldCategory = "type";
         public const string FieldSubCategory = "subtype";
         public const string FieldDescription = "description";
@@ -105,11 +105,12 @@ public static partial class DisplayableText
         public const string DeleteFailed = "Mod server could not be reached or could not delete it. Try again.";
 
         /// <summary>
-        /// "1.4 MB", "820 KB" or "512 bytes": a file's size.
+        /// "3.2 GB", "1.4 MB", "820 KB" or "512 bytes": a file's size, or a disk's.
         /// </summary>
         public static string Size(long byteCount) =>
             byteCount switch
             {
+                >= 1024L * 1024 * 1024 => $"{byteCount / (1024.0 * 1024.0 * 1024.0):0.#} GB",
                 >= 1024 * 1024 => $"{byteCount / (1024.0 * 1024.0):0.#} MB",
                 >= 1024 => $"{byteCount / 1024.0:0} KB",
                 _ => $"{byteCount} bytes"

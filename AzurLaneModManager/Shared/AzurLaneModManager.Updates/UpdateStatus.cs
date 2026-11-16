@@ -21,7 +21,7 @@ public sealed class UpdateStatus
 
     /// <summary>
     /// Whether the mod server said the ship list it fetched last is of a newer format than its build reads, so its ships and skins are no longer updated; or the
-    ///  list of characters that are no ships, which goes with it.
+    ///  list of characters that are not ships, which goes with it.
     /// </summary>
     public bool IsShipOrCharacterListTooNew { get; }
 

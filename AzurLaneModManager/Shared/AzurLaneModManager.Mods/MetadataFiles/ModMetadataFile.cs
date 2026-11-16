@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.Previews;
 
 namespace AzurLaneModManager.Mods.MetadataFiles;

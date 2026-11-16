@@ -12,7 +12,7 @@ know them. A mod of such a skin then:
 - gets no ship, when its ship is not in the list either; a new skin of a known ship does get its ship, as its painting
   key starts with the ship's own (see "Bundle names" in [../importer.md](../importer.md));
 - is taken for a character painting (a story painting until 2026-11-15), when none of its bundles belongs to a known
-  skin: a new ship's skin looks the same as the painting of a character that is no ship and that the suite does not know.
+  skin: a new ship's skin looks the same as the painting of a character that is not a ship and that the suite does not know.
 
 ## Done
 

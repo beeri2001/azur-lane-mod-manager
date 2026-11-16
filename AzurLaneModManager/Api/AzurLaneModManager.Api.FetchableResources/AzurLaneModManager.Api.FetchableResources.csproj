@@ -3,7 +3,7 @@
   <!-- Fetching the files of the repository's FetchableResources directory while the Api runs: where they are, how often
        they are fetched, and handing each to the feature it belongs to. Cross-platform, like the Api. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

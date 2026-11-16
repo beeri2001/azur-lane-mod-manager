@@ -1,4 +1,4 @@
-using AzurLaneModManager.DesktopApp.ViewModels.Ships;
+using AzurLaneModManager.DesktopApp.ViewModels.ShipsAndCharacters;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
@@ -17,7 +17,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 /// An edit raises
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can clash with another mod's.
 /// </summary>
-public sealed class ReviewedModItem : ObservableObject, INamedListItem
+public sealed class ReviewedModItem : ObservableObject
 {
     private static readonly IReadOnlyDictionary<ModReviewProblem, string> ProblemTexts = new Dictionary<ModReviewProblem, string>
     {
@@ -77,7 +77,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     /// <summary>
     /// The mod's ships, chosen by the user; a skin's comes from its bundles when they name one ship.
     /// </summary>
-    public ShipPicker Ships { get; }
+    public ShipOrCharacterPicker ShipsAndCharacters { get; }
 
     public bool IsIncluded
     {
@@ -270,7 +270,7 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
     /// <paramref name="leftOutFileKeepers"/> holds, for each of the mod's files that cannot be among its game files and that a mod keeps as an unused file, that mod:
     ///  this one, or the one that keeps the name of the directory it was split from.
     /// </summary>
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipAndCharacterIndex index, ModShipChooser shipChooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipAndCharacterIndex index, ModShipOrCharacterChooser shipOrCharacterChooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         UnusedFiles = unusedFiles;
@@ -279,16 +279,16 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         _categoryNamer = categoryNamer;
         LastFailure = lastFailure;
 
-        Ships = new ShipPicker(shipChooser, shipOrCharacterNameFormatter, index, errorReporter);
-        Ships.Show(mod.Draft.ShipOrCharacterIds, mod.Draft.Category);
-        Ships.Changed += OnShipsChosen;
+        ShipsAndCharacters = new ShipOrCharacterPicker(shipOrCharacterChooser, shipOrCharacterNameFormatter, index, errorReporter);
+        ShipsAndCharacters.Show(mod.Draft.ShipOrCharacterIds, mod.Draft.Category);
+        ShipsAndCharacters.Changed += OnShipsOrCharactersChosen;
     }
 
     /// <summary>
     /// Name the mod's ships as <paramref name="index"/> has them, and search in its ships from now on.
     /// </summary>
-    public void ShowShips(ShipAndCharacterIndex index) =>
-        Ships.ShowShips(index);
+    public void ShowShipsAndCharacters(ShipAndCharacterIndex index) =>
+        ShipsAndCharacters.ShowShipsAndCharacters(index);
 
     /// <summary>
     /// Give the mod the preview created from its bundles at <paramref name="path"/>
@@ -399,9 +399,9 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
         return changes;
     }
 
-    private void OnShipsChosen(object? sender, EventArgs eventArgs)
+    private void OnShipsOrCharactersChosen(object? sender, EventArgs eventArgs)
     {
-        Mod.Draft.ShipOrCharacterIds = Ships.ShipOrCharacterIds.ToList();
+        Mod.Draft.ShipOrCharacterIds = ShipsAndCharacters.ShipOrCharacterIds.ToList();
         OnChanged();
     }
 
@@ -426,7 +426,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
             from path in missingFilePaths
             select new ReviewedFileLine(DisplayableText.Import.MissingFile(path), true);
 
-        return [.. fileQuery, .. missingQuery];
+        ReviewedFileLine[] lines = [.. fileQuery, .. missingQuery];
+        return lines;
     }
 
     // The planner placed every file of a planned mod, so each has its game path.

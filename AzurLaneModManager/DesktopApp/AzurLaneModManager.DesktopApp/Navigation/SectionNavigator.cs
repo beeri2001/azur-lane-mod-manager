@@ -44,6 +44,19 @@ public sealed class SectionNavigator
     public Task ShowAsync(DesktopSection section) =>
         MainThread.InvokeOnMainThreadAsync(() => SwitchToSectionAsync(section));
 
+    /// <summary>
+    /// Show <paramref name="section"/> at its first page, also when it shows already or kept other pages from before, to open a page of it from elsewhere.
+    /// </summary>
+    public Task ShowFirstPageAsync(DesktopSection section) =>
+        MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            if (section != CurrentSection)
+                await SwitchToSectionAsync(section);
+
+            // The section shows now, so this goes back to its first page.
+            await SwitchToSectionAsync(section);
+        });
+
     private async Task SwitchToSectionAsync(DesktopSection section)
     {
         FlyoutPage shellPage = _shellPage

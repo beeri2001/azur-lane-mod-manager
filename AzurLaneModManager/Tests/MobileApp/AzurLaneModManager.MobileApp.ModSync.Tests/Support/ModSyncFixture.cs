@@ -1,12 +1,17 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Mods;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
+using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Tests.Support.Bundles;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

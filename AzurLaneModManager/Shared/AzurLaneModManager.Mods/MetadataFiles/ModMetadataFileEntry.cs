@@ -1,3 +1,6 @@
+using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Mods.Files;
+
 namespace AzurLaneModManager.Mods.MetadataFiles;
 
 /// <summary>

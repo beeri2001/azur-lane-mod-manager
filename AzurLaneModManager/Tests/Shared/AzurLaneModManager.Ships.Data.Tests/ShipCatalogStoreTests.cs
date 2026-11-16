@@ -1,5 +1,7 @@
 using AzurLaneModManager.Databases;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Ships.Fetching;
+using AzurLaneModManager.Ships.Skins;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using Microsoft.Data.Sqlite;
 
 namespace AzurLaneModManager.Ships.Data.Tests;

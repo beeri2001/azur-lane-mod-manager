@@ -1,7 +1,7 @@
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
 using AzurLaneModManager.ApiContract.Requests.Mods;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.DesktopApp.Uploads;
@@ -9,10 +9,13 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Tests.Support.Bundles;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload.Tests;

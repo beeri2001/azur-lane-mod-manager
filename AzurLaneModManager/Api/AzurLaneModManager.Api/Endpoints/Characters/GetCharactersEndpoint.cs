@@ -4,7 +4,7 @@ using AzurLaneModManager.ApiContract.Requests.Characters;
 namespace AzurLaneModManager.Api.Endpoints.Characters;
 
 /// <summary>
-/// The game's characters that are no ships, with their paintings and outfits, and which version of the character data they are.
+/// The game's characters that are not ships, with their paintings and outfits, and which version of the character data they are.
 /// </summary>
 public sealed class GetCharactersEndpoint : ApiEndpoint
 {

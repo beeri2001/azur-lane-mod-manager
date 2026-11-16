@@ -9,7 +9,7 @@ public enum ModDetailsField
 
     Name = 10,
 
-    Ships = 11,
+    ShipsOrCharacters = 11,
 
     Category = 12,
 

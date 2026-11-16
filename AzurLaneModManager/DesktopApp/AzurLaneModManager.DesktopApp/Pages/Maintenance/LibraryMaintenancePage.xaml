@@ -42,11 +42,43 @@
             <VerticalStackLayout Spacing="10"
                                  WidthRequest="680"
                                  HorizontalOptions="Start">
-                <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectories}"
+                <!--#region Storage -->
+                <Label Text="{x:Static texts:DisplayableText+Desktop.LibraryStorage}"
                        FontSize="13"
                        TextTransform="Uppercase"
                        CharacterSpacing="0.8"
                        Margin="4,4,0,0"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                <Border StrokeThickness="0"
+                        Padding="16,14"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding LibraryStorageText}"
+                               FontSize="14" />
+                        <Label Text="{Binding DiskSpaceText}"
+                               FontSize="14"
+                               IsVisible="{Binding HasDiskSpaceText}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding IsDiskAlmostFull}"
+                                             Value="True">
+                                    <Setter Property="TextColor" Value="{x:Static theme:AppColors.StatusWarning}" />
+                                    <Setter Property="FontAttributes" Value="Bold" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+                <!--#endregion -->
+
+                <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectories}"
+                       FontSize="13"
+                       TextTransform="Uppercase"
+                       CharacterSpacing="0.8"
+                       Margin="4,14,0,0"
                        TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
                 <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectoriesExplanation}"
                        FontSize="14"

@@ -1,5 +1,5 @@
 using System.Net.Http.Headers;
-using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Directories;
 
 namespace AzurLaneModManager.ApiContract.Requests.Drafts;
 

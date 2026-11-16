@@ -74,7 +74,7 @@ public sealed class ChipFilter : ObservableObject
         _selectCommand = new RelayCommand(Select, null, errorReporter, DisplayableText.Actions.Filters.ChooseOption);
         OpenCommand = new RelayCommand(_ => _chooser.Open(this), null, errorReporter, DisplayableText.Actions.Filters.Open);
         _selectedChip = new FilterChip(_allLabel, null, AppColors.FilterAll, _selectCommand) { IsSelected = true };
-        _chips = [_selectedChip];
+        _chips = new FilterChip[] { _selectedChip };
     }
 
     /// <summary>

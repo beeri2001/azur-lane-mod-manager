@@ -2,13 +2,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.Characters;
-using AzurLaneModManager.ApiSearch;
-using AzurLaneModManager.Characters;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.Characters.Fetching;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Reads the mod server's character catalog: the game's characters that are no ships, with their paintings and outfits.
+/// Reads the mod server's character catalog: the game's characters that are not ships, with their paintings and outfits.
 /// </summary>
 public sealed class CharacterCatalogClient
 {

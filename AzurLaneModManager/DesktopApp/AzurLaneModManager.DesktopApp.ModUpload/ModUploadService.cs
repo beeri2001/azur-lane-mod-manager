@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.Events;
@@ -9,6 +9,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Previews;
+using AzurLaneModManager.Progress.Steps;
 using AzurLaneModManager.Progress;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload;

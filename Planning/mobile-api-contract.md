@@ -108,7 +108,7 @@ phone's own catalog refused, some files failed, or unexpected). Its progress goe
 progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
 step per download, all planned before the first download starts. The app makes the texts: the home page's sync card
 for how a sync ended, and `ProgressTexts` for the floating progress window while it runs.
-The `ModSync` project is plain `net10.0`, and xUnit tests run it against the real Api in-process
+The `ModSync` project is plain `net11.0`, and xUnit tests run it against the real Api in-process
 (`AzurLaneModManager/Tests/MobileApp/AzurLaneModManager.MobileApp.ModSync.Tests`, see [automated-tests.md](Backlog/automated-tests.md)). On Android
 the `HttpClient` reports an Api it cannot reach as a `WebException` (Android's own handler), not an
 `HttpRequestException`, so the sync treats both as an unreachable Api.

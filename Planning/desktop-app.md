@@ -11,7 +11,7 @@ It does not install mods: what is installed is the phone's own business (decided
 ## Current state
 
 **Decided 2026-10-06 (user): MAUI, Windows only.** `AzurLaneModManager.DesktopApp` targets
-`net10.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
+`net11.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
 lowest Windows it runs on, Windows 10 2004) and is unpackaged (`WindowsPackageType` `None`), so it runs straight from
 its build output. It shares the theme, navigation and dialogs with the MobileApp through `AzurLaneModManager.Ui`, and
 the MVVM building blocks through `AzurLaneModManager.Mvvm`.
@@ -26,7 +26,8 @@ three status cards (mod server, unfinished uploads, and since 2026-10-21 updates
 `UpdateCardViewModel` the settings show too; `StatusCardView` from `Ui`), the mod library tile,
 the import action and maintenance; the mod server's card follows the connection (below), the unfinished uploads' card
 counts the mod server's drafts (step 3, part 5). A fourth card, library storage, only ever said it would come in a
-later version; it was taken off on 2026-11-14 (user: not needed at all times), see
+later version; it was taken off on 2026-11-14 (user: not needed at all times): the storage is in maintenance since
+2026-11-15, and the mod server's card warns when its disk is almost full, see
 [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
@@ -41,7 +42,7 @@ directories on this PC, since 2026-10-20); the upload's models are in
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
-`net10.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
+`net11.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
 address the user typed in last time, then this PC (`127.0.0.1`, the default port: Windows waits a while on each of
 `localhost`'s two addresses when nothing listens), then the Apis that advertise themselves on the network for a few
 seconds (`MulticastApiBrowser`, mDNS with the library the Api advertises with); an address only counts once it answered
@@ -50,9 +51,11 @@ and the search waits up to 20 seconds for it (`ApiDiscoveryState.Starting`); wit
 step fails, the search ends as not found. A new search, or a typed address (`UseAddressAsync`, checked and remembered;
 the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
-(`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with the update check's notice:
-"Update recommended", or that the ship and skin lists can no longer be updated) or not found;
-clicking it searches again when it was not found or is another version, and otherwise opens the settings, which check
+(`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with "Mod server's disk almost
+full: 3.2 GB free" or else the update check's notice: "Update recommended", or that the ship and skin lists can no longer
+be updated) or not found;
+clicking it searches again when it was not found or is another version, opens Settings > Maintenance when the disk is
+almost full (`SectionNavigator.ShowFirstPageAsync`, then the page on top), and otherwise opens the settings, which check
 the connection (see "A mod server that went away" below). The mDNS
 browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
 the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);
@@ -142,7 +145,7 @@ two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
   `ApiRequestSender`, the phone's sync `HttpClient`, which uses the managed `SocketsHttpHandler` for this, as Android's
   own handler does not say what failed). It loses the Api (`ApiSearchState.TryReportLost`: not found) and publishes
   `ApiConnectionLost` once, however many requests failed; the apps search again on it (the desktop's
-  `ModServerSearch`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
+  `FindModServer`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
   was made and a cancelled request lose nothing. The request still fails for its page, which says so as before.
 - The settings check the found Api each time they show (`IApiDiscovery.CheckConnectionAsync`, `ApiConnectionCheck`): the
   identity question, with the search's timeout of three seconds (one second was tried; a busy mod server or a phone
@@ -175,6 +178,33 @@ The mod cards: the phone's card shows the install state, which the desktop does 
 (user, 2026-10-06). Their common part (the preview, the name and the line under it) is shared since 2026-10-17 (see
 "Styling" below); the status part stays the phone's.
 
+### Windows workarounds
+
+Where the app works around how MAUI or WinUI behaves on Windows. After every MAUI update, check each one: remove the
+ones the update makes unneeded, and check that the hooks still run.
+
+Faults it works around:
+
+- The library's grid gives WinUI's grid the card width itself (`ModLibraryPage.ShowColumns`, `MinItemWidth`):
+  otherwise WinUI takes every card's width from the first card, which asks for the whole width, so there is one column.
+- A popup is a layout of its own, not a view around one (`PopupOverlay`): a view around it took every click on the
+  page below, hidden or not.
+- The filter chooser's card keeps its distance with the grid's padding, not its own margin (`FilterChooserView`): a
+  margin cut off the card's right edge.
+- An image in a reused card or row is hidden until its new picture is loaded (`FadingImage`): Windows keeps showing
+  the old picture until then.
+- Check boxes take back the room Windows puts around their box (the `CheckBox` style in `ImportReviewPage`).
+
+Hooks on MAUI's handlers, which stop running without an error when MAUI swaps a handler (MAUI 11 swapped the
+`CollectionView`'s): dragging pages and lists with the mouse (`MouseDragScroller`, on `ScrollViewHandler` and
+`CollectionViewHandler2`), the app's own gestures (`GestureListener`), and the tweaks for the look and for drops in
+`MauiProgram` (the fixed sidebar, no back arrow in the title bar, text fields without a frame, check boxes as wide as
+their box, only the app's drop areas taking a file).
+
+Removed with the move to .NET 11 (2026-11-16): `ListItemNamer` and `INamedListItem` (MAUI 11 names a list item after
+its view's `SemanticProperties.Description`), and the texts for an empty list drawn over the list (MAUI 11 draws a
+`CollectionView`'s `EmptyView`).
+
 ## Overview: what it needs (draft, 2026-10-16)
 
 Started 2026-10-16 (user: "Lets start designing the desktopApp. I would like the styling to be similar."). A list of
@@ -201,7 +231,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
      example an `Api` subdirectory). As long as the Api stays where it was packed, the desktop app manages it; once it
      is moved, the user manages the Api themselves.
    - **A tray program on Windows** (user, 2026-10-16, as for their other Apis). The Api itself stays headless and
-     cross-platform (plain `net10.0`, so it still runs on a Raspberry Pi, where a tray would have no desktop to show
+     cross-platform (plain `net11.0`, so it still runs on a Raspberry Pi, where a tray would have no desktop to show
      in). A small Windows-only tray program ships next to it and runs it in its own process (decided 2026-10-16: one
      thing to start, stop and register). Its tray icon shows the Api's status; a double-click opens the desktop app,
      and its right-click menu has "Open the desktop app" and "Stop". It registers itself to start with Windows; the
@@ -348,7 +378,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
       `ModsUploaded`, after which the import's start says how many were uploaded and which were not and why, and the
       library reads the mod server again. The review's Upload button shows while mods are ready and the review was
-      opened while connected. The desktop app shows the floating progress window on every page now (the page template
+      opened while connected. Since 2026-11-15 the review also says how much the ready mods need on the mod server and
+      how much its disk has free (`UploadSizeReader`, `GET /disk-space` every 10 seconds while the review shows), and
+      the import is blocked while they do not fit with 500 MB kept free (`DiskSpaceRules.HasRoomFor`); the space is read
+      once more when the import starts, see [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The desktop app shows the floating progress window on every page now (the page template
       of `Progress.Ui`, not on the sidebar), with `DesktopProgressTexts` for the upload ("Uploading mods", "4 of 11
       mods", "Uploading Belfast · Maid"). Two things the template needed on Windows: the window's shell is made only
       after the resources are added (a page made before gets the template later and its content lost the page's view
@@ -370,10 +403,13 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       mod's whole path; and "Import N mods" on its button (the user imports; that the mods go to
       the mod server is not theirs to know). Since 2026-10-23 the ship is no text field: the review and the
       details page show the mod's ships, which the importer found from a skin's bundles, and a skin without exactly
-      one ship cannot be imported. Since 2026-10-27 the user chooses them on both pages (`ShipPicker`): the mod's ships
+      one ship cannot be imported. Since 2026-10-27 the user chooses them on both pages (`ShipOrCharacterPicker`): the mod's ships
       are chips with a cross that removes them, and under the search box are the ships found for what is typed (at
       most 8, by English or Japanese name, without the mod's own), chosen by a tap or Enter for the first; a choice
-      replaces a skin's ship and adds to any other mod's (`ModShipChooser`). The details page cannot save a skin
+      replaces a skin's ship and adds to any other mod's (`ModShipOrCharacterChooser`). Since 2026-11-15 the search
+      offers the characters that are not ships too, except to a skin; a character painting holds one ship or character,
+      which a choice replaces, as a skin holds one ship; the title says "Ship" for a skin, "Character" for a character
+      painting and "Ships and characters" for any other mod. The details page cannot save a skin
       without exactly one ship either (`ModMetadataValidator.FindShipProblem`, shared with the review)
       ([determine-ship-from-files.md](Backlog/determine-ship-from-files.md)). Since 2026-10-27 a mod's type and a
       skin's animation follow from its files and are only shown, as chips that cannot be pressed, on both pages, no longer
@@ -717,7 +753,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       ([library-says-when-not-connected.md](Backlog/library-says-when-not-connected.md)).
       Done 2026-10-20: the `CollectionView` never drew its `EmptyView` on Windows, so the page shows the texts for no
       cards itself (`HasNoCards`); not connected gets a heading, a line and "Search again" (`SearchAgainCommand`), and
-      the library loads again on every change of the search. Tested in the Windows Sandbox (recorded).
+      the library loads again on every change of the search. Tested in the Windows Sandbox (recorded). Since the move to
+      .NET 11 (2026-11-16) MAUI draws the `EmptyView`, so these texts are the list's `EmptyView` and `HasNoCards` is gone.
    2. The preview editor's fixes and a zoom of up to 5 ([preview-editor-fixes.md](Backlog/preview-editor-fixes.md)).
       Done 2026-10-20: the wheel zooms the tab that shows, anywhere over the editor's dark area;
       `ModPreviewPlacement.MaximumZoom` is 5; Reset goes back to the mod's saved placement; the images laid out larger
@@ -734,7 +771,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       slower. The worst, Import's, was mostly EF Core's first use of the failed uploads'
       database on the window's thread; the database is now prepared in the background when the app starts
       (`FailedUploadStore.PrepareAsync`), and Import's first open is as quick as a later one. What starts with the app is now an
-      `IStartupWork` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open and
+      `IStartupJob` registered in `MauiProgram`, run by `App.OnStart` (the mod server's search is one too). The library's first open and
       the details page's are left as they are (user, 2026-10-21). Timed in the Windows Sandbox.
    Four more, added by the user on 2026-10-21, each its own commit:
    5. The black line along the window's edges ([desktop-window-edge-line.md](Backlog/desktop-window-edge-line.md)).
@@ -769,7 +806,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    read the list each time they show (`StaleDirectoryClient`, `GET /stale-directories`); not connected, or a list that
    cannot be read, says so instead. The home page's maintenance tile shows the settings with this page on top
    (`NavigationService.PushAsync` does nothing for a page already in the stack). Tested in the Windows Sandbox with two
-   leftover directories: the row, the page, deleting both, and the home tile.
+   leftover directories: the row, the page, deleting both, and the home tile. Since 2026-11-15 the page starts with the
+   library's size and the disk's free and total space (`ModServerStorage`, `GET /library-storage`), the free space in
+   the warning colour when the disk is almost full (`DiskSpaceRules`: less than a tenth or 5 GB free).
 
 ### Open questions
 

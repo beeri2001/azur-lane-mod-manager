@@ -1,3 +1,5 @@
+using AzurLaneModManager.Ships.Fetching;
+
 namespace AzurLaneModManager.Ships.Data;
 
 /// <summary>

@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- How the desktop app finds the mod server, starts the one that ships with it, and talks to it (the catalog's and the
-       drafts' clients). Plain net10.0, without MAUI, so its tests run against a real web server. -->
+       drafts' clients). Plain net11.0, without MAUI, so its tests run against a real web server. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

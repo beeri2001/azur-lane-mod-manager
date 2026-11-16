@@ -1,4 +1,5 @@
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Progress.Steps;
 using AzurLaneModManager.Progress.Tests.Support;
 
 namespace AzurLaneModManager.Progress.Tests;

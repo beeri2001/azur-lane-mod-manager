@@ -5,7 +5,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:reviewing="clr-namespace:AzurLaneModManager.Importing.Models.Reviewing;assembly=AzurLaneModManager.Importing"
-             xmlns:ships="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Ships"
+             xmlns:shipsAndCharacters="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.ShipsAndCharacters"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
@@ -83,10 +83,11 @@
         <DataTemplate x:Key="ProposedModTemplate"
                       x:DataType="viewModels:ReviewedModItem">
             <!-- The subtype's tint, as on the library's cards, under the selection's; the gap between rows keeps the
-                 tints of two rows apart. -->
+                 tints of two rows apart. A screen reader reads the row by the mod's name, its description. -->
             <Border StrokeThickness="0"
                     Margin="0,0,0,4"
-                    BackgroundColor="{Binding SubTypeTint}">
+                    BackgroundColor="{Binding SubTypeTint}"
+                    SemanticProperties.Description="{Binding Name}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
@@ -161,8 +162,8 @@
 
         <!-- One of the mod's ships, with its own cross that removes it. The gap to the next one is the padding around the
              chip, so the wrapping rows measure it. -->
-        <DataTemplate x:Key="ShipTemplate"
-                      x:DataType="ships:ShipChip">
+        <DataTemplate x:Key="ShipOrCharacterTemplate"
+                      x:DataType="shipsAndCharacters:ShipOrCharacterChip">
             <ContentView Padding="0,0,8,8">
                 <Border Style="{StaticResource SecondaryButton}"
                         Padding="12,0,4,0"
@@ -183,7 +184,7 @@
                                VerticalTextAlignment="Center"
                                VerticalOptions="Center"
                                TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
-                               SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShip}">
+                               SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShipOrCharacter}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}"
                                                       CommandParameter="{Binding}" />
@@ -195,8 +196,8 @@
         </DataTemplate>
 
         <!-- The ship of a mod of one ship, inside the search field: the gap to what is typed is the padding after it. -->
-        <DataTemplate x:Key="FieldShipTemplate"
-                      x:DataType="ships:ShipChip">
+        <DataTemplate x:Key="FieldShipOrCharacterTemplate"
+                      x:DataType="shipsAndCharacters:ShipOrCharacterChip">
             <ContentView Padding="0,0,8,0">
                 <Border Style="{StaticResource SecondaryButton}"
                         Padding="12,0,4,0"
@@ -217,7 +218,7 @@
                                VerticalTextAlignment="Center"
                                VerticalOptions="Center"
                                TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}"
-                               SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShip}">
+                               SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShipOrCharacter}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}"
                                                       CommandParameter="{Binding}" />
@@ -229,12 +230,12 @@
         </DataTemplate>
 
         <!-- A ship found for what is typed, chosen by tapping it. -->
-        <DataTemplate x:Key="ShipChoiceTemplate"
-                      x:DataType="ships:ShipChip">
+        <DataTemplate x:Key="ShipOrCharacterChoiceTemplate"
+                      x:DataType="shipsAndCharacters:ShipOrCharacterChip">
             <ContentView Padding="0,0,8,8">
                 <!-- A button, so Tab reaches it and Enter or Space chooses it. -->
                 <Button Text="{Binding Name, StringFormat='+ {0}'}"
-                        Clicked="OnShipChoiceClicked"
+                        Clicked="OnShipOrCharacterChoiceClicked"
                         Command="{Binding Command}"
                         CommandParameter="{Binding}"
                         HeightRequest="30"
@@ -504,15 +505,14 @@
                     <CollectionView Grid.Row="1"
                                     ItemsSource="{Binding ShownMods}"
                                     ItemTemplate="{StaticResource ProposedModTemplate}"
-                                    ItemsUpdatingScrollMode="KeepScrollOffset" />
-
-                    <!-- Over the empty list, not its EmptyView: on Windows the CollectionView did not draw that. -->
-                    <Label Grid.Row="1"
-                           Text="{Binding EmptyText}"
-                           IsVisible="{Binding HasNoShownMods}"
-                           Style="{StaticResource SecondaryLabel}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+                                    ItemsUpdatingScrollMode="KeepScrollOffset">
+                        <CollectionView.EmptyView>
+                            <Label Text="{Binding EmptyText}"
+                                   Style="{StaticResource SecondaryLabel}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
 
                     <!-- Below the list, as a row like a mod's: it shows in the details when chosen. -->
                     <!-- The columns of a mod's row, the sign standing where the pictures stand. -->
@@ -702,48 +702,48 @@
                                 </Border>
                             </VerticalStackLayout>
 
-                            <!--#region Ships -->
+                            <!--#region Ships and characters -->
                             <!-- The mod's ships as chips, then the search box, and under it the ships found for what is
                                  typed. -->
                             <VerticalStackLayout Spacing="6">
-                                <Label Text="{Binding SelectedMod.Ships.Title}"
+                                <Label Text="{Binding SelectedMod.ShipsAndCharacters.Title}"
                                        Style="{StaticResource SecondaryLabel}" />
                                 <FlexLayout Wrap="Wrap"
-                                            IsVisible="{Binding SelectedMod.Ships.HasSeveralShips}"
-                                            BindableLayout.ItemsSource="{Binding SelectedMod.Ships.ChosenShips}"
-                                            BindableLayout.ItemTemplate="{StaticResource ShipTemplate}" />
+                                            IsVisible="{Binding SelectedMod.ShipsAndCharacters.HasSeveral}"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.ShipsAndCharacters.Chosen}"
+                                            BindableLayout.ItemTemplate="{StaticResource ShipOrCharacterTemplate}" />
                                 <!-- A mod of one ship has it as a chip inside the search field, which a choice replaces. -->
                                 <Border Style="{StaticResource TextField}">
                                     <!-- The chip is 30 high in a field of 40, so it is 5 from the field's top, bottom and left; the
                                          right is 5 too. -->
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border"
-                                                     Binding="{Binding SelectedMod.Ships.IsSingleShip}"
+                                                     Binding="{Binding SelectedMod.ShipsAndCharacters.IsSingle}"
                                                      Value="True">
                                             <Setter Property="Padding" Value="5,0" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <Grid ColumnDefinitions="Auto,*">
-                                        <HorizontalStackLayout IsVisible="{Binding SelectedMod.Ships.IsSingleShip}"
+                                        <HorizontalStackLayout IsVisible="{Binding SelectedMod.ShipsAndCharacters.IsSingle}"
                                                                VerticalOptions="Center"
-                                                               BindableLayout.ItemsSource="{Binding SelectedMod.Ships.ChosenShips}"
-                                                               BindableLayout.ItemTemplate="{StaticResource FieldShipTemplate}" />
-                                        <Entry x:Name="ShipSearchEntry"
+                                                               BindableLayout.ItemsSource="{Binding SelectedMod.ShipsAndCharacters.Chosen}"
+                                                               BindableLayout.ItemTemplate="{StaticResource FieldShipOrCharacterTemplate}" />
+                                        <Entry x:Name="ShipOrCharacterSearchEntry"
                                                Grid.Column="1"
-                                               Text="{Binding SelectedMod.Ships.SearchText}"
-                                               Placeholder="{Binding SelectedMod.Ships.SearchPlaceholder}"
-                                               ReturnCommand="{Binding SelectedMod.Ships.ChooseFirstCommand}"
-                                               Focused="OnShipSearchFocused"
+                                               Text="{Binding SelectedMod.ShipsAndCharacters.SearchText}"
+                                               Placeholder="{Binding SelectedMod.ShipsAndCharacters.SearchPlaceholder}"
+                                               ReturnCommand="{Binding SelectedMod.ShipsAndCharacters.ChooseFirstCommand}"
+                                               Focused="OnShipOrCharacterSearchFocused"
                                                FontSize="14"
                                                BackgroundColor="Transparent"
                                                VerticalOptions="Center" />
                                     </Grid>
                                 </Border>
                                 <FlexLayout Wrap="Wrap"
-                                            BindableLayout.ItemsSource="{Binding SelectedMod.Ships.Choices}"
-                                            BindableLayout.ItemTemplate="{StaticResource ShipChoiceTemplate}" />
-                                <Label Text="{x:Static texts:DisplayableText+Import.NoShipFound}"
-                                       IsVisible="{Binding SelectedMod.Ships.HasNoChoice}"
+                                            BindableLayout.ItemsSource="{Binding SelectedMod.ShipsAndCharacters.Choices}"
+                                            BindableLayout.ItemTemplate="{StaticResource ShipOrCharacterChoiceTemplate}" />
+                                <Label Text="{Binding SelectedMod.ShipsAndCharacters.NoChoiceText}"
+                                       IsVisible="{Binding SelectedMod.ShipsAndCharacters.HasNoChoice}"
                                        Style="{StaticResource SecondaryLabel}" />
                             </VerticalStackLayout>
                             <!--#endregion -->
@@ -917,6 +917,22 @@
                                      VerticalOptions="Center">
                     <Label Text="{Binding UploadSummary}"
                            FontSize="14" />
+                    <!-- The room the mods need on the mod server; too little stops the import. -->
+                    <Label Text="{Binding UploadSpaceText}"
+                           Style="{StaticResource SecondaryLabel}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding UploadSpaceText.Length}"
+                                         Value="0">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsUploadSpaceShort}"
+                                         Value="True">
+                                <Setter Property="TextColor" Value="{x:Static theme:AppColors.StatusProblem}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
                     <!-- Import waits until the previews are created. -->
                     <Label Text="{Binding CreatingPreviewsText}"
                            Style="{StaticResource SecondaryLabel}"

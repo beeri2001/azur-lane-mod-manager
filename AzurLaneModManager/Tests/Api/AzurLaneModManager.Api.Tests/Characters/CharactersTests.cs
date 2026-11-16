@@ -3,6 +3,7 @@ using AzurLaneModManager.Api.Characters;
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Tests.Support;
 using AzurLaneModManager.ApiContract.Requests.Characters;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

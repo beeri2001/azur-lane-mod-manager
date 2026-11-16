@@ -1,7 +1,7 @@
 # Review every text shown in the app
 
-- **Status:** In progress: rules set and applied to every text in a first pass (2026-11-09); each screen is still to be
-  checked in the apps, as the texts read differently there.
+- **Status:** Done (2026-11-15): two passes over every text in the code, and the user went through every screen of both
+  apps; new texts are reviewed together later
 - **Origin:** user, 2026-09-25
 - **Related:** [main-form-ui-redesign.md](main-form-ui-redesign.md)
 
@@ -42,12 +42,11 @@ also the texts already changed before.
   is to be checked for, and one "Tick 'Approved' to import it this way." at the end instead of one per reason; a count
   of none ("0 files changed") is left out.
 
-## Open
+## Checked in the apps (user, 2026-11-15)
 
-- Look at each screen in the running apps, both apps, as the texts read there; the second pass read them in the code.
-- `PreviewEditor.DetailsHint` says zoom "is mostly for the sideways view": check what the zoom affects and say it.
-- The mod server's catalog failures say "Its tray icon or window says why": keep "or window" only if a mod server
-  started without the tray shows one.
+The user went through every screen of both apps after the second pass: every text the apps showed then is good,
+including the preview editor's zoom hint and the mod server's "Its tray icon or window says why".
+Texts written after that are reviewed again, with the user, at a later time.
 
 ## Notes
 

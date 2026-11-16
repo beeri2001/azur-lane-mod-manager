@@ -11,7 +11,7 @@ namespace AzurLaneModManager.Ui.ViewModels;
 /// When the mod changes, <see cref="Update"/> reads it again, and only the properties whose value changed tell the card, so the card is never rebuilt.
 /// What a card shows besides (the phone's install state) belongs to the app.
 /// </summary>
-public sealed class ModCard : ObservableObject, INamedListItem
+public sealed class ModCard : ObservableObject
 {
     /// <summary>
     /// The shape of a card's preview, as its height per width: a square frame, in both apps and at every card size.

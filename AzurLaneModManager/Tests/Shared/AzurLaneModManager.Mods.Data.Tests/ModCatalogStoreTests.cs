@@ -1,5 +1,6 @@
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods.Install;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.Catalogs;
 using Microsoft.EntityFrameworkCore;
 
 namespace AzurLaneModManager.Mods.Data.Tests;

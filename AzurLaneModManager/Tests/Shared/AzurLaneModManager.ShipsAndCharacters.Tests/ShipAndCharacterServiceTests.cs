@@ -1,7 +1,7 @@
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Ships;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.ShipsAndCharacters.Tests;
 

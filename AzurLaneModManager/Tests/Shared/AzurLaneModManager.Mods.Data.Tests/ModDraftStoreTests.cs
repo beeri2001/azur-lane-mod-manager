@@ -1,6 +1,7 @@
 using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods.Install;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.Catalogs;
 
 namespace AzurLaneModManager.Mods.Data.Tests;
 

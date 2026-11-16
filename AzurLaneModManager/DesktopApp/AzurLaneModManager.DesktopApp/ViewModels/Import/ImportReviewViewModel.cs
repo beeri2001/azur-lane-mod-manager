@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Windows.Input;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiContract.LibraryStorage;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
@@ -32,7 +34,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 public sealed class ImportReviewViewModel : ViewModelBase
 {
     // What the importer left out, the kinds that need the user's look most first.
-    private static readonly IReadOnlyList<ImportIssueKind> LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
+    private static readonly ImportIssueKind[] LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
 
     private static readonly IReadOnlyDictionary<ImportIssueKind, string> LeftOutKindNames = new Dictionary<ImportIssueKind, string>
     {
@@ -94,11 +96,21 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly FailedUploadService _failedUploadService;
     private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
-    private readonly ModShipChooser _shipChooser;
+    private readonly ModShipOrCharacterChooser _shipOrCharacterChooser;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly UpdateCheckService _updateCheckService;
+    private readonly UploadSizeReader _uploadSizeReader;
+    private readonly LibraryStorageClient _libraryStorageClient;
+    private readonly DiskSpaceRules _diskSpaceRules;
     private readonly IErrorReporter _errorReporter;
+    // What uploading each mod sends, read once per mod and per choice of keeping its unused files.
+    private readonly Dictionary<(ProposedMod Mod, bool KeepsUnusedFiles), long> _uploadSizes = [];
+    // The space on the mod server's disk as last read, or null before the first read or when it could not be read.
+    private DiskSpaceInfo? _diskSpace;
+    private int _readyCount;
+    private string _uploadSpaceText = string.Empty;
+    private bool _isUploadSpaceShort;
     // The mod server the review was shown for, or null when it was not connected: the upload goes there.
     private DiscoveredApi? _api;
     // Whether the review's mods are on their way, so a second click does not send them again.
@@ -124,7 +136,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private string _searchText = string.Empty;
     private string _resultSummary = string.Empty;
     private string _emptyText = string.Empty;
-    private bool _hasNoShownMods;
     private ReviewedModItem? _selectedMod;
     private ImageSource? _largePreview;
     private bool _isLargePreviewShown;
@@ -194,12 +205,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         get => _emptyText;
         private set => SetProperty(ref _emptyText, value);
-    }
-
-    public bool HasNoShownMods
-    {
-        get => _hasNoShownMods;
-        private set => SetProperty(ref _hasNoShownMods, value);
     }
 
     public bool IsReadyShown => _shownStates.Contains(ModReviewState.Ready);
@@ -347,7 +352,30 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether some mods are ready, the review was shown while connected to the mod server, and the upload has not started yet.
+    /// The storage space the ready mods need on the mod server and its disk's free space: "Requires 3.4 GB · 120 GB free on mod server", or that they do not fit.
+    /// </summary>
+    public string UploadSpaceText
+    {
+        get => _uploadSpaceText;
+        private set => SetProperty(ref _uploadSpaceText, value);
+    }
+
+    /// <summary>
+    /// Whether the ready mods do not fit on the mod server's disk with the space kept free (<see cref="DiskSpaceRules.HasRoomFor"/>), which stops the upload.
+    /// </summary>
+    public bool IsUploadSpaceShort
+    {
+        get => _isUploadSpaceShort;
+        private set => SetProperty(ref _isUploadSpaceShort, value);
+    }
+
+    /// <summary>
+    /// Read the space on the mod server's disk again, every few seconds while the review shows.
+    /// </summary>
+    public ICommand ReadDiskSpaceCommand { get; }
+
+    /// <summary>
+    /// Whether some mods are ready and fit on the mod server's disk, the review was shown while connected to the mod server, and the upload has not started yet.
     /// </summary>
     public bool CanUpload
     {
@@ -470,7 +498,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     /// <summary>
     /// Read the ships again when the mod server has another version of them, for when a ship is about to be chosen; the mods show them once read.
     /// </summary>
-    public ICommand CheckShipListCommand { get; }
+    public ICommand CheckShipAndCharacterListsCommand { get; }
 
     public ImportReviewViewModel(
         INavigationService navigationService,
@@ -488,10 +516,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
         FailedUploadService failedUploadService,
         ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
-        ModShipChooser shipChooser,
+        ModShipOrCharacterChooser shipOrCharacterChooser,
         ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
         UpdateCheckService updateCheckService,
+        UploadSizeReader uploadSizeReader,
+        LibraryStorageClient libraryStorageClient,
+        DiskSpaceRules diskSpaceRules,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -512,10 +543,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _failedUploadService = failedUploadService;
         _shipAndCharacterService = shipAndCharacterService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
-        _shipChooser = shipChooser;
+        _shipOrCharacterChooser = shipOrCharacterChooser;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
         _updateCheckService = updateCheckService;
+        _uploadSizeReader = uploadSizeReader;
+        _libraryStorageClient = libraryStorageClient;
+        _diskSpaceRules = diskSpaceRules;
         _errorReporter = errorReporter;
 
         SelectModCommand = CreateCommand<ReviewedModItem>(DisplayableText.Actions.ImportReview.ShowProposedMod, SelectMod);
@@ -529,7 +563,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CreateThumbnailsCommand = CreateCommand<uint>(DisplayableText.Actions.ImportReview.CreateThumbnails, _pictureCreator.StartThumbnails);
         ShowLargePreviewCommand = CreateCommand(DisplayableText.Actions.ImportReview.ShowLargePreview, ShowLargePreview);
         CloseLargePreviewCommand = CreateCommand(DisplayableText.Actions.ImportReview.CloseLargePreview, () => IsLargePreviewShown = false);
-        CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, _fetchableResourceVersionService.CheckAsync);
+        ReadDiskSpaceCommand = CreateAsyncCommand(DisplayableText.Actions.ImportReview.ReadDiskSpace, ReadDiskSpaceAsync);
+        CheckShipAndCharacterListsCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipAndCharacterLists, _fetchableResourceVersionService.CheckAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
@@ -636,6 +671,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         DiscoveredApi? api = _discovery.Api;
         _api = api;
+        _diskSpace = null;
+        _uploadSizes.Clear();
         CheckMods();
         if (api is null)
             TakenNamesNote = DisplayableText.Import.NotConnected;
@@ -771,7 +808,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
             select issue;
 
         _mods = mods;
-        ShowLeftOutIssues([.. keptIssueQuery, .. _leftOutFileFinder.FindLeftOutIssues(plan)]);
+        ImportIssue[] leftOutIssues = [.. keptIssueQuery, .. _leftOutFileFinder.FindLeftOutIssues(plan)];
+        ShowLeftOutIssues(leftOutIssues);
         _pictureCreator.Add(newMods);
         ShowPreviewProgress();
         CheckMods();
@@ -801,7 +839,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ReviewedModItem mod in _mods)
-            mod.ShowShips(change.Index);
+            mod.ShowShipsAndCharacters(change.Index);
 
         ApplyFilters();
     }
@@ -809,7 +847,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void ShowEveryState()
     {
         _shownStates.Clear();
-        _shownStates.UnionWith([ModReviewState.Ready, ModReviewState.ToCheck, ModReviewState.Invalid, ModReviewState.Excluded]);
+        _shownStates.UnionWith(new ModReviewState[] { ModReviewState.Ready, ModReviewState.ToCheck, ModReviewState.Invalid, ModReviewState.Excluded });
         OnShownStatesChanged();
     }
 
@@ -855,7 +893,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         ResultSummary = matches.Count == _mods.Count ? DisplayableText.ModList.ModCount(_mods.Count) : DisplayableText.ModList.MatchCount(matches.Count, _mods.Count);
         EmptyText = _mods.Count == 0 ? DisplayableText.Import.NoMods : DisplayableText.ModList.NoMatches;
-        HasNoShownMods = matches.Count == 0;
     }
 
     private async Task CancelAsync()
@@ -936,7 +973,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             leftOutFiles,
             files.LeftOutFileKeepers,
             _shipAndCharacterService.Index,
-            _shipChooser,
+            _shipOrCharacterChooser,
             _shipOrCharacterNameFormatter,
             _categoryNamer,
             _errorReporter,
@@ -993,16 +1030,28 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ExcludedText = DisplayableText.Import.ExcludedCount(stateCounts.GetValueOrDefault(ModReviewState.Excluded));
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
         UploadText = DisplayableText.Import.Upload(readyCount);
-        CanUpload = readyCount > 0 && _api is not null && !_isUploadStarted && !_pictureCreator.IsCreatingPreviews && !IsReimporting;
+        _readyCount = readyCount;
+        ShowUploadSpace();
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
         ApplyFilters();
     }
 
     // Only the mods that are ready go; the rest stay behind with the review.
+    // The disk's space is read once more first: it may have run out since the last read.
     private async Task UploadAsync()
     {
         DiscoveredApi? api = _api;
         if (!CanUpload || api is null)
+            return;
+
+        await ReadDiskSpaceAsync();
+        if (IsUploadSpaceShort)
+        {
+            await _dialogService.AlertAsync(DisplayableText.Import.UploadSpaceShortTitle, UploadSpaceText, DisplayableText.Common.Ok);
+            return;
+        }
+
+        if (!CanUpload)
             return;
 
         IEnumerable<ReviewedMod> readyModQuery =
@@ -1016,6 +1065,66 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CanUpload = false;
         StartUpload(api, readyMods);
         await _navigationService.PopAsync();
+    }
+
+    private async Task ReadDiskSpaceAsync()
+    {
+        DiscoveredApi? api = _api;
+        if (api is null)
+            return;
+
+        try
+        {
+            _diskSpace = await _libraryStorageClient.GetDiskSpaceAsync(api, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+        {
+            // Not known: the line only says what the mods need, and the upload is not stopped.
+            _diskSpace = null;
+        }
+
+        ShowUploadSpace();
+    }
+
+    // What the ready mods need, against the disk's space as last read; a mod whose files cannot be read counts for nothing, as its upload fails on its own.
+    private void ShowUploadSpace()
+    {
+        IEnumerable<long> sizeQuery =
+            from mod in _mods
+            where mod.State == ModReviewState.Ready
+            select GetUploadSize(mod.Mod);
+
+        long neededBytes = sizeQuery.Sum();
+        bool fits = _diskSpace is null || _diskSpaceRules.HasRoomFor(neededBytes, _diskSpace);
+
+        UploadSpaceText = (_readyCount, _diskSpace) switch
+        {
+            (0, _) => string.Empty,
+            (_, { FreeBytes: long freeBytes }) when !fits => DisplayableText.Import.UploadSpaceShort(neededBytes, DiskSpaceRules.KeptFreeBytes, freeBytes),
+            (_, { FreeBytes: long freeBytes }) => DisplayableText.Import.UploadSpace(neededBytes, freeBytes),
+            _ => DisplayableText.Import.UploadSpaceNeeded(neededBytes)
+        };
+        IsUploadSpaceShort = !fits;
+        CanUpload = _readyCount > 0 && fits && _api is not null && !_isUploadStarted && !_pictureCreator.IsCreatingPreviews && !IsReimporting;
+    }
+
+    private long GetUploadSize(ReviewedMod mod)
+    {
+        (ProposedMod, bool) key = (mod.ProposedMod, mod.KeepsUnusedFiles);
+        if (_uploadSizes.TryGetValue(key, out long size))
+            return size;
+
+        try
+        {
+            size = _uploadSizeReader.ReadSize(mod);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            size = 0;
+        }
+
+        _uploadSizes[key] = size;
+        return size;
     }
 
     // The upload runs on in the background while the app is used; how it ends is published (ModsUploaded).

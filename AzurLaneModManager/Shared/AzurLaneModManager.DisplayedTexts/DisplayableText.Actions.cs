@@ -78,10 +78,10 @@ public static partial class DisplayableText
             public const string RemoveUnusedFile = "Remove additional file";
             public const string ChoosePreview = "Choose preview";
             public const string RemovePreview = "Remove preview";
-            public const string ChooseShip = "Choose ship";
-            public const string RemoveShip = "Remove ship";
-            public const string ChooseFirstShipFound = "Choose first ship found";
-            public const string CheckShipList = "Check mod server's ship list";
+            public const string ChooseShipOrCharacter = "Choose ship or character";
+            public const string RemoveShipOrCharacter = "Remove ship or character";
+            public const string ChooseFirstShipOrCharacterFound = "Choose first ship or character found";
+            public const string CheckShipAndCharacterLists = "Check mod server's ship and character lists";
             public const string OpenModDirectory = "Open mod directory";
         }
 
@@ -123,6 +123,7 @@ public static partial class DisplayableText
         {
             public const string ShowProposedMod = "Show proposed mod";
             public const string ShowLeftOut = "Show left-out files";
+            public const string ReadDiskSpace = "Read mod server's disk space";
             public const string FilterProposedMods = "Filter proposed mods";
             public const string OpenSourceDirectory = "Open source directory";
             public const string ImportDirectoryAgain = "Import directory again";
@@ -137,6 +138,7 @@ public static partial class DisplayableText
         public static class LibraryMaintenance
         {
             public const string ReadLeftovers = "Read leftover directories";
+            public const string ReadStorage = "Read library storage";
             public const string DeleteLeftovers = "Delete leftover directories";
             public const string GoBack = "Leave library maintenance";
         }

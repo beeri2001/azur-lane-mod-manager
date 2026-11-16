@@ -1,4 +1,7 @@
 using System.Security.Cryptography;
+using AzurLaneModManager.ApiContract.LibraryStorage;
+using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 
@@ -419,6 +422,33 @@ public sealed class ModLibraryStorage
             throw new InvalidOperationException($"'{staleDirectory.FullPath}' is not a directory directly inside the mod library.");
 
         Directory.Delete(staleDirectory.FullPath, recursive: true);
+    }
+
+    /// <summary>
+    /// The size of every file in the library: the mods with their previews and edits, the drafts, and the stale directories.
+    /// It reads the length of each file, so it takes longer the bigger the library is.
+    /// </summary>
+    /// <exception cref="IOException">A directory in the library could not be read.</exception>
+    /// <exception cref="UnauthorizedAccessException">A directory in the library may not be read.</exception>
+    public long MeasureLibraryBytes() =>
+        new DirectoryInfo(_libraryDirectory).EnumerateFiles("*", SearchOption.AllDirectories).Sum(file => file.Length);
+
+    /// <summary>
+    /// The free and the total space on the disk that holds the library, or neither when that cannot be read (on Windows, a library on a network share).
+    /// The library's own path is given, not its root: on Linux that finds the disk mounted where the library is, which need not be the one at "/".
+    /// </summary>
+    public DiskSpaceInfo MeasureDiskSpace()
+    {
+        try
+        {
+            DriveInfo drive = new DriveInfo(_libraryDirectory);
+
+            return new DiskSpaceInfo { FreeBytes = drive.AvailableFreeSpace, TotalBytes = drive.TotalSize };
+        }
+        catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            return new DiskSpaceInfo();
+        }
     }
 
     // The newest write to the directory itself or to anything inside it.

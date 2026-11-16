@@ -1,9 +1,10 @@
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
+using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
-using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 
@@ -50,7 +51,7 @@ public sealed class EditedModDetailsTests
 
         details.ShipOrCharacterIds = [TestShips.Takao, TestShips.Belfast];
 
-        Assert.Equal([ModDetailsField.Ships], details.FindChanges());
+        Assert.Equal([ModDetailsField.ShipsOrCharacters], details.FindChanges());
         Assert.Equal([TestShips.Takao, TestShips.Belfast], details.ToEditStart().ShipOrCharacterIds);
     }
 

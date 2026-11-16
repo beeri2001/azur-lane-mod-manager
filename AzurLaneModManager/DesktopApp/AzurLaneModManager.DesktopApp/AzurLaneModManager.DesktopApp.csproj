@@ -16,10 +16,10 @@
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModExport\AzurLaneModManager.DesktopApp.ModExport.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModUpload\AzurLaneModManager.DesktopApp.ModUpload.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads.Data\AzurLaneModManager.DesktopApp.Uploads.Data.csproj" />
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- The suite's icon, shared with the phone's app: the window's, the taskbar's and the program file's. -->
@@ -32,7 +32,7 @@
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>
   <PropertyGroup>
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     <OutputType>WinExe</OutputType>
     <RootNamespace>AzurLaneModManager.DesktopApp</RootNamespace>
     <UseMaui>true</UseMaui>

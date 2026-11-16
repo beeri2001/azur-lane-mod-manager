@@ -1,3 +1,5 @@
+using AzurLaneModManager.Ships.Skins;
+
 namespace AzurLaneModManager.Ships.Tests;
 
 public sealed class ShipIndexTests
@@ -52,31 +54,8 @@ public sealed class ShipIndexTests
     }
 
     [Fact]
-    public void SearchesTheEnglishAndTheJapaneseNames()
-    {
-        Assert.Equal(new[] { 30311 }, Search("takao"));
-        Assert.Equal(new[] { 30311 }, Search("高雄"));
-        Assert.Equal(new[] { 99901 }, Search("大和"));
-    }
-
-    [Fact]
-    public void SearchIgnoresCaseAndWordOrder() =>
-        Assert.Equal(new[] { 30701 }, Search("cv AMAGI"));
-
-    [Fact]
-    public void PutsTheShipsWhoseNameStartsWithTheSearchFirst() =>
-        Assert.Equal(new[] { 30501, 10501 }, Search("na"));
-
-    [Fact]
-    public void AnEmptySearchFindsEveryShipById() =>
-        Assert.Equal(new[] { 10501, 30311, 30501, 30701, 40123, 99901 }, Search(" "));
-
-    [Fact]
     public void KeepsTheShipsInTheOrderOfTheirIds() =>
         Assert.Equal(new[] { 10501, 30311, 30501, 30701, 40123, 99901 }, _index.Ships.Select(ship => ship.Id));
-
-    private int[] Search(string text) =>
-        _index.Search(text).Select(ship => ship.Id).ToArray();
 
     private static Ship BuildShip(int id, string? englishName, string japaneseName, params string[] paintingKeys)
     {

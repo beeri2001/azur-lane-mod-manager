@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <!-- The Api's data goes into %LocalAppData%\AzurLaneModManager\Api\Data by default (AppStorageSettings). -->
     <Company>AzurLaneModManager</Company>
     <Product>Api</Product>

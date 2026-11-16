@@ -1,5 +1,8 @@
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Addresses;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
@@ -9,6 +12,7 @@ using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
@@ -35,12 +39,14 @@ using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Mods.Validation;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Progress.Ui.ViewModels;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Settings;
@@ -53,7 +59,7 @@ using AzurLaneModManager.Ui.ViewModels;
 using AzurLaneModManager.Updates;
 using AzurLaneModManager.WindowsStartup;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Maui.Controls.Handlers.Items;
+using Microsoft.Maui.Controls.Handlers.Items2;
 using Microsoft.Maui.Handlers;
 
 namespace AzurLaneModManager.DesktopApp;
@@ -140,6 +146,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShipCatalogClient>();
         builder.Services.AddSingleton<CharacterCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
+        builder.Services.AddSingleton<LibraryStorageClient>();
+        builder.Services.AddSingleton<DiskSpaceRules>();
+        builder.Services.AddSingleton<UploadSizeReader>();
+        builder.Services.AddSingleton<ModServerStorage>();
         builder.Services.AddSingleton<ModDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<CharacterService>();
@@ -151,12 +161,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<EditedModFileAdder>();
         builder.Services.AddFailedUploadStore(storageLocations.FailedUploadsDatabasePath);
 
-        builder.Services.AddSingleton<IStartupWork, ModServerSearch>();
-        builder.Services.AddSingleton<IStartupWork, FailedUploadDatabasePreparation>();
-        builder.Services.AddSingleton<IStartupWork, CreatedPreviewCleanup>();
-        builder.Services.AddSingleton<IStartupWork, ShipCatalogLoading>();
-        builder.Services.AddSingleton<IStartupWork, CharacterCatalogLoading>();
-        builder.Services.AddSingleton<IStartupWork, ErrorLogCleanup>();
+        builder.Services.AddSingleton<IStartupJob, FindModServer>();
+        builder.Services.AddSingleton<IStartupJob, PrepareFailedUploadDatabase>();
+        builder.Services.AddSingleton<IStartupJob, CleanUpCreatedPreviews>();
+        builder.Services.AddSingleton<IStartupJob, FetchAndLoadShipCatalog>();
+        builder.Services.AddSingleton<IStartupJob, FetchAndLoadCharacterCatalog>();
+        builder.Services.AddSingleton<IStartupJob, CleanUpErrorLog>();
 
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
@@ -173,7 +183,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ModMetadataValidator>();
-        builder.Services.AddSingleton<ModShipChooser>();
+        builder.Services.AddSingleton<ModShipOrCharacterChooser>();
         builder.Services.AddSingleton<BundleNameParser>();
         builder.Services.AddSingleton<ModCategoryClassifier>();
         builder.Services.AddSingleton<PaintingGroupFinder>();
@@ -238,10 +248,7 @@ public static class MauiProgram
         // Windows scrolls only with the wheel and the scroll bars; the mouse drags the pages and lists as well.
         MouseDragScroller mouseDragScroller = new MouseDragScroller();
         ScrollViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
-        CollectionViewHandler.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
-        // Windows reads a list's items as the type that wraps them; they are read by their names instead.
-        ListItemNamer listItemNamer = new ListItemNamer();
-        CollectionViewHandler.Mapper.AppendToMapping(nameof(ListItemNamer), (handler, view) => listItemNamer.Enable(handler.PlatformView));
+        CollectionViewHandler2.Mapper.AppendToMapping(nameof(MouseDragScroller), (handler, view) => mouseDragScroller.Enable(handler.PlatformView));
         // The app's own gestures (a click that knows Ctrl and Shift, a long press), for any view that has them.
         GestureListener gestureListener = new GestureListener();
         ViewHandler.ViewMapper.AppendToMapping(nameof(GestureListener), (handler, view) => gestureListener.Enable(view, handler.PlatformView));

@@ -1,4 +1,5 @@
 using System.Text;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.FetchableResources.Reading;
 
 namespace AzurLaneModManager.Characters.Tests;

@@ -21,7 +21,7 @@ shape, the app-specific project wires it to real storage.
 
 **Built 2026-09-25:** the models are in `AzurLaneModManager.Mods` (`Mod`, `ModFile`, `ModInstallState`,
 `ModInstallStatus`; in Core until 2026-10-07). The phone's persistence is its own
-project, `AzurLaneModManager.Mods.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
+project, `AzurLaneModManager.Mods.Data` (plain `net11.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
 Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-09-26) `ModDraftStore` those of the drafts;
 both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
 root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases
@@ -84,7 +84,7 @@ A single importable mod, made of one or more target files.
 - `PreviewPlacement` (`ModPreviewPlacement`) - how the preview is placed: the card's centre point and zoom, and the
   details page's zoom (see "Preview image" below). Stored as columns of the mod's own row.
 - `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
-  `"skin"`, `"character-painting"` (a painting of a character that is no ship, such as TB, Navi or the Explorer; its
+  `"skin"`, `"character-painting"` (a painting of a character that is not a ship, such as TB, Navi or the Explorer; its
   files go where a skin's go; `"story-painting"` until 2026-11-15), `"loading-screen"` or `"login-screen"`. Purely for
   UI grouping/filtering; has no bearing on where a file gets written.
 - `SubCategory` (optional, free-form string) - narrows the category; for skins and character paintings it is how the
@@ -186,7 +186,7 @@ Built 2026-10-23 (`AzurLaneModManager.Ships`, see [api.md](api.md), "Ship catalo
   Spine painting on a skin the game gives no features, see `FetchableResources/ships.json.shape.md`). The default look is a skin too, and so is a retrofit: whether a ship has a retrofit is whether it has a skin of that
   kind.
 
-The game's characters that are no ships (TB, Navi, the Explorer) are reference data of their own since 2026-11-15
+The game's characters that are not ships (TB, Navi, the Explorer) are reference data of their own since 2026-11-15
 (`AzurLaneModManager.Characters`, see [api.md](api.md), "Character catalog"): `Character` (the game's group of its
 outfits as its id, names, `MainPaintingKey`), its `CharacterPainting`s (the paintings the game links to it) and its
 `CharacterOutfit`s (bought like a ship's skins).

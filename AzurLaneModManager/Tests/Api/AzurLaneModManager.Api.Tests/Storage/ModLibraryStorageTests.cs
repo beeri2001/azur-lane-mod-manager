@@ -1,5 +1,6 @@
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
+using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Tests.Support;

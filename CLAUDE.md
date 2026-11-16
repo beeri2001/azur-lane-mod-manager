@@ -7,9 +7,9 @@ session works on a task.
 
 - All code is in `AzurLaneModManager/`, next to the solution `AzurLaneModManager.sln`; the project paths below are
   inside it. `Planning/`, `Scripts/` and the docs stay in the repository root.
-- `Shared/*` (the projects both apps or the Api use) and `Api/AzurLaneModManager.Api`: plain `net10.0`, except
+- `Shared/*` (the projects both apps or the Api use) and `Api/AzurLaneModManager.Api`: plain `net11.0`, except
   `Shared/AzurLaneModManager.Ui`, the MAUI code both apps share (Android and Windows).
-- `MobileApp/*`: `net10.0-android` (MAUI). Needs the Android SDK and a JDK.
+- `MobileApp/*`: `net11.0-android` (MAUI). Needs the Android SDK and a JDK.
 - `DesktopApp/*`: the desktop client.
 - `Planning/`: design docs; `Planning/Backlog/` holds one file per backlog item with a `README.md` index;
   `Planning/Tasks/` holds the technical plans worked out for larger tasks.

@@ -1,18 +1,13 @@
-using System.Globalization;
+using AzurLaneModManager.Ships.Skins;
 
 namespace AzurLaneModManager.Ships;
 
 /// <summary>
-/// One version of the game's ships, to look them up: a ship by its id, a skin by its painting key (and through it its ship), and ships by name.
+/// One version of the game's ships, to look them up: a ship by its id, a skin by its painting key (and through it its ship).
 /// It never changes; a new version of the ships is a new index.
 /// </summary>
 public sealed class ShipIndex
 {
-    // Case, accents, kana type and full or half width do not matter, as a user types a name.
-    private const CompareOptions ForgivingComparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth;
-
-    private static readonly CompareInfo Comparer = CultureInfo.InvariantCulture.CompareInfo;
-
     private readonly Dictionary<int, Ship> _shipsById;
     private readonly Dictionary<string, ShipSkin> _skinsByPaintingKey;
 
@@ -70,27 +65,4 @@ public sealed class ShipIndex
     /// </summary>
     public ShipSkin FindMainSkin(ShipSkin skin) =>
         skin.MainPaintingKey is null ? skin : FindSkin(skin.MainPaintingKey) ?? skin;
-
-    /// <summary>
-    /// The ships whose English or Japanese name contains every word of <paramref name="text"/>, in any order, with case, accents, kana type and width ignored: first
-    ///  those with a name that starts with the whole text, then the others, each by id.
-    /// An empty text finds every ship.
-    /// </summary>
-    public IReadOnlyList<Ship> Search(string text)
-    {
-        string trimmedText = text.Trim();
-        string[] words = trimmedText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        IEnumerable<Ship> query =
-            from ship in Ships
-            let names = GetNames(ship)
-            where words.All(word => names.Any(name => Comparer.IndexOf(name, word, ForgivingComparison) >= 0))
-            orderby names.Any(name => Comparer.IsPrefix(name, trimmedText, ForgivingComparison)) descending, ship.Id
-            select ship;
-
-        return query.ToList();
-    }
-
-    private static string[] GetNames(Ship ship) =>
-        new[] { ship.EnglishName, ship.JapaneseName }.OfType<string>().ToArray();
 }

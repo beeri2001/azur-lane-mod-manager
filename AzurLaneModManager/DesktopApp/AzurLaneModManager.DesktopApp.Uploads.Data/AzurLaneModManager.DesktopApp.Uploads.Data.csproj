@@ -3,14 +3,14 @@
   <!-- The failed uploads' database on this PC, as Mods.Data is the catalog's: the models of DesktopApp.Uploads mapped to
        SQLite tables. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <!-- Only for "dotnet ef migrations add" (see FailedUploadDesignTimeDbContextFactory); it never reaches the apps. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

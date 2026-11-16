@@ -1,3 +1,5 @@
+using AzurLaneModManager.Progress.Snapshots;
+
 namespace AzurLaneModManager.Progress.Ui;
 
 /// <summary>

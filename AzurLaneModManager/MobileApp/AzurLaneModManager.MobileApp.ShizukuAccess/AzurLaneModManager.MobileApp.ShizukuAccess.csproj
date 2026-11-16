@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-android</TargetFramework>
+    <TargetFramework>net11.0-android</TargetFramework>
     <SupportedOSPlatformVersion>32.0</SupportedOSPlatformVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -14,7 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
-    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.110" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="11.0.10" />
   </ItemGroup>
 
   <!-- Shizuku 13.1.5 from Maven Central (dev.rikka.shizuku). See Libs/README.md for sources and checksums.

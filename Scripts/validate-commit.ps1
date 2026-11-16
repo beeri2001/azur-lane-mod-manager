@@ -159,9 +159,11 @@ try {
         $skipProblems = @(Find-UnexplainedSkips $worktreePath)
 
         Write-Host "Running tests..."
-        # global.json runs dotnet test on Microsoft.Testing.Platform, which takes the solution as --solution. The
-        # build above already built everything, so the tests run without building again.
-        dotnet test --solution $solution -c Debug --no-build
+        # global.json runs dotnet test on Microsoft.Testing.Platform. It runs the test assemblies the build above made,
+        # not the solution (--solution): the .NET 11.0.100 SDK then asks the Android app for a device to run on, and
+        # stops when it finds more than one emulator, although the app has no tests.
+        $codeRoot = Join-Path $worktreePath "AzurLaneModManager"
+        dotnet test --root-directory $codeRoot --test-modules "Tests/**/bin/Debug/*/AzurLaneModManager.*.Tests.dll"
         $testsSucceeded = ($LASTEXITCODE -eq 0)
     }
 }

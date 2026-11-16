@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests.FetchableResources;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources.Tests.Support;
 

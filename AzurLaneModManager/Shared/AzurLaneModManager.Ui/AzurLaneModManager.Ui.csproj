@@ -7,7 +7,7 @@
     <ProjectReference Include="..\AzurLaneModManager.Ui.Animations\AzurLaneModManager.Ui.Animations.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.ShipsAndCharacters\AzurLaneModManager.ShipsAndCharacters.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.Updates\AzurLaneModManager.Updates.csproj" />
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
   </ItemGroup>
   <!-- The Lucide icon font, embedded so both apps load it from this project (see AppIcons.Register). -->
   <ItemGroup>
@@ -20,10 +20,10 @@
   </ItemGroup>
   <!-- The MAUI code both apps share (theme, navigation, dialogs), so it builds for the phone and for Windows. -->
   <PropertyGroup>
-    <TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>net11.0-android;net11.0-windows10.0.19041.0</TargetFrameworks>
     <RootNamespace>AzurLaneModManager.Ui</RootNamespace>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 </Project>

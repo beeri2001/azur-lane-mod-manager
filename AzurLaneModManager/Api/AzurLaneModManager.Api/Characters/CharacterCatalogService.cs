@@ -1,13 +1,13 @@
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.FetchableResources.Reading;
-using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
 
 namespace AzurLaneModManager.Api.Characters;
 
 /// <summary>
-/// The characters that are no ships the Api serves, from its character catalog, which holds the last character data fetched: the fetchable resource
+/// The characters that are not ships the Api serves, from its character catalog, which holds the last character data fetched: the fetchable resource
 ///  "characters.json".
 /// While the data cannot be fetched the catalog keeps what it holds; before the first fetch it is empty.
 /// </summary>

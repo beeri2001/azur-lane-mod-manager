@@ -2,7 +2,7 @@ using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.Progress.Ui;
+using AzurLaneModManager.Progress.Ui.Views;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.DesktopApp;
@@ -33,12 +33,12 @@ public class App : Application
     }
 
     /// <summary>
-    /// Runs the work registered to start with the app in the background, each piece on its own, while the window shows.
+    /// Runs the jobs registered to start with the app in the background, each on its own, while the window shows.
     /// </summary>
     protected override void OnStart()
     {
-        foreach (IStartupWork work in _services.GetServices<IStartupWork>())
-            Task.Run(() => RunAsync(work));
+        foreach (IStartupJob job in _services.GetServices<IStartupJob>())
+            Task.Run(() => RunAsync(job));
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
@@ -60,15 +60,15 @@ public class App : Application
         };
     }
 
-    private async Task RunAsync(IStartupWork work)
+    private async Task RunAsync(IStartupJob job)
     {
         try
         {
-            await work.RunAsync();
+            await job.RunAsync();
         }
         catch (Exception exception)
         {
-            _errorReporter.Report(exception, work.Description);
+            _errorReporter.Report(exception, job.Description);
         }
     }
 }

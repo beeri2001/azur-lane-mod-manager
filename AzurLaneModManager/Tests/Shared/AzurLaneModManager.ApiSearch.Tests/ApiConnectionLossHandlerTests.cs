@@ -1,5 +1,7 @@
 using System.Net;
 using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiSearch.Connection;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.ApiSearch.Tests;

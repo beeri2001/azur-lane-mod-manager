@@ -1,6 +1,6 @@
+using AzurLaneModManager.Progress.Ui.Views;
 using Microsoft.Maui.Platform;
 using AzurLaneModManager.MobileApp.Pages;
-using AzurLaneModManager.Progress.Ui;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.MobileApp;

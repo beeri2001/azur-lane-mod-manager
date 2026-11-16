@@ -55,17 +55,17 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
         scrollViewer.UseSystemFocusVisuals = false;
     }
 
-    // A ship chosen with the keyboard takes its button away, and Windows would move the focus on to the next control (the description); it goes back to the search,
-    //  for the next ship.
-    private void OnShipChoiceClicked(object? sender, EventArgs eventArgs) =>
-        ShipSearchEntry.Focus();
+    // A ship or character chosen with the keyboard takes its button away, and Windows would move the focus on to the next control (the description); it goes back
+    //  to the search, for the next one.
+    private void OnShipOrCharacterChoiceClicked(object? sender, EventArgs eventArgs) =>
+        ShipOrCharacterSearchEntry.Focus();
 
-    // A ship is about to be chosen, so the ships are read again when the mod server has another version of them.
-    private void OnShipSearchFocused(object? sender, FocusEventArgs eventArgs) =>
-        _viewModel.CheckShipListCommand.Execute(null);
+    // A ship or character is about to be chosen, so the ships and characters are read again when the mod server has another version of them.
+    private void OnShipOrCharacterSearchFocused(object? sender, FocusEventArgs eventArgs) =>
+        _viewModel.CheckShipAndCharacterListsCommand.Execute(null);
 
     // Windows outlines a button that has the focus twice, in two colours; on this always dark page only the light one shows well, so it is the only one.
-    private void OnShipChoiceHandlerChanged(object? sender, EventArgs eventArgs)
+    private void OnShipOrCharacterChoiceHandlerChanged(object? sender, EventArgs eventArgs)
     {
         if (sender is not Button button || button.Handler?.PlatformView is not Microsoft.UI.Xaml.Controls.Button nativeButton)
             return;

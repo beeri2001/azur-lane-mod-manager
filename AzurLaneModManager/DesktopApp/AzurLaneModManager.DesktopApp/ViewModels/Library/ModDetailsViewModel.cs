@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.Mods;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ModEditing;
@@ -9,7 +9,7 @@ using AzurLaneModManager.DesktopApp.ModEditing.Details;
 using AzurLaneModManager.DesktopApp.ModEditing.Events;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DesktopApp.Services;
-using AzurLaneModManager.DesktopApp.ViewModels.Ships;
+using AzurLaneModManager.DesktopApp.ViewModels.ShipsAndCharacters;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
@@ -54,7 +54,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private static readonly IReadOnlyDictionary<ModDetailsField, string> FieldNames = new Dictionary<ModDetailsField, string>
     {
         [ModDetailsField.Name] = DisplayableText.ModEditing.FieldName,
-        [ModDetailsField.Ships] = DisplayableText.ModEditing.FieldShips,
+        [ModDetailsField.ShipsOrCharacters] = DisplayableText.ModEditing.FieldShipsOrCharacters,
         [ModDetailsField.Category] = DisplayableText.ModEditing.FieldCategory,
         [ModDetailsField.SubCategory] = DisplayableText.ModEditing.FieldSubCategory,
         [ModDetailsField.Description] = DisplayableText.ModEditing.FieldDescription,
@@ -161,7 +161,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// <summary>
     /// The mod's ships, as the page's copy has them.
     /// </summary>
-    public ShipPicker Ships { get; }
+    public ShipOrCharacterPicker ShipsAndCharacters { get; }
 
     public string Description
     {
@@ -366,7 +366,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// <summary>
     /// Read the ships again when the mod server has another version of them, for when a ship is about to be chosen; the details show them once read.
     /// </summary>
-    public ICommand CheckShipListCommand { get; }
+    public ICommand CheckShipAndCharacterListsCommand { get; }
 
     /// <summary>
     /// Choose files or a directory's files to add, with Windows' picker.
@@ -406,7 +406,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ModSearch modSearch,
         ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
-        ModShipChooser shipChooser,
+        ModShipOrCharacterChooser shipOrCharacterChooser,
         ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
         ModDetailsPreview preview,
@@ -440,14 +440,14 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _saveAsNewCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.SaveAsNewMod, SaveAsNewAsync, CanSaveAsNew);
         _discardCommand = CreateCommand(DisplayableText.Actions.ModDetails.DiscardChanges, Discard, () => IsEditable);
         _deleteCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.Delete, DeleteAsync, () => IsEditable);
-        CheckShipListCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipList, fetchableResourceVersionService.CheckAsync);
+        CheckShipAndCharacterListsCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipAndCharacterLists, fetchableResourceVersionService.CheckAsync);
         ChooseNewFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseFilesToAdd, ChooseNewFilesAsync);
         RemoveFileCommand = CreateCommand<GameFileRow>(DisplayableText.Actions.ModDetails.RemoveFile, RemoveFile);
         ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
         RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>(DisplayableText.Actions.ModDetails.RemoveUnusedFile, RemoveUnusedFile);
         OpenModDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.OpenModDirectory, OpenModDirectoryAsync);
-        Ships =new ShipPicker(shipChooser, shipOrCharacterNameFormatter, shipAndCharacterService.Index, errorReporter);
-        Ships.Changed += OnShipsChosen;
+        ShipsAndCharacters = new ShipOrCharacterPicker(shipOrCharacterChooser, shipOrCharacterNameFormatter, shipAndCharacterService.Index, errorReporter);
+        ShipsAndCharacters.Changed += OnShipsOrCharactersChosen;
         Preview.Changed += OnPreviewChanged;
 
         // The view model lives as long as the app, so the subscriptions are never removed.
@@ -520,7 +520,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
 
         if (_fileAdder.AddFiles(details, readings, _shipAndCharacterService.Index))
-            Ships.Show(details.ShipOrCharacterIds, details.Category);
+            ShipsAndCharacters.Show(details.ShipOrCharacterIds, details.Category);
 
         ShowKind();
         ShowFiles();
@@ -568,7 +568,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowDetails()
     {
         OnPropertyChanged(nameof(Name));
-        Ships.Show(_details?.ShipOrCharacterIds ?? [], _details?.Category ?? string.Empty);
+        ShipsAndCharacters.Show(_details?.ShipOrCharacterIds ?? [], _details?.Category ?? string.Empty);
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(Authors));
         OnPropertyChanged(nameof(Source));
@@ -647,11 +647,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         Card?.Update(Card.Mod, change.Index);
         ShowSummary(_details.Mod);
-        Ships.ShowShips(change.Index);
+        ShipsAndCharacters.ShowShipsAndCharacters(change.Index);
     }
 
-    private void OnShipsChosen(object? sender, EventArgs eventArgs) =>
-        EditDetails(details => details.ShipOrCharacterIds = Ships.ShipOrCharacterIds.ToList());
+    private void OnShipsOrCharactersChosen(object? sender, EventArgs eventArgs) =>
+        EditDetails(details => details.ShipOrCharacterIds = ShipsAndCharacters.ShipOrCharacterIds.ToList());
 
     private void OnPreviewChanged(object? sender, EventArgs eventArgs) =>
         CheckDetails();

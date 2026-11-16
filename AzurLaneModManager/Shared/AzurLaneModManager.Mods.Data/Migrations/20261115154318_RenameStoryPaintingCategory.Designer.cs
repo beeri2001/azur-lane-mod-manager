@@ -106,7 +106,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                     b.ToTable("ModInstallStates");
                 });
 
-            modelBuilder.Entity("AzurLaneModManager.Mods.ModFile", b =>
+            modelBuilder.Entity("AzurLaneModManager.Mods.Files.ModFile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -174,7 +174,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                     b.UseTpcMappingStrategy();
                 });
 
-            modelBuilder.Entity("AzurLaneModManager.Mods.ModUnusedFile", b =>
+            modelBuilder.Entity("AzurLaneModManager.Mods.Files.ModUnusedFile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -312,7 +312,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AzurLaneModManager.Mods.ModFile", b =>
+            modelBuilder.Entity("AzurLaneModManager.Mods.Files.ModFile", b =>
                 {
                     b.HasOne("AzurLaneModManager.Mods.Mod", null)
                         .WithMany("Files")
@@ -321,7 +321,7 @@ namespace AzurLaneModManager.Mods.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AzurLaneModManager.Mods.ModUnusedFile", b =>
+            modelBuilder.Entity("AzurLaneModManager.Mods.Files.ModUnusedFile", b =>
                 {
                     b.HasOne("AzurLaneModManager.Mods.Mod", null)
                         .WithMany("UnusedFiles")

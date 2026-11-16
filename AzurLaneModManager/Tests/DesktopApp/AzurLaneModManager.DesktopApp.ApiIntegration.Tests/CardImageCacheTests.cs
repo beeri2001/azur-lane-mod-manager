@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using AzurLaneModManager.ApiContract;
-using AzurLaneModManager.ApiSearch;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.Mods;
