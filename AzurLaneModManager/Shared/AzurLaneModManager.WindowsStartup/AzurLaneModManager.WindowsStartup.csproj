@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Windows only: the entry is in Windows' registry. The tray program and the desktop app both switch it. -->
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
   </PropertyGroup>
 
 </Project>

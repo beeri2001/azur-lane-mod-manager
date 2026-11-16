@@ -429,7 +429,7 @@ public sealed class ImportViewModel : ViewModelBase
 
         string? path = await _pathPicker.ChooseDirectoryAsync();
         if (path is not null)
-            await ImportAsync([path]);
+            await ImportAsync(new string[] { path });
     }
 
     private async Task ImportChosenFilesAsync()

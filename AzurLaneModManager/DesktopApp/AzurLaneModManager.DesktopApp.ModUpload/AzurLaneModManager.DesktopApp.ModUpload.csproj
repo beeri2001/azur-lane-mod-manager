@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The upload of reviewed mods to the mod server, and what is left of uploads that failed or did not finish, as
-       MobileApp.ModSync is the phone's sync. Plain net10.0, without MAUI, so its tests run against the real Api. -->
+       MobileApp.ModSync is the phone's sync. Plain net11.0, without MAUI, so its tests run against the real Api. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

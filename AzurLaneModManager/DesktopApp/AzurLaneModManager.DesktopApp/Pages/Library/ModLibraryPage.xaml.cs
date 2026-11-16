@@ -40,10 +40,20 @@ public partial class ModLibraryPage : ContentPage
 
         double spacing = CardLayout.HorizontalItemSpacing;
         int columnCount = Math.Max(1, (int)((width + spacing) / (MinimumCardWidth + spacing)));
-        if (columnCount == CardLayout.Span)
-            return;
+        double itemWidth = Math.Floor(width / columnCount) - spacing;
 
         // The change is made after the layout pass that is running, not inside it.
-        Dispatcher.Dispatch(() => CardLayout.Span = columnCount);
+        Dispatcher.Dispatch(() => ShowColumns(columnCount, itemWidth));
+    }
+
+    // On Windows the grid is WinUI's UniformGridLayout, which gives every card the width the first card asks for unless it is given a width.
+    // A card asks for all the width it is offered, so without a width the grid has a single column.
+    // The width given is the one MAUI's handler gives when a CollectionView has a WidthRequest, so that WinUI's two counts of columns agree.
+    // The stretch shares out the width left over, and the handler still sets the number of columns from the Span.
+    private void ShowColumns(int columnCount, double itemWidth)
+    {
+        CardLayout.Span = columnCount;
+        if (CardList.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ItemsView itemsView && itemsView.Layout is Microsoft.UI.Xaml.Controls.UniformGridLayout gridLayout)
+            gridLayout.MinItemWidth = itemWidth;
     }
 }

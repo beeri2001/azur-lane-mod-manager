@@ -19,7 +19,10 @@ What a release has to change anyway (see [../desktop-app.md](../desktop-app.md))
 
 - the publish also takes the developer's `appsettings.Local.json` and `appsettings.Development.json` along, into `Api\`;
   a release must leave them out;
-- the tray program is always framework-dependent, so a self-contained app would still need .NET installed for the tray.
+- the tray program is always framework-dependent, so a self-contained app would still need .NET installed for the tray;
+- an update must replace the app's directory, not copy the new files over the old ones: after the move to .NET 11
+  (2026-11-16), a publish over a .NET 10 publish left old files behind, and every database route of the mod server
+  failed until the directory was published again from empty.
 
 ## Open points
 

@@ -15,10 +15,10 @@ public static class ThirdPartyCredits
     /// <summary>
     /// What the mobile app uses: the icons, and Shizuku for the game's files.
     /// </summary>
-    public static readonly IReadOnlyList<ThirdPartyCredit> MobileApp = [Lucide, ShizukuApi];
+    public static readonly IReadOnlyList<ThirdPartyCredit> MobileApp = new ThirdPartyCredit[] { Lucide, ShizukuApi };
 
     /// <summary>
     /// What the desktop app uses: the icons only.
     /// </summary>
-    public static readonly IReadOnlyList<ThirdPartyCredit> DesktopApp = [Lucide];
+    public static readonly IReadOnlyList<ThirdPartyCredit> DesktopApp = new ThirdPartyCredit[] { Lucide };
 }

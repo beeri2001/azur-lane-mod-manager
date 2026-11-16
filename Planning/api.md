@@ -8,7 +8,7 @@ write through it rather than holding their own independent copies of the truth. 
 
 ## Current state
 
-`AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net10.0`, so it builds for Windows and Linux; plain
+`AzurLaneModManager.Api` is an ASP.NET Core minimal API (plain `net11.0`, so it builds for Windows and Linux; plain
 `MapGet` endpoints, no endpoint framework - user's preference). **Built 2026-09-25**, verified against real mods:
 - SQLite catalog through the shared `AzurLaneModManager.Mods.Data` project (the same mapping the phone uses) and the
   mod files' bytes in one directory per mod (`<data dir>/ModLibrary/<mod name> [<short id>]/...`), see "Mod file storage".
@@ -33,7 +33,7 @@ write through it rather than holding their own independent copies of the truth. 
   the command line (`ApiServer.Factory.Create`, settings files read from the current directory, as `dotnet run` does),
   and another program can run it in its own process (`ApiServer.Factory.CreateIn`, settings files read from a given
   directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program runs it (see below).
-- **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net10.0-windows`, so the Api
+- **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net11.0-windows`, so the Api
   itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
   own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
   Its tray icon's tooltip says whether the Api runs, and on which port; when it cannot start, a notification says why

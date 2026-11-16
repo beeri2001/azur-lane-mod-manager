@@ -17,7 +17,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 /// An edit raises
 /// <see cref="Changed"/>, after which the review checks every mod again (<see cref="ShowProblems"/>): a new name can clash with another mod's.
 /// </summary>
-public sealed class ReviewedModItem : ObservableObject, INamedListItem
+public sealed class ReviewedModItem : ObservableObject
 {
     private static readonly IReadOnlyDictionary<ModReviewProblem, string> ProblemTexts = new Dictionary<ModReviewProblem, string>
     {
@@ -426,7 +426,8 @@ public sealed class ReviewedModItem : ObservableObject, INamedListItem
             from path in missingFilePaths
             select new ReviewedFileLine(DisplayableText.Import.MissingFile(path), true);
 
-        return [.. fileQuery, .. missingQuery];
+        ReviewedFileLine[] lines = [.. fileQuery, .. missingQuery];
+        return lines;
     }
 
     // The planner placed every file of a planned mod, so each has its game path.

@@ -291,7 +291,7 @@ public sealed class ModDetailsPreview : ObservableObject
     {
         string? path = await _pathPicker.ChooseImageAsync();
         if (path is not null)
-            await ReplaceAsync([path]);
+            await ReplaceAsync(new string[] { path });
     }
 
     private void Remove()
@@ -329,7 +329,7 @@ public sealed class ModDetailsPreview : ObservableObject
             return;
         }
 
-        await ReplaceAsync([imagePath]);
+        await ReplaceAsync(new string[] { imagePath });
         if (!ReferenceEquals(_details, details) || details.PreviewSourcePath != imagePath)
             _pastedImageStorage.Delete(imagePath);
     }

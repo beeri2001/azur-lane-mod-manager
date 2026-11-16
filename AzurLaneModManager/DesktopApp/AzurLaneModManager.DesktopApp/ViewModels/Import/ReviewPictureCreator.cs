@@ -247,7 +247,7 @@ public sealed class ReviewPictureCreator
             _createdPreviewPaths.Add(path);
             uint size = _thumbnailSize;
             if (size > 0)
-                Task.Run(() => CreateThumbnailsAsync([mod], size, cancellationToken));
+                Task.Run(() => CreateThumbnailsAsync(new ReviewedModItem[] { mod }, size, cancellationToken));
         }
 
         CreatedPreviewCount++;

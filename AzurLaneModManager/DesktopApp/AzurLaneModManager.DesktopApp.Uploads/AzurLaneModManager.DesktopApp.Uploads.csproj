@@ -3,7 +3,7 @@
   <!-- What the upload of reviewed mods ends with, and the failed uploads kept on this PC: the models both the upload and
        the desktop app's database use. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

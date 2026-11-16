@@ -66,7 +66,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     // Why the last load shows no mods although there may be some, or null when it read the catalog.
     private UnavailableReason? _unavailableReason;
     private string _emptyText = DisplayableText.ModList.Loading;
-    private bool _hasNoCards = true;
     private bool _isNotConnected;
     private string _notConnectedTitle = DisplayableText.DesktopLibrary.NotConnectedTitle;
     private string _notConnectedHint = DisplayableText.DesktopLibrary.NotConnectedHint;
@@ -89,15 +88,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     {
         get => _emptyText;
         private set => SetProperty(ref _emptyText, value);
-    }
-
-    /// <summary>
-    /// Whether no card is shown, so the page shows <see cref="EmptyText"/>, or that it is not connected, in their place.
-    /// </summary>
-    public bool HasNoCards
-    {
-        get => _hasNoCards;
-        private set => SetProperty(ref _hasNoCards, value);
     }
 
     /// <summary>
@@ -503,7 +493,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         EmptyText = _unavailableReason is UnavailableReason reason
             ? UnavailableTexts[reason]
             : _allCards.Count == 0 ? DisplayableText.ModList.NoMods : DisplayableText.ModList.NoMatches;
-        HasNoCards = matches.Count == 0;
         if (_unavailableReason is UnavailableReason notConnectedReason && NotConnectedTexts.TryGetValue(notConnectedReason, out (string Title, string Hint) notConnectedTexts))
         {
             NotConnectedTitle = notConnectedTexts.Title;

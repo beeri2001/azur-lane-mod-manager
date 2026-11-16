@@ -26,7 +26,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [Move to .NET 11](dotnet-11.md) | Open: a first try (2026-11-14) found what the move needs, among them a fix for the desktop library's grid |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
@@ -40,6 +39,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Move to .NET 11](dotnet-11.md) | Done (2026-11-16): the solution is on .NET 11, with the library's grid, list names and empty-list texts working on MAUI 11's new list handler; tested in the Windows Sandbox and on MuMu |
 | [Show the library's storage in maintenance, and warn when it runs full](library-storage-in-maintenance.md) | Done (2026-11-15): maintenance shows the library's size and its disk's space, the mod server's card warns when the disk is almost full, and the import review blocks an import that does not fit |
 | [Organize the files in the projects' roots into subdirectories](organize-project-root-files.md) | Done (2026-11-15): the crowded shared and test projects have subdirectories, with namespaces that follow them; `DisplayedTexts` stays as it is |
 | [Name the desktop app's startup jobs as jobs](startup-job-names.md) | Done (2026-11-15): `IStartupJob`, and the six jobs named for what they do (`FetchAndLoadShipCatalog`, `FindModServer`, ...) |

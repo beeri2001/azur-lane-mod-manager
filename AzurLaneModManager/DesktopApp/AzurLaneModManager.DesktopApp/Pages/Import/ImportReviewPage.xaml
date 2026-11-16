@@ -83,10 +83,11 @@
         <DataTemplate x:Key="ProposedModTemplate"
                       x:DataType="viewModels:ReviewedModItem">
             <!-- The subtype's tint, as on the library's cards, under the selection's; the gap between rows keeps the
-                 tints of two rows apart. -->
+                 tints of two rows apart. A screen reader reads the row by the mod's name, its description. -->
             <Border StrokeThickness="0"
                     Margin="0,0,0,4"
-                    BackgroundColor="{Binding SubTypeTint}">
+                    BackgroundColor="{Binding SubTypeTint}"
+                    SemanticProperties.Description="{Binding Name}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
@@ -504,15 +505,14 @@
                     <CollectionView Grid.Row="1"
                                     ItemsSource="{Binding ShownMods}"
                                     ItemTemplate="{StaticResource ProposedModTemplate}"
-                                    ItemsUpdatingScrollMode="KeepScrollOffset" />
-
-                    <!-- Over the empty list, not its EmptyView: on Windows the CollectionView did not draw that. -->
-                    <Label Grid.Row="1"
-                           Text="{Binding EmptyText}"
-                           IsVisible="{Binding HasNoShownMods}"
-                           Style="{StaticResource SecondaryLabel}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center" />
+                                    ItemsUpdatingScrollMode="KeepScrollOffset">
+                        <CollectionView.EmptyView>
+                            <Label Text="{Binding EmptyText}"
+                                   Style="{StaticResource SecondaryLabel}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
 
                     <!-- Below the list, as a row like a mod's: it shows in the details when chosen. -->
                     <!-- The columns of a mod's row, the sign standing where the pictures stand. -->
