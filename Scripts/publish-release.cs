@@ -1,0 +1,450 @@
+// Builds a release of the whole suite into one directory, in the shape a user gets it:
+//
+//   <output>/AzurLaneModManager/DesktopApp/   the desktop app
+//   <output>/AzurLaneModManager/Api/          the mod server (its Windows tray program and the Api), with its data set to ../ApiData
+//   <output>/AzurLaneModManager/MobileApp/    the Android app's APK
+//   <output>/AzurLaneModManager/ApiData/      the mod server's data, created by the mod server itself; a new release leaves it alone
+//   <output>/AzurLaneModManager.zip           with --zip: the release directory without ApiData
+//   <output>/AzurLaneModManager.apk           a copy of the APK, to offer on its own (it installs straight onto a phone)
+//
+// Every run replaces what an earlier one published: copying a publish over an older one leaves old files behind.
+//
+// Run from the repository's root:
+//   dotnet run Scripts/publish-release.cs -- --keystore <path> [--key-alias <alias>] [--zip] [--output <directory>]
+//       [--java-sdk <directory>] [--android-sdk <directory>] [--skip-mobile-app]
+//
+// --output defaults to AzurLaneModManager/Release (ignored by git).
+// The Android app is signed with the release key in --keystore (or AZLM_KEYSTORE_PATH); its password is asked for, or read from AZLM_KEYSTORE_PASSWORD.
+// Android only installs an update over an earlier install when both are signed with the same key, so the keystore is kept (and backed up) outside the repository.
+// One is created once with the JDK's keytool:
+//   keytool -genkeypair -keystore azurlanemodmanager.keystore -alias azurlanemodmanager -keyalg RSA -keysize 4096 -validity 36500
+// The Android build needs a JDK and the Android SDK: --java-sdk and --android-sdk, or AZLM_JAVA_SDK_DIR and AZLM_ANDROID_SDK_DIR.
+
+// The suite needs the .NET 11 SDK: a "dotnet" with an older one fails here already, before it asks for the keystore's password.
+#:property TargetFramework=net11.0
+
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+ReleaseOptions options;
+try
+{
+    options = ReleaseOptions.Factory.FromArguments(args);
+}
+catch (ArgumentException exception)
+{
+    Console.Error.WriteLine(exception.Message);
+
+    return 2;
+}
+
+try
+{
+    new ReleasePublisher(options).Publish();
+
+    return 0;
+}
+catch (ReleaseFailedException exception)
+{
+    Console.Error.WriteLine();
+    Console.Error.WriteLine($"The release failed: {exception.Message}");
+
+    return 1;
+}
+
+/// <summary>
+/// What a run of the script publishes, and where.
+/// </summary>
+internal sealed class ReleaseOptions
+{
+    public string RepositoryDirectory { get; }
+
+    public string OutputDirectory { get; }
+
+    public bool CreatesZip { get; }
+
+    public bool SkipsMobileApp { get; }
+
+    public string? KeystorePath { get; }
+
+    public string KeyAlias { get; }
+
+    public string? JavaSdkDirectory { get; }
+
+    public string? AndroidSdkDirectory { get; }
+
+    public ReleaseOptions(string repositoryDirectory, string outputDirectory, bool createsZip, bool skipsMobileApp, string? keystorePath, string keyAlias,
+        string? javaSdkDirectory, string? androidSdkDirectory)
+    {
+        RepositoryDirectory = repositoryDirectory;
+        OutputDirectory = outputDirectory;
+        CreatesZip = createsZip;
+        SkipsMobileApp = skipsMobileApp;
+        KeystorePath = keystorePath;
+        KeyAlias = keyAlias;
+        JavaSdkDirectory = javaSdkDirectory;
+        AndroidSdkDirectory = androidSdkDirectory;
+    }
+
+    /// <summary>
+    /// Reads the options from the command line.
+    /// </summary>
+    public static class Factory
+    {
+        private const string DefaultKeyAlias = "azurlanemodmanager";
+
+        private static readonly HashSet<string> Switches = ["--zip", "--skip-mobile-app"];
+        private static readonly HashSet<string> ValueOptions = ["--output", "--keystore", "--key-alias", "--java-sdk", "--android-sdk"];
+
+        /// <summary>
+        /// The options in <paramref name="arguments"/>, with the environment variables and defaults for the ones not given.
+        /// </summary>
+        /// <exception cref="ArgumentException">An argument is not known, or an option has no value.</exception>
+        public static ReleaseOptions FromArguments(string[] arguments)
+        {
+            HashSet<string> switches = [];
+            Dictionary<string, string> values = [];
+            for (int index = 0; index < arguments.Length; index++)
+            {
+                string argument = arguments[index];
+                if (Switches.Contains(argument))
+                {
+                    switches.Add(argument);
+                    continue;
+                }
+
+                if (!ValueOptions.Contains(argument))
+                    throw new ArgumentException($"Unknown argument: {argument}");
+                if (index + 1 >= arguments.Length)
+                    throw new ArgumentException($"{argument} needs a value.");
+
+                index++;
+                values[argument] = arguments[index];
+            }
+
+            string repositoryDirectory = FindRepositoryDirectory();
+            string outputDirectory = Path.GetFullPath(values.GetValueOrDefault("--output") ?? Path.Combine(repositoryDirectory, "AzurLaneModManager", "Release"));
+
+            return new ReleaseOptions(
+                repositoryDirectory,
+                outputDirectory,
+                switches.Contains("--zip"),
+                switches.Contains("--skip-mobile-app"),
+                FullPathOrNull(values.GetValueOrDefault("--keystore") ?? Environment.GetEnvironmentVariable("AZLM_KEYSTORE_PATH")),
+                values.GetValueOrDefault("--key-alias") ?? DefaultKeyAlias,
+                FullPathOrNull(values.GetValueOrDefault("--java-sdk") ?? Environment.GetEnvironmentVariable("AZLM_JAVA_SDK_DIR")),
+                FullPathOrNull(values.GetValueOrDefault("--android-sdk") ?? Environment.GetEnvironmentVariable("AZLM_ANDROID_SDK_DIR")));
+        }
+
+        // The script is in the repository's Scripts directory; a file-based app is told where its file is.
+        private static string FindRepositoryDirectory()
+        {
+            string scriptDirectory = AppContext.GetData("EntryPointFileDirectoryPath") as string
+                ?? throw new ArgumentException("Run the script with \"dotnet run Scripts/publish-release.cs\".");
+
+            return Path.GetFullPath(Path.Combine(scriptDirectory, ".."));
+        }
+
+        private static string? FullPathOrNull(string? path) =>
+            string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path.Trim());
+    }
+}
+
+/// <summary>
+/// Publishes the desktop app, the mod server and the Android app, and puts them into the release's shape.
+/// </summary>
+internal sealed class ReleasePublisher
+{
+    private const string ReleaseName = "AzurLaneModManager";
+    private const string DesktopAppDirectoryName = "DesktopApp";
+    private const string ApiDirectoryName = "Api";
+    private const string ApiDataDirectoryName = "ApiData";
+    private const string MobileAppDirectoryName = "MobileApp";
+    private const string ApkFileName = ReleaseName + ".apk";
+    private const string KeystorePasswordVariable = "AZLM_KEYSTORE_PASSWORD";
+    private const string DesktopAppProject = "AzurLaneModManager/DesktopApp/AzurLaneModManager.DesktopApp/AzurLaneModManager.DesktopApp.csproj";
+    private const string DesktopAppTargetFramework = "net11.0-windows10.0.19041.0";
+    private const string MobileAppProject = "AzurLaneModManager/MobileApp/AzurLaneModManager.MobileApp/AzurLaneModManager.MobileApp.csproj";
+    private const string MobileAppTargetFramework = "net11.0-android";
+
+    private readonly ReleaseOptions _options;
+    private readonly string _releaseDirectory;
+
+    public ReleasePublisher(ReleaseOptions options)
+    {
+        _options = options;
+
+        _releaseDirectory = Path.Combine(options.OutputDirectory, ReleaseName);
+    }
+
+    /// <summary>
+    /// Publishes the release into the output directory, replacing an earlier one but not its data.
+    /// </summary>
+    /// <exception cref="ReleaseFailedException">A publish failed, or something it needs is missing.</exception>
+    public void Publish()
+    {
+        // Asked first, so the run does not stop for it halfway.
+        string? keystorePassword = _options.SkipsMobileApp ? null : ReadKeystorePassword();
+        if (keystorePassword is not null)
+            CheckKeystore(keystorePassword);
+
+        Console.WriteLine($"Release directory: {_releaseDirectory}");
+        RemoveEarlierRelease();
+
+        PublishDesktopAppAndApi();
+        PointApiToItsDataDirectory();
+
+        if (keystorePassword is not null)
+            PublishMobileApp(keystorePassword);
+
+        if (_options.CreatesZip)
+            CreateZip();
+
+        Console.WriteLine();
+        Console.WriteLine("The release is ready.");
+    }
+
+    private string ReadKeystorePassword()
+    {
+        if (_options.KeystorePath is null)
+            throw new ReleaseFailedException("the Android app needs a release keystore: pass --keystore <path> (or set AZLM_KEYSTORE_PATH), or leave the app out with --skip-mobile-app.");
+        if (!File.Exists(_options.KeystorePath))
+            throw new ReleaseFailedException($"the keystore {_options.KeystorePath} does not exist.");
+
+        string? passwordFromEnvironment = Environment.GetEnvironmentVariable(KeystorePasswordVariable);
+        if (!string.IsNullOrEmpty(passwordFromEnvironment))
+            return passwordFromEnvironment;
+
+        Console.Write($"Password of {_options.KeystorePath}: ");
+        StringBuilder password = new StringBuilder();
+        while (true)
+        {
+            ConsoleKeyInfo key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter)
+                break;
+
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (password.Length > 0)
+                {
+                    password.Length--;
+                    Console.Write("\b \b");
+                }
+
+                continue;
+            }
+
+            // Ctrl+V in a console that does not paste with it arrives as a control character, which no password holds.
+            if (char.IsControl(key.KeyChar))
+                continue;
+
+            // A star per character, so a paste shows it arrived (and how long it was).
+            password.Append(key.KeyChar);
+            Console.Write('*');
+        }
+
+        Console.WriteLine();
+
+        return password.ToString();
+    }
+
+    // A wrong password or alias otherwise only shows when the Android app is signed, after every build.
+    private void CheckKeystore(string keystorePassword)
+    {
+        string keytoolPath = _options.JavaSdkDirectory is null
+            ? "keytool"
+            : Path.Combine(_options.JavaSdkDirectory, "bin", OperatingSystem.IsWindows() ? "keytool.exe" : "keytool");
+        ProcessStartInfo startInfo = new ProcessStartInfo(keytoolPath)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        foreach (string argument in new[] { "-list", "-keystore", _options.KeystorePath!, "-alias", _options.KeyAlias, "-storepass:env", KeystorePasswordVariable })
+            startInfo.ArgumentList.Add(argument);
+        startInfo.Environment[KeystorePasswordVariable] = keystorePassword;
+
+        Process? process;
+        try
+        {
+            process = Process.Start(startInfo);
+        }
+        catch (Win32Exception)
+        {
+            process = null;
+        }
+
+        if (process is null)
+            throw new ReleaseFailedException($"keytool, to check the keystore, could not be started from {keytoolPath}: pass the JDK with --java-sdk (or set AZLM_JAVA_SDK_DIR).");
+
+        using (process)
+        {
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
+            string output = process.StandardOutput.ReadToEnd() + errorTask.Result;
+            process.WaitForExit();
+            if (process.ExitCode != 0)
+            {
+                string reason = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? $"keytool ended with exit code {process.ExitCode}";
+
+                throw new ReleaseFailedException($"the keystore {_options.KeystorePath} could not be opened with that password and alias \"{_options.KeyAlias}\" ({reason}).");
+            }
+        }
+    }
+
+    // Everything but the data: a release that runs from this directory keeps its mods.
+    private void RemoveEarlierRelease()
+    {
+        Directory.CreateDirectory(_releaseDirectory);
+        foreach (string directoryName in new[] { DesktopAppDirectoryName, ApiDirectoryName, MobileAppDirectoryName })
+        {
+            string directory = Path.Combine(_releaseDirectory, directoryName);
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+
+        foreach (string fileName in new[] { ReleaseName + ".zip", ApkFileName })
+            File.Delete(Path.Combine(_options.OutputDirectory, fileName));
+    }
+
+    // The desktop app's project publishes the tray program along with it, here into the Api directory next to the app's.
+    private void PublishDesktopAppAndApi()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Publishing the desktop app and the mod server...");
+        RunDotnet(
+            [
+                "publish", Path.Combine(_options.RepositoryDirectory, DesktopAppProject),
+                "--configuration", "Release",
+                "--framework", DesktopAppTargetFramework,
+                "--output", Path.Combine(_releaseDirectory, DesktopAppDirectoryName),
+                $"-p:ShippedApiPublishDir={Path.Combine(_releaseDirectory, ApiDirectoryName)}{Path.DirectorySeparatorChar}"
+            ],
+            environment: []);
+    }
+
+    // A relative data directory is read from the program's directory, so "..\ApiData" is next to the Api directory.
+    private void PointApiToItsDataDirectory()
+    {
+        string settingsPath = Path.Combine(_releaseDirectory, ApiDirectoryName, "appsettings.json");
+        if (!File.Exists(settingsPath))
+            throw new ReleaseFailedException($"the mod server's settings are not at {settingsPath}.");
+
+        JsonNode settings = JsonNode.Parse(File.ReadAllText(settingsPath))
+            ?? throw new ReleaseFailedException($"{settingsPath} is empty.");
+        JsonNode storage = settings["Storage"] ?? throw new ReleaseFailedException($"{settingsPath} has no Storage section.");
+        storage["DataDirectory"] = Path.Combine("..", ApiDataDirectoryName);
+
+        File.WriteAllText(settingsPath, settings.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
+    }
+
+    // One APK for phones and emulators (a release build holds every Android architecture), signed with the release key.
+    // The password reaches the build through the environment, not the command line.
+    private void PublishMobileApp(string keystorePassword)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Publishing the Android app...");
+        RemoveEarlierMobileAppReleaseBuild();
+        string publishDirectory = Path.Combine(Path.GetTempPath(), $"{ReleaseName}-mobile-publish-{Guid.NewGuid():N}");
+        try
+        {
+            List<string> arguments =
+            [
+                "publish", Path.Combine(_options.RepositoryDirectory, MobileAppProject),
+                "--configuration", "Release",
+                "--framework", MobileAppTargetFramework,
+                "--output", publishDirectory,
+                "-p:AndroidPackageFormat=apk",
+                "-p:AndroidKeyStore=true",
+                $"-p:AndroidSigningKeyStore={_options.KeystorePath}",
+                $"-p:AndroidSigningKeyAlias={_options.KeyAlias}",
+                $"-p:AndroidSigningStorePass=env:{KeystorePasswordVariable}",
+                $"-p:AndroidSigningKeyPass=env:{KeystorePasswordVariable}"
+            ];
+            if (_options.JavaSdkDirectory is not null)
+                arguments.Add($"-p:JavaSdkDirectory={_options.JavaSdkDirectory}");
+            if (_options.AndroidSdkDirectory is not null)
+                arguments.Add($"-p:AndroidSdkDirectory={_options.AndroidSdkDirectory}");
+
+            RunDotnet(arguments, new Dictionary<string, string> { [KeystorePasswordVariable] = keystorePassword });
+
+            string signedApkPath = Directory.EnumerateFiles(publishDirectory, "*-Signed.apk").SingleOrDefault()
+                ?? throw new ReleaseFailedException($"the Android publish made no signed APK in {publishDirectory}.");
+
+            string mobileAppDirectory = Path.Combine(_releaseDirectory, MobileAppDirectoryName);
+            Directory.CreateDirectory(mobileAppDirectory);
+            File.Copy(signedApkPath, Path.Combine(mobileAppDirectory, ApkFileName));
+            File.Copy(signedApkPath, Path.Combine(_options.OutputDirectory, ApkFileName));
+        }
+        finally
+        {
+            if (Directory.Exists(publishDirectory))
+                Directory.Delete(publishDirectory, recursive: true);
+        }
+    }
+
+    // An earlier release build counts as up to date when only the keystore changed, and its APK, signed with the earlier key, would be published again.
+    private void RemoveEarlierMobileAppReleaseBuild()
+    {
+        string projectDirectory = Path.GetDirectoryName(Path.Combine(_options.RepositoryDirectory, MobileAppProject))!;
+        foreach (string outputDirectoryName in new[] { "bin", "obj" })
+        {
+            string directory = Path.Combine(projectDirectory, outputDirectoryName, "Release");
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    // The release directory under its own name, so it unpacks into one directory; without the data, which is the user's own.
+    private void CreateZip()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Creating the zip...");
+        string zipPath = Path.Combine(_options.OutputDirectory, ReleaseName + ".zip");
+        using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+        foreach (string directoryName in new[] { DesktopAppDirectoryName, ApiDirectoryName, MobileAppDirectoryName })
+        {
+            string directory = Path.Combine(_releaseDirectory, directoryName);
+            if (!Directory.Exists(directory))
+                continue;
+
+            foreach (string filePath in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+            {
+                string entryName = Path.Combine(ReleaseName, Path.GetRelativePath(_releaseDirectory, filePath)).Replace(Path.DirectorySeparatorChar, '/');
+                zip.CreateEntryFromFile(filePath, entryName, CompressionLevel.Optimal);
+            }
+        }
+    }
+
+    private void RunDotnet(IReadOnlyList<string> arguments, Dictionary<string, string> environment)
+    {
+        ProcessStartInfo startInfo = new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false,
+            WorkingDirectory = _options.RepositoryDirectory
+        };
+        foreach (string argument in arguments)
+            startInfo.ArgumentList.Add(argument);
+        foreach (KeyValuePair<string, string> variable in environment)
+            startInfo.Environment[variable.Key] = variable.Value;
+
+        using Process process = Process.Start(startInfo) ?? throw new ReleaseFailedException("dotnet could not be started.");
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+            throw new ReleaseFailedException($"dotnet {arguments[0]} {Path.GetFileName(arguments[1])} ended with exit code {process.ExitCode}.");
+    }
+}
+
+/// <summary>
+/// A step of the release failed; the message says which, for the console.
+/// </summary>
+internal sealed class ReleaseFailedException : Exception
+{
+    public ReleaseFailedException(string message)
+        : base(message)
+    {
+    }
+}
