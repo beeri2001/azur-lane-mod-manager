@@ -1,6 +1,6 @@
 # The import review's import button turns orange while mods are still to check
 
-- **Status:** Open (small UI change, not planned yet)
+- **Status:** Done (2026-11-16)
 - **Origin:** user, 2026-11-16 ("When 1 or more mods are still 'to review', make the button orange.")
 - **Related:** [../desktop-app.md](../desktop-app.md), [../importer.md](../importer.md)
 
@@ -11,7 +11,11 @@ In the desktop app's import review, the button that imports the proposed mods is
 none are.
 It stays usable: the colour only tells the user that some mods have not been looked at yet.
 
-## To check before building
+## Done
 
-- That "to review" is the review's "To check" state (`StateToCheck`), and whether "To fix" counts too.
-- Which button: the one that imports all the proposed mods, or also the one that imports a single mod.
+- "To review" is the review's "To check" state (`ModReviewState.ToCheck`); the review has no "To fix" state, and
+  mods that are not valid or left out do not change the colour.
+- The button is the review's Upload button, the only one that imports: it uploads the ready mods and leaves the mods
+  to check behind, which is why it warns.
+- `ImportReviewViewModel.HasModsToCheck` is set with the review's counts, and a trigger on the button sets
+  `AppColors.StatusWarning` (`AppPalette.Status.Warning`) while it is true.

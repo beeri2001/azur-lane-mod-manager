@@ -380,7 +380,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
       `ModsUploaded`, after which the import's start says how many were uploaded and which were not and why, and the
       library reads the mod server again. The review's Upload button shows while mods are ready and the review was
-      opened while connected. Since 2026-11-15 the review also says how much the ready mods need on the mod server and
+      opened while connected; since 2026-11-16 it has the warning colour while one or more mods are to check, as the upload
+      leaves them behind. Since 2026-11-15 the review also says how much the ready mods need on the mod server and
       how much its disk has free (`UploadSizeReader`, `GET /disk-space` every 10 seconds while the review shows), and
       the import is blocked while they do not fit with 500 MB kept free (`DiskSpaceRules.HasRoomFor`); the space is read
       once more when the import starts, see [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The desktop app shows the floating progress window on every page now (the page template

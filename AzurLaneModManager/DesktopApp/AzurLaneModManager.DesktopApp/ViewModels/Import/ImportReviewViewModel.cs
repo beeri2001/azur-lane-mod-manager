@@ -149,6 +149,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private string _uploadText = string.Empty;
     private bool _canUpload;
     private bool _canMarkAllChecked;
+    private bool _hasModsToCheck;
     private string? _takenNamesNote;
 
     /// <summary>
@@ -390,6 +391,15 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         get => _canMarkAllChecked;
         private set => SetProperty(ref _canMarkAllChecked, value);
+    }
+
+    /// <summary>
+    /// Whether one or more mods are in the <see cref="ModReviewState.ToCheck"/> state: the upload leaves them behind.
+    /// </summary>
+    public bool HasModsToCheck
+    {
+        get => _hasModsToCheck;
+        private set => SetProperty(ref _hasModsToCheck, value);
     }
 
     /// <summary>
@@ -1031,6 +1041,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
         UploadText = DisplayableText.Import.Upload(readyCount);
         _readyCount = readyCount;
+        HasModsToCheck = toCheckCount > 0;
         ShowUploadSpace();
         CanMarkAllChecked = _mods.Any(IsWaitingForCheck);
         ApplyFilters();
