@@ -22,6 +22,12 @@ public class ModInstallState
     public List<InstalledModFile> Files { get; set; } = [];
 
     /// <summary>
+    /// Whether the mod server no longer has the mod, while some of it may still be in the game.
+    /// The phone keeps such a mod until it is uninstalled, as uninstalling is the only way to take its files out of the game.
+    /// </summary>
+    public bool IsDeletedOnModServer { get; set; }
+
+    /// <summary>
     /// Whether the mod is installed, but its files changed since (an edit on the Api, brought over by a sync): the game still has the version that was installed.
     /// An edit of only the mod's details does not count.
     /// </summary>

@@ -155,6 +155,29 @@ public class ModCatalogStore
     }
 
     /// <summary>
+    /// Record that the mod server no longer has this mod, which the phone keeps until it is uninstalled.
+    /// Only a mod that may be in the game is marked: the stored install state decides, not the one the caller read before; false when the mod is not installed.
+    /// </summary>
+    public async Task<bool> TryMarkDeletedOnModServerAsync(Guid modId, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+
+        IQueryable<ModInstallState> query =
+            from state in database.ModInstallStates
+            where state.ModId == modId
+            select state;
+
+        ModInstallState? installState = await query.FirstOrDefaultAsync(cancellationToken);
+        if (installState is null || installState.Status == ModInstallStatus.NotInstalled)
+            return false;
+
+        installState.IsDeletedOnModServer = true;
+        await database.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
+
+    /// <summary>
     /// Record what is really installed for a mod.
     /// The phone alone decides this.
     /// A mod that is not installed has no written files any more; any other status keeps the files the last install wrote, as they may still be in the game.

@@ -15,6 +15,7 @@ public static class AppColors
     public static readonly Color StatusPending = FromHex(AppPalette.Status.Pending);
     public static readonly Color StatusWarning = FromHex(AppPalette.Status.Warning);
     public static readonly Color StatusProblem = FromHex(AppPalette.Status.Problem);
+    public static readonly Color StatusDeleted = FromHex(AppPalette.Status.Deleted);
     public static readonly Color StatusNotInstalled = FromHex(AppPalette.Status.NotInstalled);
     public static readonly Color StatusAvailable = FromHex(AppPalette.Status.Available);
 

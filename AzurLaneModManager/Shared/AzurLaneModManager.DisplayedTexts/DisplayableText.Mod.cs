@@ -12,6 +12,7 @@ public static partial class DisplayableText
         public const string StatusBrokenInstall = "Broken install";
         public const string StatusNoLongerApplied = "No longer installed";
         public const string StatusInstalledOutdated = "Update available";
+        public const string StatusDeletedOnModServer = "Deleted from mod server";
         public const string StatusNotFullySynced = "Not fully synced";
         public const string StatusInstalling = "Installing…";
         public const string StatusUninstalling = "Uninstalling…";

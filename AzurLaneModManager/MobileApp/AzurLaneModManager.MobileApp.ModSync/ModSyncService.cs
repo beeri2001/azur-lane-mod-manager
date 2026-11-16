@@ -229,16 +229,26 @@ public sealed class ModSyncService
 
         HashSet<Guid> remoteIds = remoteIdQuery.ToHashSet();
 
-        IEnumerable<Mod> removedModQuery =
+        IEnumerable<Mod> goneModQuery =
             from mod in localMods.Values
             where !remoteIds.Contains(mod.Id)
+            where mod.InstallState is null || !mod.InstallState.IsDeletedOnModServer
             select mod;
 
-        List<Mod> removedMods = removedModQuery.ToList();
-        foreach (Mod removedMod in removedMods)
+        // A mod that may still be in the game stays, marked, with its files and pictures, until it is uninstalled: without it nothing could take its files out again.
+        // The store decides that from the stored install state, as the mod may have been uninstalled since this sync read it.
+        List<Mod> removedMods = [];
+        foreach (Mod goneMod in goneModQuery.ToList())
         {
-            await _modCatalogStore.RemoveModAsync(removedMod.Id);
-            _localModStorage.DeleteModDirectory(removedMod);
+            if (await _modCatalogStore.TryMarkDeletedOnModServerAsync(goneMod.Id))
+            {
+                changedMods.Add(goneMod);
+                continue;
+            }
+
+            await _modCatalogStore.RemoveModAsync(goneMod.Id);
+            _localModStorage.DeleteModDirectory(goneMod);
+            removedMods.Add(goneMod);
         }
 
         CatalogChanges changes = new CatalogChanges(addedMods, changedMods, removedMods);

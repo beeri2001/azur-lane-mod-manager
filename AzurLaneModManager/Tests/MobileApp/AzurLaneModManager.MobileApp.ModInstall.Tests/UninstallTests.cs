@@ -111,4 +111,96 @@ public sealed class UninstallTests
 
         Assert.Equal(ModInstallStatus.BrokenInstall, await fixture.GetStatusAsync(mod));
     }
+
+    [Fact]
+    public async Task UninstallingAModDeletedOnTheModServerRemovesItFromThePhone()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
+        await fixture.InstallAsync(mod);
+        await fixture.ModCatalogStore.TryMarkDeletedOnModServerAsync(mod.Id, TestContext.Current.CancellationToken);
+
+        await fixture.UninstallAsync(mod);
+
+        Assert.True(fixture.IsNotInGame(mod));
+        Assert.Null(await fixture.ModCatalogStore.GetModAsync(mod.Id, TestContext.Current.CancellationToken));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(mod)));
+    }
+
+    [Fact]
+    public async Task AFailedUninstallKeepsAModDeletedOnTheModServer()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
+        await fixture.InstallAsync(mod);
+        await fixture.ModCatalogStore.TryMarkDeletedOnModServerAsync(mod.Id, TestContext.Current.CancellationToken);
+        fixture.GameFiles.FailDeletesOf(ModInstallerFixture.GamePath(SecondPath));
+
+        await Assert.ThrowsAsync<ModUninstallFailedException>(() => fixture.UninstallAsync(mod));
+
+        Mod current = await fixture.GetModAsync(mod.Id);
+        Assert.Equal(ModInstallStatus.BrokenInstall, current.InstallState?.Status);
+        Assert.True(current.InstallState?.IsDeletedOnModServer);
+        Assert.True(Directory.Exists(fixture.LocalModStorage.GetModDirectory(mod)));
+    }
+
+    [Fact]
+    public async Task UninstallingAModNoLongerAppliedLeavesTheFileOfAModInstalledSinceAlone()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod replaced = await fixture.AddModAsync("Replaced", [FirstPath]);
+        Mod installedSince = await fixture.AddModAsync("Installed since", [FirstPath]);
+        await fixture.InstallAsync(replaced);
+        await fixture.SetStatusAsync(replaced, ModInstallStatus.NoLongerApplied);
+        await fixture.InstallAsync(installedSince);
+        await fixture.ModCatalogStore.TryMarkDeletedOnModServerAsync(replaced.Id, TestContext.Current.CancellationToken);
+
+        await fixture.UninstallAsync(replaced);
+
+        Assert.True(fixture.IsInGame(installedSince));
+        Assert.Null(await fixture.ModCatalogStore.GetModAsync(replaced.Id, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task UninstallingAModThatIsNotInstalledDeletesNothingFromTheGame()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod notInstalled = await fixture.AddModAsync("Not installed", [FirstPath]);
+        fixture.GameFiles.SetFile(ModInstallerFixture.GamePath(FirstPath), [1, 2, 3]);
+
+        await fixture.UninstallAsync(notInstalled);
+
+        Assert.Equal([1, 2, 3], fixture.GameFiles.GetFile(ModInstallerFixture.GamePath(FirstPath)));
+        Assert.Equal(ModInstallStatus.NotInstalled, await fixture.GetStatusAsync(notInstalled));
+    }
+
+    [Fact]
+    public async Task UninstallingAModThatIsGoneFromTheCatalogDoesNothing()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod mod = await fixture.AddModAsync("Mod", [FirstPath]);
+        await fixture.InstallAsync(mod);
+        Mod stale = await fixture.GetModAsync(mod.Id);
+        await fixture.ModCatalogStore.RemoveModAsync(mod.Id, TestContext.Current.CancellationToken);
+
+        await fixture.ModInstaller.UninstallAsync(stale, TestContext.Current.CancellationToken);
+
+        Assert.Null(await fixture.ModCatalogStore.GetModAsync(mod.Id, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task AModDeletedOnTheModServerThatAnotherModReplacesIsRemovedFromThePhone()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod deleted = await fixture.AddModAsync("Deleted", [FirstPath]);
+        Mod replacing = await fixture.AddModAsync("Replacing", [FirstPath]);
+        await fixture.InstallAsync(deleted);
+        await fixture.ModCatalogStore.TryMarkDeletedOnModServerAsync(deleted.Id, TestContext.Current.CancellationToken);
+
+        await fixture.InstallAsync(replacing, replaceConflicts: true);
+
+        Assert.True(fixture.IsInGame(replacing));
+        Assert.Null(await fixture.ModCatalogStore.GetModAsync(deleted.Id, TestContext.Current.CancellationToken));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(deleted)));
+    }
 }

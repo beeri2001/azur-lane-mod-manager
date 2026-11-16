@@ -158,9 +158,14 @@ public sealed class ModInstaller
         IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod], cancellationToken);
         try
         {
+            // What happened to the mod while this waited for its gate counts: an uninstall before this one may have removed it from the catalog already.
+            Mod? current = await _modCatalogStore.GetModAsync(mod.Id, cancellationToken);
+            if (current is null)
+                return;
+
             // Ends on every path, before the gate is released.
             using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.Uninstall, mod.Id);
-            await UninstallFilesAsync(mod, operation, cancellationToken);
+            await UninstallFilesAsync(current, operation, cancellationToken);
         }
         finally
         {
@@ -263,6 +268,13 @@ public sealed class ModInstaller
     //  this conflict.
     private async Task UninstallFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
+        // Nothing of a mod that is not installed is in the game, and the files at its paths are the game's own or another mod's.
+        if (mod.InstallState is null || mod.InstallState.Status == ModInstallStatus.NotInstalled)
+        {
+            await RemoveIfDeletedOnModServerAsync(mod.Id, cancellationToken);
+            return;
+        }
+
         await SetStateAsync(mod.Id, ModInstallStatus.Uninstalling);
 
         try
@@ -281,6 +293,21 @@ public sealed class ModInstaller
         }
 
         await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
+        await RemoveIfDeletedOnModServerAsync(mod.Id, cancellationToken);
+    }
+
+    // A mod the mod server no longer has was only kept to be uninstalled; once it is, it goes, as a sync would have removed it.
+    // Its gate is held by whoever called this, and dropping it from the dictionary does not take it from them.
+    private async Task RemoveIfDeletedOnModServerAsync(Guid modId, CancellationToken cancellationToken)
+    {
+        Mod? current = await _modCatalogStore.GetModAsync(modId, cancellationToken);
+        if (current is null || current.InstallState is null || !current.InstallState.IsDeletedOnModServer)
+            return;
+
+        await _modCatalogStore.RemoveModAsync(modId, cancellationToken);
+        _localModStorage.DeleteModDirectory(current);
+        _modGates.TryRemove(modId, out _);
+        _eventBus.Publish(new ModInstallStateChanged(modId));
     }
 
     // An installed mod is compared against the files its install wrote.
@@ -299,7 +326,27 @@ public sealed class ModInstaller
             return;
 
         if (!await IsIntactAsync(mod, cancellationToken))
-            await SetStateAsync(mod.Id, ModInstallStatus.NoLongerApplied);
+            await MarkNoLongerAppliedIfFreeAsync(mod.Id, cancellationToken);
+    }
+
+    // An uninstall since the check read the mod may have changed it or removed it from the catalog, so only a mod that is free and still installed is marked.
+    private async Task MarkNoLongerAppliedIfFreeAsync(Guid modId, CancellationToken cancellationToken)
+    {
+        SemaphoreSlim gate = GetGate(modId);
+
+        if (!await gate.WaitAsync(TimeSpan.Zero, cancellationToken))
+            return;
+
+        try
+        {
+            Mod? current = await _modCatalogStore.GetModAsync(modId, cancellationToken);
+            if (current?.InstallState?.Status == ModInstallStatus.Installed)
+                await SetStateAsync(modId, ModInstallStatus.NoLongerApplied);
+        }
+        finally
+        {
+            gate.Release();
+        }
     }
 
     private async Task MarkStaleIfFreeAsync(Mod mod, CancellationToken cancellationToken)
@@ -311,7 +358,10 @@ public sealed class ModInstaller
 
         try
         {
-            await SetStateAsync(mod.Id, ModInstallStatus.BrokenInstall);
+            // The install or uninstall the check saw may have finished since, and an uninstall may have removed the mod from the catalog.
+            Mod? current = await _modCatalogStore.GetModAsync(mod.Id, cancellationToken);
+            if (current?.InstallState?.Status is ModInstallStatus.Installing or ModInstallStatus.Uninstalling)
+                await SetStateAsync(mod.Id, ModInstallStatus.BrokenInstall);
         }
         finally
         {
@@ -512,10 +562,27 @@ public sealed class ModInstaller
     }
 
     // The files the mod's install wrote are deleted, also those an edit since took out of the mod.
+    // A path another installed mod's files are at is left alone: after a game update replaced a file of this mod ("no longer applied"), another mod can be installed there.
+    // A mod being installed right now does not count: it is the one this uninstall makes room for, and writes over these paths anyway.
     // Every file is planned as a step in progressGroup before the first one is deleted.
     private async Task DeleteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
     {
-        IReadOnlyList<InstalledModFile> filesInGame = GetFilesInGame(mod);
+        IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
+        IEnumerable<string> otherPathQuery =
+            from other in mods
+            where other.Id != mod.Id
+            where other.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.BrokenInstall
+            from file in GetFilesInGame(other)
+            select file.TargetPath;
+
+        HashSet<string> otherPaths = otherPathQuery.ToHashSet();
+
+        IEnumerable<InstalledModFile> fileQuery =
+            from file in GetFilesInGame(mod)
+            where !otherPaths.Contains(file.TargetPath)
+            select file;
+
+        List<InstalledModFile> filesInGame = fileQuery.ToList();
         IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, filesInGame.Select(file => file.TargetPath));
 
         foreach ((InstalledModFile file, ProgressStep step) in filesInGame.Zip(fileSteps))

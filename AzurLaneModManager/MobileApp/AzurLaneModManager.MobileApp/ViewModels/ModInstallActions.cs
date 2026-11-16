@@ -26,6 +26,7 @@ public sealed class ModInstallActions
     /// <summary>
     /// Swap the mod between installed and not installed, with no question asked; an installed mod that changed since (<see cref="ModListStatus.InstalledOutdated"/>) is
     ///  installed again instead, as its newer version.
+    /// A mod the mod server no longer has (<see cref="ModListStatus.DeletedOnModServer"/>) is uninstalled, whatever its state.
     /// A mod that is not fully on the phone, or that replaces the same game files as an installed mod, is not installed: that comes back as the problem.
     /// </summary>
     public async Task<ModInstallResult> ToggleAsync(ModListItem item)
@@ -36,6 +37,9 @@ public sealed class ModInstallActions
             return new ModInstallResult(isDone: false, problem: null);
 
         if (status == ModInstallStatus.Installed && item.Status != ModListStatus.InstalledOutdated)
+            return await UninstallAsync(item);
+
+        if (item.Status == ModListStatus.DeletedOnModServer)
             return await UninstallAsync(item);
 
         return await InstallAsync(item);

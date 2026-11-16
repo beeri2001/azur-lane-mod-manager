@@ -3,6 +3,7 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Install;
 
 namespace AzurLaneModManager.MobileApp.ModSync.Tests;
 
@@ -45,6 +46,49 @@ public sealed class ApiChangeTests
         Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(removed)));
         Assert.True(fixture.HasAllFilesOnPhone(kept));
         Assert.Equal([removed.Id], fixture.CatalogChanges[^1].RemovedMods.Select(mod => mod.Id));
+    }
+
+    [Theory]
+    [InlineData(ModInstallStatus.Installed)]
+    [InlineData(ModInstallStatus.BrokenInstall)]
+    public async Task AnInstalledModRemovedOnTheApiStaysOnThePhoneMarkedAsDeleted(ModInstallStatus installStatus)
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod removed = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Removed", preview: TestMod.PngImage));
+        await fixture.SyncAsync();
+        await fixture.PhoneCatalog.SetInstallStateAsync(removed.Id, installStatus, TestContext.Current.CancellationToken);
+        await fixture.RemoveModOnApiAsync(removed);
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        SyncAssert.Counts(SyncAssert.Synced(status), modCount: 0, addedModCount: 0, changedModCount: 1, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
+        Mod phoneMod = Assert.Single(await fixture.GetPhoneModsAsync());
+        Assert.Equal(removed.Id, phoneMod.Id);
+        Assert.NotNull(phoneMod.InstallState);
+        Assert.Equal(installStatus, phoneMod.InstallState.Status);
+        Assert.True(phoneMod.InstallState.IsDeletedOnModServer);
+        Assert.True(fixture.HasAllFilesOnPhone(removed));
+        Assert.NotNull(fixture.LocalModStorage.FindPreview(removed));
+        Assert.Equal([removed.Id], fixture.CatalogChanges[^1].ChangedMods.Select(mod => mod.Id));
+        Assert.Empty(fixture.CatalogChanges[^1].RemovedMods);
+    }
+
+    [Fact]
+    public async Task AModMarkedAsDeletedIsNotReportedAgainByTheNextSync()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod removed = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Removed"));
+        await fixture.SyncAsync();
+        await fixture.PhoneCatalog.SetInstallStateAsync(removed.Id, ModInstallStatus.NoLongerApplied, TestContext.Current.CancellationToken);
+        await fixture.RemoveModOnApiAsync(removed);
+        await fixture.SyncAsync();
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        SyncAssert.Counts(SyncAssert.Synced(status), modCount: 0, addedModCount: 0, changedModCount: 0, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
+        Mod phoneMod = Assert.Single(await fixture.GetPhoneModsAsync());
+        Assert.True(phoneMod.InstallState?.IsDeletedOnModServer);
+        Assert.Empty(fixture.CatalogChanges[^1].ChangedMods);
     }
 
     [Fact]

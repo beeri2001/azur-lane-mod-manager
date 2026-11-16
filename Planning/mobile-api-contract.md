@@ -67,7 +67,8 @@ Nothing here touches install state; `DesktopApp` has no way to install, uninstal
 1. `MobileApp` (next time it's on the LAN and open, or on a periodic check) calls `GET /mods` and syncs
    **everything**: it diffs the result against its local SQLite cache and downloads every new or changed
    file (`GET /mods/{id}/files/...`, checked against `ContentHash`) and preview image into its own local mod
-   storage, and removes local copies of mods deleted on the Api. Decided 2026-09-25 (user): the phone holds
+   storage, and removes local copies of mods deleted on the Api (a mod that may still be in the game stays,
+   marked as deleted on the mod server, until it is uninstalled; 2026-11-16). Decided 2026-09-25 (user): the phone holds
    the full library so it can switch mods with the Api unreachable - see [mobile-app-ui.md](mobile-app-ui.md).
 2. The user taps a mod's card on the phone. `MobileApp` installs or uninstalls it immediately, from its
    **local** copy, via the Shizuku writer - no Api involved at any point, and nothing is queued or reported
@@ -83,7 +84,8 @@ question; see "Change tracking and conflicts" in [domain-model.md](domain-model.
 ## Built so far (2026-09-25, install feature 2026-09-26/27)
 
 The Api-to-phone direction of the sync: `ModSyncService` on the phone finds the Api (see [api.md](api.md)), reads
-`GET /mods`, adds/updates mods whose `Revision` differs and removes mods the Api no longer has (the phone's own install
+`GET /mods`, adds/updates mods whose `Revision` differs and removes mods the Api no longer has, except an installed one, which
+stays marked as deleted on the mod server until it is uninstalled (the phone's own install
 state is kept when a mod is updated), then downloads every card image, preview image and mod file that is not on the
 phone yet, in that order (an updated mod's images are fetched again). Images and mod files go through one download path: the request object (from `AzurLaneModManager/Shared/AzurLaneModManager.ApiContract/Requests`, the
 same route definitions the Api maps its endpoints from), streamed to a temporary file, checked against `ContentHash`

@@ -15,6 +15,9 @@ public enum ModListStatus
     /// <summary>The mod is installed, but its files changed since (an edit on the Api): the game has the earlier version.</summary>
     InstalledOutdated = 14,
 
+    /// <summary>The mod server no longer has the mod, but it may still be in the game: uninstalling it is all that is left, and takes it off the phone too.</summary>
+    DeletedOnModServer = 15,
+
     #endregion
 
     #region Not installable yet
