@@ -26,12 +26,12 @@ public sealed class ThemeChoices
         _themeService = themeService;
 
         RelayCommand selectCommand = new RelayCommand(Select, null, errorReporter, DisplayableText.Actions.Settings.ChooseTheme);
-        Chips =
-        [
+        Chips = new FilterChip[]
+        {
             new FilterChip(followDeviceLabel, ThemeChoice.System, AppColors.FilterAll, selectCommand),
             new FilterChip(DisplayableText.Settings.ThemeLight, ThemeChoice.Light, AppColors.ThemeLight, selectCommand),
             new FilterChip(DisplayableText.Settings.ThemeDark, ThemeChoice.Dark, AppColors.ThemeDark, selectCommand)
-        ];
+        };
 
         ShowChoice(_themeService.Choice);
     }

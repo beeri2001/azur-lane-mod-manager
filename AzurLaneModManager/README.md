@@ -1,6 +1,6 @@
 # Solution layout
 
-This directory holds the repository's single `.NET 10` solution, `AzurLaneModManager.sln`, and all its code. Each application has its own directory (and a matching solution folder) holding its projects:
+This directory holds the repository's single `.NET 11` solution, `AzurLaneModManager.sln`, and all its code. Each application has its own directory (and a matching solution folder) holding its projects:
 
 - `Shared/`
   - `AzurLaneModManager.ApiContract` - what the Api and the apps agree on: the requests (one route definition each), the JSON settings, the app identity and finding the Api on the network

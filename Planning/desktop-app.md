@@ -11,7 +11,7 @@ It does not install mods: what is installed is the phone's own business (decided
 ## Current state
 
 **Decided 2026-10-06 (user): MAUI, Windows only.** `AzurLaneModManager.DesktopApp` targets
-`net10.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
+`net11.0-windows10.0.19041.0` (MAUI on Windows needs the Windows SDK version in its target; that version is also the
 lowest Windows it runs on, Windows 10 2004) and is unpackaged (`WindowsPackageType` `None`), so it runs straight from
 its build output. It shares the theme, navigation and dialogs with the MobileApp through `AzurLaneModManager.Ui`, and
 the MVVM building blocks through `AzurLaneModManager.Mvvm`.
@@ -42,7 +42,7 @@ directories on this PC, since 2026-10-20); the upload's models are in
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
-`net10.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
+`net11.0`, tested against small web servers of the tests' own). When the app starts, `DesktopApiDiscovery` tries the
 address the user typed in last time, then this PC (`127.0.0.1`, the default port: Windows waits a while on each of
 `localhost`'s two addresses when nothing listens), then the Apis that advertise themselves on the network for a few
 seconds (`MulticastApiBrowser`, mDNS with the library the Api advertises with); an address only counts once it answered
@@ -178,6 +178,33 @@ The mod cards: the phone's card shows the install state, which the desktop does 
 (user, 2026-10-06). Their common part (the preview, the name and the line under it) is shared since 2026-10-17 (see
 "Styling" below); the status part stays the phone's.
 
+### Windows workarounds
+
+Where the app works around how MAUI or WinUI behaves on Windows. After every MAUI update, check each one: remove the
+ones the update makes unneeded, and check that the hooks still run.
+
+Faults it works around:
+
+- The library's grid gives WinUI's grid the card width itself (`ModLibraryPage.ShowColumns`, `MinItemWidth`):
+  otherwise WinUI takes every card's width from the first card, which asks for the whole width, so there is one column.
+- A popup is a layout of its own, not a view around one (`PopupOverlay`): a view around it took every click on the
+  page below, hidden or not.
+- The filter chooser's card keeps its distance with the grid's padding, not its own margin (`FilterChooserView`): a
+  margin cut off the card's right edge.
+- An image in a reused card or row is hidden until its new picture is loaded (`FadingImage`): Windows keeps showing
+  the old picture until then.
+- Check boxes take back the room Windows puts around their box (the `CheckBox` style in `ImportReviewPage`).
+
+Hooks on MAUI's handlers, which stop running without an error when MAUI swaps a handler (MAUI 11 swapped the
+`CollectionView`'s): dragging pages and lists with the mouse (`MouseDragScroller`, on `ScrollViewHandler` and
+`CollectionViewHandler2`), the app's own gestures (`GestureListener`), and the tweaks for the look and for drops in
+`MauiProgram` (the fixed sidebar, no back arrow in the title bar, text fields without a frame, check boxes as wide as
+their box, only the app's drop areas taking a file).
+
+Removed with the move to .NET 11 (2026-11-16): `ListItemNamer` and `INamedListItem` (MAUI 11 names a list item after
+its view's `SemanticProperties.Description`), and the texts for an empty list drawn over the list (MAUI 11 draws a
+`CollectionView`'s `EmptyView`).
+
 ## Overview: what it needs (draft, 2026-10-16)
 
 Started 2026-10-16 (user: "Lets start designing the desktopApp. I would like the styling to be similar."). A list of
@@ -204,7 +231,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
      example an `Api` subdirectory). As long as the Api stays where it was packed, the desktop app manages it; once it
      is moved, the user manages the Api themselves.
    - **A tray program on Windows** (user, 2026-10-16, as for their other Apis). The Api itself stays headless and
-     cross-platform (plain `net10.0`, so it still runs on a Raspberry Pi, where a tray would have no desktop to show
+     cross-platform (plain `net11.0`, so it still runs on a Raspberry Pi, where a tray would have no desktop to show
      in). A small Windows-only tray program ships next to it and runs it in its own process (decided 2026-10-16: one
      thing to start, stop and register). Its tray icon shows the Api's status; a double-click opens the desktop app,
      and its right-click menu has "Open the desktop app" and "Stop". It registers itself to start with Windows; the
@@ -726,7 +753,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       ([library-says-when-not-connected.md](Backlog/library-says-when-not-connected.md)).
       Done 2026-10-20: the `CollectionView` never drew its `EmptyView` on Windows, so the page shows the texts for no
       cards itself (`HasNoCards`); not connected gets a heading, a line and "Search again" (`SearchAgainCommand`), and
-      the library loads again on every change of the search. Tested in the Windows Sandbox (recorded).
+      the library loads again on every change of the search. Tested in the Windows Sandbox (recorded). Since the move to
+      .NET 11 (2026-11-16) MAUI draws the `EmptyView`, so these texts are the list's `EmptyView` and `HasNoCards` is gone.
    2. The preview editor's fixes and a zoom of up to 5 ([preview-editor-fixes.md](Backlog/preview-editor-fixes.md)).
       Done 2026-10-20: the wheel zooms the tab that shows, anywhere over the editor's dark area;
       `ModPreviewPlacement.MaximumZoom` is 5; Reset goes back to the mod's saved placement; the images laid out larger

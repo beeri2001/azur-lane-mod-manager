@@ -34,5 +34,5 @@
        to match Android 12L, the oldest version this has actually been tested on (the MuMu emulator, which reports itself
        as Android 12 but is API 32); Android 12 (API 31) is left out until it is tested; raising above
        a dependency's declared floor is safe, only going below it risks a manifest-merge or runtime failure. -->
-  <uses-sdk android:minSdkVersion="32" android:targetSdkVersion="36" />
+  <uses-sdk android:minSdkVersion="32" android:targetSdkVersion="37" />
 </manifest>

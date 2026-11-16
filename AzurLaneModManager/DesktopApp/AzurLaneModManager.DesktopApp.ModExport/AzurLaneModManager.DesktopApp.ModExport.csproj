@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The export of mods from the mod server into directories on this PC, in the suite's own format (each mod's
-       directory with its metadata file). Plain net10.0, without MAUI, so its tests run against the real Api. -->
+       directory with its metadata file). Plain net11.0, without MAUI, so its tests run against the real Api. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

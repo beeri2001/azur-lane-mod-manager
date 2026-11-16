@@ -21,7 +21,7 @@ shape, the app-specific project wires it to real storage.
 
 **Built 2026-09-25:** the models are in `AzurLaneModManager.Mods` (`Mod`, `ModFile`, `ModInstallState`,
 `ModInstallStatus`; in Core until 2026-10-07). The phone's persistence is its own
-project, `AzurLaneModManager.Mods.Data` (plain `net10.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
+project, `AzurLaneModManager.Mods.Data` (plain `net11.0`, EF Core + SQLite): `ModCatalogDbContext` holds the
 Fluent mapping, `ModCatalogStore` the reads/writes of the mods, and (since 2026-09-26) `ModDraftStore` those of the drafts;
 both work through `ModCatalogDatabase`, which creates the database on first use and checks its schema version. It started as a phone-only project and was moved to the repo
 root and renamed on 2026-09-25 (user's choice) so the Api and the phone share one mapping and the two databases

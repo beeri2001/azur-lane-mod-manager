@@ -34,7 +34,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 public sealed class ImportReviewViewModel : ViewModelBase
 {
     // What the importer left out, the kinds that need the user's look most first.
-    private static readonly IReadOnlyList<ImportIssueKind> LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
+    private static readonly ImportIssueKind[] LeftOutKindOrder = [ImportIssueKind.Invalid, ImportIssueKind.NotRecognized, ImportIssueKind.Ignored];
 
     private static readonly IReadOnlyDictionary<ImportIssueKind, string> LeftOutKindNames = new Dictionary<ImportIssueKind, string>
     {
@@ -136,7 +136,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private string _searchText = string.Empty;
     private string _resultSummary = string.Empty;
     private string _emptyText = string.Empty;
-    private bool _hasNoShownMods;
     private ReviewedModItem? _selectedMod;
     private ImageSource? _largePreview;
     private bool _isLargePreviewShown;
@@ -206,12 +205,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         get => _emptyText;
         private set => SetProperty(ref _emptyText, value);
-    }
-
-    public bool HasNoShownMods
-    {
-        get => _hasNoShownMods;
-        private set => SetProperty(ref _hasNoShownMods, value);
     }
 
     public bool IsReadyShown => _shownStates.Contains(ModReviewState.Ready);
@@ -815,7 +808,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
             select issue;
 
         _mods = mods;
-        ShowLeftOutIssues([.. keptIssueQuery, .. _leftOutFileFinder.FindLeftOutIssues(plan)]);
+        ImportIssue[] leftOutIssues = [.. keptIssueQuery, .. _leftOutFileFinder.FindLeftOutIssues(plan)];
+        ShowLeftOutIssues(leftOutIssues);
         _pictureCreator.Add(newMods);
         ShowPreviewProgress();
         CheckMods();
@@ -853,7 +847,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void ShowEveryState()
     {
         _shownStates.Clear();
-        _shownStates.UnionWith([ModReviewState.Ready, ModReviewState.ToCheck, ModReviewState.Invalid, ModReviewState.Excluded]);
+        _shownStates.UnionWith(new ModReviewState[] { ModReviewState.Ready, ModReviewState.ToCheck, ModReviewState.Invalid, ModReviewState.Excluded });
         OnShownStatesChanged();
     }
 
@@ -899,7 +893,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         ResultSummary = matches.Count == _mods.Count ? DisplayableText.ModList.ModCount(_mods.Count) : DisplayableText.ModList.MatchCount(matches.Count, _mods.Count);
         EmptyText = _mods.Count == 0 ? DisplayableText.Import.NoMods : DisplayableText.ModList.NoMatches;
-        HasNoShownMods = matches.Count == 0;
     }
 
     private async Task CancelAsync()

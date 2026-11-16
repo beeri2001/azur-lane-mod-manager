@@ -257,7 +257,7 @@ public static class AppPalette
     /// <summary>The placeholder shown on a mod card until its preview image is available.</summary>
     public static class Placeholder
     {
-        private static readonly IReadOnlyList<string> Backgrounds =
+        private static readonly string[] Backgrounds =
         [
             "#355C7D",
             "#6C5B7B",
@@ -273,12 +273,12 @@ public static class AppPalette
         /// A background for a mod's placeholder, always the same one for the same mod name.
         /// </summary>
         public static string ForName(string modName) =>
-            Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Count];
+            Backgrounds[modName.Sum(letter => (int)letter) % Backgrounds.Length];
 
         /// <summary>
         /// The background at a position, for a row of made-up cards; the colours repeat after the last one.
         /// </summary>
         public static string At(int index) =>
-            Backgrounds[index % Backgrounds.Count];
+            Backgrounds[index % Backgrounds.Length];
     }
 }

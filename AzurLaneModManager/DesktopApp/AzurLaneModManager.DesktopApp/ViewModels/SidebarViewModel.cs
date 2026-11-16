@@ -36,13 +36,13 @@ public sealed class SidebarViewModel : ViewModelBase
 
         ModServerCard = modServerCard.Card;
         ICommand selectCommand = CreateAsyncCommand<SidebarItem>(DisplayableText.Actions.Navigation.OpenSection, OpenSectionAsync);
-        Items =
-        [
+        Items = new SidebarItem[]
+        {
             new SidebarItem(DesktopSection.Home, DisplayableText.Desktop.Home, AppIcons.House, selectCommand),
             new SidebarItem(DesktopSection.ModLibrary, DisplayableText.Desktop.ModLibrary, AppIcons.LayoutGrid, selectCommand),
             new SidebarItem(DesktopSection.Import, DisplayableText.Desktop.Import, AppIcons.FolderInput, selectCommand),
             new SidebarItem(DesktopSection.Settings, DisplayableText.Desktop.Settings, AppIcons.Settings, selectCommand)
-        ];
+        };
 
         _sectionNavigator.CurrentSectionChanged += OnCurrentSectionChanged;
         MarkCurrentSection();

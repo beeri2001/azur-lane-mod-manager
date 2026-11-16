@@ -12,7 +12,7 @@ So the Api has to stay cross-platform, and its data lives with the Api.
 
 ## What the test covers
 
-- Run the Api on Linux (`net10.0`, ARM64) for the first time.
+- Run the Api on Linux (`net11.0`, ARM64) for the first time.
 - Check the mDNS advertising with `Makaretu.Dns.Multicast.New` on Linux (avahi may be running on port 5353).
 - Check the `firewall` command output (`ufw` / `firewalld`).
 - A real phone finding it over the LAN (mDNS, then the fallback scan).

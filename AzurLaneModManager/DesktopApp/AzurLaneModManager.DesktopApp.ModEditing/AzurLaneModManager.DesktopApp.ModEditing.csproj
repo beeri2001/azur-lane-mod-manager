@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The editing of mods on the mod server: the page's own copy of a mod's details, files and preview, and saving it.
-       Plain net10.0, without MAUI, so its tests run against the real Api, as DesktopApp.ModUpload's. -->
+       Plain net11.0, without MAUI, so its tests run against the real Api, as DesktopApp.ModUpload's. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

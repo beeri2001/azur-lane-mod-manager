@@ -23,7 +23,9 @@ the search ended).
 - The cause: on Windows the `CollectionView` never drew its `EmptyView`, so none of its texts showed (not connected, no
   mods, no matches, loading, reading failed). Seen on the user's PC and in the Windows Sandbox: the search had ended
   ("Not found") and the library stayed blank.
-- The library's page now shows them itself, over the empty list (`ModLibraryViewModel.HasNoCards`). Not connected is
+- The library's page now shows them itself, over the empty list (`ModLibraryViewModel.HasNoCards`). Since the move to
+  .NET 11 (2026-11-16) MAUI draws the `EmptyView`, so these texts are the list's `EmptyView` and `HasNoCards` is gone.
+  Not connected is
   more than a line: the mod server's icon in the warning's colour, "Not connected to the mod server", that the mods
   cannot be shown until the app finds it, and "Search again" (`SearchAgainCommand`, the search the sidebar's mod server
   card starts). The library now loads again on every change of the search, so a search that starts again shows
