@@ -17,9 +17,15 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <!-- The Api's data goes into %LocalAppData%\AzurLaneModManager\Api\Data by default (AppStorageSettings). -->
+    <!-- The Api's data goes into %LocalAppData%\AzurLaneModManager\Api\Data by default (AppStorageSettings); a release
+         sets "..\ApiData" instead (Scripts/publish-release.cs). -->
     <Company>AzurLaneModManager</Company>
     <Product>Api</Product>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A developer's local settings (such as where their own data is) stay out of a release. -->
+    <Content Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 
 </Project>

@@ -112,7 +112,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISettingsStore, PreferencesSettingsStore>();
         builder.Services.AddSingleton<ThemeService>();
 
-        // The mod server: found like the phone finds it, or started from the "Api" directory next to the app.
+        // The mod server: found like the phone finds it, or started from the "Api" directory that ships with the app.
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddSingleton<ApiIdentityChecker>();
         builder.Services.AddSingleton<ApiConnectionCheck>();

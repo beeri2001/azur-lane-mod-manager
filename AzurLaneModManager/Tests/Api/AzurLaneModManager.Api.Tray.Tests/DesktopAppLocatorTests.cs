@@ -16,10 +16,20 @@ public sealed class DesktopAppLocatorTests : IDisposable
         Directory.CreateDirectory(_trayDirectory);
     }
 
+    // As a build has it.
     [Fact]
     public void TheDesktopAppOneDirectoryUpIsFound()
     {
-        string programPath = CreateDesktopAppProgram();
+        string programPath = CreateDesktopAppProgram(_directory.Path);
+
+        Assert.Equal(programPath, _locator.Find(_trayDirectory));
+    }
+
+    // As a release has it.
+    [Fact]
+    public void TheDesktopAppInTheDesktopAppDirectoryNextToTheTrayDirectoryIsFound()
+    {
+        string programPath = CreateDesktopAppProgram(Path.Combine(_directory.Path, "DesktopApp"));
 
         Assert.Equal(programPath, _locator.Find(_trayDirectory));
     }
@@ -27,19 +37,27 @@ public sealed class DesktopAppLocatorTests : IDisposable
     [Fact]
     public void ATrailingSeparatorOnTheTrayDirectoryMakesNoDifference()
     {
-        string programPath = CreateDesktopAppProgram();
+        string programPath = CreateDesktopAppProgram(_directory.Path);
 
         Assert.Equal(programPath, _locator.Find(_trayDirectory + Path.DirectorySeparatorChar));
     }
 
     [Fact]
-    public void NoDesktopAppOneDirectoryUpIsNotFound() =>
+    public void NoDesktopAppIsNotFound() =>
         Assert.Null(_locator.Find(_trayDirectory));
 
     [Fact]
     public void ADesktopAppInTheTrayDirectoryItselfIsNotFound()
     {
-        File.WriteAllText(Path.Combine(_trayDirectory, DesktopAppLocator.ProgramFileName), "");
+        CreateDesktopAppProgram(_trayDirectory);
+
+        Assert.Null(_locator.Find(_trayDirectory));
+    }
+
+    [Fact]
+    public void ADesktopAppInAnotherDirectoryNextToTheTrayDirectoryIsNotFound()
+    {
+        CreateDesktopAppProgram(Path.Combine(_directory.Path, "Elsewhere"));
 
         Assert.Null(_locator.Find(_trayDirectory));
     }
@@ -47,9 +65,10 @@ public sealed class DesktopAppLocatorTests : IDisposable
     public void Dispose() =>
         _directory.Dispose();
 
-    private string CreateDesktopAppProgram()
+    private static string CreateDesktopAppProgram(string directory)
     {
-        string programPath = Path.Combine(_directory.Path, DesktopAppLocator.ProgramFileName);
+        Directory.CreateDirectory(directory);
+        string programPath = Path.Combine(directory, DesktopAppLocator.ProgramFileName);
         File.WriteAllText(programPath, "");
 
         return programPath;
