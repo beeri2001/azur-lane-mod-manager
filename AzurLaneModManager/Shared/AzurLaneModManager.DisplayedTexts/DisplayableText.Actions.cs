@@ -123,6 +123,7 @@ public static partial class DisplayableText
         {
             public const string ShowProposedMod = "Show proposed mod";
             public const string ShowLeftOut = "Show left-out files";
+            public const string ReadDiskSpace = "Read mod server's disk space";
             public const string FilterProposedMods = "Filter proposed mods";
             public const string OpenSourceDirectory = "Open source directory";
             public const string ImportDirectoryAgain = "Import directory again";
@@ -137,6 +138,7 @@ public static partial class DisplayableText
         public static class LibraryMaintenance
         {
             public const string ReadLeftovers = "Read leftover directories";
+            public const string ReadStorage = "Read library storage";
             public const string DeleteLeftovers = "Delete leftover directories";
             public const string GoBack = "Leave library maintenance";
         }

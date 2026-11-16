@@ -12,6 +12,7 @@ using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
@@ -145,6 +146,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShipCatalogClient>();
         builder.Services.AddSingleton<CharacterCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
+        builder.Services.AddSingleton<LibraryStorageClient>();
+        builder.Services.AddSingleton<DiskSpaceRules>();
+        builder.Services.AddSingleton<UploadSizeReader>();
+        builder.Services.AddSingleton<ModServerStorage>();
         builder.Services.AddSingleton<ModDirectoryClient>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<CharacterService>();

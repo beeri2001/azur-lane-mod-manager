@@ -917,6 +917,22 @@
                                      VerticalOptions="Center">
                     <Label Text="{Binding UploadSummary}"
                            FontSize="14" />
+                    <!-- The room the mods need on the mod server; too little stops the import. -->
+                    <Label Text="{Binding UploadSpaceText}"
+                           Style="{StaticResource SecondaryLabel}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding UploadSpaceText.Length}"
+                                         Value="0">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsUploadSpaceShort}"
+                                         Value="True">
+                                <Setter Property="TextColor" Value="{x:Static theme:AppColors.StatusProblem}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
                     <!-- Import waits until the previews are created. -->
                     <Label Text="{Binding CreatingPreviewsText}"
                            Style="{StaticResource SecondaryLabel}"

@@ -13,7 +13,10 @@ namespace AzurLaneModManager.DesktopApp.Pages.Import;
 /// </summary>
 public partial class ImportReviewPage : ContentPage
 {
+    private static readonly TimeSpan DiskSpaceReadInterval = TimeSpan.FromSeconds(10);
+
     private readonly ImportReviewViewModel _viewModel;
+    private readonly IDispatcherTimer _diskSpaceTimer;
 
     public ImportReviewPage(ImportReviewViewModel viewModel)
     {
@@ -21,6 +24,11 @@ public partial class ImportReviewPage : ContentPage
 
         InitializeComponent();
         BindingContext = _viewModel;
+
+        // The mod server's free space changes while the user reviews (another import, other programs), so it is read again while the page shows.
+        _diskSpaceTimer = Dispatcher.CreateTimer();
+        _diskSpaceTimer.Interval = DiskSpaceReadInterval;
+        _diskSpaceTimer.Tick += (_, _) => _viewModel.ReadDiskSpaceCommand.Execute(null);
     }
 
     // A ship or character chosen with the keyboard takes its button away, and Windows would move the focus on to the next control; it goes back to the search, for
@@ -52,7 +60,8 @@ public partial class ImportReviewPage : ContentPage
         _viewModel.CheckShipAndCharacterListsCommand.Execute(null);
 
     /// <summary>
-    /// Has the small pictures created as large as the details show them, in the screen's own pixels, so they stay sharp.
+    /// Has the small pictures created as large as the details show them, in the screen's own pixels, so they stay sharp, and reads the mod server's disk space now
+    ///  and every few seconds after.
     /// </summary>
     protected override void OnAppearing()
     {
@@ -61,5 +70,15 @@ public partial class ImportReviewPage : ContentPage
         double pictureSize = (double)Resources["DetailsPictureSize"];
         uint pixelSize = (uint)Math.Ceiling(pictureSize * DeviceDisplay.Current.MainDisplayInfo.Density);
         _viewModel.CreateThumbnailsCommand.Execute(pixelSize);
+
+        _viewModel.ReadDiskSpaceCommand.Execute(null);
+        _diskSpaceTimer.Start();
+    }
+
+    protected override void OnDisappearing()
+    {
+        _diskSpaceTimer.Stop();
+
+        base.OnDisappearing();
     }
 }

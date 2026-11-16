@@ -92,6 +92,13 @@ write through it rather than holding their own independent copies of the truth. 
   a file updates it), so it is listed again once it has been quiet for 10 minutes. These are the Api's first endpoints that
   delete anything, and like all of them they have no login (see
   [Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)).
+- **Library storage** (`GetLibraryStorageEndpoint`, `GetDiskSpaceEndpoint`, since 2026-11-15): `GET /library-storage`
+  answers a `LibraryStorageInfo`, the size of every file in the mod library (mods, previews, edits and stale directories,
+  `ModLibraryStorage.MeasureLibraryBytes`) with the space on its disk; `GET /disk-space` answers only the space
+  (`DiskSpaceInfo`: free and total bytes), which is quick, for the desktop app's import review to ask every few seconds.
+  The disk is the one the library's own path is on (`DriveInfo` of that path: on Linux the mount it is on, not the one at
+  "/"); when it cannot be read (on Windows, a library on a network share) both numbers are null. See
+  [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md).
 - **Drafts: uploading and deleting mods** (built 2026-09-26, for the desktop app; `AzurLaneModManager/Api/AzurLaneModManager.Api/Drafts` and
   the `...ModDraft...`/`UploadMod...`/`DeleteMod` endpoints). The Api never reads directories over HTTP: the desktop UI reads a
   directory (with the formats in `AzurLaneModManager.Importing`) and sends the result. A mod is first a **draft** that is filled

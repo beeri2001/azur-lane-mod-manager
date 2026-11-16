@@ -27,6 +27,12 @@ public static partial class DisplayableText
         public const string ModServerVersionMismatch = "Version mismatch";
         public const string ModServerVersionMismatchHint = "Update apps";
 
+        /// <summary>
+        /// The mod server's card when its disk is almost full: "Mod server's disk almost full: 3.2 GB free".
+        /// </summary>
+        public static string ModServerDiskAlmostFull(long freeBytes) =>
+            $"Mod server's disk almost full: {ModEditing.Size(freeBytes)} free";
+
         public const string UnfinishedUploads = "Unfinished uploads";
         public const string UnfinishedUploadsNone = "None";
         public const string UnfinishedUploadsNoneHint = "All uploads finished";
@@ -44,10 +50,28 @@ public static partial class DisplayableText
         public const string ImportMods = "Import mods";
         public const string ImportModsHint = "Drop a directory or file, or choose one";
         public const string LibraryMaintenance = "Library maintenance";
-        public const string LibraryMaintenanceHint = "Leftover directories in mod server's library";
+        public const string LibraryMaintenanceHint = "Storage and leftover directories of mod server's library";
 
         public const string Library = "Library";
         public const string Maintenance = "Maintenance";
+        public const string LibraryStorage = "Storage";
+        public const string LibraryStorageLoading = "Reading…";
+        public const string LibraryStorageNotConnected = "Not connected to mod server";
+        public const string LibraryStorageReadFailed = "Could not read from mod server";
+        public const string DiskSpaceUnknown = "Disk: free space unknown";
+
+        /// <summary>
+        /// The storage's first line: "Library: 12.4 GB".
+        /// </summary>
+        public static string LibrarySize(long byteCount) =>
+            $"Library: {ModEditing.Size(byteCount)}";
+
+        /// <summary>
+        /// The storage's second line: "Disk: 3.2 GB free of 500 GB".
+        /// </summary>
+        public static string DiskSpace(long freeBytes, long totalBytes) =>
+            $"Disk: {ModEditing.Size(freeBytes)} free of {ModEditing.Size(totalBytes)}";
+
         public const string LeftoverDirectories = "Leftover directories";
         public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod or unfinished upload. They are left when an import or a delete is cut short. Deleting them frees space, and no mod loses anything.";
         public const string LeftoverDirectoriesNone = "No leftover directories";
