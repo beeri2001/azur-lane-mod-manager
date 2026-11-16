@@ -93,9 +93,9 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand AppearingCommand { get; }
 
     /// <summary>
-    /// Ask for the address of the computer that runs the Api, for an Api the search does not find.
+    /// The address of the computer that runs the Api, typed in the row, for an Api the search does not find.
     /// </summary>
-    public ICommand EnterServerAddressCommand { get; }
+    public InlineValueEntry ServerAddressEntry { get; }
 
     public ICommand ToggleStartWithWindowsCommand { get; }
 
@@ -129,7 +129,12 @@ public sealed class SettingsViewModel : ViewModelBase
         Updates = updateCard;
         Maintenance = maintenance;
         AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, AppearAsync);
-        EnterServerAddressCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.EnterServerAddress, EnterServerAddressAsync);
+        ServerAddressEntry = new InlineValueEntry(
+            DisplayableText.Actions.Settings.EnterServerAddress,
+            ReadServerAddress,
+            UseServerAddressAsync,
+            errorReporter,
+            commandFailureHandler);
         ToggleStartWithWindowsCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.SwitchStartWithWindows, ToggleStartWithWindowsAsync);
         OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
 
@@ -164,32 +169,25 @@ public sealed class SettingsViewModel : ViewModelBase
             : DisplayableText.Desktop.StartWithWindowsNotShipped;
     }
 
-    private async Task EnterServerAddressAsync()
+    private string ReadServerAddress() =>
+        _discovery.SavedAddress ?? string.Empty;
+
+    // An empty address goes back to searching automatically.
+    private async Task<string?> UseServerAddressAsync(string entered)
     {
-        string? address = await _dialogService.PromptAsync(
-            DisplayableText.Settings.ServerAddressTitle,
-            DisplayableText.Settings.ServerAddressMessage,
-            DisplayableText.Settings.Connect,
-            DisplayableText.Common.Cancel,
-            _discovery.SavedAddress ?? string.Empty,
-            Keyboard.Url);
-
-        if (address is null)
-            return;
-
-        // An empty address goes back to searching automatically.
-        if (string.IsNullOrWhiteSpace(address))
+        string address = entered.Trim();
+        if (address.Length == 0)
         {
             await _discovery.ForgetAddressAsync();
             ShowServerAddress();
-            return;
+            return null;
         }
 
-        ServerAddressDetail = DisplayableText.Settings.Connecting(address.Trim());
+        ServerAddressDetail = DisplayableText.Settings.Connecting(address);
         bool isUsed = await _discovery.UseAddressAsync(address);
         ShowServerAddress();
-        if (!isUsed)
-            await _dialogService.AlertAsync(DisplayableText.Settings.CouldNotConnectTitle, DisplayableText.Settings.CouldNotConnectMessage(address), DisplayableText.Common.Ok);
+
+        return isUsed ? null : DisplayableText.Settings.CouldNotConnect(address);
     }
 
     // The entry starts the tray program from where it was packed; without it there, nothing is switched.

@@ -25,7 +25,7 @@ public sealed class FetchableResourceClientTests
     [Fact]
     public async Task SaysWhenTheResourceHeldThisVersionAlready()
     {
-        FetchableResourceClient client = CreateClient();
+        GitHubFetchableResourceClient client = CreateClient();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         _server.Serve(ShipsAddress, "version 1");
         await client.FetchAsync(_resource, cancellationToken);
@@ -81,6 +81,6 @@ public sealed class FetchableResourceClientTests
         Assert.Null(_resource.HeldContent);
     }
 
-    private FetchableResourceClient CreateClient() =>
-        new FetchableResourceClient(new HttpClient(_server), new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6)));
+    private GitHubFetchableResourceClient CreateClient() =>
+        new GitHubFetchableResourceClient(new HttpClient(_server), new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6)));
 }

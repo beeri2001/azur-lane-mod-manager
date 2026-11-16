@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace AzurLaneModManager.DisplayedTexts;
 
 public static partial class DisplayableText
@@ -50,7 +52,7 @@ public static partial class DisplayableText
         public const string ImportMods = "Import mods";
         public const string ImportModsHint = "Drop a directory or file, or choose one";
         public const string LibraryMaintenance = "Library maintenance";
-        public const string LibraryMaintenanceHint = "Storage and leftover directories of mod server's library";
+        public const string LibraryMaintenanceHint = "Storage, online resources and leftover directories of mod server";
 
         public const string Library = "Library";
         public const string Maintenance = "Maintenance";
@@ -71,6 +73,66 @@ public static partial class DisplayableText
         /// </summary>
         public static string DiskSpace(long freeBytes, long totalBytes) =>
             $"Disk: {ModEditing.Size(freeBytes)} free of {ModEditing.Size(totalBytes)}";
+
+        public const string DiskAlmostFull = "Warn when disk is almost full";
+        public const string DiskAlmostFullNever = "Never";
+        public const string DiskAlmostFullBefore = "Below";
+        public const string DiskAlmostFullAfter = "GB free · 0 never warns";
+        public const string DiskAlmostFullSave = "Save";
+        public const string DiskAlmostFullNotValid = "Enter a whole number";
+
+        /// <summary>
+        /// The threshold row's detail: "Below 5 GB free".
+        /// </summary>
+        public static string DiskAlmostFullBelow(int gigabytes) =>
+            $"Below {gigabytes} GB free";
+
+        public const string FetchableResources = "Online resources";
+        public const string FetchableResourcesExplanation = "The mod server fetches these resources from GitHub when it starts and every six hours. The apps use them to recognize ships, characters and skins in mods.";
+        public const string FetchableResourcesLoading = "Reading…";
+        public const string FetchableResourcesNotConnected = "Not connected to mod server";
+        public const string FetchableResourcesReadFailed = "Could not read from mod server";
+        public const string FetchableResourceShips = "Ships";
+        public const string FetchableResourceCharacters = "Characters";
+        public const string FetchableResourceNoVersion = "None yet";
+        public const string FetchableResourceNotFetched = "Not fetched since mod server started";
+        public const string FetchOutcomeUpdated = "updated";
+        public const string FetchOutcomeAlreadyCurrent = "already up to date";
+        public const string FetchOutcomeUnreachable = "GitHub not reachable · try again later";
+        public const string FetchOutcomeNotValid = "file not valid";
+        public const string FetchOutcomeTooNew = "too new for this version · update mod server";
+        public const string FetchOutcomeFailed = "mod server could not store it";
+        public const string FetchNow = "Fetch now";
+        public const string FetchingNow = "Fetching…";
+        public const string FetchNowFailedTitle = "Not fetched";
+        public const string FetchNowFailed = "Mod server could not be reached. Try again.";
+        public const string FetchNowNotConnected = "Not connected to mod server.";
+
+        /// <summary>
+        /// A resource's version that is not a date: "Version 7".
+        /// </summary>
+        public static string FetchableResourceVersion(string version) =>
+            $"Version {version}";
+
+        /// <summary>
+        /// A resource's version that is a date, in the same form as the last fetch: "Version 2026-10-23".
+        /// </summary>
+        public static string FetchableResourceVersionDate(DateOnly version) =>
+            $"Version {version.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+
+        /// <summary>
+        /// A resource's version that is a date and time, in the same form as the last fetch: "Version 2026-11-15 16:51".
+        /// </summary>
+        public static string FetchableResourceVersionTime(DateTime version) =>
+            $"Version {version.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}";
+
+        /// <summary>
+        /// How a resource's last fetch ended: "Last fetch 2026-11-16 14:02 · already up to date".
+        /// </summary>
+        /// <param name="fetchedAt">When the fetch ended, in local time.</param>
+        /// <param name="outcome">How it ended, such as <see cref="FetchOutcomeAlreadyCurrent"/>.</param>
+        public static string FetchableResourceLastFetch(DateTime fetchedAt, string outcome) =>
+            $"Last fetch {fetchedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} · {outcome}";
 
         public const string LeftoverDirectories = "Leftover directories";
         public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod or unfinished upload. They are left when an import or a delete is cut short. Deleting them frees space, and no mod loses anything.";

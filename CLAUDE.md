@@ -112,9 +112,15 @@ session works on a task.
 - The first line is one complete sentence in the past tense, ending with a period, saying **what** changed (the result),
   not how the work was done: "Added xUnit tests for the event bus and the commands." not "Add tests" and not
   "Wrote tests by converting the scratch checks".
+- That sentence starts with the thing that was added or changed, named as what it is, then a colon, then what it does
+  for the user: "Added the character catalog (TB, Navi, the Explorer): mods for these characters, not ships, are
+  imported as one character painting per character." The kind of thing comes before its name ("a new fetchable
+  resource: `characters.json`"), so a reader who does not know the name still knows what it is. A change to existing
+  behaviour reads "<thing> now does X, instead of Y"; a removal reads "Removed …".
+- Plain, everyday wording ("characters that aren't ships", not "characters that are no ships").
 - A commit with more than one distinct piece gets a blank line and then a bullet list, one short bullet per piece.
   Identifiers (types, methods, routes, file names) go in single backticks. The last bullet is a `Docs:` or `Backlog:`
-  line when planning docs changed. A small single-purpose commit is just the one line.
+  line when planning docs changed (one line, also when both changed). A pure refactor says "No behaviour change: …". A small single-purpose commit is just the one line.
 - A commit that fixes a fault in something already committed names, in its message, the full hash of the commit that
   introduced the fault (or the original functionality it corrects), so the history shows each mistake and its fix. The
   hash goes on a line of its own after the first line, never in the first line, and that line describes the mistake

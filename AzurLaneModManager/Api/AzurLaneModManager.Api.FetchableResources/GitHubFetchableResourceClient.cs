@@ -4,12 +4,12 @@ namespace AzurLaneModManager.Api.FetchableResources;
 /// Downloads a resource's file from <see cref="FetchableResourceSettings.BaseAddress"/> and hands it to the resource.
 /// Raw files are not GitHub's REST API, so these downloads do not count against its limit of questions an hour.
 /// </summary>
-public sealed class FetchableResourceClient
+public sealed class GitHubFetchableResourceClient
 {
     private readonly HttpClient _httpClient;
     private readonly FetchableResourceSettings _settings;
 
-    public FetchableResourceClient(HttpClient httpClient, FetchableResourceSettings settings)
+    public GitHubFetchableResourceClient(HttpClient httpClient, FetchableResourceSettings settings)
     {
         _httpClient = httpClient;
         _settings = settings;

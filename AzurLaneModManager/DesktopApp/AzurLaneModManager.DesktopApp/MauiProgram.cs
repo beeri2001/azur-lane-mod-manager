@@ -133,6 +133,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<UpdateCheckService>();
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
+        builder.Services.AddSingleton<FetchableResourcesViewModel>();
         builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
         builder.Services.AddSingleton(services => new CardImageCache(storageLocations.CardImagesDirectory, services.GetRequiredService<ModCatalogClient>()));
         builder.Services.AddSingleton<ModSearch>();
@@ -147,6 +148,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<CharacterCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<LibraryStorageClient>();
+        builder.Services.AddSingleton<FetchableResourceClient>();
         builder.Services.AddSingleton<DiskSpaceRules>();
         builder.Services.AddSingleton<UploadSizeReader>();
         builder.Services.AddSingleton<ModServerStorage>();

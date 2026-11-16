@@ -123,22 +123,15 @@
                         <BoxView Style="{StaticResource RowDivider}" />
 
                         <!--#region Address -->
-                        <Grid ColumnDefinitions="*,Auto"
-                              ColumnSpacing="12"
-                              Padding="14">
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding EnterServerAddressCommand}" />
-                            </Grid.GestureRecognizers>
-                            <VerticalStackLayout Grid.Column="0"
-                                                 Spacing="2">
-                                <Label Text="{x:Static texts:DisplayableText+Settings.ServerAddress}"
-                                       Style="{StaticResource EntryTitle}" />
-                                <Label Text="{Binding ServerAddressDetail}"
-                                       Style="{StaticResource EntryDetail}" />
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1"
-                                   Style="{StaticResource EntryChevron}" />
-                        </Grid>
+                        <uiViews:InlineValueEntryView Padding="14"
+                                                      Entry="{Binding ServerAddressEntry}"
+                                                      Title="{x:Static texts:DisplayableText+Settings.ServerAddress}"
+                                                      Detail="{Binding ServerAddressDetail}"
+                                                      TitleStyle="{StaticResource EntryTitle}"
+                                                      DetailStyle="{StaticResource EntryDetail}"
+                                                      Placeholder="{x:Static texts:DisplayableText+Settings.ServerAddressPlaceholder}"
+                                                      AcceptText="{x:Static texts:DisplayableText+Settings.Connect}"
+                                                      Keyboard="Url" />
                         <!--#endregion -->
 
                         <BoxView Style="{StaticResource RowDivider}" />

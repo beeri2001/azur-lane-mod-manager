@@ -17,8 +17,9 @@ public sealed class FetchableResourceRefresherTests
         FakeResource ships = new FakeResource("ships.json");
         FakeResource other = new FakeResource("other.json");
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        FetchableResourceClient client = new FetchableResourceClient(new HttpClient(server), settings);
-        using FetchableResourceRefresher refresher = new FetchableResourceRefresher([ships, other], client, new TooNewResourceService(), settings, TimeProvider.System, NullLogger<FetchableResourceRefresher>.Instance);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(server), settings);
+        using FetchableResourceFetchService fetchService = new FetchableResourceFetchService([ships, other], client, new TooNewResourceService(), TimeProvider.System, NullLogger<FetchableResourceFetchService>.Instance);
+        using FetchableResourceRefresher refresher = new FetchableResourceRefresher(fetchService, settings, TimeProvider.System);
 
         await refresher.StartAsync(cancellationToken);
         string[] contents = await Task.WhenAll(ships.FirstContent, other.FirstContent).WaitAsync(WaitTimeout, cancellationToken);
@@ -38,8 +39,9 @@ public sealed class FetchableResourceRefresherTests
         FakeResource broken = new FakeResource("broken.json");
         FakeResource ships = new FakeResource("ships.json");
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        FetchableResourceClient client = new FetchableResourceClient(new HttpClient(server), settings);
-        using FetchableResourceRefresher refresher = new FetchableResourceRefresher([broken, ships], client, new TooNewResourceService(), settings, TimeProvider.System, NullLogger<FetchableResourceRefresher>.Instance);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(server), settings);
+        using FetchableResourceFetchService fetchService = new FetchableResourceFetchService([broken, ships], client, new TooNewResourceService(), TimeProvider.System, NullLogger<FetchableResourceFetchService>.Instance);
+        using FetchableResourceRefresher refresher = new FetchableResourceRefresher(fetchService, settings, TimeProvider.System);
 
         await refresher.StartAsync(cancellationToken);
         string content = await ships.FirstContent.WaitAsync(WaitTimeout, cancellationToken);
@@ -61,9 +63,10 @@ public sealed class FetchableResourceRefresherTests
         FakeResource other = new FakeResource("other.json");
         FakeResource broken = new FakeResource("broken.json");
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        FetchableResourceClient client = new FetchableResourceClient(new HttpClient(server), settings);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(server), settings);
         TooNewResourceService tooNewResources = new TooNewResourceService();
-        using FetchableResourceRefresher refresher = new FetchableResourceRefresher([ships, other, broken], client, tooNewResources, settings, TimeProvider.System, NullLogger<FetchableResourceRefresher>.Instance);
+        using FetchableResourceFetchService fetchService = new FetchableResourceFetchService([ships, other, broken], client, tooNewResources, TimeProvider.System, NullLogger<FetchableResourceFetchService>.Instance);
+        using FetchableResourceRefresher refresher = new FetchableResourceRefresher(fetchService, settings, TimeProvider.System);
 
         await refresher.StartAsync(cancellationToken);
         await Task.WhenAll(ships.FirstContent, other.FirstContent, broken.FirstContent).WaitAsync(WaitTimeout, cancellationToken);

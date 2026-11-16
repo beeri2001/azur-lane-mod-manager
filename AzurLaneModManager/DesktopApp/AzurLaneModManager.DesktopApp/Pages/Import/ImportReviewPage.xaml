@@ -961,12 +961,18 @@
                            Style="{StaticResource SecondaryButtonText}" />
                 </Border>
                 <!-- Only while there is something to upload, and somewhere to upload it to (the note at the top says when
-                     the mod server is not connected). -->
+                     the mod server is not connected).
+                     The warning colour while mods are still to check: the upload leaves them behind, but stays usable. -->
                 <Border Grid.Column="3"
                         Style="{StaticResource SecondaryButton}"
                         BackgroundColor="{x:Static theme:AppColors.AccentAction}"
                         IsEnabled="{Binding CanUpload}">
                     <Border.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding HasModsToCheck}"
+                                     Value="True">
+                            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.StatusWarning}" />
+                        </DataTrigger>
                         <DataTrigger TargetType="Border"
                                      Binding="{Binding CanUpload}"
                                      Value="False">

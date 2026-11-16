@@ -1,6 +1,6 @@
 # Configurable thresholds for a disk that is almost full
 
-- **Status:** Open (idea, not planned yet)
+- **Status:** Done (2026-11-16)
 - **Origin:** user, 2026-11-16, while testing a release: with 38 GB free on a 1 TB drive the mod server's card showed
   the disk as almost full, although there was space enough
 - **Related:** [../desktop-app.md](../desktop-app.md) (the mod server's card and maintenance),
@@ -17,9 +17,16 @@ server's card and in maintenance) can be set by the user.
 tenth of its size free. The share makes large disks warn early: a 1 TB disk warns below 100 GB free, far more than mods
 need.
 
-## To decide
+## Decided (user, 2026-11-16)
 
-- Which thresholds: a size, a share, or both; and whether the default should warn only when both are crossed (or drop
-  the share), so a large disk does not warn while it still has plenty of space.
-- Where the setting lives: in the desktop app's settings, or in the mod server's settings, since the disk is the mod
-  server's and the Android app may show the same warning.
+- Only a size: the share is dropped, so a large disk no longer warns while it has plenty of space. The default stays
+  5 GB.
+- The setting is the desktop app's: the mod server only reports the space, and the desktop app decides what it means.
+
+## Done (2026-11-16)
+
+- `DiskSpaceRules` calls the disk almost full below `Setting.DiskAlmostFullGigabytes` free (5 GB while not set or not
+  valid; 0 means never), and saves it with `SetAlmostFullGigabytes`.
+- Library maintenance has a row under the storage, "Warn when disk is almost full", that asks for the number of GB.
+  Saving publishes `ModServerStorageChanged`, so the page and the mod server's card show the new state at once.
+- Tests: `DiskSpaceRulesTests`.

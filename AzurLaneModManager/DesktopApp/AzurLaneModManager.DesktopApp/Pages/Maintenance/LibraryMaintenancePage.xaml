@@ -3,11 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.DesktopApp.ViewModels.Maintenance"
              x:Class="AzurLaneModManager.DesktopApp.Pages.Maintenance.LibraryMaintenancePage"
              x:DataType="viewModels:LibraryMaintenanceViewModel"
              Title="{x:Static texts:DisplayableText+Desktop.LibraryMaintenance}"
              NavigationPage.HasNavigationBar="False">
+    <ContentPage.Resources>
+        <!--#region Styles -->
+        <Style x:Key="RowTitle"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style x:Key="RowDetail"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+        </Style>
+        <!--#endregion -->
+    </ContentPage.Resources>
+
     <ScrollView>
         <VerticalStackLayout Padding="40,24"
                              Spacing="14">
@@ -44,11 +60,9 @@
                                  HorizontalOptions="Start">
                 <!--#region Storage -->
                 <Label Text="{x:Static texts:DisplayableText+Desktop.LibraryStorage}"
-                       FontSize="13"
-                       TextTransform="Uppercase"
-                       CharacterSpacing="0.8"
-                       Margin="4,4,0,0"
-                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       Margin="4,4,0,0" />
                 <Border StrokeThickness="0"
                         Padding="16,14"
                         BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
@@ -72,14 +86,135 @@
                         </Label>
                     </VerticalStackLayout>
                 </Border>
+
+                <!-- The threshold for the warning colour above and on the mod server's card; the desktop app's own setting. -->
+                <Border StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <uiViews:InlineValueEntryView Padding="16,14"
+                                                  Entry="{Binding DiskAlmostFullEntry}"
+                                                  Title="{x:Static texts:DisplayableText+Desktop.DiskAlmostFull}"
+                                                  Detail="{Binding DiskAlmostFullText}"
+                                                  TitleStyle="{StaticResource RowTitle}"
+                                                  DetailStyle="{StaticResource RowDetail}"
+                                                  Prefix="{x:Static texts:DisplayableText+Desktop.DiskAlmostFullBefore}"
+                                                  Suffix="{x:Static texts:DisplayableText+Desktop.DiskAlmostFullAfter}"
+                                                  AcceptText="{x:Static texts:DisplayableText+Desktop.DiskAlmostFullSave}"
+                                                  Keyboard="Numeric"
+                                                  FieldWidth="80" />
+                </Border>
+                <!--#endregion -->
+
+                <!--#region Online resources (the fetchable resources) -->
+                <!-- The section's own view model; its x:DataType is set one level in, so this binding is still compiled against the page's. -->
+                <ContentView BindingContext="{Binding FetchableResources}">
+                    <VerticalStackLayout x:DataType="viewModels:FetchableResourcesViewModel"
+                                         Spacing="10">
+                        <Label Text="{x:Static texts:DisplayableText+Desktop.FetchableResources}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               Margin="4,40,0,0" />
+                        <Label Text="{x:Static texts:DisplayableText+Desktop.FetchableResourcesExplanation}"
+                               FontSize="14"
+                               Margin="4,0,4,4"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+
+                        <!-- Without lists, the card says why: not read yet, not connected, or not readable. -->
+                        <Border StrokeThickness="0"
+                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="{Binding Summary}"
+                                       FontSize="14"
+                                       Padding="16,14">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding HasResources}"
+                                                     Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Resources}"
+                                                     Spacing="0">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:FetchableResourceItem">
+                                            <VerticalStackLayout Spacing="2"
+                                                                 Padding="16,12">
+                                                <Label FontSize="14">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="{Binding Name}"
+                                                                  FontAttributes="Bold" />
+                                                            <Span Text=" · " />
+                                                            <Span Text="{Binding VersionText}" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                                <!-- A fetch that did not take the list in has the warning colour: the mod server kept what it held. -->
+                                                <Label Text="{Binding LastFetchText}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label"
+                                                                     Binding="{Binding IsLastFetchFailed}"
+                                                                     Value="True">
+                                                            <Setter Property="TextColor" Value="{x:Static theme:AppColors.StatusWarning}" />
+                                                            <Setter Property="FontAttributes" Value="Bold" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border HeightRequest="44"
+                                Padding="20,0"
+                                StrokeThickness="0"
+                                HorizontalOptions="Start"
+                                IsEnabled="{Binding CanFetch}"
+                                BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding CanFetch}"
+                                             Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding FetchNowCommand}" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{x:Static theme:AppIcons.RefreshCw}"
+                                       FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                       FontSize="16"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.OnAccent}" />
+                                <Label Text="{Binding FetchText}"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center"
+                                       TextColor="{x:Static theme:AppColors.OnAccent}" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </ContentView>
                 <!--#endregion -->
 
                 <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectories}"
-                       FontSize="13"
-                       TextTransform="Uppercase"
-                       CharacterSpacing="0.8"
-                       Margin="4,14,0,0"
-                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       Margin="4,40,0,0" />
                 <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectoriesExplanation}"
                        FontSize="14"
                        Margin="4,0,4,4"
@@ -129,7 +264,7 @@
                 <Border HeightRequest="44"
                         Padding="20,0"
                         StrokeThickness="0"
-                        HorizontalOptions="End"
+                        HorizontalOptions="Start"
                         IsVisible="{Binding HasDirectories}"
                         IsEnabled="{Binding CanDelete}"
                         BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SelectionDeleteLight}, Dark={x:Static theme:AppColors.SelectionDeleteDark}}">

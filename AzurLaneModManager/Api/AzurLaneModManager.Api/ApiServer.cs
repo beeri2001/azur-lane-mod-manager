@@ -159,6 +159,7 @@ public sealed class ApiServer : IAsyncDisposable
             new GetShipsEndpoint().Map(application);
             new GetCharactersEndpoint().Map(application);
             new GetFetchableResourceVersionsEndpoint().Map(application);
+            new RefreshFetchableResourcesEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A settings row whose value is typed in place (InlineValueEntry): its title and description, with a downward chevron.
+     A click or tap opens it: a field slides open between the title and the description, with the button that takes the
+     value and Cancel; a value that is not taken shows a warning line under the description. Every binding is to the
+     view's own properties, as the view keeps the binding context of the page it is on. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views"
+             x:Class="AzurLaneModManager.Ui.Views.InlineValueEntryView"
+             x:Name="Root"
+             x:DataType="views:InlineValueEntryView">
+    <ContentView.Resources>
+        <!--#region Styles -->
+        <!-- The field and its buttons are smaller than the app's other buttons, and all as high; a little higher on the
+             phone, for a finger. -->
+        <OnPlatform x:Key="FieldHeight"
+                    x:TypeArguments="x:Double"
+                    Default="34">
+            <On Platform="Android"
+                Value="40" />
+        </OnPlatform>
+
+        <Style x:Key="FieldButton"
+               TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="HeightRequest" Value="{StaticResource FieldHeight}" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="10" />
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger TargetType="Border"
+                             Binding="{Binding Entry.IsTaking, Source={x:Reference Root}}"
+                             Value="True">
+                    <Setter Property="Opacity" Value="0.45" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FieldButtonText"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="FieldWord"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Style.Triggers>
+                <Trigger TargetType="Label"
+                         Property="Text"
+                         Value="">
+                    <Setter Property="IsVisible" Value="False" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!--#endregion -->
+    </ContentView.Resources>
+
+    <Grid ColumnDefinitions="*,Auto"
+          ColumnSpacing="12"
+          BackgroundColor="Transparent">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding Entry.OpenCommand, Source={x:Reference Root}}" />
+        </Grid.GestureRecognizers>
+
+        <VerticalStackLayout Grid.Column="0"
+                             Spacing="2">
+            <Label Text="{Binding Title, Source={x:Reference Root}}"
+                   Style="{Binding TitleStyle, Source={x:Reference Root}}" />
+
+            <!--#region Field -->
+            <!-- Closed it has no height and no opacity; the code-behind slides it open and closed. -->
+            <ContentView x:Name="FieldArea"
+                         IsVisible="False"
+                         IsClippedToBounds="True"
+                         HeightRequest="0"
+                         Opacity="0">
+                <Grid x:Name="FieldRow"
+                      Padding="0,6"
+                      VerticalOptions="Start">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition x:Name="FieldColumn"
+                                          Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           Text="{Binding Prefix, Source={x:Reference Root}}"
+                           Style="{StaticResource FieldWord}"
+                           Margin="0,0,8,0" />
+                    <Border Grid.Column="1"
+                            HeightRequest="{StaticResource FieldHeight}"
+                            Padding="10,0"
+                            StrokeThickness="1"
+                            Stroke="{AppThemeBinding Light={x:Static theme:AppColors.DividerLight}, Dark={x:Static theme:AppColors.DividerDark}}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PageBackgroundLight}, Dark={x:Static theme:AppColors.PageBackgroundDark}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Entry x:Name="ValueField"
+                               Text="{Binding Entry.Text, Source={x:Reference Root}}"
+                               Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                               Keyboard="{Binding Keyboard, Source={x:Reference Root}}"
+                               ReturnCommand="{Binding Entry.TakeCommand, Source={x:Reference Root}}"
+                               BackgroundColor="Transparent"
+                               FontSize="14"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Label Grid.Column="2"
+                           Text="{Binding Suffix, Source={x:Reference Root}}"
+                           Style="{StaticResource FieldWord}"
+                           Margin="8,0,0,0" />
+                    <Border Grid.Column="3"
+                            Style="{StaticResource FieldButton}"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Entry.TakeCommand, Source={x:Reference Root}}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{Binding AcceptText, Source={x:Reference Root}}"
+                               Style="{StaticResource FieldButtonText}"
+                               TextColor="{x:Static theme:AppColors.OnAccent}" />
+                    </Border>
+                    <Border Grid.Column="4"
+                            Style="{StaticResource FieldButton}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Entry.CancelCommand, Source={x:Reference Root}}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static texts:DisplayableText+Common.Cancel}"
+                               Style="{StaticResource FieldButtonText}"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}" />
+                    </Border>
+                </Grid>
+            </ContentView>
+            <!--#endregion -->
+
+            <Label Text="{Binding Detail, Source={x:Reference Root}}"
+                   Style="{Binding DetailStyle, Source={x:Reference Root}}" />
+            <Label Text="{Binding Entry.Warning, Source={x:Reference Root}}"
+                   IsVisible="{Binding Entry.HasWarning, Source={x:Reference Root}}"
+                   FontSize="12"
+                   TextColor="{x:Static theme:AppColors.StatusWarning}" />
+        </VerticalStackLayout>
+
+        <Label x:Name="Chevron"
+               Grid.Column="1"
+               Text="{x:Static theme:AppIcons.ChevronDown}"
+               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+               FontSize="18"
+               VerticalOptions="Center"
+               InputTransparent="True"
+               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+    </Grid>
+</ContentView>

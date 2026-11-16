@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Windows.Input;
 using AzurLaneModManager.ApiContract.LibraryStorage;
@@ -15,8 +16,9 @@ using AzurLaneModManager.Ui.Services;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 
 /// <summary>
-/// The library's maintenance: the library's size and the space on its disk (<see cref="ModServerStorage"/>), and the leftover directories in the mod server's
-///  library (its stale directories, see <see cref="StaleDirectoryClient"/>), listed on a page of their own and deleted all at once after the user agrees.
+/// The library's maintenance: the library's size and the space on its disk (<see cref="ModServerStorage"/>), the ship and character lists
+///  (<see cref="FetchableResourcesViewModel"/>), and the leftover directories in the mod server's library (its stale directories, see
+///  <see cref="StaleDirectoryClient"/>), listed on a page of their own and deleted all at once after the user agrees.
 /// The settings' row shows how many leftover directories there are.
 /// The list is read whenever the settings or the page show, and when the mod server is found (again); the storage is read when the page shows (the settings' row
 ///  does not show it), and is shown whenever it was read.
@@ -37,6 +39,7 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
     private string _libraryStorageText = DisplayableText.Desktop.LibraryStorageLoading;
     private string _diskSpaceText = string.Empty;
     private bool _isDiskAlmostFull;
+    private string _diskAlmostFullText = string.Empty;
 
     /// <summary>
     /// The storage's first line: the library's size, or why it is not known.
@@ -67,6 +70,20 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         get => _isDiskAlmostFull;
         private set => SetProperty(ref _isDiskAlmostFull, value);
     }
+
+    /// <summary>
+    /// Below how much free space the disk is almost full, or that it never is: "Below 5 GB free".
+    /// </summary>
+    public string DiskAlmostFullText
+    {
+        get => _diskAlmostFullText;
+        private set => SetProperty(ref _diskAlmostFullText, value);
+    }
+
+    /// <summary>
+    /// The section on the mod server's ship and character lists.
+    /// </summary>
+    public FetchableResourcesViewModel FetchableResources { get; }
 
     public IReadOnlyList<LeftoverDirectoryItem> Directories
     {
@@ -127,6 +144,11 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
     public ICommand ReadStorageCommand { get; }
 
     /// <summary>
+    /// Below how many gigabytes free the disk is almost full, typed in the row and saved.
+    /// </summary>
+    public InlineValueEntry DiskAlmostFullEntry { get; }
+
+    /// <summary>
     /// Show the leftover directories on a page of their own.
     /// </summary>
     public ICommand OpenCommand { get; }
@@ -142,6 +164,7 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         StaleDirectoryClient staleDirectoryClient,
         DesktopApiDiscovery discovery,
         ModServerStorage storage,
+        FetchableResourcesViewModel fetchableResources,
         IDialogService dialogService,
         INavigationService navigationService,
         IEventBus eventBus,
@@ -152,10 +175,17 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
         _staleDirectoryClient = staleDirectoryClient;
         _discovery = discovery;
         _storage = storage;
+        FetchableResources = fetchableResources;
         _dialogService = dialogService;
 
         LoadCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.ReadLeftovers, LoadAsync);
         ReadStorageCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.ReadStorage, storage.ReadAsync);
+        DiskAlmostFullEntry = new InlineValueEntry(
+            DisplayableText.Actions.LibraryMaintenance.ChangeDiskAlmostFull,
+            ReadDiskAlmostFull,
+            SaveDiskAlmostFullAsync,
+            errorReporter,
+            commandFailureHandler);
         OpenCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, navigationService.PushAsync<LibraryMaintenanceViewModel>);
         DeleteAllCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.DeleteLeftovers, DeleteAllAsync);
         BackCommand = CreateAsyncCommand(DisplayableText.Actions.LibraryMaintenance.GoBack, navigationService.PopAsync);
@@ -230,6 +260,21 @@ public sealed class LibraryMaintenanceViewModel : ViewModelBase
             _ => (DisplayableText.Desktop.LibraryStorageLoading, string.Empty)
         };
         IsDiskAlmostFull = _storage.IsDiskAlmostFull;
+        int almostFullGigabytes = _storage.AlmostFullGigabytes;
+        DiskAlmostFullText = almostFullGigabytes == 0 ? DisplayableText.Desktop.DiskAlmostFullNever : DisplayableText.Desktop.DiskAlmostFullBelow(almostFullGigabytes);
+    }
+
+    private string ReadDiskAlmostFull() =>
+        _storage.AlmostFullGigabytes.ToString(CultureInfo.CurrentCulture);
+
+    // Saving publishes ModServerStorageChanged, which shows the new threshold here and the disk's state here and on the mod server's card.
+    private Task<string?> SaveDiskAlmostFullAsync(string entered)
+    {
+        if (!int.TryParse(entered.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out int gigabytes))
+            return Task.FromResult<string?>(DisplayableText.Desktop.DiskAlmostFullNotValid);
+
+        _storage.SetAlmostFullGigabytes(gigabytes);
+        return Task.FromResult<string?>(null);
     }
 
     private static string DescribeDiskSpace(DiskSpaceInfo diskSpace) =>

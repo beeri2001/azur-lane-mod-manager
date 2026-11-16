@@ -66,8 +66,8 @@ Api is not started while another answers on this PC.
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
-card as the sidebar's), its address (the phone's dialog: checked, remembered and used at once; the line shows the address
-typed in, or that there is none) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
+card as the sidebar's), its address (checked, remembered and used at once; the line shows the address
+typed in, or that there is none; since 2026-11-16 typed in the row itself, see below) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
 `WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
 greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
 Library > Maintenance, the leftover directories in the mod server's library, came with step 8 (see "The order to build
@@ -380,7 +380,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
       `ModsUploaded`, after which the import's start says how many were uploaded and which were not and why, and the
       library reads the mod server again. The review's Upload button shows while mods are ready and the review was
-      opened while connected. Since 2026-11-15 the review also says how much the ready mods need on the mod server and
+      opened while connected; since 2026-11-16 it has the warning colour while one or more mods are to check, as the upload
+      leaves them behind. Since 2026-11-15 the review also says how much the ready mods need on the mod server and
       how much its disk has free (`UploadSizeReader`, `GET /disk-space` every 10 seconds while the review shows), and
       the import is blocked while they do not fit with 500 MB kept free (`DiskSpaceRules.HasRoomFor`); the space is read
       once more when the import starts, see [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The desktop app shows the floating progress window on every page now (the page template
@@ -810,7 +811,18 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    (`NavigationService.PushAsync` does nothing for a page already in the stack). Tested in the Windows Sandbox with two
    leftover directories: the row, the page, deleting both, and the home tile. Since 2026-11-15 the page starts with the
    library's size and the disk's free and total space (`ModServerStorage`, `GET /library-storage`), the free space in
-   the warning colour when the disk is almost full (`DiskSpaceRules`: less than a tenth or 5 GB free).
+   the warning colour when the disk is almost full (`DiskSpaceRules`). Since 2026-11-16 almost full is less free space
+   than the user's threshold, 5 GB unless set (0: never), which a row under the storage changes
+   (`Setting.DiskAlmostFullGigabytes`, kept by the desktop app; the mod server only reports the space). That row and
+   the settings' mod server address are typed in place, not in a pop-up (`InlineValueEntry`, `InlineValueEntryView`,
+   also on the phone): a click slides a field open between the title and the description, with Save or Connect and
+   Cancel; Enter takes the value too, and a click on the open row does nothing. A value that is not taken (not a whole
+   number, or no mod server at the address) keeps the field open with a warning line under the description. Since
+   2026-11-16 the page also has "Ship and character lists" (`FetchableResourcesViewModel`, `FetchableResourceClient`):
+   each list's version on the mod server and its last fetch since the mod server started (time and outcome; one that did
+   not take the list in is in the warning colour), and "Fetch now" (`POST /fetchable-resources/refresh`), after which
+   `FetchableResourceVersionService.CheckAsync` has the app read lists that changed. It is read when the page shows, when
+   the mod server is found, and after "Fetch now". The Android app does not show it.
 
 ### Open questions
 
