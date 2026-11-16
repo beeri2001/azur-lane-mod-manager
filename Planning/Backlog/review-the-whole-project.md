@@ -3,7 +3,6 @@
 - **Status:** Done (2026-11-09): unused code (2026-11-07), then workarounds and rarely used services; every workaround
   stays (user), and no service serves only a rare case. A later review is an item of its own
 - **Origin:** user, 2026-10-28, after a workaround for a MAUI list (`ListItemNamer`) felt like bloat
-- **Related:** [replace-collection-views.md](replace-collection-views.md)
 
 ## What
 

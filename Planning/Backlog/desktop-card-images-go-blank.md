@@ -3,7 +3,7 @@
 - **Status:** Done (2026-11-15)
 - **Origin:** user, 2026-11-14, while going through the apps after the text review
 - **Related:** [import-full-size-preview.md](import-full-size-preview.md), [preload-preview-images.md](preload-preview-images.md),
-  [replace-collection-views.md](replace-collection-views.md), [../desktop-app.md](../desktop-app.md)
+  [../desktop-app.md](../desktop-app.md)
 
 ## What
 
