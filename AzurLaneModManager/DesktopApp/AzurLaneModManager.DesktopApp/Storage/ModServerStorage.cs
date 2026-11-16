@@ -39,6 +39,11 @@ public sealed class ModServerStorage
     /// </summary>
     public bool IsDiskAlmostFull => Storage is not null && _diskSpaceRules.IsAlmostFull(Storage.DiskSpace);
 
+    /// <summary>
+    /// Below how many gigabytes free the disk is almost full (see <see cref="DiskSpaceRules.AlmostFullGigabytes"/>).
+    /// </summary>
+    public int AlmostFullGigabytes => _diskSpaceRules.AlmostFullGigabytes;
+
     public ModServerStorage(LibraryStorageClient client, DiskSpaceRules diskSpaceRules, DesktopApiDiscovery discovery, IEventBus eventBus)
     {
         _client = client;
@@ -70,6 +75,16 @@ public sealed class ModServerStorage
             _readLock.Release();
         }
 
+        _eventBus.Publish(new ModServerStorageChanged());
+    }
+
+    /// <summary>
+    /// Save the threshold below which the disk is almost full, and say the storage changed, as <see cref="IsDiskAlmostFull"/> may have.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="gigabytes"/> is negative.</exception>
+    public void SetAlmostFullGigabytes(int gigabytes)
+    {
+        _diskSpaceRules.SetAlmostFullGigabytes(gigabytes);
         _eventBus.Publish(new ModServerStorageChanged());
     }
 

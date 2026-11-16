@@ -27,6 +27,11 @@ public enum Setting
     /// </summary>
     ApiAddress = 20,
 
+    /// <summary>
+    /// Below how many gigabytes free the desktop app calls the mod server's disk almost full.
+    /// </summary>
+    DiskAlmostFullGigabytes = 21,
+
     #endregion
 
     #region Exporting

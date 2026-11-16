@@ -72,6 +72,20 @@ public static partial class DisplayableText
         public static string DiskSpace(long freeBytes, long totalBytes) =>
             $"Disk: {ModEditing.Size(freeBytes)} free of {ModEditing.Size(totalBytes)}";
 
+        public const string DiskAlmostFull = "Warn when disk is almost full";
+        public const string DiskAlmostFullNever = "Never";
+        public const string DiskAlmostFullTitle = "Disk almost full";
+        public const string DiskAlmostFullMessage = "Warn when the mod server's disk has less free space than this, in GB.\nEnter 0 to never warn.";
+        public const string DiskAlmostFullSave = "Save";
+        public const string DiskAlmostFullNotValidTitle = "Not a valid amount";
+        public const string DiskAlmostFullNotValidMessage = "Enter a whole number of GB, such as 5, or 0 to never warn.";
+
+        /// <summary>
+        /// The threshold row's detail: "Below 5 GB free".
+        /// </summary>
+        public static string DiskAlmostFullBelow(int gigabytes) =>
+            $"Below {gigabytes} GB free";
+
         public const string LeftoverDirectories = "Leftover directories";
         public const string LeftoverDirectoriesExplanation = "Directories in the mod server's library that belong to no mod or unfinished upload. They are left when an import or a delete is cut short. Deleting them frees space, and no mod loses anything.";
         public const string LeftoverDirectoriesNone = "No leftover directories";

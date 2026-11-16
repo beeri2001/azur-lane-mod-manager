@@ -1,5 +1,7 @@
 using AzurLaneModManager.ApiContract.LibraryStorage;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
+using AzurLaneModManager.Settings;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;
 
@@ -7,22 +9,79 @@ public sealed class DiskSpaceRulesTests
 {
     private const long Gigabyte = 1024L * 1024 * 1024;
 
-    private readonly DiskSpaceRules _rules = new DiskSpaceRules();
+    private readonly InMemorySettingsStore _settingsStore = new InMemorySettingsStore();
+    private readonly DiskSpaceRules _rules;
+
+    public DiskSpaceRulesTests()
+    {
+        _rules = new DiskSpaceRules(_settingsStore);
+    }
 
     [Theory]
-    // Below 5 GB free, however small the disk.
-    [InlineData(4, 500, true)]
+    // Below 5 GB free, however small or large the disk.
     [InlineData(4, 20, true)]
-    // At least 5 GB and at least a tenth free.
-    [InlineData(6, 50, false)]
-    // Below a tenth free, however much that is.
-    [InlineData(40, 500, true)]
-    [InlineData(60, 500, false)]
-    public void SaysWhetherTheDiskIsAlmostFull(long freeGigabytes, long diskGigabytes, bool isAlmostFull)
+    [InlineData(4, 1000, true)]
+    // 5 GB free or more, however small a share of the disk that is.
+    [InlineData(5, 500, false)]
+    [InlineData(40, 1000, false)]
+    public void CallsTheDiskAlmostFullBelowFiveGigabytesFreeByDefault(long freeGigabytes, long diskGigabytes, bool isAlmostFull)
     {
         DiskSpaceInfo diskSpace = new DiskSpaceInfo { FreeBytes = freeGigabytes * Gigabyte, TotalBytes = diskGigabytes * Gigabyte };
 
         Assert.Equal(isAlmostFull, _rules.IsAlmostFull(diskSpace));
+    }
+
+    [Fact]
+    public void HasFiveGigabytesAsTheDefaultThreshold()
+    {
+        Assert.Equal(5, DiskSpaceRules.DefaultAlmostFullGigabytes);
+        Assert.Equal(5, _rules.AlmostFullGigabytes);
+    }
+
+    [Theory]
+    [InlineData(49, true)]
+    [InlineData(50, false)]
+    public void CallsTheDiskAlmostFullBelowTheThresholdTheUserSet(long freeGigabytes, bool isAlmostFull)
+    {
+        _rules.SetAlmostFullGigabytes(50);
+        DiskSpaceInfo diskSpace = new DiskSpaceInfo { FreeBytes = freeGigabytes * Gigabyte, TotalBytes = 1000 * Gigabyte };
+
+        Assert.Equal(isAlmostFull, _rules.IsAlmostFull(diskSpace));
+    }
+
+    [Fact]
+    public void KeepsTheThresholdInTheSettings()
+    {
+        _rules.SetAlmostFullGigabytes(20);
+
+        Assert.Equal("20", _settingsStore.Read(Setting.DiskAlmostFullGigabytes));
+        Assert.Equal(20, new DiskSpaceRules(_settingsStore).AlmostFullGigabytes);
+    }
+
+    [Fact]
+    public void NeverCallsTheDiskAlmostFullWithAThresholdOfZero()
+    {
+        _rules.SetAlmostFullGigabytes(0);
+
+        Assert.False(_rules.IsAlmostFull(new DiskSpaceInfo { FreeBytes = 0, TotalBytes = 500 * Gigabyte }));
+    }
+
+    [Theory]
+    [InlineData("not a number")]
+    [InlineData("-1")]
+    [InlineData("2.5")]
+    public void UsesTheDefaultThresholdWhenTheSavedOneIsNotValid(string saved)
+    {
+        _settingsStore.Write(Setting.DiskAlmostFullGigabytes, saved);
+
+        Assert.Equal(DiskSpaceRules.DefaultAlmostFullGigabytes, _rules.AlmostFullGigabytes);
+    }
+
+    [Fact]
+    public void RefusesANegativeThreshold()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => _rules.SetAlmostFullGigabytes(-1));
+        Assert.Null(_settingsStore.Read(Setting.DiskAlmostFullGigabytes));
     }
 
     [Fact]

@@ -18,7 +18,8 @@ the home page says something when the disk is (almost) full.
 
 - The mod server reports both the library's size and the space on its disk, through new routes: the mod server may run
   on another machine, so only it can know.
-- Almost full is less than a tenth of the disk free, or less than 5 GB.
+- Almost full is less than a tenth of the disk free, or less than 5 GB. Since 2026-11-16 it is less than the user's
+  threshold, 5 GB by default ([configurable-disk-almost-full-thresholds.md](configurable-disk-almost-full-thresholds.md)).
 - The mod server's card (home page and sidebar) then says "Mod server's disk almost full: 3.2 GB free", in the warning
   colour, above the update check's notice; clicking it opens Settings > Maintenance. The settings' maintenance row stays
   as it is.

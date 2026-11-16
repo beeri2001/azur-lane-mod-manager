@@ -811,7 +811,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    (`NavigationService.PushAsync` does nothing for a page already in the stack). Tested in the Windows Sandbox with two
    leftover directories: the row, the page, deleting both, and the home tile. Since 2026-11-15 the page starts with the
    library's size and the disk's free and total space (`ModServerStorage`, `GET /library-storage`), the free space in
-   the warning colour when the disk is almost full (`DiskSpaceRules`: less than a tenth or 5 GB free).
+   the warning colour when the disk is almost full (`DiskSpaceRules`). Since 2026-11-16 almost full is less free space
+   than the user's threshold, 5 GB unless set (0: never), which a row under the storage changes
+   (`Setting.DiskAlmostFullGigabytes`, kept by the desktop app; the mod server only reports the space).
 
 ### Open questions
 

@@ -17,7 +17,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
 | [The structure of a release](release-structure.md) | Open: the release tool is built (2026-11-16: `Scripts/publish-release.cs`, `DesktopApp`, `Api`, `MobileApp` and `ApiData` under one directory, optionally zipped) and the release key is created, the release is standalone with two launchers at the top, and the whole release was tested; the GitHub release is not |
-| [Configurable thresholds for a disk that is almost full](configurable-disk-almost-full-thresholds.md) | Idea (2026-11-16): a large disk warns too early (less than a tenth free, 100 GB on 1 TB); the user sets the thresholds |
 | [Show the fetchable resources in maintenance](fetchable-resources-in-maintenance.md) | Idea (2026-11-16): the ship and character lists' versions, last fetch and its outcome in the desktop app's maintenance |
 | [Restart the mod server from another machine](restart-mod-server-remotely.md) | Deferred: waits for auth between devices; the Windows tray can restart its own mod server (2026-11-15) |
 | [A root README for users](readme-for-users.md) | Written (2026-11-14): the README for users with screenshots, and the getting-started guide; the download waits for the first release |
@@ -39,6 +38,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Configurable thresholds for a disk that is almost full](configurable-disk-almost-full-thresholds.md) | Done (2026-11-16): the disk is almost full below a size the user sets in library maintenance (5 GB by default); the share of the disk is dropped |
 | [The import review's import button turns orange while mods are still to check](import-button-warns-of-mods-to-check.md) | Done (2026-11-16): the Upload button has the warning colour while one or more mods are to check, and stays usable |
 | [Move to .NET 11](dotnet-11.md) | Done (2026-11-16): the solution is on .NET 11, with the library's grid, list names and empty-list texts working on MAUI 11's new list handler; tested in the Windows Sandbox and on MuMu |
 | [A deleted mod stays installed in the game](deleted-mod-stays-installed.md) | Done (2026-11-16): the Android app keeps a deleted mod while it is installed, with only Uninstall left; tested on MuMu |

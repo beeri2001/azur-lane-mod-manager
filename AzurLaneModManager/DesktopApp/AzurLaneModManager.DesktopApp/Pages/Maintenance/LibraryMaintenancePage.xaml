@@ -72,6 +72,35 @@
                         </Label>
                     </VerticalStackLayout>
                 </Border>
+
+                <!-- The threshold for the warning colour above and on the mod server's card; the desktop app's own setting. -->
+                <Border StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ChangeDiskAlmostFullCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="16,14">
+                        <VerticalStackLayout Grid.Column="0"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+Desktop.DiskAlmostFull}"
+                                   FontSize="14" />
+                            <Label Text="{Binding DiskAlmostFullText}"
+                                   FontSize="12"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="{x:Static theme:AppIcons.ChevronRight}"
+                               FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                               FontSize="18"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                    </Grid>
+                </Border>
                 <!--#endregion -->
 
                 <Label Text="{x:Static texts:DisplayableText+Desktop.LeftoverDirectories}"
