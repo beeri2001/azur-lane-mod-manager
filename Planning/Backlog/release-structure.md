@@ -1,7 +1,7 @@
 # The structure of a release
 
-- **Status:** Open: the release tool, the release key and a test of the whole release are done (2026-11-16); how the
-  programs are started from the top directory and the GitHub release are not
+- **Status:** Open: the release tool, the release key, a standalone release with its launchers and a test of the whole
+  release are done (2026-11-16); the GitHub release is not
 - **Origin:** user, 2026-11-15, after testing a release-style publish of the desktop app with the tray's new
   "Open settings file" and "Restart"
 - **Related:** [../desktop-app.md](../desktop-app.md) (how the tray program is shipped), [../api.md](../api.md),
@@ -15,7 +15,8 @@ both programs. There was no Android release.
 
 What a release still has to deal with:
 
-- the tray program is always framework-dependent, so a self-contained app would still need .NET installed for the tray;
+- the tray program was always framework-dependent, so a self-contained app would still need .NET installed for the tray
+  (solved: see "Built");
 - an update must replace the app's directory, not copy the new files over the old ones: after the move to .NET 11
   (2026-11-16), a publish over a .NET 10 publish left old files behind, and every database route of the mod server
   failed until the directory was published again from empty.
@@ -52,6 +53,20 @@ What a release still has to deal with:
 - `AppStorageSettings` reads a relative path from the program's directory, not the current one, so `..\ApiData` does
   not depend on where the mod server was started from.
 - A publish leaves `appsettings.Local.json` out, for both programs.
+- Standalone (user, 2026-11-16: a user should not need to install .NET): the release publishes the desktop app
+  self-contained for win-x64 (`RuntimeIdentifierOverride`: a runtime given with `--runtime` also goes to the shared
+  WinUI libraries, whose builds for one runtime give the app no resources), and the desktop app's project then publishes
+  the tray program self-contained for the same runtime and as a single file. The debug symbols are embedded in the
+  assemblies (stack traces keep their line numbers) and the doc comment files are left out. The desktop app stays a
+  directory of files: a single file needs the Windows App SDK's base directory set before MAUI's generated entry point,
+  and the launcher at the top is what a user starts. Its language subdirectories (mostly the Windows App SDK's) stay
+  for now (user, 2026-11-16).
+- The launchers (user, 2026-11-16): `AzurLaneModManager - Desktop.exe` and `AzurLaneModManager - Api.exe` at
+  the top of the release start the desktop app and the mod server's tray program one directory down, in that program's
+  own directory and with the launcher's arguments, and end. One project (`Launcher/AzurLaneModManager.Launcher`),
+  published by the release tool once for each program (`LaunchedProgram`), as Native AOT: about 2 MB each, with the
+  suite's icon, needing nothing installed. When the program is missing or Windows cannot start it, a message box says
+  so. Building them needs Visual Studio's "Desktop development with C++" workload.
 
 Tested: a release with a test key gave `DesktopApp\`, `Api\` (its data set to `..\ApiData`, no
 `appsettings.Local.json`) and `MobileApp\`, a signed APK for phones (arm64) and emulators (x86_64), and a zip that
@@ -68,11 +83,10 @@ repository, which was still private, so the test used copies of them.
 
 ## Open points
 
-- How the two programs are started from the top directory (to be decided later). A `.lnk` shortcut has the icon but
-  holds an absolute path, so it breaks when the directory is moved; a script (`.cmd`, `.ps1`) cannot have an icon of its
-  own; a small launcher program can have both.
 - The GitHub release: the zip's and the APK's names once there are version numbers, and where the user edits the mod
   server's settings, which the tray's "Open settings file" opens next to the program.
+- A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
+  program; the Api itself runs on Linux.
 - Started as `dotnet AzurLaneModManager.Api.dll` from another directory, the Api (unlike the tray program) reads its
   settings files from the current directory, so it misses `appsettings.json` and uses `%LocalAppData%`. For the
   headless Api (a Linux server, for example) the service has to start it in its own directory.

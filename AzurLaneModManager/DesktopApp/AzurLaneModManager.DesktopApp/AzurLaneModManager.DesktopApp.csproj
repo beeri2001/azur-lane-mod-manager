@@ -92,14 +92,21 @@
           SkipUnchangedFiles="true" />
   </Target>
   <!-- After "dotnet publish": the tray program published into the published app's "Api" directory, or into the directory
-       ShippedApiPublishDir names. -->
+       ShippedApiPublishDir names. A self-contained publish of the app (a release's) publishes the tray program
+       self-contained for the app's runtime too, so it does not need .NET installed either, and as a single file, so
+       its directory holds the program, its settings and the native libraries rather than every assembly. -->
   <Target Name="PublishShippedApiIntoPublishDirectory" AfterTargets="Publish">
     <PropertyGroup>
       <ShippedApiPublishDir Condition="'$(ShippedApiPublishDir)' == ''">$(PublishDir)Api</ShippedApiPublishDir>
+      <ShippedApiPublishProperties>Configuration=$(Configuration);PublishDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ShippedApiPublishDir)'))</ShippedApiPublishProperties>
+      <ShippedApiRemovedProperties>TargetFramework;RuntimeIdentifier;SelfContained</ShippedApiRemovedProperties>
+      <ShippedApiPublishProperties Condition="'$(SelfContained)' == 'true'">$(ShippedApiPublishProperties);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=true;PublishSingleFile=true</ShippedApiPublishProperties>
+      <!-- Removing them would also remove the ones given above. -->
+      <ShippedApiRemovedProperties Condition="'$(SelfContained)' == 'true'">TargetFramework</ShippedApiRemovedProperties>
     </PropertyGroup>
     <MSBuild Projects="$(ShippedApiProject)"
              Targets="Publish"
-             Properties="Configuration=$(Configuration);PublishDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ShippedApiPublishDir)'))"
-             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained" />
+             Properties="$(ShippedApiPublishProperties)"
+             RemoveProperties="$(ShippedApiRemovedProperties)" />
   </Target>
 </Project>
