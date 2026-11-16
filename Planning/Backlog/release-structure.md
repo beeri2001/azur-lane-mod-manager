@@ -1,6 +1,6 @@
 # The structure of a release
 
-- **Status:** Open: the user wants it a bit different; what it becomes is to be looked at later
+- **Status:** Open: the layout is decided (2026-11-16); how the programs are started and how it is packed are not
 - **Origin:** user, 2026-11-15, after testing a release-style publish of the desktop app with the tray's new
   "Open settings file" and "Restart"
 - **Related:** [../desktop-app.md](../desktop-app.md) (how the tray program is shipped), [../api.md](../api.md),
@@ -24,8 +24,21 @@ What a release has to change anyway (see [../desktop-app.md](../desktop-app.md))
   (2026-11-16), a publish over a .NET 10 publish left old files behind, and every database route of the mod server
   failed until the directory was published again from empty.
 
+## Decided
+
+- The structure (user, 2026-11-16): one directory at the top with a way to start the desktop app and one to start the
+  mod server, and three subdirectories:
+  - `DesktopApp\`: the desktop app;
+  - `Api\`: the mod server (the tray program and the Api);
+  - `ApiData\`: the mod server's data directory, which its settings point to. An update replaces `DesktopApp\` and
+    `Api\` and leaves the data alone.
+
 ## Open points
 
-- What the user wants to change in the structure.
+- How the two programs are started from the top directory (to be decided later). A `.lnk` shortcut has the icon but
+  holds an absolute path, so it breaks when the directory is moved; a script (`.cmd`, `.ps1`) cannot have an icon of its
+  own; a small launcher program can have both.
+- How the desktop app and the tray program find each other in the new layout (today `Api\` under the app, and
+  `DesktopAppLocator` one directory up).
 - How it is packed (a zip, an installer, winget) and where the user edits the mod server's settings, which the tray's
   "Open settings file" opens next to the program.
