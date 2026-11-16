@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-05",
+  "version": "2026-11-16T23:33:29",
   "ships": [
     {
       "id": 10000,
@@ -31928,6 +31928,64 @@
           "kind": "Skin",
           "englishName": "[B]rief respite",
           "japaneseName": "休息のひととき",
+          "features": [
+            "Background",
+            "BackgroundMusic",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
+        }
+      ]
+    },
+    {
+      "id": 1180001,
+      "englishName": "Liliel Angel Paratroopers/Ririsa",
+      "japaneseName": "リリエル 天使空挺隊/リリサ",
+      "skins": [
+        {
+          "id": 11800010,
+          "paintingKey": "lilisha",
+          "kind": "Default",
+          "englishName": "Liliel Angel Paratroopers/Ririsa",
+          "japaneseName": "リリエル 天使空挺隊/リリサ",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 11800011,
+          "paintingKey": "lilisha_2",
+          "kind": "Skin",
+          "englishName": "Both in Heart and Mind",
+          "japaneseName": "身も心も",
+          "features": [
+            "Background",
+            "BackgroundMusic",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
+        }
+      ]
+    },
+    {
+      "id": 1180002,
+      "englishName": "Miriella Angel Paratroopers/Mikari",
+      "japaneseName": "ミリエラ 天使空挺隊/美花莉",
+      "skins": [
+        {
+          "id": 11800020,
+          "paintingKey": "jumeihuali",
+          "kind": "Default",
+          "englishName": "Miriella Angel Paratroopers/Mikari",
+          "japaneseName": "ミリエラ 天使空挺隊/美花莉",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 11800021,
+          "paintingKey": "jumeihuali_2",
+          "kind": "Skin",
+          "englishName": "For My Lucky Star",
+          "japaneseName": "幸運の君へ",
           "features": [
             "Background",
             "BackgroundMusic",
