@@ -36,7 +36,7 @@ using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 using AzurLaneModManager.ErrorLog;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
-using AzurLaneModManager.Importing.Planning;
+using AzurLaneModManager.Importing;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Mods.Directories;
@@ -183,7 +183,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<IProgressTexts, DesktopProgressTexts>();
         builder.Services.AddSingleton<ProgressWindowViewModel>();
 
-        builder.Services.AddSingleton<ImportPlanner>();
         builder.Services.AddSingleton<ModMetadataValidator>();
         builder.Services.AddSingleton<ModShipOrCharacterChooser>();
         builder.Services.AddSingleton<BundleNameParser>();
@@ -197,12 +196,14 @@ public static class MauiProgram
         builder.Services.AddSingleton<UnityPaintingComposer>();
         builder.Services.AddSingleton<UnityTextureReader>();
         builder.Services.AddSingleton<BundlePreviewCreator>();
-        builder.Services.AddSingleton(new CreatedPreviewStorage(storageLocations.CreatedPreviewsDirectory, new PngWriter()));
+        builder.Services.AddSingleton<PngWriter>();
+        builder.Services.AddSingleton(services => new CreatedPreviewStorage(storageLocations.CreatedPreviewsDirectory, services.GetRequiredService<PngWriter>()));
         builder.Services.AddSingleton<ImportReviewValidator>();
         builder.Services.AddSingleton<ReviewedModFilter>();
         builder.Services.AddSingleton<ReimportScope>();
         builder.Services.AddSingleton<LeftOutFileFinder>();
         builder.Services.AddSingleton<CommonDirectoryFinder>();
+        builder.Services.AddImporting();
         builder.Services.AddSingleton<PathPicker>();
         builder.Services.AddSingleton<DroppedPathReader>();
         // A pasted picture is a file until its edit is done with it, in MAUI's cache; what an earlier run left goes now.

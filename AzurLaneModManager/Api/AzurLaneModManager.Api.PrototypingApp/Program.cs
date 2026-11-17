@@ -3,6 +3,7 @@ using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Importing;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods.Directories;
@@ -57,7 +58,7 @@ services.AddSingleton<IEventBus>(new EventBus(null, exception => throw exception
 services.AddSingleton<ShipService>();
 services.AddSingleton<CharacterService>();
 services.AddSingleton<ShipAndCharacterService>();
-services.AddSingleton<ImportPlanner>();
+services.AddImporting();
 services.AddSingleton<ModImporter>();
 await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 

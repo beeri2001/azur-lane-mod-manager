@@ -17,7 +17,7 @@ internal sealed class VariantsRecognizer : IDirectoryRecognizer
     private readonly ModDirectoryReader _modDirectoryReader;
     private readonly LooseBundleRecognizer _looseBundleRecognizer;
 
-    internal VariantsRecognizer(ModDirectoryReader modDirectoryReader, LooseBundleRecognizer looseBundleRecognizer)
+    public VariantsRecognizer(ModDirectoryReader modDirectoryReader, LooseBundleRecognizer looseBundleRecognizer)
     {
         _modDirectoryReader = modDirectoryReader;
         _looseBundleRecognizer = looseBundleRecognizer;

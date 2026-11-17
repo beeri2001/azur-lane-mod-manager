@@ -18,7 +18,7 @@ internal sealed class ScannedBundleReader
 
     private readonly UnityBundleIdentityReader _bundleReader;
 
-    internal ScannedBundleReader(UnityBundleIdentityReader bundleReader)
+    public ScannedBundleReader(UnityBundleIdentityReader bundleReader)
     {
         _bundleReader = bundleReader;
     }

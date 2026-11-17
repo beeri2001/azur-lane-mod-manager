@@ -1,3 +1,4 @@
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
@@ -24,7 +25,7 @@ public sealed class BundlePreviewCreatorTests
     public BundlePreviewCreatorTests()
     {
         UnityBundleSignatureChecker signatureChecker = new UnityBundleSignatureChecker();
-        _creator = new BundlePreviewCreator(new UnityPaintingReader(signatureChecker), new UnityPaintingComposer(), new UnityTextureReader(signatureChecker));
+        _creator = new BundlePreviewCreator(new UnityPaintingReader(signatureChecker), new UnityPaintingComposer(), new UnityTextureReader(signatureChecker), new BundleNameParser());
     }
 
     [Fact]

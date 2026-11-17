@@ -23,7 +23,7 @@ internal sealed class WrappedModDirectoryRecognizer : IDirectoryRecognizer
     private readonly ModDirectoryReader _modDirectoryReader;
     private readonly BundleGrouper _bundleGrouper;
 
-    internal WrappedModDirectoryRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper)
+    public WrappedModDirectoryRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper)
     {
         _modDirectoryReader = modDirectoryReader;
         _bundleGrouper = bundleGrouper;

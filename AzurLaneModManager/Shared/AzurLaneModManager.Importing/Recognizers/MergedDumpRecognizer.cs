@@ -20,7 +20,7 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
     private readonly BundleGrouper _bundleGrouper;
     private readonly SplitModImageMatcher _splitModImageMatcher;
 
-    internal MergedDumpRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper, SplitModImageMatcher splitModImageMatcher)
+    public MergedDumpRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper, SplitModImageMatcher splitModImageMatcher)
     {
         _modDirectoryReader = modDirectoryReader;
         _bundleGrouper = bundleGrouper;

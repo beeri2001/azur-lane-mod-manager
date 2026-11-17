@@ -25,7 +25,7 @@ internal sealed class InvalidGameFileFilter
 
     private readonly UnityBundleIdentityReader _bundleReader;
 
-    internal InvalidGameFileFilter(UnityBundleIdentityReader bundleReader)
+    public InvalidGameFileFilter(UnityBundleIdentityReader bundleReader)
     {
         _bundleReader = bundleReader;
     }

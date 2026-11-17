@@ -16,7 +16,7 @@ internal sealed class LooseBundleRecognizer : IDirectoryRecognizer
 {
     private readonly BundleGrouper _bundleGrouper;
 
-    internal LooseBundleRecognizer(BundleGrouper bundleGrouper)
+    public LooseBundleRecognizer(BundleGrouper bundleGrouper)
     {
         _bundleGrouper = bundleGrouper;
     }

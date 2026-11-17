@@ -24,7 +24,7 @@ internal sealed class BundleGrouper
     private readonly PaintingGroupFinder _paintingGroupFinder;
     private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    internal BundleGrouper(BundleNameParser bundleNameParser, PaintingGroupFinder paintingGroupFinder, ShipAndCharacterService shipAndCharacterService)
+    public BundleGrouper(BundleNameParser bundleNameParser, PaintingGroupFinder paintingGroupFinder, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleNameParser = bundleNameParser;
         _paintingGroupFinder = paintingGroupFinder;

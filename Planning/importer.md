@@ -226,7 +226,9 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
 all models are under `Models/`, in a subdirectory named after the part that uses them (user, 2026-10-04: models mixed
 in with the functionality make it hard to read what each part does):
 
-- `Planning/`: `ImportPlanner`, the entry point.
+- `Planning/`: `ImportPlanner`, the entry point. An app gets it, and the parts it plans with, from dependency
+  injection: `AddImporting()` (in the project's root) registers them; the app registers the ships and characters
+  (`ShipAndCharacterService`).
 - `Scanning/`: `DirectoryScanner`, the one walk over the disk, and `ScannedBundleReader`, which reads every bundle it
   found (through `UnityBundleIdentityReader` of the Bundles project).
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.

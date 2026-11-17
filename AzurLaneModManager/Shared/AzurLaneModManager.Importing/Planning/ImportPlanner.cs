@@ -1,16 +1,11 @@
-using AzurLaneModManager.AzurLaneFiles;
-using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
-using AzurLaneModManager.Importing.Readers;
 using AzurLaneModManager.Importing.Recognizers;
 using AzurLaneModManager.Importing.Scanning;
-using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
-using AzurLaneModManager.Mods.MetadataFiles;
 using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Planning;
@@ -27,9 +22,9 @@ namespace AzurLaneModManager.Importing.Planning;
 /// </summary>
 public sealed class ImportPlanner
 {
-    private readonly DirectoryScanner _directoryScanner = new DirectoryScanner();
-    private readonly MixedTypeModSplitter _mixedTypeModSplitter = new MixedTypeModSplitter();
-    private readonly OrphanPreviewReporter _orphanPreviewReporter = new OrphanPreviewReporter();
+    private readonly DirectoryScanner _directoryScanner;
+    private readonly MixedTypeModSplitter _mixedTypeModSplitter;
+    private readonly OrphanPreviewReporter _orphanPreviewReporter;
     private readonly UnusedFileFinder _unusedFileFinder;
     private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly ShipOrCharacterFinder _shipOrCharacterFinder;
@@ -48,36 +43,47 @@ public sealed class ImportPlanner
     //  subdirectories get theirs, and an empty one gives an empty plan.
     private readonly IReadOnlyList<IDirectoryRecognizer> _rootRecognizers;
 
-    public ImportPlanner(ShipAndCharacterService shipAndCharacterService)
+    // Internal, as its parts are: the container gets it from AddImporting, which calls this constructor.
+    internal ImportPlanner(
+        ShipAndCharacterService shipAndCharacterService,
+        DirectoryScanner directoryScanner,
+        ScannedBundleReader scannedBundleReader,
+        MetadataFileRecognizer metadataFileRecognizer,
+        DirectoryWithoutBundlesRecognizer directoryWithoutBundlesRecognizer,
+        VariantsRecognizer variantsRecognizer,
+        MergedDumpRecognizer mergedDumpRecognizer,
+        WrappedModDirectoryRecognizer wrappedModDirectoryRecognizer,
+        ModDirectoryRecognizer modDirectoryRecognizer,
+        LooseGameDirectoryRecognizer looseGameDirectoryRecognizer,
+        LooseBundleRecognizer looseBundleRecognizer,
+        InvalidGameFileFilter invalidGameFileFilter,
+        MixedTypeModSplitter mixedTypeModSplitter,
+        OrphanPreviewReporter orphanPreviewReporter,
+        UnusedFileFinder unusedFileFinder,
+        ShipOrCharacterFinder shipOrCharacterFinder,
+        SkinNameAdder skinNameAdder)
     {
         _shipAndCharacterService = shipAndCharacterService;
-
-        UnityBundleIdentityReader bundleReader = new UnityBundleIdentityReader(new UnityBundleSignatureChecker());
-        ModDirectoryReader modDirectoryReader = new ModDirectoryReader();
-        BundleNameParser bundleNameParser = new BundleNameParser();
-        ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
-
-        _unusedFileFinder = new UnusedFileFinder(modDirectoryLayout);
-        _metadataFileRecognizer = new MetadataFileRecognizer(new ModMetadataFileReader(modDirectoryLayout), modDirectoryLayout);
-        _scannedBundleReader = new ScannedBundleReader(bundleReader);
-        _invalidGameFileFilter = new InvalidGameFileFilter(bundleReader);
-        PaintingGroupFinder paintingGroupFinder = new PaintingGroupFinder(bundleNameParser, shipAndCharacterService);
-        BundleGrouper bundleGrouper = new BundleGrouper(bundleNameParser, paintingGroupFinder, shipAndCharacterService);
-        LooseBundleRecognizer looseBundleRecognizer = new LooseBundleRecognizer(bundleGrouper);
-
-        _shipOrCharacterFinder = new ShipOrCharacterFinder(paintingGroupFinder, shipAndCharacterService);
-        _skinNameAdder = new SkinNameAdder(bundleGrouper, shipAndCharacterService);
+        _directoryScanner = directoryScanner;
+        _scannedBundleReader = scannedBundleReader;
+        _metadataFileRecognizer = metadataFileRecognizer;
+        _invalidGameFileFilter = invalidGameFileFilter;
+        _mixedTypeModSplitter = mixedTypeModSplitter;
+        _orphanPreviewReporter = orphanPreviewReporter;
+        _unusedFileFinder = unusedFileFinder;
+        _shipOrCharacterFinder = shipOrCharacterFinder;
+        _skinNameAdder = skinNameAdder;
 
         _rootRecognizers =
         [
-            new VariantsRecognizer(modDirectoryReader, looseBundleRecognizer),
-            new MergedDumpRecognizer(modDirectoryReader, bundleGrouper, new SplitModImageMatcher(bundleGrouper, shipAndCharacterService)),
-            new WrappedModDirectoryRecognizer(modDirectoryReader, bundleGrouper),
-            new ModDirectoryRecognizer(modDirectoryReader),
-            new LooseGameDirectoryRecognizer(bundleGrouper),
+            variantsRecognizer,
+            mergedDumpRecognizer,
+            wrappedModDirectoryRecognizer,
+            modDirectoryRecognizer,
+            looseGameDirectoryRecognizer,
             looseBundleRecognizer
         ];
-        _recognizers = [new DirectoryWithoutBundlesRecognizer(), .. _rootRecognizers];
+        _recognizers = [directoryWithoutBundlesRecognizer, .. _rootRecognizers];
     }
 
     /// <summary>

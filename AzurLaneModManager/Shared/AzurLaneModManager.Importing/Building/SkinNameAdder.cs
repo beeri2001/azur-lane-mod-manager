@@ -16,7 +16,7 @@ internal sealed class SkinNameAdder
     private readonly BundleGrouper _bundleGrouper;
     private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    internal SkinNameAdder(BundleGrouper bundleGrouper, ShipAndCharacterService shipAndCharacterService)
+    public SkinNameAdder(BundleGrouper bundleGrouper, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleGrouper = bundleGrouper;
         _shipAndCharacterService = shipAndCharacterService;

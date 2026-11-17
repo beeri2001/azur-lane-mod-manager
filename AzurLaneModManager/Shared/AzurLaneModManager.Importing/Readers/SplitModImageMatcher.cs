@@ -26,7 +26,7 @@ internal sealed class SplitModImageMatcher
     private readonly BundleGrouper _bundleGrouper;
     private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    internal SplitModImageMatcher(BundleGrouper bundleGrouper, ShipAndCharacterService shipAndCharacterService)
+    public SplitModImageMatcher(BundleGrouper bundleGrouper, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleGrouper = bundleGrouper;
         _shipAndCharacterService = shipAndCharacterService;

@@ -1,7 +1,7 @@
 # Give the painting and ship finders the ships and characters instead of passing them along
 
-- **Status:** In progress (2026-11-17): the parts read the ships and characters from the injected service; the
-  importer's parts are still created by `ImportPlanner` itself instead of through dependency injection
+- **Status:** Done (2026-11-17): the parts read the ships and characters from the injected service, and the importer's
+  parts come from dependency injection (`AddImporting`)
 - **Origin:** user, 2026-11-15, reviewing the characters change: `ShipOrCharacterFinder` takes a `ShipAndCharacterIndex`
   in each of its methods only to pass it along to `PaintingGroupFinder`
 - **Related:** [import-characters-that-are-not-ships.md](import-characters-that-are-not-ships.md),
@@ -40,13 +40,23 @@ the user can plan again; so this was accepted instead of handing each run a copy
 bundles at once (`PaintingGroupFinder.FindGroups`) reads the index once, so its bundles are not split over two
 versions; the other finders read it per bundle.
 
-## Next: the importer's parts through dependency injection
+## Done (2026-11-17): the importer's parts through dependency injection
 
-`ImportPlanner` creates its parts itself (`new PaintingGroupFinder(...)`, the recognizers and the rest), and
+`ImportPlanner` created its parts itself (`new PaintingGroupFinder(...)`, the recognizers and the rest), and
 `BundlePreviewCreator` its own `BundleNameParser`. The user, 2026-11-17: "Lines like this are wrong as well right?
 ... They should be created through DI?"
 
-- The importing project registers its parts itself, as the catalogs do (`AddShipCatalog` and the others): an
-  `AddImporting()` extension, so the internal parts stay internal.
-- The recognizers' order matters, and the planner's first directory skips one of them; that order stays in one place.
-- The tests keep creating a planner through `TestImportPlanner`, which then builds it from the same registrations.
+- The importing project registers its parts itself, as the catalogs do (`AddShipCatalog` and the others):
+  `AddImporting()` registers the planner and each part, and the parts of other projects it needs unless the app already
+  registered them. The parts stay internal; their constructors are public, so the container can call them.
+- `ImportPlanner` gets each part through its constructor, which is internal (it takes internal types), so
+  `AddImporting()` creates it. The recognizers' order, and the one the planner's first directory skips, stay in that
+  constructor.
+- `BundlePreviewCreator` gets its `BundleNameParser`, and the desktop app's `CreatedPreviewStorage` its `PngWriter`,
+  from the container.
+- The desktop app and the prototyping app call `AddImporting()` instead of registering `ImportPlanner`.
+- `TestImportPlanner` builds its planner from `AddImporting()` too, so the tests plan with the registrations the apps
+  use.
+- `ModCategoryRules` and `ModNameRules` stay internal static classes, as decided in
+  [design-rule-review.md](design-rule-review.md): the recognizers would only hand them on to `ProposedMod.Factory`
+  (user, 2026-11-17: keep them static).

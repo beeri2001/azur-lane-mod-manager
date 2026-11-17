@@ -15,7 +15,7 @@ internal sealed class ModDirectoryRecognizer : IDirectoryRecognizer
 {
     private readonly ModDirectoryReader _modDirectoryReader;
 
-    internal ModDirectoryRecognizer(ModDirectoryReader modDirectoryReader)
+    public ModDirectoryRecognizer(ModDirectoryReader modDirectoryReader)
     {
         _modDirectoryReader = modDirectoryReader;
     }

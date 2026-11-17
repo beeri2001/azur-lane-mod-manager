@@ -17,7 +17,7 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {
     private readonly BundleGrouper _bundleGrouper;
 
-    internal LooseGameDirectoryRecognizer(BundleGrouper bundleGrouper)
+    public LooseGameDirectoryRecognizer(BundleGrouper bundleGrouper)
     {
         _bundleGrouper = bundleGrouper;
     }

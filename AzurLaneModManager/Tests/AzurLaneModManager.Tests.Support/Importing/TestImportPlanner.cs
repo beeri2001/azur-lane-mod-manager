@@ -1,20 +1,35 @@
+using AzurLaneModManager.Importing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Ships;
+using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Tests.Support.Importing;
 
 /// <summary>
 /// An <see cref="ImportPlanner"/> as a test plans with it, with the test ships and characters (<see cref="TestShipsAndCharacters"/>) or a test's own ships.
+/// It is built from the registrations the apps use (<see cref="ImportingServiceCollectionExtensions.AddImporting"/>).
 /// </summary>
 public static class TestImportPlanner
 {
     public static ImportPlanner Create() =>
-        new ImportPlanner(TestShipsAndCharacters.CreateService());
+        Create(TestShipsAndCharacters.CreateService());
 
     /// <summary>
     /// A planner that knows only <paramref name="ships"/>, without any character.
     /// </summary>
     public static ImportPlanner Create(ShipIndex ships) =>
-        new ImportPlanner(TestShipsAndCharacters.CreateService(ships));
+        Create(TestShipsAndCharacters.CreateService(ships));
+
+    private static ImportPlanner Create(ShipAndCharacterService shipAndCharacterService)
+    {
+        ServiceCollection services = new ServiceCollection();
+        services.AddSingleton(shipAndCharacterService);
+        services.AddImporting();
+
+        // The provider is not disposed: none of the planner's parts holds anything to release.
+        ServiceProvider provider = services.BuildServiceProvider();
+        return provider.GetRequiredService<ImportPlanner>();
+    }
 }
