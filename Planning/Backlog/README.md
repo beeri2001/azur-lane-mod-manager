@@ -11,6 +11,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The services' HTTP clients through dependency injection](shared-http-client.md) | Open (2026-11-17): four services create their own `HttpClient`; to decide: one shared client or one per service (`IHttpClientFactory`) |
 | [The mod server card opens the updates on "Version mismatch"](version-mismatch-card-opens-updates.md) | Open (2026-11-17): on the Android app's home page, a tap on "Version mismatch" searches for the mod server again; it should open the settings at the Updates row |
 | [The mod cards ignore taps while the library scrolls](mod-cards-ignore-taps-while-scrolling.md) | Open (2026-11-17): in the Android app's library a tap on a card does nothing while the list still scrolls; to check whether that is Android's own "first tap stops the fling" |
 | [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Open (to research, 2026-11-16): a modder's loading screen only showed once the game's custom loading screen setting was on, which takes the pictures from elsewhere |
