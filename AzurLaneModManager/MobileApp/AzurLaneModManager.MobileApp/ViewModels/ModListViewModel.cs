@@ -68,9 +68,10 @@ public sealed class ModListViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Read the local catalog and show it (<see cref="LoadAsync"/>), for when the page appears.
+    /// Read the local catalog and show it (<see cref="LoadAsync"/>), then compare the game's files with the installed mods (<see cref="VerifyInstalledCommand"/>), for
+    ///  when the page appears.
     /// </summary>
-    public ICommand LoadCommand { get; }
+    public ICommand OpenCommand { get; }
 
     /// <summary>
     /// Compare the game's files with the installed mods and mark the ones the game has changed (<see cref="ModInstaller.VerifyInstalledAsync"/>).
@@ -105,7 +106,7 @@ public sealed class ModListViewModel : ViewModelBase
         // The ships' names are on the cards and in what the search looks in.
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
 
-        LoadCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.Load, LoadAsync);
+        OpenCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.Open, OpenAsync);
         VerifyInstalledCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.CheckInstalledMods, VerifyInstalledAsync);
         _openDetailsCommand = CreateAsyncCommand<ModListItem>(DisplayableText.Actions.ModList.OpenModDetails, OpenDetailsAsync);
 
@@ -188,6 +189,13 @@ public sealed class ModListViewModel : ViewModelBase
             return;
 
         await LoadAsync();
+    }
+
+    // The check hides every card's chip while it runs, so it starts once the cards exist: a card created after that would show its chip throughout.
+    private async Task OpenAsync()
+    {
+        await LoadAsync();
+        await VerifyInstalledAsync();
     }
 
     // The check stays quiet when it cannot reach the game's files: the cards then say their state is not known, until a check succeeds.

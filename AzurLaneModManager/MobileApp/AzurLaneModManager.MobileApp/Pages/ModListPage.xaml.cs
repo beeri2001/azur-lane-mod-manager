@@ -50,8 +50,7 @@ public partial class ModListPage : ContentPage
         base.OnAppearing();
 
         ShowColumnsFor(Width);
-        _viewModel.LoadCommand.Execute(null);
-        _viewModel.VerifyInstalledCommand.Execute(null);
+        _viewModel.OpenCommand.Execute(null);
     }
 
     /// <summary>
