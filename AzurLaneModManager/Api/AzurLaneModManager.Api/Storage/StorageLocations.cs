@@ -3,10 +3,10 @@ using AzurLaneModManager.AppStorage;
 namespace AzurLaneModManager.Api.Storage;
 
 /// <summary>
-/// Where the Api keeps its databases and its mod library, read from the "Storage" configuration section (<see cref="AppStorageSettings"/>).
+/// Where the Api keeps its databases, its mod library and the latest release, read from the "Storage" configuration section (<see cref="AppStorageSettings"/>).
 /// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\Api\Data), and the database file ("DatabasePath"), the mod
-///  library ("ModLibraryDirectory"), the ship catalog's database file ("ShipDatabasePath") and the character catalog's ("CharacterDatabasePath") each default to a
-///  place inside it but can be moved anywhere.
+///  library ("ModLibraryDirectory"), the ship catalog's database file ("ShipDatabasePath"), the character catalog's ("CharacterDatabasePath") and the directory of
+///  the latest release ("UpdatesDirectory") each default to a place inside it but can be moved anywhere.
 /// The mod library holds one directory per mod, with the mod's files and its preview image in it.
 /// </summary>
 public sealed class StorageLocations
@@ -19,6 +19,8 @@ public sealed class StorageLocations
     private const string ShipDatabaseFileName = "ships.db";
     private const string CharacterDatabasePathKey = "CharacterDatabasePath";
     private const string CharacterDatabaseFileName = "characters.db";
+    private const string UpdatesDirectoryKey = "UpdatesDirectory";
+    private const string UpdatesDirectoryName = "Updates";
 
     /// <summary>
     /// The SQLite file holding the catalog.
@@ -40,12 +42,18 @@ public sealed class StorageLocations
     /// </summary>
     public string CharacterDatabasePath { get; }
 
-    public StorageLocations(string databasePath, string modLibraryDirectory, string shipDatabasePath, string characterDatabasePath)
+    /// <summary>
+    /// The directory with the latest release the Api found on GitHub, kept for while GitHub cannot be reached.
+    /// </summary>
+    public string UpdatesDirectory { get; }
+
+    public StorageLocations(string databasePath, string modLibraryDirectory, string shipDatabasePath, string characterDatabasePath, string updatesDirectory)
     {
         DatabasePath = databasePath;
         ModLibraryDirectory = modLibraryDirectory;
         ShipDatabasePath = shipDatabasePath;
         CharacterDatabasePath = characterDatabasePath;
+        UpdatesDirectory = updatesDirectory;
     }
 
     /// <summary>
@@ -57,6 +65,7 @@ public sealed class StorageLocations
         Directory.CreateDirectory(ModLibraryDirectory);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(ShipDatabasePath))!);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(CharacterDatabasePath))!);
+        Directory.CreateDirectory(UpdatesDirectory);
     }
 
     /// <summary>
@@ -75,7 +84,8 @@ public sealed class StorageLocations
                 settings.GetPath(DatabasePathKey, DatabaseFileName),
                 settings.GetPath(ModLibraryDirectoryKey, ModLibraryDirectoryName),
                 settings.GetPath(ShipDatabasePathKey, ShipDatabaseFileName),
-                settings.GetPath(CharacterDatabasePathKey, CharacterDatabaseFileName));
+                settings.GetPath(CharacterDatabasePathKey, CharacterDatabaseFileName),
+                settings.GetPath(UpdatesDirectoryKey, UpdatesDirectoryName));
         }
     }
 }

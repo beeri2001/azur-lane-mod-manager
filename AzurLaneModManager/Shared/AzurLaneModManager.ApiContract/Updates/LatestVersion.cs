@@ -15,6 +15,11 @@ public sealed class LatestVersion
     public ReleaseInfo? Release { get; set; }
 
     /// <summary>
+    /// When GitHub last gave <see cref="Release"/>, when GitHub cannot be reached now and the release is the one the Api kept; null when GitHub gave it just now.
+    /// </summary>
+    public DateTimeOffset? KeptReleaseFoundAt { get; set; }
+
+    /// <summary>
     /// How the Api's own build compares with the release.
     /// </summary>
     public BuildFreshness ApiBuild { get; set; }

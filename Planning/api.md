@@ -16,8 +16,8 @@ write through it rather than holding their own independent copies of the truth. 
   `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
   `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory`, `ShipDatabasePath` (since
-  2026-10-23) and `CharacterDatabasePath` (since 2026-11-15), which default to `catalog.db`, `ModLibrary`, `ships.db`
-  and `characters.db` inside the data directory but can each point
+  2026-10-23), `CharacterDatabasePath` (since 2026-11-15) and `UpdatesDirectory` (since 2026-11-17), which default to
+  `catalog.db`, `ModLibrary`, `ships.db`, `characters.db` and `Updates` inside the data directory but can each point
   anywhere (for example the mod files on another drive). A relative path in a `Storage` setting is read from the
   program's directory, not the current directory (since 2026-11-16): a release sets `DataDirectory` to `..\ApiData`,
   next to its `Api` directory ([Backlog/release-structure.md](Backlog/release-structure.md)). Machine-specific values belong in
@@ -72,6 +72,13 @@ write through it rather than holding their own independent copies of the truth. 
   latest release on GitHub and how the Api's build and the given commit compare with it, and since 2026-11-06 which
   fetched files are too new for the Api (see "Fetchable resources"); the Api is the only part of
   the suite that asks GitHub, and keeps the answer for six hours ([Backlog/update-check.md](Backlog/update-check.md)).
+  Since 2026-11-17 it also keeps the release GitHub gave last, with its files and the comparisons GitHub made with it,
+  in `Updates\latest-release.json` (`KeptReleaseStore`); while GitHub cannot be reached (a network failure, a timeout,
+  a failure on GitHub's side or a rate limit) it answers that release as `Found`, with `KeptReleaseFoundAt` saying when
+  GitHub last gave it, and compares builds only from the kept comparisons. With no repository set, a repository GitHub
+  does not show, or a tag GitHub does not have, it stays `Unreachable`; when GitHub answers without a release (no
+  release any more, a repository it does not show, a tag it does not have) the kept release is deleted
+  ([Backlog/self-update.md](Backlog/self-update.md)).
   These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's

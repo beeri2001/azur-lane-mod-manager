@@ -51,12 +51,14 @@ public sealed class GitHubReleaseClient
 
     /// <summary>
     /// The latest release of <paramref name="repository"/> ("owner/name"), as GitHub decides it; with <see cref="ReleaseLookup.NoRelease"/> when the repository has
-    ///  none, or <see cref="ReleaseLookup.Unreachable"/> when GitHub does not show it (it is private, or does not exist).
+    ///  none, or <see cref="ReleaseLookup.Unreachable"/> when GitHub does not show it (it is private, or does not exist) or does not have the release's tag.
     /// The release offers the files its file list ("release-files.json", one of its files) names for a kind this version knows (<see cref="ReleaseFileKinds"/>), when
     ///  the list is of this release's commit and each file is in the release with the size and the SHA-256 digest the list gives.
     /// A release without a usable list is found, with no files.
     /// </summary>
-    /// <exception cref="HttpRequestException">GitHub could not be reached, or failed; also when the file list's download fails, other than for a list that is not there.</exception>
+    /// <exception cref="HttpRequestException">
+    /// GitHub could not be reached, failed, or refused for a while (a rate limit); also when the file list's download fails, other than for a list that is not there.
+    /// </exception>
     /// <exception cref="TaskCanceledException">GitHub did not answer in time.</exception>
     /// <exception cref="JsonException">An answer was not what GitHub answers.</exception>
     public async Task<(ReleaseLookup Lookup, GitHubRelease? Release)> FindLatestReleaseAsync(string repository, CancellationToken cancellationToken)
@@ -65,9 +67,7 @@ public sealed class GitHubReleaseClient
         if (releaseResponse.StatusCode == HttpStatusCode.NotFound)
             return (await RepositoryExistsAsync(repository, cancellationToken) ? ReleaseLookup.NoRelease : ReleaseLookup.Unreachable, null);
 
-        if (!releaseResponse.IsSuccessStatusCode)
-            return (ReleaseLookup.Unreachable, null);
-
+        releaseResponse.EnsureSuccessStatusCode();
         using JsonDocument release = await ReadJsonAsync(releaseResponse, cancellationToken);
         JsonElement root = release.RootElement;
         string tag = ReadString(root, "tag_name");
@@ -116,19 +116,26 @@ public sealed class GitHubReleaseClient
         return FreshnessByCompareStatus.GetValueOrDefault(status, BuildFreshness.Unknown);
     }
 
+    // GitHub answers a repository it does not show as not found; any other failure may pass, and throws.
     private async Task<bool> RepositoryExistsAsync(string repository, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _httpClient.GetAsync($"repos/{repository}", cancellationToken);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return false;
 
-        return response.IsSuccessStatusCode;
+        response.EnsureSuccessStatusCode();
+        return true;
     }
 
     // A tag can be a lightweight or an annotated one; asked as a commit, GitHub answers the commit either way.
+    // A tag GitHub does not have is answered as not found, or as a commit it cannot process; any other failure may pass, and throws.
     private async Task<string?> FindTagCommitAsync(string repository, string tag, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _httpClient.GetAsync($"repos/{repository}/commits/{Uri.EscapeDataString(tag)}", cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity)
             return null;
+
+        response.EnsureSuccessStatusCode();
 
         using JsonDocument commit = await ReadJsonAsync(response, cancellationToken);
 

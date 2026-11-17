@@ -1,6 +1,7 @@
 # The apps update themselves
 
-- **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list
+- **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list,
+  and the Api keeps the last release (point 2)
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -134,13 +135,15 @@ Today `LatestVersionService` keeps the release only in memory, and an answer Git
 
 - The Api always saves the newest release GitHub gave (the `ReleaseInfo`, its assets, and the comparisons GitHub made
   with it) in `Updates\latest-release.json`, also while its files are not downloaded (the download setting may be off).
-  It reads it again when it starts.
+  It reads it again at the first request after it starts.
 - When GitHub cannot be reached (a network failure, a timeout or a rate limit), the Api answers with the kept release
   as `ReleaseLookup.Found` and a new property saying when GitHub last gave it (no new enum value, see above). The apps
   say "Update to v1.2 recommended" as usual, with "GitHub could not be reached, this is the latest release the mod
   server knows" in the settings.
 - A kept release is not offered when the Api has no repository set ("none"), when the repository refuses the Api (a
-  private repository), or when the release's tag commit is missing: those stay "unreachable" as today.
+  private repository), or when the release's tag commit is missing: those stay "unreachable" as today, and GitHub
+  answering the repository or the tag as missing deletes the kept release, as a withdrawn release does (user,
+  2026-11-17), so a later failure to reach GitHub does not bring it back.
 - The comparison of a build with the kept release: a build of the release's own commit is up to date without asking;
   any other build is compared from the saved comparisons, and is unknown when GitHub never compared it.
 - Only one release is kept. A newer one replaces the kept details at once; its files replace the older files once they

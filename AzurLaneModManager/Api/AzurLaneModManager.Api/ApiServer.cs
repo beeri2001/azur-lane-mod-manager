@@ -47,7 +47,7 @@ public sealed class ApiServer : IAsyncDisposable
     public ApiNetworkSettings NetworkSettings { get; }
 
     /// <summary>
-    /// Where the Api keeps its databases and its mod library.
+    /// Where the Api keeps its databases, its mod library and the latest release.
     /// </summary>
     public StorageLocations StorageLocations { get; }
 
@@ -150,6 +150,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<AppBuild>();
             builder.Services.AddSingleton(updateSettings);
             builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout, BaseAddress = updateSettings.GitHubApiAddress }, gitHubAllowsHttpFiles));
+            builder.Services.AddSingleton<KeptReleaseStore>();
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton<LatestVersionService>();
 

@@ -92,6 +92,56 @@ public sealed class GitHubReleaseClientTests
         await Assert.ThrowsAsync<JsonException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
     }
 
+    // A GitHub that fails, or refuses for a while (a rate limit), may answer later: the lookup fails, and the mod server keeps offering the release it knows.
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task AReleaseGitHubFailsToGiveIsAGitHubFailure(HttpStatusCode status)
+    {
+        _gitHub.Answer($"repos/{Repository}/releases/latest", status, """{"message":"API rate limit exceeded"}""");
+        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ARepositoryCheckThatFailsIsAGitHubFailure()
+    {
+        _gitHub.Answer($"repos/{Repository}/releases/latest", HttpStatusCode.NotFound, "{}");
+        _gitHub.Answer($"repos/{Repository}", HttpStatusCode.TooManyRequests, "{}");
+        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ATagCommitGitHubFailsToGiveIsAGitHubFailure()
+    {
+        AnswerReleaseWithAssets();
+        _gitHub.Answer($"repos/{Repository}/commits/v1.0", HttpStatusCode.ServiceUnavailable, "{}");
+        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
+    }
+
+    // A tag GitHub does not have is not a failure that passes: the release cannot be compared with, so it is not found.
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.UnprocessableEntity)]
+    public async Task AReleaseWhoseTagCommitIsMissingIsUnreachable(HttpStatusCode status)
+    {
+        AnswerReleaseWithAssets();
+        _gitHub.Answer($"repos/{Repository}/commits/v1.0", status, "{}");
+        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+
+        (ReleaseLookup lookup, GitHubRelease? release) = await client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ReleaseLookup.Unreachable, lookup);
+        Assert.Null(release);
+    }
+
     // A list saved by an editor that starts it with a byte order mark is still read.
     [Fact]
     public async Task AFileListWithAByteOrderMarkIsRead()

@@ -33,6 +33,7 @@ public sealed class ApiTestHost : IAsyncDisposable
     private const string ModLibraryDirectoryVariable = "Storage__ModLibraryDirectory";
     private const string ShipDatabasePathVariable = "Storage__ShipDatabasePath";
     private const string CharacterDatabasePathVariable = "Storage__CharacterDatabasePath";
+    private const string UpdatesDirectoryVariable = "Storage__UpdatesDirectory";
 
     // Environment variables are shared by the whole process: two hosts starting at the same time would mix them up.
     private static readonly SemaphoreSlim StartGate = new SemaphoreSlim(1, 1);
@@ -64,7 +65,8 @@ public sealed class ApiTestHost : IAsyncDisposable
             [DatabasePathVariable] = Path.Combine(fullDataDirectory, "catalog.db"),
             [ModLibraryDirectoryVariable] = Path.Combine(fullDataDirectory, "ModLibrary"),
             [ShipDatabasePathVariable] = Path.Combine(fullDataDirectory, "ships.db"),
-            [CharacterDatabasePathVariable] = Path.Combine(fullDataDirectory, "characters.db")
+            [CharacterDatabasePathVariable] = Path.Combine(fullDataDirectory, "characters.db"),
+            [UpdatesDirectoryVariable] = Path.Combine(fullDataDirectory, "Updates")
         };
 
         await StartGate.WaitAsync(TestContext.Current.CancellationToken);
@@ -86,6 +88,7 @@ public sealed class ApiTestHost : IAsyncDisposable
                 EnsureInside(fullDataDirectory, storageLocations.ModLibraryDirectory);
                 EnsureInside(fullDataDirectory, storageLocations.ShipDatabasePath);
                 EnsureInside(fullDataDirectory, storageLocations.CharacterDatabasePath);
+                EnsureInside(fullDataDirectory, storageLocations.UpdatesDirectory);
             }
             catch
             {
