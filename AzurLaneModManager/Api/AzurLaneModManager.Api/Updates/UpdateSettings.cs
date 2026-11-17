@@ -5,7 +5,8 @@ namespace AzurLaneModManager.Api.Updates;
 /// <summary>
 /// Where the Api looks for the suite's releases.
 /// The "Updates" section of the configuration can set "Repository" (the GitHub repository as "owner/name", default <see cref="DefaultRepository"/>; "none" checks
-///  nothing) and "CheckInterval" (how long an answer from GitHub is kept, default six hours).
+///  nothing), "CheckInterval" (how long an answer from GitHub is kept, default six hours) and "DownloadReleaseFiles" (whether the release's files are downloaded as soon
+///  as a release newer than the Api is found, default true; otherwise a file is downloaded when an app first asks for it).
 /// A debug build also reads "GitHubApiAddress": an http or https address that answers as GitHub's REST API does, to test updates without GitHub; a release build never
 ///  takes another update source.
 /// An answer that GitHub could not give is kept for a quarter of an hour, so a GitHub that cannot be reached is not asked on every request.
@@ -18,9 +19,11 @@ public sealed class UpdateSettings
     private const string RepositoryKey = "Repository";
     private const string CheckIntervalKey = "CheckInterval";
     private const string GitHubApiAddressKey = "GitHubApiAddress";
+    private const string DownloadReleaseFilesKey = "DownloadReleaseFiles";
     private const string NoRepository = "none";
     private static readonly TimeSpan DefaultCheckInterval = TimeSpan.FromHours(6);
     private static readonly TimeSpan FailedCheckInterval = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan DefaultReleaseFileStallTimeout = TimeSpan.FromMinutes(1);
 
     /// <summary>
     /// The repository as "owner/name", or null when nothing is to be checked.
@@ -36,12 +39,24 @@ public sealed class UpdateSettings
     /// </summary>
     public Uri? GitHubApiAddress { get; }
 
-    public UpdateSettings(string? repository, TimeSpan checkInterval, TimeSpan failedCheckRetryInterval, Uri? gitHubApiAddress = null)
+    /// <summary>
+    /// Whether the release's files are downloaded as soon as a release newer than the Api's build is found.
+    /// </summary>
+    public bool DownloadsReleaseFiles { get; }
+
+    /// <summary>
+    /// How long a download of a release's file may receive nothing before it fails; a minute, unless a test sets it.
+    /// </summary>
+    public TimeSpan ReleaseFileStallTimeout { get; }
+
+    public UpdateSettings(string? repository, TimeSpan checkInterval, TimeSpan failedCheckRetryInterval, Uri? gitHubApiAddress = null, bool downloadsReleaseFiles = true, TimeSpan? releaseFileStallTimeout = null)
     {
         Repository = repository;
         CheckInterval = checkInterval;
         FailedCheckRetryInterval = failedCheckRetryInterval;
         GitHubApiAddress = gitHubApiAddress;
+        DownloadsReleaseFiles = downloadsReleaseFiles;
+        ReleaseFileStallTimeout = releaseFileStallTimeout ?? DefaultReleaseFileStallTimeout;
     }
 
     /// <summary>
@@ -62,14 +77,15 @@ public sealed class UpdateSettings
                 throw new InvalidOperationException($"The update check interval {checkInterval} (setting '{SectionName}:{CheckIntervalKey}') must be longer than zero.");
 
             Uri? gitHubApiAddress = ReadGitHubApiAddress(section);
+            bool downloadsReleaseFiles = section.GetValue(DownloadReleaseFilesKey, true);
             if (string.Equals(repository, NoRepository, StringComparison.OrdinalIgnoreCase))
-                return new UpdateSettings(null, checkInterval, FailedCheckInterval, gitHubApiAddress);
+                return new UpdateSettings(null, checkInterval, FailedCheckInterval, gitHubApiAddress, downloadsReleaseFiles);
 
             string[] parts = repository.Split('/');
             if (parts.Length != 2 || parts.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidOperationException($"The repository '{repository}' (setting '{SectionName}:{RepositoryKey}') is not 'owner/name'.");
 
-            return new UpdateSettings(repository, checkInterval, FailedCheckInterval, gitHubApiAddress);
+            return new UpdateSettings(repository, checkInterval, FailedCheckInterval, gitHubApiAddress, downloadsReleaseFiles);
         }
 
         // Without the ending slash, the last part of the address would be replaced by a route instead of followed by it.

@@ -79,7 +79,19 @@ write through it rather than holding their own independent copies of the truth. 
   does not show, or a tag GitHub does not have, it stays `Unreachable`; when GitHub answers without a release (no
   release any more, a repository it does not show, a tag it does not have) the kept release is deleted
   ([Backlog/self-update.md](Backlog/self-update.md)).
-  These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
+  Since 2026-11-17 the Api also offers the kept release's files (`ReleaseFileService`): `LatestVersion.Files` gives
+  each kind's size, SHA-256 digest and state (`NotDownloaded`, `Downloading`, `DownloadFailed`, `Ready`), and
+  `GET /release-files/{kind}` (`GetReleaseFileEndpoint`, `GetReleaseFileRequest`) serves a ready file with ranges and
+  its digest as the `ETag` (a resumed request whose `If-Range` names another digest gets the whole file); a file not
+  ready is answered 503 with its `ReleaseFileStatus` and its download starts, and a kind the release does not have is
+  404. `ReleaseFileDownloader` downloads a file into `Updates\Files\<digest>.downloading` with its own `HttpClient`
+  (failing after a minute without data, not after a fixed time for the whole file), stops past the listed size, checks
+  the size and the digest, and only then names it `Updates\Files\<digest>` (`ReleaseFileStorage`). The files are
+  downloaded as soon as the Api's own build is behind the release, unless `Updates:DownloadReleaseFiles` is `false`;
+  then a file is downloaded when an app first asks for it. A file whose download failed is tried again when it is asked
+  for or GitHub gives the release again. Only the latest release's files are kept: an older release's are deleted as
+  soon as a newer one is known, and all of them when the kept release is deleted.
+  These four routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.

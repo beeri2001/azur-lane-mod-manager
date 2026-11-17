@@ -16,6 +16,7 @@ public sealed class KeptReleaseStore
     // The format of the file this version writes; a file of another format was written by another version, and is not read.
     private const int Format = 1;
     private const string FormatProperty = "format";
+    private const int Sha256DigestLength = 64;
 
     private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
     {
@@ -69,6 +70,9 @@ public sealed class KeptReleaseStore
         {
             if (file is null || file.Name is null || file.DownloadAddress is null || file.Sha256 is null)
                 throw new JsonException($"The kept release's file of kind '{kind}' is not complete.");
+            // The digest names the downloaded file (ReleaseFileStorage), so it may hold nothing else.
+            if (file.Sha256.Length != Sha256DigestLength || !file.Sha256.All(char.IsAsciiHexDigitLower))
+                throw new JsonException($"The kept release's file of kind '{kind}' has no SHA-256 digest.");
 
             files[kind] = new GitHubReleaseFile(file.Name, file.Size, file.DownloadAddress, file.Sha256);
         }

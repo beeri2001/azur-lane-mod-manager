@@ -1,7 +1,7 @@
 # The apps update themselves
 
 - **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list,
-  and the Api keeps the last release (point 2)
+  the Api keeps the last release (point 2), and downloads and serves its files (point 1)
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -111,8 +111,8 @@ It downloads as soon as it finds a release newer than its own build (user, 2026-
 the user taps "Update", and kept while GitHub cannot be reached. A setting in "Updates" turns that off; the files are
 then downloaded when an app first asks for them.
 
-Every file is stored with the release it belongs to (its tag and commit), so a file of an older release is never
-served as the latest one's.
+Every file is stored under its SHA-256 digest (`Updates\Files\<digest>`), and the Api serves only the file with the
+digest the latest release lists, so a file of an older release is never served as the latest one's.
 
 ### Serving
 
@@ -125,7 +125,8 @@ A new route, part of the routes that stay the same in every version:
   release changed starts over instead of joining two releases. 404 when the Api has no file of that kind for that
   release.
 - `GET /latest-version` gets additions (new properties): for each kind, whether the Api has the file ready, is
-  downloading it, or has none, its size and its digest. The apps show the "Update" button from that.
+  downloading it, has not downloaded it, or failed to download it (user, 2026-11-17: the app can then say so; asking
+  for the file tries again), its size and its digest. The apps show the "Update" button from that.
 - Deleting an older release's file can fail on Windows while an app still downloads it; the Api tries again later.
 
 ## Point 2: the Api keeps the last release
@@ -146,8 +147,8 @@ Today `LatestVersionService` keeps the release only in memory, and an answer Git
   2026-11-17), so a later failure to reach GitHub does not bring it back.
 - The comparison of a build with the kept release: a build of the release's own commit is up to date without asking;
   any other build is compared from the saved comparisons, and is unknown when GitHub never compared it.
-- Only one release is kept. A newer one replaces the kept details at once; its files replace the older files once they
-  are downloaded and checked.
+- Only one release is kept. A newer one replaces the kept details at once, and the older release's files are deleted
+  at once too (user, 2026-11-17): they are never served once the newer release is known.
 - When GitHub answers that there is no release at all (it was withdrawn), the kept release and its files are deleted
   (user, 2026-11-17); only "GitHub could not be reached" keeps offering it.
 

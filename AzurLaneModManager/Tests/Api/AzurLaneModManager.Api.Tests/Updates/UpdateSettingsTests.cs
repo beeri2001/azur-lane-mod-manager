@@ -28,6 +28,16 @@ public sealed class UpdateSettingsTests
         Assert.Equal(IsDebugBuild ? new Uri("http://localhost:5000/fake-github/") : null, settings.GitHubApiAddress);
     }
 
+    [Fact]
+    public void DownloadsTheReleasesFilesUnlessTurnedOff()
+    {
+        UpdateSettings byDefault = UpdateSettings.Factory.FromConfiguration(BuildConfiguration());
+        UpdateSettings turnedOff = UpdateSettings.Factory.FromConfiguration(BuildConfiguration(("Updates:DownloadReleaseFiles", "false")));
+
+        Assert.True(byDefault.DownloadsReleaseFiles);
+        Assert.False(turnedOff.DownloadsReleaseFiles);
+    }
+
     [Theory]
     [InlineData("fake-github/")]
     [InlineData("file:///C:/fake-github/")]

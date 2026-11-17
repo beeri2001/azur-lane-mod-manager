@@ -11,6 +11,8 @@ namespace AzurLaneModManager.Api.Updates;
 /// The answer is kept for <see cref="UpdateSettings.CheckInterval"/> (an answer GitHub could not give, for <see cref="UpdateSettings.FailedCheckRetryInterval"/>).
 /// The release GitHub gave last is also kept on disk (<see cref="KeptReleaseStore"/>), with how the builds GitHub compared with it compare, and offered while GitHub
 ///  cannot be reached; GitHub answering without a release (withdrawn, a repository it no longer shows, a tag it no longer has) ends that.
+/// The kept release's files are offered through <see cref="ReleaseFileService"/>, and downloaded at once while the Api's own build is behind the release (unless
+///  <see cref="UpdateSettings.DownloadsReleaseFiles"/> is off).
 /// Nothing is checked while nobody asks.
 /// </summary>
 public sealed class LatestVersionService
@@ -18,12 +20,14 @@ public sealed class LatestVersionService
     // A git commit in hexadecimal, shortened or full: anything else is never sent on to GitHub.
     private const int ShortestCommitLength = 7;
     private const int LongestCommitLength = 64;
+    private static readonly IReadOnlyDictionary<string, GitHubReleaseFile> NoFiles = new Dictionary<string, GitHubReleaseFile>();
 
     private readonly GitHubReleaseClient _gitHubReleaseClient;
     private readonly UpdateSettings _settings;
     private readonly AppBuild _appBuild;
     private readonly TooNewResourceService _tooNewResourceService;
     private readonly KeptReleaseStore _keptReleaseStore;
+    private readonly ReleaseFileService _releaseFileService;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<LatestVersionService> _logger;
     // One look at GitHub at a time; the requests meanwhile wait for its answer.
@@ -34,13 +38,14 @@ public sealed class LatestVersionService
     private KeptRelease? _keptRelease;
     private bool _keptReleaseRead;
 
-    public LatestVersionService(GitHubReleaseClient gitHubReleaseClient, UpdateSettings settings, AppBuild appBuild, TooNewResourceService tooNewResourceService, KeptReleaseStore keptReleaseStore, TimeProvider timeProvider, ILogger<LatestVersionService> logger)
+    public LatestVersionService(GitHubReleaseClient gitHubReleaseClient, UpdateSettings settings, AppBuild appBuild, TooNewResourceService tooNewResourceService, KeptReleaseStore keptReleaseStore, ReleaseFileService releaseFileService, TimeProvider timeProvider, ILogger<LatestVersionService> logger)
     {
         _gitHubReleaseClient = gitHubReleaseClient;
         _settings = settings;
         _appBuild = appBuild;
         _tooNewResourceService = tooNewResourceService;
         _keptReleaseStore = keptReleaseStore;
+        _releaseFileService = releaseFileService;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -55,12 +60,15 @@ public sealed class LatestVersionService
         CachedLookup lookup = await GetLookupAsync(cancellationToken);
         BuildFreshness apiBuild = await CompareAsync(_appBuild.Commit, lookup, cancellationToken);
         BuildFreshness? askedBuild = askedCommit is null ? null : await CompareAsync(askedCommit, lookup, cancellationToken);
+        if (lookup.Release is not null && apiBuild == BuildFreshness.Outdated && _settings.DownloadsReleaseFiles)
+            _releaseFileService.StartMissingDownloads();
 
         return new LatestVersion
         {
             Lookup = lookup.Lookup,
             Release = lookup.Release,
             KeptReleaseFoundAt = lookup.KeptReleaseFoundAt,
+            Files = DescribeFiles(lookup.Files),
             ApiBuild = apiBuild,
             AskedBuild = askedBuild,
             TooNewResources = _tooNewResourceService.FileNames
@@ -89,7 +97,7 @@ public sealed class LatestVersionService
     {
         DateTimeOffset now = _timeProvider.GetUtcNow();
         if (_settings.Repository is not string repository)
-            return new CachedLookup(ReleaseLookup.Unreachable, null, null, now + _settings.CheckInterval);
+            return new CachedLookup(ReleaseLookup.Unreachable, null, null, NoFiles, now + _settings.CheckInterval);
 
         await ReadKeptReleaseOnceAsync(cancellationToken);
         try
@@ -98,13 +106,13 @@ public sealed class LatestVersionService
             if (release is not null)
             {
                 await KeepAsync(release, now);
-                return new CachedLookup(lookup, release.Info, null, now + _settings.CheckInterval);
+                return new CachedLookup(lookup, release.Info, null, release.Files, now + _settings.CheckInterval);
             }
 
             // GitHub answered without a release (it was withdrawn, the repository is no longer shown, or its tag is gone), so the kept one is not offered again.
             await ForgetKeptReleaseAsync();
             TimeSpan keptFor = lookup == ReleaseLookup.Unreachable ? _settings.FailedCheckRetryInterval : _settings.CheckInterval;
-            return new CachedLookup(lookup, null, null, now + keptFor);
+            return new CachedLookup(lookup, null, null, NoFiles, now + keptFor);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException && !cancellationToken.IsCancellationRequested)
         {
@@ -112,8 +120,8 @@ public sealed class LatestVersionService
 
             DateTimeOffset retryAt = now + _settings.FailedCheckRetryInterval;
             return _keptRelease is KeptRelease kept
-                ? new CachedLookup(ReleaseLookup.Found, kept.Info, kept.FoundAt, retryAt)
-                : new CachedLookup(ReleaseLookup.Unreachable, null, null, retryAt);
+                ? new CachedLookup(ReleaseLookup.Found, kept.Info, kept.FoundAt, kept.Files, retryAt)
+                : new CachedLookup(ReleaseLookup.Unreachable, null, null, NoFiles, retryAt);
         }
     }
 
@@ -136,6 +144,9 @@ public sealed class LatestVersionService
         }
         finally
         {
+            // Without a kept release, the files left from an earlier one are deleted.
+            if (_keptReleaseRead)
+                _releaseFileService.OfferFiles(_keptRelease?.Files ?? NoFiles);
             _keptReleaseLock.Release();
         }
     }
@@ -150,6 +161,7 @@ public sealed class LatestVersionService
                 ? _keptRelease.Comparisons
                 : new Dictionary<string, BuildFreshness>();
             _keptRelease = new KeptRelease(release.Info, release.Files, foundAt, comparisons);
+            _releaseFileService.OfferFiles(release.Files);
             await SaveKeptReleaseAsync(_keptRelease);
         }
         finally
@@ -164,6 +176,7 @@ public sealed class LatestVersionService
         try
         {
             _keptRelease = null;
+            _releaseFileService.OfferFiles(NoFiles);
             _keptReleaseStore.Delete();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -245,6 +258,21 @@ public sealed class LatestVersionService
         }
     }
 
+    // The files of the release this answer names, also while a newer release is being offered meanwhile: a file the Api offers for another digest is not this release's.
+    private IReadOnlyDictionary<string, ReleaseFileStatus> DescribeFiles(IReadOnlyDictionary<string, GitHubReleaseFile> files)
+    {
+        IReadOnlyDictionary<string, ReleaseFileStatus> offered = _releaseFileService.GetStatuses();
+        Dictionary<string, ReleaseFileStatus> statuses = [];
+        foreach ((string kind, GitHubReleaseFile file) in files)
+        {
+            statuses[kind] = offered.TryGetValue(kind, out ReleaseFileStatus? status) && status.Sha256 == file.Sha256
+                ? status
+                : new ReleaseFileStatus { State = ReleaseFileState.NotDownloaded, Size = file.Size, Sha256 = file.Sha256 };
+        }
+
+        return statuses;
+    }
+
     private static bool IsSameRelease(KeptRelease kept, ReleaseInfo release) =>
         kept.Info.Tag == release.Tag && string.Equals(kept.Info.Commit, release.Commit, StringComparison.OrdinalIgnoreCase);
 
@@ -263,13 +291,19 @@ public sealed class LatestVersionService
         /// </summary>
         public DateTimeOffset? KeptReleaseFoundAt { get; }
 
+        /// <summary>
+        /// The files of <see cref="Release"/> by their kind; empty without a release.
+        /// </summary>
+        public IReadOnlyDictionary<string, GitHubReleaseFile> Files { get; }
+
         public DateTimeOffset ExpiresAt { get; }
 
-        public CachedLookup(ReleaseLookup lookup, ReleaseInfo? release, DateTimeOffset? keptReleaseFoundAt, DateTimeOffset expiresAt)
+        public CachedLookup(ReleaseLookup lookup, ReleaseInfo? release, DateTimeOffset? keptReleaseFoundAt, IReadOnlyDictionary<string, GitHubReleaseFile> files, DateTimeOffset expiresAt)
         {
             Lookup = lookup;
             Release = release;
             KeptReleaseFoundAt = keptReleaseFoundAt;
+            Files = files;
             ExpiresAt = expiresAt;
         }
     }

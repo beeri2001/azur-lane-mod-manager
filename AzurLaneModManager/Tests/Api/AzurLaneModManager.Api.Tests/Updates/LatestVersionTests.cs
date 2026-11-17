@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Tests.Support;
@@ -17,13 +18,27 @@ public sealed class LatestVersionTests : IDisposable
     private const string ReleaseCommit = "1111111111111111111111111111111111111111";
     private const string OldCommit = "2222222222222222222222222222222222222222";
     private const string NewerCommit = "3333333333333333333333333333333333333333";
+    private const string ZipKind = ReleaseFileKinds.DesktopAndApiWindowsX64;
+    private const string ZipName = "AzurLaneModManager-desktop-and-api-win-x64.zip";
     private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
+    private static readonly byte[] ZipContent = Encoding.UTF8.GetBytes("the zip of the first release");
 
     private readonly AppBuild _appBuild = new AppBuild();
     private readonly FakeGitHub _gitHub = new FakeGitHub();
+    private readonly FakeDownloads _downloads = new FakeDownloads();
+    private readonly FakeRelease _release;
     private readonly ManualTimeProvider _time = new ManualTimeProvider();
     private readonly TooNewResourceService _tooNewResources = new TooNewResourceService();
     private readonly TemporaryDirectory _directory = new TemporaryDirectory();
+    // The release files of the service created last.
+    private ReleaseFileService? _releaseFiles;
+
+    private ReleaseFileService ReleaseFiles => _releaseFiles ?? throw new InvalidOperationException("No service was created yet.");
+
+    public LatestVersionTests()
+    {
+        _release = new FakeRelease(_gitHub, _downloads, Repository);
+    }
 
     [Fact]
     public async Task TellsTheLatestReleaseAndThatAnOlderBuildIsOutdated()
@@ -352,8 +367,98 @@ public sealed class LatestVersionTests : IDisposable
         Assert.Null(afterRestart.Release);
     }
 
+    // The files are ready by the time the user chooses to update.
+    [Fact]
+    public async Task AnApiBehindTheReleaseDownloadsItsFilesAtOnce()
+    {
+        AnswerReleaseWithZip();
+        LatestVersionService service = CreateService();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        LatestVersion found = await service.GetAsync(null, cancellationToken);
+        await ReleaseFiles.DownloadAsync(ZipKind);
+        LatestVersion downloaded = await service.GetAsync(null, cancellationToken);
+
+        ReleaseFileStatus foundFile = Assert.Single(found.Files, file => file.Key == ZipKind).Value;
+        Assert.Contains(foundFile.State, new[] { ReleaseFileState.Downloading, ReleaseFileState.Ready });
+        Assert.Equal((ZipContent.Length, FakeRelease.Sha256(ZipContent)), (foundFile.Size, foundFile.Sha256));
+        Assert.Equal(ReleaseFileState.Ready, downloaded.Files[ZipKind].State);
+        Assert.Equal(1, _downloads.RequestCount(_release.DownloadPath("v1.0", ZipName)));
+    }
+
+    [Fact]
+    public async Task WithDownloadsTurnedOffTheFilesWaitUntilAnAppAsks()
+    {
+        AnswerReleaseWithZip();
+
+        LatestVersion latest = await CreateService(downloadsReleaseFiles: false).GetAsync(null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ReleaseFileState.NotDownloaded, Assert.Single(latest.Files).Value.State);
+        Assert.Equal(0, _downloads.RequestCount(_release.DownloadPath("v1.0", ZipName)));
+    }
+
+    // A development build newer than the release, or one from another branch, has nothing to update to.
+    [Theory]
+    [InlineData("behind")]
+    [InlineData("diverged")]
+    public async Task AnApiNotBehindTheReleaseDoesNotDownloadItsFiles(string status)
+    {
+        AnswerReleaseWithZip(status);
+
+        LatestVersion latest = await CreateService().GetAsync(null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ReleaseFileState.NotDownloaded, Assert.Single(latest.Files).Value.State);
+        Assert.Equal(0, _downloads.RequestCount(_release.DownloadPath("v1.0", ZipName)));
+    }
+
+    [Fact]
+    public async Task TheKeptReleasesFilesAreOfferedWhileGitHubCannotBeReachedAlsoAfterARestart()
+    {
+        AnswerReleaseWithZip();
+        LatestVersionService service = CreateService();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        await service.GetAsync(null, cancellationToken);
+        await ReleaseFiles.DownloadAsync(ZipKind);
+        _gitHub.Answer($"repos/{Repository}/releases/latest", HttpStatusCode.ServiceUnavailable, "{}");
+        _time.Advance(CheckInterval + TimeSpan.FromMinutes(1));
+        LatestVersion kept = await service.GetAsync(null, cancellationToken);
+        LatestVersion afterRestart = await CreateService().GetAsync(null, cancellationToken);
+
+        Assert.Equal(ReleaseFileState.Ready, kept.Files[ZipKind].State);
+        Assert.Equal(ReleaseFileState.Ready, afterRestart.Files[ZipKind].State);
+        Assert.NotNull(ReleaseFiles.FindReadyFile(ZipKind));
+        Assert.Equal(1, _downloads.RequestCount(_release.DownloadPath("v1.0", ZipName)));
+    }
+
+    [Fact]
+    public async Task AWithdrawnReleasesFilesAreDeleted()
+    {
+        AnswerReleaseWithZip();
+        LatestVersionService service = CreateService();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        await service.GetAsync(null, cancellationToken);
+        await ReleaseFiles.DownloadAsync(ZipKind);
+        _gitHub.Answer($"repos/{Repository}/releases/latest", HttpStatusCode.NotFound, "{}");
+        _gitHub.Answer($"repos/{Repository}", HttpStatusCode.OK, "{}");
+        _time.Advance(CheckInterval + TimeSpan.FromMinutes(1));
+        LatestVersion withdrawn = await service.GetAsync(null, cancellationToken);
+
+        Assert.Empty(withdrawn.Files);
+        Assert.Null(ReleaseFiles.FindReadyFile(ZipKind));
+        Assert.Empty(Directory.GetFiles(Path.Combine(_directory.Path, "Updates", "Files")));
+    }
+
     public void Dispose() =>
         _directory.Dispose();
+
+    // The release v1.0 with its Windows zip, and how GitHub compares the Api's build with it ("ahead": the release is newer).
+    private void AnswerReleaseWithZip(string apiBuildStatus = "ahead")
+    {
+        _release.Answer("v1.0", ReleaseCommit, (ZipKind, ZipName, ZipContent));
+        _gitHub.Answer($"repos/{Repository}/compare/{_appBuild.Commit}...{ReleaseCommit}", HttpStatusCode.OK, $$"""{"status":"{{apiBuildStatus}}"}""");
+    }
 
     private void AnswerRelease(string tag = "v1.0", string commit = ReleaseCommit)
     {
@@ -363,15 +468,25 @@ public sealed class LatestVersionTests : IDisposable
     }
 
     // Each service is a new start of the Api, with the same data directory.
-    private LatestVersionService CreateService(string? repository = Repository) =>
-        new LatestVersionService(
+    private LatestVersionService CreateService(string? repository = Repository, bool downloadsReleaseFiles = true)
+    {
+        StorageLocations storageLocations = CreateStorageLocations();
+        UpdateSettings settings = new UpdateSettings(repository, CheckInterval, TimeSpan.FromMinutes(15), downloadsReleaseFiles: downloadsReleaseFiles);
+        _releaseFiles = new ReleaseFileService(
+            new ReleaseFileStorage(storageLocations),
+            new ReleaseFileDownloader(new FakeHttpClientFactory(_downloads), settings, NullLogger<ReleaseFileDownloader>.Instance),
+            NullLogger<ReleaseFileService>.Instance);
+
+        return new LatestVersionService(
             new GitHubReleaseClient(new HttpClient(_gitHub)),
-            new UpdateSettings(repository, CheckInterval, TimeSpan.FromMinutes(15)),
+            settings,
             _appBuild,
             _tooNewResources,
-            new KeptReleaseStore(CreateStorageLocations()),
+            new KeptReleaseStore(storageLocations),
+            _releaseFiles,
             _time,
             NullLogger<LatestVersionService>.Instance);
+    }
 
     private StorageLocations CreateStorageLocations() =>
         new StorageLocations(

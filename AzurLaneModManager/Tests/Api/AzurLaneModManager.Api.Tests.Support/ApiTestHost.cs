@@ -52,11 +52,12 @@ public sealed class ApiTestHost : IAsyncDisposable
 
     /// <summary>
     /// Start an Api that keeps its databases and its mod library in <paramref name="dataDirectory"/>.
+    /// <paramref name="replaceServices"/> can then replace the Api's services, such as its GitHub clients with stand-ins (which otherwise cannot reach GitHub).
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The Api's storage is not inside <paramref name="dataDirectory"/>.
     /// </exception>
-    public static async Task<ApiTestHost> StartAsync(string dataDirectory)
+    public static async Task<ApiTestHost> StartAsync(string dataDirectory, Action<IServiceCollection>? replaceServices = null)
     {
         string fullDataDirectory = Path.GetFullPath(dataDirectory);
         Dictionary<string, string> variables = new Dictionary<string, string>
@@ -79,7 +80,7 @@ public sealed class ApiTestHost : IAsyncDisposable
                 Environment.SetEnvironmentVariable(name, value);
             }
 
-            WebApplicationFactory<Program> factory = new WebApplicationFactory<Program>().WithWebHostBuilder(ConfigureHost);
+            WebApplicationFactory<Program> factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => ConfigureHost(builder, replaceServices));
             try
             {
                 // Reading the services starts the Api, while the variables are still set.
@@ -166,8 +167,12 @@ public sealed class ApiTestHost : IAsyncDisposable
         await _factory.DisposeAsync();
     }
 
-    private static void ConfigureHost(IWebHostBuilder builder) =>
+    private static void ConfigureHost(IWebHostBuilder builder, Action<IServiceCollection>? replaceServices)
+    {
         builder.ConfigureTestServices(KeepOffTheNetwork);
+        if (replaceServices is not null)
+            builder.ConfigureTestServices(replaceServices);
+    }
 
     // No mDNS announcements from tests, and no questions to GitHub: its clients answer as if GitHub could not be reached, and the fetchable resources are not fetched
     //  on their own (a test fetches the ship data itself, from a stand-in, or asks the Api to fetch, which is then unreachable).
@@ -178,12 +183,16 @@ public sealed class ApiTestHost : IAsyncDisposable
             services.Remove(networkService);
 
         services.AddSingleton(new GitHubReleaseClient(new HttpClient(new UnreachableHandler())));
+        services.AddHttpClient(ReleaseFileDownloader.HttpClientName).ConfigurePrimaryHttpMessageHandler(CreateUnreachableHandler);
         services.RemoveAll<GitHubFetchableResourceClient>();
         services.AddSingleton(serviceProvider => new GitHubFetchableResourceClient(new HttpClient(new UnreachableHandler()), serviceProvider.GetRequiredService<FetchableResourceSettings>()));
 
         static bool IsNetworkService(ServiceDescriptor descriptor) =>
             descriptor.ImplementationType == typeof(ApiAdvertiser) || descriptor.ImplementationType == typeof(FetchableResourceRefresher);
     }
+
+    private static HttpMessageHandler CreateUnreachableHandler() =>
+        new UnreachableHandler();
 
     private static void EnsureInside(string dataDirectory, string path)
     {

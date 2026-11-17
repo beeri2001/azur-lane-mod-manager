@@ -5,6 +5,7 @@ using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Endpoints.Characters;
 using AzurLaneModManager.Api.Endpoints.FetchableResources;
 using AzurLaneModManager.Api.Endpoints.Ships;
+using AzurLaneModManager.Api.Endpoints.Updates;
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Ships;
@@ -151,6 +152,10 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton(updateSettings);
             builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout, BaseAddress = updateSettings.GitHubApiAddress }, gitHubAllowsHttpFiles));
             builder.Services.AddSingleton<KeptReleaseStore>();
+            builder.Services.AddSingleton<ReleaseFileStorage>();
+            builder.Services.AddHttpClient(ReleaseFileDownloader.HttpClientName, ConfigureReleaseFileClient);
+            builder.Services.AddSingleton<ReleaseFileDownloader>();
+            builder.Services.AddSingleton<ReleaseFileService>();
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton<LatestVersionService>();
 
@@ -165,6 +170,8 @@ public sealed class ApiServer : IAsyncDisposable
             new GetCharactersEndpoint().Map(application);
             new GetFetchableResourceVersionsEndpoint().Map(application);
             new RefreshFetchableResourcesEndpoint().Map(application);
+            // Stays the same in every version too, so an app can update itself from an Api of another version.
+            new GetReleaseFileEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }
@@ -188,6 +195,10 @@ public sealed class ApiServer : IAsyncDisposable
 
         private static Task<LatestVersion> GetLatestVersionAsync(LatestVersionService latestVersions, [FromQuery(Name = GetLatestVersionRequest.CommitParameter)] string? commit, CancellationToken cancellationToken) =>
             latestVersions.GetAsync(commit, cancellationToken);
+
+        // A download stops when it stalls (ReleaseFileDownloader), not after a fixed time that a large file on a slow connection would never meet.
+        private static void ConfigureReleaseFileClient(HttpClient client) =>
+            client.Timeout = Timeout.InfiniteTimeSpan;
 
         private static void ConfigureJson(JsonOptions options) =>
             ApiJson.Configure(options.SerializerOptions);

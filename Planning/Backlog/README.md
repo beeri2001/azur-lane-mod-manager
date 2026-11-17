@@ -11,7 +11,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [The apps update themselves](self-update.md) | Being built (2026-11-17): the GitHub client reads the release's file list, and the Api keeps the last release. Designed: the Api downloads and serves the release's Windows zip and APK, and keeps the last release while GitHub cannot be reached; the launchers swap the desktop app's and the tray program's directories; the Android app installs the APK through Android's installer |
+| [The apps update themselves](self-update.md) | Being built (2026-11-17): the GitHub client reads the release's file list, the Api keeps the last release and downloads and serves its files. Designed: the Api downloads and serves the release's Windows zip and APK, and keeps the last release while GitHub cannot be reached; the launchers swap the desktop app's and the tray program's directories; the Android app installs the APK through Android's installer |
 | [The apps trust only files the release signed](signed-release-files.md) | Not planned (2026-11-17): a mod server on the network could serve any zip or an older APK; a signed manifest with a rising version would stop that |
 | [The services' HTTP clients through dependency injection](shared-http-client.md) | Open (2026-11-17): four services create their own `HttpClient`; to decide: one shared client or one per service (`IHttpClientFactory`) |
 | [The mod server card opens the updates on "Version mismatch"](version-mismatch-card-opens-updates.md) | Done (2026-11-17): a tap or click on "Version mismatch", in both apps, opens the settings at the Updates row, and the update check asks the mod server of the other version |

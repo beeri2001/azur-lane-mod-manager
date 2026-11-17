@@ -80,6 +80,20 @@ public sealed class KeptReleaseStoreTests : IDisposable
         await Assert.ThrowsAnyAsync<JsonException>(() => CreateStore().ReadAsync(TestContext.Current.CancellationToken));
     }
 
+    // The digest names the downloaded file, so a file edited by hand cannot point the Api at another path with it.
+    [Theory]
+    [InlineData("../../catalog.db")]
+    [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
+    [InlineData("aaaa")]
+    public async Task AFileWhoseDigestIsNotASha256DigestIsRefused(string sha256)
+    {
+        Directory.CreateDirectory(UpdatesDirectory);
+        string json = $$$"""{"format":1,"foundAt":"2026-11-17T12:00:00+00:00","release":{"tag":"v1.0","name":"v1.0","commit":"1111111","pageUrl":"https://github.com/"},"files":{"kind":{"name":"x.zip","size":1,"downloadAddress":"https://github.com/x.zip","sha256":"{{{sha256}}}"}},"comparisons":{}}""";
+        await File.WriteAllTextAsync(Path.Combine(UpdatesDirectory, KeptFileName), json, TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAnyAsync<JsonException>(() => CreateStore().ReadAsync(TestContext.Current.CancellationToken));
+    }
+
     // The file is written next to its place first and then moved there, so a save that stops halfway leaves the earlier release as it was.
     [Fact]
     public async Task SavingReplacesTheEarlierReleaseAndLeavesOnlyItsFile()
