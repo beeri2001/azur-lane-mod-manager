@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Layouts;
@@ -30,7 +31,7 @@ public sealed class DumpTests
             .Bundle("spinepainting -New5/jianye_5_res")
             .Bundle("loadingbg (don't know)/login");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -70,7 +71,7 @@ public sealed class DumpTests
             .Image("live2d/Texture2D/1.png")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -100,7 +101,7 @@ public sealed class DumpTests
             .Bundle("live2d/extra/shi_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -145,7 +146,7 @@ public sealed class DumpTests
             .Bundle($"{dumpDirectory}/live2d/shi_2")
             .Bundle($"{dumpDirectory}/loadingbg/login_0227");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [

@@ -4,6 +4,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods.Validation;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.ShipsAndCharacters;
@@ -99,7 +100,7 @@ public sealed class ShipReviewTests
 
     // Only the ships, so a character's painting stands for one the data does not know.
     private static ReviewedMod PlanSingleMod(DirectoryTreeBuilder tree) =>
-        new ReviewedMod(Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(TestShips.Index), null, TestContext.Current.CancellationToken).Mods));
+        new ReviewedMod(Assert.Single(TestImportPlanner.Create(TestShips.Index).Plan(tree.RootPath, null, TestContext.Current.CancellationToken).Mods));
 
     private IReadOnlyList<ModReviewProblem> Validate(ReviewedMod mod) =>
         _validator.Validate([mod], []).Single();

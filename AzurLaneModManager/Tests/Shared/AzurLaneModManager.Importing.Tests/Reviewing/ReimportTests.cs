@@ -2,7 +2,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Reviewing;
 
@@ -176,5 +176,5 @@ public sealed class ReimportTests
     }
 
     private static ImportPlan Plan(string path) =>
-        new ImportPlanner().Plan(path, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(path, null, TestContext.Current.CancellationToken);
 }

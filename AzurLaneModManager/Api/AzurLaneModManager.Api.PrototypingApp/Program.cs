@@ -2,6 +2,7 @@ using AzurLaneModManager.Api.PrototypingApp.Importing;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.Characters.Data;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Mods.Directories;
@@ -51,6 +52,11 @@ services.AddCharacterCatalog(storageLocations.CharacterDatabasePath);
 services.AddSingleton(storageLocations);
 services.AddSingleton<ModDirectoryLayout>();
 services.AddSingleton<ModLibraryStorage>();
+// Nothing here runs on a main thread, and a failing handler is a fault the command should stop on.
+services.AddSingleton<IEventBus>(new EventBus(null, exception => throw exception));
+services.AddSingleton<ShipService>();
+services.AddSingleton<CharacterService>();
+services.AddSingleton<ShipAndCharacterService>();
 services.AddSingleton<ImportPlanner>();
 services.AddSingleton<ModImporter>();
 await using ServiceProvider serviceProvider = services.BuildServiceProvider();
@@ -100,10 +106,13 @@ async Task RunImportAsync()
         return;
     }
 
+    serviceProvider.GetRequiredService<ShipService>().Show(ships);
+    serviceProvider.GetRequiredService<CharacterService>().Show(characters);
+
     ImportPlan plan;
     try
     {
-        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path, new ShipAndCharacterIndex(new ShipIndex(ships), new CharacterIndex(characters)), null);
+        plan = serviceProvider.GetRequiredService<ImportPlanner>().Plan(path, null);
     }
     catch (Exception exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
     {

@@ -2,7 +2,6 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -13,7 +12,7 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// </summary>
 internal sealed class DirectoryWithoutBundlesRecognizer : IDirectoryRecognizer
 {
-    public void Recognize(DirectoryClaim directory, ShipAndCharacterIndex index, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
     {
         ScannedDirectory scannedDirectory = directory.Directory;
         if (scannedDirectory.HasAnyBundleRecursive)

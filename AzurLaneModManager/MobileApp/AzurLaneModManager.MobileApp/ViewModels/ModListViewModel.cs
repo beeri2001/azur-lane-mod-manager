@@ -31,7 +31,6 @@ public sealed class ModListViewModel : ViewModelBase
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ShizukuService _shizukuService;
     private readonly ModSearch _modSearch;
-    private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly AsyncRelayCommand _openDetailsCommand;
@@ -78,7 +77,7 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand VerifyInstalledCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipAndCharacterService shipAndCharacterService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
@@ -89,7 +88,6 @@ public sealed class ModListViewModel : ViewModelBase
         _modDetailsViewModel = modDetailsViewModel;
         _shizukuService = shizukuService;
         _modSearch = modSearch;
-        _shipAndCharacterService = shipAndCharacterService;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
 
@@ -262,7 +260,7 @@ public sealed class ModListViewModel : ViewModelBase
         if (!itemsById.TryGetValue(mod.Id, out ModListItem? item))
             return CreateModListItem(mod, previewPath, cardImagePath, isFullySynced, isGameInstalled);
 
-        item.Update(mod, _shipAndCharacterService.Index, previewPath, cardImagePath, isFullySynced);
+        item.Update(mod, previewPath, cardImagePath, isFullySynced);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
@@ -277,7 +275,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         ModListItem item = null!;
         AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), () => item.IsGameInstalled);
-        item = new ModListItem(mod, _shipAndCharacterService.Index, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
+        item = new ModListItem(mod, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
@@ -287,7 +285,7 @@ public sealed class ModListViewModel : ViewModelBase
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ModListItem item in _allItems)
-            item.ShowShips(change.Index);
+            item.ShowShips();
 
         ApplyFilters();
     }

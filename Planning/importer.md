@@ -419,8 +419,8 @@ only need the right extension and a size), and the plan it must give. They are m
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
 - **Only with the ship list** (user, 2026-11-06): the plan depends on the game's ships (which bundles form one skin,
-  each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `ArgumentException` for a
-  `ShipAndCharacterIndex` without ships. Without the characters (since 2026-11-15) it still plans: their paintings are
+  each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `InvalidOperationException`
+  while the app's `ShipAndCharacterService` knows no ships. Without the characters (since 2026-11-15) it still plans: their paintings are
   then those of characters it does not know, which wait for a check. The desktop import and "Import again" refuse with a message while the ship and skin lists are
   not there, and so does the prototyping app's `import` command; see
   [import-needs-the-ship-list.md](Backlog/import-needs-the-ship-list.md).

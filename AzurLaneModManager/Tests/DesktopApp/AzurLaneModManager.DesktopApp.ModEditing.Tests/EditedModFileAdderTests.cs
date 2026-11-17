@@ -7,6 +7,7 @@ using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Tests.Support.Bundles;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Tests;
 
@@ -16,7 +17,7 @@ public sealed class EditedModFileAdderTests
         new AddedFileFinder(),
         new UnityBundleIdentityReader(new UnityBundleSignatureChecker()),
         new ModCategoryClassifier(),
-        new ShipOrCharacterFinder(new PaintingGroupFinder(new BundleNameParser())),
+        CreateFinder(TestShipsAndCharacters.CreateService()),
         new SkinAnimationClassifier());
 
     // The bundle says which of the mod's files it is, whatever it is called.
@@ -30,7 +31,7 @@ public sealed class EditedModFileAdderTests
             "AssetBundles/live2d/beierfasite_2", "AssetBundles/painting/beierfasite_2_tex");
         EditedModDetails details = new EditedModDetails(mod);
 
-        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]), TestShipsAndCharacters.Index);
+        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]));
 
         EditedModFile file = Assert.Single(details.Files,
             file => file.TargetPath == "AssetBundles/painting/beierfasite_2_tex");
@@ -54,7 +55,7 @@ public sealed class EditedModFileAdderTests
         Mod mod = CreateMod([TestShips.Belfast], ModConstants.SkinSubCategories.Live2D, "AssetBundles/live2d/beierfasite_2");
         EditedModDetails details = new EditedModDetails(mod);
 
-        _adder.AddFiles(details, _adder.ReadFiles([textPath, damagedPath]), TestShipsAndCharacters.Index);
+        _adder.AddFiles(details, _adder.ReadFiles([textPath, damagedPath]));
 
         IEnumerable<EditedModFileProblem?> problemQuery =
             from file in details.Files
@@ -76,7 +77,7 @@ public sealed class EditedModFileAdderTests
             .Write(Path.Combine(directory.Path, "aidang_4"));
         EditedModDetails details = new EditedModDetails(CreateMod([], ModConstants.SkinSubCategories.Static));
 
-        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]), TestShipsAndCharacters.Index);
+        bool found = _adder.AddFiles(details, _adder.ReadFiles([path]));
 
         Assert.True(found);
         Assert.Equal([TestShips.Atago], details.ShipOrCharacterIds);
@@ -92,7 +93,7 @@ public sealed class EditedModFileAdderTests
             "AssetBundles/painting/beierfasite_2_tex");
         EditedModDetails details = new EditedModDetails(mod);
 
-        _adder.AddFiles(details, _adder.ReadFiles([path]), TestShipsAndCharacters.Index);
+        _adder.AddFiles(details, _adder.ReadFiles([path]));
 
         Assert.Equal(ModConstants.SkinSubCategories.Dynamic, details.SubCategory);
     }
@@ -136,4 +137,7 @@ public sealed class EditedModFileAdderTests
             Files = fileQuery.ToList()
         };
     }
+
+    private static ShipOrCharacterFinder CreateFinder(ShipAndCharacterService shipAndCharacterService) =>
+        new ShipOrCharacterFinder(new PaintingGroupFinder(new BundleNameParser(), shipAndCharacterService), shipAndCharacterService);
 }

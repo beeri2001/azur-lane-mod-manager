@@ -57,8 +57,9 @@ The data the ship list is provided from holds these characters, apart from the s
   serves them at `GET /characters`; the desktop app reads them, and the phone keeps a copy, as they do the ships (see
   `api.md`, "Character catalog").
 - **In the apps:** `CharacterService` holds the characters as `ShipService` holds the ships, and
-  `ShipAndCharacterService` puts both into one `ShipAndCharacterIndex`, which the importer, the search, the cards and
-  the details pages take.
+  `ShipAndCharacterService` puts both into one `ShipAndCharacterIndex`. The importer, the search and the names on the
+  cards and details pages read that index from the service, which they get injected (since 2026-11-17, see
+  [inject-the-ship-and-character-index.md](inject-the-ship-and-character-index.md)).
 - **The importer:** a bundle of a character's painting belongs to the character's main painting, so a character's
   paintings in one directory are one mod; an outfit is a group of its own, as a ship's skin is. Such a mod is a
   `character-painting`, gets its character's id among its ships or characters, and needs no check; it is named after the

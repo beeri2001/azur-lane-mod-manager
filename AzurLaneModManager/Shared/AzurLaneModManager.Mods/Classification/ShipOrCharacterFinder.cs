@@ -9,21 +9,23 @@ namespace AzurLaneModManager.Mods.Classification;
 public sealed class ShipOrCharacterFinder
 {
     private readonly PaintingGroupFinder _paintingGroupFinder;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    public ShipOrCharacterFinder(PaintingGroupFinder paintingGroupFinder)
+    public ShipOrCharacterFinder(PaintingGroupFinder paintingGroupFinder, ShipAndCharacterService shipAndCharacterService)
     {
         _paintingGroupFinder = paintingGroupFinder;
+        _shipAndCharacterService = shipAndCharacterService;
     }
 
     /// <summary>
     /// The ship of a skin with the bundles <paramref name="bundleNames"/>, as a list of one id, when every bundle that belongs to a ship's skin in
-    ///  <paramref name="index"/> belongs to the same ship; an empty list otherwise.
+    ///  the app's ships belongs to the same ship; an empty list otherwise.
     /// </summary>
-    public List<int> FindShipIds(IEnumerable<string> bundleNames, ShipAndCharacterIndex index)
+    public List<int> FindShipIds(IEnumerable<string> bundleNames)
     {
         IEnumerable<int?> query =
             from bundleName in bundleNames
-            select _paintingGroupFinder.Find(bundleName, index).ShipId;
+            select _paintingGroupFinder.Find(bundleName).ShipId;
 
         List<int> shipIds = query.OfType<int>().Distinct().ToList();
 
@@ -32,13 +34,13 @@ public sealed class ShipOrCharacterFinder
 
     /// <summary>
     /// The character of a character painting with the bundles <paramref name="bundleNames"/>, as a list of one id, when every bundle that belongs to a known
-    ///  character's painting or outfit in <paramref name="index"/> belongs to the same character; an empty list otherwise.
+    ///  character's painting or outfit belongs to the same character; an empty list otherwise.
     /// </summary>
-    public List<int> FindCharacterIds(IEnumerable<string> bundleNames, ShipAndCharacterIndex index)
+    public List<int> FindCharacterIds(IEnumerable<string> bundleNames)
     {
         IEnumerable<int?> query =
             from bundleName in bundleNames
-            select _paintingGroupFinder.Find(bundleName, index).CharacterId;
+            select _paintingGroupFinder.Find(bundleName).CharacterId;
 
         List<int> characterIds = query.OfType<int>().Distinct().ToList();
 
@@ -46,10 +48,9 @@ public sealed class ShipOrCharacterFinder
     }
 
     /// <summary>
-    /// Whether none of the bundles <paramref name="bundleNames"/> belongs to a skin of a ship in <paramref name="index"/>, or to a new skin of one, while
-    ///  <paramref name="index"/> knows any ship: the painting is of a character that is not a ship (a known one, <see cref="FindCharacterIds"/>, or not), or of a ship
-    ///  newer than <paramref name="index"/>.
+    /// Whether none of the bundles <paramref name="bundleNames"/> belongs to a skin of one of the app's ships, or to a new skin of one, while the app knows any ship:
+    ///  the painting is of a character that is not a ship (a known one, <see cref="FindCharacterIds"/>, or not), or of a ship newer than the app's ships.
     /// </summary>
-    public bool NamesNoKnownSkin(IEnumerable<string> bundleNames, ShipAndCharacterIndex index) =>
-        index.Ships.Ships.Count > 0 && bundleNames.All(bundleName => _paintingGroupFinder.Find(bundleName, index).ShipId is null);
+    public bool NamesNoKnownSkin(IEnumerable<string> bundleNames) =>
+        _shipAndCharacterService.Index.Ships.Ships.Count > 0 && bundleNames.All(bundleName => _paintingGroupFinder.Find(bundleName).ShipId is null);
 }

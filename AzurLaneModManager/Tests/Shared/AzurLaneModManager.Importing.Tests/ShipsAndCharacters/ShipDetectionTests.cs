@@ -4,6 +4,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.MetadataFiles;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.ShipsAndCharacters;
@@ -122,5 +123,5 @@ public sealed class ShipDetectionTests
 
     // Only the ships, so a character's painting stands for one the data does not know.
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(TestShips.Index), null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create(TestShips.Index).Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 }

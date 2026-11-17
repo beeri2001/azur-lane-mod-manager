@@ -9,16 +9,29 @@ namespace AzurLaneModManager.Ui.ViewModels;
 /// </summary>
 public sealed class ShipOrCharacterNameFormatter
 {
-    /// <summary>
-    /// The names of the ships or characters <paramref name="shipOrCharacterIds"/>, in their order, as <paramref name="index"/> has them: "Takao, Atago"; empty for
-    ///  none.
-    /// </summary>
-    public string FormatNames(IEnumerable<int> shipOrCharacterIds, ShipAndCharacterIndex index) =>
-        DisplayableText.Mod.ShipOrCharacterNames(shipOrCharacterIds.Select(shipOrCharacterId => FormatName(shipOrCharacterId, index)));
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+
+    public ShipOrCharacterNameFormatter(ShipAndCharacterService shipAndCharacterService)
+    {
+        _shipAndCharacterService = shipAndCharacterService;
+    }
 
     /// <summary>
-    /// The name of the ship or character <paramref name="shipOrCharacterId"/> as <paramref name="index"/> has it.
+    /// The names of the ships or characters <paramref name="shipOrCharacterIds"/>, in their order, as the app knows them: "Takao, Atago"; empty for none.
     /// </summary>
-    public string FormatName(int shipOrCharacterId, ShipAndCharacterIndex index) =>
+    public string FormatNames(IEnumerable<int> shipOrCharacterIds)
+    {
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+
+        return DisplayableText.Mod.ShipOrCharacterNames(shipOrCharacterIds.Select(shipOrCharacterId => FormatName(shipOrCharacterId, index)));
+    }
+
+    /// <summary>
+    /// The name of the ship or character <paramref name="shipOrCharacterId"/> as the app knows it.
+    /// </summary>
+    public string FormatName(int shipOrCharacterId) =>
+        FormatName(shipOrCharacterId, _shipAndCharacterService.Index);
+
+    private static string FormatName(int shipOrCharacterId, ShipAndCharacterIndex index) =>
         index.FindName(shipOrCharacterId) ?? DisplayableText.Mod.UnknownShipOrCharacter(shipOrCharacterId);
 }

@@ -11,19 +11,26 @@ public sealed class ModSearch
 {
     private const CompareOptions ForgivingComparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
 
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+
+    public ModSearch(ShipAndCharacterService shipAndCharacterService)
+    {
+        _shipAndCharacterService = shipAndCharacterService;
+    }
+
     /// <summary>
-    /// The one text a mod is searched in: its name, the English and Japanese names of its ships or characters as <paramref name="index"/> has them, its category,
+    /// The one text a mod is searched in: its name, the English and Japanese names of its ships or characters as the app knows them, its category,
     ///  subcategory, description, authors and the names of its files.
     /// The preview, the source link and the ids are left out: they are not something a user types.
     /// </summary>
-    public string BuildSearchText(Mod mod, ShipAndCharacterIndex index) =>
-        BuildSearchText(mod.Name, mod.ShipOrCharacterIds, mod.Category, mod.SubCategory, mod.Description, mod.Authors, mod.Files.Select(file => file.TargetPath), index);
+    public string BuildSearchText(Mod mod) =>
+        BuildSearchText(mod.Name, mod.ShipOrCharacterIds, mod.Category, mod.SubCategory, mod.Description, mod.Authors, mod.Files.Select(file => file.TargetPath));
 
     /// <summary>
     /// The same text for a mod that is not uploaded yet: the same parts of its <paramref name="draft"/>.
     /// </summary>
-    public string BuildSearchText(ModDraftStart draft, ShipAndCharacterIndex index) =>
-        BuildSearchText(draft.Name, draft.ShipOrCharacterIds, draft.Category, draft.SubCategory, draft.Description, draft.Authors, draft.FilePaths, index);
+    public string BuildSearchText(ModDraftStart draft) =>
+        BuildSearchText(draft.Name, draft.ShipOrCharacterIds, draft.Category, draft.SubCategory, draft.Description, draft.Authors, draft.FilePaths);
 
     /// <summary>
     /// Whether the search text contains every word of the query, in any order.
@@ -32,8 +39,10 @@ public sealed class ModSearch
     public bool Matches(string searchText, string query) =>
         SplitWords(query).All(word => Contains(searchText, word));
 
-    private static string BuildSearchText(string name, IEnumerable<int> shipOrCharacterIds, string? category, string? subCategory, string? description, IEnumerable<string> authors, IEnumerable<string> filePaths, ShipAndCharacterIndex index)
+    private string BuildSearchText(string name, IEnumerable<int> shipOrCharacterIds, string? category, string? subCategory, string? description, IEnumerable<string> authors, IEnumerable<string> filePaths)
     {
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+
         IEnumerable<string?> nameQuery =
             from shipOrCharacterId in shipOrCharacterIds
             let names = index.FindNames(shipOrCharacterId)

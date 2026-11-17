@@ -14,16 +14,18 @@ namespace AzurLaneModManager.Importing.Building;
 internal sealed class SkinNameAdder
 {
     private readonly BundleGrouper _bundleGrouper;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    internal SkinNameAdder(BundleGrouper bundleGrouper)
+    internal SkinNameAdder(BundleGrouper bundleGrouper, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleGrouper = bundleGrouper;
+        _shipAndCharacterService = shipAndCharacterService;
     }
 
     /// <summary>
-    /// Adds the skin's name to those mods of <paramref name="plan"/>, whose ships are found, as the ships of <paramref name="index"/> name it.
+    /// Adds the skin's name to those mods of <paramref name="plan"/>, whose ships are found, as the app's ships name it.
     /// </summary>
-    internal void AddSkinNames(ImportPlanBuilder plan, ShipAndCharacterIndex index)
+    internal void AddSkinNames(ImportPlanBuilder plan)
     {
         IEnumerable<ProposedMod> clashingModQuery =
             from sameName in plan.Mods.GroupBy(mod => mod.ModDraft.Name, StringComparer.OrdinalIgnoreCase)
@@ -35,7 +37,7 @@ internal sealed class SkinNameAdder
 
         foreach (ProposedMod mod in clashingMods)
         {
-            string? skinModName = FindSkinModName(mod, index);
+            string? skinModName = FindSkinModName(mod);
             if (skinModName is null)
                 continue;
 
@@ -45,17 +47,17 @@ internal sealed class SkinNameAdder
     }
 
     // The name of a skin of one ship that is named after that ship, from its ship and skin; null for any other mod.
-    private string? FindSkinModName(ProposedMod mod, ShipAndCharacterIndex index)
+    private string? FindSkinModName(ProposedMod mod)
     {
         if (mod.Layout == ModLayout.MetadataFile || mod.ModDraft.Category != ModConstants.Categories.Skin || mod.ModDraft.ShipOrCharacterIds.Count != 1)
             return null;
 
-        string? shipName = index.Ships.FindName(mod.ModDraft.ShipOrCharacterIds[0]);
+        string? shipName = _shipAndCharacterService.Index.Ships.FindName(mod.ModDraft.ShipOrCharacterIds[0]);
         if (!string.Equals(mod.ModDraft.Name, shipName, StringComparison.OrdinalIgnoreCase))
             return null;
 
-        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(mod.Files, index);
+        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(mod.Files);
 
-        return skins.Count == 1 ? _bundleGrouper.GetModName(skins[0], index) : null;
+        return skins.Count == 1 ? _bundleGrouper.GetModName(skins[0]) : null;
     }
 }

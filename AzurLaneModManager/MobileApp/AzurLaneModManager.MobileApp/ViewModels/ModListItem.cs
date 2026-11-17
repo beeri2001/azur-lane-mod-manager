@@ -4,7 +4,6 @@ using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Install;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
@@ -117,20 +116,20 @@ public sealed class ModListItem : ObservableObject
     /// </summary>
     public bool IsFullySynced { get; private set; }
 
-    public ModListItem(Mod mod, ShipAndCharacterIndex index, string? previewPath, string? cardImagePath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer)
+    public ModListItem(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced, AsyncRelayCommand cardTapCommand, ICommand openDetailsCommand, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer)
     {
         CardTapCommand = cardTapCommand;
         OpenDetailsCommand = openDetailsCommand;
 
-        Card = new ModCard(mod, index, modSearch, shipOrCharacterNameFormatter, categoryNamer);
-        Update(mod, index, previewPath, cardImagePath, isFullySynced);
+        Card = new ModCard(mod, modSearch, shipOrCharacterNameFormatter, categoryNamer);
+        Update(mod, previewPath, cardImagePath, isFullySynced);
     }
 
     /// <summary>
-    /// Show the names of the mod's ships as <paramref name="index"/> has them.
+    /// Show the names of the mod's ships as the app knows them now.
     /// </summary>
-    public void ShowShips(ShipAndCharacterIndex index) =>
-        Card.Update(Card.Mod, index);
+    public void ShowShips() =>
+        Card.Update(Card.Mod);
 
     /// <summary>
     /// Show what <see cref="ModInstaller"/> is doing to the mod right now, in place of its status, or the status again once it is back to
@@ -168,12 +167,12 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again) with its ships' names as <paramref name="index"/> has them, its preview image and its card image, each null
+    /// Show the mod as it is now (the same mod, read again) with its ships' names as the app knows them, its preview image and its card image, each null
     ///  when it is not on this phone, and whether all of its files are on this phone.
     /// </summary>
-    public void Update(Mod mod, ShipAndCharacterIndex index, string? previewPath, string? cardImagePath, bool isFullySynced)
+    public void Update(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced)
     {
-        Card.Update(mod, index);
+        Card.Update(mod);
         IsFullySynced = isFullySynced;
         ShowDescribedStatus();
         PreviewPath = previewPath;

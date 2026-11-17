@@ -5,7 +5,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.MetadataFiles;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Bundles;
 
@@ -30,7 +30,7 @@ public sealed class UnusedFileTests
             .File($"{BelfastDirectory}/source.zip")
             .Image($"{BelfastDirectory}/screens/1.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.AssertEveryFileAccountedForOnce(tree, plan);
         ProposedMod mod = Assert.Single(plan.Mods);
@@ -48,7 +48,7 @@ public sealed class UnusedFileTests
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .Image($"{BelfastDirectory}/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ProposedMod mod = Assert.Single(plan.Mods);
         Assert.Empty(mod.UnusedFilePaths);
@@ -64,7 +64,7 @@ public sealed class UnusedFileTests
             .Text($"{BelfastDirectory}/notes.txt")
             .Bundle("Takao Bunny/painting/gaoxiong_4");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["notes.txt"], FindBySource(tree, plan, BelfastDirectory).UnusedFilePaths);
         Assert.Empty(FindBySource(tree, plan, "Takao Bunny").UnusedFilePaths);
@@ -81,7 +81,7 @@ public sealed class UnusedFileTests
             .Bundle($"{DumpDirectory}/painting/shi_2_rw_tex")
             .Text($"{DumpDirectory}/readme.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.True(plan.Mods.Count > 1);
         Assert.All(plan.Mods, mod => Assert.Empty(mod.UnusedFilePaths));
@@ -94,7 +94,7 @@ public sealed class UnusedFileTests
             .Bundle("beierfasite_2", "painting/beierfasite_2")
             .Text("readme.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ProposedMod mod = Assert.Single(plan.Mods);
         Assert.Equal(ModLayout.LooseBundle, mod.Layout);
@@ -113,7 +113,7 @@ public sealed class UnusedFileTests
             .Image("Massachusetts Party Dress/v2/masazhusai_3-pic.png")
             .Image("Massachusetts Party Dress/cover.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["notes.txt"], FindBySource(tree, plan, "Massachusetts Party Dress/v1").UnusedFilePaths);
         Assert.Empty(FindBySource(tree, plan, "Massachusetts Party Dress/v2").UnusedFilePaths);
@@ -131,7 +131,7 @@ public sealed class UnusedFileTests
             .Image("Ibuki Default/p.png")
             .Text("Ibuki Default/notes.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["notes.txt"], FindBySource(tree, plan, "Ibuki Default").UnusedFilePaths);
         Assert.Equal(["readme.txt"], FindBySource(tree, plan, "Ibuki Default/CNJP").UnusedFilePaths);
@@ -147,7 +147,7 @@ public sealed class UnusedFileTests
             .Image($"{BelfastDirectory}/p.png")
             .Text($"{BelfastDirectory}/readme.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, plan.Mods.Count);
         ProposedMod skin = Assert.Single(plan.Mods, mod => mod.ModDraft.Name == BelfastDirectory);
@@ -167,7 +167,7 @@ public sealed class UnusedFileTests
             .Text($"{BelfastDirectory}/readme.txt");
         await WriteMetadataFileAsync(tree, BelfastDirectory, "painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ProposedMod mod = Assert.Single(plan.Mods);
         Assert.Equal(ModLayout.MetadataFile, mod.Layout);
@@ -180,7 +180,7 @@ public sealed class UnusedFileTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .Text($"{BelfastDirectory}/readme.txt");
-        ProposedMod proposedMod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod proposedMod = Assert.Single(TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken).Mods);
         ReviewedMod mod = new ReviewedMod(proposedMod);
 
         Assert.True(mod.HasUnusedFiles);
@@ -202,7 +202,7 @@ public sealed class UnusedFileTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2")
             .Text($"{BelfastDirectory}/readme.txt");
-        ProposedMod proposedMod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod proposedMod = Assert.Single(TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken).Mods);
         new ReviewedMod(proposedMod).KeepsUnusedFiles = false;
 
         ReviewedMod restored = ReviewedMod.Factory.Restore(proposedMod, isIncluded: true, isChecked: false);
@@ -216,7 +216,7 @@ public sealed class UnusedFileTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{BelfastDirectory}/painting/beierfasite_2");
-        ProposedMod proposedMod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod proposedMod = Assert.Single(TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken).Mods);
 
         ReviewedMod mod = new ReviewedMod(proposedMod);
 

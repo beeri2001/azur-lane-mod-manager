@@ -2,6 +2,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.ShipsAndCharacters;
@@ -90,7 +91,7 @@ public sealed class CharacterImportTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Explorer/painting/tansuozhe1_1_tex");
 
-        ProposedMod mod = Assert.Single(new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(TestShips.Index), null, TestContext.Current.CancellationToken).Mods);
+        ProposedMod mod = Assert.Single(TestImportPlanner.Create(TestShips.Index).Plan(tree.RootPath, null, TestContext.Current.CancellationToken).Mods);
 
         Assert.Empty(mod.ModDraft.ShipOrCharacterIds);
         Assert.Equal([ManualReviewReason.CharacterPainting], mod.ManualReviewReasons);
@@ -112,5 +113,5 @@ public sealed class CharacterImportTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 }

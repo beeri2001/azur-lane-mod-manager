@@ -3,7 +3,6 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Importing.Readers;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -28,14 +27,14 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
         _splitModImageMatcher = splitModImageMatcher;
     }
 
-    public void Recognize(DirectoryClaim directory, ShipAndCharacterIndex index, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
     {
         ModDirectoryShape? shape = directory.ModDirectoryShape;
         if (shape is null || shape.Variants.Count > 0 || !directory.IsUntouched)
             return;
 
         // A file that is not a usable bundle makes no skin of its own: a stray copy in a mod directory does not split it.
-        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(shape.Bundles, index);
+        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(shape.Bundles);
         if (skins.Count(skin => skin.Any(file => file.GameDirectory is not null)) < 2)
             return;
 
@@ -49,8 +48,8 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
             return;
         }
 
-        Dictionary<string, string> namesByKey = skins.ToDictionary(skin => skin.Key, skin => _bundleGrouper.GetModName(skin, index));
-        IReadOnlyDictionary<string, List<ScannedFile>> imagesByKey = _splitModImageMatcher.Match(shape.Directory, namesByKey, index);
+        Dictionary<string, string> namesByKey = skins.ToDictionary(skin => skin.Key, skin => _bundleGrouper.GetModName(skin));
+        IReadOnlyDictionary<string, List<ScannedFile>> imagesByKey = _splitModImageMatcher.Match(shape.Directory, namesByKey);
 
         List<ScannedFile> previews = [];
         foreach (IGrouping<string, ProposedFile> skin in skins)

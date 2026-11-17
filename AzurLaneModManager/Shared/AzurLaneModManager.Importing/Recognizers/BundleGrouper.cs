@@ -22,14 +22,16 @@ internal sealed class BundleGrouper
 
     private readonly BundleNameParser _bundleNameParser;
     private readonly PaintingGroupFinder _paintingGroupFinder;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    internal BundleGrouper(BundleNameParser bundleNameParser, PaintingGroupFinder paintingGroupFinder)
+    internal BundleGrouper(BundleNameParser bundleNameParser, PaintingGroupFinder paintingGroupFinder, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleNameParser = bundleNameParser;
         _paintingGroupFinder = paintingGroupFinder;
+        _shipAndCharacterService = shipAndCharacterService;
     }
 
-    internal List<IGrouping<string, ProposedFile>> Group(IEnumerable<ProposedFile> bundles, ShipAndCharacterIndex index)
+    internal List<IGrouping<string, ProposedFile>> Group(IEnumerable<ProposedFile> bundles)
     {
         List<ProposedFile> bundleList = bundles.ToList();
 
@@ -38,7 +40,7 @@ internal sealed class BundleGrouper
             where IsSkinBundle(bundle)
             select bundle.FileName;
 
-        IReadOnlyDictionary<string, PaintingGroup> paintingGroups = _paintingGroupFinder.FindGroups(skinBundleNameQuery, index);
+        IReadOnlyDictionary<string, PaintingGroup> paintingGroups = _paintingGroupFinder.FindGroups(skinBundleNameQuery);
 
         IEnumerable<IGrouping<string, ProposedFile>> groupQuery =
             from bundle in bundleList
@@ -55,12 +57,13 @@ internal sealed class BundleGrouper
     /// A known character's paintings are its name alone, such as "Explorer"; its outfit is the outfit's name after it, as a skin's is.
     /// A group that is neither keeps its code.
     /// </summary>
-    internal string GetModName(IGrouping<string, ProposedFile> group, ShipAndCharacterIndex index)
+    internal string GetModName(IGrouping<string, ProposedFile> group)
     {
         if (!group.Any(IsSkinBundle))
             return group.Key;
 
-        PaintingGroup paintingGroup = _paintingGroupFinder.Find(group.Key, index);
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+        PaintingGroup paintingGroup = _paintingGroupFinder.Find(group.Key);
         if (paintingGroup.CharacterId is not null)
             return GetCharacterModName(paintingGroup.CharacterId.Value, group.Key, index.Characters);
 
@@ -76,11 +79,13 @@ internal sealed class BundleGrouper
     }
 
     /// <summary>
-    /// The name a mod of each skin of the ships of <paramref name="index"/> gets (<see cref="GetModName"/>), whether or not a dump holds it, and of each known
+    /// The name a mod of each skin of the app's ships gets (<see cref="GetModName"/>), whether or not a dump holds it, and of each known
     ///  character's paintings and outfits.
     /// </summary>
-    internal IEnumerable<string> GetSkinModNames(ShipAndCharacterIndex index)
+    internal IEnumerable<string> GetSkinModNames()
     {
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+
         IEnumerable<string> skinNameQuery =
             from ship in index.Ships.Ships
             let shipName = ship.EnglishName ?? ship.JapaneseName

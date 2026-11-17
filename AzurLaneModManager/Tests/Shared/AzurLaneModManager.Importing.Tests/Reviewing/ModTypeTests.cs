@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Reviewing;
@@ -23,7 +24,7 @@ public sealed class ModTypeTests
             .Bundle($"{ModDirectory}/loadingbg/beierfasite_2")
             .Image($"{ModDirectory}/p.png");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod skin = new ExpectedMod
         {
@@ -55,7 +56,7 @@ public sealed class ModTypeTests
             .Bundle($"{ModDirectory}/painting/beierfasite_2")
             .Bundle($"{ModDirectory}/painting/beierfasite_2_n", "bg/beierfasite_2_n");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod skin = new ExpectedMod
         {
@@ -79,7 +80,7 @@ public sealed class ModTypeTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{ModDirectory}/painting/beierfasite_2_n", "bg/beierfasite_2_n");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedIssue issue = new ExpectedIssue($"{ModDirectory}/painting/beierfasite_2_n", ImportIssueKind.NotRecognized, ImportIssueReason.UnsupportedKind, "bg/beierfasite_2_n");
         ImportPlanAssert.Matches(tree, plan, [], [issue]);

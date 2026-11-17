@@ -2,7 +2,7 @@ using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.ShipsAndCharacters;
 
@@ -90,5 +90,5 @@ public sealed class ShipNamedModTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 }

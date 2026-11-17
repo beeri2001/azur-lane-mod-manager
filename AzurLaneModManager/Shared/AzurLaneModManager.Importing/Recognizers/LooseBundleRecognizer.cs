@@ -2,7 +2,6 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -22,7 +21,7 @@ internal sealed class LooseBundleRecognizer : IDirectoryRecognizer
         _bundleGrouper = bundleGrouper;
     }
 
-    public void Recognize(DirectoryClaim directory, ShipAndCharacterIndex index, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
     {
         IEnumerable<ScannedFile> query =
             from file in directory.UnclaimedFiles
@@ -35,7 +34,7 @@ internal sealed class LooseBundleRecognizer : IDirectoryRecognizer
             from looseBundle in looseBundles
             select ProposedFile.Factory.FromScannedFile(looseBundle, null);
 
-        List<IGrouping<string, ProposedFile>> groups = _bundleGrouper.Group(bundleQuery, index);
+        List<IGrouping<string, ProposedFile>> groups = _bundleGrouper.Group(bundleQuery);
 
         string directoryPath = directory.Directory.Path;
         foreach (IGrouping<string, ProposedFile> group in groups)
@@ -44,7 +43,7 @@ internal sealed class LooseBundleRecognizer : IDirectoryRecognizer
             if (files.Count == 1)
                 plan.AddMod(ProposedMod.Factory.Create(Path.GetFileName(files[0].SourcePath), files, null, directoryPath, ModLayout.LooseBundle));
             else
-                plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(group, index), files, previewImagePath: null, directoryPath, ModLayout.LooseBundle));
+                plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(group), files, previewImagePath: null, directoryPath, ModLayout.LooseBundle));
         }
 
         foreach (ScannedFile looseBundle in looseBundles)

@@ -9,7 +9,13 @@ namespace AzurLaneModManager.Mods.Tests.Classification;
 
 public sealed class CharacterPaintingTests
 {
-    private readonly PaintingGroupFinder _finder = new PaintingGroupFinder(new BundleNameParser());
+    private readonly ShipAndCharacterService _shipAndCharacterService = TestShipsAndCharacters.CreateService();
+    private readonly PaintingGroupFinder _finder;
+
+    public CharacterPaintingTests()
+    {
+        _finder = new PaintingGroupFinder(new BundleNameParser(), _shipAndCharacterService);
+    }
 
     // Every painting of a character is one group, under its main painting's key.
     [Theory]
@@ -19,7 +25,7 @@ public sealed class CharacterPaintingTests
     [InlineData("TansuoZhe1_2")]
     public void AnyPaintingOfACharacterBelongsToItsMainPainting(string bundleName)
     {
-        PaintingGroup group = _finder.Find(bundleName, TestShipsAndCharacters.Index);
+        PaintingGroup group = _finder.Find(bundleName);
 
         Assert.Equal("tansuozhe1_1", group.Key);
         Assert.Equal(TestCharacters.Explorer, group.CharacterId);
@@ -34,7 +40,7 @@ public sealed class CharacterPaintingTests
     [InlineData("npctansuozhe_2")]
     public void AnOutfitOfACharacterIsAGroupOfItsOwn(string bundleName)
     {
-        PaintingGroup group = _finder.Find(bundleName, TestShipsAndCharacters.Index);
+        PaintingGroup group = _finder.Find(bundleName);
 
         Assert.Equal("tansuozhe_2", group.Key);
         Assert.Equal(TestCharacters.Explorer, group.CharacterId);
@@ -44,7 +50,7 @@ public sealed class CharacterPaintingTests
     [Fact]
     public void AShipsSkinHasNoCharacter()
     {
-        PaintingGroup group = _finder.Find("gaoxiong_4_tex", TestShipsAndCharacters.Index);
+        PaintingGroup group = _finder.Find("gaoxiong_4_tex");
 
         Assert.Equal(TestShips.Takao, group.ShipId);
         Assert.Null(group.CharacterId);
@@ -54,7 +60,7 @@ public sealed class CharacterPaintingTests
     [Fact]
     public void APaintingNoCharacterHasStaysACharacterPaintingOfItsOwn()
     {
-        PaintingGroup group = _finder.Find("tansuozhe21_3_tex", TestShipsAndCharacters.Index);
+        PaintingGroup group = _finder.Find("tansuozhe21_3_tex");
 
         Assert.Equal("tansuozhe21", group.Key);
         Assert.Null(group.CharacterId);
@@ -71,9 +77,9 @@ public sealed class CharacterPaintingTests
             EnglishName = "Some Ship",
             Skins = [new ShipSkin { Id = 10, ShipId = 1, PaintingKey = "tansuozhe_ship", Kind = ShipSkinKind.Default }]
         };
-        ShipAndCharacterIndex index = new ShipAndCharacterIndex(new ShipIndex([ship]), TestCharacters.Index);
+        PaintingGroupFinder finder = new PaintingGroupFinder(new BundleNameParser(), TestShipsAndCharacters.CreateService(new ShipIndex([ship]), TestCharacters.Index));
 
-        IReadOnlyDictionary<string, PaintingGroup> groups = _finder.FindGroups(["tansuozhe_ship", "tansuozhe_2_tex", "tansuozhe1_2_tex"], index);
+        IReadOnlyDictionary<string, PaintingGroup> groups = finder.FindGroups(["tansuozhe_ship", "tansuozhe_2_tex", "tansuozhe1_2_tex"]);
 
         Assert.Equal("tansuozhe_ship", groups["tansuozhe_ship"].Key);
         Assert.Equal("tansuozhe_2", groups["tansuozhe_2_tex"].Key);
@@ -84,9 +90,9 @@ public sealed class CharacterPaintingTests
     [Fact]
     public void FindsTheCharacterOfPaintingsOfOneCharacter()
     {
-        ShipOrCharacterFinder finder = new ShipOrCharacterFinder(_finder);
+        ShipOrCharacterFinder finder = new ShipOrCharacterFinder(_finder, _shipAndCharacterService);
 
-        List<int> characterIds = finder.FindCharacterIds(["tansuozhe1_1_tex", "tansuozhe21_2", "tansuozhe_2_tex", "some_other_file"], TestShipsAndCharacters.Index);
+        List<int> characterIds = finder.FindCharacterIds(["tansuozhe1_1_tex", "tansuozhe21_2", "tansuozhe_2_tex", "some_other_file"]);
 
         Assert.Equal([TestCharacters.Explorer], characterIds);
     }
@@ -96,9 +102,9 @@ public sealed class CharacterPaintingTests
     [InlineData("some_file", "some_other_file")]
     public void FindsNoCharacterForPaintingsOfTwoOrNone(string firstBundleName, string secondBundleName)
     {
-        ShipOrCharacterFinder finder = new ShipOrCharacterFinder(_finder);
+        ShipOrCharacterFinder finder = new ShipOrCharacterFinder(_finder, _shipAndCharacterService);
 
-        List<int> characterIds = finder.FindCharacterIds([firstBundleName, secondBundleName], TestShipsAndCharacters.Index);
+        List<int> characterIds = finder.FindCharacterIds([firstBundleName, secondBundleName]);
 
         Assert.Empty(characterIds);
     }
@@ -108,7 +114,7 @@ public sealed class CharacterPaintingTests
     [InlineData("スカベンジャー")]
     public void SearchFindsAModByItsCharactersName(string query)
     {
-        ModSearch modSearch = new ModSearch();
+        ModSearch modSearch = new ModSearch(_shipAndCharacterService);
         Mod mod = new Mod
         {
             Name = "Project Identity",
@@ -117,7 +123,7 @@ public sealed class CharacterPaintingTests
             Files = []
         };
 
-        string searchText = modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
+        string searchText = modSearch.BuildSearchText(mod);
 
         Assert.True(modSearch.Matches(searchText, query));
     }

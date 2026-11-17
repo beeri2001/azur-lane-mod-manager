@@ -6,7 +6,7 @@ using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Validation;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Reviewing;
 
@@ -182,7 +182,7 @@ public sealed class ReviewTests
 
     private static IReadOnlyList<ReviewedMod> PlanMods(DirectoryTreeBuilder tree)
     {
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

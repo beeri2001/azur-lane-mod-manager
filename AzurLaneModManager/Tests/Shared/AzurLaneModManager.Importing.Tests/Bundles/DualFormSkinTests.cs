@@ -3,7 +3,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Bundles;
 
@@ -73,5 +73,5 @@ public sealed class DualFormSkinTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(Ships), null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create(Ships).Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 }

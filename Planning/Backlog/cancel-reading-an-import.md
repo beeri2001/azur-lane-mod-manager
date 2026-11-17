@@ -15,7 +15,7 @@ it there.
 ## Notes
 
 - `ImportPlanner.Plan` already takes a `CancellationToken` and stops with an `OperationCanceledException`;
-  `ImportViewModel.ImportAsync` passes none (`_importPlanner.Plan(paths, ships, progress)`).
+  `ImportViewModel.ImportAsync` passed none (`_importPlanner.Plan(paths, ships, progress)` at the time).
 
 ## Done (2026-11-07)
 

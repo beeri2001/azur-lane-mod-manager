@@ -7,7 +7,7 @@ public sealed class ModSearchTests
 {
     private static readonly Guid ModId = Guid.Parse("3f9a12bc-1111-2222-3333-444455556666");
 
-    private readonly ModSearch _modSearch = new ModSearch();
+    private readonly ModSearch _modSearch = new ModSearch(TestShipsAndCharacters.CreateService());
 
     [Theory]
     [InlineData("")]
@@ -29,7 +29,7 @@ public sealed class ModSearchTests
     public void MatchesAQueryAgainstTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
+        string searchText = _modSearch.BuildSearchText(mod);
 
         Assert.True(_modSearch.Matches(searchText, query));
     }
@@ -42,7 +42,7 @@ public sealed class ModSearchTests
     public void DoesNotMatchAQueryForSomethingNotInTheSearchText(string query)
     {
         Mod mod = BuildMod();
-        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
+        string searchText = _modSearch.BuildSearchText(mod);
 
         Assert.False(_modSearch.Matches(searchText, query));
     }
@@ -52,7 +52,7 @@ public sealed class ModSearchTests
     {
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen" };
 
-        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
+        string searchText = _modSearch.BuildSearchText(mod);
 
         Assert.Equal("Login screen", searchText);
         Assert.True(_modSearch.Matches(searchText, "login"));
@@ -64,7 +64,7 @@ public sealed class ModSearchTests
     {
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Login screen", ShipOrCharacterIds = [TestShips.Takao, 1, TestShips.Belfast] };
 
-        string searchText = _modSearch.BuildSearchText(mod, TestShipsAndCharacters.Index);
+        string searchText = _modSearch.BuildSearchText(mod);
 
         Assert.Equal("Login screen Takao 高雄 Belfast ベルファスト", searchText);
         Assert.True(_modSearch.Matches(searchText, "高雄 belfast"));

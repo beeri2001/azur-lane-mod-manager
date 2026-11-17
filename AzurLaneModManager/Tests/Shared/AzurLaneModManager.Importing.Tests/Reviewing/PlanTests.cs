@@ -3,6 +3,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Layouts;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Ships;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Reviewing;
@@ -20,7 +21,7 @@ public sealed class PlanTests
             .Bundle("Pack A/Amagi Mod/live2d/tiancheng_cv_2")
             .Bundle("Pack B/Amagi Mod/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -35,7 +36,7 @@ public sealed class PlanTests
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder();
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Empty(plan.Mods);
         Assert.Empty(plan.Issues);
@@ -45,24 +46,24 @@ public sealed class PlanTests
     public void APathInADirectoryThatDoesNotExistThrowsDirectoryNotFound()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder();
-        ImportPlanner planner = new ImportPlanner();
+        ImportPlanner planner = TestImportPlanner.Create();
 
         Assert.Throws<DirectoryNotFoundException>(PlanMissingPath);
 
         void PlanMissingPath() =>
-            planner.Plan(tree.GetFullPath("Missing/Deeper"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+            planner.Plan(tree.GetFullPath("Missing/Deeper"), null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
     public void APathThatDoesNotExistInAnExistingDirectoryThrowsFileNotFound()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder();
-        ImportPlanner planner = new ImportPlanner();
+        ImportPlanner planner = TestImportPlanner.Create();
 
         Assert.Throws<FileNotFoundException>(PlanMissingPath);
 
         void PlanMissingPath() =>
-            planner.Plan(tree.GetFullPath("missing"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+            planner.Plan(tree.GetFullPath("missing"), null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -71,24 +72,24 @@ public sealed class PlanTests
         using DirectoryTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
         using CancellationTokenSource cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        ImportPlanner planner = new ImportPlanner();
+        ImportPlanner planner = TestImportPlanner.Create();
 
         Assert.ThrowsAny<OperationCanceledException>(PlanCancelled);
 
         void PlanCancelled() =>
-            planner.Plan(tree.RootPath, TestShipsAndCharacters.Index, null, cancellation.Token);
+            planner.Plan(tree.RootPath, null, cancellation.Token);
     }
 
     [Fact]
     public void PlanningWithoutTheGamesShipsThrows()
     {
         using DirectoryTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
-        ImportPlanner planner = new ImportPlanner();
+        ImportPlanner planner = TestImportPlanner.Create(new ShipIndex([]));
 
-        Assert.Throws<ArgumentException>(PlanWithoutShips);
+        Assert.Throws<InvalidOperationException>(PlanWithoutShips);
 
         void PlanWithoutShips() =>
-            planner.Plan(tree.RootPath, TestShipsAndCharacters.WithShips(new ShipIndex([])), null, TestContext.Current.CancellationToken);
+            planner.Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -97,7 +98,7 @@ public sealed class PlanTests
         using DirectoryTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
         List<string> before = TakeSnapshot(tree);
 
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         List<string> after = TakeSnapshot(tree);
         Assert.Equal(before, after);

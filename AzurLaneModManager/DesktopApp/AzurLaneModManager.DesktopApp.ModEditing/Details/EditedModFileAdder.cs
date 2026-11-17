@@ -1,6 +1,5 @@
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Mods.Classification;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
@@ -60,10 +59,10 @@ public sealed class EditedModFileAdder
     /// Add the files read (<see cref="ReadFiles"/>) to <paramref name="details"/>.
     /// A bundle goes to the game path it names (<see cref="EditedModDetails.AddFile"/>).
     /// A file that is not a Unity bundle, or a damaged one, is added with what is wrong with it (<see cref="EditedModDetails.AddUnusableFile"/>).
-    /// Then, as the importer does, a skin without a ship gets the one its bundles name among the ships of <paramref name="index"/>, and a skin's animation follows its files.
+    /// Then, as the importer does, a skin without a ship gets the one its bundles name among the app's ships, and a skin's animation follows its files.
     /// Returns whether a ship was found.
     /// </summary>
-    public bool AddFiles(EditedModDetails details, IReadOnlyList<AddedFileReading> readings, ShipAndCharacterIndex index)
+    public bool AddFiles(EditedModDetails details, IReadOnlyList<AddedFileReading> readings)
     {
         foreach (AddedFileReading reading in readings)
         {
@@ -74,7 +73,7 @@ public sealed class EditedModFileAdder
                 details.AddUnusableFile(reading.SourcePath, UnusableFileProblems[reading.Reading.Result]);
         }
 
-        bool isShipFound = details.FindShips(_shipOrCharacterFinder, index);
+        bool isShipFound = details.FindShips(_shipOrCharacterFinder);
         details.ClassifyAnimation(_skinAnimationClassifier);
 
         return isShipFound;

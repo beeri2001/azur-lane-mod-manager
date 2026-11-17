@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Bundles;
@@ -22,7 +23,7 @@ public sealed class PaintingGroupingTests
             .Bundle("Vicksburg/painting/npcgaoxiong_4_n", "painting/npcgaoxiong_4_n")
             .Bundle("Vicksburg/painting/aidang_9_tex", "painting/aidang_9_tex");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath("Vicksburg/painting"), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.GetFullPath("Vicksburg/painting"), null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -182,5 +183,5 @@ public sealed class PaintingGroupingTests
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 }

@@ -3,7 +3,6 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.ViewModels;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.ShipsAndCharacters;
@@ -24,7 +23,6 @@ public sealed class ShipOrCharacterPicker : ObservableObject
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ICommand _chooseCommand;
     private readonly ICommand _removeCommand;
-    private ShipAndCharacterIndex _index;
     private List<int> _shipOrCharacterIds = [];
     private string _category = string.Empty;
     private string _searchText = string.Empty;
@@ -114,11 +112,10 @@ public sealed class ShipOrCharacterPicker : ObservableObject
     /// </summary>
     public ICommand ChooseFirstCommand { get; }
 
-    public ShipOrCharacterPicker(ModShipOrCharacterChooser chooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ShipAndCharacterIndex index, IErrorReporter errorReporter)
+    public ShipOrCharacterPicker(ModShipOrCharacterChooser chooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, IErrorReporter errorReporter)
     {
         _chooser = chooser;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
-        _index = index;
 
         _chooseCommand = new RelayCommand(Choose, null, errorReporter, DisplayableText.Actions.ModDetails.ChooseShipOrCharacter);
         _removeCommand = new RelayCommand(Remove, null, errorReporter, DisplayableText.Actions.ModDetails.RemoveShipOrCharacter);
@@ -139,19 +136,17 @@ public sealed class ShipOrCharacterPicker : ObservableObject
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(SearchPlaceholder));
         OnPropertyChanged(nameof(NoChoiceText));
-        ShowShipsAndCharacters(_index);
+        ShowShipsAndCharacters();
     }
 
     /// <summary>
-    /// Name the ships and characters as <paramref name="index"/> has them, and search in it from now on.
+    /// Name the ships and characters, and show the choices, as the app knows them now.
     /// </summary>
-    public void ShowShipsAndCharacters(ShipAndCharacterIndex index)
+    public void ShowShipsAndCharacters()
     {
-        _index = index;
-
         IEnumerable<ShipOrCharacterChip> query =
             from id in _shipOrCharacterIds
-            select new ShipOrCharacterChip(id, _shipOrCharacterNameFormatter.FormatName(id, index), _removeCommand);
+            select new ShipOrCharacterChip(id, _shipOrCharacterNameFormatter.FormatName(id), _removeCommand);
 
         Chosen = query.ToList();
         ShowChoices();
@@ -160,11 +155,11 @@ public sealed class ShipOrCharacterPicker : ObservableObject
     private void ShowChoices()
     {
         IEnumerable<ShipOrCharacterChip> query =
-            from id in _chooser.FindChoices(_index, _searchText, _shipOrCharacterIds, _category, ChoiceCount)
-            select new ShipOrCharacterChip(id, _shipOrCharacterNameFormatter.FormatName(id, _index), _chooseCommand);
+            from id in _chooser.FindChoices(_searchText, _shipOrCharacterIds, _category, ChoiceCount)
+            select new ShipOrCharacterChip(id, _shipOrCharacterNameFormatter.FormatName(id), _chooseCommand);
 
         Choices = query.ToList();
-        HasNoChoice = _choices.Count == 0 && !string.IsNullOrWhiteSpace(_searchText) && _chooser.FindChoices(_index, _searchText, [], _category, 1).Count == 0;
+        HasNoChoice = _choices.Count == 0 && !string.IsNullOrWhiteSpace(_searchText) && _chooser.FindChoices(_searchText, [], _category, 1).Count == 0;
     }
 
     private void Choose(object? parameter)
@@ -175,7 +170,7 @@ public sealed class ShipOrCharacterPicker : ObservableObject
         _shipOrCharacterIds = _chooser.Choose(_shipOrCharacterIds, chip.Id, _category);
         _searchText = string.Empty;
         OnPropertyChanged(nameof(SearchText));
-        ShowShipsAndCharacters(_index);
+        ShowShipsAndCharacters();
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -191,7 +186,7 @@ public sealed class ShipOrCharacterPicker : ObservableObject
             return;
 
         _shipOrCharacterIds.Remove(chip.Id);
-        ShowShipsAndCharacters(_index);
+        ShowShipsAndCharacters();
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

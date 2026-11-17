@@ -412,8 +412,10 @@ not make the apps read the other again:
   character catalog of its own (`characters.db`) with `CharacterSyncService`, shown at start.
 - `AzurLaneModManager.ShipsAndCharacters` puts the two together: `ShipAndCharacterIndex` holds the current
   `ShipIndex` and `CharacterIndex` and names an id of either, and `ShipAndCharacterService` builds a new one whenever
-  the ships or the characters change and publishes `ShipsAndCharactersChanged`. The importer, the mod search and both
-  apps' pages take this index; what is about ships only (the ship picker's search) uses its ships.
+  the ships or the characters change and publishes `ShipsAndCharactersChanged`. The importer's parts, the mod search,
+  the name formatter and the ship picker's choices get `ShipAndCharacterService` injected and read its current index
+  where they use it; the pages only show again what changed when `ShipsAndCharactersChanged` comes. What is about ships
+  only (the ship picker's choices for a skin) uses the index's ships.
 
 ## Fetchable resources
 
