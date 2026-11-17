@@ -1,6 +1,8 @@
 # Mod detection via file ownership
 
-- **Status:** Idea
+- **Status:** Not pursued (user, 2026-11-17): finding mods already in the game uses the game's hash lists instead,
+  since ownership misses files copied in by other tools (see
+  [find-mods-already-in-the-game.md](find-mods-already-in-the-game.md))
 - **Origin:** observed on MuMu, 2026-09-22
 
 ## What
