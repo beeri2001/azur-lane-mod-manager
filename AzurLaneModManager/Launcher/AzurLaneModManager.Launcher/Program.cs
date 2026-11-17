@@ -84,6 +84,8 @@ internal static class Program
     // Every start first finishes a swap that was cut off, so the program is never found half replaced.
     private static int Start(LaunchedProgram program, LauncherCommandLine commandLine, ProgramSwapper swapper, ErrorMessageBox errorMessageBox)
     {
+        // As for applying an update: a current directory inside the update directory would keep it from being deleted, or a cut off swap from being finished.
+        Environment.CurrentDirectory = AppContext.BaseDirectory;
         try
         {
             if (swapper.FinishInterrupted(AppContext.BaseDirectory, program) == ProgramSwapResult.SwapInProgress)
@@ -108,6 +110,9 @@ internal static class Program
     private static int ApplyUpdate(LaunchedProgram program, LauncherCommandLine commandLine, ProgramSwapper swapper, ErrorMessageBox errorMessageBox)
     {
         string releaseDirectory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", ".."));
+        // The program that started this launcher may have given it its own directory as the current one, which Windows then refuses to move; the release directory is
+        //  never moved.
+        Environment.CurrentDirectory = releaseDirectory;
         ProgramSwapResult result;
         try
         {
