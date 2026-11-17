@@ -106,6 +106,16 @@ write through it rather than holding their own independent copies of the truth. 
   app can stop or restart a mod server of another version, as it will ask it to update
   ([Backlog/self-update.md](Backlog/self-update.md)). The tests run the endpoints on a test server of their own: the
   tests' host runs `Program`, which would act on the request.
+- **Update** (`UpdateServerEndpoint`, 2026-11-17): `POST /server/update` (`UpdateServerRequest`) answers 501 when the
+  program the server runs in cannot update itself (`ServerHost.CanUpdateItself`: only the tray program of a release,
+  with its launcher one directory up; never `Program`, so also not on Linux), 409 when the latest release is not newer
+  than the Api's build or its Windows zip is not ready, and otherwise 202, and asks that program to update
+  (`ServerUpdateService`; the first request counts). The tray program unpacks its part of the zip into `Update\Api\`
+  while the server runs on (`ReleaseZipUnpacker`; one unpacking at a time, also across a restart), starts the new
+  launcher with `--apply-update` and ends; when that fails, it says so in a notification, keeps running, and follows a
+  later request. A swap that was cut off and not finished yet (its journal is still in `Update\Api\`) is left alone.
+  This route stays the same in every version too; no auth yet, as for every other route. Its tests run through the
+  tests' host, since `Program` never follows an update request.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
 - **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a

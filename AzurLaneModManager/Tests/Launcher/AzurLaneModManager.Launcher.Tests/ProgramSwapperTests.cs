@@ -1,3 +1,4 @@
+using AzurLaneModManager.Releases;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Launcher.Tests;

@@ -1,5 +1,6 @@
 using System.Reflection;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Releases;
 
 namespace AzurLaneModManager.Launcher;
 
@@ -12,8 +13,8 @@ internal static class Program
     private const int StartedExitCode = 0;
     private const int NotStartedExitCode = 1;
 
-    // Long enough for the mod server to finish the requests in progress before it stops.
-    private static readonly TimeSpan ProcessEndTimeout = TimeSpan.FromSeconds(30);
+    // Longer than the mod server's own wait for the requests in progress when it stops (ASP.NET Core's 30 seconds), so a download in progress does not stop the update.
+    private static readonly TimeSpan ProcessEndTimeout = TimeSpan.FromSeconds(90);
 
     // A file just unpacked or just closed is often held for a moment (the virus scanner, Windows Error Reporting).
     private static readonly SwapRetryPolicy SwapRetryPolicy = new SwapRetryPolicy(attempts: 20, delay: TimeSpan.FromMilliseconds(500));
@@ -136,7 +137,7 @@ internal static class Program
         }
 
         string launcherPath = Path.Combine(releaseDirectory, ReleaseLayout.LauncherFileNames[program]);
-        string[] launcherArguments = [$"{LauncherCommandLineParser.WaitForProcessPrefix}{Environment.ProcessId}", .. commandLine.PassedOnArguments];
+        string[] launcherArguments = [$"{LauncherArguments.WaitForProcessPrefix}{Environment.ProcessId}", .. commandLine.PassedOnArguments];
         if (!new LaunchedProgramStarter().TryStart(launcherPath, launcherArguments))
         {
             errorMessageBox.Show(NotStartedTitles[program], DisplayableText.Launcher.NotStartedDetail);

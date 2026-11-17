@@ -81,6 +81,12 @@ public sealed class ApiServer : IAsyncDisposable
         _application.Services.GetRequiredService<ServerEndingService>().Requested;
 
     /// <summary>
+    /// Whether the server was asked, through its routes, to update itself; only a program that can update itself is asked (<see cref="ServerHost.CanUpdateItself"/>).
+    /// </summary>
+    public ServerUpdateService UpdateRequests =>
+        _application.Services.GetRequiredService<ServerUpdateService>();
+
+    /// <summary>
     /// Start the server and run it until it is asked to stop or restart through its routes, or the process is asked to stop (Ctrl+C, or the operating system ending
     ///  it); the task completes once it has stopped.
     /// </summary>
@@ -121,21 +127,22 @@ public sealed class ApiServer : IAsyncDisposable
     public static class Factory
     {
         /// <summary>
-        /// A server that reads its settings files from the current directory, as "dotnet run" does.
+        /// A server that reads its settings files from the current directory, as "dotnet run" does; the program running it cannot update itself.
         /// </summary>
         /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
         public static ApiServer Create(string[] settingArguments) =>
-            Build(new WebApplicationOptions { Args = settingArguments });
+            Build(new WebApplicationOptions { Args = settingArguments }, new ServerHost(canUpdateItself: false));
 
         /// <summary>
         /// A server that reads its settings files from <paramref name="contentRootPath"/>, for a program that does not control its current directory (the tray program,
         ///  started by the desktop app or by Windows).
+        /// <paramref name="host"/> says what that program can do.
         /// </summary>
         /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
-        public static ApiServer CreateIn(string contentRootPath, string[] settingArguments) =>
-            Build(new WebApplicationOptions { Args = settingArguments, ContentRootPath = contentRootPath });
+        public static ApiServer CreateIn(string contentRootPath, string[] settingArguments, ServerHost host) =>
+            Build(new WebApplicationOptions { Args = settingArguments, ContentRootPath = contentRootPath }, host);
 
-        private static ApiServer Build(WebApplicationOptions options)
+        private static ApiServer Build(WebApplicationOptions options, ServerHost host)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(options);
 
@@ -187,6 +194,8 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton<LatestVersionService>();
             builder.Services.AddSingleton<ServerEndingService>();
+            builder.Services.AddSingleton(host);
+            builder.Services.AddSingleton<ServerUpdateService>();
 
             WebApplication application = builder.Build();
             application.Use(AnswerRefusedDatabaseAsUnavailableAsync);
@@ -201,9 +210,10 @@ public sealed class ApiServer : IAsyncDisposable
             new RefreshFetchableResourcesEndpoint().Map(application);
             // Stays the same in every version too, so an app can update itself from an Api of another version.
             new GetReleaseFileEndpoint().Map(application);
-            // These two stay the same in every version too, so an app can stop or restart a mod server of another version.
+            // These three stay the same in every version too, so an app can stop, restart or update a mod server of another version.
             new StopServerEndpoint().Map(application);
             new RestartServerEndpoint().Map(application);
+            new UpdateServerEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AzurLaneModManager.Api\AzurLaneModManager.Api.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Releases\AzurLaneModManager.Releases.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.WindowsStartup\AzurLaneModManager.WindowsStartup.csproj" />
   </ItemGroup>
 

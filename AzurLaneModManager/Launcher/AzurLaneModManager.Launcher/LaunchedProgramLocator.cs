@@ -1,3 +1,5 @@
+using AzurLaneModManager.Releases;
+
 namespace AzurLaneModManager.Launcher;
 
 /// <summary>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using AzurLaneModManager.Releases;
 
 namespace AzurLaneModManager.Launcher;
 
@@ -8,9 +9,6 @@ namespace AzurLaneModManager.Launcher;
 /// </summary>
 public sealed class LauncherCommandLineParser
 {
-    public const string ApplyUpdateArgument = "--apply-update";
-    public const string WaitForProcessPrefix = "--wait-for-process=";
-
     /// <summary>
     /// Reads <paramref name="arguments"/>.
     /// </summary>
@@ -24,10 +22,10 @@ public sealed class LauncherCommandLineParser
         List<string> passedOnArguments = [];
         foreach (string argument in arguments)
         {
-            if (argument == ApplyUpdateArgument)
+            if (argument == LauncherArguments.ApplyUpdate)
                 applyUpdate = true;
-            else if (argument.StartsWith(WaitForProcessPrefix, StringComparison.Ordinal))
-                processIds.Add(ParseProcessId(argument[WaitForProcessPrefix.Length..]));
+            else if (argument.StartsWith(LauncherArguments.WaitForProcessPrefix, StringComparison.Ordinal))
+                processIds.Add(ParseProcessId(argument[LauncherArguments.WaitForProcessPrefix.Length..]));
             else
                 passedOnArguments.Add(argument);
         }

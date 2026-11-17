@@ -1,4 +1,5 @@
 using System.Text;
+using AzurLaneModManager.Releases;
 
 namespace AzurLaneModManager.Launcher;
 
@@ -15,9 +16,7 @@ namespace AzurLaneModManager.Launcher;
 /// </remarks>
 public sealed class ProgramSwapper
 {
-    private const string UpdateDirectoryName = "Update";
     private const string PreviousDirectoryName = "Previous";
-    private const string JournalFileName = "swap-journal.txt";
     private const string LauncherCopySuffix = ".new";
 
     // The user's settings, read by both programs; every setting has its default in the code, so the new version needs none of the new files' values.
@@ -295,14 +294,14 @@ public sealed class ProgramSwapper
         {
             string programDirectoryName = ReleaseLayout.ProgramDirectoryNames[program];
             string launcherFileName = ReleaseLayout.LauncherFileNames[program];
-            UpdateDirectory = Path.Combine(releaseDirectory, UpdateDirectoryName, programDirectoryName);
+            UpdateDirectory = Path.Combine(releaseDirectory, ReleaseLayout.UpdateDirectoryName, programDirectoryName);
             PreviousDirectory = Path.Combine(UpdateDirectory, PreviousDirectoryName);
             ProgramDirectory = Path.Combine(releaseDirectory, programDirectoryName);
             LauncherPath = Path.Combine(releaseDirectory, launcherFileName);
             NewProgramDirectory = Path.Combine(UpdateDirectory, programDirectoryName);
             NewLauncherPath = Path.Combine(UpdateDirectory, launcherFileName);
             PreviousProgramDirectory = Path.Combine(PreviousDirectory, programDirectoryName);
-            JournalPath = Path.Combine(UpdateDirectory, JournalFileName);
+            JournalPath = Path.Combine(UpdateDirectory, ReleaseLayout.SwapJournalFileName);
         }
     }
 }

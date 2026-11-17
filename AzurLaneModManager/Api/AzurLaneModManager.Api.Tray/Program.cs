@@ -1,3 +1,4 @@
+using AzurLaneModManager.Releases;
 using AzurLaneModManager.WindowsStartup;
 
 namespace AzurLaneModManager.Api.Tray;
@@ -27,8 +28,10 @@ internal static class Program
             ?? throw new InvalidOperationException("The tray program's own path is not known.");
         WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);
         string? desktopAppPath = new DesktopAppLocator().Find(AppContext.BaseDirectory);
+        string? releaseDirectory = new ReleaseDirectoryLocator().Find(AppContext.BaseDirectory, LaunchedProgram.ModServer);
+        ReleaseZipUnpacker unpacker = new ReleaseZipUnpacker(ReleaseZipUnpacker.MaximumReleaseSize);
 
-        using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath);
+        using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath, releaseDirectory, unpacker);
         Application.Run(context);
 
         // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends.

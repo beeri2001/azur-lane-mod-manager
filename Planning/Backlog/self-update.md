@@ -3,8 +3,10 @@
 - **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list,
   the Api keeps the last release (point 2), downloads and serves its files (point 1), and
   can be stopped and restarted through `POST /server/stop` and `POST /server/restart`; each launcher swaps in its
-  program's new version with `--apply-update` (the swap, its journal and the settings carried over); still to build:
-  `POST /server/update`, the apps' side (unpacking, the "Update" items, starting the mod server through its launcher)
+  program's new version with `--apply-update` (the swap, its journal and the settings carried over); the tray program
+  updates itself on `POST /server/update` (the release's layout and the unpacking in `AzurLaneModManager.Releases`);
+  still to build: the apps' side (the desktop app's unpacking, the "Update" items, starting the mod server through its
+  launcher)
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -190,9 +192,16 @@ and has the newer release's zip ready (the file it downloaded in point 1).
 Otherwise it answers 409 Conflict when no newer zip is ready, and 501 Not Implemented when it cannot update itself
 (a build from the source code, and the Api on Linux for now).
 After the 202, the tray program unpacks its own part, `Api\` and `AzurLaneModManager - Api.exe`, into `Update\Api\`
-(with the same checks as the desktop app), starts
-`Update\Api\AzurLaneModManager - Api.exe --apply-update --wait-for-process=<its own process id>`, and ends.
-When the unpacking fails, it keeps running, and the apps see an outdated mod server as before.
+(with the same checks as the desktop app, `ReleaseZipUnpacker`), while the server runs on. Then it starts
+`Update\Api\AzurLaneModManager - Api.exe --apply-update --wait-for-process=<its own process id>`, with its own settings
+arguments passed on, and ends.
+When the unpacking or the start fails, it says so in a notification and keeps running; the apps see an outdated mod
+server as before, and a later request tries again. A second request while the first is being unpacked changes nothing,
+also after a restart. An earlier swap that was cut off and is not finished yet (its journal is still in `Update\Api\`)
+is left alone: only its launcher may finish or undo it.
+The launcher waits up to 90 seconds for the tray program to end, longer than the server's own wait for the requests in
+progress (such as an app's download).
+The tray program knows it runs from a release by its launcher one directory up (`ReleaseDirectoryLocator`).
 
 The tray program's own "Update" menu item does the same, for a user who runs only the mod server and the phone.
 A desktop app that runs next to it is left alone: it then shows the version mismatch, and offers its own update.
@@ -267,6 +276,9 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - The launcher's swap: in a temporary directory, the whole swap, the settings files carried over, a file held open to
   make a move fail and the old version restored, a swap interrupted after each step finished from its journal,
   `Update\<program>\` deleted afterwards, and the wait for a process that does not end.
+- The unpacking (`ReleaseZipUnpacker`): only the program's part, what an earlier update left replaced, and a zip
+  without the launcher or the program, with an entry outside the update directory, too large, or damaged refused
+  without leaving anything; `POST /server/update`: 501, 409 (no release, not newer, zip not ready) and 202.
 - By hand, without GitHub: a debug build of the Api reads `Updates:GitHubApiAddress`, an address that answers in place
   of GitHub's REST API (a release build never reads it); with an http address, the files may be offered over http too. A small fake GitHub on the PC serves a release with files built by
   `publish-release.cs`, so the downloads, the kept release, the desktop swap and the APK on MuMu can be tried before
@@ -297,6 +309,8 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - Where the version number goes in the zip's and the APK's names ([release-structure.md](release-structure.md)); the
   Api finds them through the file list, so any names work.
 - A mod server without the desktop app next to it, designed with the Linux release (see below).
+- Starting with Windows starts the tray program directly, not through its launcher, so a swap a power cut interrupted
+  is not finished at the next sign-in; step 5: the startup entry starts the launcher (as the desktop app will).
 
 ## Later: a mod server on its own
 

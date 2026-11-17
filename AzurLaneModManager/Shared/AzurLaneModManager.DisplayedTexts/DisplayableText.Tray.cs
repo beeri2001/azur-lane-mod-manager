@@ -24,6 +24,8 @@ public static partial class DisplayableText
         public const string DesktopAppNotOpenedDetail = "Start it from where it is installed.";
         public const string StartWithWindowsNotChangedTitle = "Could not change start with Windows";
         public const string StartWithWindowsNotChangedDetail = "Windows did not allow the change.";
+        public const string NotUpdatedTitle = "Could not update mod server";
+        public const string NotUpdatedDetail = "Update could not be unpacked or started, so the mod server keeps running as it was. Update again.";
         public const string CatalogUnavailable = "Mod catalog unavailable";
         public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalog";
         public const string CatalogOfAnotherKindDetail = "The catalog file named in the mod server's settings file is another kind of database, so it was left alone. Change that setting to the mod catalog's file, then click Restart in the tray menu.";
