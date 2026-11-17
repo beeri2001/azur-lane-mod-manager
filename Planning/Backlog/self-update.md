@@ -1,6 +1,6 @@
 # The apps update themselves
 
-- **Status:** Designed (2026-11-17), not built; reviewed the same day
+- **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -34,8 +34,10 @@ they are only added to:
 
 - the routes `GET /`, `GET /version`, `GET /latest-version` and `GET /release-files/{kind}`, with the file route's
   headers (length, ranges, `ETag`, `If-Range`);
-- the file kinds: plain strings named after the platform, as .NET names runtimes (`win-x64`, `android`, later
-  `linux-arm64` and `linux-x64`), never an enum, so a kind added later does not break an older app;
+- the file kinds: plain strings saying what a file holds and the platform it runs on, as .NET names runtimes
+  (`desktop-and-api-win-x64`, `android-arm64-and-x64`, later `api-linux-arm64` and `api-linux-x64`), never an enum, so
+  a kind added later does not break an older app;
+- the release's file list `release-files.json` and the meaning of each of its formats (see the next section);
 - their contract types get new properties only, never new enum values: `ApiJson` reads enums as strings, so an older
   app throws on a value it does not know (unknown properties are ignored);
 - the zip's layout as far as an app checks it (`DesktopApp\`, `Api\` and the launchers at the top; other entries are
@@ -48,21 +50,54 @@ they are only added to:
 
 ### The files of a release
 
-A GitHub release has two files the Api looks for, by a fixed part of their names (the full names wait for version
-numbers, see [release-structure.md](release-structure.md)):
+A GitHub release has two files for the apps, and a list of them:
 
-- **The Windows zip**: the release directory without `ApiData` (`DesktopApp\`, `Api\`, `MobileApp\`, the launchers).
-- **The APK**: the Android app, signed with the release key.
+- **The Windows zip** (`desktop-and-api-win-x64`), now `AzurLaneModManager-desktop-and-api-win-x64.zip`: the release
+  directory without `ApiData` (`DesktopApp\`, `Api\`, `MobileApp\`, the launchers).
+- **The APK** (`android-arm64-and-x64`), now `AzurLaneModManager.apk`: the Android app for phones and emulators, signed
+  with the release key.
+- **The file list** `release-files.json`, which `publish-release.cs` writes next to the zip and the APK; all three are
+  uploaded to the release. Its shape follows other updaters' release lists (user, 2026-11-17):
 
-`GitHubReleaseClient` already reads the latest release; it also reads the release's assets: for each, the name, the
-size, the download address and the SHA-256 digest GitHub gives (`sha256:…`). An asset without a digest is not
-downloaded. A release without one of the two files offers only the other one.
+  ```json
+  {
+    "format": 1,
+    "commit": "<the commit the release is built from>",
+    "files": {
+      "desktop-and-api-win-x64": { "name": "AzurLaneModManager-desktop-and-api-win-x64.zip", "size": 123, "hashes": { "sha256": "<hex>" } },
+      "android-arm64-and-x64": { "name": "AzurLaneModManager.apk", "size": 456, "hashes": { "sha256": "<hex>" } }
+    }
+  }
+  ```
+
+The Api finds the files only through the list, never by their names, so the files can be named freely (a version
+number included) and a new kind is only a new entry. `GitHubReleaseClient` reads it with the latest release:
+
+- The list is the release's file `release-files.json`, at most 64 KB, checked against GitHub's digest for it when
+  GitHub gives one; a byte order mark at its start is skipped.
+- Only `format` 1 is read, and `release-files.json` stays format 1: a later version only adds properties, which an
+  older mod server ignores. A change an older mod server cannot read goes into another file next to it, and the
+  release keeps this one; otherwise the older mod servers would stop finding updates.
+- `commit` must be the commit of the release's tag: a list copied from another release is refused.
+- Of the listed files, the Api takes the kinds it knows. Each must be a file of the same release, offered over HTTPS,
+  with the size the list gives and its SHA-256 digest (`hashes` holds the digest by its algorithm, so a stronger one
+  can be added later); when GitHub gives a digest for it too, the two must be the same. A file that does not fit is
+  left out; the other one is still offered.
+- A release without a usable list is still found, with no files: the apps then link to the release's page as today.
+- A failed download of the list (other than a list that is not there) counts as GitHub failing, so it is tried again
+  with the rest after a quarter of an hour.
+- `publish-release.cs` writes the commit it builds from (`git rev-parse HEAD`) into the list, says which commit to tag,
+  and warns when the repository has changes that are not committed.
+
+The list does not hold download addresses: the Api takes them from GitHub's description of the release, so a list
+can only point at files of its own release. A signature of the list, as in
+[signed-release-files.md](signed-release-files.md), could later be a file next to it, without changing it.
 
 ### Downloading
 
 `ReleaseFileService` (new, in `Api/Updates`) downloads a file into the data directory, under `Updates\`:
 
-- into a temporary file first, then checked against GitHub's digest and size, then moved into place; a file that does
+- into a temporary file first, then checked against the list's digest and size, then moved into place; a file that does
   not match is deleted and counts as not downloaded;
 - with its own `HttpClient`: the GitHub client's ten-second timeout and JSON `Accept` header do not fit a large file,
   so a download fails when it stalls instead of after a fixed time;
@@ -82,8 +117,9 @@ served as the latest one's.
 
 A new route, part of the routes that stay the same in every version:
 
-- `GET /release-files/{kind}` (`win-x64`, `android`): the file of the release `GET /latest-version` names, with its
-  length and range requests (`Results.File(..., enableRangeProcessing: true)`), so a phone on a weak Wi-Fi can resume.
+- `GET /release-files/{kind}` (`desktop-and-api-win-x64`, `android-arm64-and-x64`): the file of the release
+  `GET /latest-version` names, with its length and range requests (`Results.File(..., enableRangeProcessing: true)`),
+  so a phone on a weak Wi-Fi can resume.
   Its `ETag` is the file's digest, and a resumed request sends it as `If-Range`, so a download that continues after the
   release changed starts over instead of joining two releases. 404 when the Api has no file of that kind for that
   release.
@@ -125,8 +161,8 @@ the source code has none.
 1. The user clicks "Update" (the Updates row in the settings, or the update card on the home page). When the mod server
    runs on another machine, the app first warns that it will no longer match that mod server, which has to be updated
    by hand (a Pi does not update itself).
-2. The desktop app checks the free space, downloads the zip from the mod server (`GET /release-files/win-x64`), with
-   progress, and checks it against the digest `GET /latest-version` gave.
+2. The desktop app checks the free space, downloads the zip from the mod server
+   (`GET /release-files/desktop-and-api-win-x64`), with progress, and checks it against the digest `GET /latest-version` gave.
 3. It unpacks it into `Update\` at the top of the release directory. Entries that would land outside `Update\` are
    refused (as `ZipFile.ExtractToDirectory` does), and the unpacked size is capped. A zip without the expected
    directories is deleted and the update stops with a message.
@@ -159,8 +195,8 @@ desktop app of this release to quit too, swaps and starts the tray program again
 ## The Android app updates itself
 
 1. The user taps "Update" on the Updates row.
-2. The app downloads the APK from the mod server (`GET /release-files/android`) into its own cache, with progress, and
-   checks it against the digest `GET /latest-version` gave. The download can be resumed: changing "Install unknown
+2. The app downloads the APK from the mod server (`GET /release-files/android-arm64-and-x64`) into its own cache,
+   with progress, and checks it against the digest `GET /latest-version` gave. The download can be resumed: changing "Install unknown
    apps" in Android's settings can stop the app on some Android versions.
 3. It checks the APK's signing certificate against its own (`GetPackageArchiveInfo` with `GET_SIGNING_CERTIFICATES`)
    before asking anything: an APK signed with another key does not install over the app (a debug build, for example),
@@ -188,6 +224,10 @@ updated apps, so the apps warn before updating.
   the kept ones at once, its files once they are ready; a resumed request with an old `If-Range` gets the whole file.
 - The launcher's swap: in a temporary directory, with a file held open to make a move fail and the old version
   restored, the settings files carried over, and an interrupted swap finished from its journal.
+- By hand, without GitHub: a debug build of the Api reads `Updates:GitHubApiAddress`, an address that answers in place
+  of GitHub's REST API (a release build never reads it); with an http address, the files may be offered over http too. A small fake GitHub on the PC serves a release with files built by
+  `publish-release.cs`, so the downloads, the kept release, the desktop swap and the APK on MuMu can be tried before
+  there is a real release.
 - By hand, before the first release: a test release on a test repository (the real one is private, so GitHub refuses
   its files as it refuses its releases), the desktop app and tray updated from it, and the APK installed on MuMu.
 
@@ -200,12 +240,15 @@ updated apps, so the apps warn before updating.
 - The user's settings files (`appsettings.json`, `appsettings.Local.json`) are never overwritten by an update.
 - From the review: the new release's launcher does the swap; no new enum values in the routes that stay the same; every
   file is tied to its release; the tray program quits through a local command, and the launcher waits with a timeout.
+- The release's files are found through its file list `release-files.json`, not by their names, with the kinds
+  `desktop-and-api-win-x64` and `android-arm64-and-x64` (later `api-linux-arm64`, `api-linux-x64`).
 - Not for now: the apps trusting only files the release signed. Noted in
   [signed-release-files.md](signed-release-files.md), not planned yet.
 
 ## Open points
 
-- The full names of the zip and the APK, with the version numbers ([release-structure.md](release-structure.md)).
+- Where the version number goes in the zip's and the APK's names ([release-structure.md](release-structure.md)); the
+  Api finds them through the file list, so any names work.
 - A mod server without the desktop app next to it, designed with the Linux release (see below).
 
 ## Later: a mod server on its own
@@ -220,8 +263,8 @@ with the Linux release.
   desktop app on the same PC.
 - Linux: a running program's files can be replaced there, so no launcher is needed. The proposal: the releases side by
   side in `versions/<tag>/` with a `current` link to the one in use, and the data outside them (as `ApiData` now). The
-  Api downloads its own Linux package from the same GitHub release (`linux-arm64` or `linux-x64`), unpacks it into a
-  new `versions/<tag>/`, points `current` at it and ends; systemd, set to restart the service, starts the new version.
+  Api downloads its own Linux package from the same GitHub release (`api-linux-arm64` or `api-linux-x64`),
+  unpacks it into a new `versions/<tag>/`, points `current` at it and ends; systemd, set to restart the service, starts the new version.
   When it does not start, pointing `current` back is the way back.
 - Other ways for Linux, not chosen: a Docker image (an update is a new image, also automatic with a tool that watches
   for one), or a `.deb` package from an apt repository of our own (more to keep up).

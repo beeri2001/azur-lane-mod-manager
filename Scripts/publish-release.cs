@@ -6,8 +6,11 @@
 //   <output>/AzurLaneModManager/Api/          the mod server (its Windows tray program and the Api), with its data set to ../ApiData
 //   <output>/AzurLaneModManager/MobileApp/    the Android app's APK
 //   <output>/AzurLaneModManager/ApiData/      the mod server's data, created by the mod server itself; a new release leaves it alone
-//   <output>/AzurLaneModManager.zip           with --zip: the release directory without ApiData
+//   <output>/AzurLaneModManager-desktop-and-api-win-x64.zip   with --zip: the release directory without ApiData
 //   <output>/AzurLaneModManager.apk           a copy of the APK, to offer on its own (it installs straight onto a phone)
+//   <output>/release-files.json               with --zip: the list of the zip and the APK, which the mod server reads to download them
+//
+// The zip, the APK and release-files.json are the files to upload to the GitHub release.
 //
 // Every run replaces what an earlier one published: copying a publish over an older one leaves old files behind.
 //
@@ -29,6 +32,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -168,6 +172,12 @@ internal sealed class ReleasePublisher
     private const string ApiDataDirectoryName = "ApiData";
     private const string MobileAppDirectoryName = "MobileApp";
     private const string ApkFileName = ReleaseName + ".apk";
+    // The file list and its kinds stay the same in every version, so an older mod server still finds a newer release's files; see Planning/Backlog/self-update.md.
+    private const string FileListName = "release-files.json";
+    private const int FileListFormat = 1;
+    private const string DesktopAndApiKind = "desktop-and-api-win-x64";
+    private const string AndroidKind = "android-arm64-and-x64";
+    private const string ZipFileName = ReleaseName + "-" + DesktopAndApiKind + ".zip";
     private const string KeystorePasswordVariable = "AZLM_KEYSTORE_PASSWORD";
     private const string DesktopAppProject = "AzurLaneModManager/DesktopApp/AzurLaneModManager.DesktopApp/AzurLaneModManager.DesktopApp.csproj";
     private const string DesktopAppTargetFramework = "net11.0-windows10.0.19041.0";
@@ -205,6 +215,9 @@ internal sealed class ReleasePublisher
         if (keystorePassword is not null)
             CheckKeystore(keystorePassword);
 
+        // Read before the builds, which take the same commit for the programs.
+        string? commit = _options.CreatesZip ? ReadCommit() : null;
+
         Console.WriteLine($"Release directory: {_releaseDirectory}");
         RemoveEarlierRelease();
 
@@ -215,11 +228,16 @@ internal sealed class ReleasePublisher
         if (keystorePassword is not null)
             PublishMobileApp(keystorePassword);
 
-        if (_options.CreatesZip)
+        if (commit is not null)
+        {
             CreateZip();
+            WriteFileList(commit);
+        }
 
         Console.WriteLine();
         Console.WriteLine("The release is ready.");
+        if (commit is not null)
+            Console.WriteLine($"Tag commit {commit} for it: the mod server only takes the file list of the commit the release's tag points at.");
     }
 
     private string ReadKeystorePassword()
@@ -323,7 +341,7 @@ internal sealed class ReleasePublisher
         foreach (string launcherFileName in LauncherFileNames.Values)
             File.Delete(Path.Combine(_releaseDirectory, launcherFileName));
 
-        foreach (string fileName in new[] { ReleaseName + ".zip", ApkFileName })
+        foreach (string fileName in new[] { ZipFileName, ApkFileName, FileListName })
             File.Delete(Path.Combine(_options.OutputDirectory, fileName));
     }
 
@@ -459,7 +477,7 @@ internal sealed class ReleasePublisher
     {
         Console.WriteLine();
         Console.WriteLine("Creating the zip...");
-        string zipPath = Path.Combine(_options.OutputDirectory, ReleaseName + ".zip");
+        string zipPath = Path.Combine(_options.OutputDirectory, ZipFileName);
         using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
         foreach (string launcherFileName in LauncherFileNames.Values)
             AddToZip(zip, Path.Combine(_releaseDirectory, launcherFileName));
@@ -472,6 +490,93 @@ internal sealed class ReleasePublisher
 
             foreach (string filePath in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
                 AddToZip(zip, filePath);
+        }
+    }
+
+    // The list the mod server reads to find the release's files, with the commit the release is built from so a list of another release is refused.
+    private void WriteFileList(string commit)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Writing the file list...");
+        JsonObject files = new JsonObject
+        {
+            [DesktopAndApiKind] = DescribeFile(ZipFileName)
+        };
+        if (File.Exists(Path.Combine(_options.OutputDirectory, ApkFileName)))
+            files[AndroidKind] = DescribeFile(ApkFileName);
+
+        JsonObject fileList = new JsonObject
+        {
+            ["format"] = FileListFormat,
+            ["commit"] = commit,
+            ["files"] = files
+        };
+        File.WriteAllText(Path.Combine(_options.OutputDirectory, FileListName), fileList.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
+    }
+
+    private JsonObject DescribeFile(string fileName)
+    {
+        string filePath = Path.Combine(_options.OutputDirectory, fileName);
+        string sha256;
+        using (FileStream file = File.OpenRead(filePath))
+            sha256 = Convert.ToHexStringLower(SHA256.HashData(file));
+
+        return new JsonObject
+        {
+            ["name"] = fileName,
+            ["size"] = new FileInfo(filePath).Length,
+            ["hashes"] = new JsonObject { ["sha256"] = sha256 }
+        };
+    }
+
+    // Changes that are not committed are built into the programs, but the list names the commit, so they are warned about.
+    private string ReadCommit()
+    {
+        string commit = RunGit("rev-parse", "HEAD");
+        if (commit.Length != 40 || !commit.All(Uri.IsHexDigit))
+            throw new ReleaseFailedException("git could not tell the commit the release is built from.");
+
+        if (RunGit("status", "--porcelain").Length > 0)
+        {
+            Console.WriteLine($"Warning: the repository has changes that are not committed; the release is built with them, but its file list names commit {commit}.");
+            Console.WriteLine();
+        }
+
+        return commit.ToLowerInvariant();
+    }
+
+    private string RunGit(params string[] arguments)
+    {
+        ProcessStartInfo startInfo = new ProcessStartInfo("git")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            WorkingDirectory = _options.RepositoryDirectory
+        };
+        foreach (string argument in arguments)
+            startInfo.ArgumentList.Add(argument);
+
+        Process? process;
+        try
+        {
+            process = Process.Start(startInfo);
+        }
+        catch (Win32Exception)
+        {
+            process = null;
+        }
+
+        if (process is null)
+            throw new ReleaseFailedException("git, to read the commit the release is built from, could not be started.");
+
+        using (process)
+        {
+            string output = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit();
+            if (process.ExitCode != 0)
+                throw new ReleaseFailedException($"git {arguments[0]} ended with exit code {process.ExitCode}.");
+
+            return output;
         }
     }
 

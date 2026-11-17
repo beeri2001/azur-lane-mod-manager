@@ -125,6 +125,10 @@ public sealed class ApiServer : IAsyncDisposable
             builder.WebHost.ConfigureKestrel(kestrelOptions => kestrelOptions.ListenAnyIP(networkSettings.Port));
             builder.Services.AddSingleton(networkSettings);
 
+            // Only a fake GitHub of a debug build answers over http, and offers its files over http too.
+            UpdateSettings updateSettings = UpdateSettings.Factory.FromConfiguration(builder.Configuration);
+            bool gitHubAllowsHttpFiles = updateSettings.GitHubApiAddress is not null && updateSettings.GitHubApiAddress.Scheme == Uri.UriSchemeHttp;
+
             builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
             builder.Services.ConfigureHttpJsonOptions(ConfigureJson);
             builder.Services.AddModCatalog(storageLocations.DatabasePath);
@@ -144,8 +148,8 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ModEditService>();
             builder.Services.AddHostedService<ApiAdvertiser>();
             builder.Services.AddSingleton<AppBuild>();
-            builder.Services.AddSingleton(UpdateSettings.Factory.FromConfiguration(builder.Configuration));
-            builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout }));
+            builder.Services.AddSingleton(updateSettings);
+            builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout, BaseAddress = updateSettings.GitHubApiAddress }, gitHubAllowsHttpFiles));
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton<LatestVersionService>();
 

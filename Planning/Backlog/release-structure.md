@@ -44,7 +44,9 @@ What a release still has to deal with:
   desktop app into `Release/AzurLaneModManager/DesktopApp`, the tray program into `.../Api` (through
   `ShippedApiPublishDir`), sets the published mod server's `DataDirectory` to `..\ApiData`, publishes the Android app
   as a signed APK into `.../MobileApp` and next to the zip, and with `--zip` zips the release directory without
-  `ApiData`. It replaces an earlier release but leaves `ApiData` alone. The keystore's password is asked for (or read
+  `ApiData` into `AzurLaneModManager-desktop-and-api-win-x64.zip`, with the list of the release's files
+  (`release-files.json`, see [self-update.md](self-update.md)) next to it. It replaces an earlier release but leaves
+  `ApiData` alone. The keystore's password is asked for (or read
   from `AZLM_KEYSTORE_PASSWORD`), and reaches the build through the environment; the JDK's keytool checks it and the alias before anything is built. The Android app's release build is
   removed first: an earlier one counts as up to date when only the keystore changed, and its APK, signed with the
   earlier key, was published again.
@@ -84,7 +86,8 @@ repository, which was still private, so the test used copies of them.
 
 ## Open points
 
-- The GitHub release: the zip's and the APK's names once there are version numbers, and where the user edits the mod
+- The GitHub release: where the version numbers go in the zip's and the APK's names (the mod server finds them through
+  `release-files.json`, so any names work), and where the user edits the mod
   server's settings, which the tray's "Open settings file" opens next to the program.
 - A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
   program; the Api itself runs on Linux.

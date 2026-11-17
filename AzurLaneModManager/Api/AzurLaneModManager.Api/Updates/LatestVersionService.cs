@@ -87,10 +87,10 @@ public sealed class LatestVersionService
 
         try
         {
-            (ReleaseLookup lookup, ReleaseInfo? release) = await _gitHubReleaseClient.FindLatestReleaseAsync(repository, cancellationToken);
+            (ReleaseLookup lookup, GitHubRelease? release) = await _gitHubReleaseClient.FindLatestReleaseAsync(repository, cancellationToken);
             TimeSpan keptFor = lookup == ReleaseLookup.Unreachable ? _settings.FailedCheckRetryInterval : _settings.CheckInterval;
 
-            return new CachedLookup(lookup, release, now + keptFor);
+            return new CachedLookup(lookup, release?.Info, now + keptFor);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException && !cancellationToken.IsCancellationRequested)
         {

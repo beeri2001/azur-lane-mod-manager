@@ -6,6 +6,8 @@ namespace AzurLaneModManager.Api.Updates;
 /// Where the Api looks for the suite's releases.
 /// The "Updates" section of the configuration can set "Repository" (the GitHub repository as "owner/name", default <see cref="DefaultRepository"/>; "none" checks
 ///  nothing) and "CheckInterval" (how long an answer from GitHub is kept, default six hours).
+/// A debug build also reads "GitHubApiAddress": an http or https address that answers as GitHub's REST API does, to test updates without GitHub; a release build never
+///  takes another update source.
 /// An answer that GitHub could not give is kept for a quarter of an hour, so a GitHub that cannot be reached is not asked on every request.
 /// </summary>
 public sealed class UpdateSettings
@@ -15,6 +17,7 @@ public sealed class UpdateSettings
     private const string SectionName = "Updates";
     private const string RepositoryKey = "Repository";
     private const string CheckIntervalKey = "CheckInterval";
+    private const string GitHubApiAddressKey = "GitHubApiAddress";
     private const string NoRepository = "none";
     private static readonly TimeSpan DefaultCheckInterval = TimeSpan.FromHours(6);
     private static readonly TimeSpan FailedCheckInterval = TimeSpan.FromMinutes(15);
@@ -28,11 +31,17 @@ public sealed class UpdateSettings
 
     public TimeSpan FailedCheckRetryInterval { get; }
 
-    public UpdateSettings(string? repository, TimeSpan checkInterval, TimeSpan failedCheckRetryInterval)
+    /// <summary>
+    /// The address that answers in place of GitHub's REST API, ending with a slash; null for GitHub itself.
+    /// </summary>
+    public Uri? GitHubApiAddress { get; }
+
+    public UpdateSettings(string? repository, TimeSpan checkInterval, TimeSpan failedCheckRetryInterval, Uri? gitHubApiAddress = null)
     {
         Repository = repository;
         CheckInterval = checkInterval;
         FailedCheckRetryInterval = failedCheckRetryInterval;
+        GitHubApiAddress = gitHubApiAddress;
     }
 
     /// <summary>
@@ -41,7 +50,7 @@ public sealed class UpdateSettings
     public static class Factory
     {
         /// <exception cref="InvalidOperationException">
-        /// The repository is not "owner/name", or the check interval is not a positive time span.
+        /// The repository is not "owner/name", the check interval is not a positive time span, or the address in place of GitHub's is not an http or https address.
         /// </exception>
         public static UpdateSettings FromConfiguration(IConfiguration configuration)
         {
@@ -52,14 +61,34 @@ public sealed class UpdateSettings
             if (checkInterval <= TimeSpan.Zero)
                 throw new InvalidOperationException($"The update check interval {checkInterval} (setting '{SectionName}:{CheckIntervalKey}') must be longer than zero.");
 
+            Uri? gitHubApiAddress = ReadGitHubApiAddress(section);
             if (string.Equals(repository, NoRepository, StringComparison.OrdinalIgnoreCase))
-                return new UpdateSettings(null, checkInterval, FailedCheckInterval);
+                return new UpdateSettings(null, checkInterval, FailedCheckInterval, gitHubApiAddress);
 
             string[] parts = repository.Split('/');
             if (parts.Length != 2 || parts.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidOperationException($"The repository '{repository}' (setting '{SectionName}:{RepositoryKey}') is not 'owner/name'.");
 
-            return new UpdateSettings(repository, checkInterval, FailedCheckInterval);
+            return new UpdateSettings(repository, checkInterval, FailedCheckInterval, gitHubApiAddress);
+        }
+
+        // Without the ending slash, the last part of the address would be replaced by a route instead of followed by it.
+        private static Uri? ReadGitHubApiAddress(IConfigurationSection section)
+        {
+#if DEBUG
+            string? address = section.GetValue<string?>(GitHubApiAddressKey, null);
+            if (address is null)
+                return null;
+
+            if (!address.EndsWith('/'))
+                address += '/';
+            if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? gitHubApiAddress) || (gitHubApiAddress.Scheme != Uri.UriSchemeHttps && gitHubApiAddress.Scheme != Uri.UriSchemeHttp))
+                throw new InvalidOperationException($"The address in place of GitHub's '{address}' (setting '{SectionName}:{GitHubApiAddressKey}') is not an http or https address.");
+
+            return gitHubApiAddress;
+#else
+            return null;
+#endif
         }
     }
 }
