@@ -40,10 +40,11 @@ The web holds nothing reliable about the setting, so this comes from the game's 
 - So the loading screens a player can choose from are most likely the gallery's (`gallerypic/bg_*` with their
   thumbnails), not the ones in `loadingbg`. That fits the modder's account: a mod that replaces `loadingbg/bg_N`
   is not among the pictures to choose from, and without the setting it is one picture out of many that rotate.
-- **`custom_builtin`** is one encrypted file of about 24 MB; what it holds is not known.
-- **Some bundles are encrypted** (see [bundle-contents-research.md](bundle-contents-research.md)): in `loadingbg` the
-  newer ones (`bg_10`, every `bg_build_*`, the newer login screens), in `gallerypic` `bg_13` to `bg_23` with their
-  thumbnails. The identity reader still reads their game path; their engine version reads `0.0.0`.
+- **`custom_builtin`** is one bundle of about 24 MB; what it holds is not known.
+- **Some bundles have no engine version** (`0.0.0`, see [bundle-contents-research.md](bundle-contents-research.md)):
+  in `loadingbg` the newer ones (`bg_10`, every `bg_build_*`, the newer login screens), in `gallerypic` `bg_13` to
+  `bg_23` with their thumbnails, and `custom_builtin`. Some other bundle tools refuse them as encrypted, but the
+  identity reader and the texture reader read them, pictures included.
 
 ## Still to try in the game
 
