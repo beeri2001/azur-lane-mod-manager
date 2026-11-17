@@ -25,8 +25,15 @@ bundle, reads the Unity files inside it with their type trees, and prints the ob
 
 **The container.** Every file is a UnityFS bundle, format 8 (Unity 5.x and later). Its block index (which blocks and
 which files the bundle holds) is LZ4-compressed; the data blocks are LZ4 (most bundles) or LZMA (the shipyard icons and
-some `_rw_tex` and `_hx_tex` textures). Nothing is encrypted. The block index sits right after the header (padded to 16
+some `_rw_tex` and `_hx_tex` textures). Nothing is encrypted (no longer true, see below). The block index sits right after the header (padded to 16
 bytes, and the data padded to 16 bytes after it) or at the end of the file; both kinds occur.
+
+**Encrypted bundles (found 2026-11-17, MuMu).** Some bundles are encrypted, by the look of it the ones the game built most recently: their header holds
+`0.0.0` where the others hold the engine version. Of the skin directories, `painting` had 667 of 10,435 encrypted,
+`paintingface` 110 of 2,264, `live2d` 16 of 264, `spinepainting` 52 of 467, `shipyardicon` 99 of 683, `char` 99 of
+3,283, and the small icons about half (`squareicon`, `herohrzicon`, `qicon`). The identity reader still reads such a
+bundle's game path, and gives `0.0.0` as its engine version; whether previews can be created from one is not checked.
+Found with the loading screens ([loading-screen-mods-and-custom-loading-setting.md](loading-screen-mods-and-custom-loading-setting.md)).
 
 **The Unity version** is per bundle: 2020.3.48f1, 2022.3.51f1 or 2022.3.62f3, all three in the game itself. The game
 rebuilds a bundle when its content changes, so an untouched older bundle keeps the older version: Amagi CV's wedding
