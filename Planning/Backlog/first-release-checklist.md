@@ -1,0 +1,63 @@
+# What is needed before a first release
+
+- **Status:** Open (2026-11-17): a checklist; nothing on it is decided yet unless it says so
+- **Origin:** user, 2026-11-16, after the release structure was built
+- **Related:** [release-structure.md](release-structure.md) (the release tool and its open points),
+  [readme-for-users.md](readme-for-users.md), [update-check.md](update-check.md),
+  [version-match-check.md](version-match-check.md), [sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)
+
+## What
+
+The release package is built and tested (see [release-structure.md](release-structure.md)), but the suite is not ready
+to publish. This list collects what a first GitHub release still needs, from the backlog and the repository's state.
+
+## The repository
+
+- [ ] **Make the repository public.** While it is private, the mod server cannot fetch the ship and character lists
+  (the release could not import without copies of them), and the update check cannot read the releases (GitHub answers
+  404, so the apps say "could not check").
+- [ ] **A licence for the project.** The repository has no licence file, only the credited works' licences in
+  `Docs/Credits/`. Without one, others may not use or share the code. To decide: which licence.
+- [ ] **Which branch a release is built from.** `main` is far behind `develop`. To decide: merge `develop` into `main`
+  for each release and build from `main`, or release from `develop`.
+
+## Versions
+
+- [ ] **Version numbers.** Both apps have `ApplicationDisplayVersion` 1.0 and `ApplicationVersion` 1. The update
+  check and the version match check compare commits, not these numbers, but Android shows the version and uses
+  `ApplicationVersion` to tell an update from an older build. To decide: the first version and who raises it.
+- [ ] **The zip's and the APK's names** with the version in them (open point of the release structure).
+- [ ] **The tag for a release.** The update check reads GitHub's latest release and the commit its tag points at; the
+  release has to be tagged on the commit it was built from. To decide: who tags and publishes, and when (open point of
+  the update check).
+
+## The release itself
+
+- [ ] **Back up the release key** before the first release: an APK signed with another key does not install over the
+  earlier one.
+- [ ] **Build the release** with `Scripts/publish-release.cs --zip` from the release's commit, and test it once more
+  from the zip on a clean machine (the Windows Sandbox): unzip, start the desktop launcher, import, sync to the Android
+  app.
+- [ ] **Publish the GitHub release** with the zip and the APK next to it.
+- [ ] **Where the user edits the mod server's settings** (open point of the release structure): the tray's "Open
+  settings file" opens the file next to the program, inside `Api\`, which an update replaces.
+
+## The texts for users
+
+- [ ] **The root README's download section** says releases "will be" on the releases page. Once there is a release,
+  it links to it.
+- [ ] **The getting-started guide** says "Start the desktop app". With the release it should say to unzip the release
+  and start `AzurLaneModManager - Desktop.exe`, and that `ApiData\` keeps the mod library across updates.
+- [ ] **Windows' warning for an unsigned program.** The launchers and programs are not code-signed, so Windows may
+  warn before it starts them the first time. To decide: say so in the guide, or sign them.
+- [ ] **Installing the release APK over a debug build** needs the debug app removed first (another key). This only
+  concerns testers who had a debug build, not users.
+
+## Look at again at the first release
+
+- [ ] **The sync checks the answer first** ([sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)):
+  decided to stay as it is until the first release.
+- [ ] **Updating itself** (open point of the update check): the apps only link to the new release. Not needed for a
+  first release.
+- [ ] **A Linux version of the mod server** in the release (for later), and the Pi test
+  ([pi-linux-test.md](pi-linux-test.md)).
