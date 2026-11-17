@@ -42,7 +42,7 @@ the same in every version, and stay usable while the versions differ; the update
   use, so nothing (the library, the sync, an upload) uses it. A typed address of another build is the user's choice:
   it is remembered, and ends as the other version at once.
 - **What the user sees:** the mod server's card is red and says "Version mismatch" with "App and mod server differ"
-  (a tap or click searches again, for after the update), the desktop library says so in place of "not connected", the
+  (a tap or click opens the settings scrolled to the Updates row, since 2026-11-17; it searched again before), the desktop library says so in place of "not connected", the
   phone's settings say "Version mismatch: app and mod server differ", and a sync the phone tries meanwhile fails with
   "App and mod server versions differ". Checked on MuMu (2026-10-22) against a mod server of the commit before.
 

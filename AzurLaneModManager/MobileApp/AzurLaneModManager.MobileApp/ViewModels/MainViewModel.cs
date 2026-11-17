@@ -203,10 +203,11 @@ public sealed class MainViewModel : ViewModelBase
         await RefreshLibraryCountsAsync();
     }
 
-    // With a notice of the update check the settings show it, scrolled to the update row; otherwise the mod server is searched for again.
+    // With a notice of the update check, or a mod server of another version, the settings show the update row; otherwise the mod server is searched for again.
     private async Task TapApiCardAsync()
     {
-        if (_apiDiscovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null)
+        bool hasNotice = _apiDiscovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null;
+        if (hasNotice || _apiDiscovery.State == ApiDiscoveryState.OtherVersion)
         {
             _updateCard.RequestShow();
             await _navigationService.PushAsync<SettingsViewModel>();

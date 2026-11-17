@@ -54,13 +54,15 @@ not start the shipped Api. The sidebar's box and the home page's card are one an
 (`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with "Mod server's disk almost
 full: 3.2 GB free" or else the update check's notice: "Update recommended", or that the ship and skin lists can no longer
 be updated) or not found;
-clicking it searches again when it was not found or is another version, opens Settings > Maintenance when the disk is
+clicking it searches again when it was not found, opens the settings scrolled to the Updates row when it is another
+version (since 2026-11-17), opens Settings > Maintenance when the disk is
 almost full (`SectionNavigator.ShowFirstPageAsync`, then the page on top), and otherwise opens the settings, which check
 the connection (see "A mod server that went away" below). The mDNS
 browser only takes answers for the Api's service type, and finds nothing when mDNS cannot be used. Since 2026-10-21
 the Api that was found is only used when it was built from the app's own commit (`ApiBuildChecker`, `GET /version`);
 otherwise the search ends as `ApiDiscoveryState.OtherVersion`, the card is red with "Version mismatch" (app and mod
-server differ), and the library says so in place of "not connected". An Api of another build is passed over, so an old
+server differ), and the library says so in place of "not connected". That Api is the search's `AnsweringApi` (not its
+`Api`), which only the update check asks. An Api of another build is passed over, so an old
 one on another device, or an old tray program still running, does not keep the app from finding its own; the shipped
 Api is not started while another answers on this PC.
 

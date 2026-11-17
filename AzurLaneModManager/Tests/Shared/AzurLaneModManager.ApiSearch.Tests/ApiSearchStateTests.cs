@@ -38,12 +38,52 @@ public sealed class ApiSearchStateTests
     {
         int searchId = _searchState.BeginSearch();
 
-        Assert.True(_searchState.TryReportOtherVersion(searchId));
+        Assert.True(_searchState.TryReportOtherVersion(searchId, CreateApi("http://192.168.1.21:36363/")));
         Assert.False(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:36363/")));
 
         Assert.Equal(ApiDiscoveryState.OtherVersion, _searchState.State);
         Assert.Null(_searchState.Api);
         Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.OtherVersion], GetPublishedStates());
+    }
+
+    // The routes an update needs stay the same in every version, so the update check may still ask it.
+    [Fact]
+    public void AnApiOfAnotherBuildIsTheAnsweringApiButNotTheOneToUse()
+    {
+        DiscoveredApi otherBuild = CreateApi("http://192.168.1.21:36363/");
+        int searchId = _searchState.BeginSearch();
+
+        _searchState.TryReportOtherVersion(searchId, otherBuild);
+
+        ApiDiscoveryStateChanged change = GetPublishedChanges()[^1];
+        Assert.Same(otherBuild, _searchState.AnsweringApi);
+        Assert.Null(_searchState.Api);
+        Assert.Same(otherBuild, change.AnsweringApi);
+        Assert.Null(change.Api);
+    }
+
+    [Fact]
+    public void AFoundApiIsBothTheAnsweringApiAndTheOneToUse()
+    {
+        DiscoveredApi found = CreateApi("http://192.168.1.20:36363/");
+
+        _searchState.ReportFound(found);
+
+        ApiDiscoveryStateChanged change = GetPublishedChanges()[^1];
+        Assert.Same(found, _searchState.AnsweringApi);
+        Assert.Same(found, _searchState.Api);
+        Assert.Same(found, change.AnsweringApi);
+        Assert.Same(found, change.Api);
+    }
+
+    [Fact]
+    public void ANewSearchForgetsTheApiOfAnotherBuild()
+    {
+        _searchState.ReportOtherVersion(CreateApi("http://192.168.1.21:36363/"));
+
+        _searchState.BeginSearch();
+
+        Assert.Null(_searchState.AnsweringApi);
     }
 
     [Fact]
