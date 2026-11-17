@@ -5,8 +5,8 @@ namespace AzurLaneModManager.MobileApp.Views;
 
 /// <summary>
 /// The status chip on a mod card in the library ("Installed", "Not installed", "Installing" and so on).
-/// It fades in when it comes back after being hidden, such as when the library's quiet check is done with its mod, so the chips appear one by one as the check
-///  goes through the library.
+/// It fades in when it comes back after being hidden, such as when the library's quiet check is done with its mod, so the chips appear a few at a time as the
+///  check goes through the library.
 /// A card that is reused for another mod while scrolling shows its chip at once: only the same mod's chip coming back fades in.
 /// </summary>
 public partial class ModStatusChipView : ContentView

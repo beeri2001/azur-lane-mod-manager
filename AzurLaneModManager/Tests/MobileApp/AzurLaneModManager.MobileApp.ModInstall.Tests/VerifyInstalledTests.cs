@@ -12,6 +12,7 @@ public sealed class VerifyInstalledTests
 {
     private const string FirstPath = "AssetBundles/painting/test_1";
     private const string SecondPath = "AssetBundles/paintingface/test_1";
+    private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(30);
 
     [Fact]
     public async Task AnIntactModStaysInstalled()
@@ -201,5 +202,29 @@ public sealed class VerifyInstalledTests
 
         Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(mod));
         await Assert.ThrowsAsync<RequiresAzurLaneClosedException>(() => fixture.UninstallAsync(mod));
+    }
+
+    [Fact]
+    public async Task ChecksSeveralModsAtOnce()
+    {
+        Assert.SkipUnless(Environment.ProcessorCount >= 4, "Needs four or more processors: the check takes as many mods at once as half of them.");
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod first = await fixture.AddModAsync("First", [FirstPath]);
+        Mod second = await fixture.AddModAsync("Second", [SecondPath]);
+        await fixture.InstallAsync(first);
+        await fixture.InstallAsync(second);
+        FakeGameFileSystem.OperationHold firstRead = fixture.GameFiles.HoldNextReadOf(ModInstallerFixture.GamePath(FirstPath));
+        FakeGameFileSystem.OperationHold secondRead = fixture.GameFiles.HoldNextReadOf(ModInstallerFixture.GamePath(SecondPath));
+
+        Task<InstalledModsCheckResult> check = fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
+
+        // Both reads are reached while neither is let go, so the second mod's check did not wait for the first one's; the timeout only ends a run that would hang.
+        await Task.WhenAll(firstRead.Reached, secondRead.Reached).WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+        firstRead.Release();
+        secondRead.Release();
+
+        Assert.Equal(InstalledModsCheckResult.Checked, await check);
+        Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(first));
+        Assert.Equal(ModInstallStatus.Installed, await fixture.GetStatusAsync(second));
     }
 }

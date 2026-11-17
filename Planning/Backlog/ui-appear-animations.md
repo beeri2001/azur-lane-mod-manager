@@ -42,7 +42,7 @@ a little past the size and settles (`Easing.SpringOut`). Three things went wrong
 
 The user asked for a fade-in to start with. The signal is one the library already had: when it opens, its quiet check
 of the installed mods hides every chip and brings each one back as soon as that mod is checked. That comes after the
-page opened and is seen by the user, so the chips appear one by one as the check goes through the library.
+page opened and is seen by the user, so the chips appear a few at a time as the check goes through the library (it takes several mods at once).
 
 - The chip is its own view (`ModStatusChipView`, mobile app). When it goes from hidden to shown it fades from nothing
   to full in 250 ms (`AppAnimations.ChipFade`). Two plain tweens per chip, made once, no `PropertyTweener`.
