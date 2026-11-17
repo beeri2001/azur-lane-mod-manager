@@ -69,9 +69,6 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
 
 ## Open points
 
-- How an installed app gets the new build: GitHub Releases artifacts for the Api per OS, and the Android APK. The phone
-  cannot reach GitHub itself, so the Api would download the APK and serve it.
-- Updating itself: the app asks the Api to update itself and updates itself; the Api needs a restart (the tray program
-  on Windows, a service on a Pi). Android cannot update itself silently: the user has to confirm the install (unless
-  Shizuku installs it).
+- How an installed app gets the new build, and updating itself: designed in [self-update.md](self-update.md)
+  (2026-11-17).
 - Who moves the release, and when.
