@@ -2,7 +2,9 @@
 
 - **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list,
   the Api keeps the last release (point 2), downloads and serves its files (point 1), and
-  can be stopped through `POST /server/stop`
+  can be stopped and restarted through `POST /server/stop` and `POST /server/restart`; each launcher swaps in its
+  program's new version with `--apply-update` (the swap, its journal and the settings carried over); still to build:
+  `POST /server/update`, the apps' side (unpacking, the "Update" items, starting the mod server through its launcher)
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -44,10 +46,10 @@ they are only added to:
   app throws on a value it does not know (unknown properties are ignored);
 - the zip's layout as far as an app checks it (`DesktopApp\`, `Api\` and the launchers at the top; other entries are
   allowed, for later additions);
-- the launcher's `--apply-update` command line, which the first release's launcher must already know: today it passes
-  every argument on to the program it starts;
-- the routes `POST /server/stop` and `POST /server/restart` (2026-11-17), so a newer release's launcher can stop the
-  tray program of an older one.
+- each launcher's command line `--apply-update --wait-for-process=<id>`, which a program of one version gives the launcher
+  of the next: today a launcher passes every argument on to the program it starts;
+- the routes `POST /server/stop`, `POST /server/restart` and `POST /server/update` (2026-11-17), so an app can ask a
+  mod server of another version to update itself.
 
 ## Point 1: the Api downloads and serves the release's files
 
@@ -158,47 +160,79 @@ Today `LatestVersionService` keeps the release only in memory, and an answer Git
 
 A running program cannot replace its own directory on Windows, and an update must replace the whole directory, not copy
 over it ([release-structure.md](release-structure.md): files left behind broke the mod server). So a launcher, which
-sits outside `DesktopApp\` and `Api\`, applies the update: the new release's launcher, never the installed one, so a
-fault in an earlier launcher's swap can be fixed by an update.
+sits outside `DesktopApp\` and `Api\`, applies the update, each launcher for its own program only (user, 2026-11-17):
+`AzurLaneModManager - Desktop.exe` for `DesktopApp\`, `AzurLaneModManager - Api.exe` for `Api\`.
+It is always the new release's launcher, never the installed one, so a fault in an earlier launcher's swap can be fixed by an update.
 
-The desktop app offers "Update" only when it runs from a release (the launchers are one directory up); a build from
-the source code has none.
+The desktop app and the tray program offer "Update" only when they run from a release (the launchers are one directory
+up); a build from the source code has none.
 
-1. The user clicks "Update" (the Updates row in the settings, or the update card on the home page). When the mod server
-   runs on another machine, the app first warns that it will no longer match that mod server, which has to be updated
-   by hand (a Pi does not update itself).
+### The desktop app
+
+1. The user clicks "Update" (the Updates row in the settings, or the update card on the home page).
 2. The desktop app checks the free space, downloads the zip from the mod server
    (`GET /release-files/desktop-and-api-win-x64`), with progress, and checks it against the digest `GET /latest-version` gave.
-3. It unpacks it into `Update\` at the top of the release directory. Entries that would land outside `Update\` are
-   refused (as `ZipFile.ExtractToDirectory` does), and the unpacked size is capped. A zip without the expected
-   directories is deleted and the update stops with a message.
+3. It unpacks its own part, `DesktopApp\` and `AzurLaneModManager - Desktop.exe`, into `Update\DesktopApp\` at the top of
+   the release directory. Entries that would land outside it are refused (as `ZipFile.ExtractToDirectory` does), and
+   the unpacked size is capped. A zip without the expected entries is deleted and the update stops with a message.
 4. The desktop app asks the user to confirm, and that the app and the mod server will restart.
-5. It starts the new launcher, `Update\AzurLaneModManager - Desktop.exe --apply-update`, with its own process id, and
-   ends.
-6. The launcher asks the tray program running from this release's `Api\` to stop, through the Api's
-   `POST /server/stop` (user, 2026-11-17: a route instead of a local command, built together with the restart of
-   [restart-mod-server-remotely.md](restart-mod-server-remotely.md); no auth yet, as for every other route). It
-   stops only that local tray program, whichever mod server the app was connected to; how the launcher finds it (its
-   process by its path in `Api\`, and the port it listens on) is decided with the launcher's part. It waits for the desktop app and that tray program to end, by their process
-   ids, with a timeout; when they do not end, it says so and stops without changing anything. A mod server on another
-   machine, or a tray program from another directory, is left alone.
-7. It writes a journal in `Update\` (what it is about to move), then moves `DesktopApp\`, `Api\` and the launchers into
-   `Update\Previous\` and the new ones into place. A move that fails is tried again for a while: a file just unpacked
-   is often held for a moment (the virus scanner, Windows Error Reporting); when it still fails, the launcher moves
-   back what it moved and starts the old version, with a message for the desktop app to show.
-8. The user's settings stay: `appsettings.json` and `appsettings.Local.json` in `DesktopApp\` and `Api\` are carried
-   over from the old directories into the new ones (user, 2026-11-17). Every setting has its default in the code, so a
-   setting added in the new version works without being in the kept file. `ApiData\` is never touched.
-9. It starts the desktop app, which starts the tray program as usual. The new mod server migrates its databases on its
-   first start, as after any update. `Update\` is deleted once the new version has started (user, 2026-11-17); there
-   is no way back, since the databases may already be migrated.
+5. It asks the mod server it is connected to to update itself, through `POST /server/update`, wherever that mod server
+   runs (user, 2026-11-17; no auth yet, as for every other route). When the mod server answers that it cannot, the app
+   warns that it will no longer match that mod server, which then has to be updated by hand, and the user chooses
+   whether to go on.
+6. It notes which version it is updating to, starts its new launcher,
+   `Update\DesktopApp\AzurLaneModManager - Desktop.exe --apply-update --wait-for-process=<its own process id>`, and ends.
 
-Every launcher start reads a journal it finds in `Update\`: a swap that a power cut interrupted is finished, or undone,
-before the program starts. Without that, the launcher would only say the program is missing.
+### The mod server
 
-The tray program gets the same "Update" item in its menu, for a user who runs only the mod server and the phone: it
-downloads from its own Api, unpacks, and starts `Update\AzurLaneModManager - Api.exe --apply-update`, which asks the
-desktop app of this release to quit too, swaps and starts the tray program again.
+`POST /server/update` answers 202 when the mod server can update itself: it is the tray program, runs from a release,
+and has the newer release's zip ready (the file it downloaded in point 1).
+Otherwise it answers 409 Conflict when no newer zip is ready, and 501 Not Implemented when it cannot update itself
+(a build from the source code, and the Api on Linux for now).
+After the 202, the tray program unpacks its own part, `Api\` and `AzurLaneModManager - Api.exe`, into `Update\Api\`
+(with the same checks as the desktop app), starts
+`Update\Api\AzurLaneModManager - Api.exe --apply-update --wait-for-process=<its own process id>`, and ends.
+When the unpacking fails, it keeps running, and the apps see an outdated mod server as before.
+
+The tray program's own "Update" menu item does the same, for a user who runs only the mod server and the phone.
+A desktop app that runs next to it is left alone: it then shows the version mismatch, and offers its own update.
+
+### The launcher's swap
+
+The launcher started with `--apply-update` works only in its own `Update\<program>\`:
+
+1. It waits for the processes it was given to end, with a timeout; when they do not end, it says so and stops
+   without changing anything.
+2. It deletes what an earlier update left in `Update\<program>\Previous\`, then replaces its own launcher at the top of
+   the release directory: copied next to it and written to the disk, then moved over it in one step, so there is always
+   a launcher that starts.
+   The new launcher stays, also when the swap is undone later: it starts the old program as well.
+3. It writes a journal in `Update\<program>\` (what it is about to move), and holds it open while it works, so a second
+   start of the same launcher waits for it instead of working on the same files.
+   A swap cut off before the journal changed nothing but the launcher; one cut off after it is finished by the new
+   launcher at the top, so a journal is only ever read by the version that wrote it.
+4. It moves its program's directory (`DesktopApp\` or `Api\`) into `Update\<program>\Previous\` and the new one into
+   place. A move that fails is tried again for a while: a file just unpacked is often held for a moment (the virus
+   scanner, Windows Error Reporting); when it still fails, the launcher moves back what it moved and starts the old
+   version. It sends that version no message, since it would have to be in the old version's format: the app sees at its
+   next start that it is still the version it was updating from, and says the update failed.
+   When undoing fails too, the journal stays, and every start tries again; the launcher says to restart Windows, which
+   lets go of the held files.
+5. The user's settings stay: `appsettings.json` and `appsettings.Local.json` are carried over from the old directory
+   into the new one (user, 2026-11-17), and written to the disk before the journal says the swap is done. Every setting has its default in the code, so a setting added in the new version
+   works without being in the kept file. `ApiData\` is never touched.
+6. It marks the journal done, starts the new launcher at the top with `--wait-for-process=<its own process id>`, and
+   ends: it runs from inside `Update\<program>\`, so it cannot delete it itself. That launcher waits for it to end,
+   deletes `Update\<program>\` (user, 2026-11-17: there is no way back, since the databases may already be migrated), and
+   starts its program. The new mod server migrates its databases on its first start, as after any update.
+
+Every launcher start reads a journal it finds in its `Update\<program>\`: a swap that a power cut interrupted is finished,
+or undone, before the program starts, and a finished one is deleted, its journal last, so a file still held open is
+deleted at a later start. Without that, the launcher would only say the program is missing.
+The app unpacks the update with its files written to the disk (as the launcher copies), since the swap only renames them.
+The desktop app starts the mod server through `AzurLaneModManager - Api.exe` instead of starting the tray program
+directly (user, 2026-11-17), so a desktop app that starts while the mod server's swap is still running waits for it,
+instead of starting the old tray program in the middle of it.
 
 ## The Android app updates itself
 
@@ -220,9 +254,9 @@ desktop app of this release to quit too, swaps and starts the tray program again
 ## Order of the updates
 
 An app older or newer than the mod server still asks it for the release and the files through the routes that stay the
-same, so no part has to be updated first; after the desktop app's update, the tray program of the same release is new
-too. The phone may be updated before or after. A mod server that cannot update itself (on a Pi) no longer matches the
-updated apps, so the apps warn before updating.
+same, so no part has to be updated first; the desktop app asks its mod server to update with it.
+The phone may be updated before or after.
+A mod server that cannot update itself (on a Pi, for now) no longer matches the updated apps, so the apps warn before updating.
 
 ## Tests
 
@@ -230,8 +264,9 @@ updated apps, so the apps warn before updating.
   matches its digest is served, one that does not is deleted; the kept release is answered when GitHub cannot be
   reached and read again after a restart, and not with the repository set to "none"; a newer release's details replace
   the kept ones at once, its files once they are ready; a resumed request with an old `If-Range` gets the whole file.
-- The launcher's swap: in a temporary directory, with a file held open to make a move fail and the old version
-  restored, the settings files carried over, and an interrupted swap finished from its journal.
+- The launcher's swap: in a temporary directory, the whole swap, the settings files carried over, a file held open to
+  make a move fail and the old version restored, a swap interrupted after each step finished from its journal,
+  `Update\<program>\` deleted afterwards, and the wait for a process that does not end.
 - By hand, without GitHub: a debug build of the Api reads `Updates:GitHubApiAddress`, an address that answers in place
   of GitHub's REST API (a release build never reads it); with an http address, the files may be offered over http too. A small fake GitHub on the PC serves a release with files built by
   `publish-release.cs`, so the downloads, the kept release, the desktop swap and the APK on MuMu can be tried before
@@ -247,9 +282,11 @@ updated apps, so the apps warn before updating.
 - The previous version's directories are deleted once the new version has started.
 - The user's settings files (`appsettings.json`, `appsettings.Local.json`) are never overwritten by an update.
 - From the review: the new release's launcher does the swap; no new enum values in the routes that stay the same; every
-  file is tied to its release; the launcher waits for the tray program to end, with a timeout.
-- The tray program is stopped through the Api's `POST /server/stop`, not a local command (2026-11-17); the route and
-  `POST /server/restart` work for every mod server, also on Linux.
+  file is tied to its release; the launcher waits for the program it replaces to end, with a timeout.
+- The routes `POST /server/stop` and `POST /server/restart` work for every mod server, also on Linux (2026-11-17).
+- The desktop app asks the mod server it is connected to to update itself, through `POST /server/update`, wherever it
+  runs; each launcher updates only its own program; the desktop app starts the mod server through its launcher
+  (2026-11-17).
 - The release's files are found through its file list `release-files.json`, not by their names, with the kinds
   `desktop-and-api-win-x64` and `android-arm64-and-x64` (later `api-linux-arm64`, `api-linux-x64`).
 - Not for now: the apps trusting only files the release signed. Noted in
@@ -279,14 +316,14 @@ with the Linux release.
 - Other ways for Linux, not chosen: a Docker image (an update is a new image, also automatic with a tool that watches
   for one), or a `.deb` package from an apt repository of our own (more to keep up).
 
-**Deciding to update:** an app cannot ask a mod server on another machine to update itself yet: there is no
-authentication between devices, so anyone on the network could ask it (as for
-[restart-mod-server-remotely.md](restart-mod-server-remotely.md)). Until there is, a mod server on its own updates by
+**Deciding to update:** an app asks the mod server it is connected to to update itself, through `POST /server/update`,
+also on another machine (user, 2026-11-17: no auth yet, as for every other route and
+[restart-mod-server-remotely.md](restart-mod-server-remotely.md)). A mod server without an app can also update by
 itself:
 
 - the tray program when the user clicks "Update" on that PC;
 - the Api on a Pi through a setting (for example `"Updates": { "Install": "automatic" }`), which installs a newer
   release once its files are downloaded, or a command for a manual update over SSH (for example `--update`);
-- later, with authentication, an "Update mod server" button in the apps.
+  until then, the Api on Linux answers `POST /server/update` with 501 Not Implemented.
 - Copying the databases in `ApiData\` before the new mod server's first start, as a safety net against a migration
   that fails (a review suggestion, not decided).

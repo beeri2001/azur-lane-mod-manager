@@ -66,7 +66,8 @@ What a release still has to deal with:
   for now (user, 2026-11-16).
 - The launchers (user, 2026-11-16): `AzurLaneModManager - Desktop.exe` and `AzurLaneModManager - Api.exe` at
   the top of the release start the desktop app and the mod server's tray program one directory down, in that program's
-  own directory and with the launcher's arguments, and end. One project (`Launcher/AzurLaneModManager.Launcher`),
+  own directory and with the launcher's arguments, and end. With `--apply-update` (2026-11-17), a launcher swaps in its
+  program's new version from `Update\` first ([self-update.md](self-update.md)). One project (`Launcher/AzurLaneModManager.Launcher`),
   published by the release tool once for each program (`LaunchedProgram`), as Native AOT: about 2 MB each, with the
   suite's icon, needing nothing installed. When the program is missing or Windows cannot start it, a message box says
   so. Building them needs Visual Studio's "Desktop development with C++" workload.

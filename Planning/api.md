@@ -102,8 +102,8 @@ write through it rather than holding their own independent copies of the truth. 
   server, which reads the settings again: the tray program as through its menu's "Restart", and `Program` in its own
   process, without a service manager. Nothing on the network can start a stopped server again. There is no auth yet:
   any device on the network can stop or restart it, as it can use every other route
-  ([Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)). Both routes stay the same in every version too, so a
-  newer release's launcher can stop the tray program of an older one for its update
+  ([Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)). Both routes stay the same in every version too, so an
+  app can stop or restart a mod server of another version, as it will ask it to update
   ([Backlog/self-update.md](Backlog/self-update.md)). The tests run the endpoints on a test server of their own: the
   tests' host runs `Program`, which would act on the request.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's

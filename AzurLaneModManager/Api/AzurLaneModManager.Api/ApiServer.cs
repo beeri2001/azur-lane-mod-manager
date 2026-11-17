@@ -201,7 +201,7 @@ public sealed class ApiServer : IAsyncDisposable
             new RefreshFetchableResourcesEndpoint().Map(application);
             // Stays the same in every version too, so an app can update itself from an Api of another version.
             new GetReleaseFileEndpoint().Map(application);
-            // These two stay the same in every version too, so a newer release's launcher can stop the tray program of an older one for its update.
+            // These two stay the same in every version too, so an app can stop or restart a mod server of another version.
             new StopServerEndpoint().Map(application);
             new RestartServerEndpoint().Map(application);
 
