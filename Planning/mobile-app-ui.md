@@ -62,8 +62,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    (no cache yet and Api unreachable) distinct from "cache exists but is empty".
    **First version built 2026-09-25** (`ModListPage`, XAML, reached from the home page's "Mod library" button):
    lists the mods from the local SQLite catalog as a grid of cards (user's request: more modern, quicker
-   overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip,
-   the name, and character/category plus file count. The column count follows the screen width and, since 2026-10-13, the card size chosen in the settings (2 on a phone
+   overview): a preview area (a letter placeholder until preview images exist), a colour-coded status chip
+   (since 2026-11-17 it fades in when the library's check reaches the mod), the name, and character/category plus file count. The column count follows the screen width and, since 2026-10-13, the card size chosen in the settings (2 on a phone
    in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
    page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
    page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs

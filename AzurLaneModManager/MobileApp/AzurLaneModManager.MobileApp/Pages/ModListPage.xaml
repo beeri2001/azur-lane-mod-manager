@@ -5,7 +5,8 @@
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              xmlns:uiViewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels;assembly=AzurLaneModManager.Ui"
-             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
+             xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.ModListPage"
              x:DataType="viewModels:ModListViewModel"
              Title="{x:Static texts:DisplayableText+ModList.Title}">
@@ -34,26 +35,15 @@
                     <Grid.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding CardTapCommand}" />
                     </Grid.GestureRecognizers>
-                    <views:AspectRatioView Grid.Row="0"
+                    <uiViews:AspectRatioView Grid.Row="0"
                                            HeightPerWidth="{x:Static uiViewModels:ModCard.PreviewHeightPerWidth}">
                         <Grid>
-                            <views:ModPreviewView BindingContext="{Binding Card}" />
+                            <uiViews:ModPreviewView BindingContext="{Binding Card}" />
 
                             <!--#region Status chip -->
-                            <Border BackgroundColor="{Binding StatusColor}"
-                                    IsVisible="{Binding IsStatusVisible}"
-                                    Padding="10,4"
-                                    Margin="10"
-                                    HorizontalOptions="Start"
-                                    VerticalOptions="End"
-                                    StrokeThickness="0">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="12" />
-                                </Border.StrokeShape>
-                                <Label Text="{Binding StatusText}"
-                                       Style="{DynamicResource StatusChipLabel}"
-                                       FontSize="11" />
-                            </Border>
+                            <views:ModStatusChipView Margin="10"
+                                                           HorizontalOptions="Start"
+                                                           VerticalOptions="End" />
                             <!--#endregion -->
 
                             <!--#region Details button -->
@@ -87,9 +77,9 @@
                             </Grid>
                             <!--#endregion -->
                         </Grid>
-                    </views:AspectRatioView>
+                    </uiViews:AspectRatioView>
 
-                    <views:ModCardTextView Grid.Row="1"
+                    <uiViews:ModCardTextView Grid.Row="1"
                                            BindingContext="{Binding Card}" />
                 </Grid>
             </Border>
@@ -140,11 +130,11 @@
                 <Grid x:Name="FilterBar"
                       ColumnDefinitions="*,*,*"
                       ColumnSpacing="8">
-                    <views:FilterButtonView Grid.Column="0"
+                    <uiViews:FilterButtonView Grid.Column="0"
                                             BindingContext="{Binding StateFilter}" />
-                    <views:FilterButtonView Grid.Column="1"
+                    <uiViews:FilterButtonView Grid.Column="1"
                                             BindingContext="{Binding Filters.TypeFilter}" />
-                    <views:FilterButtonView Grid.Column="2"
+                    <uiViews:FilterButtonView Grid.Column="2"
                                             BindingContext="{Binding Filters.SubTypeFilter}" />
                 </Grid>
             </Grid>
@@ -171,7 +161,7 @@
             <!--#endregion -->
         </Grid>
 
-        <views:FilterChooserView BindingContext="{Binding Filters.Chooser}"
+        <uiViews:FilterChooserView BindingContext="{Binding Filters.Chooser}"
                                  SafeAreaEdges="None" />
     </Grid>
 </ContentPage>

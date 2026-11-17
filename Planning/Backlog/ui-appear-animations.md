@@ -1,6 +1,6 @@
 # Animations for UI elements appearing on screen
 
-- **Status:** Idea; a first try for the status chip on the mod cards was taken out again (2026-10-13)
+- **Status:** Idea; the status chip on the mod cards fades in since 2026-11-17 (a first try that scaled it in was taken out again on 2026-10-13); other elements open
 - **Origin:** user, 2026-10-13 ("When the 'status' chip is displayed on the cards in the mod-library, animate a scale animation from 0 to 1, so they animate in nicely"); user, 2026-09-27 ("animations for UI objects that appear on screen (cards / certain chips / etc)... can an item be itself responsible for the animation it does, so the CollectionView it is a part of doesn't need to know about it, kind of like how tweens in Unity can be hooked to OnEnabled()")
 - **Related:** [small-mobile-ui-touches.md](small-mobile-ui-touches.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [xaml-style-regions-and-templates.md](xaml-style-regions-and-templates.md)
 
@@ -37,6 +37,23 @@ a little past the size and settles (`Easing.SpringOut`). Three things went wrong
   transition has ended, the cards are laid out, and the card is one of the first ones.
 - No per-card set-up that costs time when the list is built.
 - Nothing on cards that scroll into view.
+
+### Done on 2026-11-17: a fade-in when the library's check reaches the mod
+
+The user asked for a fade-in to start with. The signal is one the library already had: when it opens, its quiet check
+of the installed mods hides every chip and brings each one back as soon as that mod is checked. That comes after the
+page opened and is seen by the user, so the chips appear one by one as the check goes through the library.
+
+- The chip is its own view (`ModStatusChipView`, mobile app). When it goes from hidden to shown it fades from nothing
+  to full in 250 ms (`AppAnimations.ChipFade`). Two plain tweens per chip, made once, no `PropertyTweener`.
+- A card reused for another mod while scrolling shows its chip at once: MAUI applies the new mod's bindings before the
+  view hears that its binding context changed, and at that point the chip jumps to full, replacing a fade the binding
+  may just have started. So only the same mod's chip coming back fades in.
+- The check does not wait for the animations: each chip fades on its own, and several fade together when the check is
+  quick.
+- With Azur Lane not installed there is no check, and the chips show at once.
+
+Checked on MuMu by the user (2026-11-17).
 
 ## How it is done
 

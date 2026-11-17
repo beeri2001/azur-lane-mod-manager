@@ -1,6 +1,6 @@
 # Small touches to the mod library and the mod details page
 
-- **Status:** Two of three done (2026-10-13); the status chip's animation is put off
+- **Status:** Done (2026-11-17); the first two on 2026-10-13, the status chip's fade-in on 2026-11-17
 - **Origin:** user, 2026-10-13
 - **Related:** [ui-appear-animations.md](ui-appear-animations.md), [main-form-ui-redesign.md](main-form-ui-redesign.md), [mobile-app-ui.md](../mobile-app-ui.md)
 
@@ -31,7 +31,8 @@ handle the copying.
 Checked on MuMu in landscape: a tap just outside the "i" circle opens the details; a long press on a path selects it
 and shows Copy, Share and Select all; a long path wraps. On the phone the user tried an earlier build of the same day.
 
-## Put off: the status chip on the cards animates in
+## Done (2026-11-17): the status chip on the cards fades in
 
-Tried and taken out again the same day (user: "That does not feel like a good solution, let's scrap the animations
-for now"). What was tried and what went wrong is in [ui-appear-animations.md](ui-appear-animations.md).
+A scale-in was tried on 2026-10-13 and taken out again the same day (user: "That does not feel like a good solution,
+let's scrap the animations for now"). The fade-in that replaced it, and what went wrong with the first try, are in
+[ui-appear-animations.md](ui-appear-animations.md).
