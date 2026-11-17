@@ -5,7 +5,8 @@
 - **Origin:** user, 2026-11-15, after testing a release-style publish of the desktop app with the tray's new
   "Open settings file" and "Restart"
 - **Related:** [../desktop-app.md](../desktop-app.md) (how the tray program is shipped), [../api.md](../api.md),
-  [readme-for-users.md](readme-for-users.md) (the download waits for the first release)
+  [readme-for-users.md](readme-for-users.md) (the download waits for the first release),
+  [first-release-checklist.md](first-release-checklist.md) (what else a first release needs)
 
 ## Before (until 2026-11-16)
 
