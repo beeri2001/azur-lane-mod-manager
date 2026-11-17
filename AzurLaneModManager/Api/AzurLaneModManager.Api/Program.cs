@@ -1,5 +1,7 @@
+using System.Runtime.InteropServices;
 using AzurLaneModManager.Api;
 using AzurLaneModManager.Api.Networking;
+using AzurLaneModManager.Api.Server;
 
 const string FirewallCommand = "firewall";
 
@@ -18,16 +20,30 @@ IEnumerable<string> commandArgumentQuery =
 string[] settingArguments = settingArgumentQuery.ToArray();
 string[] commandArguments = commandArgumentQuery.ToArray();
 
-await using ApiServer server = ApiServer.Factory.Create(settingArguments);
-
 // The command only prints; the server is never started for it, so it does not listen or advertise.
 if (commandArguments.Length > 0 && commandArguments[0] == FirewallCommand)
 {
-    PrintFirewallHelp(server.NetworkSettings);
+    await using ApiServer firewallServer = ApiServer.Factory.Create(settingArguments);
+    PrintFirewallHelp(firewallServer.NetworkSettings);
     return;
 }
 
-await server.RunAsync();
+// A restart builds a new server in this process, which reads the settings again.
+// A stop ends the process with exit code 0, so a service manager that restarts it only after a failure (systemd's Restart=on-failure) leaves it stopped.
+// The process's own stop (Ctrl+C, or systemctl stop) is followed here too, since a server already stopping for a restart no longer reacts to it.
+// The server's own handling still keeps the process from ending at once, so it stops once the requests in progress have finished.
+using CancellationTokenSource processStopping = new CancellationTokenSource();
+using PosixSignalRegistration interruptRegistration = PosixSignalRegistration.Create(PosixSignal.SIGINT, OnStopSignal);
+using PosixSignalRegistration terminateRegistration = PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnStopSignal);
+ServerEnding ending = ServerEnding.Restart;
+while (ending == ServerEnding.Restart && !processStopping.IsCancellationRequested)
+{
+    await using ApiServer server = ApiServer.Factory.Create(settingArguments);
+    ending = await server.RunAsync(processStopping.Token);
+}
+
+void OnStopSignal(PosixSignalContext context) =>
+    processStopping.Cancel();
 
 void PrintFirewallHelp(ApiNetworkSettings networkSettings)
 {

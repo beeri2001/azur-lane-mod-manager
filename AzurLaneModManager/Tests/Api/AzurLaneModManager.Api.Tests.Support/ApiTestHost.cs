@@ -25,6 +25,7 @@ namespace AzurLaneModManager.Api.Tests.Support;
 /// The Api reads its storage settings before its host is built, and a local settings file (not in git) may point at a real catalog, so the directory is passed the
 ///  one way that wins over that file: environment variables, set only while the Api starts.
 /// After starting, the host checks where the Api really stores its data, and refuses to go on when that is not inside the given directory.
+/// Never send it a stop or restart request: the Api's Program runs the server and acts on it, and a restart builds a server that reads the real settings.
 /// </summary>
 public sealed class ApiTestHost : IAsyncDisposable
 {

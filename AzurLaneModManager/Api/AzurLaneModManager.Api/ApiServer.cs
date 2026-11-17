@@ -4,10 +4,12 @@ using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Endpoints.Characters;
 using AzurLaneModManager.Api.Endpoints.FetchableResources;
+using AzurLaneModManager.Api.Endpoints.Server;
 using AzurLaneModManager.Api.Endpoints.Ships;
 using AzurLaneModManager.Api.Endpoints.Updates;
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Networking;
+using AzurLaneModManager.Api.Server;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Updates;
@@ -72,10 +74,36 @@ public sealed class ApiServer : IAsyncDisposable
         _application.StopAsync(cancellationToken);
 
     /// <summary>
-    /// Run the server until the process is asked to stop (Ctrl+C, or the operating system ending it).
+    /// Completes when the server is asked, through its routes, to stop or restart; the program running it then stops it, and for a restart builds a new one.
+    /// It is cancelled when the server is released without such a request.
     /// </summary>
-    public Task RunAsync() =>
-        _application.RunAsync();
+    public Task<ServerEnding> EndingRequested =>
+        _application.Services.GetRequiredService<ServerEndingService>().Requested;
+
+    /// <summary>
+    /// Start the server and run it until it is asked to stop or restart through its routes, or the process is asked to stop (Ctrl+C, or the operating system ending
+    ///  it); the task completes once it has stopped.
+    /// </summary>
+    /// <param name="processStopping">
+    /// Cancelled when the process is asked to stop, also while the server is already stopping for a restart, when the server's own handling of it does nothing.
+    /// </param>
+    /// <returns><see cref="ServerEnding.Restart"/> when the server was asked to restart: the caller then builds a new one, which reads its settings again.</returns>
+    public async Task<ServerEnding> RunAsync(CancellationToken processStopping)
+    {
+        await _application.StartAsync();
+        using CancellationTokenRegistration processRegistration = processStopping.Register(_application.Lifetime.StopApplication);
+
+        // Waiting for the shutdown stops the server once stopping is asked for, by the process or below, so it is stopped only once.
+        Task<ServerEnding> requested = EndingRequested;
+        Task shutDown = _application.WaitForShutdownAsync();
+        if (await Task.WhenAny(requested, shutDown) == shutDown)
+            return ServerEnding.Stop;
+
+        _application.Lifetime.StopApplication();
+        await shutDown;
+
+        return processStopping.IsCancellationRequested ? ServerEnding.Stop : await requested;
+    }
 
     /// <summary>
     /// Why the mod catalog is refused, or null when it opens; a refused catalog leaves the Api running, but every request that needs it is answered as unavailable.
@@ -158,6 +186,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ReleaseFileService>();
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton<LatestVersionService>();
+            builder.Services.AddSingleton<ServerEndingService>();
 
             WebApplication application = builder.Build();
             application.Use(AnswerRefusedDatabaseAsUnavailableAsync);
@@ -172,6 +201,9 @@ public sealed class ApiServer : IAsyncDisposable
             new RefreshFetchableResourcesEndpoint().Map(application);
             // Stays the same in every version too, so an app can update itself from an Api of another version.
             new GetReleaseFileEndpoint().Map(application);
+            // These two stay the same in every version too, so a newer release's launcher can stop the tray program of an older one for its update.
+            new StopServerEndpoint().Map(application);
+            new RestartServerEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }

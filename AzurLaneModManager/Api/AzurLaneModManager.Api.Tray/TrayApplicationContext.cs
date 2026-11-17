@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Security;
+using AzurLaneModManager.Api.Server;
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.WindowsStartup;
@@ -12,6 +13,7 @@ namespace AzurLaneModManager.Api.Tray;
 /// The tray program: runs the Api in this process and shows its state as a tray icon, in the icon's tooltip and on the first line of its menu.
 /// A double-click on the icon opens the desktop app; its menu opens the desktop app, switches starting with Windows, opens the Api's settings file, restarts the Api
 ///  (which reads its settings again), and stops the Api (which ends the program).
+/// A stop or restart asked through the Api's routes (an app, or a newer release's launcher for its update) does the same as the menu's.
 /// </summary>
 public sealed class TrayApplicationContext : ApplicationContext
 {
@@ -188,8 +190,43 @@ public sealed class TrayApplicationContext : ApplicationContext
         // The catalog is opened now, not at the first request, so a refused one shows on the icon before an app runs into it.
         DatabaseRefusal? catalogRefusal = await CheckCatalogAsync(server);
         ShowState(catalogRefusal is null ? TrayServerState.Running : CatalogRefusalStates[catalogRefusal.Value], port);
+        FollowEndingRequest(server);
 
         return server;
+    }
+
+    // A stop or restart asked through the Api's routes does what the menu's Stop and Restart do.
+    // Read here, while the start still holds the server: the program's shutdown waits for that start before it releases the server.
+    private void FollowEndingRequest(ApiServer server)
+    {
+        Task<ServerEnding> requested = server.EndingRequested;
+        Task.Run(() => WaitForEndingRequestAsync(requested));
+    }
+
+    private async Task WaitForEndingRequestAsync(Task<ServerEnding> requested)
+    {
+        try
+        {
+            ServerEnding ending = await requested;
+            _uiContext.Post(_ => EndAsRequested(ending), null);
+        }
+        catch (OperationCanceledException)
+        {
+            // The server was released without such a request (restarted from the menu, or stopped with the program).
+        }
+        catch (InvalidOperationException)
+        {
+            // Stopped from the menu just as the request came: the message loop has ended, and the program is ending already.
+        }
+    }
+
+    // A restart from the menu that is still starting already reads the settings again.
+    private void EndAsRequested(ServerEnding ending)
+    {
+        if (ending == ServerEnding.Stop)
+            ExitThread();
+        else if (_restartItem.Enabled)
+            Restart();
     }
 
     // Another failure, such as a file another program holds, is not a refusal: it may pass, so the requests try again and report it themselves.
@@ -323,8 +360,11 @@ public sealed class TrayApplicationContext : ApplicationContext
         }
     }
 
+    private void OnRestartClicked(object? sender, EventArgs e) =>
+        Restart();
+
     // Disabled at once, not only when the start shows its state, so a second click cannot start another restart behind it.
-    private void OnRestartClicked(object? sender, EventArgs e)
+    private void Restart()
     {
         _restartItem.Enabled = false;
         _restartItem.Text = DisplayableText.Tray.RestartWithLast(DateTime.Now);

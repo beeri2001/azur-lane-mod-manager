@@ -1,7 +1,8 @@
 # The apps update themselves
 
 - **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list,
-  the Api keeps the last release (point 2), and downloads and serves its files (point 1)
+  the Api keeps the last release (point 2), downloads and serves its files (point 1), and
+  can be stopped through `POST /server/stop`
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -45,7 +46,8 @@ they are only added to:
   allowed, for later additions);
 - the launcher's `--apply-update` command line, which the first release's launcher must already know: today it passes
   every argument on to the program it starts;
-- the tray program's local quit command.
+- the routes `POST /server/stop` and `POST /server/restart` (2026-11-17), so a newer release's launcher can stop the
+  tray program of an older one.
 
 ## Point 1: the Api downloads and serves the release's files
 
@@ -173,11 +175,13 @@ the source code has none.
 4. The desktop app asks the user to confirm, and that the app and the mod server will restart.
 5. It starts the new launcher, `Update\AzurLaneModManager - Desktop.exe --apply-update`, with its own process id, and
    ends.
-6. The launcher asks the tray program running from this release's `Api\` to quit, through a local command (a named
-   pipe or window message, never an Api route, so nobody on the network can stop the mod server), whichever mod server
-   the app was connected to. It waits for the desktop app and that tray program to end, by their process ids, with a
-   timeout; when they do not end, it says so and stops without changing anything. A mod server on another machine,
-   or a tray program from another directory, is left alone.
+6. The launcher asks the tray program running from this release's `Api\` to stop, through the Api's
+   `POST /server/stop` (user, 2026-11-17: a route instead of a local command, built together with the restart of
+   [restart-mod-server-remotely.md](restart-mod-server-remotely.md); no auth yet, as for every other route). It
+   stops only that local tray program, whichever mod server the app was connected to; how the launcher finds it (its
+   process by its path in `Api\`, and the port it listens on) is decided with the launcher's part. It waits for the desktop app and that tray program to end, by their process
+   ids, with a timeout; when they do not end, it says so and stops without changing anything. A mod server on another
+   machine, or a tray program from another directory, is left alone.
 7. It writes a journal in `Update\` (what it is about to move), then moves `DesktopApp\`, `Api\` and the launchers into
    `Update\Previous\` and the new ones into place. A move that fails is tried again for a while: a file just unpacked
    is often held for a moment (the virus scanner, Windows Error Reporting); when it still fails, the launcher moves
@@ -243,7 +247,9 @@ updated apps, so the apps warn before updating.
 - The previous version's directories are deleted once the new version has started.
 - The user's settings files (`appsettings.json`, `appsettings.Local.json`) are never overwritten by an update.
 - From the review: the new release's launcher does the swap; no new enum values in the routes that stay the same; every
-  file is tied to its release; the tray program quits through a local command, and the launcher waits with a timeout.
+  file is tied to its release; the launcher waits for the tray program to end, with a timeout.
+- The tray program is stopped through the Api's `POST /server/stop`, not a local command (2026-11-17); the route and
+  `POST /server/restart` work for every mod server, also on Linux.
 - The release's files are found through its file list `release-files.json`, not by their names, with the kinds
   `desktop-and-api-win-x64` and `android-arm64-and-x64` (later `api-linux-arm64`, `api-linux-x64`).
 - Not for now: the apps trusting only files the release signed. Noted in

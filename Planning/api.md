@@ -49,8 +49,9 @@ write through it rather than holding their own independent copies of the truth. 
   greyed out while the Api starts, and after the first restart it reads "Restart (last: 2026-01-01 23:59:59)", so a
   restart that changes nothing still shows (2026-11-15; an italic note, drawn by a renderer of the menu's own, drew
   over itself and was dropped). On Linux there is no tray: the settings file is edited by hand and the
-  Api restarted as it was started (for example `systemctl restart`). Restarting from another machine is
-  [Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md). The desktop app is looked
+  Api restarted as it was started (for example `systemctl restart`), or through `POST /server/restart` (see "Stop and
+  restart" below), which also works for a mod server on another machine. The desktop app does not offer it yet
+  ([Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md)). The desktop app is looked
   for one directory up, as a build has them, and else in `..\DesktopApp`, as a release has them (`DesktopAppLocator`); when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
@@ -93,6 +94,18 @@ write through it rather than holding their own independent copies of the truth. 
   soon as a newer one is known, and all of them when the kept release is deleted.
   These four routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
+- **Stop and restart** (`StopServerEndpoint`, `RestartServerEndpoint`, 2026-11-17): `POST /server/stop`
+  (`StopServerRequest`) and `POST /server/restart` (`RestartServerRequest`) answer 202 at once and ask the program the
+  server runs in to end it (`ServerEndingService`; the first request counts). The server stops once the requests in
+  progress have finished. On a stop the program ends: the tray program as through its menu's "Stop", and `Program`
+  with exit code 0, so systemd with `Restart=on-failure` leaves it stopped. On a restart the program builds a new
+  server, which reads the settings again: the tray program as through its menu's "Restart", and `Program` in its own
+  process, without a service manager. Nothing on the network can start a stopped server again. There is no auth yet:
+  any device on the network can stop or restart it, as it can use every other route
+  ([Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)). Both routes stay the same in every version too, so a
+  newer release's launcher can stop the tray program of an older one for its update
+  ([Backlog/self-update.md](Backlog/self-update.md)). The tests run the endpoints on a test server of their own: the
+  tests' host runs `Program`, which would act on the request.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
 - **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a
