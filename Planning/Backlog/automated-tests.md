@@ -62,7 +62,8 @@ and the launcher faked:
 - concurrency (ordered with held writes, no delays): two mods at once, the same mod's operations taking turns or refused
   as busy, a removed mod's gate forgotten, two replace-installs of the same mods, a mod being uninstalled as a conflict
 - `VerifyInstalledAsync`: intact, replaced, same size with other content, gone, left `Installing`/`Uninstalling`, being
-  installed right now, not checked while the game is not installed, every chip hidden first, unreachable files
+  installed right now, not checked while the game is not installed, every chip hidden first, unreachable files, several
+  mods checked at once (since 2026-11-17)
 - `LocalModStorage`. The display texts of the install exceptions (`ModInstallExceptionMessages`) had tests here
   too, until the texts moved into the MobileApp on 2026-10-08, where a plain `net10.0` test project cannot reach them
 

@@ -11,11 +11,12 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The mod server card opens the updates on "Version mismatch"](version-mismatch-card-opens-updates.md) | Open (2026-11-17): on the Android app's home page, a tap on "Version mismatch" searches for the mod server again; it should open the settings at the Updates row |
+| [The mod cards ignore taps while the library scrolls](mod-cards-ignore-taps-while-scrolling.md) | Open (2026-11-17): in the Android app's library a tap on a card does nothing while the list still scrolls; to check whether that is Android's own "first tap stops the fling" |
 | [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Open (to research, 2026-11-16): a modder's loading screen only showed once the game's custom loading screen setting was on, which takes the pictures from elsewhere |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship; the list is published by hand after a game update |
-| [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Two of three done (2026-10-13): the "i" button has a larger tap area, the game file paths on the details page can be selected (and wrap, no longer shortened); the status chip's animation is put off |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
 | [The structure of a release](release-structure.md) | Open: the release tool is built (2026-11-16: `Scripts/publish-release.cs`, `DesktopApp`, `Api`, `MobileApp` and `ApiData` under one directory, optionally zipped) and the release key is created, the release is standalone with two launchers at the top, and the whole release was tested; the GitHub release is not |
 | [Restart the mod server from another machine](restart-mod-server-remotely.md) | Deferred: waits for auth between devices; the Windows tray can restart its own mod server (2026-11-15) |
@@ -23,7 +24,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
-| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; a first try for the mod cards' status chip was taken out again (2026-10-13): not seen, slower opening, no good trigger. Animations are tweens from a view's code-behind, not behaviours in XAML |
+| [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; the mod cards' status chip fades in since 2026-11-17, when the library's check reaches its mod (a first try in 2026-10 that scaled it in was taken out again). Other elements open. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
@@ -38,6 +39,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Done (2026-11-17): the "i" button has a larger tap area (2026-10-13), the game file paths on the details page can be selected (2026-10-13), and the status chips fade in as the library's check reaches each mod |
 | [Enter values in place instead of in a pop-up](inline-value-entry-instead-of-prompts.md) | Done (2026-11-16): the disk threshold and both apps' mod server address slide a field open in their row, with a warning line instead of a pop-up |
 | [Show the fetchable resources in maintenance](fetchable-resources-in-maintenance.md) | Done (2026-11-16): maintenance shows each list's version and last fetch, with a "Fetch now" button |
 | [Configurable thresholds for a disk that is almost full](configurable-disk-almost-full-thresholds.md) | Done (2026-11-16): the disk is almost full below a size the user sets in library maintenance (5 GB by default); the share of the disk is dropped |

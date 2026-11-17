@@ -27,6 +27,9 @@ public sealed class ModInstaller
 {
     private static readonly TimeSpan ExclusiveEnterTimeout = TimeSpan.FromSeconds(5);
 
+    // Each mod's check reads its game files and hashes them; half the processors leaves the other half for the library, which stays open and scrolls meanwhile.
+    private static readonly int ModsCheckedAtOnce = Math.Max(1, Environment.ProcessorCount / 2);
+
     private readonly IAzurLaneFileReader _fileReader;
     private readonly IAzurLaneFileWriter _fileWriter;
     private readonly ModCatalogStore _modCatalogStore;
@@ -181,6 +184,7 @@ public sealed class ModInstaller
     ///  for example) becomes "broken install".
     /// Every mod's chip hides together at the start (see <see cref="ModInstallActivity.Checking"/>), including a mod that is not installed and so has nothing to check,
     ///  and each one comes back as soon as its own turn is done.
+    /// Several mods are checked at once, as many as half the processors.
     /// Does nothing while Azur Lane is not installed: there are no game files to compare against.
     /// When the game's files cannot be reached, the check stops quietly and says so in its result; it never asks for Shizuku itself.
     /// </summary>
@@ -204,33 +208,34 @@ public sealed class ModInstaller
 
         Dictionary<Guid, ProgressStep> steps = checkedModQuery.ToDictionary(mod => mod.Id, mod => operation.AddStep(mod.Id));
 
+        // When the game's files become unreachable, Parallel.ForEachAsync starts no further mods and passes the exception on once the running ones stopped.
+        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = ModsCheckedAtOnce, CancellationToken = cancellationToken };
         try
         {
-            foreach (Mod mod in mods)
-            {
-                ProgressStep? step = steps.GetValueOrDefault(mod.Id);
-                step?.Start();
-
-                try
-                {
-                    await CheckOneAsync(mod, cancellationToken);
-                }
-                catch (AzurLaneFileAccessUnavailableException)
-                {
-                    return InstalledModsCheckResult.GameFilesUnreachable;
-                }
-
-                step?.Finish();
-                Report(mod.Id);
-            }
+            await Parallel.ForEachAsync(mods, options, CheckAndReportAsync);
 
             return InstalledModsCheckResult.Checked;
+        }
+        catch (AzurLaneFileAccessUnavailableException)
+        {
+            return InstalledModsCheckResult.GameFilesUnreachable;
         }
         finally
         {
             // A mod not reached because the game's files became unreachable partway still gets its chip back.
             foreach (Mod mod in mods)
                 Report(mod.Id);
+        }
+
+        async ValueTask CheckAndReportAsync(Mod mod, CancellationToken modCancellationToken)
+        {
+            ProgressStep? step = steps.GetValueOrDefault(mod.Id);
+            step?.Start();
+
+            await CheckOneAsync(mod, modCancellationToken);
+
+            step?.Finish();
+            Report(mod.Id);
         }
     }
 
