@@ -274,15 +274,14 @@ public sealed class ImportViewModel : ViewModelBase
             // The plan depends on the game's ships and characters: they are read again first when the mod server holds another version, and there is no import before
             //  it has sent the ships.
             await _fetchableResourceVersionService.CheckAsync();
-            ShipAndCharacterIndex index = _shipAndCharacterService.Index;
-            if (index.Ships.Ships.Count == 0)
+            if (_shipAndCharacterService.Index.Ships.Ships.Count == 0)
             {
                 Problem = DisplayableText.Import.NoShipList;
                 return;
             }
 
             Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, index, progress, readingCancellation.Token));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(paths, progress, readingCancellation.Token));
             // A Cancel that came just as the reading ended drops its plan too.
             readingCancellation.Token.ThrowIfCancellationRequested();
 

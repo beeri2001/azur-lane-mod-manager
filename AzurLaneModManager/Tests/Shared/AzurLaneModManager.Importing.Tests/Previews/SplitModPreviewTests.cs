@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Previews;
@@ -27,7 +28,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway 1_p.png", size: 50)
             .Image($"{DumpDirectory}/Vicksburg Dazzling Diva of the Raceway 2.png", size: 250);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -66,7 +67,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/Vicksburg.png", size: 300)
             .Image($"{DumpDirectory}/VicksburgRacing.png", size: 400);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -87,7 +88,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/weikesibao.png", size: 300)
             .Image($"{DumpDirectory}/weikesibao_2.png", size: 400);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -109,7 +110,7 @@ public sealed class SplitModPreviewTests
             .Image($"{DumpDirectory}/weikesibao_2.png", size: 500)
             .Image($"{DumpDirectory}/Vicksburg Default.png", size: 300);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [

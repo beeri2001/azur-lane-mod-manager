@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Layouts;
@@ -19,7 +20,7 @@ public sealed class ModPackTests
             .Bundle("Cheshire Party/painting/chaijun_3")
             .EmptyDirectory("Empty");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -66,7 +67,7 @@ public sealed class ModPackTests
             .Bundle("Jan 2026/Shipgirls/Cheshire Party/painting/chaijun_3")
             .Text("Jan 2026/Read me.txt");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -104,7 +105,7 @@ public sealed class ModPackTests
             .Bundle("Small Files/2026-09-24/login", "loadingbg/login")
             .Bundle("Small Files/2026-09-27/login_260924", "loadingbg/login_260924");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [

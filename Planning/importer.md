@@ -226,7 +226,9 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
 all models are under `Models/`, in a subdirectory named after the part that uses them (user, 2026-10-04: models mixed
 in with the functionality make it hard to read what each part does):
 
-- `Planning/`: `ImportPlanner`, the entry point.
+- `Planning/`: `ImportPlanner`, the entry point. An app gets it, and the parts it plans with, from dependency
+  injection: `AddImporting()` (in the project's root) registers them; the app registers the ships and characters
+  (`ShipAndCharacterService`).
 - `Scanning/`: `DirectoryScanner`, the one walk over the disk, and `ScannedBundleReader`, which reads every bundle it
   found (through `UnityBundleIdentityReader` of the Bundles project).
 - `Recognizers/`: one class per layout behind `IDirectoryRecognizer`, tried in order on each directory.
@@ -419,8 +421,8 @@ only need the right extension and a size), and the plan it must give. They are m
   `ImportIssueReason.NonPrimaryPreview` for it, but whether that is right (or whether it should, for example, be offered
   as an alternative preview) is still open.
 - **Only with the ship list** (user, 2026-11-06): the plan depends on the game's ships (which bundles form one skin,
-  each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `ArgumentException` for a
-  `ShipAndCharacterIndex` without ships. Without the characters (since 2026-11-15) it still plans: their paintings are
+  each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `InvalidOperationException`
+  while the app's `ShipAndCharacterService` knows no ships. Without the characters (since 2026-11-15) it still plans: their paintings are
   then those of characters it does not know, which wait for a check. The desktop import and "Import again" refuse with a message while the ship and skin lists are
   not there, and so does the prototyping app's `import` command; see
   [import-needs-the-ship-list.md](Backlog/import-needs-the-ship-list.md).

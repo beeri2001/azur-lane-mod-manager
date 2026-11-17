@@ -4,7 +4,7 @@ using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Tests.Support;
 using AzurLaneModManager.Tests.Support.Bundles;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.DesktopApp.ModUpload.Tests;
 
@@ -53,7 +53,7 @@ public sealed class UploadSizeReaderTests
 
     private static IReadOnlyList<ReviewedMod> PlanMods(string root)
     {
-        ImportPlan plan = new ImportPlanner().Plan(root, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(root, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

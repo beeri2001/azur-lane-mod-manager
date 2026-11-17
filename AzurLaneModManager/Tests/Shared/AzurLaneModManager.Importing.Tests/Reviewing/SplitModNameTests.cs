@@ -3,7 +3,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Ships.Skins;
 using AzurLaneModManager.Ships;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Reviewing;
 
@@ -72,7 +72,7 @@ public sealed class SplitModNameTests
             .Bundle("Dump/painting/gaoxiong_2_tex")
             .Bundle("Dump/loadingbg/gaoxiong_2_bg");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(Ships), null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create(Ships).Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Takao - School Romanza?", "gaoxiong_2_bg"], plan.Mods.Select(mod => mod.ModDraft.Name).OrderBy(name => name, StringComparer.Ordinal));
     }
@@ -84,7 +84,7 @@ public sealed class SplitModNameTests
             .Bundle("painting/gaoxiong_2_tex")
             .Bundle("painting -New1/gaoxiong_h_tex");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(Ships), null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create(Ships).Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(["Takao - School Romanza?", "Takao - White Oath"], plan.Mods.Select(mod => mod.ModDraft.Name).Order());
     }
@@ -97,7 +97,7 @@ public sealed class SplitModNameTests
             .Bundle($"Dump/painting/{bundleName}")
             .Bundle($"Dump/painting/{otherSkin}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.WithShips(Ships), null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create(Ships).Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         return plan.Mods.Select(mod => mod.ModDraft.Name).ToList();
     }

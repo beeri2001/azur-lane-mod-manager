@@ -1,6 +1,5 @@
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Recognizers;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -11,5 +10,5 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// </summary>
 internal interface IDirectoryRecognizer
 {
-    void Recognize(DirectoryClaim directory, ShipAndCharacterIndex index, ImportPlanBuilder plan);
+    void Recognize(DirectoryClaim directory, ImportPlanBuilder plan);
 }

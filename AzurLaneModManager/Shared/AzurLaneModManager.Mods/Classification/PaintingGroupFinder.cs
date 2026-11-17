@@ -21,36 +21,28 @@ public sealed partial class PaintingGroupFinder
     private const string StoryVersionPrefix = "npc";
 
     private readonly BundleNameParser _bundleNameParser;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    public PaintingGroupFinder(BundleNameParser bundleNameParser)
+    public PaintingGroupFinder(BundleNameParser bundleNameParser, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleNameParser = bundleNameParser;
+        _shipAndCharacterService = shipAndCharacterService;
     }
 
     /// <summary>
-    /// The group of the bundle <paramref name="bundleName"/>; its base name, without a ship or character, when <paramref name="index"/> knows no ships.
+    /// The group of the bundle <paramref name="bundleName"/>; its base name, without a ship or character, when the app knows no ships.
     /// </summary>
-    public PaintingGroup Find(string bundleName, ShipAndCharacterIndex index)
-    {
-        string baseName = _bundleNameParser.GetBaseName(bundleName);
-        if (index.Ships.Ships.Count == 0)
-            return new PaintingGroup(baseName, null, null);
-
-        string? storyVersionOf = baseName.StartsWith(StoryVersionPrefix, StringComparison.OrdinalIgnoreCase) ? baseName[StoryVersionPrefix.Length..] : null;
-
-        return FindSkin(baseName, index.Ships)
-            ?? (storyVersionOf is null ? null : FindSkin(storyVersionOf, index.Ships))
-            ?? FindCharacterPainting(baseName, index.Characters)
-            ?? (storyVersionOf is null ? null : FindCharacterPainting(storyVersionOf, index.Characters))
-            ?? new PaintingGroup(TrailingNumberPattern().Replace(baseName, string.Empty), null, null);
-    }
+    public PaintingGroup Find(string bundleName) =>
+        Find(bundleName, _shipAndCharacterService.Index);
 
     /// <summary>
-    /// The groups of the bundles <paramref name="bundleNames"/>, found together (<see cref="Find"/>), by bundle name: a bundle that neither a ship nor a known
+    /// The groups of the bundles <paramref name="bundleNames"/>, found together (<see cref="Find(string)"/>), by bundle name: a bundle that neither a ship nor a known
     ///  character has, next to exactly one skin whose key starts with the same word, is that skin's ("mengmeng_pt" next to "mengmeng_tolove").
     /// </summary>
-    public IReadOnlyDictionary<string, PaintingGroup> FindGroups(IEnumerable<string> bundleNames, ShipAndCharacterIndex index)
+    public IReadOnlyDictionary<string, PaintingGroup> FindGroups(IEnumerable<string> bundleNames)
     {
+        // One index for all the bundles, so a change of the ships halfway does not split them over two versions.
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
         IEnumerable<string> bundleNameQuery = bundleNames.Distinct(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, PaintingGroup> groups = bundleNameQuery.ToDictionary(bundleName => bundleName, bundleName => Find(bundleName, index), StringComparer.OrdinalIgnoreCase);
 
@@ -76,6 +68,21 @@ public sealed partial class PaintingGroupFinder
         }
 
         return groups;
+    }
+
+    private PaintingGroup Find(string bundleName, ShipAndCharacterIndex index)
+    {
+        string baseName = _bundleNameParser.GetBaseName(bundleName);
+        if (index.Ships.Ships.Count == 0)
+            return new PaintingGroup(baseName, null, null);
+
+        string? storyVersionOf = baseName.StartsWith(StoryVersionPrefix, StringComparison.OrdinalIgnoreCase) ? baseName[StoryVersionPrefix.Length..] : null;
+
+        return FindSkin(baseName, index.Ships)
+            ?? (storyVersionOf is null ? null : FindSkin(storyVersionOf, index.Ships))
+            ?? FindCharacterPainting(baseName, index.Characters)
+            ?? (storyVersionOf is null ? null : FindCharacterPainting(storyVersionOf, index.Characters))
+            ?? new PaintingGroup(TrailingNumberPattern().Replace(baseName, string.Empty), null, null);
     }
 
     // The longest painting key the base name is or starts with, followed by "_"; null when there is none.

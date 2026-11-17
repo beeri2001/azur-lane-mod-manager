@@ -35,7 +35,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly ModCatalogClient _modCatalogClient;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModSearch _modSearch;
-    private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly INavigationService _navigationService;
@@ -191,7 +190,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         CardImageCache cardImageCache,
         DesktopApiDiscovery discovery,
         ModSearch modSearch,
-        ShipAndCharacterService shipAndCharacterService,
         ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
         INavigationService navigationService,
@@ -209,7 +207,6 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _cardImageCache = cardImageCache;
         _discovery = discovery;
         _modSearch = modSearch;
-        _shipAndCharacterService = shipAndCharacterService;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
         _navigationService = navigationService;
@@ -403,9 +400,9 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private ModCard ShowMod(Mod mod, Dictionary<Guid, ModCard> cardsById, DiscoveredApi api)
     {
         if (cardsById.TryGetValue(mod.Id, out ModCard? card))
-            card.Update(mod, _shipAndCharacterService.Index);
+            card.Update(mod);
         else
-            card = new ModCard(mod, _shipAndCharacterService.Index, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
+            card = new ModCard(mod, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
 
         ShowPreview(card, api);
         return card;
@@ -472,7 +469,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ModCard card in _allCards)
-            card.Update(card.Mod, change.Index);
+            card.Update(card.Mod);
 
         ApplyFilters();
     }

@@ -18,13 +18,14 @@ public sealed class BundlePreviewCreator
     private readonly UnityPaintingReader _paintingReader;
     private readonly UnityPaintingComposer _composer;
     private readonly UnityTextureReader _textureReader;
-    private readonly BundleNameParser _bundleNameParser = new BundleNameParser();
+    private readonly BundleNameParser _bundleNameParser;
 
-    public BundlePreviewCreator(UnityPaintingReader paintingReader, UnityPaintingComposer composer, UnityTextureReader textureReader)
+    public BundlePreviewCreator(UnityPaintingReader paintingReader, UnityPaintingComposer composer, UnityTextureReader textureReader, BundleNameParser bundleNameParser)
     {
         _paintingReader = paintingReader;
         _composer = composer;
         _textureReader = textureReader;
+        _bundleNameParser = bundleNameParser;
     }
 
     /// <summary>

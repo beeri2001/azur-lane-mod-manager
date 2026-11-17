@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Layouts;
@@ -17,7 +18,7 @@ public sealed class PerGameDirectoryModPackTests
     {
         using DirectoryTreeBuilder tree = BuildSkins("Amagi Pack", "tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
@@ -37,7 +38,7 @@ public sealed class PerGameDirectoryModPackTests
     {
         using DirectoryTreeBuilder tree = BuildSkins("Pack", "tiancheng_cv_2", "shi_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -53,7 +54,7 @@ public sealed class PerGameDirectoryModPackTests
         using DirectoryTreeBuilder tree = BuildSkins(".", "tiancheng_cv_2", "shi_2")
             .Bundle("Belfast Maid/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [

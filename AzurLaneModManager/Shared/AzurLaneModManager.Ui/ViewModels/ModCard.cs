@@ -1,7 +1,6 @@
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.Ui.ViewModels;
@@ -135,21 +134,20 @@ public sealed class ModCard : ObservableObject
         set => SetProperty(ref _isSelected, value);
     }
 
-    public ModCard(Mod mod, ShipAndCharacterIndex index, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer)
+    public ModCard(Mod mod, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer)
     {
         Mod = mod;
         _modSearch = modSearch;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
 
-        Update(mod, index);
+        Update(mod);
     }
 
     /// <summary>
-    /// Show the mod as it is now (the same mod, read again), with its ships' names as <paramref name="index"/> has them; also when only the ships or characters
-    ///  changed.
+    /// Show the mod as it is now (the same mod, read again), with its ships' names as the app knows them; also when only the ships or characters changed.
     /// </summary>
-    public void Update(Mod mod, ShipAndCharacterIndex index)
+    public void Update(Mod mod)
     {
         Mod = mod;
         Name = mod.Name;
@@ -158,9 +156,9 @@ public sealed class ModCard : ObservableObject
         Initial = mod.Name.Length > 0 ? mod.Name[..1].ToUpperInvariant() : DisplayableText.Mod.UnknownInitial;
         // Until the mod has a preview image the card shows a coloured placeholder; the colour follows from the name, so a mod always gets the same one.
         PlaceholderColor = AppColors.PlaceholderFor(mod.Name);
-        Subtitle = DescribeMod(mod, index);
+        Subtitle = DescribeMod(mod);
         SubTypeTint = AppColors.SubTypeTintFor(mod.SubCategory);
-        SearchText = _modSearch.BuildSearchText(mod, index);
+        SearchText = _modSearch.BuildSearchText(mod);
     }
 
     /// <summary>
@@ -169,10 +167,10 @@ public sealed class ModCard : ObservableObject
     public void ShowPreview(ImageSource? preview) =>
         Preview = preview;
 
-    private string DescribeMod(Mod mod, ShipAndCharacterIndex index)
+    private string DescribeMod(Mod mod)
     {
         string kind = string.IsNullOrEmpty(mod.SubCategory) ? _categoryNamer.NameCategory(mod.Category) : _categoryNamer.NameSubCategory(mod.SubCategory);
-        string subject = mod.ShipOrCharacterIds.Count == 0 ? kind : DisplayableText.Mod.Subject(_shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds, index), kind);
+        string subject = mod.ShipOrCharacterIds.Count == 0 ? kind : DisplayableText.Mod.Subject(_shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds), kind);
 
         return DisplayableText.Mod.CardSubtitle(subject, DisplayableText.Mod.FileCount(mod.Files.Count));
     }

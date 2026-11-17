@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Bundles;
@@ -46,7 +47,7 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [
@@ -67,7 +68,7 @@ public sealed class BundleNameTests
             .Bundle($"{DumpDirectory}/painting/{OtherBundle}")
             .Bundle($"{DumpDirectory}/painting/{SecondBundle}");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod[] expectedMods =
         [

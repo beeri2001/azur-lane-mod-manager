@@ -26,7 +26,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
-    private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly AsyncRelayCommand _toggleInstallCommand;
@@ -182,11 +181,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipAndCharacterService shipAndCharacterService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
-        _shipAndCharacterService = shipAndCharacterService;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
 
@@ -215,7 +213,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ShowProblem(problem);
         ShowInstallButton();
 
-        ShowSummary(mod, _shipAndCharacterService.Index);
+        ShowSummary(mod);
         HasDescription = !string.IsNullOrWhiteSpace(mod.Description);
         Description = HasDescription ? mod.Description : DisplayableText.ModDetails.NoDescription;
         Authors = mod.Authors.Count == 0 ? DisplayableText.ModDetails.UnknownAuthors : string.Join(", ", mod.Authors);
@@ -228,10 +226,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
         IsFileListOpen = false;
     }
 
-    private void ShowSummary(Mod mod, ShipAndCharacterIndex index)
+    private void ShowSummary(Mod mod)
     {
         string kind = _categoryNamer.NameKind(mod.Category, mod.SubCategory);
-        string shipNames = _shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds, index);
+        string shipNames = _shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds);
         Summary = DisplayableText.ModDetails.Summary(shipNames, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
 
@@ -239,7 +237,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         if (_item is not null)
-            ShowSummary(_item.Mod, change.Index);
+            ShowSummary(_item.Mod);
     }
 
     // The card changes when the mod was installed or uninstalled, also from elsewhere: the button follows it.

@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Layouts;
@@ -29,7 +30,7 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan, [AmagiMod], []);
     }
@@ -40,7 +41,7 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle($"{AmagiDirectory}/live2d/tiancheng_cv_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(AmagiDirectory), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.GetFullPath(AmagiDirectory), null, TestContext.Current.CancellationToken);
 
         ImportPlanAssert.Matches(tree, plan, [AmagiMod], []);
     }
@@ -58,7 +59,7 @@ public sealed class SingleModTests
             .Image("Littorio Office Lady/lituoliao_5_rw-pic.png", 500)
             .Image("Littorio Office Lady/00426-6355932.png", 100);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
@@ -91,7 +92,7 @@ public sealed class SingleModTests
             .Image("Belfast Maid/artwork.png", 900)
             .Image("Belfast Maid/p.png", 200);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
@@ -115,7 +116,7 @@ public sealed class SingleModTests
             .Bundle("Taihou Wedding/painting/dafeng_4")
             .Bundle("Taihou Wedding/spinepainting/dafeng_4");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
@@ -141,7 +142,7 @@ public sealed class SingleModTests
             .Bundle("Taihou Wedding/live2d/dafeng_4")
             .Bundle("Taihou Wedding/spinepainting/dafeng_4");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
@@ -166,7 +167,7 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Belfast Maid [live2d] [dynamic]/painting/beierfasite_2");
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {
@@ -191,7 +192,7 @@ public sealed class SingleModTests
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle(bundleName, gamePath);
 
-        ImportPlan plan = new ImportPlanner().Plan(tree.GetFullPath(bundleName), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(tree.GetFullPath(bundleName), null, TestContext.Current.CancellationToken);
 
         ExpectedMod expectedMod = new ExpectedMod
         {

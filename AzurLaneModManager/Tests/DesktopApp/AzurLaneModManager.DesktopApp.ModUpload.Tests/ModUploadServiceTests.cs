@@ -15,6 +15,7 @@ using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support.Bundles;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;
 
@@ -496,7 +497,7 @@ public sealed class ModUploadServiceTests
 
     private static IReadOnlyList<ReviewedMod> PlanMods(string root)
     {
-        ImportPlan plan = new ImportPlanner().Plan(root, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        ImportPlan plan = TestImportPlanner.Create().Plan(root, null, TestContext.Current.CancellationToken);
 
         IEnumerable<ReviewedMod> query =
             from proposedMod in plan.Mods

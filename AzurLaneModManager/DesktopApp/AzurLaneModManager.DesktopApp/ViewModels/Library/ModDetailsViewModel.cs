@@ -98,7 +98,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly PathPicker _pathPicker;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
     private readonly ModSearch _modSearch;
-    private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
     private readonly IErrorReporter _errorReporter;
@@ -404,7 +403,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         PathPicker pathPicker,
         SkinAnimationClassifier skinAnimationClassifier,
         ModSearch modSearch,
-        ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
         ModShipOrCharacterChooser shipOrCharacterChooser,
         ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
@@ -427,7 +425,6 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _pathPicker = pathPicker;
         _skinAnimationClassifier = skinAnimationClassifier;
         _modSearch = modSearch;
-        _shipAndCharacterService = shipAndCharacterService;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
         _errorReporter = errorReporter;
@@ -446,7 +443,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         ChooseUnusedFilesCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.ChooseUnusedFilesToAdd, ChooseUnusedFilesAsync);
         RemoveUnusedFileCommand = CreateCommand<UnusedFileRow>(DisplayableText.Actions.ModDetails.RemoveUnusedFile, RemoveUnusedFile);
         OpenModDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.OpenModDirectory, OpenModDirectoryAsync);
-        ShipsAndCharacters = new ShipOrCharacterPicker(shipOrCharacterChooser, shipOrCharacterNameFormatter, shipAndCharacterService.Index, errorReporter);
+        ShipsAndCharacters = new ShipOrCharacterPicker(shipOrCharacterChooser, shipOrCharacterNameFormatter, errorReporter);
         ShipsAndCharacters.Changed += OnShipsOrCharactersChosen;
         Preview.Changed += OnPreviewChanged;
 
@@ -519,7 +516,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (!IsStillEditing(details))
             return;
 
-        if (_fileAdder.AddFiles(details, readings, _shipAndCharacterService.Index))
+        if (_fileAdder.AddFiles(details, readings))
             ShipsAndCharacters.Show(details.ShipOrCharacterIds, details.Category);
 
         ShowKind();
@@ -560,7 +557,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowSummary(Mod mod)
     {
         string kind = _categoryNamer.NameKind(mod.Category, mod.SubCategory);
-        string ships = _shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds, _shipAndCharacterService.Index);
+        string ships = _shipOrCharacterNameFormatter.FormatNames(mod.ShipOrCharacterIds);
         Summary = DisplayableText.ModDetails.Summary(ships, kind, DisplayableText.Mod.FileCount(mod.Files.Count));
     }
 
@@ -634,7 +631,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null || edited.Mod.Id != _details.Mod.Id || _isSaving || HasChanges)
             return;
 
-        Card?.Update(edited.Mod, _shipAndCharacterService.Index);
+        Card?.Update(edited.Mod);
         ShowMod(edited.Mod);
     }
 
@@ -645,9 +642,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (_details is null)
             return;
 
-        Card?.Update(Card.Mod, change.Index);
+        Card?.Update(Card.Mod);
         ShowSummary(_details.Mod);
-        ShipsAndCharacters.ShowShipsAndCharacters(change.Index);
+        ShipsAndCharacters.ShowShipsAndCharacters();
     }
 
     private void OnShipsOrCharactersChosen(object? sender, EventArgs eventArgs) =>
@@ -763,7 +760,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         }
 
         // The library updates its card when it reads the catalog again, but not the card of a copy saved from this page.
-        Card?.Update(result.EditedMod, _shipAndCharacterService.Index);
+        Card?.Update(result.EditedMod);
         ShowMod(result.EditedMod);
     }
 
@@ -772,7 +769,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private void ShowCopy(Mod copy)
     {
         CancellationToken cancellationToken = StartShowing();
-        Card = new ModCard(copy, _shipAndCharacterService.Index, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
+        Card = new ModCard(copy, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
         ShowMod(copy);
         ReadTakenNames(copy.Id, cancellationToken);
         ReadWhetherModDirectoryIsOnThisPc(copy.Id, cancellationToken);

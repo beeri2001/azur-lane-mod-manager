@@ -14,7 +14,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [The mod server card opens the updates on "Version mismatch"](version-mismatch-card-opens-updates.md) | Open (2026-11-17): on the Android app's home page, a tap on "Version mismatch" searches for the mod server again; it should open the settings at the Updates row |
 | [The mod cards ignore taps while the library scrolls](mod-cards-ignore-taps-while-scrolling.md) | Open (2026-11-17): in the Android app's library a tap on a card does nothing while the list still scrolls; to check whether that is Android's own "first tap stops the fling" |
 | [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Open (to research, 2026-11-16): a modder's loading screen only showed once the game's custom loading screen setting was on, which takes the pictures from elsewhere |
-| [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Open (design, not for now): the index is a parameter of every method, often only handed on |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship; the list is published by hand after a game update |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
@@ -39,6 +38,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Done (2026-11-17): the parts read the ships and characters from the injected service, and the importer's parts come from dependency injection (`AddImporting`) |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Done (2026-11-17): the "i" button has a larger tap area (2026-10-13), the game file paths on the details page can be selected (2026-10-13), and the status chips fade in as the library's check reaches each mod |
 | [Enter values in place instead of in a pop-up](inline-value-entry-instead-of-prompts.md) | Done (2026-11-16): the disk threshold and both apps' mod server address slide a field open in their row, with a warning line instead of a pop-up |
 | [Show the fetchable resources in maintenance](fetchable-resources-in-maintenance.md) | Done (2026-11-16): maintenance shows each list's version and last fetch, with a "Fetch now" button |

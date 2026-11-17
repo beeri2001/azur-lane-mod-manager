@@ -6,7 +6,6 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mvvm;
-using AzurLaneModManager.ShipsAndCharacters;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
 
@@ -270,7 +269,7 @@ public sealed class ReviewedModItem : ObservableObject
     /// <paramref name="leftOutFileKeepers"/> holds, for each of the mod's files that cannot be among its game files and that a mod keeps as an unused file, that mod:
     ///  this one, or the one that keeps the name of the directory it was split from.
     /// </summary>
-    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ShipAndCharacterIndex index, ModShipOrCharacterChooser shipOrCharacterChooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
+    public ReviewedModItem(ReviewedMod mod, IReadOnlyList<LeftOutItem> unusedFiles, IReadOnlyList<LeftOutItem> leftOutFiles, IReadOnlyList<ReviewedMod> leftOutFileKeepers, ModShipOrCharacterChooser shipOrCharacterChooser, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IErrorReporter errorReporter, string? lastFailure)
     {
         Mod = mod;
         UnusedFiles = unusedFiles;
@@ -279,16 +278,16 @@ public sealed class ReviewedModItem : ObservableObject
         _categoryNamer = categoryNamer;
         LastFailure = lastFailure;
 
-        ShipsAndCharacters = new ShipOrCharacterPicker(shipOrCharacterChooser, shipOrCharacterNameFormatter, index, errorReporter);
+        ShipsAndCharacters = new ShipOrCharacterPicker(shipOrCharacterChooser, shipOrCharacterNameFormatter, errorReporter);
         ShipsAndCharacters.Show(mod.Draft.ShipOrCharacterIds, mod.Draft.Category);
         ShipsAndCharacters.Changed += OnShipsOrCharactersChosen;
     }
 
     /// <summary>
-    /// Name the mod's ships as <paramref name="index"/> has them, and search in its ships from now on.
+    /// Name the mod's ships, and show the choices, as the app knows them now.
     /// </summary>
-    public void ShowShipsAndCharacters(ShipAndCharacterIndex index) =>
-        ShipsAndCharacters.ShowShipsAndCharacters(index);
+    public void ShowShipsAndCharacters() =>
+        ShipsAndCharacters.ShowShipsAndCharacters();
 
     /// <summary>
     /// Give the mod the preview created from its bundles at <paramref name="path"/>

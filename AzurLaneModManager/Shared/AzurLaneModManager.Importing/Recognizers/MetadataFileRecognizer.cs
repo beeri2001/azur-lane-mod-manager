@@ -41,7 +41,7 @@ internal sealed class MetadataFileRecognizer
     private readonly ModMetadataFileReader _metadataFileReader;
     private readonly ModDirectoryLayout _modDirectoryLayout;
 
-    internal MetadataFileRecognizer(ModMetadataFileReader metadataFileReader, ModDirectoryLayout modDirectoryLayout)
+    public MetadataFileRecognizer(ModMetadataFileReader metadataFileReader, ModDirectoryLayout modDirectoryLayout)
     {
         _metadataFileReader = metadataFileReader;
         _modDirectoryLayout = modDirectoryLayout;

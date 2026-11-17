@@ -10,6 +10,13 @@ namespace AzurLaneModManager.Mods.Classification;
 /// </summary>
 public sealed class ModShipOrCharacterChooser
 {
+    private readonly ShipAndCharacterService _shipAndCharacterService;
+
+    public ModShipOrCharacterChooser(ShipAndCharacterService shipAndCharacterService)
+    {
+        _shipAndCharacterService = shipAndCharacterService;
+    }
+
     /// <summary>
     /// Whether a mod of <paramref name="category"/> has one ship or character only, which a choice replaces: a skin or a character painting.
     /// </summary>
@@ -29,16 +36,17 @@ public sealed class ModShipOrCharacterChooser
     }
 
     /// <summary>
-    /// The ids of at most <paramref name="count"/> of the ships and characters <paramref name="index"/> finds for <paramref name="text"/>
+    /// The ids of at most <paramref name="count"/> of the app's ships and characters that the search finds for <paramref name="text"/>
     ///  (<see cref="ShipAndCharacterIndex.Search"/>), in its order, without the ids <paramref name="chosenIds"/>, and without characters for a skin; none before
     ///  anything is typed.
     /// </summary>
-    public IReadOnlyList<int> FindChoices(ShipAndCharacterIndex index, string text, IReadOnlyCollection<int> chosenIds, string category, int count)
+    public IReadOnlyList<int> FindChoices(string text, IReadOnlyCollection<int> chosenIds, string category, int count)
     {
         if (string.IsNullOrWhiteSpace(text))
             return [];
 
         bool shipsOnly = category == ModConstants.Categories.Skin;
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
 
         IEnumerable<int> query =
             from id in index.Search(text)

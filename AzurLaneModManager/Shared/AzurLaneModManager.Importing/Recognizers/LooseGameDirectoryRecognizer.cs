@@ -3,7 +3,6 @@ using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -18,12 +17,12 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
 {
     private readonly BundleGrouper _bundleGrouper;
 
-    internal LooseGameDirectoryRecognizer(BundleGrouper bundleGrouper)
+    public LooseGameDirectoryRecognizer(BundleGrouper bundleGrouper)
     {
         _bundleGrouper = bundleGrouper;
     }
 
-    public void Recognize(DirectoryClaim directory, ShipAndCharacterIndex index, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
     {
         IEnumerable<(ScannedDirectory GameDirectory, string GameDirectoryName)> gameDirectoryQuery =
             from subdirectory in directory.UnclaimedDirectories
@@ -62,10 +61,10 @@ internal sealed class LooseGameDirectoryRecognizer : IDirectoryRecognizer
             from innerDirectory in gameDirectory.GameDirectory.EnumerateInnerDirectoriesWithoutBundles()
             select innerDirectory;
 
-        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery, index);
+        List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(bundleQuery);
 
         foreach (IGrouping<string, ProposedFile> skin in skins)
-            plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin, index), skin, previewImagePath: null, directory.Directory.Path, ModLayout.LooseGameDirectory));
+            plan.AddMod(ProposedMod.Factory.CreateSplitMod(_bundleGrouper.GetModName(skin), skin, previewImagePath: null, directory.Directory.Path, ModLayout.LooseGameDirectory));
 
         foreach (ScannedFile otherFile in otherFileQuery)
             plan.AddFileIssue(otherFile, isInGameDirectory: true);

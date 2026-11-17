@@ -1,6 +1,7 @@
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Tests.Layouts;
@@ -144,16 +145,16 @@ public sealed class SeveralPathsTests
     [Fact]
     public void NoPathsThrow()
     {
-        ImportPlanner planner = new ImportPlanner();
+        ImportPlanner planner = TestImportPlanner.Create();
 
         Assert.Throws<ArgumentException>(PlanNothing);
 
         void PlanNothing() =>
-            planner.Plan([], TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+            planner.Plan([], null, TestContext.Current.CancellationToken);
     }
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree, params string[] relativePaths) =>
-        new ImportPlanner().Plan(relativePaths.Select(tree.GetFullPath).ToList(), TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(relativePaths.Select(tree.GetFullPath).ToList(), null, TestContext.Current.CancellationToken);
 
     // Each mod's name, layout, files and preview, and each issue, with paths within the tree, so plans of two trees compare.
     private static List<string> Describe(DirectoryTreeBuilder tree, ImportPlan plan)

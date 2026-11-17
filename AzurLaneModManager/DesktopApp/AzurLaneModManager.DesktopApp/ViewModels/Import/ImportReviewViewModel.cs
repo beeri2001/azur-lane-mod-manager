@@ -742,14 +742,13 @@ public sealed class ImportReviewViewModel : ViewModelBase
         {
             // The plan depends on the game's ships and characters, as for the first import.
             await _fetchableResourceVersionService.CheckAsync();
-            ShipAndCharacterIndex index = _shipAndCharacterService.Index;
-            if (index.Ships.Ships.Count == 0)
+            if (_shipAndCharacterService.Index.Ships.Ships.Count == 0)
             {
                 await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipList, DisplayableText.Common.Ok);
                 return;
             }
 
-            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, index, null, cancellationToken));
+            ImportPlan plan = await Task.Run(() => _importPlanner.Plan(directory, null, cancellationToken));
 
             if (!cancellationToken.IsCancellationRequested && await ConfirmReimportAsync(directory, plan) && !cancellationToken.IsCancellationRequested)
                 ReplaceMods(directory, plan);
@@ -849,7 +848,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)
     {
         foreach (ReviewedModItem mod in _mods)
-            mod.ShowShipsAndCharacters(change.Index);
+            mod.ShowShipsAndCharacters();
 
         ApplyFilters();
     }
@@ -894,7 +893,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         IEnumerable<ReviewedModItem> query =
             from mod in _mods
-            where _modFilter.IsShown(mod.Mod, mod.State, _shownStates, searchQuery, _shipAndCharacterService.Index)
+            where _modFilter.IsShown(mod.Mod, mod.State, _shownStates, searchQuery)
             select mod;
 
         List<ReviewedModItem> matches = query.ToList();
@@ -982,7 +981,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
             unusedFiles,
             leftOutFiles,
             files.LeftOutFileKeepers,
-            _shipAndCharacterService.Index,
             _shipOrCharacterChooser,
             _shipOrCharacterNameFormatter,
             _categoryNamer,

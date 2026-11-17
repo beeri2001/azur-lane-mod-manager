@@ -4,7 +4,6 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Edits;
 using AzurLaneModManager.Mods.Previews;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Details;
 
@@ -180,7 +179,7 @@ public sealed class EditedModDetails
     ///  one, stay.
     /// Returns whether a ship was found.
     /// </summary>
-    public bool FindShips(ShipOrCharacterFinder shipFinder, ShipAndCharacterIndex index)
+    public bool FindShips(ShipOrCharacterFinder shipFinder)
     {
         if (Category != ModConstants.Categories.Skin || ShipOrCharacterIds.Count > 0)
             return false;
@@ -190,7 +189,7 @@ public sealed class EditedModDetails
             where file.Problem is null
             select file.FileName;
 
-        ShipOrCharacterIds = shipFinder.FindShipIds(bundleNameQuery, index);
+        ShipOrCharacterIds = shipFinder.FindShipIds(bundleNameQuery);
 
         return ShipOrCharacterIds.Count > 0;
     }

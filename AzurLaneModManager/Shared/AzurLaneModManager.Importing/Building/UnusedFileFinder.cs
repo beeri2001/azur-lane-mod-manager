@@ -20,7 +20,7 @@ internal sealed class UnusedFileFinder
 
     private readonly ModDirectoryLayout _modDirectoryLayout;
 
-    internal UnusedFileFinder(ModDirectoryLayout modDirectoryLayout)
+    public UnusedFileFinder(ModDirectoryLayout modDirectoryLayout)
     {
         _modDirectoryLayout = modDirectoryLayout;
     }

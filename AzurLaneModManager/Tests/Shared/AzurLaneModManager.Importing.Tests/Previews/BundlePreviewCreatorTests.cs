@@ -1,3 +1,4 @@
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
@@ -6,8 +7,8 @@ using AzurLaneModManager.Importing.Models.Previews;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Previews;
 using AzurLaneModManager.Tests.Support.Bundles;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
 using AzurLaneModManager.Tests.Support;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Previews;
 
@@ -24,7 +25,7 @@ public sealed class BundlePreviewCreatorTests
     public BundlePreviewCreatorTests()
     {
         UnityBundleSignatureChecker signatureChecker = new UnityBundleSignatureChecker();
-        _creator = new BundlePreviewCreator(new UnityPaintingReader(signatureChecker), new UnityPaintingComposer(), new UnityTextureReader(signatureChecker));
+        _creator = new BundlePreviewCreator(new UnityPaintingReader(signatureChecker), new UnityPaintingComposer(), new UnityTextureReader(signatureChecker), new BundleNameParser());
     }
 
     [Fact]
@@ -208,7 +209,7 @@ public sealed class BundlePreviewCreatorTests
     }
 
     private static ProposedMod PlanSingleMod(string path) =>
-        Assert.Single(new ImportPlanner().Plan(path, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken).Mods);
+        Assert.Single(TestImportPlanner.Create().Plan(path, null, TestContext.Current.CancellationToken).Mods);
 
     private static (byte Red, byte Green, byte Blue, byte Alpha) At(UnityPicture picture, int x, int y) =>
         new TestPicture(picture.Width, picture.Height, picture.Pixels).At(x, y);

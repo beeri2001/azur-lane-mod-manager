@@ -5,7 +5,7 @@ namespace AzurLaneModManager.Mods.Tests.Classification;
 
 public sealed class ModShipOrCharacterChooserTests
 {
-    private readonly ModShipOrCharacterChooser _chooser = new ModShipOrCharacterChooser();
+    private readonly ModShipOrCharacterChooser _chooser = new ModShipOrCharacterChooser(TestShipsAndCharacters.CreateService());
 
     [Fact]
     public void AShipChosenForASkinReplacesItsShip() =>
@@ -71,5 +71,5 @@ public sealed class ModShipOrCharacterChooserTests
         Assert.Empty(FindChoices(text, [], ModConstants.Categories.LoadingScreen, 10));
 
     private IReadOnlyList<int> FindChoices(string text, IReadOnlyList<int> chosenIds, string category, int count) =>
-        _chooser.FindChoices(TestShipsAndCharacters.Index, text, chosenIds, category, count);
+        _chooser.FindChoices(text, chosenIds, category, count);
 }

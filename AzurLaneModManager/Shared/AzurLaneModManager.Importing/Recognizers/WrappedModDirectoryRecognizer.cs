@@ -4,7 +4,6 @@ using AzurLaneModManager.Importing.Models.Recognizers;
 using AzurLaneModManager.Importing.Models.Scanning;
 using AzurLaneModManager.Importing.Readers;
 using AzurLaneModManager.Importing.Rules;
-using AzurLaneModManager.ShipsAndCharacters;
 
 namespace AzurLaneModManager.Importing.Recognizers;
 
@@ -24,13 +23,13 @@ internal sealed class WrappedModDirectoryRecognizer : IDirectoryRecognizer
     private readonly ModDirectoryReader _modDirectoryReader;
     private readonly BundleGrouper _bundleGrouper;
 
-    internal WrappedModDirectoryRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper)
+    public WrappedModDirectoryRecognizer(ModDirectoryReader modDirectoryReader, BundleGrouper bundleGrouper)
     {
         _modDirectoryReader = modDirectoryReader;
         _bundleGrouper = bundleGrouper;
     }
 
-    public void Recognize(DirectoryClaim directory, ShipAndCharacterIndex index, ImportPlanBuilder plan)
+    public void Recognize(DirectoryClaim directory, ImportPlanBuilder plan)
     {
         ScannedDirectory outerDirectory = directory.Directory;
         if (directory.ModDirectoryShape is not null || !directory.IsUntouched)
@@ -61,7 +60,7 @@ internal sealed class WrappedModDirectoryRecognizer : IDirectoryRecognizer
         HashSet<string?> skinKeys = [];
         foreach (ScannedDirectory bundleDirectory in bundleDirectories)
         {
-            (ModDirectoryShape Shape, string? SkinKey)? skinDirectory = TryReadSkinDirectory(bundleDirectory, index);
+            (ModDirectoryShape Shape, string? SkinKey)? skinDirectory = TryReadSkinDirectory(bundleDirectory);
             if (skinDirectory is null)
                 return;
 
@@ -89,7 +88,7 @@ internal sealed class WrappedModDirectoryRecognizer : IDirectoryRecognizer
 
     // The directory read as a mod directory of the bundles of one skin, with the key of that skin (null when none of its bundles is in a game directory), or null
     //  when it is no such mod directory.
-    private (ModDirectoryShape Shape, string? SkinKey)? TryReadSkinDirectory(ScannedDirectory directory, ShipAndCharacterIndex index)
+    private (ModDirectoryShape Shape, string? SkinKey)? TryReadSkinDirectory(ScannedDirectory directory)
     {
         ModDirectoryShape? shape = ModDirectoryShape.Factory.TryRead(directory);
         if (shape is null || shape.Variants.Count > 0 || shape.Bundles.Count == 0)
@@ -99,7 +98,7 @@ internal sealed class WrappedModDirectoryRecognizer : IDirectoryRecognizer
             return null;
 
         IEnumerable<string> skinKeyQuery =
-            from skin in _bundleGrouper.Group(shape.Bundles, index)
+            from skin in _bundleGrouper.Group(shape.Bundles)
             where skin.Any(file => file.GameDirectory is not null)
             select skin.Key;
 

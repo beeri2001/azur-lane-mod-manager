@@ -24,17 +24,21 @@ internal sealed class SplitModImageMatcher
     private static readonly Regex RestOfImageNamePattern = new Regex($"^({DefaultWord})?[0-9]*p?$", RegexOptions.CultureInvariant);
 
     private readonly BundleGrouper _bundleGrouper;
+    private readonly ShipAndCharacterService _shipAndCharacterService;
 
-    internal SplitModImageMatcher(BundleGrouper bundleGrouper)
+    public SplitModImageMatcher(BundleGrouper bundleGrouper, ShipAndCharacterService shipAndCharacterService)
     {
         _bundleGrouper = bundleGrouper;
+        _shipAndCharacterService = shipAndCharacterService;
     }
 
     /// <summary>
     /// The images in <paramref name="directory"/> of each split mod that has any, by the mod's key; <paramref name="namesByKey"/> holds the split mods' names.
     /// </summary>
-    internal IReadOnlyDictionary<string, List<ScannedFile>> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey, ShipAndCharacterIndex index)
+    internal IReadOnlyDictionary<string, List<ScannedFile>> Match(ScannedDirectory directory, IReadOnlyDictionary<string, string> namesByKey)
     {
+        ShipAndCharacterIndex index = _shipAndCharacterService.Index;
+
         // The keys of the split mods by their compared names: a split mod goes by its name and by its key.
         IEnumerable<IGrouping<string, string>> splitModQuery =
             from splitMod in namesByKey
@@ -58,7 +62,7 @@ internal sealed class SplitModImageMatcher
         IEnumerable<string> paintingKeyQuery = skinKeyQuery.Concat(characterKeyQuery);
 
         IEnumerable<string> knownNameQuery =
-            from name in _bundleGrouper.GetSkinModNames(index).Concat(paintingKeyQuery)
+            from name in _bundleGrouper.GetSkinModNames().Concat(paintingKeyQuery)
             let comparedName = GetComparedModName(name)
             where comparedName.Length > 0
             select comparedName;

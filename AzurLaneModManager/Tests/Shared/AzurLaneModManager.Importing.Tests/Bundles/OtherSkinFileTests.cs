@@ -4,7 +4,7 @@ using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Reviewing;
 using AzurLaneModManager.Importing.Tests.Support;
 using AzurLaneModManager.Mods.Validation;
-using AzurLaneModManager.Tests.Support.ShipsAndCharacters;
+using AzurLaneModManager.Tests.Support.Importing;
 
 namespace AzurLaneModManager.Importing.Tests.Bundles;
 
@@ -159,7 +159,7 @@ public sealed class OtherSkinFileTests
             .Bundle("Takao Default/painting/gaoxiong_4");
 
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
-        new ImportPlanner().Plan(tree.RootPath, TestShipsAndCharacters.Index, null, TestContext.Current.CancellationToken);
+        TestImportPlanner.Create().Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 
     private IReadOnlyList<ModReviewProblem> FindProblems(ReviewedMod mod) =>
         _validator.Validate([mod], []).Single();
