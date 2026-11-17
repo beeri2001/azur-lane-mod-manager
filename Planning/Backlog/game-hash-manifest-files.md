@@ -4,7 +4,8 @@
   not used by the apps yet
 - **Origin:** user, 2026-09-27 ("there are hashes_xxx.csv files in there, no idea what they are for"), while testing real
   mod installs on MuMu
-- **Related:** [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md), [game-auto-repair-behavior.md]
+- **Related:** [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md),
+  [find-mods-already-in-the-game.md](find-mods-already-in-the-game.md), [game-auto-repair-behavior.md]
   (memory), [assetbundles-directory-survey.md](assetbundles-directory-survey.md)
 
 ## What was found

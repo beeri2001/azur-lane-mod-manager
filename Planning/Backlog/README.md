@@ -29,7 +29,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
-| [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Idea |
+| [Find mods that are already in the game](find-mods-already-in-the-game.md) | Designed (2026-11-17): find the files that are not the game's own with its hash lists, match them to library mods; open: what to do with modded files no library mod has |
 | [Phone storage limits and sync optimization](phone-storage-limits.md) | Deferred |
 | [Auth/pairing between devices](auth-and-pairing.md) | Deferred |
 | [Sync availability when the Api's host PC is off](sync-when-the-api-host-is-off.md) | Deferred |
@@ -39,6 +39,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Not pursued (2026-11-17): finding mods already in the game uses the game's hash lists, since ownership misses files copied in by other tools |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Done (2026-11-17): the parts read the ships and characters from the injected service, and the importer's parts come from dependency injection (`AddImporting`) |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Done (2026-11-17): the "i" button has a larger tap area (2026-10-13), the game file paths on the details page can be selected (2026-10-13), and the status chips fade in as the library's check reaches each mod |
 | [Enter values in place instead of in a pop-up](inline-value-entry-instead-of-prompts.md) | Done (2026-11-16): the disk threshold and both apps' mod server address slide a field open in their row, with a warning line instead of a pop-up |
