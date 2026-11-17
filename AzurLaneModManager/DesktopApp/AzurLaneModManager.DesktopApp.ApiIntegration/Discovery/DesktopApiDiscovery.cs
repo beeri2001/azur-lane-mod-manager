@@ -30,6 +30,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
 
     public DiscoveredApi? Api => _searchState.Api;
 
+    public DiscoveredApi? AnsweringApi => _searchState.AnsweringApi;
+
     /// <summary>
     /// The address the user typed in last time, as they type one ("192.168.1.20:36363"), when there is one.
     /// </summary>
@@ -100,7 +102,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
             return false;
 
         if (buildMatch == ApiBuildMatch.OtherBuild)
-            _searchState.ReportOtherVersion();
+            _searchState.ReportOtherVersion(new DiscoveredApi(AppIdentity.Name, baseUri));
         else
             _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
 
@@ -123,8 +125,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
             // Also when a step failed, so the search never stays on "searching".
             if (findings.SameBuildUri is Uri baseUri)
                 _searchState.TryReportFound(searchId, new DiscoveredApi(AppIdentity.Name, baseUri));
-            else if (findings.HasOtherBuild)
-                _searchState.TryReportOtherVersion(searchId);
+            else if (findings.OtherBuildUri is Uri otherBuildUri)
+                _searchState.TryReportOtherVersion(searchId, new DiscoveredApi(AppIdentity.Name, otherBuildUri));
             else
                 _searchState.TryReportNotFound(searchId);
         }
@@ -183,7 +185,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
     {
         ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, _searchSettings.VerifyTimeout);
         if (buildMatch == ApiBuildMatch.OtherBuild)
-            findings.HasOtherBuild = true;
+            findings.OtherBuildUri ??= baseUri;
 
         if (buildMatch != ApiBuildMatch.SameBuild)
             return false;
@@ -204,9 +206,9 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         public Uri? SameBuildUri { get; set; }
 
         /// <summary>
-        /// Whether an Api of another build answered somewhere.
+        /// The first Api of another build that answered, for the update check when no Api of the app's own build does; null while none did.
         /// </summary>
-        public bool HasOtherBuild { get; set; }
+        public Uri? OtherBuildUri { get; set; }
 
         /// <summary>
         /// Whether an Api of another build (or one whose build is unknown) answered on this PC, so the shipped one cannot take its port.

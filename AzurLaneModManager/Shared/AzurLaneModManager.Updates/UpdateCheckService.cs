@@ -81,7 +81,7 @@ public sealed class UpdateCheckService : IDisposable
     }
 
     private Task OnApiDiscoveryStateChangedAsync(ApiDiscoveryStateChanged discoveryChange) =>
-        discoveryChange.Api is DiscoveredApi api ? CheckAsync(api) : Task.CompletedTask;
+        discoveryChange.AnsweringApi is DiscoveredApi api ? CheckAsync(api) : Task.CompletedTask;
 
     // An overtaken check also ends as "could not check", which Report drops.
     private async Task<UpdateStatus> AskAsync(DiscoveredApi api, CancellationToken cancellationToken)

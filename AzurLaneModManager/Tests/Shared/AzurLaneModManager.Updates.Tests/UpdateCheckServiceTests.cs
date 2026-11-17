@@ -125,6 +125,30 @@ public sealed class UpdateCheckServiceTests : IDisposable
         }
     }
 
+    // The update route stays the same in every version, so a mod server the app does not use can still say there is a newer release.
+    [Fact]
+    public async Task ChecksAModServerOfAnotherVersion()
+    {
+        using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        TaskCompletionSource<UpdateStatus> checkedStatus = new TaskCompletionSource<UpdateStatus>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using IDisposable subscription = _eventBus.Subscribe<UpdateStatusChanged>(change => SetWhenChecked(change.Status));
+        Task<string> answering = AnswerOnceAsync(listener, """{"lookup":"Found","release":RELEASE,"apiBuild":"UpToDate","askedBuild":"Outdated"}""".Replace("RELEASE", ReleaseJson));
+
+        _eventBus.Publish(new ApiDiscoveryStateChanged(ApiDiscoveryState.OtherVersion, new DiscoveredApi(AppIdentity.Name, new Uri($"http://127.0.0.1:{port}/"))));
+        await answering;
+        UpdateStatus status = await checkedStatus.Task.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateState.NewerVersion, status.State);
+
+        void SetWhenChecked(UpdateStatus changed)
+        {
+            if (changed.State != UpdateState.Checking)
+                checkedStatus.TrySetResult(changed);
+        }
+    }
+
     private async Task<(UpdateStatus Status, string RequestLine)> CheckWithAnswerAsync(string body)
     {
         using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);

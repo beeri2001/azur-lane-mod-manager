@@ -13,6 +13,8 @@ internal sealed class FakeApiDiscovery : IApiDiscovery
 
     public DiscoveredApi? Api { get; set; }
 
+    public DiscoveredApi? AnsweringApi => Api;
+
     public Task CheckConnectionAsync() =>
         Task.CompletedTask;
 }

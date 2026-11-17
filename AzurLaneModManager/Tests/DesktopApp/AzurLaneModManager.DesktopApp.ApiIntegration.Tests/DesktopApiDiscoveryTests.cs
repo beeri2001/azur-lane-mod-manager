@@ -208,6 +208,34 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
         Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.OtherVersion], GetPublishedStates());
     }
 
+    // The update check may still ask it, as the routes an update needs stay the same in every version.
+    [Fact]
+    public async Task KeepsAnApiOfAnotherBuildAsTheAnsweringApi()
+    {
+        int port = _localPorts.FindFree();
+        await using IdentityServer api = await IdentityServer.Factory.StartOtherBuildAsync(port);
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.NeverAnswering();
+        DesktopApiDiscovery discovery = CreateDiscovery(port, new FakeNetworkBrowser(), launcher, StartTimeout);
+
+        await discovery.SearchAsync();
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, discovery.State);
+        Assert.Equal(api.BaseUri, discovery.AnsweringApi?.BaseUri);
+    }
+
+    [Fact]
+    public async Task KeepsATypedAddressOfAnotherBuildAsTheAnsweringApi()
+    {
+        int port = _localPorts.FindFree();
+        await using IdentityServer api = await IdentityServer.Factory.StartOtherBuildAsync(port);
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.Missing();
+        DesktopApiDiscovery discovery = CreateDiscovery(_localPorts.FindFree(), new FakeNetworkBrowser(), launcher, StartTimeout);
+
+        await discovery.UseAddressAsync($"127.0.0.1:{port}");
+
+        Assert.Equal(api.BaseUri, discovery.AnsweringApi?.BaseUri);
+    }
+
     // An old Api on another device, at the saved address, does not keep the app from its own.
     [Fact]
     public async Task PassesOverAnApiOfAnotherBuildForOneOfItsOwn()

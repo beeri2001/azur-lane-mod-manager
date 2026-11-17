@@ -10,13 +10,20 @@ public sealed class ApiDiscoveryStateChanged : AppEvent
     public ApiDiscoveryState State { get; }
 
     /// <summary>
-    /// The Api that was found, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/>; null in every other state.
+    /// The Api that answered, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/> or <see cref="ApiDiscoveryState.OtherVersion"/>; null in every other state.
+    /// One of another build is only for the routes that stay the same in every version (the update check), never to use.
     /// </summary>
-    public DiscoveredApi? Api { get; }
+    public DiscoveredApi? AnsweringApi { get; }
 
-    public ApiDiscoveryStateChanged(ApiDiscoveryState state, DiscoveredApi? api)
+    /// <summary>
+    /// The Api to use, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/>; null in every other state.
+    /// </summary>
+    public DiscoveredApi? Api =>
+        State == ApiDiscoveryState.Found ? AnsweringApi : null;
+
+    public ApiDiscoveryStateChanged(ApiDiscoveryState state, DiscoveredApi? answeringApi)
     {
         State = state;
-        Api = api;
+        AnsweringApi = answeringApi;
     }
 }

@@ -4,7 +4,7 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.ApiSearch.Discovery;
 
 /// <summary>
-/// Where an app's search for the Api stands, and the Api it found.
+/// Where an app's search for the Api stands, and the Api that answered it.
 /// A new search, or a typed address, overtakes the running search; a finished or overtaken search's reports no longer count.
 /// Every change is published as an <see cref="ApiDiscoveryStateChanged"/>, in order.
 /// </summary>
@@ -17,7 +17,7 @@ public sealed class ApiSearchState
     private bool _isPublishing;
     private int _searchId;
     private ApiDiscoveryState _state = ApiDiscoveryState.NotStarted;
-    private DiscoveredApi? _api;
+    private DiscoveredApi? _answeringApi;
 
     public ApiDiscoveryState State
     {
@@ -29,14 +29,27 @@ public sealed class ApiSearchState
     }
 
     /// <summary>
-    /// The Api that was found, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/>; null in every other state.
+    /// The Api to use, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/>; null in every other state.
     /// </summary>
     public DiscoveredApi? Api
     {
         get
         {
             lock (_lock)
-                return _api;
+                return _state == ApiDiscoveryState.Found ? _answeringApi : null;
+        }
+    }
+
+    /// <summary>
+    /// The Api that answered, when <see cref="State"/> is <see cref="ApiDiscoveryState.Found"/> or <see cref="ApiDiscoveryState.OtherVersion"/>; null in every other state.
+    /// One of another build is only for the routes that stay the same in every version (the update check), never to use.
+    /// </summary>
+    public DiscoveredApi? AnsweringApi
+    {
+        get
+        {
+            lock (_lock)
+                return _answeringApi;
         }
     }
 
@@ -94,17 +107,18 @@ public sealed class ApiSearchState
         TryReport(searchId, ApiDiscoveryState.NotFound, null, finishes: true);
 
     /// <summary>
-    /// The search <paramref name="searchId"/> found an Api of another build (<see cref="ApiDiscoveryState.OtherVersion"/>), which finishes it; there is no Api to use.
+    /// The search <paramref name="searchId"/> found only <paramref name="otherBuildApi"/>, an Api of another build (<see cref="ApiDiscoveryState.OtherVersion"/>),
+    ///  which finishes it; there is no Api to use, and <paramref name="otherBuildApi"/> is the <see cref="AnsweringApi"/>.
     /// Returns false when the search was no longer current, so nothing changed.
     /// </summary>
-    public bool TryReportOtherVersion(int searchId) =>
-        TryReport(searchId, ApiDiscoveryState.OtherVersion, null, finishes: true);
+    public bool TryReportOtherVersion(int searchId, DiscoveredApi otherBuildApi) =>
+        TryReport(searchId, ApiDiscoveryState.OtherVersion, otherBuildApi, finishes: true);
 
     /// <summary>
-    /// An Api of another build was found outside a search (an address the user typed in); a search that runs is overtaken.
+    /// <paramref name="otherBuildApi"/>, an Api of another build, was found outside a search (an address the user typed in); a search that runs is overtaken.
     /// </summary>
-    public void ReportOtherVersion() =>
-        ReportOutsideSearch(ApiDiscoveryState.OtherVersion, null);
+    public void ReportOtherVersion(DiscoveredApi otherBuildApi) =>
+        ReportOutsideSearch(ApiDiscoveryState.OtherVersion, otherBuildApi);
 
     /// <summary>
     /// <paramref name="api"/> was found outside a search (an address the user typed in); a search that runs is overtaken.
@@ -121,7 +135,7 @@ public sealed class ApiSearchState
     {
         lock (_lock)
         {
-            lostApi = _api;
+            lostApi = _answeringApi;
             if (_state != ApiDiscoveryState.Found || lostApi is null || !lostApi.BaseUri.IsBaseOf(requestUri))
             {
                 lostApi = null;
@@ -135,18 +149,18 @@ public sealed class ApiSearchState
         return true;
     }
 
-    private void ReportOutsideSearch(ApiDiscoveryState state, DiscoveredApi? api)
+    private void ReportOutsideSearch(ApiDiscoveryState state, DiscoveredApi? answeringApi)
     {
         lock (_lock)
         {
             _searchId++;
-            Change(state, api);
+            Change(state, answeringApi);
         }
 
         PublishChanges();
     }
 
-    private bool TryReport(int searchId, ApiDiscoveryState state, DiscoveredApi? api, bool finishes)
+    private bool TryReport(int searchId, ApiDiscoveryState state, DiscoveredApi? answeringApi, bool finishes)
     {
         lock (_lock)
         {
@@ -156,7 +170,7 @@ public sealed class ApiSearchState
             if (finishes)
                 _searchId++;
 
-            Change(state, api);
+            Change(state, answeringApi);
         }
 
         PublishChanges();
@@ -164,11 +178,11 @@ public sealed class ApiSearchState
     }
 
     // The caller holds the lock, so changes are queued in order.
-    private void Change(ApiDiscoveryState state, DiscoveredApi? api)
+    private void Change(ApiDiscoveryState state, DiscoveredApi? answeringApi)
     {
         _state = state;
-        _api = api;
-        _changesToPublish.Enqueue(new ApiDiscoveryStateChanged(state, api));
+        _answeringApi = answeringApi;
+        _changesToPublish.Enqueue(new ApiDiscoveryStateChanged(state, answeringApi));
     }
 
     // One caller at a time publishes the queue; another caller leaves its change to that one.

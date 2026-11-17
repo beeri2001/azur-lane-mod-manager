@@ -39,8 +39,10 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     private readonly Queue<NsdServiceInfo> _servicesToResolve = new();
     private DiscoveryListener? _discoveryListener;
     private bool _isResolving;
-    // The search in which an Api of another build answered; it ends as the other version when no Api of the app's own build answers before it gives up.
+    // The search in which an Api of another build answered, and the first one that did; the search ends as the other version when no Api of the app's own build answers
+    //  before it gives up.
     private int _otherBuildSearchId = -1;
+    private DiscoveredApi? _otherBuildApi;
 
     public MobileApiDiscovery(
         ApiSearchState searchState,
@@ -66,6 +68,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     public ApiDiscoveryState State => _searchState.State;
 
     public DiscoveredApi? Api => _searchState.Api;
+
+    public DiscoveredApi? AnsweringApi => _searchState.AnsweringApi;
 
     public Task CheckConnectionAsync() =>
         _connectionCheck.CheckAsync(ApiIdentityChecker.DefaultTimeout);
@@ -121,7 +125,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             return false;
 
         if (buildMatch == ApiBuildMatch.OtherBuild)
-            _searchState.ReportOtherVersion();
+            _searchState.ReportOtherVersion(new DiscoveredApi(AppIdentity.Name, baseUri));
         else
             _searchState.ReportFound(new DiscoveredApi(AppIdentity.Name, baseUri));
 
@@ -175,7 +179,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     {
         await Task.WhenAll(TrySavedAddressAsync(searchId), AskGatewaysAsync(searchId), ScanLocalNetworkAsync(searchId));
 
-        if (HasOtherBuild(searchId))
+        if (FindOtherBuild(searchId) is not null)
             GiveUp(searchId);
     }
 
@@ -188,7 +192,8 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     // Ends the search, when it is still the current one: as the other version when an Api of another build answered, otherwise as not found.
     private void GiveUp(int searchId)
     {
-        bool isReported = HasOtherBuild(searchId) ? _searchState.TryReportOtherVersion(searchId) : _searchState.TryReportNotFound(searchId);
+        DiscoveredApi? otherBuildApi = FindOtherBuild(searchId);
+        bool isReported = otherBuildApi is not null ? _searchState.TryReportOtherVersion(searchId, otherBuildApi) : _searchState.TryReportNotFound(searchId);
         if (!isReported)
             return;
 
@@ -196,10 +201,22 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             StopFinishedDiscovery();
     }
 
-    private bool HasOtherBuild(int searchId)
+    // The first Api of another build that answered the search searchId, or null.
+    private DiscoveredApi? FindOtherBuild(int searchId)
     {
         lock (_lock)
-            return _otherBuildSearchId == searchId;
+            return _otherBuildSearchId == searchId ? _otherBuildApi : null;
+    }
+
+    // The caller holds the lock; a later one of the same search does not replace the first.
+    // An answer that arrives after its search was overtaken does not count, so it cannot replace the note of the search that runs.
+    private void NoteOtherBuild(int searchId, DiscoveredApi otherBuildApi)
+    {
+        if (_otherBuildSearchId == searchId || !_searchState.IsCurrent(searchId))
+            return;
+
+        _otherBuildSearchId = searchId;
+        _otherBuildApi = otherBuildApi;
     }
 
     // Only a discovery whose search no longer counts (finished or overtaken): a search that began since then runs its own.
@@ -298,7 +315,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         {
             Android.Util.Log.Warn(nameof(MobileApiDiscovery), $"{baseUri} is the Api, but of another build ({route}).");
             lock (_lock)
-                _otherBuildSearchId = searchId;
+                NoteOtherBuild(searchId, new DiscoveredApi(name, baseUri));
         }
         else if (buildMatch == ApiBuildMatch.SameBuild && _searchState.TryReportFound(searchId, new DiscoveredApi(name, baseUri)))
         {

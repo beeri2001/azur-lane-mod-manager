@@ -101,8 +101,8 @@ public sealed class UpdateCardViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's notice (<see cref="ModServerNotice"/>) just before the settings open: the page
-    ///  takes the request when it appears (<see cref="TryTakeShowRequest"/>), or at once when it shows already (<see cref="ShowRequested"/>).
+    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's notice (<see cref="ModServerNotice"/>) or its version mismatch
+    ///  just before the settings open: the page takes the request when it appears (<see cref="TryTakeShowRequest"/>), or at once when it shows already (<see cref="ShowRequested"/>).
     /// </summary>
     public void RequestShow()
     {
@@ -121,8 +121,9 @@ public sealed class UpdateCardViewModel : ViewModelBase
         return isShowRequested;
     }
 
+    // Also one of another version: the update check's route stays the same in every version.
     private DiscoveredApi? FindApi() =>
-        _discovery.State == ApiDiscoveryState.Found ? _discovery.Api : null;
+        _discovery.AnsweringApi;
 
     private async Task OpenAsync()
     {

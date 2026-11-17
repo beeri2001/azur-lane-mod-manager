@@ -62,6 +62,11 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
 - Checked against GitHub itself (2026-10-21): the private repository answers 404 (so "could not check"), and a public
   repository's release, tag commit and comparison read as expected.
 
+- **A mod server of another version** (2026-11-17, [version-mismatch-card-opens-updates.md](version-mismatch-card-opens-updates.md)):
+  the search ends as `ApiDiscoveryState.OtherVersion` with no Api to use, but keeps the one that answered as its
+  `AnsweringApi` (the first of another build in that search), and the update check asks it: its route stays the same in
+  every version. So the Updates row can say a newer version is out while the app and the mod server differ.
+
 ## Open points
 
 - How an installed app gets the new build: GitHub Releases artifacts for the Api per OS, and the Android APK. The phone
@@ -69,6 +74,4 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
 - Updating itself: the app asks the Api to update itself and updates itself; the Api needs a restart (the tray program
   on Windows, a service on a Pi). Android cannot update itself silently: the user has to confirm the install (unless
   Shizuku installs it).
-- An app that finds only an Api of another version cannot ask it yet: the search ends without an Api
-  (`ApiDiscoveryState.OtherVersion`), so the update check needs that Api's address once updating is built.
 - Who moves the release, and when.

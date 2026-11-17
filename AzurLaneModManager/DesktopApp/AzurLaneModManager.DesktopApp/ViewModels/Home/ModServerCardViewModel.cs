@@ -59,10 +59,11 @@ public sealed class ModServerCardViewModel : ViewModelBase
         Show(_discovery.State, _discovery.Api);
     }
 
-    // The card's hint says what a click opens: maintenance for a disk that is almost full, the settings scrolled to the update row for a notice of the update check.
+    // The card's hint says what a click opens: maintenance for a disk that is almost full, the settings scrolled to the update row for a notice of the update check or a
+    //  mod server of another version.
     private async Task OpenAsync()
     {
-        if (_discovery.State is ApiDiscoveryState.NotFound or ApiDiscoveryState.OtherVersion)
+        if (_discovery.State == ApiDiscoveryState.NotFound)
         {
             await _discovery.SearchAsync();
             return;
@@ -75,7 +76,8 @@ public sealed class ModServerCardViewModel : ViewModelBase
             return;
         }
 
-        if (_discovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null)
+        bool hasNotice = _discovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null;
+        if (hasNotice || _discovery.State == ApiDiscoveryState.OtherVersion)
             _updateCard.RequestShow();
 
         await _sectionNavigator.ShowAsync(DesktopSection.Settings);
