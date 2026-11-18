@@ -8,7 +8,8 @@
   the desktop app and the Windows startup entry start the mod server through its launcher, and the tray menu has its
   "Update" item; the desktop app updates itself from the Updates row in its settings
   (`DesktopUpdateService`, `DesktopUpdateViewModel`), and offers "Update mod server" when only the mod server is
-  outdated; still to do: the Android app's side
+  outdated; the Android app downloads the APK from the mod server and installs it through Android's installer, from
+  the Updates row in its settings (`MobileUpdateService`, `MobileUpdateViewModel`)
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and

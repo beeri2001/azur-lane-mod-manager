@@ -46,7 +46,7 @@ public enum Setting
     #region Updating
 
     /// <summary>
-    /// The commit of the release the desktop app started updating to, until its next start has compared itself with it.
+    /// The commit of the release the app started updating to, until its next start has compared itself with it.
     /// </summary>
     UpdatingToCommit = 40
 

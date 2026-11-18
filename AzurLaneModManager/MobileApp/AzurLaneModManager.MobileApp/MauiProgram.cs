@@ -22,6 +22,7 @@ using AzurLaneModManager.MobileApp.Views;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
+using AzurLaneModManager.MobileApp.Updating;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress.Ui.ViewModels;
@@ -97,6 +98,17 @@ public static class MauiProgram
                 services.GetRequiredService<IEventBus>(),
                 new SocketsHttpHandler { UseProxy = false }))
             { Timeout = TimeSpan.FromSeconds(60) });
+        builder.Services.AddSingleton<AndroidApkInstaller>();
+        builder.Services.AddSingleton<IApkInstaller>(services => services.GetRequiredService<AndroidApkInstaller>());
+        builder.Services.AddSingleton<IApkSignatureChecker, AndroidApkSignatureChecker>();
+        builder.Services.AddSingleton(services => new MobileUpdateService(
+            services.GetRequiredService<HttpClient>(),
+            services.GetRequiredService<AppBuild>(),
+            services.GetRequiredService<IApkSignatureChecker>(),
+            services.GetRequiredService<IApkInstaller>(),
+            services.GetRequiredService<ISettingsStore>(),
+            Path.Combine(FileSystem.CacheDirectory, "Update")));
+        builder.Services.AddSingleton<MobileUpdateViewModel>();
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ShipSyncService>();

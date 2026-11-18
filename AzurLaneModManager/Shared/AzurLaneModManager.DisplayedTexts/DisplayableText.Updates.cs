@@ -33,7 +33,7 @@ public static partial class DisplayableText
         public const string ShipOrCharacterListTooNewWithUpdate = "They can no longer be updated, so importing and editing may not recognize newer skins. Update the apps.";
         public const string ShipOrCharacterListTooNewWithoutUpdate = "This version can no longer update them. Importing and editing may not recognize newer skins.";
 
-        // The desktop app's update: its buttons, what it asks before going on, and why it stopped.
+        // The apps' update: their buttons, what they ask before going on, and why they stopped.
         public const string Update = "Update";
         public const string UpdateModServer = "Update mod server";
         public const string RestartToUpdate = "Restart and update";
@@ -55,6 +55,10 @@ public static partial class DisplayableText
         public const string UpdateCouldNotWrite = "Could not save update on this device. Try again.";
         public const string UpdateCouldNotStart = "Could not start update. Try again.";
         public const string UpdateDidNotFinish = "App still runs its previous version. Try again.";
+        public const string UpdateWorkRunningOnPhone = "Mods are still being synced or installed. Try again when that is done.";
+        public const string UpdateSignedWithAnotherKey = "This update cannot install over this app. Tap to view release.";
+        public const string UpdateConfirmInstall = "Confirm the install in Android's window.";
+        public const string UpdateInstallStopped = "Update was not installed.";
 
         // What the mod server answered when asked to update itself.
         public const string ModServerUpdating = "Mod server is updating and restarts shortly.";
