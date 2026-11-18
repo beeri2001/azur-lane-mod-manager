@@ -39,7 +39,16 @@ public enum Setting
     /// <summary>
     /// The directory the last export was saved to.
     /// </summary>
-    ExportDirectory = 30
+    ExportDirectory = 30,
+
+    #endregion
+
+    #region Updating
+
+    /// <summary>
+    /// The commit of the release the desktop app started updating to, until its next start has compared itself with it.
+    /// </summary>
+    UpdatingToCommit = 40
 
     #endregion
 }

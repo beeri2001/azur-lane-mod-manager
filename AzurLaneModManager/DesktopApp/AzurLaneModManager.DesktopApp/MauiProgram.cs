@@ -13,6 +13,7 @@ using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Updating;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModEditing.Details;
@@ -49,6 +50,7 @@ using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Progress.Ui.ViewModels;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Progress.Ui;
+using AzurLaneModManager.Releases;
 using AzurLaneModManager.Settings;
 using AzurLaneModManager.Ships;
 using AzurLaneModManager.ShipsAndCharacters;
@@ -132,6 +134,19 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModServerCardViewModel>();
         builder.Services.AddSingleton<UpdateCheckService>();
         builder.Services.AddSingleton<UpdateCardViewModel>();
+        builder.Services.AddSingleton(new ReleaseZipUnpacker(ReleaseZipUnpacker.MaximumReleaseSize));
+        builder.Services.AddSingleton<IFreeSpaceReader, DriveFreeSpaceReader>();
+        builder.Services.AddSingleton<IDesktopUpdateLauncher, DesktopUpdateLauncher>();
+        builder.Services.AddSingleton<ReleaseZipDownloader>();
+        builder.Services.AddSingleton(services => new DesktopUpdateService(
+            services.GetRequiredService<ApiRequestSender>(),
+            services.GetRequiredService<ReleaseZipDownloader>(),
+            services.GetRequiredService<AppBuild>(),
+            services.GetRequiredService<ReleaseZipUnpacker>(),
+            services.GetRequiredService<IFreeSpaceReader>(),
+            services.GetRequiredService<IDesktopUpdateLauncher>(),
+            services.GetRequiredService<ISettingsStore>(),
+            new ReleaseDirectoryLocator().Find(AppContext.BaseDirectory, LaunchedProgram.DesktopApp)));
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
         builder.Services.AddSingleton<FetchableResourcesViewModel>();
         builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));

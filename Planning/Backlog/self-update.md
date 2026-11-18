@@ -6,7 +6,9 @@
   program's new version with `--apply-update` (the swap, its journal and the settings carried over); the tray program
   updates itself on `POST /server/update` (the release's layout and the unpacking in `AzurLaneModManager.Releases`);
   the desktop app and the Windows startup entry start the mod server through its launcher, and the tray menu has its
-  "Update" item; still to build: the desktop app's side (its unpacking and its "Update" items) and the Android app's
+  "Update" item; the desktop app's update steps exist without their screens (`DesktopUpdateService`: download, check,
+  unpack, ask the mod server, start the new launcher, and see at the next start whether it worked); still to build: the
+  desktop app's screens and the Android app's side
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -172,8 +174,9 @@ up); a build from the source code has none.
 ### The desktop app
 
 1. The user clicks "Update" (the Updates row in the settings, or the update card on the home page).
-2. The desktop app checks the free space, downloads the zip from the mod server
-   (`GET /release-files/desktop-and-api-win-x64`), with progress, and checks it against the digest `GET /latest-version` gave.
+2. The desktop app checks the free space (room for three times the zip: the zip and its unpacked part), downloads the
+   zip from the mod server (`GET /release-files/desktop-and-api-win-x64`), with progress, and checks it against the
+   digest `GET /latest-version` gave.
 3. It unpacks its own part, `DesktopApp\` and `AzurLaneModManager - Desktop.exe`, into `Update\DesktopApp\` at the top of
    the release directory. Entries that would land outside it are refused (as `ZipFile.ExtractToDirectory` does), and
    the unpacked size is capped. A zip without the expected entries is deleted and the update stops with a message.
