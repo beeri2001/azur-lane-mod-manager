@@ -6,9 +6,9 @@
   program's new version with `--apply-update` (the swap, its journal and the settings carried over); the tray program
   updates itself on `POST /server/update` (the release's layout and the unpacking in `AzurLaneModManager.Releases`);
   the desktop app and the Windows startup entry start the mod server through its launcher, and the tray menu has its
-  "Update" item; the desktop app's update steps exist without their screens (`DesktopUpdateService`: download, check,
-  unpack, ask the mod server, start the new launcher, and see at the next start whether it worked); still to build: the
-  desktop app's screens and the Android app's side
+  "Update" item; the desktop app updates itself from the Updates row in its settings
+  (`DesktopUpdateService`, `DesktopUpdateViewModel`), and offers "Update mod server" when only the mod server is
+  outdated; still to do: the Android app's side
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -173,20 +173,29 @@ up); a build from the source code has none.
 
 ### The desktop app
 
-1. The user clicks "Update" (the Updates row in the settings, or the update card on the home page).
+1. The user clicks "Update" in the Updates row of the settings; the update card on the home page only opens that row
+   (user, 2026-11-18).
 2. The desktop app checks the free space (room for three times the zip: the zip and its unpacked part), downloads the
    zip from the mod server (`GET /release-files/desktop-and-api-win-x64`), with progress, and checks it against the
    digest `GET /latest-version` gave.
 3. It unpacks its own part, `DesktopApp\` and `AzurLaneModManager - Desktop.exe`, into `Update\DesktopApp\` at the top of
    the release directory. Entries that would land outside it are refused (as `ZipFile.ExtractToDirectory` does), and
    the unpacked size is capped. A zip without the expected entries is deleted and the update stops with a message.
-4. The desktop app asks the user to confirm, and that the app and the mod server will restart.
+4. The Updates row says that the app and the mod server will restart, and waits for "Restart and update" or Cancel.
+   These steps stay in the row: only a real failure opens a dialog (user, 2026-11-18).
 5. It asks the mod server it is connected to to update itself, through `POST /server/update`, wherever that mod server
-   runs (user, 2026-11-17; no auth yet, as for every other route). When the mod server answers that it cannot, the app
-   warns that it will no longer match that mod server, which then has to be updated by hand, and the user chooses
-   whether to go on.
+   runs (user, 2026-11-17; no auth yet, as for every other route). When the mod server answers that it cannot, gives no
+   usable answer, or has no newer zip while its build is not known to be up to date (user, 2026-11-18), the app warns
+   that it may no longer match that mod server until that is updated too, and the user chooses whether to go on.
+   An update the user declines is deleted again.
 6. It notes which version it is updating to, starts its new launcher,
    `Update\DesktopApp\AzurLaneModManager - Desktop.exe --apply-update --wait-for-process=<its own process id>`, and ends.
+
+When the desktop app is up to date but its mod server is outdated, the Updates row offers "Update mod server", which
+only sends `POST /server/update` (user, 2026-11-18).
+
+Both buttons refuse to go on while an upload, edit or export runs, because the restart would cut that work off
+(user, 2026-11-18). The app checks before the download and again after the user confirms.
 
 ### The mod server
 

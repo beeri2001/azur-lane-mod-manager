@@ -17,6 +17,7 @@ public sealed class HomeViewModel : ViewModelBase
 {
     private readonly SectionNavigator _sectionNavigator;
     private readonly INavigationService _navigationService;
+    private readonly UpdateCardViewModel _updateCard;
 
     /// <summary>
     /// The same card the sidebar shows.
@@ -29,7 +30,7 @@ public sealed class HomeViewModel : ViewModelBase
     public StatusCard UploadsCard { get; }
 
     /// <summary>
-    /// Whether a newer version is available; the same card the settings show.
+    /// Whether a newer version is available; a click opens the settings at their update row, where the update is started.
     /// </summary>
     public StatusCard UpdatesCard { get; }
 
@@ -42,22 +43,30 @@ public sealed class HomeViewModel : ViewModelBase
     /// </summary>
     public ICommand OpenMaintenanceCommand { get; }
 
+    /// <summary>
+    /// Says when the update started before this start did not go through.
+    /// </summary>
+    public ICommand ReportFinishedUpdateCommand { get; }
+
     public HomeViewModel(
         SectionNavigator sectionNavigator,
         INavigationService navigationService,
         ModServerCardViewModel modServerCard,
         UnfinishedUploadsViewModel unfinishedUploads,
         UpdateCardViewModel updateCard,
+        DesktopUpdateViewModel desktopUpdate,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
     {
         _sectionNavigator = sectionNavigator;
         _navigationService = navigationService;
+        _updateCard = updateCard;
 
         ModServerCard = modServerCard.Card;
         UploadsCard = unfinishedUploads.Card;
-        UpdatesCard = updateCard.Card;
+        UpdatesCard = updateCard.CreateOverviewCard(CreateAsyncCommand(DisplayableText.Actions.Home.ClickUpdates, OpenUpdatesAsync));
+        ReportFinishedUpdateCommand = desktopUpdate.ReportFinishedUpdateCommand;
         OpenLibraryCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenModLibrary, DesktopSection.ModLibrary);
         OpenImportCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenImport, DesktopSection.Import);
         OpenMaintenanceCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, OpenMaintenanceAsync);
@@ -65,6 +74,13 @@ public sealed class HomeViewModel : ViewModelBase
 
     private ICommand CreateSectionCommand(string name, DesktopSection section) =>
         CreateAsyncCommand(name, () => _sectionNavigator.ShowAsync(section));
+
+    // The first page, as the update row is not on a page opened from the settings.
+    private async Task OpenUpdatesAsync()
+    {
+        _updateCard.RequestShow();
+        await _sectionNavigator.ShowFirstPageAsync(DesktopSection.Settings);
+    }
 
     private async Task OpenMaintenanceAsync()
     {

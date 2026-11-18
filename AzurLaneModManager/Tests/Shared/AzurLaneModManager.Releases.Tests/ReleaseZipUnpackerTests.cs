@@ -191,6 +191,49 @@ public sealed class ReleaseZipUnpackerTests : IDisposable
     public void Dispose() =>
         _directory.Dispose();
 
+    [Fact]
+    public void DiscardingDeletesWhatWasUnpacked()
+    {
+        CreateZip(WholeRelease());
+        ReleaseZipUnpacker unpacker = new ReleaseZipUnpacker(NoLimit);
+        unpacker.Unpack(ZipPath, ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        unpacker.Discard(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.False(Directory.Exists(DesktopUpdateDirectory));
+    }
+
+    [Fact]
+    public void DiscardingLeavesTheOtherProgramsPartAlone()
+    {
+        CreateZip(WholeRelease());
+        ReleaseZipUnpacker unpacker = new ReleaseZipUnpacker(NoLimit);
+        unpacker.Unpack(ZipPath, ReleaseDirectory, LaunchedProgram.ModServer);
+
+        unpacker.Discard(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.Equal(ApiPartFiles, FilesIn(ApiUpdateDirectory));
+    }
+
+    [Fact]
+    public void DiscardingLeavesASwapThatIsNotFinishedAlone()
+    {
+        string journalPath = Path.Combine(DesktopUpdateDirectory, ReleaseLayout.SwapJournalFileName);
+        WriteFile(journalPath, string.Empty);
+
+        new ReleaseZipUnpacker(NoLimit).Discard(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.True(File.Exists(journalPath));
+    }
+
+    [Fact]
+    public void DiscardingWithNothingUnpackedDoesNothing()
+    {
+        new ReleaseZipUnpacker(NoLimit).Discard(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.False(Directory.Exists(DesktopUpdateDirectory));
+    }
+
     private static IEnumerable<string> WholeRelease() =>
     [
         DesktopLauncherEntry,

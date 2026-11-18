@@ -448,6 +448,112 @@ public sealed class DesktopUpdateServiceTests : IAsyncLifetime
         Assert.Equal(1, _launcher.StartCount);
     }
 
+    [Theory]
+    [InlineData(BuildFreshness.UpToDate, true)]
+    [InlineData(BuildFreshness.Outdated, false)]
+    [InlineData(BuildFreshness.Unknown, false)]
+    public async Task OnlyAModServerKnownToBeCurrentIsReportedAsUpToDate(BuildFreshness apiBuild, bool isUpToDate)
+    {
+        OfferRelease(CreateZip(DesktopLauncherEntry, DesktopProgramEntry), apiBuild);
+
+        DesktopUpdatePreparation preparation = await CreateService().PrepareAsync(Api, null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(isUpToDate, preparation.IsModServerUpToDate);
+    }
+
+    [Theory]
+    [InlineData(ModServerUpdateAnswer.Updating, true, false)]
+    [InlineData(ModServerUpdateAnswer.Updating, false, false)]
+    [InlineData(ModServerUpdateAnswer.NoNewerZip, true, false)]
+    [InlineData(ModServerUpdateAnswer.NoNewerZip, false, true)]
+    [InlineData(ModServerUpdateAnswer.CannotUpdateItself, true, true)]
+    [InlineData(ModServerUpdateAnswer.CannotUpdateItself, false, true)]
+    [InlineData(ModServerUpdateAnswer.Failed, true, true)]
+    [InlineData(ModServerUpdateAnswer.Failed, false, true)]
+    public void TheAppMayStopMatchingAModServerThatDoesNotUpdate(ModServerUpdateAnswer answer, bool isModServerUpToDate, bool mayStopMatching)
+    {
+        DesktopUpdatePreparation preparation = new DesktopUpdatePreparation(DesktopUpdatePreparationOutcome.Ready, NewCommit, false, isModServerUpToDate);
+
+        Assert.Equal(mayStopMatching, preparation.MayStopMatchingModServer(answer));
+    }
+
+    [Fact]
+    public async Task ADiscardedPreparationLeavesNothingToStart()
+    {
+        DesktopUpdateService service = CreateService();
+        DesktopUpdatePreparation preparation = await PrepareAsync(service);
+
+        service.DiscardPreparation();
+
+        Assert.False(Directory.Exists(DesktopUpdateDirectory));
+        Assert.False(service.TryStartUpdate(preparation));
+        Assert.Equal(0, _launcher.StartCount);
+    }
+
+    // Only the launcher of a swap that was cut off may finish or undo it.
+    [Fact]
+    public async Task ASwapThatIsNotFinishedIsNotDiscarded()
+    {
+        DesktopUpdateService service = CreateService();
+        await PrepareAsync(service);
+        string journalPath = Path.Combine(DesktopUpdateDirectory, ReleaseLayout.SwapJournalFileName);
+        await File.WriteAllTextAsync(journalPath, string.Empty, TestContext.Current.CancellationToken);
+
+        service.DiscardPreparation();
+
+        Assert.True(File.Exists(journalPath));
+    }
+
+    [Fact]
+    public async Task AnUpdateThatStartedIsNotDiscarded()
+    {
+        DesktopUpdateService service = CreateService();
+        DesktopUpdatePreparation preparation = await PrepareAsync(service);
+        service.TryStartUpdate(preparation);
+
+        service.DiscardPreparation();
+
+        Assert.True(File.Exists(Path.Combine(DesktopUpdateDirectory, "AzurLaneModManager - Desktop.exe")));
+    }
+
+    [Fact]
+    public async Task APreparationThatIsRunningIsNotDiscarded()
+    {
+        DesktopUpdateService service = CreateService();
+        await PrepareAsync(service);
+        TaskCompletionSource hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _server.ZipHold = hold;
+        _server.ZipRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        Task<DesktopUpdatePreparation> running = service.PrepareAsync(Api, null, TestContext.Current.CancellationToken);
+        await _server.ZipRequested.Task.WaitAsync(TestContext.Current.CancellationToken);
+        service.DiscardPreparation();
+        bool isKept = Directory.Exists(DesktopUpdateDirectory);
+        hold.SetResult();
+        DesktopUpdatePreparation preparation = await running;
+
+        Assert.True(isKept);
+        Assert.Equal(DesktopUpdatePreparationOutcome.Ready, preparation.Outcome);
+        Assert.True(service.TryStartUpdate(preparation));
+    }
+
+    [Fact]
+    public async Task AStartThatThrowsCanBeTriedAgain()
+    {
+        DesktopUpdateService service = CreateService();
+        DesktopUpdatePreparation preparation = await PrepareAsync(service);
+        _launcher.OnStart = () => throw new IOException();
+
+        Assert.Throws<IOException>(() => service.TryStartUpdate(preparation));
+        _launcher.OnStart = null;
+
+        Assert.True(service.TryStartUpdate(preparation));
+    }
+
+    [Fact]
+    public void DiscardingOutsideAReleaseDoesNothing() =>
+        CreateService(releaseDirectory: null).DiscardPreparation();
+
     [Fact]
     public void NothingIsReportedWithoutAnUpdate() =>
         Assert.Equal(FinishedDesktopUpdate.None, CreateService().TakeFinishedUpdate());

@@ -24,6 +24,7 @@ public static partial class DisplayableText
         public const string DetailSeparator = " · ";
         public const string OpenRelease = "Click to view release";
         public const string TapToOpenRelease = "Tap to view release";
+        public const string OpenSettings = "Click to open settings";
         public const string ApiCardUpdateRecommended = "Update recommended";
 
         // The mod server could not read the ship list it fetched last, as a hint on the update and mod server cards, and on its own row in the settings.
@@ -31,6 +32,35 @@ public static partial class DisplayableText
         public const string ShipOrCharacterListTitle = "Ship, character and skin lists";
         public const string ShipOrCharacterListTooNewWithUpdate = "They can no longer be updated, so importing and editing may not recognize newer skins. Update the apps.";
         public const string ShipOrCharacterListTooNewWithoutUpdate = "This version can no longer update them. Importing and editing may not recognize newer skins.";
+
+        // The desktop app's update: its buttons, what it asks before going on, and why it stopped.
+        public const string Update = "Update";
+        public const string UpdateModServer = "Update mod server";
+        public const string RestartToUpdate = "Restart and update";
+        public const string ConfirmUpdateMessage = "App and mod server restart to finish update.";
+        public const string ModServerNotUpdatedMessage = "Updated app may no longer match mod server until mod server is updated too.";
+        public const string UpdateAnyway = "Update app";
+        public const string UpdateWorkRunning = "Mods are still being imported, edited or exported. Try again when that is done.";
+        public const string UpdateFailedTitle = "Update failed";
+        public const string UpdateNoModServer = "Mod server not found. Start it and try again.";
+        public const string UpdateNotInRelease = "Only a release can update itself.";
+        public const string UpdateNoNewerRelease = "No newer version found.";
+        public const string UpdateZipNotOffered = "Mod server does not offer this update.";
+        public const string UpdateZipNotReady = "Mod server is still downloading update. Try again later.";
+        public const string UpdateAlreadyPreparing = "Update is already being prepared.";
+        public const string UpdateNoRoom = "Not enough disk space for update. Free up space and try again.";
+        public const string UpdateModServerFailed = "Could not download update from mod server. Try again.";
+        public const string UpdateDamaged = "Downloaded update is damaged. Try again.";
+        public const string UpdateSwapNotFinished = "Earlier update did not finish. Restart app and try again.";
+        public const string UpdateCouldNotWrite = "Could not save update on this device. Try again.";
+        public const string UpdateCouldNotStart = "Could not start update. Try again.";
+        public const string UpdateDidNotFinish = "App still runs its previous version. Try again.";
+
+        // What the mod server answered when asked to update itself.
+        public const string ModServerUpdating = "Mod server is updating and restarts shortly.";
+        public const string ModServerNoNewerZip = "Mod server has no update ready yet. Try again later.";
+        public const string ModServerCannotUpdateItself = "Mod server cannot update itself. Update it by hand.";
+        public const string ModServerUpdateFailed = "Mod server did not start its update. Try again.";
 
         /// <summary>
         /// A newer release is available: "Update to v1.2 recommended".

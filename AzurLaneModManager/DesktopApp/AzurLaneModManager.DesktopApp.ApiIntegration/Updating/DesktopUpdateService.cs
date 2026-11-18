@@ -154,18 +154,44 @@ public sealed class DesktopUpdateService
         if (!_updateDirectoryGate.Wait(0))
             return false;
 
-        if (ReferenceEquals(preparation, _unpackedPreparation))
+        bool isStarted = false;
+        try
         {
-            _settingsStore.Write(Setting.UpdatingToCommit, preparation.TargetCommit);
-            if (_launcher.TryStart(_releaseDirectory))
-                return true;
+            if (ReferenceEquals(preparation, _unpackedPreparation))
+            {
+                _settingsStore.Write(Setting.UpdatingToCommit, preparation.TargetCommit);
+                isStarted = _launcher.TryStart(_releaseDirectory);
+                if (!isStarted)
+                    _settingsStore.Remove(Setting.UpdatingToCommit);
+            }
 
-            _settingsStore.Remove(Setting.UpdatingToCommit);
+            return isStarted;
         }
+        finally
+        {
+            if (!isStarted)
+                _updateDirectoryGate.Release();
+        }
+    }
 
-        _updateDirectoryGate.Release();
+    /// <summary>
+    /// Deletes the prepared update the user declined, which can then no longer be started.
+    /// A preparation that is running and an update that has started are left alone, as is a swap that was cut off.
+    /// </summary>
+    public void DiscardPreparation()
+    {
+        if (_releaseDirectory is null || !_updateDirectoryGate.Wait(0))
+            return;
 
-        return false;
+        try
+        {
+            _unpackedPreparation = null;
+            _unpacker.Discard(_releaseDirectory, LaunchedProgram.DesktopApp);
+        }
+        finally
+        {
+            _updateDirectoryGate.Release();
+        }
     }
 
     /// <summary>
@@ -189,12 +215,13 @@ public sealed class DesktopUpdateService
             return new DesktopUpdatePreparation(DesktopUpdatePreparationOutcome.ModServerFailed, null, false);
 
         bool isModServerOutdated = latest.ApiBuild == BuildFreshness.Outdated;
+        bool isModServerUpToDate = latest.ApiBuild == BuildFreshness.UpToDate;
         if (latest.Lookup != ReleaseLookup.Found || latest.Release is null || latest.AskedBuild != BuildFreshness.Outdated)
-            return new DesktopUpdatePreparation(DesktopUpdatePreparationOutcome.NoNewerRelease, null, isModServerOutdated);
+            return new DesktopUpdatePreparation(DesktopUpdatePreparationOutcome.NoNewerRelease, null, isModServerOutdated, isModServerUpToDate);
 
         DesktopUpdatePreparationOutcome outcome = await DownloadAndUnpackAsync(api, latest, releaseDirectory, progress, cancellationToken);
 
-        return new DesktopUpdatePreparation(outcome, outcome == DesktopUpdatePreparationOutcome.Ready ? latest.Release.Commit : null, isModServerOutdated);
+        return new DesktopUpdatePreparation(outcome, outcome == DesktopUpdatePreparationOutcome.Ready ? latest.Release.Commit : null, isModServerOutdated, isModServerUpToDate);
     }
 
     // Null when the mod server gave no usable answer.

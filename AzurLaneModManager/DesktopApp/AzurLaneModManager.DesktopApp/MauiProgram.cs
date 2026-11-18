@@ -147,6 +147,7 @@ public static class MauiProgram
             services.GetRequiredService<IDesktopUpdateLauncher>(),
             services.GetRequiredService<ISettingsStore>(),
             new ReleaseDirectoryLocator().Find(AppContext.BaseDirectory, LaunchedProgram.DesktopApp)));
+        builder.Services.AddSingleton<DesktopUpdateViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
         builder.Services.AddSingleton<FetchableResourcesViewModel>();
         builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));

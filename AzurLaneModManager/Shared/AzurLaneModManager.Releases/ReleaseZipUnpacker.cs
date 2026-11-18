@@ -66,6 +66,17 @@ public sealed class ReleaseZipUnpacker
         }
     }
 
+    /// <summary>
+    /// Deletes what was unpacked for <paramref name="program"/>, except for an earlier swap that is not finished, which only its launcher may finish or undo.
+    /// A file another program still holds stays behind, for the next unpacking.
+    /// </summary>
+    public void Discard(string releaseDirectory, LaunchedProgram program)
+    {
+        string updateDirectory = Path.GetFullPath(Path.Combine(releaseDirectory, ReleaseLayout.UpdateDirectoryName, ReleaseLayout.ProgramDirectoryNames[program]));
+        if (!File.Exists(Path.Combine(updateDirectory, ReleaseLayout.SwapJournalFileName)))
+            TryDeleteDirectory(updateDirectory);
+    }
+
     // Checks the whole part before it writes a file, so a refused zip leaves nothing behind.
     private ReleaseUnpackResult UnpackInto(string zipPath, string updateDirectory, LaunchedProgram program)
     {

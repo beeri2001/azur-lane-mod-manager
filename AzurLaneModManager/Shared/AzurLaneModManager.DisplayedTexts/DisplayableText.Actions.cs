@@ -28,6 +28,7 @@ public static partial class DisplayableText
             public const string OpenAzurLane = "Open Azur Lane";
             public const string ClickModServerStatus = "Open mod server status";
             public const string TapModServerStatus = "Open mod server status";
+            public const string ClickUpdates = "Open updates";
             public const string SyncLibrary = "Sync library";
         }
 
@@ -171,6 +172,12 @@ public static partial class DisplayableText
         public static class Updates
         {
             public const string OpenPage = "Open update page";
+            public const string UpdateApp = "Update app";
+            public const string UpdateModServer = "Update mod server";
+            public const string CancelUpdate = "Cancel update";
+            public const string AcceptUpdateStep = "Continue update";
+            public const string DeclineUpdateStep = "Stop update";
+            public const string ReportFinishedUpdate = "Show update result";
         }
 
         public static class Filters
