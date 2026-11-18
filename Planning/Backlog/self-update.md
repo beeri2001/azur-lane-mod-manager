@@ -306,8 +306,10 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
   there is a real release.
 - By hand, on MuMu with that fake GitHub (2026-11-18): the offer, Android's install window, declining it, a second try
   without a new download, the install, and the app reopened on the new version.
-- Still to try by hand on the Android app: a resumed download, the refusal of an APK signed with another key, the app
-  stopped during Android's confirmation, and a real phone.
+  Also a download cut off and one stopped with the app, both resumed from where they stopped; an APK signed with another
+  key, refused and deleted; and the app killed during Android's confirmation. MuMu's Android then cancels the install,
+  the app reports no failure, and the next try needs no new download.
+- Still to try by hand on the Android app: a real phone.
 - By hand, before the first release: a test release on a test repository (the real one is private, so GitHub refuses
   its files as it refuses its releases), the desktop app and tray updated from it, and the APK installed on MuMu.
 
