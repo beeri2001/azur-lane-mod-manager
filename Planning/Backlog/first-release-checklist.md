@@ -38,9 +38,13 @@ to publish. This list collects what a first GitHub release still needs, from the
 - [ ] **Build the release** with `Scripts/publish-release.cs --zip` from the release's commit, and test it once more
   from the zip on a clean machine (the Windows Sandbox): unzip, start the desktop launcher, import, sync to the Android
   app.
-- [ ] **Publish the GitHub release** with the zip and the APK next to it.
-- [ ] **Where the user edits the mod server's settings** (open point of the release structure): the tray's "Open
-  settings file" opens the file next to the program, inside `Api\`, which an update replaces.
+- [ ] **Try the update on a test release** from a test repository, as [self-update.md](self-update.md) describes: the
+  desktop app and the tray program updated from it, and the APK installed on MuMu and on a real phone.
+- [ ] **Publish the GitHub release** with the zip, the APK and `release-files.json`: the mod server finds the files to
+  update from through that list.
+- [x] **Where the user edits the mod server's settings** (open point of the release structure): the tray's "Open
+  settings file" opens the file next to the program, inside `Api\`, and an update carries that file over into the new
+  `Api\` ([self-update.md](self-update.md)).
 
 ## The texts for users
 
@@ -57,7 +61,5 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 - [ ] **The sync checks the answer first** ([sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)):
   decided to stay as it is until the first release.
-- [ ] **Updating itself** (open point of the update check): the apps only link to the new release. Not needed for a
-  first release.
 - [ ] **A Linux version of the mod server** in the release (for later), and the Pi test
   ([pi-linux-test.md](pi-linux-test.md)).

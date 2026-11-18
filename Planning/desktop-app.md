@@ -76,6 +76,8 @@ Library > Maintenance, the leftover directories in the mod server's library, cam
 it in"). The mockup's "stops when the app closes" no longer holds: the
 Api keeps running. Checked in Windows Sandbox: every row, a refused address, the theme, and that all of it is kept after
 a restart.
+The Updates row also updates the app and its mod server (`DesktopUpdateViewModel`, `DesktopUpdateService`, 2026-11-18),
+or only the mod server when that alone is outdated: see [Backlog/self-update.md](Backlog/self-update.md).
 
 **Where the app keeps its data** (2026-10-18): every app's project sets `<Company>AzurLaneModManager</Company>` and its
 own `<Product>` (`Api`, also for the tray program that runs it, `DesktopApp`, `MobileApp`). The Api and the desktop app

@@ -33,7 +33,7 @@ The mod server card on **Home** should say **Connected**.
 
 The mod server now has a tray icon.<br>
 Its tooltip shows the mod server's state and port (36363 by default).<br>
-Its menu has **Open desktop app**, **Start with Windows**, **Open settings file**, **Restart** and **Stop**.<br>
+Its menu has **Open desktop app**, **Start with Windows**, **Open settings file**, **Update**, **Restart** and **Stop**.<br>
 After changing a setting, such as the port, click **Restart** so the mod server uses it.<br>
 To start the mod server each time you sign in to Windows, turn on **Start with Windows**, in that menu or in the desktop app's **Settings**.
 
@@ -83,6 +83,15 @@ When a download fails, it keeps the copy it has.
 
 Until it has a first copy of the ship and skin list, the desktop app cannot import mods: the import page says the ship and skin lists are not there yet.
 
+The mod server also downloads new releases from GitHub, because the apps get their updates from it.<br>
+When an app connects, the mod server asks GitHub for the latest release and keeps the answer for six hours.<br>
+It downloads a newer release's files as soon as it finds that release.<br>
+While GitHub cannot be reached, it keeps offering the last release it found.<br>
+Without those files, the apps cannot update.
+
+To download the files only when an app first asks for them, click **Open settings file** in the tray menu and set `DownloadReleaseFiles` under `Updates` to `false`.<br>
+Then click **Restart**.
+
 ## Import mods
 
 1. In the desktop app, open **Import**.
@@ -121,6 +130,43 @@ When two mods replace the same game files, installing one tells you to uninstall
 Uninstalling deletes the mod's files, and the game downloads its own files again.<br>
 The "i" button on a mod card opens its details.
 
+## Update the apps and mod server
+
+Nothing updates by itself: every update starts with your click or tap.<br>
+The apps download their updates from the mod server, so they must be connected to it.<br>
+Only a released desktop app can update itself: one built from source has no **Update** button.
+
+To update the desktop app and the mod server:
+
+1. In the desktop app, open **Settings** and go to the **Updates** row.<br>
+   The update card on **Home** also opens that row.
+2. Click **Update**.<br>
+   The row shows the download's progress, and **Cancel** stops it.
+3. Click **Restart and update**.<br>
+   The desktop app and the mod server restart, and your mod library and settings stay as they are.
+
+The desktop app does not update while mods are being imported, edited or exported.<br>
+If the mod server cannot update along with it, the row warns that the two may no longer match.<br>
+Click **Update app** to go on, or **Cancel** to stop.<br>
+When only the mod server is outdated, the row offers **Update mod server**.<br>
+A mod server that cannot update itself has to be updated by hand, from the [latest release](#download-the-latest-release).
+
+To update the Android app:
+
+1. In the Android app, open **Settings** and tap **Update** on the **Updates** row.<br>
+   The row shows the download's progress, and **Cancel** stops it.
+2. Confirm the install in Android's installer.<br>
+   The first time, Android asks you to allow Azur Lane Mod Manager to install apps.
+
+The update always goes through Android's installer, never through Shizuku.<br>
+The Android app does not update while mods are being synced or installed.<br>
+If you decline the install, the row says **Update was not installed**, and you can tap **Update** again without downloading it again.<br>
+An update signed with another key cannot install over the app, and the row says so.<br>
+The Android app only updates itself: update the mod server from the desktop app or the tray menu.
+
+**Update** in the tray menu updates only the mod server, once the new release's files are ready on it.<br>
+A desktop app running next to it then shows **Version mismatch** and offers its own update.
+
 ## If the Android app cannot find the mod server
 
 Check these in order:
@@ -133,7 +179,8 @@ Check these in order:
 
 If the apps say **Version mismatch**, the mod server and one of the apps are different versions.<br>
 The desktop app and the Android app only work with a mod server of exactly their own version: each checks the mod server's version when it connects.<br>
-Install the same version of all three.
+Click or tap the mod server card to open **Settings** at the **Updates** row, and [update](#update-the-apps-and-mod-server) from there.<br>
+An app can update from a mod server of another version, so no part has to be updated first.
 
 ---
 

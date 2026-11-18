@@ -1,6 +1,6 @@
 # Update check ("a newer version is available")
 
-- **Status:** Done (2026-10-21): the notice and a link to the release; updating itself is still open
+- **Status:** Done (2026-10-21): the notice and a link to the release; updating itself is [self-update.md](self-update.md)
 - **Origin:** user, 2026-09-25
 - **Related:** [version-match-check.md](version-match-check.md)
 
@@ -69,6 +69,4 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
 
 ## Open points
 
-- How an installed app gets the new build, and updating itself: designed in [self-update.md](self-update.md)
-  (2026-11-17).
 - Who moves the release, and when.

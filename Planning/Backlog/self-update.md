@@ -1,6 +1,7 @@
 # The apps update themselves
 
-- **Status:** Being built (2026-11-17), on `feature/self-update`: the GitHub client reads the release's file list,
+- **Status:** Built (2026-11-18), on `feature/self-update`, not merged yet; what is still to try by hand is under
+  "Tests". The GitHub client reads the release's file list,
   the Api keeps the last release (point 2), downloads and serves its files (point 1), and
   can be stopped and restarted through `POST /server/stop` and `POST /server/restart`; each launcher swaps in its
   program's new version with `--apply-update` (the swap, its journal and the settings carried over); the tray program
@@ -261,20 +262,24 @@ The entry that starts the mod server with Windows starts that launcher too, so a
 
 ## The Android app updates itself
 
-1. The user taps "Update" on the Updates row.
+1. The user taps "Update" on the Updates row. The app refuses while mods are being synced or installed, because Android
+   stops the app for the install; it checks before the download and again after it.
 2. The app downloads the APK from the mod server (`GET /release-files/android-arm64-and-x64`) into its own cache,
    with progress, and checks it against the digest `GET /latest-version` gave. The download can be resumed: changing "Install unknown
-   apps" in Android's settings can stop the app on some Android versions.
+   apps" in Android's settings can stop the app on some Android versions. A download the user cancels is deleted; one
+   that was cut off stays for the next try.
 3. It checks the APK's signing certificate against its own (`GetPackageArchiveInfo` with `GET_SIGNING_CERTIFICATES`)
    before asking anything: an APK signed with another key does not install over the app (a debug build, for example),
    so the app says so and links to the release page.
 4. It installs it with Android's `PackageInstaller`, also when Shizuku is set up (user, 2026-11-17): the system asks
    the user to confirm, and the first time to allow the app to install apps (`REQUEST_INSTALL_PACKAGES`). The
    session's status goes to an explicit, mutable `PendingIntent`; a request for the user's confirmation is shown from
-   the app's activity.
+   the app's activity, only while that is in front. When the user declines, the row says the update was not installed,
+   and the APK stays, so the next try does not download it again.
 5. Android stops the app for the install and does not open it again, so the result is never heard. The app notes the
-   update it started; on its next start it compares its build commit with it, says whether the update worked, and
-   deletes the APK from its cache.
+   update it started; on its next start it compares its build commit with it, says so only when the update did not go
+   through, and deletes the APK from its cache. An install Android still holds has not ended, so it is not reported:
+   the app can have been stopped while the user was asked to confirm.
 
 ## Order of the updates
 
@@ -299,6 +304,10 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
   of GitHub's REST API (a release build never reads it); with an http address, the files may be offered over http too. A small fake GitHub on the PC serves a release with files built by
   `publish-release.cs`, so the downloads, the kept release, the desktop swap and the APK on MuMu can be tried before
   there is a real release.
+- By hand, on MuMu with that fake GitHub (2026-11-18): the offer, Android's install window, declining it, a second try
+  without a new download, the install, and the app reopened on the new version.
+- Still to try by hand on the Android app: a resumed download, the refusal of an APK signed with another key, the app
+  stopped during Android's confirmation, and a real phone.
 - By hand, before the first release: a test release on a test repository (the real one is private, so GitHub refuses
   its files as it refuses its releases), the desktop app and tray updated from it, and the APK installed on MuMu.
 

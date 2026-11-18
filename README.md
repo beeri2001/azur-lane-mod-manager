@@ -26,6 +26,7 @@ JP, CN and other clients are not supported yet.
 - Searching and filtering the mod library.
 - Editing mod details and previews.
 - Exporting mods and mod packs.
+- Updating the app and the mod server.
 
 *Reviewing mods before import:*<br>
 <img src="Docs/Resources/Images/desktop-import-review.png" alt="Reviewing mods before import" width="640">
@@ -37,6 +38,7 @@ JP, CN and other clients are not supported yet.
 - Installing without the mod server running.
 - Guided Shizuku setup.
 - Opening Azur Lane from the app.
+- Updating the app from the mod server.
 
 *Main page of the Android app:*<br>
 <img src="Docs/Resources/Images/android-home.png" alt="Main page of the Android app" width="640">
