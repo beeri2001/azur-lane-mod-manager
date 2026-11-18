@@ -14,6 +14,7 @@ public static partial class DisplayableText
         public const string OpenDesktopApp = "Open desktop app";
         public const string StartWithWindows = "Start with Windows";
         public const string OpenSettingsFile = "Open settings file";
+        public const string Update = "Update";
         public const string Restart = "Restart";
         public const string Stop = "Stop";
         public const string StartFailedTitle = "Mod server could not start";

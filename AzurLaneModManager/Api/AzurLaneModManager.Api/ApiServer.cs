@@ -87,6 +87,12 @@ public sealed class ApiServer : IAsyncDisposable
         _application.Services.GetRequiredService<ServerUpdateService>();
 
     /// <summary>
+    /// Finds the zip the server can update itself from, for a program that offers the update itself.
+    /// </summary>
+    public ServerUpdateFinder UpdateFinder =>
+        _application.Services.GetRequiredService<ServerUpdateFinder>();
+
+    /// <summary>
     /// Start the server and run it until it is asked to stop or restart through its routes, or the process is asked to stop (Ctrl+C, or the operating system ending
     ///  it); the task completes once it has stopped.
     /// </summary>
@@ -196,6 +202,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ServerEndingService>();
             builder.Services.AddSingleton(host);
             builder.Services.AddSingleton<ServerUpdateService>();
+            builder.Services.AddSingleton<ServerUpdateFinder>();
 
             WebApplication application = builder.Build();
             application.Use(AnswerRefusedDatabaseAsUnavailableAsync);

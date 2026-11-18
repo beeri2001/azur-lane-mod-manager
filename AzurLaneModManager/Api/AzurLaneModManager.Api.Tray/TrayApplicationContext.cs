@@ -18,6 +18,7 @@ namespace AzurLaneModManager.Api.Tray;
 /// A stop or restart asked through the Api's routes (an app, or a newer release's launcher for its update) does the same as the menu's.
 /// An update asked through them is followed in a release only: the tray program unpacks its part of the newer release's zip while the Api runs on, starts the new
 ///  launcher, and ends.
+/// In a release, the menu also offers that update once the newer release's zip is ready.
 /// </summary>
 public sealed class TrayApplicationContext : ApplicationContext
 {
@@ -42,6 +43,7 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly string _settingsFilePath = Path.Combine(AppContext.BaseDirectory, ApiServer.SettingsFileName);
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _startWithWindowsItem;
+    private readonly ToolStripMenuItem _updateItem;
     private readonly ToolStripMenuItem _restartItem;
 
     // The menu's first line: the same state as the icon's tooltip.
@@ -73,11 +75,15 @@ public sealed class TrayApplicationContext : ApplicationContext
         _startWithWindowsItem = new ToolStripMenuItem(DisplayableText.Tray.StartWithWindows, null, OnStartWithWindowsClicked);
         ToolStripMenuItem openSettingsFileItem = new ToolStripMenuItem(DisplayableText.Tray.OpenSettingsFile, null, OnOpenSettingsFileClicked);
 
+        // Enabled once the newer release's zip is ready, which is looked up each time the menu opens.
+        // Always there in a release: an item that appeared in the open menu would move the others from under the pointer.
+        _updateItem = new ToolStripMenuItem(DisplayableText.Tray.Update, null, OnUpdateClicked) { Visible = releaseDirectory is not null, Enabled = false };
+
         // Enabled once the server has started (or failed to), so a restart never overlaps a start.
         _restartItem = new ToolStripMenuItem(DisplayableText.Tray.Restart, null, OnRestartClicked) { Enabled = false };
         ToolStripMenuItem stopItem = new ToolStripMenuItem(DisplayableText.Tray.Stop, null, OnStopClicked);
         _menu = new ContextMenuStrip();
-        _menu.Items.AddRange([_stateLabel, new ToolStripSeparator(), openDesktopAppItem, _startWithWindowsItem, new ToolStripSeparator(), openSettingsFileItem, _restartItem, stopItem]);
+        _menu.Items.AddRange([_stateLabel, new ToolStripSeparator(), openDesktopAppItem, _startWithWindowsItem, new ToolStripSeparator(), openSettingsFileItem, _updateItem, _restartItem, stopItem]);
         _menu.Opening += OnMenuOpening;
         _icon = LoadTrayIcon();
 
@@ -398,8 +404,76 @@ public sealed class TrayApplicationContext : ApplicationContext
     private void ShowError(string title, string text) =>
         _notifyIcon.ShowBalloonTip(NotificationMilliseconds, title, text, ToolTipIcon.Error);
 
-    private void OnMenuOpening(object? sender, CancelEventArgs e) =>
+    private void OnMenuOpening(object? sender, CancelEventArgs e)
+    {
         _startWithWindowsItem.Checked = _startupEntry.IsRegistered();
+
+        if (_releaseDirectory is null)
+            return;
+
+        Task<ApiServer?> start = _serverTask;
+        Task.Run(() => EnableUpdateItemAsync(start));
+    }
+
+    // The lookup may have to ask GitHub, so the item can become enabled just after the menu has opened.
+    private async Task EnableUpdateItemAsync(Task<ApiServer?> start)
+    {
+        bool isReady;
+        try
+        {
+            ApiServer? server = await start;
+            isReady = server is not null && await server.UpdateFinder.FindAsync(CancellationToken.None) is not null;
+        }
+        catch (Exception)
+        {
+            // The server was restarted during the lookup, or the lookup failed: the next time the menu opens looks again.
+            isReady = false;
+        }
+
+        try
+        {
+            _uiContext.Post(_ => _updateItem.Enabled = isReady, null);
+        }
+        catch (InvalidOperationException)
+        {
+            // Stopped during the lookup: the message loop has ended, and there is no menu left to show it in.
+        }
+    }
+
+    private void OnUpdateClicked(object? sender, EventArgs e)
+    {
+        Task<ApiServer?> start = _serverTask;
+        Task.Run(() => RequestUpdateAsync(start));
+    }
+
+    // The same request the route makes, so an update from the menu is followed like one an app asked for.
+    private async Task RequestUpdateAsync(Task<ApiServer?> start)
+    {
+        try
+        {
+            ApiServer? server = await start;
+            ReadyReleaseFile? zip = server is null ? null : await server.UpdateFinder.FindAsync(CancellationToken.None);
+            if (server is not null && zip is not null)
+            {
+                server.UpdateRequests.Request(zip);
+
+                return;
+            }
+        }
+        catch (Exception)
+        {
+            // The server was restarted during the lookup, or the lookup failed: said below, and the user can try again.
+        }
+
+        try
+        {
+            _uiContext.Post(_ => ShowError(DisplayableText.Tray.NotUpdatedTitle, DisplayableText.Tray.NotUpdatedDetail), null);
+        }
+        catch (InvalidOperationException)
+        {
+            // Stopped during the lookup: the message loop has ended, and the program is ending already.
+        }
+    }
 
     private void OnOpenDesktopAppClicked(object? sender, EventArgs e)
     {

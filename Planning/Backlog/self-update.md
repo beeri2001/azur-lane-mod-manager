@@ -5,8 +5,8 @@
   can be stopped and restarted through `POST /server/stop` and `POST /server/restart`; each launcher swaps in its
   program's new version with `--apply-update` (the swap, its journal and the settings carried over); the tray program
   updates itself on `POST /server/update` (the release's layout and the unpacking in `AzurLaneModManager.Releases`);
-  the desktop app and the Windows startup entry start the mod server through its launcher;
-  still to build: the apps' side (the desktop app's unpacking and the "Update" items)
+  the desktop app and the Windows startup entry start the mod server through its launcher, and the tray menu has its
+  "Update" item; still to build: the desktop app's side (its unpacking and its "Update" items) and the Android app's
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -204,6 +204,8 @@ progress (such as an app's download).
 The tray program knows it runs from a release by its launcher one directory up (`ReleaseDirectoryLocator`).
 
 The tray program's own "Update" menu item does the same, for a user who runs only the mod server and the phone.
+It is there in a release and enabled once the newer release's zip is ready, looked up each time the menu opens (`ServerUpdateFinder`, which the route uses too).
+With the setting that turns the automatic download off, it stays disabled until an app has asked for the zip.
 A desktop app that runs next to it is left alone: it then shows the version mismatch, and offers its own update.
 
 ### The launcher's swap

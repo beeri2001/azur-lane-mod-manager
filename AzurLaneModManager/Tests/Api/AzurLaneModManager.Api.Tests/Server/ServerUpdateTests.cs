@@ -96,6 +96,47 @@ public sealed class ServerUpdateTests : IDisposable
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
+    // The tray program's "Update" item follows the same rules as the route.
+    [Fact]
+    public async Task TheNewerReleasesReadyZipIsFound()
+    {
+        await using ApiTestHost host = await StartWithReleaseAsync(canUpdateItself: true);
+        await DownloadZipAsync(host, "ahead");
+
+        ReadyReleaseFile? zip = await host.Services.GetRequiredService<ServerUpdateFinder>().FindAsync(TestContext.Current.CancellationToken);
+
+        Assert.NotNull(zip);
+        Assert.Equal(FakeRelease.Sha256(ZipContent), zip.File.Sha256);
+    }
+
+    [Theory]
+    [InlineData("identical")]
+    [InlineData("behind")]
+    public async Task NoUpdateIsFoundForAReleaseThatIsNotNewer(string comparison)
+    {
+        await using ApiTestHost host = await StartWithReleaseAsync(canUpdateItself: true);
+        await DownloadZipAsync(host, comparison);
+
+        ReadyReleaseFile? zip = await host.Services.GetRequiredService<ServerUpdateFinder>().FindAsync(TestContext.Current.CancellationToken);
+
+        Assert.Null(zip);
+    }
+
+    [Fact]
+    public async Task NoUpdateIsFoundWhileTheZipIsNotReady()
+    {
+        await using ApiTestHost host = await StartWithReleaseAsync(canUpdateItself: true);
+        AnswerComparison("ahead");
+        _downloads.HoldAnswers();
+
+        ReadyReleaseFile? zip = await host.Services.GetRequiredService<ServerUpdateFinder>().FindAsync(TestContext.Current.CancellationToken);
+        // The download the lookup started ends before the Api is released, so it does not log to a released logger.
+        _downloads.ReleaseAnswers();
+        await host.Services.GetRequiredService<ReleaseFileService>().DownloadAsync(ZipKind);
+
+        Assert.Null(zip);
+    }
+
     // The tray program unpacks the zip while the server runs on; the update is started only once, however often it is asked for.
     [Fact]
     public async Task TheFirstRequestCounts()

@@ -42,7 +42,8 @@ write through it rather than holding their own independent copies of the truth. 
   (the port is in use, or something else). The right-click menu's first line shows the same state as the tooltip
   (2026-11-15). A double-click opens the desktop app; the right-click menu has "Open the
   desktop app", "Start with Windows", "Open settings file", "Restart" and "Stop" (which stops the Api and ends the
-  program). "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
+  program). In a release, the menu also has "Update", enabled once a newer release's zip is ready; it asks for the same
+  update as `POST /server/update`. "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
   (chosen over `appsettings.Local.json` because it lists every setting with its default; there is no release yet whose
   update could replace it); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
   directory instead, with the file selected when it is there. "Restart" stops the Api and builds a new one, which reads the settings files again; it is
