@@ -88,8 +88,8 @@ public sealed class ReleaseZipUnpacker
         foreach (ZipArchiveEntry entry in partEntries)
         {
             string relativePath = entry.FullName[(ReleaseLayout.ZipDirectoryName.Length + 1)..];
-            string targetPath = Path.GetFullPath(Path.Combine(updateDirectory, relativePath));
-            if (!targetPath.StartsWith(updateDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            string? targetPath = FindTargetPath(updateDirectory, relativePath);
+            if (targetPath is null || !targetPath.StartsWith(updateDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 return ReleaseUnpackResult.EntryOutsideDirectory;
 
             targetPaths[entry] = targetPath;
@@ -103,6 +103,19 @@ public sealed class ReleaseZipUnpacker
             WriteEntry(entry, targetPath);
 
         return ReleaseUnpackResult.Unpacked;
+    }
+
+    // Null for an entry name that cannot be a path, such as one with a null character.
+    private static string? FindTargetPath(string updateDirectory, string relativePath)
+    {
+        try
+        {
+            return Path.GetFullPath(Path.Combine(updateDirectory, relativePath));
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
 
     // A directory entry has a name ending in the separator; a file entry's directory is created with it, as a zip need not list its directories.

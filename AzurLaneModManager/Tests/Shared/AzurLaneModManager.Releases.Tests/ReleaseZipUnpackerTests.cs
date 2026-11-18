@@ -111,6 +111,17 @@ public sealed class ReleaseZipUnpackerTests : IDisposable
         Assert.Empty(from path in Directory.EnumerateFiles(_directory.Path, "outside.txt", SearchOption.AllDirectories) select path);
     }
 
+    [Fact]
+    public void AZipWithAnEntryNameThatCannotBeAPathIsRefused()
+    {
+        CreateZip([.. WholeRelease(), "AzurLaneModManager/Api/not\0a-path.txt"]);
+
+        ReleaseUnpackResult result = new ReleaseZipUnpacker(NoLimit).Unpack(ZipPath, ReleaseDirectory, LaunchedProgram.ModServer);
+
+        Assert.Equal(ReleaseUnpackResult.EntryOutsideDirectory, result);
+        Assert.False(Directory.Exists(ApiUpdateDirectory));
+    }
+
     // Only the program's own part counts: the other program's files are not unpacked.
     [Fact]
     public void APartLargerThanTheLimitIsRefused()
