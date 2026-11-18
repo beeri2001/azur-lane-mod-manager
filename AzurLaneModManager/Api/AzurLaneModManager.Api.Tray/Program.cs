@@ -26,9 +26,12 @@ internal static class Program
         string[] settingArguments = query.ToArray();
         string programPath = Environment.ProcessPath
             ?? throw new InvalidOperationException("The tray program's own path is not known.");
-        WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);
+        ReleaseDirectoryLocator releaseDirectoryLocator = new ReleaseDirectoryLocator();
+        // The same entry the desktop app's setting switches.
+        string startPath = releaseDirectoryLocator.FindStartPath(programPath, LaunchedProgram.ModServer);
+        WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, startPath);
         string? desktopAppPath = new DesktopAppLocator().Find(AppContext.BaseDirectory);
-        string? releaseDirectory = new ReleaseDirectoryLocator().Find(AppContext.BaseDirectory, LaunchedProgram.ModServer);
+        string? releaseDirectory = releaseDirectoryLocator.Find(AppContext.BaseDirectory, LaunchedProgram.ModServer);
         ReleaseZipUnpacker unpacker = new ReleaseZipUnpacker(ReleaseZipUnpacker.MaximumReleaseSize);
 
         using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath, releaseDirectory, unpacker);

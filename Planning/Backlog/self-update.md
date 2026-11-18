@@ -5,8 +5,8 @@
   can be stopped and restarted through `POST /server/stop` and `POST /server/restart`; each launcher swaps in its
   program's new version with `--apply-update` (the swap, its journal and the settings carried over); the tray program
   updates itself on `POST /server/update` (the release's layout and the unpacking in `AzurLaneModManager.Releases`);
-  still to build: the apps' side (the desktop app's unpacking, the "Update" items, starting the mod server through its
-  launcher)
+  the desktop app and the Windows startup entry start the mod server through its launcher;
+  still to build: the apps' side (the desktop app's unpacking and the "Update" items)
 - **Origin:** user, 2026-11-17, after the version mismatch fix: "The apps should be able to download their updates from
   the release the api downloads."
 - **Related:** [update-check.md](update-check.md) (its open points "how an installed app gets the new build" and
@@ -242,6 +242,7 @@ The app unpacks the update with its files written to the disk (as the launcher c
 The desktop app starts the mod server through `AzurLaneModManager - Api.exe` instead of starting the tray program
 directly (user, 2026-11-17), so a desktop app that starts while the mod server's swap is still running waits for it,
 instead of starting the old tray program in the middle of it.
+The entry that starts the mod server with Windows starts that launcher too, so a swap a power cut interrupted is finished at the next sign-in.
 
 ## The Android app updates itself
 
@@ -309,8 +310,6 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - Where the version number goes in the zip's and the APK's names ([release-structure.md](release-structure.md)); the
   Api finds them through the file list, so any names work.
 - A mod server without the desktop app next to it, designed with the Linux release (see below).
-- Starting with Windows starts the tray program directly, not through its launcher, so a swap a power cut interrupted
-  is not finished at the next sign-in; step 5: the startup entry starts the launcher (as the desktop app will).
 
 ## Later: a mod server on its own
 

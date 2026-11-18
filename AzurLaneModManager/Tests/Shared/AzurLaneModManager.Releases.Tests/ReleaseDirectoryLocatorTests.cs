@@ -46,6 +46,28 @@ public sealed class ReleaseDirectoryLocatorTests : IDisposable
         Assert.Null(new ReleaseDirectoryLocator().Find(programDirectory, LaunchedProgram.ModServer));
     }
 
+    [Fact]
+    public void AProgramInItsReleaseIsStartedThroughItsLauncher()
+    {
+        string programDirectory = CreateRelease("Api", "AzurLaneModManager - Api.exe");
+        string programPath = Path.Combine(programDirectory, "AzurLaneModManager.Api.Tray.exe");
+
+        string startPath = new ReleaseDirectoryLocator().FindStartPath(programPath, LaunchedProgram.ModServer);
+
+        Assert.Equal(Path.Combine(Path.GetFullPath(_directory.Path), "AzurLaneModManager - Api.exe"), startPath);
+    }
+
+    [Fact]
+    public void AProgramWithoutAReleaseIsStartedItself()
+    {
+        string programDirectory = CreateRelease("bin", "AzurLaneModManager - Api.exe");
+        string programPath = Path.Combine(programDirectory, "AzurLaneModManager.Api.Tray.exe");
+
+        string startPath = new ReleaseDirectoryLocator().FindStartPath(programPath, LaunchedProgram.ModServer);
+
+        Assert.Equal(programPath, startPath);
+    }
+
     public void Dispose() =>
         _directory.Dispose();
 

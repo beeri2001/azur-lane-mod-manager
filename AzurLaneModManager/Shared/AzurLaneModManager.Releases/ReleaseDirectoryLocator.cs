@@ -22,4 +22,16 @@ public sealed class ReleaseDirectoryLocator
 
         return File.Exists(Path.Combine(releaseDirectory, ReleaseLayout.LauncherFileNames[program])) ? releaseDirectory : null;
     }
+
+    /// <summary>
+    /// What to start to run <paramref name="program"/> from <paramref name="programPath"/>: its launcher when it is in a release, and otherwise the program itself.
+    /// The launcher first finishes a swap that was cut off.
+    /// </summary>
+    public string FindStartPath(string programPath, LaunchedProgram program)
+    {
+        string? programDirectory = Path.GetDirectoryName(programPath);
+        string? releaseDirectory = programDirectory is null ? null : Find(programDirectory, program);
+
+        return releaseDirectory is null ? programPath : Path.Combine(releaseDirectory, ReleaseLayout.LauncherFileNames[program]);
+    }
 }

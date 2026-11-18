@@ -57,8 +57,49 @@ public sealed class ShippedApiLauncherTests : IDisposable
         Assert.False(launcher.TryStart());
     }
 
+    [Fact]
+    public void ABuildStartsTheTrayProgramItself()
+    {
+        string programPath = CreateTrayProgram(_appDirectory);
+
+        ShippedApiLauncher launcher = new ShippedApiLauncher(_appDirectory);
+
+        Assert.Equal(programPath, launcher.StartPath);
+    }
+
+    [Fact]
+    public void AReleaseStartsTheTrayProgramThroughItsLauncher()
+    {
+        CreateTrayProgram(_directory.Path);
+        string launcherPath = CreateLauncher();
+
+        ShippedApiLauncher launcher = new ShippedApiLauncher(_appDirectory);
+
+        Assert.Equal(launcherPath, launcher.StartPath);
+    }
+
+    // The launcher waits for the swap of the mod server's directory to end, so the app need not find the program itself.
+    [Fact]
+    public void WhileTheApiDirectoryIsBeingSwappedTheLauncherStillStartsIt()
+    {
+        string launcherPath = CreateLauncher();
+
+        ShippedApiLauncher launcher = new ShippedApiLauncher(_appDirectory);
+
+        Assert.True(launcher.IsShipped);
+        Assert.Equal(launcherPath, launcher.StartPath);
+    }
+
     public void Dispose() =>
         _directory.Dispose();
+
+    private string CreateLauncher()
+    {
+        string launcherPath = Path.Combine(_directory.Path, "AzurLaneModManager - Api.exe");
+        File.WriteAllText(launcherPath, "");
+
+        return launcherPath;
+    }
 
     private static string CreateTrayProgram(string parentDirectory)
     {

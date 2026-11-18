@@ -125,7 +125,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(shippedApiLauncher);
         builder.Services.AddSingleton<IShippedApiLauncher>(shippedApiLauncher);
         // The same entry the tray program's menu switches.
-        builder.Services.AddSingleton(new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, shippedApiLauncher.ProgramPath));
+        builder.Services.AddSingleton(new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, shippedApiLauncher.StartPath));
         builder.Services.AddSingleton(ApiSearchSettings.Factory.ForThisPc());
         builder.Services.AddSingleton<DesktopApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());

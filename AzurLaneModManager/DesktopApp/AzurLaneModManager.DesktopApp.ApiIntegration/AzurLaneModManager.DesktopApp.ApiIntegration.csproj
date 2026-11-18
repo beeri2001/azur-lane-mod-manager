@@ -12,6 +12,7 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiSearch\AzurLaneModManager.ApiSearch.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Characters\AzurLaneModManager.Characters.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Releases\AzurLaneModManager.Releases.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships\AzurLaneModManager.Ships.csproj" />
   </ItemGroup>
