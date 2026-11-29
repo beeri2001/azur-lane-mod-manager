@@ -15,6 +15,16 @@ public sealed class LatestVersion
     public ReleaseInfo? Release { get; set; }
 
     /// <summary>
+    /// When GitHub last gave <see cref="Release"/>, when GitHub cannot be reached now and the release is the one the Api kept; null when GitHub gave it just now.
+    /// </summary>
+    public DateTimeOffset? KeptReleaseFoundAt { get; set; }
+
+    /// <summary>
+    /// The files of <see cref="Release"/> the Api offers, by their kind (<see cref="ReleaseFileKinds"/>); empty when there is no release or it has no usable files.
+    /// </summary>
+    public IReadOnlyDictionary<string, ReleaseFileStatus> Files { get; set; } = new Dictionary<string, ReleaseFileStatus>();
+
+    /// <summary>
     /// How the Api's own build compares with the release.
     /// </summary>
     public BuildFreshness ApiBuild { get; set; }

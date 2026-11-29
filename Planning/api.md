@@ -16,8 +16,8 @@ write through it rather than holding their own independent copies of the truth. 
   `%LocalAppData%\AzurLaneModManager\Api\Data`, from the Api project's `Company` and `Product` through the shared
   `AppStorageSettings`, which builds the desktop app's the same way; since 2026-10-18, before that
   `%LocalAppData%\AzurLaneModManager\Api`), and `DatabasePath`, `ModLibraryDirectory`, `ShipDatabasePath` (since
-  2026-10-23) and `CharacterDatabasePath` (since 2026-11-15), which default to `catalog.db`, `ModLibrary`, `ships.db`
-  and `characters.db` inside the data directory but can each point
+  2026-10-23), `CharacterDatabasePath` (since 2026-11-15) and `UpdatesDirectory` (since 2026-11-17), which default to
+  `catalog.db`, `ModLibrary`, `ships.db`, `characters.db` and `Updates` inside the data directory but can each point
   anywhere (for example the mod files on another drive). A relative path in a `Storage` setting is read from the
   program's directory, not the current directory (since 2026-11-16): a release sets `DataDirectory` to `..\ApiData`,
   next to its `Api` directory ([Backlog/release-structure.md](Backlog/release-structure.md)). Machine-specific values belong in
@@ -42,15 +42,17 @@ write through it rather than holding their own independent copies of the truth. 
   (the port is in use, or something else). The right-click menu's first line shows the same state as the tooltip
   (2026-11-15). A double-click opens the desktop app; the right-click menu has "Open the
   desktop app", "Start with Windows", "Open settings file", "Restart" and "Stop" (which stops the Api and ends the
-  program). "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
-  (chosen over `appsettings.Local.json` because it lists every setting with its default; there is no release yet whose
-  update could replace it); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
+  program). In a release, the menu also has "Update", enabled once a newer release's zip is ready; it asks for the same
+  update as `POST /server/update`. "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
+  (chosen over `appsettings.Local.json` because it lists every setting with its default; an update carries it over to
+  the new version); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
   directory instead, with the file selected when it is there. "Restart" stops the Api and builds a new one, which reads the settings files again; it is
   greyed out while the Api starts, and after the first restart it reads "Restart (last: 2026-01-01 23:59:59)", so a
   restart that changes nothing still shows (2026-11-15; an italic note, drawn by a renderer of the menu's own, drew
   over itself and was dropped). On Linux there is no tray: the settings file is edited by hand and the
-  Api restarted as it was started (for example `systemctl restart`). Restarting from another machine is
-  [Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md). The desktop app is looked
+  Api restarted as it was started (for example `systemctl restart`), or through `POST /server/restart` (see "Stop and
+  restart" below), which also works for a mod server on another machine. The desktop app does not offer it yet
+  ([Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md)). The desktop app is looked
   for one directory up, as a build has them, and else in `..\DesktopApp`, as a release has them (`DesktopAppLocator`); when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts
@@ -72,8 +74,49 @@ write through it rather than holding their own independent copies of the truth. 
   latest release on GitHub and how the Api's build and the given commit compare with it, and since 2026-11-06 which
   fetched files are too new for the Api (see "Fetchable resources"); the Api is the only part of
   the suite that asks GitHub, and keeps the answer for six hours ([Backlog/update-check.md](Backlog/update-check.md)).
-  These three routes stay the same in every version, so an app can ask them of an Api of another version: they are
+  Since 2026-11-17 it also keeps the release GitHub gave last, with its files and the comparisons GitHub made with it,
+  in `Updates\latest-release.json` (`KeptReleaseStore`); while GitHub cannot be reached (a network failure, a timeout,
+  a failure on GitHub's side or a rate limit) it answers that release as `Found`, with `KeptReleaseFoundAt` saying when
+  GitHub last gave it, and compares builds only from the kept comparisons. With no repository set, a repository GitHub
+  does not show, or a tag GitHub does not have, it stays `Unreachable`; when GitHub answers without a release (no
+  release any more, a repository it does not show, a tag it does not have) the kept release is deleted
+  ([Backlog/self-update.md](Backlog/self-update.md)).
+  Since 2026-11-17 the Api also offers the kept release's files (`ReleaseFileService`): `LatestVersion.Files` gives
+  each kind's size, SHA-256 digest and state (`NotDownloaded`, `Downloading`, `DownloadFailed`, `Ready`), and
+  `GET /release-files/{kind}` (`GetReleaseFileEndpoint`, `GetReleaseFileRequest`) serves a ready file with ranges and
+  its digest as the `ETag` (a resumed request whose `If-Range` names another digest gets the whole file); a file not
+  ready is answered 503 with its `ReleaseFileStatus` and its download starts, and a kind the release does not have is
+  404. `ReleaseFileDownloader` downloads a file into `Updates\Files\<digest>.downloading` with its own `HttpClient`
+  (failing after a minute without data, not after a fixed time for the whole file), stops past the listed size, checks
+  the size and the digest, and only then names it `Updates\Files\<digest>` (`ReleaseFileStorage`). The files are
+  downloaded as soon as the Api's own build is behind the release, unless `Updates:DownloadReleaseFiles` is `false`;
+  then a file is downloaded when an app first asks for it. A file whose download failed is tried again when it is asked
+  for or GitHub gives the release again. Only the latest release's files are kept: an older release's are deleted as
+  soon as a newer one is known, and all of them when the kept release is deleted.
+  These four routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
+- **Stop and restart** (`StopServerEndpoint`, `RestartServerEndpoint`, 2026-11-17): `POST /server/stop`
+  (`StopServerRequest`) and `POST /server/restart` (`RestartServerRequest`) answer 202 at once and ask the program the
+  server runs in to end it (`ServerEndingService`; the first request counts). The server stops once the requests in
+  progress have finished. On a stop the program ends: the tray program as through its menu's "Stop", and `Program`
+  with exit code 0, so systemd with `Restart=on-failure` leaves it stopped. On a restart the program builds a new
+  server, which reads the settings again: the tray program as through its menu's "Restart", and `Program` in its own
+  process, without a service manager. Nothing on the network can start a stopped server again. There is no auth yet:
+  any device on the network can stop or restart it, as it can use every other route
+  ([Backlog/auth-and-pairing.md](Backlog/auth-and-pairing.md)). Both routes stay the same in every version too, so an
+  app can stop or restart a mod server of another version, as it will ask it to update
+  ([Backlog/self-update.md](Backlog/self-update.md)). The tests run the endpoints on a test server of their own: the
+  tests' host runs `Program`, which would act on the request.
+- **Update** (`UpdateServerEndpoint`, 2026-11-17): `POST /server/update` (`UpdateServerRequest`) answers 501 when the
+  program the server runs in cannot update itself (`ServerHost.CanUpdateItself`: only the tray program of a release,
+  with its launcher one directory up; never `Program`, so also not on Linux), 409 when the latest release is not newer
+  than the Api's build or its Windows zip is not ready, and otherwise 202, and asks that program to update
+  (`ServerUpdateService`; the first request counts). The tray program unpacks its part of the zip into `Update\Api\`
+  while the server runs on (`ReleaseZipUnpacker`; one unpacking at a time, also across a restart), starts the new
+  launcher with `--apply-update` and ends; when that fails, it says so in a notification, keeps running, and follows a
+  later request. A swap that was cut off and not finished yet (its journal is still in `Update\Api\`) is left alone.
+  This route stays the same in every version too; no auth yet, as for every other route. Its tests run through the
+  tests' host, since `Program` never follows an update request.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
 - **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a

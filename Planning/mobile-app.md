@@ -17,7 +17,10 @@ progress window over every page, the mod library, the mod details page, the sett
 (`ShizukuPage`), all as XAML pages bound to view models (see [mobile-app-ui.md](mobile-app-ui.md) and the
 "App structure" section in [architecture-overview.md](architecture-overview.md)). The old debug page with its test
 buttons and debug services (the `AzurLaneModManager.MobileApp.Prototyping` project) was removed on 2026-10-13: the
-automated tests and the device test scripts cover what it tested.
+automated tests and the device test scripts cover what it tested. The Updates row in the settings downloads a newer
+APK from the mod server and installs it through Android's installer, where the user confirms (`MobileUpdateViewModel`,
+`MobileUpdateService`, 2026-11-18; the app has the `REQUEST_INSTALL_PACKAGES` permission for it): see
+[Backlog/self-update.md](Backlog/self-update.md).
 
 ## Responsibilities (target)
 

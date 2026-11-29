@@ -128,6 +128,11 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand AppearingCommand { get; }
 
     /// <summary>
+    /// Says when the update started before this start did not go through.
+    /// </summary>
+    public ICommand ReportFinishedUpdateCommand { get; }
+
+    /// <summary>
     /// Start Azur Lane.
     /// Cannot run while the game is not installed (<see cref="IsGameInstalled"/>).
     /// </summary>
@@ -147,6 +152,7 @@ public sealed class MainViewModel : ViewModelBase
         INavigationService navigationService,
         IGameLauncher gameLauncher,
         UpdateCardViewModel updateCard,
+        MobileUpdateViewModel mobileUpdate,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
@@ -163,6 +169,7 @@ public sealed class MainViewModel : ViewModelBase
 
         _isGameInstalled = _gameLauncher.IsInstalled;
         AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Home.Start, AppearAsync);
+        ReportFinishedUpdateCommand = mobileUpdate.ReportFinishedUpdateCommand;
         _openGameCommand = CreateCommand(DisplayableText.Actions.Home.OpenAzurLane, _gameLauncher.Launch, () => _isGameInstalled);
         OpenModLibraryCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenModLibrary, _navigationService.PushAsync<ModListViewModel>);
         OpenSettingsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenSettings, _navigationService.PushAsync<SettingsViewModel>);

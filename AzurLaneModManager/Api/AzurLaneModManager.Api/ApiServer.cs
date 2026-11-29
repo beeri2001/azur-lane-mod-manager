@@ -4,9 +4,12 @@ using AzurLaneModManager.Api.Edits;
 using AzurLaneModManager.Api.Endpoints;
 using AzurLaneModManager.Api.Endpoints.Characters;
 using AzurLaneModManager.Api.Endpoints.FetchableResources;
+using AzurLaneModManager.Api.Endpoints.Server;
 using AzurLaneModManager.Api.Endpoints.Ships;
+using AzurLaneModManager.Api.Endpoints.Updates;
 using AzurLaneModManager.Api.FetchableResources;
 using AzurLaneModManager.Api.Networking;
+using AzurLaneModManager.Api.Server;
 using AzurLaneModManager.Api.Ships;
 using AzurLaneModManager.Api.Storage;
 using AzurLaneModManager.Api.Updates;
@@ -47,7 +50,7 @@ public sealed class ApiServer : IAsyncDisposable
     public ApiNetworkSettings NetworkSettings { get; }
 
     /// <summary>
-    /// Where the Api keeps its databases and its mod library.
+    /// Where the Api keeps its databases, its mod library and the latest release.
     /// </summary>
     public StorageLocations StorageLocations { get; }
 
@@ -71,10 +74,48 @@ public sealed class ApiServer : IAsyncDisposable
         _application.StopAsync(cancellationToken);
 
     /// <summary>
-    /// Run the server until the process is asked to stop (Ctrl+C, or the operating system ending it).
+    /// Completes when the server is asked, through its routes, to stop or restart; the program running it then stops it, and for a restart builds a new one.
+    /// It is cancelled when the server is released without such a request.
     /// </summary>
-    public Task RunAsync() =>
-        _application.RunAsync();
+    public Task<ServerEnding> EndingRequested =>
+        _application.Services.GetRequiredService<ServerEndingService>().Requested;
+
+    /// <summary>
+    /// Whether the server was asked, through its routes, to update itself; only a program that can update itself is asked (<see cref="ServerHost.CanUpdateItself"/>).
+    /// </summary>
+    public ServerUpdateService UpdateRequests =>
+        _application.Services.GetRequiredService<ServerUpdateService>();
+
+    /// <summary>
+    /// Finds the zip the server can update itself from, for a program that offers the update itself.
+    /// </summary>
+    public ServerUpdateFinder UpdateFinder =>
+        _application.Services.GetRequiredService<ServerUpdateFinder>();
+
+    /// <summary>
+    /// Start the server and run it until it is asked to stop or restart through its routes, or the process is asked to stop (Ctrl+C, or the operating system ending
+    ///  it); the task completes once it has stopped.
+    /// </summary>
+    /// <param name="processStopping">
+    /// Cancelled when the process is asked to stop, also while the server is already stopping for a restart, when the server's own handling of it does nothing.
+    /// </param>
+    /// <returns><see cref="ServerEnding.Restart"/> when the server was asked to restart: the caller then builds a new one, which reads its settings again.</returns>
+    public async Task<ServerEnding> RunAsync(CancellationToken processStopping)
+    {
+        await _application.StartAsync();
+        using CancellationTokenRegistration processRegistration = processStopping.Register(_application.Lifetime.StopApplication);
+
+        // Waiting for the shutdown stops the server once stopping is asked for, by the process or below, so it is stopped only once.
+        Task<ServerEnding> requested = EndingRequested;
+        Task shutDown = _application.WaitForShutdownAsync();
+        if (await Task.WhenAny(requested, shutDown) == shutDown)
+            return ServerEnding.Stop;
+
+        _application.Lifetime.StopApplication();
+        await shutDown;
+
+        return processStopping.IsCancellationRequested ? ServerEnding.Stop : await requested;
+    }
 
     /// <summary>
     /// Why the mod catalog is refused, or null when it opens; a refused catalog leaves the Api running, but every request that needs it is answered as unavailable.
@@ -92,21 +133,22 @@ public sealed class ApiServer : IAsyncDisposable
     public static class Factory
     {
         /// <summary>
-        /// A server that reads its settings files from the current directory, as "dotnet run" does.
+        /// A server that reads its settings files from the current directory, as "dotnet run" does; the program running it cannot update itself.
         /// </summary>
         /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
         public static ApiServer Create(string[] settingArguments) =>
-            Build(new WebApplicationOptions { Args = settingArguments });
+            Build(new WebApplicationOptions { Args = settingArguments }, new ServerHost(canUpdateItself: false));
 
         /// <summary>
         /// A server that reads its settings files from <paramref name="contentRootPath"/>, for a program that does not control its current directory (the tray program,
         ///  started by the desktop app or by Windows).
+        /// <paramref name="host"/> says what that program can do.
         /// </summary>
         /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
-        public static ApiServer CreateIn(string contentRootPath, string[] settingArguments) =>
-            Build(new WebApplicationOptions { Args = settingArguments, ContentRootPath = contentRootPath });
+        public static ApiServer CreateIn(string contentRootPath, string[] settingArguments, ServerHost host) =>
+            Build(new WebApplicationOptions { Args = settingArguments, ContentRootPath = contentRootPath }, host);
 
-        private static ApiServer Build(WebApplicationOptions options)
+        private static ApiServer Build(WebApplicationOptions options, ServerHost host)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(options);
 
@@ -124,6 +166,10 @@ public sealed class ApiServer : IAsyncDisposable
             ApiNetworkSettings networkSettings = ApiNetworkSettings.Factory.FromConfiguration(builder.Configuration);
             builder.WebHost.ConfigureKestrel(kestrelOptions => kestrelOptions.ListenAnyIP(networkSettings.Port));
             builder.Services.AddSingleton(networkSettings);
+
+            // Only a fake GitHub of a debug build answers over http, and offers its files over http too.
+            UpdateSettings updateSettings = UpdateSettings.Factory.FromConfiguration(builder.Configuration);
+            bool gitHubAllowsHttpFiles = updateSettings.GitHubApiAddress is not null && updateSettings.GitHubApiAddress.Scheme == Uri.UriSchemeHttp;
 
             builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
             builder.Services.ConfigureHttpJsonOptions(ConfigureJson);
@@ -144,10 +190,19 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ModEditService>();
             builder.Services.AddHostedService<ApiAdvertiser>();
             builder.Services.AddSingleton<AppBuild>();
-            builder.Services.AddSingleton(UpdateSettings.Factory.FromConfiguration(builder.Configuration));
-            builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout }));
+            builder.Services.AddSingleton(updateSettings);
+            builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout, BaseAddress = updateSettings.GitHubApiAddress }, gitHubAllowsHttpFiles));
+            builder.Services.AddSingleton<KeptReleaseStore>();
+            builder.Services.AddSingleton<ReleaseFileStorage>();
+            builder.Services.AddHttpClient(ReleaseFileDownloader.HttpClientName, ConfigureReleaseFileClient);
+            builder.Services.AddSingleton<ReleaseFileDownloader>();
+            builder.Services.AddSingleton<ReleaseFileService>();
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton<LatestVersionService>();
+            builder.Services.AddSingleton<ServerEndingService>();
+            builder.Services.AddSingleton(host);
+            builder.Services.AddSingleton<ServerUpdateService>();
+            builder.Services.AddSingleton<ServerUpdateFinder>();
 
             WebApplication application = builder.Build();
             application.Use(AnswerRefusedDatabaseAsUnavailableAsync);
@@ -160,6 +215,12 @@ public sealed class ApiServer : IAsyncDisposable
             new GetCharactersEndpoint().Map(application);
             new GetFetchableResourceVersionsEndpoint().Map(application);
             new RefreshFetchableResourcesEndpoint().Map(application);
+            // Stays the same in every version too, so an app can update itself from an Api of another version.
+            new GetReleaseFileEndpoint().Map(application);
+            // These three stay the same in every version too, so an app can stop, restart or update a mod server of another version.
+            new StopServerEndpoint().Map(application);
+            new RestartServerEndpoint().Map(application);
+            new UpdateServerEndpoint().Map(application);
 
             return new ApiServer(application, networkSettings, storageLocations);
         }
@@ -183,6 +244,10 @@ public sealed class ApiServer : IAsyncDisposable
 
         private static Task<LatestVersion> GetLatestVersionAsync(LatestVersionService latestVersions, [FromQuery(Name = GetLatestVersionRequest.CommitParameter)] string? commit, CancellationToken cancellationToken) =>
             latestVersions.GetAsync(commit, cancellationToken);
+
+        // A download stops when it stalls (ReleaseFileDownloader), not after a fixed time that a large file on a slow connection would never meet.
+        private static void ConfigureReleaseFileClient(HttpClient client) =>
+            client.Timeout = Timeout.InfiniteTimeSpan;
 
         private static void ConfigureJson(JsonOptions options) =>
             ApiJson.Configure(options.SerializerOptions);

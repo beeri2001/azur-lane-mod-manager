@@ -149,6 +149,25 @@ public sealed class ApiSearchState
         return true;
     }
 
+    /// <summary>
+    /// <paramref name="otherBuildApi"/>, the Api of another build that answered (<see cref="ApiDiscoveryState.OtherVersion"/>), is now of the app's own build, so it is found
+    ///  (<see cref="ApiDiscoveryState.Found"/>): it was updated while the app ran.
+    /// Returns false when nothing changed: the answer is no longer <paramref name="otherBuildApi"/>, for example because a search began.
+    /// </summary>
+    public bool TryReportSameBuild(DiscoveredApi otherBuildApi)
+    {
+        lock (_lock)
+        {
+            if (_state != ApiDiscoveryState.OtherVersion || !ReferenceEquals(_answeringApi, otherBuildApi))
+                return false;
+
+            Change(ApiDiscoveryState.Found, otherBuildApi);
+        }
+
+        PublishChanges();
+        return true;
+    }
+
     private void ReportOutsideSearch(ApiDiscoveryState state, DiscoveredApi? answeringApi)
     {
         lock (_lock)

@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.DisplayedTexts\AzurLaneModManager.DisplayedTexts.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Releases\AzurLaneModManager.Releases.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

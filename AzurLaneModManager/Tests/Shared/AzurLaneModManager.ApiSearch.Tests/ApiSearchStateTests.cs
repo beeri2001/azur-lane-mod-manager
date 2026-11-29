@@ -187,6 +187,37 @@ public sealed class ApiSearchStateTests
         Assert.True(_searchState.IsCurrent(searchId));
     }
 
+    // The mod server was updated while the app ran.
+    [Fact]
+    public void AnApiOfAnotherBuildThatIsNowOfTheAppsOwnIsFound()
+    {
+        DiscoveredApi otherBuild = CreateApi("http://192.168.1.21:36363/");
+        int searchId = _searchState.BeginSearch();
+        _searchState.TryReportOtherVersion(searchId, otherBuild);
+
+        Assert.True(_searchState.TryReportSameBuild(otherBuild));
+
+        Assert.Equal(ApiDiscoveryState.Found, _searchState.State);
+        Assert.Same(otherBuild, _searchState.Api);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.OtherVersion, ApiDiscoveryState.Found], GetPublishedStates());
+    }
+
+    [Fact]
+    public void AnApiOfAnotherBuildThatIsNoLongerTheAnswerIsNotFound()
+    {
+        DiscoveredApi otherBuild = CreateApi("http://192.168.1.21:36363/");
+        int searchId = _searchState.BeginSearch();
+        _searchState.TryReportOtherVersion(searchId, otherBuild);
+        int newSearchId = _searchState.BeginSearch();
+
+        Assert.False(_searchState.TryReportSameBuild(otherBuild));
+        _searchState.TryReportOtherVersion(newSearchId, CreateApi("http://192.168.1.22:36363/"));
+        Assert.False(_searchState.TryReportSameBuild(otherBuild));
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, _searchState.State);
+        Assert.Null(_searchState.Api);
+    }
+
     private DiscoveredApi FindApi(string baseUri)
     {
         DiscoveredApi api = CreateApi(baseUri);

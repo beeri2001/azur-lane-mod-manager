@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -21,6 +22,7 @@ public sealed class UpdateCardViewModel : ViewModelBase
     private readonly ILauncher _launcher;
     private bool _isShowRequested;
     private string? _shipOrCharacterListNote;
+    private StatusCard? _overviewCard;
 
     public StatusCard Card { get; }
 
@@ -49,7 +51,7 @@ public sealed class UpdateCardViewModel : ViewModelBase
         {
             UpdateStatus status = _updateCheckService.Status;
             if (status.State == UpdateState.NewerVersion)
-                return DisplayableText.Updates.ApiCardUpdateRecommended;
+                return DisplayableText.Updates.ApiCardUpdateAvailable;
 
             return status.IsShipOrCharacterListTooNew ? DisplayableText.Updates.ShipOrCharacterListTooNew : null;
         }
@@ -59,10 +61,6 @@ public sealed class UpdateCardViewModel : ViewModelBase
     /// The settings were asked to bring the update row into view (<see cref="RequestShow"/>).
     /// </summary>
     public event EventHandler? ShowRequested;
-
-    // A click on the desktop, a tap on the phone.
-    private static string OpenReleaseHint =>
-        DeviceInfo.Current.Platform == DevicePlatform.WinUI ? DisplayableText.Updates.OpenRelease : DisplayableText.Updates.TapToOpenRelease;
 
     public UpdateCardViewModel(
         UpdateCheckService updateCheckService,
@@ -101,8 +99,21 @@ public sealed class UpdateCardViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Ask the settings page to bring the update row into view, for a tap on the mod server card's notice (<see cref="ModServerNotice"/>) or its version mismatch
-    ///  just before the settings open: the page takes the request when it appears (<see cref="TryTakeShowRequest"/>), or at once when it shows already (<see cref="ShowRequested"/>).
+    /// Creates the card of a page outside the settings: it shows the same status as <see cref="Card"/>, and a tap on it leads to the update row.
+    /// </summary>
+    /// <param name="tapCommand">Opens the settings at the update row.</param>
+    public StatusCard CreateOverviewCard(ICommand tapCommand)
+    {
+        _overviewCard = new StatusCard(DisplayableText.Updates.Title, tapCommand);
+        Show(_updateCheckService.Status);
+
+        return _overviewCard;
+    }
+
+    /// <summary>
+    /// Ask the settings page to bring the update row into view, for a tap on the overview card (<see cref="CreateOverviewCard"/>), or on the mod server card's notice
+    ///  (<see cref="ModServerNotice"/>) or its version mismatch, just before the settings open.
+    /// The page takes the request when it appears (<see cref="TryTakeShowRequest"/>), or at once when it shows already (<see cref="ShowRequested"/>).
     /// </summary>
     public void RequestShow()
     {
@@ -150,13 +161,17 @@ public sealed class UpdateCardViewModel : ViewModelBase
         {
             case UpdateState.NewerVersion when releaseName is not null:
                 // Only an up-to-date mod server can read the newest fetched files, so a warning.
-                Card.Show(DisplayableText.Updates.UpdateRecommended(releaseName), status.IsShipOrCharacterListTooNew ? DisplayableText.Updates.ShipOrCharacterListTooNew : OpenReleaseHint, AppColors.StatusWarning, needsAttention: true);
+                string state = DisplayableText.Updates.Available;
+                if (status.IsShipOrCharacterListTooNew)
+                    ShowOnCards(state, DisplayableText.Updates.ShipOrCharacterListTooNew, AppColors.StatusWarning, needsAttention: true);
+                else
+                    ShowOnCards(state, DisplayableText.Updates.ViewRelease, AppColors.StatusWarning, needsAttention: true, overviewHint: DisplayableText.Updates.OpenSettings);
                 break;
             case UpdateState.UpToDate when releaseName is not null:
                 ShowChecked(status, DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);
                 break;
             case UpdateState.Checking:
-                Card.Show(DisplayableText.Updates.Checking, DisplayableText.Updates.CheckingHint, AppColors.StatusPending, needsAttention: false);
+                ShowOnCards(DisplayableText.Updates.Checking, DisplayableText.Updates.CheckingHint, AppColors.StatusPending, needsAttention: false);
                 break;
             case UpdateState.NoRelease:
                 ShowChecked(status, DisplayableText.Updates.NoRelease, DisplayableText.Updates.NoReleaseHint, AppColors.StatusNotInstalled, needsAttention: false);
@@ -168,9 +183,16 @@ public sealed class UpdateCardViewModel : ViewModelBase
                 ShowChecked(status, DisplayableText.Updates.NotComparable, DisplayableText.Updates.NotComparableHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
             default:
-                Card.Show(DisplayableText.Updates.NotChecked, DisplayableText.Updates.NotCheckedHint, AppColors.StatusNotInstalled, needsAttention: false);
+                ShowOnCards(DisplayableText.Updates.NotChecked, DisplayableText.Updates.NotCheckedHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
         }
+    }
+
+    // The overview card's tap does not open the release, so a hint that says it does is replaced there.
+    private void ShowOnCards(string state, string hint, Color color, bool needsAttention, string? overviewHint = null)
+    {
+        Card.Show(state, hint, color, needsAttention);
+        _overviewCard?.Show(state, overviewHint ?? hint, color, needsAttention);
     }
 
     // Without a newer version to recommend, a ship list the mod server can no longer read is what the card says.
@@ -178,11 +200,11 @@ public sealed class UpdateCardViewModel : ViewModelBase
     {
         if (status.IsShipOrCharacterListTooNew)
         {
-            Card.Show(state, DisplayableText.Updates.ShipOrCharacterListTooNew, AppColors.StatusWarning, needsAttention: true);
+            ShowOnCards(state, DisplayableText.Updates.ShipOrCharacterListTooNew, AppColors.StatusWarning, needsAttention: true);
             return;
         }
 
-        Card.Show(state, hint, color, needsAttention);
+        ShowOnCards(state, hint, color, needsAttention);
     }
 
     // The app and the mod server are of one build, but a mod server of an older build says so all the same.

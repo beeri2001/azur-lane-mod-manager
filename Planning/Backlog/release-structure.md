@@ -44,7 +44,9 @@ What a release still has to deal with:
   desktop app into `Release/AzurLaneModManager/DesktopApp`, the tray program into `.../Api` (through
   `ShippedApiPublishDir`), sets the published mod server's `DataDirectory` to `..\ApiData`, publishes the Android app
   as a signed APK into `.../MobileApp` and next to the zip, and with `--zip` zips the release directory without
-  `ApiData`. It replaces an earlier release but leaves `ApiData` alone. The keystore's password is asked for (or read
+  `ApiData` into `AzurLaneModManager-desktop-and-api-win-x64.zip`, with the list of the release's files
+  (`release-files.json`, see [self-update.md](self-update.md)) next to it. It replaces an earlier release but leaves
+  `ApiData` alone. The keystore's password is asked for (or read
   from `AZLM_KEYSTORE_PASSWORD`), and reaches the build through the environment; the JDK's keytool checks it and the alias before anything is built. The Android app's release build is
   removed first: an earlier one counts as up to date when only the keystore changed, and its APK, signed with the
   earlier key, was published again.
@@ -64,7 +66,8 @@ What a release still has to deal with:
   for now (user, 2026-11-16).
 - The launchers (user, 2026-11-16): `AzurLaneModManager - Desktop.exe` and `AzurLaneModManager - Api.exe` at
   the top of the release start the desktop app and the mod server's tray program one directory down, in that program's
-  own directory and with the launcher's arguments, and end. One project (`Launcher/AzurLaneModManager.Launcher`),
+  own directory and with the launcher's arguments, and end. With `--apply-update` (2026-11-17), a launcher swaps in its
+  program's new version from `Update\` first ([self-update.md](self-update.md)). One project (`Launcher/AzurLaneModManager.Launcher`),
   published by the release tool once for each program (`LaunchedProgram`), as Native AOT: about 2 MB each, with the
   suite's icon, needing nothing installed. When the program is missing or Windows cannot start it, a message box says
   so. Building them needs Visual Studio's "Desktop development with C++" workload.
@@ -84,8 +87,8 @@ repository, which was still private, so the test used copies of them.
 
 ## Open points
 
-- The GitHub release: the zip's and the APK's names once there are version numbers, and where the user edits the mod
-  server's settings, which the tray's "Open settings file" opens next to the program.
+- The GitHub release: where the version numbers go in the zip's and the APK's names (the mod server finds them through
+  `release-files.json`, so any names work).
 - A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
   program; the Api itself runs on Linux.
 - Started as `dotnet AzurLaneModManager.Api.dll` from another directory, the Api (unlike the tray program) reads its

@@ -107,6 +107,11 @@ public sealed class SettingsViewModel : ViewModelBase
     public UpdateCardViewModel Updates { get; }
 
     /// <summary>
+    /// The update row's button, download progress and messages.
+    /// </summary>
+    public MobileUpdateViewModel MobileUpdate { get; }
+
+    /// <summary>
     /// Show the works of others the app uses, with their licences.
     /// </summary>
     public ICommand OpenCreditsCommand { get; }
@@ -123,6 +128,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ShizukuService shizukuService,
         ShizukuFormLauncher shizukuFormLauncher,
         UpdateCardViewModel updateCard,
+        MobileUpdateViewModel mobileUpdate,
         INavigationService navigationService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -131,6 +137,7 @@ public sealed class SettingsViewModel : ViewModelBase
         _modCardSizeService = modCardSizeService;
         _apiDiscovery = apiDiscovery;
         _shizukuService = shizukuService;
+        MobileUpdate = mobileUpdate;
 
         ServerAddressEntry = new InlineValueEntry(
             DisplayableText.Actions.Settings.EnterServerAddress,

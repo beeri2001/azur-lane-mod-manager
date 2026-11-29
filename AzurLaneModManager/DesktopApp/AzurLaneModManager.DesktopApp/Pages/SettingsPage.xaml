@@ -195,33 +195,80 @@
                 <Border Style="{StaticResource SettingsCard}">
                     <VerticalStackLayout Spacing="0">
                         <!--#region Updates -->
-                        <Grid x:Name="UpdatesRow"
-                              ColumnDefinitions="Auto,*"
-                              ColumnSpacing="14"
-                              Padding="14">
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding UpdatesCard.TapCommand}" />
-                            </Grid.GestureRecognizers>
-                            <Ellipse Grid.Column="0"
-                                     WidthRequest="10"
-                                     HeightRequest="10"
-                                     VerticalOptions="Center"
-                                     Fill="{Binding UpdatesCard.Color}" />
-                            <VerticalStackLayout Grid.Column="1"
-                                                 Spacing="2">
-                                <Label Text="{x:Static texts:DisplayableText+Updates.Title}"
-                                       Style="{StaticResource EntryTitle}" />
-                                <Label Style="{StaticResource EntryDetail}">
-                                    <Label.FormattedText>
-                                        <FormattedString>
-                                            <Span Text="{Binding UpdatesCard.State}" />
-                                            <Span Text="{x:Static texts:DisplayableText+Updates.DetailSeparator}" />
-                                            <Span Text="{Binding UpdatesCard.Hint}" />
-                                        </FormattedString>
-                                    </Label.FormattedText>
-                                </Label>
-                            </VerticalStackLayout>
-                        </Grid>
+                        <VerticalStackLayout x:Name="UpdatesRow"
+                                             Spacing="0">
+                            <Grid ColumnDefinitions="Auto,*"
+                                  ColumnSpacing="14"
+                                  Padding="14">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding UpdatesCard.TapCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Ellipse Grid.Column="0"
+                                         WidthRequest="10"
+                                         HeightRequest="10"
+                                         VerticalOptions="Center"
+                                         Fill="{Binding UpdatesCard.Color}" />
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="2">
+                                    <Label Text="{x:Static texts:DisplayableText+Updates.Title}"
+                                           Style="{StaticResource EntryTitle}" />
+                                    <Label Style="{StaticResource EntryDetail}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding UpdatesCard.State}" />
+                                                <Span Text="{x:Static texts:DisplayableText+Updates.DetailSeparator}" />
+                                                <Span Text="{Binding UpdatesCard.Hint}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label Text="{Binding DesktopUpdate.Note}"
+                                           IsVisible="{Binding DesktopUpdate.HasNote}"
+                                           Style="{StaticResource EntryDetail}"
+                                           MaxLines="3" />
+                                    <Label Text="{Binding DesktopUpdate.Warning}"
+                                           IsVisible="{Binding DesktopUpdate.HasWarning}"
+                                           Style="{StaticResource EntryDetail}"
+                                           MaxLines="3"
+                                           TextColor="{x:Static theme:AppColors.StatusWarning}" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Only while there is something to update; the bar shows the download. -->
+                            <Grid ColumnDefinitions="*,Auto,Auto"
+                                  ColumnSpacing="10"
+                                  Margin="38,0,14,14"
+                                  IsVisible="{Binding DesktopUpdate.HasAction}">
+                                <ProgressBar Grid.Column="0"
+                                             Progress="{Binding DesktopUpdate.DownloadProgress}"
+                                             IsVisible="{Binding DesktopUpdate.IsDownloading}"
+                                             ProgressColor="{x:Static theme:AppColors.AccentAction}"
+                                             HeightRequest="6"
+                                             VerticalOptions="Center" />
+                                <Button Grid.Column="1"
+                                        Text="{x:Static texts:DisplayableText+Common.Cancel}"
+                                        Command="{Binding DesktopUpdate.DeclineCommand}"
+                                        IsVisible="{Binding DesktopUpdate.CanDecline}"
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}"
+                                        TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                                        FontSize="13"
+                                        CornerRadius="10"
+                                        HeightRequest="32"
+                                        MinimumHeightRequest="0"
+                                        MinimumWidthRequest="0"
+                                        Padding="14,0" />
+                                <Button Grid.Column="2"
+                                        Text="{Binding DesktopUpdate.ActionText}"
+                                        Command="{Binding DesktopUpdate.ActionCommand}"
+                                        BackgroundColor="{x:Static theme:AppColors.AccentAction}"
+                                        TextColor="{x:Static theme:AppColors.OnAccent}"
+                                        FontSize="13"
+                                        CornerRadius="10"
+                                        HeightRequest="32"
+                                        MinimumHeightRequest="0"
+                                        MinimumWidthRequest="0"
+                                        Padding="14,0" />
+                            </Grid>
+                        </VerticalStackLayout>
                         <!--#endregion -->
 
                         <!--#region Ship, character and skin lists -->

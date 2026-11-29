@@ -9,6 +9,9 @@
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
+  <!-- Installing a newer version of this app through Android's installer, where the user confirms. -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
   <!-- The Api is reached over plain http on the local network (no authentication or certificate by design, see
        Planning/architecture-overview.md); Android blocks cleartext traffic unless allowed. -->
   <!-- The icon is generated from the MauiIcon in the project file (appicon). -->

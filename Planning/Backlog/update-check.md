@@ -1,6 +1,6 @@
 # Update check ("a newer version is available")
 
-- **Status:** Done (2026-10-21): the notice and a link to the release; updating itself is still open
+- **Status:** Done (2026-10-21): the notice and a link to the release; updating itself is [self-update.md](self-update.md)
 - **Origin:** user, 2026-09-25
 - **Related:** [version-match-check.md](version-match-check.md)
 
@@ -38,6 +38,8 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   is recommended, as only an up-to-date Api can read the newest fetched files. A newer version is orange
   (`Status.Warning`): "Update to v1.2 recommended" on the update card, "Update recommended" on the mod server card. The
   setting to skip a version is removed.
+- **Changed 2026-11-29** (with the self-update): shorter texts, still orange. The update card says "Available · View
+  release" (the same hint on both apps), the mod server card "Update available".
 
 ## Done
 
@@ -69,9 +71,4 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
 
 ## Open points
 
-- How an installed app gets the new build: GitHub Releases artifacts for the Api per OS, and the Android APK. The phone
-  cannot reach GitHub itself, so the Api would download the APK and serve it.
-- Updating itself: the app asks the Api to update itself and updates itself; the Api needs a restart (the tray program
-  on Windows, a service on a Pi). Android cannot update itself silently: the user has to confirm the install (unless
-  Shizuku installs it).
 - Who moves the release, and when.

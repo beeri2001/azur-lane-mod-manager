@@ -49,6 +49,11 @@ public sealed class SettingsViewModel : ViewModelBase
     public UpdateCardViewModel Updates { get; }
 
     /// <summary>
+    /// The update row's button and download progress.
+    /// </summary>
+    public DesktopUpdateViewModel DesktopUpdate { get; }
+
+    /// <summary>
     /// The library's maintenance: its row says how many leftover directories there are, and opens their page.
     /// </summary>
     public LibraryMaintenanceViewModel Maintenance { get; }
@@ -108,6 +113,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ThemeService themeService,
         ModServerCardViewModel modServerCard,
         UpdateCardViewModel updateCard,
+        DesktopUpdateViewModel desktopUpdate,
         LibraryMaintenanceViewModel maintenance,
         DesktopApiDiscovery discovery,
         ShippedApiLauncher shippedApiLauncher,
@@ -127,6 +133,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ModServerCard = modServerCard.Card;
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
+        DesktopUpdate = desktopUpdate;
         Maintenance = maintenance;
         AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, AppearAsync);
         ServerAddressEntry = new InlineValueEntry(

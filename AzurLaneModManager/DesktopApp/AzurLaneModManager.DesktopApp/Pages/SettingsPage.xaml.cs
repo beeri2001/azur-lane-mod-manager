@@ -12,6 +12,8 @@ namespace AzurLaneModManager.DesktopApp.Pages;
 public partial class SettingsPage : SettingsPageBase
 {
     private readonly SettingsViewModel _viewModel;
+    private readonly UpdateCardViewModel _updateCard;
+    private double _updatesRowHeight;
 
     protected override ScrollView SettingsScrollView => SettingsScroll;
 
@@ -21,9 +23,20 @@ public partial class SettingsPage : SettingsPageBase
         : base(updateCard, errorReporter)
     {
         _viewModel = viewModel;
+        _updateCard = updateCard;
 
         InitializeComponent();
         BindingContext = viewModel;
+        UpdatesRow.SizeChanged += OnUpdatesRowSizeChanged;
+    }
+
+    // A line the update adds to the row can push the row's buttons out of view.
+    private void OnUpdatesRowSizeChanged(object? sender, EventArgs eventArgs)
+    {
+        bool hasGrown = _updatesRowHeight > 0 && UpdatesRow.Height > _updatesRowHeight;
+        _updatesRowHeight = UpdatesRow.Height;
+        if (hasGrown)
+            _updateCard.RequestShow();
     }
 
     // The view model starts reading its values before the base follows a request to scroll to the update row.

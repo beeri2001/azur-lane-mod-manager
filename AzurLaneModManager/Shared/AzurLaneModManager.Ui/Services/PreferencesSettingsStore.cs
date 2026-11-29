@@ -16,7 +16,8 @@ public sealed class PreferencesSettingsStore : ISettingsStore
         [Setting.ModCardSize] = "ModCardSize",
         [Setting.ApiAddress] = "ApiAddress",
         [Setting.DiskAlmostFullGigabytes] = "DiskAlmostFullGigabytes",
-        [Setting.ExportDirectory] = "ExportDirectory"
+        [Setting.ExportDirectory] = "ExportDirectory",
+        [Setting.UpdatingToCommit] = "UpdatingToCommit"
     };
 
     public string? Read(Setting setting) =>

@@ -25,11 +25,18 @@ public sealed class UpdateStatus
     /// </summary>
     public bool IsShipOrCharacterListTooNew { get; }
 
-    public UpdateStatus(UpdateState state, ReleaseInfo? release, bool isModServerOutdated, bool isShipOrCharacterListTooNew)
+    /// <summary>
+    /// The kinds of the release's files the mod server hands out (<see cref="ReleaseFileKinds"/>), ready or not; an app offers to update only when its own kind is
+    ///  among them.
+    /// </summary>
+    public IReadOnlySet<string> OfferedFileKinds { get; }
+
+    public UpdateStatus(UpdateState state, ReleaseInfo? release, bool isModServerOutdated, bool isShipOrCharacterListTooNew, IReadOnlySet<string> offeredFileKinds)
     {
         State = state;
         Release = release;
         IsModServerOutdated = isModServerOutdated;
         IsShipOrCharacterListTooNew = isShipOrCharacterListTooNew;
+        OfferedFileKinds = offeredFileKinds;
     }
 }

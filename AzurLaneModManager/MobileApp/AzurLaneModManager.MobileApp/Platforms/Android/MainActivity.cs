@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content.PM;
 using Android.OS;
 using AndroidX.Core.View;
+using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 
 namespace AzurLaneModManager.MobileApp;
@@ -38,6 +39,14 @@ public class MainActivity : MauiAppCompatActivity
         base.OnResume();
 
         RefreshShizukuState();
+        IPlatformApplication.Current?.Services.GetService<AndroidApkInstaller>()?.OnActivityResumed();
+    }
+
+    protected override void OnPause()
+    {
+        IPlatformApplication.Current?.Services.GetService<AndroidApkInstaller>()?.OnActivityPaused();
+
+        base.OnPause();
     }
 
     // The navigation bar is dark in both themes and its colour reaches under the status bar, so the clock and the icons there are light.

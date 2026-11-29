@@ -24,7 +24,8 @@ public sealed class ModLibraryStorageTests
                 Path.Combine(directory.Path, "mod-catalog.db"),
                 Path.Combine(directory.Path, "Library"),
                 Path.Combine(directory.Path, "ship-catalog.db"),
-                Path.Combine(directory.Path, "character-catalog.db")),
+                Path.Combine(directory.Path, "character-catalog.db"),
+                Path.Combine(directory.Path, "Updates")),
             new ModDirectoryLayout());
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Reverted edit" };
         await storage.SaveFileAsync(mod, KeptPath, new MemoryStream([1]), cancellationToken);

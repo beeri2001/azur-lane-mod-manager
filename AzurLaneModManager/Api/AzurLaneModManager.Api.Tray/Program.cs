@@ -1,3 +1,4 @@
+using AzurLaneModManager.Releases;
 using AzurLaneModManager.WindowsStartup;
 
 namespace AzurLaneModManager.Api.Tray;
@@ -25,10 +26,16 @@ internal static class Program
         string[] settingArguments = query.ToArray();
         string programPath = Environment.ProcessPath
             ?? throw new InvalidOperationException("The tray program's own path is not known.");
-        WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, programPath);
+        ReleaseDirectoryLocator releaseDirectoryLocator = new ReleaseDirectoryLocator();
+        // The same entry the desktop app's setting switches.
+        string startPath = releaseDirectoryLocator.FindStartPath(programPath, LaunchedProgram.ModServer);
+        WindowsStartupEntry startupEntry = new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, startPath);
         string? desktopAppPath = new DesktopAppLocator().Find(AppContext.BaseDirectory);
+        string? desktopAppStartPath = desktopAppPath is null ? null : releaseDirectoryLocator.FindStartPath(desktopAppPath, LaunchedProgram.DesktopApp);
+        string? releaseDirectory = releaseDirectoryLocator.Find(AppContext.BaseDirectory, LaunchedProgram.ModServer);
+        ReleaseZipUnpacker unpacker = new ReleaseZipUnpacker(ReleaseZipUnpacker.MaximumReleaseSize);
 
-        using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppPath);
+        using TrayApplicationContext context = new TrayApplicationContext(settingArguments, startupEntry, desktopAppStartPath, releaseDirectory, unpacker);
         Application.Run(context);
 
         // The message loop has ended (Stop, or Windows signing the user out): stop the Api before the process ends.
