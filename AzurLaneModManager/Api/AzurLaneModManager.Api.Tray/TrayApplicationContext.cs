@@ -34,7 +34,7 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     private readonly string[] _settingArguments;
     private readonly WindowsStartupEntry _startupEntry;
-    private readonly string? _desktopAppPath;
+    private readonly string? _desktopAppStartPath;
     private readonly string? _releaseDirectory;
     private readonly ReleaseZipUnpacker _unpacker;
 
@@ -57,20 +57,20 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     /// <param name="settingArguments">The Api's "--key=value" settings.</param>
     /// <param name="startupEntry">The entry that starts the tray program with Windows.</param>
-    /// <param name="desktopAppPath">The desktop app's program, or null when the tray program does not know it.</param>
+    /// <param name="desktopAppStartPath">What starts the desktop app (its launcher in a release, else its program), or null when the tray program does not know it.</param>
     /// <param name="releaseDirectory">The release the tray program runs from, or null when it does not run from one, and so cannot update itself.</param>
     /// <param name="unpacker">Unpacks the tray program's part of a newer release's zip.</param>
     /// <exception cref="InvalidOperationException">Created on a thread without a Windows Forms message loop.</exception>
-    public TrayApplicationContext(string[] settingArguments, WindowsStartupEntry startupEntry, string? desktopAppPath, string? releaseDirectory, ReleaseZipUnpacker unpacker)
+    public TrayApplicationContext(string[] settingArguments, WindowsStartupEntry startupEntry, string? desktopAppStartPath, string? releaseDirectory, ReleaseZipUnpacker unpacker)
     {
         _settingArguments = settingArguments;
         _startupEntry = startupEntry;
-        _desktopAppPath = desktopAppPath;
+        _desktopAppStartPath = desktopAppStartPath;
         _releaseDirectory = releaseDirectory;
         _unpacker = unpacker;
 
         ToolStripMenuItem openDesktopAppItem = new ToolStripMenuItem(DisplayableText.Tray.OpenDesktopApp, null, OnOpenDesktopAppClicked);
-        openDesktopAppItem.Enabled = desktopAppPath is not null;
+        openDesktopAppItem.Enabled = desktopAppStartPath is not null;
         openDesktopAppItem.Font = new Font(openDesktopAppItem.Font, FontStyle.Bold);
         _startWithWindowsItem = new ToolStripMenuItem(DisplayableText.Tray.StartWithWindows, null, OnStartWithWindowsClicked);
         ToolStripMenuItem openSettingsFileItem = new ToolStripMenuItem(DisplayableText.Tray.OpenSettingsFile, null, OnOpenSettingsFileClicked);
@@ -477,12 +477,14 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     private void OnOpenDesktopAppClicked(object? sender, EventArgs e)
     {
-        if (_desktopAppPath is null)
+        if (_desktopAppStartPath is null)
             return;
 
+        // In its own directory, not in the tray program's: Windows refuses to move a directory that a running program has as its current one, which would stop the
+        //  mod server's update.
         try
         {
-            Process.Start(new ProcessStartInfo(_desktopAppPath) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(_desktopAppStartPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_desktopAppStartPath)! });
         }
         catch (Win32Exception)
         {

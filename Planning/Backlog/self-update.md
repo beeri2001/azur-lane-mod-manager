@@ -197,6 +197,9 @@ up); a build from the source code has none.
 
 When the desktop app is up to date but its mod server is outdated, the Updates row offers "Update mod server", which
 only sends `POST /server/update` (user, 2026-11-18).
+The tray program opens the desktop app through its launcher, from the release's directory: a desktop app started with
+the tray's `Api\` as its current directory would keep Windows from moving that directory during the mod server's swap
+(2026-11-29).
 
 Both buttons refuse to go on while an upload, edit or export runs, because the restart would cut that work off
 (user, 2026-11-18). The app checks before the download and again after the user confirms.

@@ -68,6 +68,18 @@ public sealed class ReleaseDirectoryLocatorTests : IDisposable
         Assert.Equal(programPath, startPath);
     }
 
+    // The tray program opens the desktop app this way, so a swap that was cut off is finished first.
+    [Fact]
+    public void TheDesktopAppInItsReleaseIsStartedThroughItsLauncher()
+    {
+        string programDirectory = CreateRelease("DesktopApp", "AzurLaneModManager - Desktop.exe");
+        string programPath = Path.Combine(programDirectory, "AzurLaneModManager.DesktopApp.exe");
+
+        string startPath = new ReleaseDirectoryLocator().FindStartPath(programPath, LaunchedProgram.DesktopApp);
+
+        Assert.Equal(Path.Combine(Path.GetFullPath(_directory.Path), "AzurLaneModManager - Desktop.exe"), startPath);
+    }
+
     public void Dispose() =>
         _directory.Dispose();
 
