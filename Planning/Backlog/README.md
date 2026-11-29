@@ -15,7 +15,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [The apps trust only files the release signed](signed-release-files.md) | Not planned (2026-11-17): a mod server on the network could serve any zip or an older APK; a signed manifest with a rising version would stop that |
 | [The services' HTTP clients through dependency injection](shared-http-client.md) | Open (2026-11-17): four services create their own `HttpClient`; to decide: one shared client or one per service (`IHttpClientFactory`) |
 | [The mod server card opens the updates on "Version mismatch"](version-mismatch-card-opens-updates.md) | Done (2026-11-17): a tap or click on "Version mismatch", in both apps, opens the settings at the Updates row, and the update check asks the mod server of the other version |
-| [The mod cards ignore taps while the library scrolls](mod-cards-ignore-taps-while-scrolling.md) | Open (2026-11-17): in the Android app's library a tap on a card does nothing while the list still scrolls; to check whether that is Android's own "first tap stops the fling" |
 | [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Open (to research, 2026-11-16): a modder's loading screen only showed once the game's custom loading screen setting was on, which takes the pictures from elsewhere |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship; the list is published by hand after a game update |
@@ -42,6 +41,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The mod cards ignore taps while the library scrolls](mod-cards-ignore-taps-while-scrolling.md) | Decided (2026-11-18): stays as it is; the first tap during a fling only stops the list, as Android's lists normally do, so it cannot install or uninstall a mod by accident |
 | [Mod detection via file ownership](mod-detection-via-file-ownership.md) | Not pursued (2026-11-17): finding mods already in the game uses the game's hash lists, since ownership misses files copied in by other tools |
 | [Give the painting and ship finders the ships and characters instead of passing them along](inject-the-ship-and-character-index.md) | Done (2026-11-17): the parts read the ships and characters from the injected service, and the importer's parts come from dependency injection (`AddImporting`) |
 | [Small touches to the mod library and the mod details page](small-mobile-ui-touches.md) | Done (2026-11-17): the "i" button has a larger tap area (2026-10-13), the game file paths on the details page can be selected (2026-10-13), and the status chips fade in as the library's check reaches each mod |
