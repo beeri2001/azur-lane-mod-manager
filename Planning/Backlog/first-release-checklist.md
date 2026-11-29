@@ -1,6 +1,6 @@
 # What is needed before a first release
 
-- **Status:** Open (2026-11-17): a checklist; nothing on it is decided yet unless it says so
+- **Status:** Open (2026-11-29): a checklist; the decisions of 2026-11-29 are marked as decided
 - **Origin:** user, 2026-11-16, after the release structure was built
 - **Related:** [release-structure.md](release-structure.md) (the release tool and its open points),
   [readme-for-users.md](readme-for-users.md), [update-check.md](update-check.md),
@@ -16,25 +16,28 @@ to publish. This list collects what a first GitHub release still needs, from the
 - [ ] **Make the repository public.** While it is private, the mod server cannot fetch the ship and character lists
   (the release could not import without copies of them), and the update check cannot read the releases (GitHub answers
   404, so the apps say "could not check").
-- [ ] **A licence for the project.** The repository has no licence file, only the credited works' licences in
-  `Docs/Credits/`. Without one, others may not use or share the code. To decide: which licence.
-- [ ] **Which branch a release is built from.** `main` is far behind `develop`. To decide: merge `develop` into `main`
-  for each release and build from `main`, or release from `develop`.
+- [x] **A licence for the project** (decided 2026-11-29): none. The repository keeps only the credited works' licences in
+  `Docs/Credits/`.
+- [ ] **Which branch a release is built from** (decided 2026-11-29): `develop` is merged into `main` for each release,
+  and the release is built from `main`. Not before a 1.0: test releases are built from `develop`.
 
 ## Versions
 
-- [ ] **Version numbers.** Both apps have `ApplicationDisplayVersion` 1.0 and `ApplicationVersion` 1. The update
-  check and the version match check compare commits, not these numbers, but Android shows the version and uses
-  `ApplicationVersion` to tell an update from an older build. To decide: the first version and who raises it.
-- [ ] **The zip's and the APK's names** with the version in them (open point of the release structure).
-- [ ] **The tag for a release.** The update check reads GitHub's latest release and the commit its tag points at; the
-  release has to be tagged on the commit it was built from. To decide: who tags and publishes, and when (open point of
-  the update check).
+- [x] **Version numbers** (decided 2026-11-29): the GitHub releases will likely have one, and the Android app maybe
+  too, but nothing in the suite depends on them: the update check and the version match check compare commits, and
+  Android installs an APK with the same `ApplicationVersion` over the earlier one (it only refuses a lower one). Until
+  then both apps keep `ApplicationDisplayVersion` 1.0 and `ApplicationVersion` 1.
+- [x] **The zip's and the APK's names** (decided 2026-11-29): without a version; the mod server finds them through
+  `release-files.json`.
+- [ ] **The tag for a release.** GitHub creates every release on a tag, and the update check reads the commit that tag
+  points at, so the release is tagged on the commit it was built from; the tag's name is free (`v0.1.0`). It is a normal
+  release, not a pre-release, as GitHub's latest release skips those. To decide: who tags and publishes, and when (open
+  point of the update check).
 
 ## The release itself
 
-- [ ] **Back up the release key** before the first release: an APK signed with another key does not install over the
-  earlier one.
+- [x] **Back up the release key** (done 2026-11-29): an APK signed with another key does not install over the earlier
+  one.
 - [ ] **Build the release** with `Scripts/publish-release.cs --zip` from the release's commit, and test it once more
   from the zip on a clean machine (the Windows Sandbox): unzip, start the desktop launcher, import, sync to the Android
   app.
