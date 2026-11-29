@@ -117,7 +117,8 @@ can only point at files of its own release. A signature of the list, as in
 - from the address GitHub gave for that asset, over HTTPS, following GitHub's redirect to its download host;
 - after checking the free space, also on a Pi's SD card;
 - one download at a time per file. A request for a file that is still downloading gets an answer at once (503 with
-  the state), and the app follows the state through `GET /latest-version`; it never waits for the download.
+  the state), and the app says the mod server is still downloading the update, so the user tries again later; it never
+  waits for the download.
 
 It downloads as soon as it finds a release newer than its own build (user, 2026-11-17), so the files are ready when
 the user taps "Update", and kept while GitHub cannot be reached. A setting in "Updates" turns that off; the files are
@@ -151,9 +152,9 @@ Today `LatestVersionService` keeps the release only in memory, and an answer Git
   with it) in `Updates\latest-release.json`, also while its files are not downloaded (the download setting may be off).
   It reads it again at the first request after it starts.
 - When GitHub cannot be reached (a network failure, a timeout or a rate limit), the Api answers with the kept release
-  as `ReleaseLookup.Found` and a new property saying when GitHub last gave it (no new enum value, see above). The apps
-  say "Update to v1.2 recommended" as usual, with "GitHub could not be reached, this is the latest release the mod
-  server knows" in the settings.
+  as `ReleaseLookup.Found` and a new property saying when GitHub last gave it (`KeptReleaseFoundAt`, no new enum
+  value, see above). The apps say "Update to v1.2 recommended" as usual; they do not show yet that GitHub could not be
+  reached.
 - A kept release is not offered when the Api has no repository set ("none"), when the repository refuses the Api (a
   private repository), or when the release's tag commit is missing: those stay "unreachable" as today, and GitHub
   answering the repository or the tag as missing deletes the kept release, as a withdrawn release does (user,
@@ -347,6 +348,13 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - Where the version number goes in the zip's and the APK's names ([release-structure.md](release-structure.md)); the
   Api finds them through the file list, so any names work.
 - A mod server without the desktop app next to it, designed with the Linux release (see below).
+- Found in the review of the whole branch (2026-11-18), not fixed: when the desktop app's search finds no mod server
+  in the short time between the tray program ending and the swap's journal being written, it starts the old tray
+  program, and the swap rolls back without a message; nothing is damaged and a later update works. A named mutex held
+  by the applying launcher would close that gap.
+- Also from that review: with `DownloadReleaseFiles` off, "Update mod server" answers that no update is ready and
+  never starts the zip's download, since the up-to-date desktop app never asks for the zip. `POST /server/update`
+  could start that download when it answers 409 for an outdated mod server.
 - When the updated mod server never comes back, the desktop app keeps showing "Version mismatch" and keeps asking it;
   it does not search again or start its own mod server (2026-11-29).
 

@@ -145,7 +145,9 @@ To update the desktop app and the mod server:
 3. Click **Restart and update**.<br>
    The desktop app and the mod server restart, and your mod library and settings stay as they are.
 
-The desktop app does not update while mods are being imported, edited or exported.<br>
+The desktop app does not update while an import, edit or export is running.<br>
+An import you are still reviewing is lost when the app restarts.<br>
+Finish it first.<br>
 If the mod server cannot update along with it, the row warns that the two may no longer match.<br>
 Click **Update app** to go on, or **Cancel** to stop.<br>
 When only the mod server is outdated, the row offers **Update mod server**.<br>

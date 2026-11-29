@@ -44,8 +44,8 @@ write through it rather than holding their own independent copies of the truth. 
   desktop app", "Start with Windows", "Open settings file", "Restart" and "Stop" (which stops the Api and ends the
   program). In a release, the menu also has "Update", enabled once a newer release's zip is ready; it asks for the same
   update as `POST /server/update`. "Open settings file" opens the `appsettings.json` next to the program in the editor Windows has for it
-  (chosen over `appsettings.Local.json` because it lists every setting with its default; there is no release yet whose
-  update could replace it); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
+  (chosen over `appsettings.Local.json` because it lists every setting with its default; an update carries it over to
+  the new version); when Windows has no program for `.json` files, or the file is missing, Explorer opens its
   directory instead, with the file selected when it is there. "Restart" stops the Api and builds a new one, which reads the settings files again; it is
   greyed out while the Api starts, and after the first restart it reads "Restart (last: 2026-01-01 23:59:59)", so a
   restart that changes nothing still shows (2026-11-15; an italic note, drawn by a renderer of the menu's own, drew
