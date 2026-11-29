@@ -346,8 +346,6 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 
 ## Open points
 
-- Where the version number goes in the zip's and the APK's names ([release-structure.md](release-structure.md)); the
-  Api finds them through the file list, so any names work.
 - A mod server without the desktop app next to it, designed with the Linux release (see below).
 - Found in the review of the whole branch (2026-11-18), not fixed: when the desktop app's search finds no mod server
   in the short time between the tray program ending and the swap's journal being written, it starts the old tray

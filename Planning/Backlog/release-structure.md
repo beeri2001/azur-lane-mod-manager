@@ -87,8 +87,6 @@ repository, which was still private, so the test used copies of them.
 
 ## Open points
 
-- The GitHub release: where the version numbers go in the zip's and the APK's names (the mod server finds them through
-  `release-files.json`, so any names work).
 - A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
   program; the Api itself runs on Linux.
 - Started as `dotnet AzurLaneModManager.Api.dll` from another directory, the Api (unlike the tray program) reads its
