@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using AzurLaneModManager.Api.Storage;
 
 namespace AzurLaneModManager.Api.Updates;
@@ -33,14 +34,19 @@ public sealed class ReleaseFileStorage
         GetPath(sha256) + DownloadingExtension;
 
     /// <summary>
-    /// Whether the file is kept, with the size the release lists; a file that cannot be read counts as not kept, so it is downloaded again.
+    /// Whether the file is kept, with the size and the digest the release lists; a file that cannot be read counts as not kept, so it is downloaded again.
+    /// The whole file is read, since a power cut can leave a file of the right size whose content never reached the disk.
     /// </summary>
     public bool Has(GitHubReleaseFile file)
     {
         try
         {
             FileInfo kept = new FileInfo(GetPath(file.Sha256));
-            return kept.Exists && kept.Length == file.Size;
+            if (!kept.Exists || kept.Length != file.Size)
+                return false;
+
+            using FileStream stream = kept.OpenRead();
+            return Convert.ToHexStringLower(SHA256.HashData(stream)) == file.Sha256;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

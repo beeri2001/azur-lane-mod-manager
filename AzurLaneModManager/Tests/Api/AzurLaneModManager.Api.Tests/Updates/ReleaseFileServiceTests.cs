@@ -179,6 +179,26 @@ public sealed class ReleaseFileServiceTests : IDisposable
         Assert.Equal(1, _downloads.RequestCount(DownloadPath("v1.0")));
     }
 
+    // A power cut can leave a file of the right size whose content never reached the disk.
+    [Fact]
+    public async Task AFileDamagedBeforeARestartIsDownloadedAgain()
+    {
+        ReleaseFileService first = CreateService();
+        first.OfferFiles(Files("v1.0", ZipContent));
+        await first.DownloadAsync(Kind);
+        string keptPath = Assert.Single(Directory.GetFiles(FilesDirectory));
+        File.WriteAllBytes(keptPath, new byte[ZipContent.Length]);
+
+        ReleaseFileService afterRestart = CreateService();
+        afterRestart.OfferFiles(Files("v1.0", ZipContent));
+
+        Assert.Equal(ReleaseFileState.NotDownloaded, Assert.Single(afterRestart.GetStatuses()).Value.State);
+        Assert.Null(afterRestart.FindReadyFile(Kind));
+        await afterRestart.DownloadAsync(Kind);
+        Assert.Equal(ReleaseFileState.Ready, Assert.Single(afterRestart.GetStatuses()).Value.State);
+        Assert.Equal(ZipContent, File.ReadAllBytes(keptPath));
+    }
+
     // The older release's file is never served once a newer release is known, so it is deleted at once.
     [Fact]
     public async Task ANewerReleaseDeletesTheOlderReleasesFile()

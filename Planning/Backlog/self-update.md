@@ -108,8 +108,10 @@ can only point at files of its own release. A signature of the list, as in
 
 `ReleaseFileService` (new, in `Api/Updates`) downloads a file into the data directory, under `Updates\`:
 
-- into a temporary file first, then checked against the list's digest and size, then moved into place; a file that does
-  not match is deleted and counts as not downloaded;
+- into a temporary file first, then checked against the list's digest and size, flushed to the disk, then moved into
+  place; a file that does not match is deleted and counts as not downloaded. A file kept from before the Api started
+  is checked against its digest again the first time it is offered, since a power cut can leave a file of the right
+  size whose content never reached the disk (2026-11-29);
 - with its own `HttpClient`: the GitHub client's ten-second timeout and JSON `Accept` header do not fit a large file,
   so a download fails when it stalls instead of after a fixed time;
 - from the address GitHub gave for that asset, over HTTPS, following GitHub's redirect to its download host;

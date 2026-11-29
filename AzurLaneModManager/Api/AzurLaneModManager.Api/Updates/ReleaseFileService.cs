@@ -25,15 +25,24 @@ public sealed class ReleaseFileService
 
     /// <summary>
     /// Offers the files of the latest release, by their kind, in place of the files offered before; no files when there is no release.
-    /// A file offered before stays as it is, except that a download that failed counts as not downloaded again; a file downloaded before the Api started is ready at once.
+    /// A file offered before stays as it is, except that a download that failed counts as not downloaded again.
+    /// A file downloaded before the Api started is ready at once when its digest still matches.
     /// </summary>
     public void OfferFiles(IReadOnlyDictionary<string, GitHubReleaseFile> files)
     {
+        // Before the lock: checking a kept file reads all of it.
+        HashSet<string> keptDigests = [];
+        foreach ((string kind, GitHubReleaseFile file) in files)
+        {
+            if (!IsOffered(kind, file) && _storage.Has(file))
+                keptDigests.Add(file.Sha256);
+        }
+
         lock (_lock)
         {
             Dictionary<string, OfferedFile> offeredFiles = [];
             foreach ((string kind, GitHubReleaseFile file) in files)
-                offeredFiles[kind] = KeepOrReplace(_offeredFiles.GetValueOrDefault(kind), file);
+                offeredFiles[kind] = KeepOrReplace(_offeredFiles.GetValueOrDefault(kind), file, keptDigests);
 
             foreach ((string kind, OfferedFile offered) in _offeredFiles)
             {
@@ -126,9 +135,16 @@ public sealed class ReleaseFileService
         }
     }
 
-    private OfferedFile KeepOrReplace(OfferedFile? offered, GitHubReleaseFile file)
+    private bool IsOffered(string kind, GitHubReleaseFile file)
     {
-        if (offered is not null && offered.File.Sha256 == file.Sha256 && offered.File.Size == file.Size)
+        lock (_lock)
+            return _offeredFiles.TryGetValue(kind, out OfferedFile? offered) && IsSameFile(offered, file);
+    }
+
+    // keptDigests: the files that were checked on disk, because they were not offered yet.
+    private static OfferedFile KeepOrReplace(OfferedFile? offered, GitHubReleaseFile file, IReadOnlySet<string> keptDigests)
+    {
+        if (offered is not null && IsSameFile(offered, file))
         {
             if (offered.State == ReleaseFileState.DownloadFailed)
                 offered.State = ReleaseFileState.NotDownloaded;
@@ -136,8 +152,11 @@ public sealed class ReleaseFileService
             return offered;
         }
 
-        return new OfferedFile(file, _storage.Has(file) ? ReleaseFileState.Ready : ReleaseFileState.NotDownloaded);
+        return new OfferedFile(file, keptDigests.Contains(file.Sha256) ? ReleaseFileState.Ready : ReleaseFileState.NotDownloaded);
     }
+
+    private static bool IsSameFile(OfferedFile offered, GitHubReleaseFile file) =>
+        offered.File.Sha256 == file.Sha256 && offered.File.Size == file.Size;
 
     private Task Start(OfferedFile offered)
     {

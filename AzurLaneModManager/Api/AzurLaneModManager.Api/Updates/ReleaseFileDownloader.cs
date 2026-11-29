@@ -96,6 +96,9 @@ public sealed class ReleaseFileDownloader
                 hash.AppendData(buffer, 0, read);
                 await output.WriteAsync(buffer.AsMemory(0, read), stall.Token);
             }
+
+            // On the disk before the file is moved into place, so a power cut cannot leave a kept file whose content was never written.
+            output.Flush(flushToDisk: true);
         }
 
         if (received != file.Size || Convert.ToHexStringLower(hash.GetHashAndReset()) != file.Sha256)
