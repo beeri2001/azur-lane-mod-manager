@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-16T23:33:29",
+  "version": "2026-11-29T23:44:40",
   "ships": [
     {
       "id": 10000,
@@ -3289,6 +3289,18 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 103122,
+          "paintingKey": "xinaoerliang_3",
+          "kind": "Skin",
+          "englishName": "Intimate Midnight Shift",
+          "japaneseName": "ミッドナイト・メディカル",
+          "features": [
+            "Background",
+            "DynamicPlus"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -8553,6 +8565,18 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 202352,
+          "paintingKey": "keliaopeitela_3",
+          "kind": "Skin",
+          "englishName": "Trial of Refreshing Blessings",
+          "japaneseName": "清涼なる祝福の試練",
+          "features": [
+            "Background",
+            "DynamicPlus"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -20867,6 +20891,17 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 408043,
+          "paintingKey": "u556_4",
+          "kind": "Skin",
+          "englishName": "Little Imp's Premium Parfait",
+          "japaneseName": "リトルナイトメア・プレミアムパフェ",
+          "features": [
+            "Background"
+          ],
+          "hasSpineOffset": false
         }
       ]
     },
@@ -24106,6 +24141,18 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 699022,
+          "paintingKey": "nabulesi_3",
+          "kind": "Skin",
+          "englishName": "Lost White Bird",
+          "japaneseName": "純白の迷い鳥",
+          "features": [
+            "Background",
+            "Live2DPlus"
+          ],
+          "hasSpineOffset": false
         }
       ]
     },
@@ -24981,6 +25028,34 @@
       ]
     },
     {
+      "id": 70213,
+      "englishName": "Molotov",
+      "japaneseName": "モロトフ",
+      "skins": [
+        {
+          "id": 702130,
+          "paintingKey": "moluotuofu",
+          "kind": "Default",
+          "englishName": "Molotov",
+          "japaneseName": "モロトフ",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 702131,
+          "paintingKey": "moluotuofu_2",
+          "kind": "Skin",
+          "englishName": "A Vacation Worth Every Last Point",
+          "japaneseName": "バカンスポイント",
+          "features": [
+            "Background",
+            "Live2DPlus"
+          ],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
       "id": 70301,
       "englishName": "Tallinn",
       "japaneseName": "タリン",
@@ -25371,6 +25446,61 @@
           "features": [
             "Background",
             "Dynamic"
+          ],
+          "hasSpineOffset": true
+        }
+      ]
+    },
+    {
+      "id": 70510,
+      "englishName": "Sinop",
+      "japaneseName": "シノープ",
+      "skins": [
+        {
+          "id": 705100,
+          "paintingKey": "xinuopu",
+          "kind": "Default",
+          "englishName": "Sinop",
+          "japaneseName": "シノープ",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 705101,
+          "paintingKey": "xinuopu_2",
+          "kind": "Skin",
+          "englishName": "Rippling Delusions",
+          "japaneseName": "妄想の水面に沈めて",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
+        }
+      ]
+    },
+    {
+      "id": 70511,
+      "englishName": "Imperatritsa Mariya",
+      "japaneseName": "インペラトリッツァ・マリーヤ",
+      "skins": [
+        {
+          "id": 705110,
+          "paintingKey": "maliyahuanghou",
+          "kind": "Default",
+          "englishName": "Imperatritsa Mariya",
+          "japaneseName": "インペラトリッツァ・マリーヤ",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 705111,
+          "paintingKey": "maliyahuanghou_2",
+          "kind": "Skin",
+          "englishName": "Swaying Emotions",
+          "japaneseName": "風情揺らめくフェリス",
+          "features": [
+            "Background"
           ],
           "hasSpineOffset": true
         }
@@ -26399,6 +26529,18 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 807023,
+          "paintingKey": "banerwei_4",
+          "kind": "Skin",
+          "englishName": "Angel in White Beneath Clear Skies",
+          "japaneseName": "晴れの日に、幸ある白衣の天使を",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -28526,6 +28668,22 @@
           "kind": "Default",
           "englishName": "Soobrazitelny META",
           "japaneseName": "ソオブラジーテリヌイ(META)",
+          "features": [],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
+      "id": 970114,
+      "englishName": "Kersaint META",
+      "japaneseName": "ケルサン(META)",
+      "skins": [
+        {
+          "id": 9701140,
+          "paintingKey": "kaiersheng_alter",
+          "kind": "Default",
+          "englishName": "Kersaint META",
+          "japaneseName": "ケルサン(META)",
           "features": [],
           "hasSpineOffset": false
         }
