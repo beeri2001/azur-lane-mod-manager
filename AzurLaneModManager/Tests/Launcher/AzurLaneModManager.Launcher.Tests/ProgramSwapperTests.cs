@@ -258,6 +258,30 @@ public sealed class ProgramSwapperTests : IDisposable
     }
 
     [Fact]
+    public void TheStartAfterAFinishedSwapLeavesNoEmptyUpdateDirectory()
+    {
+        CreateDesktopRelease();
+        CreateSwapper().Apply(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        CreateSwapper().FinishInterrupted(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.False(Directory.Exists(Path.Combine(ReleaseDirectory, "Update")));
+    }
+
+    [Fact]
+    public void TheStartAfterAFinishedSwapLeavesTheOtherProgramsUpdateAlone()
+    {
+        CreateDesktopRelease();
+        string apiUpdateLauncherPath = Path.Combine(ReleaseDirectory, "Update", "Api", ApiLauncherFileName);
+        WriteFile(apiUpdateLauncherPath, NewLauncher);
+        CreateSwapper().Apply(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        CreateSwapper().FinishInterrupted(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.Equal(NewLauncher, File.ReadAllText(apiUpdateLauncherPath));
+    }
+
+    [Fact]
     public void AStartWithoutAnUpdateHasNothingToFinish()
     {
         CreateDesktopRelease();

@@ -62,7 +62,7 @@ public sealed class ReleaseZipUnpacker
         finally
         {
             if (!unpacked)
-                TryDeleteDirectory(updateDirectory);
+                TryDeleteUpdateDirectory(updateDirectory);
         }
     }
 
@@ -74,7 +74,7 @@ public sealed class ReleaseZipUnpacker
     {
         string updateDirectory = Path.GetFullPath(Path.Combine(releaseDirectory, ReleaseLayout.UpdateDirectoryName, ReleaseLayout.ProgramDirectoryNames[program]));
         if (!File.Exists(Path.Combine(updateDirectory, ReleaseLayout.SwapJournalFileName)))
-            TryDeleteDirectory(updateDirectory);
+            TryDeleteUpdateDirectory(updateDirectory);
     }
 
     // Checks the whole part before it writes a file, so a refused zip leaves nothing behind.
@@ -162,12 +162,17 @@ public sealed class ReleaseZipUnpacker
     }
 
     // A file another program still holds stays behind; the next unpacking deletes it, or stops when it cannot.
-    private static void TryDeleteDirectory(string directory)
+    // The directory that holds each program's update directory goes too when nothing else is in it (not recursive: the other program's update can be in it).
+    private static void TryDeleteUpdateDirectory(string updateDirectory)
     {
         try
         {
-            if (Directory.Exists(directory))
-                Directory.Delete(directory, recursive: true);
+            if (Directory.Exists(updateDirectory))
+                Directory.Delete(updateDirectory, recursive: true);
+
+            string topUpdateDirectory = Path.GetDirectoryName(updateDirectory)!;
+            if (Directory.Exists(topUpdateDirectory) && !Directory.EnumerateFileSystemEntries(topUpdateDirectory).Any())
+                Directory.Delete(topUpdateDirectory, recursive: false);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

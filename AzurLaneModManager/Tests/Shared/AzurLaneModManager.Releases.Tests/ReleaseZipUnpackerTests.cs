@@ -204,6 +204,28 @@ public sealed class ReleaseZipUnpackerTests : IDisposable
     }
 
     [Fact]
+    public void DiscardingTheOnlyUnpackedPartLeavesNoUpdateDirectory()
+    {
+        CreateZip(WholeRelease());
+        ReleaseZipUnpacker unpacker = new ReleaseZipUnpacker(NoLimit);
+        unpacker.Unpack(ZipPath, ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        unpacker.Discard(ReleaseDirectory, LaunchedProgram.DesktopApp);
+
+        Assert.False(Directory.Exists(Path.Combine(ReleaseDirectory, "Update")));
+    }
+
+    [Fact]
+    public void ARefusedZipLeavesNoUpdateDirectory()
+    {
+        CreateZip([.. WholeRelease(), "AzurLaneModManager/Api/not\0a-path.txt"]);
+
+        new ReleaseZipUnpacker(NoLimit).Unpack(ZipPath, ReleaseDirectory, LaunchedProgram.ModServer);
+
+        Assert.False(Directory.Exists(Path.Combine(ReleaseDirectory, "Update")));
+    }
+
+    [Fact]
     public void DiscardingLeavesTheOtherProgramsPartAlone()
     {
         CreateZip(WholeRelease());

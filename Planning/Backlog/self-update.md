@@ -259,7 +259,8 @@ The launcher started with `--apply-update` works only in its own `Update\<progra
 6. It marks the journal done, starts the new launcher at the top with `--wait-for-process=<its own process id>`, and
    ends: it runs from inside `Update\<program>\`, so it cannot delete it itself. That launcher waits for it to end,
    deletes `Update\<program>\` (user, 2026-11-17: there is no way back, since the databases may already be migrated), and
-   starts its program. The new mod server migrates its databases on its first start, as after any update.
+   `Update\` too when the other program has no update in it, and starts its program.
+   An update the desktop app discards, or a zip it refuses, leaves no empty `Update\` behind either. The new mod server migrates its databases on its first start, as after any update.
 
 Every launcher start reads a journal it finds in its `Update\<program>\`: a swap that a power cut interrupted is finished,
 or undone, before the program starts, and a finished one is deleted, its journal last, so a file still held open is

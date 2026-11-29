@@ -197,6 +197,9 @@ public sealed class ProgramSwapper
                     Retry(() => _fileOperations.DeleteFile(filePath));
             }
             Retry(() => _fileOperations.DeleteDirectory(paths.UpdateDirectory));
+            // Not recursive: the other program's update can be in it.
+            if (!Directory.EnumerateFileSystemEntries(paths.TopUpdateDirectory).Any())
+                Directory.Delete(paths.TopUpdateDirectory, recursive: false);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -281,6 +284,7 @@ public sealed class ProgramSwapper
     // Where one program's swap reads and writes.
     private sealed class SwapPaths
     {
+        public string TopUpdateDirectory { get; }
         public string UpdateDirectory { get; }
         public string PreviousDirectory { get; }
         public string ProgramDirectory { get; }
@@ -294,7 +298,8 @@ public sealed class ProgramSwapper
         {
             string programDirectoryName = ReleaseLayout.ProgramDirectoryNames[program];
             string launcherFileName = ReleaseLayout.LauncherFileNames[program];
-            UpdateDirectory = Path.Combine(releaseDirectory, ReleaseLayout.UpdateDirectoryName, programDirectoryName);
+            TopUpdateDirectory = Path.Combine(releaseDirectory, ReleaseLayout.UpdateDirectoryName);
+            UpdateDirectory = Path.Combine(TopUpdateDirectory, programDirectoryName);
             PreviousDirectory = Path.Combine(UpdateDirectory, PreviousDirectoryName);
             ProgramDirectory = Path.Combine(releaseDirectory, programDirectoryName);
             LauncherPath = Path.Combine(releaseDirectory, launcherFileName);
