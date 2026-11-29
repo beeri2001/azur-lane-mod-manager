@@ -197,6 +197,9 @@ up); a build from the source code has none.
 
 When the desktop app is up to date but its mod server is outdated, the Updates row offers "Update mod server", which
 only sends `POST /server/update` (user, 2026-11-18).
+While the app shows "Version mismatch", it asks that mod server's build again every few seconds
+(`OtherBuildApiRecheck`), and uses it once it matches: after "Update mod server", and when a new desktop app started
+while its mod server was still being updated (2026-11-29).
 The tray program opens the desktop app through its launcher, from the release's directory: a desktop app started with
 the tray's `Api\` as its current directory would keep Windows from moving that directory during the mod server's swap
 (2026-11-29).
@@ -315,6 +318,8 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
   key, refused and deleted; and the app killed during Android's confirmation. MuMu's Android then cancels the install,
   the app reports no failure, and the next try needs no new download.
 - Still to try by hand on the Android app: a real phone.
+- Still to try by hand on the desktop app: "Update mod server" until the app uses the updated mod server, and an
+  update of the mod server while a desktop app opened from the tray menu runs.
 - By hand, before the first release: a test release on a test repository (the real one is private, so GitHub refuses
   its files as it refuses its releases), the desktop app and tray updated from it, and the APK installed on MuMu.
 
@@ -341,6 +346,8 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - Where the version number goes in the zip's and the APK's names ([release-structure.md](release-structure.md)); the
   Api finds them through the file list, so any names work.
 - A mod server without the desktop app next to it, designed with the Linux release (see below).
+- When the updated mod server never comes back, the desktop app keeps showing "Version mismatch" and keeps asking it;
+  it does not search again or start its own mod server (2026-11-29).
 
 ## Later: a mod server on its own
 

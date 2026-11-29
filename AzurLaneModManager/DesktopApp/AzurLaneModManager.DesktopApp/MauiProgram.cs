@@ -130,6 +130,7 @@ public static class MauiProgram
         builder.Services.AddSingleton(new WindowsStartupEntry(WindowsStartupEntry.RunKeyPath, WindowsStartupEntry.TrayProgramValueName, shippedApiLauncher.StartPath));
         builder.Services.AddSingleton(ApiSearchSettings.Factory.ForThisPc());
         builder.Services.AddSingleton<DesktopApiDiscovery>();
+        builder.Services.AddSingleton<OtherBuildApiRecheck>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
         builder.Services.AddSingleton<ModServerCardViewModel>();
         builder.Services.AddSingleton<UpdateCheckService>();
