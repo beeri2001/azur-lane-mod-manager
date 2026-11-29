@@ -138,7 +138,8 @@ A new route, part of the routes that stay the same in every version:
   release.
 - `GET /latest-version` gets additions (new properties): for each kind, whether the Api has the file ready, is
   downloading it, has not downloaded it, or failed to download it (user, 2026-11-17: the app can then say so; asking
-  for the file tries again), its size and its digest. The apps show the "Update" button from that.
+  for the file tries again), its size and its digest. The apps show the "Update" button only when their kind is
+  listed (2026-11-29); otherwise the row links to the release's page.
 - Deleting an older release's file can fail on Windows while an app still downloads it; the Api tries again later.
 
 ## Point 2: the Api keeps the last release

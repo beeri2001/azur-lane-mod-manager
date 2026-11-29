@@ -39,6 +39,24 @@ public sealed class UpdateCheckServiceTests : IDisposable
         Assert.Equal([UpdateState.Checking, UpdateState.NewerVersion], GetPublishedStates());
     }
 
+    // An app offers to update only when the mod server has its file to hand out; otherwise it links to the release page.
+    [Fact]
+    public async Task TellsWhichFilesTheModServerOffers()
+    {
+        string files = """{"android-arm64-and-x64":{"state":"NotDownloaded","size":10,"sha256":"aa"}}""";
+        (UpdateStatus status, _) = await CheckWithAnswerAsync($$"""{"lookup":"Found","release":{{ReleaseJson}},"apiBuild":"Outdated","askedBuild":"Outdated","files":{{files}}}""");
+
+        Assert.Equal(["android-arm64-and-x64"], status.OfferedFileKinds);
+    }
+
+    [Fact]
+    public async Task AReleaseWithoutFilesOffersNone()
+    {
+        (UpdateStatus status, _) = await CheckWithAnswerAsync($$"""{"lookup":"Found","release":{{ReleaseJson}},"apiBuild":"Outdated","askedBuild":"Outdated"}""");
+
+        Assert.Empty(status.OfferedFileKinds);
+    }
+
     [Theory]
     [InlineData("""{"lookup":"Found","release":RELEASE,"apiBuild":"UpToDate","askedBuild":"UpToDate"}""", UpdateState.UpToDate)]
     [InlineData("""{"lookup":"Found","release":RELEASE,"apiBuild":"Unknown","askedBuild":"Unknown"}""", UpdateState.NotComparable)]

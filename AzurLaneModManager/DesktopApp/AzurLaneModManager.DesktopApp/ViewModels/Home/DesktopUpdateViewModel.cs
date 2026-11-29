@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Updating;
 using AzurLaneModManager.DisplayedTexts;
@@ -229,10 +230,12 @@ public sealed class DesktopUpdateViewModel : ViewModelBase
         if (_isUpdating)
             return;
 
+        // Without the release's zip on the mod server, the row only links to the release page.
         UpdateStatus status = _updateCheckService.Status;
-        if (status.State == UpdateState.NewerVersion && _updateService.CanUpdate)
+        bool isZipOffered = status.OfferedFileKinds.Contains(ReleaseFileKinds.DesktopAndApiWindowsX64);
+        if (status.State == UpdateState.NewerVersion && _updateService.CanUpdate && isZipOffered)
             ShowAction(DisplayableText.Updates.Update, _updateCommand);
-        else if (status.State == UpdateState.UpToDate && status.IsModServerOutdated)
+        else if (status.State == UpdateState.UpToDate && status.IsModServerOutdated && isZipOffered)
             ShowAction(DisplayableText.Updates.UpdateModServer, _updateModServerCommand);
         else
             HideAction();

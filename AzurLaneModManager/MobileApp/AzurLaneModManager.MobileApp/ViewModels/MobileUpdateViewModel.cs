@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -187,7 +188,9 @@ public sealed class MobileUpdateViewModel : ViewModelBase
         if (_isUpdating)
             return;
 
-        if (_updateCheckService.Status.State == UpdateState.NewerVersion)
+        // Without the release's APK on the mod server, the row only links to the release page.
+        UpdateStatus status = _updateCheckService.Status;
+        if (status.State == UpdateState.NewerVersion && status.OfferedFileKinds.Contains(ReleaseFileKinds.AndroidArm64AndX64))
             ShowAction(DisplayableText.Updates.Update, _updateCommand);
         else
             HideAction();

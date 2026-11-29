@@ -24,6 +24,7 @@ public sealed class UpdateCheckService : IDisposable
         [BuildFreshness.UpToDate] = UpdateState.UpToDate,
         [BuildFreshness.Unknown] = UpdateState.NotComparable
     };
+    private static readonly IReadOnlySet<string> NoFileKinds = new HashSet<string>();
 
     private readonly AppBuild _appBuild;
     private readonly IEventBus _eventBus;
@@ -35,7 +36,7 @@ public sealed class UpdateCheckService : IDisposable
     // One per check, cancelled under the lock when a later check starts: the overtaken check's request stops, and its answer is dropped.
     // A cancelled one is not disposed, since a request that was given its token may still hold it.
     private CancellationTokenSource _checkCancellation = new CancellationTokenSource();
-    private UpdateStatus _status = new UpdateStatus(UpdateState.NotChecked, null, false, false);
+    private UpdateStatus _status = new UpdateStatus(UpdateState.NotChecked, null, false, false, NoFileKinds);
 
     public UpdateStatus Status
     {
@@ -67,7 +68,7 @@ public sealed class UpdateCheckService : IDisposable
             cancellationToken = _checkCancellation.Token;
         }
 
-        Report(new UpdateStatus(UpdateState.Checking, null, false, false), cancellationToken);
+        Report(new UpdateStatus(UpdateState.Checking, null, false, false, NoFileKinds), cancellationToken);
         Report(await AskAsync(api, cancellationToken), cancellationToken);
     }
 
@@ -91,15 +92,15 @@ public sealed class UpdateCheckService : IDisposable
             using HttpRequestMessage request = new GetLatestVersionRequest(_appBuild.Commit).ToHttpRequest(api.BaseUri);
             using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
-                return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false);
+                return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false, NoFileKinds);
 
             LatestVersion? latest = await response.Content.ReadFromJsonAsync<LatestVersion>(_jsonOptions, cancellationToken);
 
-            return latest is null ? new UpdateStatus(UpdateState.CouldNotCheck, null, false, false) : ToStatus(latest);
+            return latest is null ? new UpdateStatus(UpdateState.CouldNotCheck, null, false, false, NoFileKinds) : ToStatus(latest);
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or JsonException or IOException or NotSupportedException)
         {
-            return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false);
+            return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false, NoFileKinds);
         }
     }
 
@@ -109,16 +110,16 @@ public sealed class UpdateCheckService : IDisposable
         bool isModServerOutdated = latest.ApiBuild == BuildFreshness.Outdated;
         bool isShipOrCharacterListTooNew = latest.TooNewResources.Contains(FetchableResourceNames.Ships) || latest.TooNewResources.Contains(FetchableResourceNames.Characters);
         if (latest.Lookup == ReleaseLookup.NoRelease)
-            return new UpdateStatus(UpdateState.NoRelease, null, false, isShipOrCharacterListTooNew);
+            return new UpdateStatus(UpdateState.NoRelease, null, false, isShipOrCharacterListTooNew, NoFileKinds);
 
         if (latest.Lookup != ReleaseLookup.Found || latest.Release is null)
-            return new UpdateStatus(UpdateState.CouldNotCheck, null, false, isShipOrCharacterListTooNew);
+            return new UpdateStatus(UpdateState.CouldNotCheck, null, false, isShipOrCharacterListTooNew, NoFileKinds);
 
         UpdateState state = latest.AskedBuild is BuildFreshness askedBuild
             ? StatesByFreshness.GetValueOrDefault(askedBuild, UpdateState.NotComparable)
             : UpdateState.NotComparable;
 
-        return new UpdateStatus(state, latest.Release, isModServerOutdated, isShipOrCharacterListTooNew);
+        return new UpdateStatus(state, latest.Release, isModServerOutdated, isShipOrCharacterListTooNew, latest.Files.Keys.ToHashSet());
     }
 
     // Only the latest check reports; one it overtook stays quiet.
