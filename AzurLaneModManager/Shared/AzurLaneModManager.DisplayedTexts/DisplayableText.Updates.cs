@@ -22,10 +22,10 @@ public static partial class DisplayableText
         public const string NotComparableHint = "Cannot compare this build";
         public const string ModServerOutdated = "Mod server outdated";
         public const string DetailSeparator = " · ";
-        public const string OpenRelease = "Click to view release";
-        public const string TapToOpenRelease = "Tap to view release";
+        public const string Available = "Available";
+        public const string ViewRelease = "View release";
         public const string OpenSettings = "Click to open settings";
-        public const string ApiCardUpdateRecommended = "Update recommended";
+        public const string ApiCardUpdateAvailable = "Update available";
 
         // The mod server could not read the ship list it fetched last, as a hint on the update and mod server cards, and on its own row in the settings.
         public const string ShipOrCharacterListTooNew = "Cannot update ship, character and skin lists";
@@ -37,7 +37,7 @@ public static partial class DisplayableText
         public const string Update = "Update";
         public const string UpdateModServer = "Update mod server";
         public const string RestartToUpdate = "Restart and update";
-        public const string ConfirmUpdateMessage = "App and mod server restart to finish update.";
+        public const string ConfirmUpdateMessage = "Restart app & mod server to complete update.";
         public const string ModServerNotUpdatedMessage = "Updated app may no longer match mod server until mod server is updated too.";
         public const string UpdateAnyway = "Update app";
         public const string UpdateWorkRunning = "Mods are still being imported, edited or exported. Try again when that is done.";
@@ -65,12 +65,6 @@ public static partial class DisplayableText
         public const string ModServerNoNewerZip = "Mod server has no update ready yet. Try again later.";
         public const string ModServerCannotUpdateItself = "Mod server cannot update itself. Update it by hand.";
         public const string ModServerUpdateFailed = "Mod server did not start its update. Try again.";
-
-        /// <summary>
-        /// A newer release is available: "Update to v1.2 recommended".
-        /// </summary>
-        public static string UpdateRecommended(string releaseName) =>
-            $"Update to {releaseName} recommended";
 
         /// <summary>
         /// The release this build is: "Latest: v1.2".

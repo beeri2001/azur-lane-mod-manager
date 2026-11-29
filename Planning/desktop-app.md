@@ -52,7 +52,7 @@ step fails, the search ends as not found. A new search, or a typed address (`Use
 the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
 not start the shipped Api. The sidebar's box and the home page's card are one and the same card
 (`ModServerCardViewModel`): searching, starting, connected (with the address, or orange with "Mod server's disk almost
-full: 3.2 GB free" or else the update check's notice: "Update recommended", or that the ship and skin lists can no longer
+full: 3.2 GB free" or else the update check's notice: "Update available", or that the ship and skin lists can no longer
 be updated) or not found;
 clicking it searches again when it was not found, opens the settings scrolled to the Updates row when it is another
 version (since 2026-11-17), opens Settings > Maintenance when the disk is

@@ -153,7 +153,7 @@ Today `LatestVersionService` keeps the release only in memory, and an answer Git
   It reads it again at the first request after it starts.
 - When GitHub cannot be reached (a network failure, a timeout or a rate limit), the Api answers with the kept release
   as `ReleaseLookup.Found` and a new property saying when GitHub last gave it (`KeptReleaseFoundAt`, no new enum
-  value, see above). The apps say "Update to v1.2 recommended" as usual; they do not show yet that GitHub could not be
+  value, see above). The apps say "Available" as usual; they do not show yet that GitHub could not be
   reached.
 - A kept release is not offered when the Api has no repository set ("none"), when the repository refuses the Api (a
   private repository), or when the release's tag commit is missing: those stay "unreachable" as today, and GitHub

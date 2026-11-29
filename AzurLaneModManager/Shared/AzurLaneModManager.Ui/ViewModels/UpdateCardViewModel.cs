@@ -51,7 +51,7 @@ public sealed class UpdateCardViewModel : ViewModelBase
         {
             UpdateStatus status = _updateCheckService.Status;
             if (status.State == UpdateState.NewerVersion)
-                return DisplayableText.Updates.ApiCardUpdateRecommended;
+                return DisplayableText.Updates.ApiCardUpdateAvailable;
 
             return status.IsShipOrCharacterListTooNew ? DisplayableText.Updates.ShipOrCharacterListTooNew : null;
         }
@@ -61,10 +61,6 @@ public sealed class UpdateCardViewModel : ViewModelBase
     /// The settings were asked to bring the update row into view (<see cref="RequestShow"/>).
     /// </summary>
     public event EventHandler? ShowRequested;
-
-    // A click on the desktop, a tap on the phone.
-    private static string OpenReleaseHint =>
-        DeviceInfo.Current.Platform == DevicePlatform.WinUI ? DisplayableText.Updates.OpenRelease : DisplayableText.Updates.TapToOpenRelease;
 
     public UpdateCardViewModel(
         UpdateCheckService updateCheckService,
@@ -165,11 +161,11 @@ public sealed class UpdateCardViewModel : ViewModelBase
         {
             case UpdateState.NewerVersion when releaseName is not null:
                 // Only an up-to-date mod server can read the newest fetched files, so a warning.
-                string state = DisplayableText.Updates.UpdateRecommended(releaseName);
+                string state = DisplayableText.Updates.Available;
                 if (status.IsShipOrCharacterListTooNew)
                     ShowOnCards(state, DisplayableText.Updates.ShipOrCharacterListTooNew, AppColors.StatusWarning, needsAttention: true);
                 else
-                    ShowOnCards(state, OpenReleaseHint, AppColors.StatusWarning, needsAttention: true, overviewHint: DisplayableText.Updates.OpenSettings);
+                    ShowOnCards(state, DisplayableText.Updates.ViewRelease, AppColors.StatusWarning, needsAttention: true, overviewHint: DisplayableText.Updates.OpenSettings);
                 break;
             case UpdateState.UpToDate when releaseName is not null:
                 ShowChecked(status, DisplayableText.Updates.UpToDate, DescribeUpToDate(status, releaseName), AppColors.StatusInstalled, needsAttention: status.IsModServerOutdated);

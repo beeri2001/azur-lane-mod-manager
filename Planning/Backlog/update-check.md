@@ -38,6 +38,8 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   is recommended, as only an up-to-date Api can read the newest fetched files. A newer version is orange
   (`Status.Warning`): "Update to v1.2 recommended" on the update card, "Update recommended" on the mod server card. The
   setting to skip a version is removed.
+- **Changed 2026-11-29** (with the self-update): shorter texts, still orange. The update card says "Available · View
+  release" (the same hint on both apps), the mod server card "Update available".
 
 ## Done
 
