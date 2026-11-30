@@ -1,6 +1,6 @@
 # The apps update themselves
 
-- **Status:** Built (2026-11-18), on `feature/self-update`, not merged yet; what is still to try by hand is under
+- **Status:** Built (2026-11-18), merged into `develop` (2026-11-29); what is still to try by hand is under
   "Tests". The GitHub client reads the release's file list,
   the Api keeps the last release (point 2), downloads and serves its files (point 1), and
   can be stopped and restarted through `POST /server/stop` and `POST /server/restart`; each launcher swaps in its
