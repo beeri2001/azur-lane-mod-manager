@@ -1,7 +1,7 @@
 # Find mods that are already in the game
 
-- **Status:** Designed (2026-11-30), with the user's decisions; to be built before the repository goes public; next: the
-  technical plan
+- **Status:** Designed (2026-11-30), with the user's decisions; to be built before the repository goes public; technical
+  plan agreed (2026-11-30): [../Tasks/find-mods-already-in-the-game.md](../Tasks/find-mods-already-in-the-game.md)
 - **Origin:** user, 2026-11-16: when someone starts the Android app for the first time, mods may already be in the game
 - **Related:** [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md),
   [game-hash-manifest-files.md](game-hash-manifest-files.md), [install-mods-on-the-phone.md](install-mods-on-the-phone.md),
@@ -29,6 +29,12 @@ the mod's is hashed, and compared with the mod's SHA-256 (`ModFile`). This needs
 mod's files on the phone (the catalog has the sizes and hashes), so it is part of the check of the installed mods
 (`ModInstaller.VerifyInstalledAsync`), which runs each time the library opens. A mod that reaches the phone in a later
 sync is found the next time the library opens.
+
+A matching file that is the game's own does not count: mods sometimes include some of the game's files unchanged, and
+those match on every phone. So the same read also gives the file's MD5, and a matching file counts only when the
+game's hash lists do not name it with that size and MD5. The lists are read only when a check finds a matching file
+(user, 2026-11-30: the suite's own data has no sizes or hashes of the game's files, and the phone's lists always fit its
+game version).
 
 - Every file of the mod matches: the mod becomes `Installed`.
 - Only some of its files match: the mod becomes `BrokenInstall`. The installer already treats a broken install as
@@ -107,7 +113,8 @@ already covers. A file that is not there yet is no problem.
 ## Decisions (user, 2026-11-30)
 
 - **Two checks:** library mods already in the game are found in the check of the installed mods, each time the library
-  opens, without the game's hash lists; the scan of the whole game with the hash lists finds the modded files no
+  opens, without the game's hash lists (except to leave out a matching file that is the game's own, decided with the
+  technical plan); the scan of the whole game with the hash lists finds the modded files no
   library mod has.
 - **Those files are sent to the mod server to import**, after the user's yes, and imported through the desktop app's
   import review. Also after the first start, for mods copied in beside the app.
