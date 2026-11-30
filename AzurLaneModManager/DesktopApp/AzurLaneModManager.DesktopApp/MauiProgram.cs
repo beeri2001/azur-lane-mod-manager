@@ -159,6 +159,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ImageShapeReader>();
         builder.Services.AddFoundApiHttpClient(ApiRequestSender.HttpClientName, ApiRequestSender.RequestTimeout);
         builder.Services.AddSingleton<ApiRequestSender>();
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<ApiRestarter>();
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<TakenNameReader>();
         builder.Services.AddSingleton<ModEditClient>();

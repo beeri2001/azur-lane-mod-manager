@@ -51,8 +51,8 @@ write through it rather than holding their own independent copies of the truth. 
   restart that changes nothing still shows (2026-11-15; an italic note, drawn by a renderer of the menu's own, drew
   over itself and was dropped). On Linux there is no tray: the settings file is edited by hand and the
   Api restarted as it was started (for example `systemctl restart`), or through `POST /server/restart` (see "Stop and
-  restart" below), which also works for a mod server on another machine. The desktop app does not offer it yet
-  ([Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md)). The desktop app is looked
+  restart" below), which also works for a mod server on another machine. The desktop app offers it in its settings since 2026-11-30
+  ([desktop-app.md](desktop-app.md), [Backlog/restart-mod-server-remotely.md](Backlog/restart-mod-server-remotely.md)). The desktop app is looked
   for one directory up, as a build has them, and else in `..\DesktopApp`, as a release has them (`DesktopAppLocator`); when it is not there, the menu item is greyed
   out. Starting with Windows is a value under the current user's `Run` registry key (`WindowsStartupEntry`, in
   `AzurLaneModManager.WindowsStartup` since 2026-10-17, as the desktop app's settings switch the same entry); it counts

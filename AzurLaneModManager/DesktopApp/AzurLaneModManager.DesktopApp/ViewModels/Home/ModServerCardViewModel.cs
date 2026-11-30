@@ -30,6 +30,8 @@ public sealed class ModServerCardViewModel : ViewModelBase
 
     // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of "Connected" until it ends.
     private bool _isChecking;
+    // The address of the mod server that restarts (ApiRestartChanged): shown instead of what the search says until the search after the restart ends.
+    private Uri? _restartingBaseUri;
 
     public StatusCard Card { get; }
 
@@ -56,6 +58,7 @@ public sealed class ModServerCardViewModel : ViewModelBase
         eventBus.Subscribe<UpdateStatusChanged>(_ => Show(_discovery.State, _discovery.Api), EventDelivery.OnMainThread);
         eventBus.Subscribe<ApiConnectionCheckChanged>(OnApiConnectionCheckChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModServerStorageChanged>(_ => Show(_discovery.State, _discovery.Api), EventDelivery.OnMainThread);
+        eventBus.Subscribe<ApiRestartChanged>(OnApiRestartChanged, EventDelivery.OnMainThread);
         Show(_discovery.State, _discovery.Api);
     }
 
@@ -92,8 +95,20 @@ public sealed class ModServerCardViewModel : ViewModelBase
         Show(_discovery.State, _discovery.Api);
     }
 
+    private void OnApiRestartChanged(ApiRestartChanged restartChange)
+    {
+        _restartingBaseUri = restartChange.RestartingBaseUri;
+        Show(_discovery.State, _discovery.Api);
+    }
+
     private void Show(ApiDiscoveryState state, DiscoveredApi? api)
     {
+        if (_restartingBaseUri is Uri restartingBaseUri)
+        {
+            Card.Show(DisplayableText.Desktop.ModServerRestarting, restartingBaseUri.Authority, AppColors.StatusPending, needsAttention: false);
+            return;
+        }
+
         switch (state)
         {
             case ApiDiscoveryState.Found when api is not null && _isChecking:

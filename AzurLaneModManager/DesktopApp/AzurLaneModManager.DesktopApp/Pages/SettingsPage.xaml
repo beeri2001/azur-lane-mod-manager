@@ -99,7 +99,8 @@
                 <Border Style="{StaticResource SettingsCard}">
                     <VerticalStackLayout Spacing="0">
                         <!--#region Status -->
-                        <Grid ColumnDefinitions="Auto,*"
+                        <!-- Restart only while connected; the status says when it restarts. -->
+                        <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="14"
                               Padding="14">
                             <Grid.GestureRecognizers>
@@ -117,6 +118,19 @@
                                 <Label Text="{Binding ModServerCard.Hint}"
                                        Style="{StaticResource EntryDetail}" />
                             </VerticalStackLayout>
+                            <Button Grid.Column="2"
+                                    Text="{x:Static texts:DisplayableText+Desktop.RestartModServer}"
+                                    Command="{Binding RestartModServerCommand}"
+                                    IsVisible="{Binding CanRestartModServer}"
+                                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}"
+                                    TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                                    FontSize="13"
+                                    CornerRadius="10"
+                                    HeightRequest="32"
+                                    MinimumHeightRequest="0"
+                                    MinimumWidthRequest="0"
+                                    Padding="14,0"
+                                    VerticalOptions="Center" />
                         </Grid>
                         <!--#endregion -->
 
