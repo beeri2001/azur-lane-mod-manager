@@ -48,6 +48,29 @@ public sealed class ModCategoryClassifierTests
         Assert.Equal(ModConstants.Categories.LoadingScreen, category);
     }
 
+    // The gallery's copy of the loading screens, with their thumbnails: the game shows these with its custom loading screen setting on (2026-11-30).
+    [Theory]
+    [InlineData("bg_17")]
+    [InlineData("bg_17_t")]
+    [InlineData("BG_3")]
+    public void AGalleryPictureNamedBgIsALoadingScreen(string fileName)
+    {
+        string? category = _classifier.Classify("gallerypic", fileName);
+
+        Assert.Equal(ModConstants.Categories.LoadingScreen, category);
+    }
+
+    [Theory]
+    [InlineData("gallerypic12")]
+    [InlineData("gallerypic12_t")]
+    [InlineData("login")]
+    public void AnyOtherGalleryPictureHasNoCategory(string fileName)
+    {
+        string? category = _classifier.Classify("gallerypic", fileName);
+
+        Assert.Null(category);
+    }
+
     [Fact]
     public void TheGameDirectorysLetterCaseDoesNotMatter()
     {

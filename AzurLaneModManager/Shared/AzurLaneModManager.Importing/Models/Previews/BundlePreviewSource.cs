@@ -27,7 +27,7 @@ public enum BundlePreviewSource
     DockCard = 20,
 
     /// <summary>
-    /// The background of a loading or login screen (loadingbg).
+    /// The background of a loading or login screen (loadingbg), or the gallery's copy of a loading screen (gallerypic).
     /// </summary>
     LoadingBackground = 21
 

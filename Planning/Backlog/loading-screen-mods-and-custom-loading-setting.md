@@ -1,7 +1,8 @@
 # Loading screen mods and the game's custom loading screen setting
 
-- **Status:** Researched (2026-11-30): with the setting off, the battle loading screen shows a random `loadingbg/bg_N`;
-  with it on, the chosen pictures from the gallery (`gallerypic/bg_N`); what the apps do with it is still to decide
+- **Status:** Done (2026-11-30): with the setting off, the battle loading screen shows a random `loadingbg/bg_N`; with
+  it on, the chosen pictures from the gallery (`gallerypic/bg_N`); the importer now counts `gallerypic/bg_*` and their
+  thumbnails as loading screens; building the gallery's copy at import is an idea for later
 - **Origin:** user, 2026-11-16, passing on a message from another modder
 - **Related:** [assetbundles-directory-survey.md](assetbundles-directory-survey.md),
   [mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md),
@@ -14,7 +15,7 @@ screens to choose from. Once they turned on the game's custom loading screen set
 that setting on, the game takes the pictures from somewhere else.
 
 So whether a loading screen mod shows may depend on a game setting, and the pictures may come from another place than
-`loadingbg/bg_*`, the only place the apps treat as a loading screen now (see
+`loadingbg/bg_*`, the only place the apps treated as a loading screen until 2026-11-30 (see
 [mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md)).
 
 ## To find out
@@ -76,7 +77,15 @@ on, and only when the player owns that picture in the gallery and has chosen it.
 Found by watching which files the game opens (`inotifyd` on the bundle directories, as root) during a battle; a META
 Showdown battle simulation costs no fuel, but like every battle it needs free dock space.
 
-## Still to decide
+How the two copies of a picture differ, and the idea of building the gallery's copy at import:
+[loading-screen-mods-build-the-gallery-copy.md](loading-screen-mods-build-the-gallery-copy.md).
 
-- Whether the importer and the mod types should count `gallerypic/bg_*` as a loading screen.
-- Whether the apps should tell the user about the setting, on a loading screen mod's details or in the user docs.
+## Decided (user, 2026-11-30)
+
+- **The gallery's copies are loading screens too:** a file in `gallerypic` whose name starts with `bg_`, its thumbnail
+  `bg_*_t` included, is a loading screen (`ModCategoryClassifier`); the gallery's other pictures (`gallerypic12`) are
+  no type of mod yet. A thumbnail goes with its picture when a dump is split (`BundleGrouper`), and a mod without a
+  preview gets one from the gallery's picture when it has no `loadingbg` one (`BundlePreviewCreator`).
+- **Nothing is built or added for them:** a mod holds the files it came with. Building the gallery's copy from a
+  `loadingbg` mod at import, and telling the user about the setting, are ideas for later:
+  [loading-screen-mods-build-the-gallery-copy.md](loading-screen-mods-build-the-gallery-copy.md).

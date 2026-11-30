@@ -107,7 +107,9 @@ tables), `splitpack` and `painting_filte` (text lists), and the shadow maps in `
 
 **Candidates for further mod kinds**, from what the directories hold: `char` (chibi sprites), `shipmodels`, `cue`
 (voices), `bg` and `commonbg` (backgrounds), `gallerypic`, `mangapic`, `storyicon`. Not checked: whether the game
-accepts replaced files there the way it does for paintings.
+accepts replaced files there the way it does for paintings. Since 2026-11-30 `gallerypic`'s copies of the loading
+screens (`bg_*`, with their thumbnails) are loading screens; the game accepts a replaced one there
+([loading-screen-mods-and-custom-loading-setting.md](loading-screen-mods-and-custom-loading-setting.md)).
 
 ## All directories
 

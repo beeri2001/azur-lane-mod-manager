@@ -15,6 +15,7 @@ public static class KnownGameDirectories
         AzurLaneFileConstants.BundleDirectories.ShipyardIcon,
         AzurLaneFileConstants.BundleDirectories.SpinePainting,
         AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds,
+        AzurLaneFileConstants.BundleDirectories.Gallery,
         AzurLaneFileConstants.BundleDirectories.HeroHorizontalIcon,
         AzurLaneFileConstants.BundleDirectories.SquareIcon,
         AzurLaneFileConstants.BundleDirectories.StoryIcon

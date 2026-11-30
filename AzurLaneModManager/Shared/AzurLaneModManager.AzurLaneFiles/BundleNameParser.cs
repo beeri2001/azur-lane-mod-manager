@@ -5,6 +5,7 @@ namespace AzurLaneModManager.AzurLaneFiles;
 /// <summary>
 /// Reads the game's bundle names (see the importer design, "Bundle names"): a bundle's name is a ship code, maybe a skin, and then endings for the parts of one skin.
 /// Bundles with the same base name belong to one skin, whose painting key the base name is.
+/// A picture of the gallery has a thumbnail named after it (<see cref="GetGalleryPictureName"/>).
 /// </summary>
 public sealed partial class BundleNameParser
 {
@@ -25,6 +26,19 @@ public sealed partial class BundleNameParser
         }
 
         return baseName;
+    }
+
+    /// <summary>
+    /// The name of the gallery picture (<see cref="AzurLaneFileConstants.BundleDirectories.Gallery"/>) a bundle of the gallery belongs to: a thumbnail's without its
+    ///  "_t" ("bg_17_t" gives "bg_17"), any other bundle's its own name.
+    /// A name that is only that ending stays.
+    /// </summary>
+    public string GetGalleryPictureName(string bundleName)
+    {
+        string thumbnailSuffix = AzurLaneFileConstants.GallerySuffixes.Thumbnail;
+        bool isThumbnail = bundleName.Length > thumbnailSuffix.Length && bundleName.EndsWith(thumbnailSuffix, StringComparison.OrdinalIgnoreCase);
+
+        return isThumbnail ? bundleName[..^thumbnailSuffix.Length] : bundleName;
     }
 
     /// <summary>

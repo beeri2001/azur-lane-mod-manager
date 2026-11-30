@@ -185,6 +185,7 @@ public sealed class SingleModTests
     // A loose bundle goes where its bundle says it belongs (user, 2026-10-22), which gives its category as for any mod; its name alone never decided it (user, 2026-10-04).
     [Theory]
     [InlineData("bg_10", "loadingbg/bg_10", "loading-screen", null, null)]
+    [InlineData("bg_17", "gallerypic/bg_17", "loading-screen", null, null)]
     [InlineData("login", "loadingbg/login", "login-screen", null, null)]
     [InlineData("beianpudunii_2", "painting/beianpudunii_2", "skin", "static", TestShips.NorthamptonII)]
     public void ALooseBundleGoesToTheGamePathItsBundleNamesAndGetsItsKindFromThat(string bundleName, string gamePath, string category, string? subCategory, int? shipId)

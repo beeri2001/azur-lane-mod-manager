@@ -10,7 +10,8 @@ namespace AzurLaneModManager.Importing.Previews;
 /// <summary>
 /// Creates a preview from a mod's bundles, for a mod without one (user, 2026-10-22).
 /// Tried in this order: the whole painting (the plain one, "x" before "x_n" or "x_hx", of those the first by name), when the mod brings all its layers; the largest
-///  painting layer the mod brings, alone, a background only when it brings no other; the dock card; the background of a loading or login screen.
+///  painting layer the mod brings, alone, a background only when it brings no other; the dock card; the background of a loading or login screen, else the gallery's
+///  copy of a loading screen.
 /// Live2D and Spine textures are sprite sheets, no picture of the skin, so a mod with only those gets none.
 /// </summary>
 public sealed class BundlePreviewCreator
@@ -80,7 +81,8 @@ public sealed class BundlePreviewCreator
             return new BundlePreview(dockCard, BundlePreviewSource.DockCard);
 
         cancellationToken.ThrowIfCancellationRequested();
-        UnityPicture? background = ReadFirstPicture(files, AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds);
+        UnityPicture? background = ReadFirstPicture(files, AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds)
+            ?? ReadFirstPicture(files, AzurLaneFileConstants.BundleDirectories.Gallery);
         return background is null ? null : new BundlePreview(background, BundlePreviewSource.LoadingBackground);
     }
 

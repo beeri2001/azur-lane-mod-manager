@@ -25,7 +25,8 @@ on the details page, while the importer already works them out from the bundles.
   animation can always be worked out from them. The import review and the details page still show both, but only as a
   label: the pickers go. A wrong type means wrong files, which are fixed by changing the files.
 - **Login or loading screen follows from the file names too:** the game's login screens are all `loadingbg/login*`
-  (`login`, `login_260924`), its loading screens `loadingbg/bg_*`; any other file there counts as a loading screen. The
+  (`login`, `login_260924`), its loading screens `loadingbg/bg_*` (and `gallerypic/bg_*` since 2026-11-30, see the
+  table); any other file there counts as a loading screen. The
   mod's name no longer decides it.
 - **One mod, one type.** A mod only holds files of its own type; there is no mixed or "collection" type, now or later.
   Mods that belong together are combined in groups ([mod-groups.md](mod-groups.md)).
@@ -46,9 +47,9 @@ skin's key ([assetbundles-directory-survey.md](assetbundles-directory-survey.md)
 | Type | Game directories |
 |---|---|
 | Skin | `painting`, `paintings`, `paintingface`, `live2d`, `spinepainting`, `char`, `shipmodels`, `shipyardicon`, `herohrzicon`, `squareicon`, `qicon`, `storyicon` |
-| Loading screen | `loadingbg`, files `bg_*` (including `bg_build_*`), and any other file there but a login screen's |
+| Loading screen | `loadingbg`, files `bg_*` (including `bg_build_*`), and any other file there but a login screen's; `gallerypic`, files `bg_*` with their thumbnails `bg_*_t` (the gallery's copy, which the game shows with its custom loading screen setting on, 2026-11-30) |
 | Login screen | `loadingbg`, files `login*` |
-| Possible later | backgrounds (`bg`, `commonbg`), voices (`cue/cv-*`), music (`cue/bgm-*`) |
+| Possible later | backgrounds (`bg`, `commonbg`), voices (`cue/cv-*`), music (`cue/bgm-*`), the gallery's other pictures (`gallerypic/gallerypic*`) |
 
 **Not every game file is a Unity bundle** (checked on MuMu, 2026-10-27, by each file's first bytes): every directory
 holds only Unity bundles except `cue` (CRI audio: 4,995 ACB containers, about 50 other files), `originsource` (CRI

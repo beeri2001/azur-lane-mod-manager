@@ -149,6 +149,59 @@ public sealed class BundlePreviewCreatorTests
         Assert.Equal(background.Pixels, preview.Picture.Pixels);
     }
 
+    // The gallery's copy of a loading screen (gallerypic), with its thumbnail: the picture, as for the loading screen's own copy.
+    [Fact]
+    public void ALoadingScreenFromTheGalleryGetsItsPicture()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPicture picture = TestPicture.Factory.Solid(8, 4, 255, 255, 0);
+        TestBundleWriter pictureBundle = new TestBundleWriter
+        {
+            GamePath = "gallerypic/bg_test",
+            Objects = [TestObject.Factory.Texture(2, "bg_test", picture)]
+        };
+        TestBundleWriter thumbnailBundle = new TestBundleWriter
+        {
+            GamePath = "gallerypic/bg_test_t",
+            Objects = [TestObject.Factory.Texture(2, "bg_test_t", TestPicture.Factory.Solid(4, 8, 0, 255, 255))]
+        };
+        pictureBundle.Write(CreateFilePath(modPath, "gallerypic/bg_test"));
+        thumbnailBundle.Write(CreateFilePath(modPath, "gallerypic/bg_test_t"));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.LoadingBackground, preview.Source);
+        Assert.Equal(picture.Pixels, preview.Picture.Pixels);
+    }
+
+    [Fact]
+    public void ALoadingScreenWithBothCopiesGetsTheLoadingScreensOwnPicture()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPicture ownPicture = TestPicture.Factory.Solid(8, 4, 255, 255, 0);
+        TestBundleWriter ownBundle = new TestBundleWriter
+        {
+            GamePath = "loadingbg/bg_test",
+            Objects = [TestObject.Factory.Texture(2, "bg_test", ownPicture)]
+        };
+        TestBundleWriter galleryBundle = new TestBundleWriter
+        {
+            GamePath = "gallerypic/bg_test",
+            Objects = [TestObject.Factory.Texture(2, "bg_test", TestPicture.Factory.Solid(8, 4, 0, 255, 255))]
+        };
+        ownBundle.Write(CreateFilePath(modPath, "loadingbg/bg_test"));
+        galleryBundle.Write(CreateFilePath(modPath, "gallerypic/bg_test"));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.LoadingBackground, preview.Source);
+        Assert.Equal(ownPicture.Pixels, preview.Picture.Pixels);
+    }
+
     // Live2D and Spine textures are sprite sheets, no picture of the skin.
     [Fact]
     public void AModWithoutAPictureGetsNone()

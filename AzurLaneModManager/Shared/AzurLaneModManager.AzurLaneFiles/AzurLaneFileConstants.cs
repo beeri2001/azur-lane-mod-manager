@@ -50,6 +50,11 @@ public static class AzurLaneFileConstants
         public const string LoadingBackgrounds = "loadingbg";
 
         /// <summary>
+        /// The gallery's pictures, each with a thumbnail of its own (see <see cref="GalleryPrefixes"/> and <see cref="GallerySuffixes"/>).
+        /// </summary>
+        public const string Gallery = "gallerypic";
+
+        /// <summary>
         /// The ship's wide (horizontal) icon.
         /// </summary>
         public const string HeroHorizontalIcon = "herohrzicon";
@@ -72,5 +77,22 @@ public static class AzurLaneFileConstants
     public static class LoadingBackgroundPrefixes
     {
         public const string Login = "login";
+    }
+
+    /// <summary>
+    /// How the names of the bundles in <see cref="BundleDirectories.Gallery"/> start: its copies of the loading screens with "bg_" (bg_17), which the game shows with
+    ///  its custom loading screen setting on; its other pictures do not (gallerypic12).
+    /// </summary>
+    public static class GalleryPrefixes
+    {
+        public const string LoadingScreen = "bg_";
+    }
+
+    /// <summary>
+    /// How the names of the bundles in <see cref="BundleDirectories.Gallery"/> end: a picture's thumbnail is its name with "_t" after it (bg_17_t).
+    /// </summary>
+    public static class GallerySuffixes
+    {
+        public const string Thumbnail = "_t";
     }
 }

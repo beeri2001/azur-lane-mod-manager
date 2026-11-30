@@ -40,6 +40,19 @@ public sealed class BundleNameParserTests
     }
 
     [Theory]
+    [InlineData("bg_17_t", "bg_17")]
+    [InlineData("BG_17_T", "BG_17")]
+    [InlineData("gallerypic12_t", "gallerypic12")]
+    [InlineData("bg_17", "bg_17")]
+    [InlineData("_t", "_t")]
+    public void AGalleryThumbnailBelongsToThePictureItsNameStartsWith(string bundleName, string expectedPictureName)
+    {
+        string pictureName = _parser.GetGalleryPictureName(bundleName);
+
+        Assert.Equal(expectedPictureName, pictureName);
+    }
+
+    [Theory]
     [InlineData("gaoxiong_4_h")]
     [InlineData("aidang_alter")]
     [InlineData("_tex")]

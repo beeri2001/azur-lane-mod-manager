@@ -14,8 +14,9 @@ create a preview from them instead of leaving the mod without one.
 
 - **For a skin, the whole painting**, as the game puts it together, after a prototype showed it can be done.
 - **Fallbacks, in this order:** the whole painting; when it cannot be drawn, the largest painting layer the mod brings,
-  alone; then the dock card (`shipyardicon`); for a loading or login screen, its `loadingbg` picture. Otherwise no
-  preview (Live2D and Spine textures are sprite sheets, of no use as a picture).
+  alone; then the dock card (`shipyardicon`); for a loading or login screen, its `loadingbg` picture, else the
+  gallery's copy of a loading screen (`gallerypic`, since 2026-11-30). Otherwise no preview (Live2D and Spine textures
+  are sprite sheets, of no use as a picture).
 - **A painting that names a layer the mod does not bring** (it relies on the game's own `_tex`) is not drawn half: the
   next fallback is used. Drawing the layers a mod does bring was looked into (2026-11-14) and is not worth it: in
   the downloaded mods, the paintings that miss a layer still bring the character, and all of them have a preview of
