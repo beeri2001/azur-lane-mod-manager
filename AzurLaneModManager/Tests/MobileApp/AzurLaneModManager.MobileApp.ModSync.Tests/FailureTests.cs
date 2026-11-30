@@ -173,18 +173,60 @@ public sealed class FailureTests
     }
 
     [Fact]
-    public async Task APathThatLeavesTheModsDirectoryIsAnInvalidAnswerAndNothingIsWrittenOutside()
+    public async Task ANewModWithAPathThatLeavesItsDirectoryIsSkippedAndTheOtherModsSync()
     {
         await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
-        await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
-        fixture.Handler.ChangeModList(LeaveTheModsDirectory);
+        Mod validMod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Valid mod"));
+        Mod invalidMod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Invalid mod"));
+        fixture.Handler.ChangeModList(mods => LeaveTheModsDirectory(mods, invalidMod));
 
         ModSyncStatus status = await fixture.SyncAsync();
 
-        SyncAssert.Failed(ModSyncFailure.InvalidAnswer, status);
+        ModSyncResult result = SyncAssert.ModsSkipped(status);
+        SyncAssert.Counts(result, modCount: 1, addedModCount: 1, changedModCount: 0, removedModCount: 0, downloadedFileCount: 2, failedFileCount: 0);
+        Assert.Equal(1, result.SkippedModCount);
+        Assert.Equal([validMod.Id], (await fixture.GetPhoneModsAsync()).Select(mod => mod.Id));
+        Assert.True(fixture.HasAllFilesOnPhone(validMod));
+        Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(invalidMod)));
         Assert.Empty(fixture.FindFilesOutsideModLibrary());
-
-        static void LeaveTheModsDirectory(List<Mod> mods) =>
-            mods[0].Files[0].TargetPath = "AssetBundles/../../outside";
     }
+
+    [Fact]
+    public async Task AChangedModWithAPathThatLeavesItsDirectoryStaysAtItsLastVersion()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod mod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Mod"));
+        await fixture.SyncAsync();
+        Mod changed = await fixture.ChangeFileOnApiAsync(mod, mod.Files[0].TargetPath, [1, 2, 3, 4]);
+        fixture.Handler.ChangeModList(mods => LeaveTheModsDirectory(mods, changed));
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        ModSyncResult result = SyncAssert.ModsSkipped(status);
+        SyncAssert.Counts(result, modCount: 0, addedModCount: 0, changedModCount: 0, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
+        Assert.Equal(1, result.SkippedModCount);
+        Mod phoneMod = Assert.Single(await fixture.GetPhoneModsAsync());
+        Assert.Equal(mod.Revision, phoneMod.Revision);
+        Assert.True(fixture.HasAllFilesOnPhone(mod));
+        Assert.Empty(fixture.FindFilesOutsideModLibrary());
+    }
+
+    [Fact]
+    public async Task ASkippedModIsReportedAlsoWhenFilesFailed()
+    {
+        await using ModSyncFixture fixture = await ModSyncFixture.Factory.StartAsync();
+        Mod validMod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Valid mod"));
+        Mod invalidMod = await fixture.AddModOnApiAsync(TestMod.Factory.Create("Invalid mod"));
+        fixture.Handler.ChangeModList(mods => LeaveTheModsDirectory(mods, invalidMod));
+        fixture.Handler.AnswerStatus(new GetModFileRequest(validMod.Id, validMod.Files[0].Id), HttpStatusCode.NotFound);
+
+        ModSyncStatus status = await fixture.SyncAsync();
+
+        ModSyncResult result = SyncAssert.ModsSkipped(status);
+        SyncAssert.Counts(result, modCount: 1, addedModCount: 1, changedModCount: 0, removedModCount: 0, downloadedFileCount: 1, failedFileCount: 1);
+        Assert.Equal(1, result.SkippedModCount);
+    }
+
+    private static void LeaveTheModsDirectory(List<Mod> mods, Mod invalidMod) =>
+        mods.Single(mod => mod.Id == invalidMod.Id).Files[0].TargetPath = "AssetBundles/../../outside";
 }

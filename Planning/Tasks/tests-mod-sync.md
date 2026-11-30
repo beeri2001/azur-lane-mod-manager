@@ -36,9 +36,11 @@ Settled with the user on 2026-10-07:
   - `NoApiFound`: discovery has not found the Api.
   - `ApiUnreachable`: no connection, or a timeout.
   - `ApiError`: the Api answered with an error status.
-  - `InvalidAnswer`: the answer could not be read, or it named a path that leaves the mod's directory.
+  - `InvalidAnswer`: the answer could not be read (until 2026-11-30 also a path that leaves the mod's directory; see
+    `ModsSkipped`).
   - `LocalStorageFailed`: writing on the phone failed.
   - `FilesFailed`: the sync finished, but some files failed.
+  - `ModsSkipped` (since 2026-11-30): the sync finished, but skipped mods with a path that leaves their directory.
   - `Unexpected`: anything else. The catch-all stays, so the chip never sticks on "Syncing...".
 - **No logging in ModSync.** The two `Android.Util.Log` calls are removed, like ModInstall, which does not log either.
   What a failure was is in the facts it reports.
@@ -128,8 +130,9 @@ Every step is one commit that builds and passes all tests on its own (`Scripts/v
   unchanged.
 - **The Api answers an error status** for the mod list: `Failed` with `ApiError`.
 - **No Api found:** `Failed` with `NoApiFound`, and nothing is requested.
-- **A path that leaves the mod's directory:** `Failed` with `InvalidAnswer`, and nothing is written outside the storage
-  directory.
+- **A path that leaves the mod's directory** (changed 2026-11-30): that mod is skipped (a new one is not added, a changed
+  one stays at its last version), the others sync, the status is `Failed` with `ModsSkipped` and the skipped count, and
+  nothing is written outside the storage directory.
 
 ### Only one sync at a time
 

@@ -84,8 +84,9 @@ Windows or Android reports it, changed bytes, a cut-off download, a held request
   nothing downloaded), a preview changed or removed
 - files changed on the phone: deleted by hand, or with the wrong size
 - failures: a 404, a wrong hash and a cut-off download each cost only that file and the next sync completes it; an
-  unreachable Api, an error status and no Api found leave the phone as it was; a path that leaves the mod's directory is
-  an invalid answer and nothing is written outside (see [sync-checks-the-answer-first.md](sync-checks-the-answer-first.md))
+  unreachable Api, an error status and no Api found leave the phone as it was; a mod with a path that leaves its
+  directory is skipped, the others sync, and nothing is written outside (see
+  [sync-checks-the-answer-first.md](sync-checks-the-answer-first.md))
 - only one sync at a time
 
 Checked on MuMu afterwards with the 6-mod test catalog: a first sync and one without changes, the library, and a sync

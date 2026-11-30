@@ -62,7 +62,7 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 ## Look at again at the first release
 
-- [ ] **The sync checks the answer first** ([sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)):
-  decided to stay as it is until the first release.
+- [x] **The sync checks the answer first** ([sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)):
+  done 2026-11-30, an invalid mod is skipped and the others sync.
 - [ ] **A Linux version of the mod server** in the release (for later), and the Pi test
   ([pi-linux-test.md](pi-linux-test.md)).

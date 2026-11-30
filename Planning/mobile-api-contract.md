@@ -106,7 +106,10 @@ outside the home page's sync card (a chip until 2026-10-13).
 Since 2026-10-07 the sync reports facts instead of text: a `ModSyncStatus` with its state, the counts of a finished
 sync (`ModSyncResult`) and why it failed (`ModSyncFailure`: no Api found, Api unreachable, an error
 status, an unreadable answer, the Api cannot open its catalog (503, since 2026-11-06), a local storage failure, the
-phone's own catalog refused, some files failed, or unexpected). Its progress goes to the
+phone's own catalog refused, some files failed, some mods skipped, or unexpected). Since 2026-11-30 the sync checks the
+whole mod list before it changes anything on the phone: a mod with a file path that leaves its directory is skipped (a
+new one is not added, a changed one stays at the version the phone has), the other mods sync, and the sync ends as
+"some mods skipped" with their count ([sync-checks-the-answer-first.md](Backlog/sync-checks-the-answer-first.md)). Its progress goes to the
 progress service ([central-progress-service.md](Backlog/central-progress-service.md)): the mod list, the catalog and a
 step per download, all planned before the first download starts. The app makes the texts: the home page's sync card
 for how a sync ended, and `ProgressTexts` for the floating progress window while it runs.

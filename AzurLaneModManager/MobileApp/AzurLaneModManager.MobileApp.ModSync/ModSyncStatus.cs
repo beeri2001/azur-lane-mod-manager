@@ -9,7 +9,7 @@ public sealed class ModSyncStatus
     public ModSyncState State { get; }
 
     /// <summary>
-    /// What the sync did, when it ran to its end; also set when it ended with <see cref="ModSyncFailure.FilesFailed"/>.
+    /// What the sync did, when it ran to its end; also set when it ended with <see cref="ModSyncFailure.FilesFailed"/> or <see cref="ModSyncFailure.ModsSkipped"/>.
     /// </summary>
     public ModSyncResult? Result { get; }
 
@@ -44,6 +44,12 @@ public sealed class ModSyncStatus
         /// </summary>
         public static ModSyncStatus FilesFailed(ModSyncResult result) =>
             new ModSyncStatus(ModSyncState.Failed, result, ModSyncFailure.FilesFailed);
+
+        /// <summary>
+        /// The sync ran to its end, so the result says what it did, but it skipped some mods; some files may be missing too.
+        /// </summary>
+        public static ModSyncStatus ModsSkipped(ModSyncResult result) =>
+            new ModSyncStatus(ModSyncState.Failed, result, ModSyncFailure.ModsSkipped);
 
         public static ModSyncStatus Failed(ModSyncFailure failure) =>
             new ModSyncStatus(ModSyncState.Failed, null, failure);
