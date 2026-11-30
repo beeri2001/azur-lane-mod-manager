@@ -40,7 +40,6 @@ public sealed class ApiServer : IAsyncDisposable
     public const string SettingsFileName = "appsettings.json";
 
     private const string LocalSettingsFileName = "appsettings.Local.json";
-    private static readonly TimeSpan GitHubTimeout = TimeSpan.FromSeconds(10);
 
     private readonly WebApplication _application;
 
@@ -191,7 +190,8 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddHostedService<ApiAdvertiser>();
             builder.Services.AddSingleton<AppBuild>();
             builder.Services.AddSingleton(updateSettings);
-            builder.Services.AddSingleton(new GitHubReleaseClient(new HttpClient { Timeout = GitHubTimeout, BaseAddress = updateSettings.GitHubApiAddress }, gitHubAllowsHttpFiles));
+            builder.Services.AddHttpClient(GitHubReleaseClient.HttpClientName, ConfigureGitHubReleaseClient);
+            builder.Services.AddSingleton(services => new GitHubReleaseClient(services.GetRequiredService<IHttpClientFactory>(), updateSettings.GitHubApiAddress, gitHubAllowsHttpFiles));
             builder.Services.AddSingleton<KeptReleaseStore>();
             builder.Services.AddSingleton<ReleaseFileStorage>();
             builder.Services.AddHttpClient(ReleaseFileDownloader.HttpClientName, ConfigureReleaseFileClient);
@@ -244,6 +244,9 @@ public sealed class ApiServer : IAsyncDisposable
 
         private static Task<LatestVersion> GetLatestVersionAsync(LatestVersionService latestVersions, [FromQuery(Name = GetLatestVersionRequest.CommitParameter)] string? commit, CancellationToken cancellationToken) =>
             latestVersions.GetAsync(commit, cancellationToken);
+
+        private static void ConfigureGitHubReleaseClient(HttpClient client) =>
+            client.Timeout = GitHubReleaseClient.RequestTimeout;
 
         // A download stops when it stalls (ReleaseFileDownloader), not after a fixed time that a large file on a slow connection would never meet.
         private static void ConfigureReleaseFileClient(HttpClient client) =>

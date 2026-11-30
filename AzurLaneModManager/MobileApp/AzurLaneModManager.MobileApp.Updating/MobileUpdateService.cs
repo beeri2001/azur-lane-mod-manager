@@ -15,6 +15,11 @@ namespace AzurLaneModManager.MobileApp.Updating;
 /// </summary>
 public sealed class MobileUpdateService
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the requests to the mod server are sent with (the APK itself with <see cref="ApkDownloader.HttpClientName"/>).
+    /// </summary>
+    public const string HttpClientName = nameof(MobileUpdateService);
+
     private const string ApkExtension = ".apk";
     private const int DigestLength = 64;
 
@@ -27,7 +32,7 @@ public sealed class MobileUpdateService
         [ApkDownloadResult.ModServerFailed] = MobileUpdatePreparationOutcome.ModServerFailed
     };
 
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ApkDownloader _downloader;
     private readonly AppBuild _appBuild;
     private readonly IApkSignatureChecker _signatureChecker;
@@ -42,28 +47,28 @@ public sealed class MobileUpdateService
     // The preparation whose APK the update directory holds now.
     private MobileUpdatePreparation? _readyPreparation;
 
-    /// <param name="httpClient">Sends the requests to the mod server.</param>
+    /// <param name="httpClientFactory">Creates the clients that send the requests to the mod server (<see cref="HttpClientName"/> and <see cref="ApkDownloader.HttpClientName"/>).</param>
     /// <param name="appBuild">The build this app is.</param>
     /// <param name="signatureChecker">Compares the APK's signing key with this app's.</param>
     /// <param name="installer">Hands the APK to Android's installer.</param>
     /// <param name="settingsStore">Keeps the version being updated to until the next start.</param>
     /// <param name="updateDirectory">The directory the APK is downloaded to.</param>
     public MobileUpdateService(
-        HttpClient httpClient,
+        IHttpClientFactory httpClientFactory,
         AppBuild appBuild,
         IApkSignatureChecker signatureChecker,
         IApkInstaller installer,
         ISettingsStore settingsStore,
         string updateDirectory)
     {
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
         _appBuild = appBuild;
         _signatureChecker = signatureChecker;
         _installer = installer;
         _settingsStore = settingsStore;
         _updateDirectory = updateDirectory;
 
-        _downloader = new ApkDownloader(httpClient);
+        _downloader = new ApkDownloader(httpClientFactory);
     }
 
     /// <summary>
@@ -211,7 +216,7 @@ public sealed class MobileUpdateService
         try
         {
             using HttpRequestMessage request = new GetLatestVersionRequest(_appBuild.Commit).ToHttpRequest(api.BaseUri);
-            using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
+            using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
             response.EnsureSuccessStatusCode();
 
             return await response.Content.ReadFromJsonAsync<LatestVersion>(_jsonOptions, cancellationToken);

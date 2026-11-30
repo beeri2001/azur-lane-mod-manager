@@ -259,7 +259,7 @@ public sealed class ModEditServiceTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         ModEditService service = CreateService(host, new EventBus(null, exception => throw exception));
         Mod mod = await TestMod.Factory.Create("Edited twice").UploadAndCommitAsync(host);
-        ModEditClient otherClient = new ModEditClient(new ApiRequestSender(host.Client));
+        ModEditClient otherClient = new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         await otherClient.StartAsync(CreateApi(host), mod.Id, new EditedModDetails(mod).ToEditStart(), TestContext.Current.CancellationToken);
         EditedModDetails details = new EditedModDetails(mod);
         details.Description = "Changed";
@@ -436,7 +436,7 @@ public sealed class ModEditServiceTests
         CreateService(host, eventBus, new TestCardImageCreator());
 
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus, TestCardImageCreator cardImageCreator) =>
-        new ModEditService(new ModEditClient(new ApiRequestSender(host.Client)), cardImageCreator, new ProgressService(eventBus), eventBus);
+        new ModEditService(new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client))), cardImageCreator, new ProgressService(eventBus), eventBus);
 
     // The in-process Api, as the discovery would have found it.
     private static DiscoveredApi CreateApi(ApiTestHost host) =>

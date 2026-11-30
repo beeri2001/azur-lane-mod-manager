@@ -6,6 +6,7 @@ using AzurLaneModManager.ApiSearch.Connection;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.ApiSearch.Tests;
 
@@ -22,7 +23,8 @@ public sealed class ApiConnectionCheckTests : IDisposable
     private readonly List<string> _publishedEvents = [];
     private readonly EventBus _eventBus;
     private readonly ApiSearchState _searchState;
-    private readonly ApiIdentityChecker _identityChecker = new ApiIdentityChecker();
+    private readonly HttpClient _httpClient = new HttpClient();
+    private readonly ApiIdentityChecker _identityChecker;
     private readonly ApiConnectionCheck _check;
     private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0);
     private readonly Uri _baseUri;
@@ -34,6 +36,7 @@ public sealed class ApiConnectionCheckTests : IDisposable
         _eventBus.Subscribe<ApiConnectionCheckChanged>(RecordCheckChange);
 
         _searchState = new ApiSearchState(_eventBus);
+        _identityChecker = new ApiIdentityChecker(new FakeHttpClientFactory(_httpClient));
         _check = new ApiConnectionCheck(_searchState, _identityChecker, _eventBus);
 
         _listener.Start();
@@ -43,7 +46,7 @@ public sealed class ApiConnectionCheckTests : IDisposable
     public void Dispose()
     {
         _listener.Dispose();
-        _identityChecker.Dispose();
+        _httpClient.Dispose();
     }
 
     [Fact]

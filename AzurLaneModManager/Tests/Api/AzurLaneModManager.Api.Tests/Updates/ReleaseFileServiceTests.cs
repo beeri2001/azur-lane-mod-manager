@@ -298,7 +298,7 @@ public sealed class ReleaseFileServiceTests : IDisposable
         new ReleaseFileService(
             new ReleaseFileStorage(CreateStorageLocations()),
             new ReleaseFileDownloader(
-                new FakeHttpClientFactory(_downloads),
+                new FakeHttpClientFactory(new HttpClient(_downloads)),
                 new UpdateSettings("owner/suite", TimeSpan.FromHours(6), TimeSpan.FromMinutes(15), releaseFileStallTimeout: stallTimeout),
                 NullLogger<ReleaseFileDownloader>.Instance),
             NullLogger<ReleaseFileService>.Instance);

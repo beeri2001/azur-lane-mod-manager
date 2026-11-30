@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.FetchableResources.Tests;
 
@@ -17,7 +18,7 @@ public sealed class FetchableResourceRefresherTests
         FakeResource ships = new FakeResource("ships.json");
         FakeResource other = new FakeResource("other.json");
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(server), settings);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new FakeHttpClientFactory(new HttpClient(server)), settings);
         using FetchableResourceFetchService fetchService = new FetchableResourceFetchService([ships, other], client, new TooNewResourceService(), TimeProvider.System, NullLogger<FetchableResourceFetchService>.Instance);
         using FetchableResourceRefresher refresher = new FetchableResourceRefresher(fetchService, settings, TimeProvider.System);
 
@@ -39,7 +40,7 @@ public sealed class FetchableResourceRefresherTests
         FakeResource broken = new FakeResource("broken.json");
         FakeResource ships = new FakeResource("ships.json");
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(server), settings);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new FakeHttpClientFactory(new HttpClient(server)), settings);
         using FetchableResourceFetchService fetchService = new FetchableResourceFetchService([broken, ships], client, new TooNewResourceService(), TimeProvider.System, NullLogger<FetchableResourceFetchService>.Instance);
         using FetchableResourceRefresher refresher = new FetchableResourceRefresher(fetchService, settings, TimeProvider.System);
 
@@ -63,7 +64,7 @@ public sealed class FetchableResourceRefresherTests
         FakeResource other = new FakeResource("other.json");
         FakeResource broken = new FakeResource("broken.json");
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(server), settings);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new FakeHttpClientFactory(new HttpClient(server)), settings);
         TooNewResourceService tooNewResources = new TooNewResourceService();
         using FetchableResourceFetchService fetchService = new FetchableResourceFetchService([ships, other, broken], client, tooNewResources, TimeProvider.System, NullLogger<FetchableResourceFetchService>.Instance);
         using FetchableResourceRefresher refresher = new FetchableResourceRefresher(fetchService, settings, TimeProvider.System);

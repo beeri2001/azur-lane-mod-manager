@@ -8,7 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Shared\AzurLaneModManager.Updates\AzurLaneModManager.Updates.csproj" />  </ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\AzurLaneModManager.Updates\AzurLaneModManager.Updates.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />

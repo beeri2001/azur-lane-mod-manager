@@ -4,6 +4,7 @@ using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Tests.Support;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Tests;
 
@@ -16,15 +17,20 @@ public sealed class OtherBuildApiRecheckTests : IDisposable
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(30);
 
     private readonly LocalPorts _localPorts = new LocalPorts();
-    private readonly ApiIdentityChecker _identityChecker = new ApiIdentityChecker();
-    private readonly ApiBuildChecker _buildChecker = new ApiBuildChecker(new AppBuild());
+    private readonly HttpClient _httpClient = new HttpClient();
+    private readonly ApiIdentityChecker _identityChecker;
+    private readonly ApiBuildChecker _buildChecker;
     private readonly ApiSearchState _searchState = new ApiSearchState(new EventBus(null, exception => throw exception));
 
-    public void Dispose()
+    public OtherBuildApiRecheckTests()
     {
-        _identityChecker.Dispose();
-        _buildChecker.Dispose();
+        FakeHttpClientFactory httpClientFactory = new FakeHttpClientFactory(_httpClient);
+        _identityChecker = new ApiIdentityChecker(httpClientFactory);
+        _buildChecker = new ApiBuildChecker(new AppBuild(), httpClientFactory);
     }
+
+    public void Dispose() =>
+        _httpClient.Dispose();
 
     // The mod server was updated (it stops and comes back as the app's own build), or a new desktop app started while its old mod server still ran.
     [Fact]

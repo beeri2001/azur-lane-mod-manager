@@ -4,6 +4,7 @@ using System.Text;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Updates.Tests;
 
@@ -16,16 +17,20 @@ public sealed class UpdateCheckServiceTests : IDisposable
     private readonly EventBus _eventBus = new EventBus(null, exception => throw exception);
     private readonly Lock _statesLock = new Lock();
     private readonly List<UpdateState> _publishedStates = [];
+    private readonly HttpClient _httpClient = new HttpClient();
     private readonly UpdateCheckService _service;
 
     public UpdateCheckServiceTests()
     {
         _eventBus.Subscribe<UpdateStatusChanged>(RecordState);
-        _service = new UpdateCheckService(_appBuild, _eventBus);
+        _service = new UpdateCheckService(_appBuild, _eventBus, new FakeHttpClientFactory(_httpClient));
     }
 
-    public void Dispose() =>
+    public void Dispose()
+    {
         _service.Dispose();
+        _httpClient.Dispose();
+    }
 
     [Fact]
     public async Task ANewerReleaseIsANewerVersionAndAsksWithThisBuildsCommit()

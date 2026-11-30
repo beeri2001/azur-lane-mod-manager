@@ -374,7 +374,7 @@ public sealed class MobileUpdateServiceTests : IAsyncLifetime
     }
 
     private MobileUpdateService CreateService() =>
-        new MobileUpdateService(_httpClient, new AppBuild(), _signatureChecker, _installer, _settingsStore, UpdateDirectory);
+        new MobileUpdateService(new FakeHttpClientFactory(_httpClient), new AppBuild(), _signatureChecker, _installer, _settingsStore, UpdateDirectory);
 
     private void OfferRelease() =>
         _server.Latest = CreateLatest();

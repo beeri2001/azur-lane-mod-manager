@@ -9,16 +9,21 @@ namespace AzurLaneModManager.ApiSearch.Identity;
 /// Asks the Api which build it is (<see cref="GetVersionRequest"/>) and compares it with the app's own (<see cref="AppBuild"/>): the apps and the Api share models,
 ///  routes and the storage layout, so an app only works with an Api built from the same commit.
 /// </summary>
-public sealed class ApiBuildChecker : IDisposable
+public sealed class ApiBuildChecker
 {
-    private readonly AppBuild _appBuild;
-    private readonly JsonSerializerOptions _jsonOptions = ApiJson.CreateOptions();
-    // Each check sets its own time limit; not through the system's proxy, as the identity check.
-    private readonly HttpClient _httpClient = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = Timeout.InfiniteTimeSpan };
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the checks use, registered without a time limit: each check sets its own.
+    /// </summary>
+    public const string HttpClientName = nameof(ApiBuildChecker);
 
-    public ApiBuildChecker(AppBuild appBuild)
+    private readonly AppBuild _appBuild;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly JsonSerializerOptions _jsonOptions = ApiJson.CreateOptions();
+
+    public ApiBuildChecker(AppBuild appBuild, IHttpClientFactory httpClientFactory)
     {
         _appBuild = appBuild;
+        _httpClientFactory = httpClientFactory;
     }
 
     /// <summary>
@@ -26,12 +31,13 @@ public sealed class ApiBuildChecker : IDisposable
     /// </summary>
     public async Task<ApiBuildMatch> CompareAsync(Uri baseUri, TimeSpan timeout)
     {
+        HttpClient httpClient = _httpClientFactory.CreateClient(HttpClientName);
         using CancellationTokenSource timeoutSource = new CancellationTokenSource(timeout);
 
         try
         {
             using HttpRequestMessage request = new GetVersionRequest().ToHttpRequest(baseUri);
-            using HttpResponseMessage response = await _httpClient.SendAsync(request, timeoutSource.Token);
+            using HttpResponseMessage response = await httpClient.SendAsync(request, timeoutSource.Token);
 
             // An Api from before builds were compared does not know the route.
             if (!response.IsSuccessStatusCode)
@@ -54,9 +60,6 @@ public sealed class ApiBuildChecker : IDisposable
             return ApiBuildMatch.NoAnswer;
         }
     }
-
-    public void Dispose() =>
-        _httpClient.Dispose();
 
     // A build that does not know its commit cannot be told apart from another, so it counts as the same.
     private bool IsSameBuild(string? apiCommit) =>

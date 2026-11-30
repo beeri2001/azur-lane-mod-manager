@@ -209,7 +209,7 @@ public sealed class ModExportServiceTests
         EventBus eventBus = new EventBus(null, exception => throw exception);
 
         return new ModExportService(
-            new ModDownloadClient(new ApiRequestSender(host.Client)),
+            new ModDownloadClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client))),
             new ModMetadataFileWriter(),
             new ProgressService(eventBus),
             _modDirectoryLayout);

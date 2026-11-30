@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\AzurLaneModManager.FetchableResources\AzurLaneModManager.FetchableResources.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>

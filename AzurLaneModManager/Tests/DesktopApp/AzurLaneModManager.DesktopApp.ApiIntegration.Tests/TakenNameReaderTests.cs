@@ -50,7 +50,7 @@ public sealed class TakenNameReaderTests
     }
 
     private static TakenNameReader CreateReader(ApiTestHost host) =>
-        new TakenNameReader(new ModCatalogClient(host.Client), new ModDraftClient(new ApiRequestSender(host.Client)));
+        new TakenNameReader(new ModCatalogClient(new FakeHttpClientFactory(host.Client)), new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client))));
 
     private static DiscoveredApi CreateApi(ApiTestHost host) =>
         new DiscoveredApi("Test Api", host.Client.BaseAddress!);

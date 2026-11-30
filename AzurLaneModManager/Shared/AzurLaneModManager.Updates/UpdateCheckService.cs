@@ -16,8 +16,13 @@ namespace AzurLaneModManager.Updates;
 /// </summary>
 public sealed class UpdateCheckService : IDisposable
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the checks use.
+    /// </summary>
+    public const string HttpClientName = nameof(UpdateCheckService);
+
     // The mod server asks GitHub, which it may have to do first.
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+    internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
     private static readonly IReadOnlyDictionary<BuildFreshness, UpdateState> StatesByFreshness = new Dictionary<BuildFreshness, UpdateState>
     {
         [BuildFreshness.Outdated] = UpdateState.NewerVersion,
@@ -28,9 +33,8 @@ public sealed class UpdateCheckService : IDisposable
 
     private readonly AppBuild _appBuild;
     private readonly IEventBus _eventBus;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly JsonSerializerOptions _jsonOptions = ApiJson.CreateOptions();
-    // Not through the system's proxy, as the search for the mod server: it is on this PC or the local network.
-    private readonly HttpClient _httpClient = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout };
     private readonly Lock _lock = new Lock();
     private readonly IDisposable _discoverySubscription;
     // One per check, cancelled under the lock when a later check starts: the overtaken check's request stops, and its answer is dropped.
@@ -47,10 +51,11 @@ public sealed class UpdateCheckService : IDisposable
         }
     }
 
-    public UpdateCheckService(AppBuild appBuild, IEventBus eventBus)
+    public UpdateCheckService(AppBuild appBuild, IEventBus eventBus, IHttpClientFactory httpClientFactory)
     {
         _appBuild = appBuild;
         _eventBus = eventBus;
+        _httpClientFactory = httpClientFactory;
 
         _discoverySubscription = eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChangedAsync);
     }
@@ -78,7 +83,6 @@ public sealed class UpdateCheckService : IDisposable
             _checkCancellation.Cancel();
 
         _discoverySubscription.Dispose();
-        _httpClient.Dispose();
     }
 
     private Task OnApiDiscoveryStateChangedAsync(ApiDiscoveryStateChanged discoveryChange) =>
@@ -90,7 +94,7 @@ public sealed class UpdateCheckService : IDisposable
         try
         {
             using HttpRequestMessage request = new GetLatestVersionRequest(_appBuild.Commit).ToHttpRequest(api.BaseUri);
-            using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
+            using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
                 return new UpdateStatus(UpdateState.CouldNotCheck, null, false, false, NoFileKinds);
 

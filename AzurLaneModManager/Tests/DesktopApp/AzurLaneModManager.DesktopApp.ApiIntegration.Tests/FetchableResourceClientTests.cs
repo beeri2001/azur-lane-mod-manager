@@ -14,7 +14,7 @@ public sealed class FetchableResourceClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        FetchableResourceClient client = new FetchableResourceClient(new ApiRequestSender(host.Client));
+        FetchableResourceClient client = new FetchableResourceClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         FetchableResourceVersions versions = await client.GetVersionsAsync(CreateApi(host), TestContext.Current.CancellationToken);
 
@@ -27,7 +27,7 @@ public sealed class FetchableResourceClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        FetchableResourceClient client = new FetchableResourceClient(new ApiRequestSender(host.Client));
+        FetchableResourceClient client = new FetchableResourceClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         FetchableResourceVersions versions = await client.RefreshAsync(CreateApi(host), TestContext.Current.CancellationToken);
 

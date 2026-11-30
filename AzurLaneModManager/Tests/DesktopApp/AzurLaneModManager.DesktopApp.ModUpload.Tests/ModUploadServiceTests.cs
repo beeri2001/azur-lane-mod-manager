@@ -523,7 +523,7 @@ public sealed class ModUploadServiceTests
     private static async Task<Guid> StartDraftAsync(ApiTestHost host, ReviewedMod reviewedMod)
     {
         Guid draftId = Guid.NewGuid();
-        await new ModDraftClient(new ApiRequestSender(host.Client)).StartAsync(CreateApi(host), draftId, reviewedMod.Draft, TestContext.Current.CancellationToken);
+        await new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client))).StartAsync(CreateApi(host), draftId, reviewedMod.Draft, TestContext.Current.CancellationToken);
         return draftId;
     }
 
@@ -531,7 +531,7 @@ public sealed class ModUploadServiceTests
     private static UploadServices CreateServices(ApiTestHost host, EventBus eventBus, FailedUploadFixture kept, RequestRecordingHandler? recorder = null)
     {
         HttpClient client = recorder is null ? host.Client : host.CreateClient(recorder);
-        ModDraftClient modDraftClient = new ModDraftClient(new ApiRequestSender(client));
+        ModDraftClient modDraftClient = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(client)));
         FailedUploadService failedUploads = new FailedUploadService(kept.CreateStore(), eventBus);
         UnfinishedUploadService unfinished = new UnfinishedUploadService(modDraftClient, failedUploads, eventBus);
         TestCardImageCreator cardImageCreator = new TestCardImageCreator();

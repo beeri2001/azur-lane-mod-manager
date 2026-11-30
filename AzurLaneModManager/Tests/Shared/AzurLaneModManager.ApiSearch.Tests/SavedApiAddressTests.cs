@@ -12,16 +12,16 @@ namespace AzurLaneModManager.ApiSearch.Tests;
 public sealed class SavedApiAddressTests : IDisposable
 {
     private readonly InMemorySettingsStore _settingsStore = new InMemorySettingsStore();
-    private readonly ApiIdentityChecker _identityChecker = new ApiIdentityChecker();
+    private readonly HttpClient _httpClient = new HttpClient();
     private readonly SavedApiAddress _savedAddress;
 
     public SavedApiAddressTests()
     {
-        _savedAddress = new SavedApiAddress(_settingsStore, new ApiAddressParser(), _identityChecker);
+        _savedAddress = new SavedApiAddress(_settingsStore, new ApiAddressParser(), new ApiIdentityChecker(new FakeHttpClientFactory(_httpClient)));
     }
 
     public void Dispose() =>
-        _identityChecker.Dispose();
+        _httpClient.Dispose();
 
     [Theory]
     [InlineData("http://raspberrypi.local:80/")]

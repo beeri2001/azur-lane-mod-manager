@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Helpers that more than one test project needs: temporary directories, a mod, ship or character catalog database per test,
-       settings kept in memory, small Unity bundles, the test ships and characters, and an import planner that knows them. -->
+       settings kept in memory, a stand-in client factory, small Unity bundles, the test ships and characters, and an import planner that knows them. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships.Data\AzurLaneModManager.Ships.Data.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.ShipsAndCharacters\AzurLaneModManager.ShipsAndCharacters.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
   </ItemGroup>
 
 </Project>

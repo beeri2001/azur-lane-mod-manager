@@ -32,7 +32,7 @@ public sealed class ShipCatalogClientTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await host.Services.GetRequiredService<ShipCatalogService>().ApplyAsync(new MemoryStream(Encoding.UTF8.GetBytes(ShipJson)), cancellationToken);
-        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(host.Client));
+        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         ShipData data = await client.GetShipsAsync(CreateApi(host), cancellationToken);
 
@@ -64,7 +64,7 @@ public sealed class ShipCatalogClientTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await host.Services.GetRequiredService<ShipCatalogService>().ApplyAsync(new MemoryStream(Encoding.UTF8.GetBytes(json)), cancellationToken);
-        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(host.Client));
+        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         ShipData data = await client.GetShipsAsync(CreateApi(host), cancellationToken);
 
@@ -80,7 +80,7 @@ public sealed class ShipCatalogClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(host.Client));
+        ShipCatalogClient client = new ShipCatalogClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         ShipData data = await client.GetShipsAsync(CreateApi(host), TestContext.Current.CancellationToken);
 

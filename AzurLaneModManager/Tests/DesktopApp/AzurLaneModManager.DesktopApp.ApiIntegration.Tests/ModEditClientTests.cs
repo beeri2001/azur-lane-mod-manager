@@ -15,7 +15,7 @@ public sealed class ModEditClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditClient client = new ModEditClient(new ApiRequestSender(host.Client));
+        ModEditClient client = new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Old name");
         Mod mod = await testMod.UploadAndCommitAsync(host);
@@ -55,7 +55,7 @@ public sealed class ModEditClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditClient client = new ModEditClient(new ApiRequestSender(host.Client));
+        ModEditClient client = new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         Mod mod = await TestMod.Factory.Create("Kept name").UploadAndCommitAsync(host);
         ModEditStart start = CreateStartKeepingEverything(mod);
@@ -78,7 +78,7 @@ public sealed class ModEditClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditClient client = new ModEditClient(new ApiRequestSender(host.Client));
+        ModEditClient client = new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         Mod mod = await TestMod.Factory.Create("Edited twice").UploadAndCommitAsync(host);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -95,7 +95,7 @@ public sealed class ModEditClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditClient client = new ModEditClient(new ApiRequestSender(host.Client));
+        ModEditClient client = new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         Mod mod = await TestMod.Factory.Create("Some mod").UploadAndCommitAsync(host);
 
         ModServerRefusedException exception = await Assert.ThrowsAsync<ModServerRefusedException>(
@@ -109,7 +109,7 @@ public sealed class ModEditClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModEditClient client = new ModEditClient(new ApiRequestSender(host.Client));
+        ModEditClient client = new ModEditClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         Mod mod = await TestMod.Factory.Create("Incomplete edit").UploadAndCommitAsync(host);
         ModEditStart start = CreateStartKeepingEverything(mod);

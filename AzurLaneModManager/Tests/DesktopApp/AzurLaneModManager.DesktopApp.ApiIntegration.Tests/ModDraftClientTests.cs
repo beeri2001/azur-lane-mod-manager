@@ -14,7 +14,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Uploaded mod", preview: TestMod.PngImage, cardImage: TestMod.JpegImage);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -45,7 +45,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         TestMod testMod = TestMod.Factory.Create("Taken name");
         await testMod.UploadAndCommitAsync(host);
 
@@ -60,7 +60,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         ModDraftStart start = new ModDraftStart { Name = "No files", Category = "skin" };
 
         ModServerRefusedException exception = await Assert.ThrowsAsync<ModServerRefusedException>(
@@ -74,7 +74,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Incomplete mod");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -92,7 +92,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Cancelled mod");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -112,7 +112,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         DiscoveredApi api = CreateApi(host);
         TestMod testMod = TestMod.Factory.Create("Changed mod");
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -133,7 +133,7 @@ public sealed class ModDraftClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        ModDraftClient client = new ModDraftClient(new ApiRequestSender(host.Client));
+        ModDraftClient client = new ModDraftClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         ModServerRefusedException exception = await Assert.ThrowsAsync<ModServerRefusedException>(
             () => client.CancelAsync(CreateApi(host), Guid.NewGuid(), TestContext.Current.CancellationToken));

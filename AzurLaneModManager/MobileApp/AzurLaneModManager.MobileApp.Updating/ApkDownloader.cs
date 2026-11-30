@@ -13,15 +13,20 @@ namespace AzurLaneModManager.MobileApp.Updating;
 /// </summary>
 public sealed class ApkDownloader
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the APK is downloaded from the mod server with.
+    /// </summary>
+    public const string HttpClientName = nameof(ApkDownloader);
+
     private const int BufferSize = 81920;
     private const int WholeFilePercentage = 100;
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromMinutes(1);
 
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public ApkDownloader(HttpClient httpClient)
+    public ApkDownloader(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
     }
 
     /// <summary>
@@ -43,7 +48,7 @@ public sealed class ApkDownloader
         try
         {
             using HttpRequestMessage request = CreateRequest(api, listedFile, existingLength);
-            using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 
             return await ReadAnswerAsync(response, listedFile, apkPath, existingLength, progress, cancellationToken);
         }

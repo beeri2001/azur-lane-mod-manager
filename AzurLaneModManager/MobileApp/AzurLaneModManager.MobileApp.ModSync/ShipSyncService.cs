@@ -21,25 +21,30 @@ namespace AzurLaneModManager.MobileApp.ModSync;
 /// </summary>
 public sealed class ShipSyncService
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the sync talks to the Api with.
+    /// </summary>
+    public const string HttpClientName = nameof(ShipSyncService);
+
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
     private readonly IApiDiscovery _apiDiscovery;
     private readonly ShipCatalogStore _shipCatalogStore;
     private readonly ShipService _shipService;
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
 
     /// <param name="apiDiscovery">Finds the Api to sync with.</param>
     /// <param name="shipCatalogStore">The phone's ship catalog.</param>
     /// <param name="shipService">Where the phone's ships are shown.</param>
     /// <param name="eventBus">Tells when the Api holds another version of the ships.</param>
-    /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
-    public ShipSyncService(IApiDiscovery apiDiscovery, ShipCatalogStore shipCatalogStore, ShipService shipService, IEventBus eventBus, HttpClient httpClient)
+    /// <param name="httpClientFactory">Creates the client that talks to the Api (<see cref="HttpClientName"/>); its timeout is how long a request may take.</param>
+    public ShipSyncService(IApiDiscovery apiDiscovery, ShipCatalogStore shipCatalogStore, ShipService shipService, IEventBus eventBus, IHttpClientFactory httpClientFactory)
     {
         _apiDiscovery = apiDiscovery;
         _shipCatalogStore = shipCatalogStore;
         _shipService = shipService;
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
 
         eventBus.Subscribe<FetchableResourceChanged>(OnFetchableResourceChangedAsync);
     }
@@ -111,7 +116,7 @@ public sealed class ShipSyncService
     private async Task<ShipData> FetchShipsAsync(DiscoveredApi api)
     {
         using HttpRequestMessage request = new GetShipsRequest().ToHttpRequest(api.BaseUri);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request);
+        using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request);
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<ShipData>(JsonOptions)

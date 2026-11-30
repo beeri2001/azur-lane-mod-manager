@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract.Updates;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.Tests.Updates;
 
@@ -77,7 +78,7 @@ public sealed class GitHubReleaseClientTests
         string fileList = FileList([ListedFile(ReleaseFileKinds.DesktopAndApiWindowsX64, ZipName, 1000, ZipDigest)]);
         AnswerRelease(fileList, Asset(ZipName, 1000, Digest(ZipDigest)));
         _gitHub.Answer(DownloadPath + FileListName, HttpStatusCode.ServiceUnavailable, "");
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)));
 
         await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
     }
@@ -87,7 +88,7 @@ public sealed class GitHubReleaseClientTests
     public async Task AReleaseThatIsNotAnObjectIsNotGitHubsAnswer()
     {
         _gitHub.Answer($"repos/{Repository}/releases/latest", HttpStatusCode.OK, "[]");
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)));
 
         await Assert.ThrowsAsync<JsonException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
     }
@@ -101,7 +102,7 @@ public sealed class GitHubReleaseClientTests
     public async Task AReleaseGitHubFailsToGiveIsAGitHubFailure(HttpStatusCode status)
     {
         _gitHub.Answer($"repos/{Repository}/releases/latest", status, """{"message":"API rate limit exceeded"}""");
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)));
 
         await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
     }
@@ -111,7 +112,7 @@ public sealed class GitHubReleaseClientTests
     {
         _gitHub.Answer($"repos/{Repository}/releases/latest", HttpStatusCode.NotFound, "{}");
         _gitHub.Answer($"repos/{Repository}", HttpStatusCode.TooManyRequests, "{}");
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)));
 
         await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
     }
@@ -121,7 +122,7 @@ public sealed class GitHubReleaseClientTests
     {
         AnswerReleaseWithAssets();
         _gitHub.Answer($"repos/{Repository}/commits/v1.0", HttpStatusCode.ServiceUnavailable, "{}");
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)));
 
         await Assert.ThrowsAsync<HttpRequestException>(() => client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken));
     }
@@ -134,7 +135,7 @@ public sealed class GitHubReleaseClientTests
     {
         AnswerReleaseWithAssets();
         _gitHub.Answer($"repos/{Repository}/commits/v1.0", status, "{}");
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub));
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)));
 
         (ReleaseLookup lookup, GitHubRelease? release) = await client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken);
 
@@ -352,7 +353,7 @@ public sealed class GitHubReleaseClientTests
 
     private async Task<GitHubRelease> FindReleaseAsync(bool allowsHttp = false)
     {
-        GitHubReleaseClient client = new GitHubReleaseClient(new HttpClient(_gitHub), allowsHttp);
+        GitHubReleaseClient client = new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub)), allowsHttp: allowsHttp);
 
         (ReleaseLookup lookup, GitHubRelease? release) = await client.FindLatestReleaseAsync(Repository, TestContext.Current.CancellationToken);
 
