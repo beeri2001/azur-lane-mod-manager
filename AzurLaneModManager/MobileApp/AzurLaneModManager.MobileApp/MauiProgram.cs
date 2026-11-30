@@ -1,8 +1,8 @@
 using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.ApiSearch.Addresses;
 using AzurLaneModManager.ApiSearch.Connection;
 using AzurLaneModManager.ApiSearch.Discovery;
-using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.AzurLaneFiles.Files;
 using AzurLaneModManager.AzurLaneFiles.Processes;
 using AzurLaneModManager.AzurLaneFiles;
@@ -43,6 +43,17 @@ namespace AzurLaneModManager.MobileApp;
 
 public static class MauiProgram
 {
+    // The clients that talk to the mod server that was found; a request that cannot connect loses it, which starts a new search.
+    private static readonly string[] FoundApiHttpClientNames =
+    [
+        ModSyncService.HttpClientName,
+        ShipSyncService.HttpClientName,
+        CharacterSyncService.HttpClientName,
+        MobileUpdateService.HttpClientName,
+        ApkDownloader.HttpClientName
+    ];
+    private static readonly TimeSpan FoundApiRequestTimeout = TimeSpan.FromSeconds(60);
+
     public static MauiApp CreateMauiApp()
     {
         MauiAppBuilder builder = MauiApp.CreateBuilder();
@@ -78,11 +89,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IGameLauncher, GameLauncher>();
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton<ApiAddressParser>();
-        builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddApiChecks();
         builder.Services.AddSingleton<ApiConnectionCheck>();
         builder.Services.AddSingleton<AppBuild>();
-        builder.Services.AddSingleton<ApiBuildChecker>();
-        builder.Services.AddSingleton<UpdateCheckService>();
+        builder.Services.AddUpdateCheck();
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
@@ -91,18 +101,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<ModDirectoryLayout>();
         builder.Services.AddSingleton(services =>
             new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
-        // The managed handler, as the identity and build checks use, so a request that cannot connect says so (HttpRequestError) and loses the found Api, which starts a
-        //  new search (ApiConnectionLossHandler); Android's own handler reports it as an exception without that detail.
-        builder.Services.AddSingleton(services => new HttpClient(new ApiConnectionLossHandler(
-                services.GetRequiredService<ApiSearchState>(),
-                services.GetRequiredService<IEventBus>(),
-                new SocketsHttpHandler { UseProxy = false }))
-            { Timeout = TimeSpan.FromSeconds(60) });
+        foreach (string httpClientName in FoundApiHttpClientNames)
+            builder.Services.AddFoundApiHttpClient(httpClientName, FoundApiRequestTimeout);
         builder.Services.AddSingleton<AndroidApkInstaller>();
         builder.Services.AddSingleton<IApkInstaller>(services => services.GetRequiredService<AndroidApkInstaller>());
         builder.Services.AddSingleton<IApkSignatureChecker, AndroidApkSignatureChecker>();
         builder.Services.AddSingleton(services => new MobileUpdateService(
-            services.GetRequiredService<HttpClient>(),
+            services.GetRequiredService<IHttpClientFactory>(),
             services.GetRequiredService<AppBuild>(),
             services.GetRequiredService<IApkSignatureChecker>(),
             services.GetRequiredService<IApkInstaller>(),
@@ -115,7 +120,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<CharacterService>();
         builder.Services.AddSingleton<CharacterSyncService>();
         builder.Services.AddSingleton<ShipAndCharacterService>();
-        builder.Services.AddSingleton<FetchableResourceVersionService>();
+        builder.Services.AddFetchableResourceVersions();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<ThemeService>();

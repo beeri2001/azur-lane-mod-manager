@@ -47,6 +47,11 @@ public enum ModSyncState
 /// </summary>
 public sealed class ModSyncService
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the sync talks to the Api with.
+    /// </summary>
+    public const string HttpClientName = nameof(ModSyncService);
+
     private const int DownloadParallelism = 4;
     private const int CopyBufferSize = 81920;
 
@@ -58,7 +63,7 @@ public sealed class ModSyncService
     private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly IEventBus _eventBus;
     private readonly IProgressService _progressService;
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private volatile ModSyncStatus _status = ModSyncStatus.Factory.NotStarted();
 
@@ -68,7 +73,7 @@ public sealed class ModSyncService
     /// <param name="modDirectoryLayout">How a mod's directory is laid out, for the images' names.</param>
     /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
     /// <param name="progressService">Where the sync reports its progress, as the operation <see cref="ModSyncProgressKind.Sync"/>.</param>
-    /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
+    /// <param name="httpClientFactory">Creates the client that talks to the Api (<see cref="HttpClientName"/>); its timeout is how long a request may take.</param>
     public ModSyncService(
         IApiDiscovery apiDiscovery,
         ModCatalogStore modCatalogStore,
@@ -76,7 +81,7 @@ public sealed class ModSyncService
         ModDirectoryLayout modDirectoryLayout,
         IEventBus eventBus,
         IProgressService progressService,
-        HttpClient httpClient)
+        IHttpClientFactory httpClientFactory)
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
@@ -84,7 +89,7 @@ public sealed class ModSyncService
         _modDirectoryLayout = modDirectoryLayout;
         _eventBus = eventBus;
         _progressService = progressService;
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
 
         // The library is synced as soon as the Api is found, whichever page is showing at that moment.
         _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
@@ -191,7 +196,7 @@ public sealed class ModSyncService
     private async Task<List<Mod>> FetchModsAsync(DiscoveredApi api)
     {
         using HttpRequestMessage request = new GetModsRequest().ToHttpRequest(api.BaseUri);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request);
+        using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request);
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<List<Mod>>(JsonOptions) ?? [];
@@ -355,7 +360,7 @@ public sealed class ModSyncService
     private async Task DownloadAsync(DiscoveredApi api, FileDownload download)
     {
         using HttpRequestMessage request = download.Request.ToHttpRequest(api.BaseUri);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
 
         string targetPath = download.GetTargetPath(response.Content.Headers.ContentType?.MediaType);

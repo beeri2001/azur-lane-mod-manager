@@ -20,7 +20,7 @@ public sealed class LibraryStorageClientTests
         string libraryDirectory = host.Services.GetRequiredService<StorageLocations>().ModLibraryDirectory;
         Directory.CreateDirectory(Path.Combine(libraryDirectory, "mod"));
         File.WriteAllBytes(Path.Combine(libraryDirectory, "mod", "file"), new byte[FileLength]);
-        LibraryStorageClient client = new LibraryStorageClient(new ApiRequestSender(host.Client));
+        LibraryStorageClient client = new LibraryStorageClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         LibraryStorageInfo storage = await client.GetLibraryStorageAsync(CreateApi(host), TestContext.Current.CancellationToken);
 
@@ -35,7 +35,7 @@ public sealed class LibraryStorageClientTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         string libraryDirectory = host.Services.GetRequiredService<StorageLocations>().ModLibraryDirectory;
-        LibraryStorageClient client = new LibraryStorageClient(new ApiRequestSender(host.Client));
+        LibraryStorageClient client = new LibraryStorageClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         DiskSpaceInfo diskSpace = await client.GetDiskSpaceAsync(CreateApi(host), TestContext.Current.CancellationToken);
 

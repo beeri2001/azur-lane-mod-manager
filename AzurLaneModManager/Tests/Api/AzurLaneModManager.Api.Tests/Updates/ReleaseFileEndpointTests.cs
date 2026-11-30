@@ -118,7 +118,7 @@ public sealed class ReleaseFileEndpointTests : IDisposable
 
     private void ReplaceGitHub(IServiceCollection services)
     {
-        services.AddSingleton(new GitHubReleaseClient(new HttpClient(_gitHub)));
+        services.AddSingleton(new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub))));
         services.AddHttpClient(ReleaseFileDownloader.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => _downloads);
     }
 

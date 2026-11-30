@@ -474,11 +474,11 @@ public sealed class LatestVersionTests : IDisposable
         UpdateSettings settings = new UpdateSettings(repository, CheckInterval, TimeSpan.FromMinutes(15), downloadsReleaseFiles: downloadsReleaseFiles);
         _releaseFiles = new ReleaseFileService(
             new ReleaseFileStorage(storageLocations),
-            new ReleaseFileDownloader(new FakeHttpClientFactory(_downloads), settings, NullLogger<ReleaseFileDownloader>.Instance),
+            new ReleaseFileDownloader(new FakeHttpClientFactory(new HttpClient(_downloads)), settings, NullLogger<ReleaseFileDownloader>.Instance),
             NullLogger<ReleaseFileService>.Instance);
 
         return new LatestVersionService(
-            new GitHubReleaseClient(new HttpClient(_gitHub)),
+            new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub))),
             settings,
             _appBuild,
             _tooNewResources,

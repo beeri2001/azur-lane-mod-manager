@@ -24,17 +24,10 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
     private readonly InMemorySettingsStore _settingsStore = new InMemorySettingsStore();
     private readonly Lock _statesLock = new Lock();
     private readonly List<ApiDiscoveryState> _publishedStates = [];
-    private readonly List<ApiIdentityChecker> _identityCheckers = [];
-    private readonly List<ApiBuildChecker> _buildCheckers = [];
+    private readonly HttpClient _httpClient = new HttpClient();
 
-    public void Dispose()
-    {
-        foreach (ApiIdentityChecker identityChecker in _identityCheckers)
-            identityChecker.Dispose();
-
-        foreach (ApiBuildChecker buildChecker in _buildCheckers)
-            buildChecker.Dispose();
-    }
+    public void Dispose() =>
+        _httpClient.Dispose();
 
     [Fact]
     public async Task FindsTheApiOnThisPc()
@@ -274,11 +267,10 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
         EventBus eventBus = new EventBus(null, exception => throw exception);
         eventBus.Subscribe<ApiDiscoveryStateChanged>(RecordState);
         ApiSearchSettings searchSettings = new ApiSearchSettings(_localPorts.UriOf(localPort), VerifyTimeout, TimeSpan.Zero, startTimeout);
-        ApiIdentityChecker identityChecker = new ApiIdentityChecker();
-        _identityCheckers.Add(identityChecker);
+        FakeHttpClientFactory httpClientFactory = new FakeHttpClientFactory(_httpClient);
+        ApiIdentityChecker identityChecker = new ApiIdentityChecker(httpClientFactory);
         SavedApiAddress savedAddress = new SavedApiAddress(_settingsStore, new ApiAddressParser(), identityChecker);
-        ApiBuildChecker buildChecker = new ApiBuildChecker(new AppBuild());
-        _buildCheckers.Add(buildChecker);
+        ApiBuildChecker buildChecker = new ApiBuildChecker(new AppBuild(), httpClientFactory);
 
         ApiSearchState searchState = new ApiSearchState(eventBus);
         ApiConnectionCheck connectionCheck = new ApiConnectionCheck(searchState, identityChecker, eventBus);

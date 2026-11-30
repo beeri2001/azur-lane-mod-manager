@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.FetchableResources.Tests;
 
@@ -107,7 +108,7 @@ public sealed class FetchableResourceFetchServiceTests
     private FetchableResourceFetchService CreateService(params IFetchableResource[] resources)
     {
         FetchableResourceSettings settings = new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6));
-        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new HttpClient(_server), settings);
+        GitHubFetchableResourceClient client = new GitHubFetchableResourceClient(new FakeHttpClientFactory(new HttpClient(_server)), settings);
 
         return new FetchableResourceFetchService(resources, client, _tooNewResources, new FixedTimeProvider(Now), NullLogger<FetchableResourceFetchService>.Instance);
     }

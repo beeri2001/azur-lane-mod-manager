@@ -22,25 +22,30 @@ namespace AzurLaneModManager.MobileApp.ModSync;
 /// </summary>
 public sealed class CharacterSyncService
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the sync talks to the Api with.
+    /// </summary>
+    public const string HttpClientName = nameof(CharacterSyncService);
+
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
     private readonly IApiDiscovery _apiDiscovery;
     private readonly CharacterCatalogStore _characterCatalogStore;
     private readonly CharacterService _characterService;
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
 
     /// <param name="apiDiscovery">Finds the Api to sync with.</param>
     /// <param name="characterCatalogStore">The phone's character catalog.</param>
     /// <param name="characterService">Where the phone's characters are shown.</param>
     /// <param name="eventBus">Tells when the Api holds another version of the characters.</param>
-    /// <param name="httpClient">Talks to the Api; its timeout is how long a request may take.</param>
-    public CharacterSyncService(IApiDiscovery apiDiscovery, CharacterCatalogStore characterCatalogStore, CharacterService characterService, IEventBus eventBus, HttpClient httpClient)
+    /// <param name="httpClientFactory">Creates the client that talks to the Api (<see cref="HttpClientName"/>); its timeout is how long a request may take.</param>
+    public CharacterSyncService(IApiDiscovery apiDiscovery, CharacterCatalogStore characterCatalogStore, CharacterService characterService, IEventBus eventBus, IHttpClientFactory httpClientFactory)
     {
         _apiDiscovery = apiDiscovery;
         _characterCatalogStore = characterCatalogStore;
         _characterService = characterService;
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
 
         eventBus.Subscribe<FetchableResourceChanged>(OnFetchableResourceChangedAsync);
     }
@@ -111,7 +116,7 @@ public sealed class CharacterSyncService
     private async Task<CharacterData> FetchCharactersAsync(DiscoveredApi api)
     {
         using HttpRequestMessage request = new GetCharactersRequest().ToHttpRequest(api.BaseUri);
-        using HttpResponseMessage response = await _httpClient.SendAsync(request);
+        using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request);
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<CharacterData>(JsonOptions)

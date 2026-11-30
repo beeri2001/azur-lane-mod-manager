@@ -6,15 +6,20 @@ namespace AzurLaneModManager.Api.FetchableResources;
 /// </summary>
 public sealed class GitHubFetchableResourceClient
 {
-    private readonly HttpClient _httpClient;
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the files are downloaded with.
+    /// </summary>
+    public const string HttpClientName = nameof(GitHubFetchableResourceClient);
+
+    private const string UserAgent = "AzurLaneModManager";
+
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly FetchableResourceSettings _settings;
 
-    public GitHubFetchableResourceClient(HttpClient httpClient, FetchableResourceSettings settings)
+    public GitHubFetchableResourceClient(IHttpClientFactory httpClientFactory, FetchableResourceSettings settings)
     {
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
         _settings = settings;
-
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("AzurLaneModManager");
     }
 
     /// <summary>
@@ -27,7 +32,9 @@ public sealed class GitHubFetchableResourceClient
         Uri address = new Uri(_settings.BaseAddress, resource.FileName);
         try
         {
-            using HttpResponseMessage response = await _httpClient.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, address);
+            request.Headers.UserAgent.ParseAdd(UserAgent);
+            using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
             await using Stream content = await response.Content.ReadAsStreamAsync(cancellationToken);
 

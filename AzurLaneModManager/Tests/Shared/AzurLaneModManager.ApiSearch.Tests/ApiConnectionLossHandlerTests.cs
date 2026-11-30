@@ -88,7 +88,7 @@ public sealed class ApiConnectionLossHandlerTests
     }
 
     private HttpClient CreateClient(Func<HttpRequestMessage, HttpResponseMessage> answer) =>
-        new HttpClient(new ApiConnectionLossHandler(_searchState, _eventBus, new StubHandler(answer)));
+        new HttpClient(new ApiConnectionLossHandler(_searchState, _eventBus) { InnerHandler = new StubHandler(answer) });
 
     private static async Task SendIgnoringFailureAsync(HttpClient client)
     {

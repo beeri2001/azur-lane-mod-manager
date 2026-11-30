@@ -21,7 +21,7 @@ public sealed class CardImageCacheTests : IDisposable
 
     public CardImageCacheTests()
     {
-        _cache = new CardImageCache(_directory.Path, new ModCatalogClient(new HttpClient(_server)));
+        _cache = new CardImageCache(_directory.Path, new ModCatalogClient(new FakeHttpClientFactory(new HttpClient(_server))));
     }
 
     public void Dispose() =>

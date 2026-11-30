@@ -34,7 +34,7 @@ internal sealed class ShipSyncFixture : IAsyncDisposable
         Discovery = new FakeApiDiscovery { State = ApiDiscoveryState.Found, Api = new DiscoveredApi("Test Api", _httpClient.BaseAddress!) };
         EventBus = new EventBus(null, HandlerFailures.Add);
         ShipService = new ShipService(EventBus);
-        ShipSyncService = new ShipSyncService(Discovery, PhoneCatalog, ShipService, EventBus, _httpClient);
+        ShipSyncService = new ShipSyncService(Discovery, PhoneCatalog, ShipService, EventBus, new FakeHttpClientFactory(_httpClient));
     }
 
     public ApiTestHost Api { get; }

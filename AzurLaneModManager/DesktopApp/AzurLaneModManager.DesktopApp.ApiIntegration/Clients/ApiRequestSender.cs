@@ -2,7 +2,6 @@ using System.Net;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiSearch.Connection;
 using AzurLaneModManager.ApiSearch.Discovery;
-using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
@@ -12,6 +11,16 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 /// </summary>
 public sealed class ApiRequestSender
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the steps are sent with, which loses the found mod server when it cannot connect (<see cref="ApiConnectionLossHandler"/>).
+    /// </summary>
+    public const string HttpClientName = nameof(ApiRequestSender);
+
+    /// <summary>
+    /// How long a step may take: a file upload may take a while over a slow network; a mod server that stops answering still ends the step.
+    /// </summary>
+    public static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(10);
+
     // The answers in which the mod server says why it refused a step; any other failure is an HttpRequestException.
     private static readonly IReadOnlyDictionary<HttpStatusCode, ModServerRefusal> RefusalsByStatusCode = new Dictionary<HttpStatusCode, ModServerRefusal>
     {
@@ -20,11 +29,11 @@ public sealed class ApiRequestSender
         [HttpStatusCode.Conflict] = ModServerRefusal.Conflict
     };
 
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public ApiRequestSender(HttpClient httpClient)
+    public ApiRequestSender(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
     }
 
     /// <summary>
@@ -50,7 +59,7 @@ public sealed class ApiRequestSender
     private async Task<HttpResponseMessage> SendAsync(DiscoveredApi api, ApiRequest request, HttpCompletionOption completionOption, CancellationToken cancellationToken)
     {
         using HttpRequestMessage httpRequest = request.ToHttpRequest(api.BaseUri);
-        HttpResponseMessage response = await _httpClient.SendAsync(httpRequest, completionOption, cancellationToken);
+        HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(httpRequest, completionOption, cancellationToken);
         if (response.IsSuccessStatusCode)
             return response;
 
@@ -61,18 +70,5 @@ public sealed class ApiRequestSender
             throw new ModServerRefusedException(refusal);
 
         throw new HttpRequestException($"The mod server answered {(int)statusCode}.", null, statusCode);
-    }
-
-    public static class Factory
-    {
-        // A file upload may take a while over a slow network; a mod server that stops answering still ends the step.
-        private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(10);
-
-        /// <summary>
-        /// A sender for a mod server on this PC or the local network: without the system's proxy, as the identity check.
-        /// A request that cannot connect to the found mod server loses it, so the app searches again (<see cref="ApiConnectionLossHandler"/>).
-        /// </summary>
-        public static ApiRequestSender ForLocalNetwork(ApiSearchState searchState, IEventBus eventBus) =>
-            new ApiRequestSender(new HttpClient(new ApiConnectionLossHandler(searchState, eventBus, new SocketsHttpHandler { UseProxy = false })) { Timeout = RequestTimeout });
     }
 }

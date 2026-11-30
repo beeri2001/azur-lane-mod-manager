@@ -220,7 +220,7 @@ public sealed class ServerUpdateTests : IDisposable
 
     private void ReplaceServices(IServiceCollection services, bool canUpdateItself)
     {
-        services.AddSingleton(new GitHubReleaseClient(new HttpClient(_gitHub)));
+        services.AddSingleton(new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub))));
         services.AddHttpClient(ReleaseFileDownloader.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => _downloads);
         services.AddSingleton(new ServerHost(canUpdateItself));
     }

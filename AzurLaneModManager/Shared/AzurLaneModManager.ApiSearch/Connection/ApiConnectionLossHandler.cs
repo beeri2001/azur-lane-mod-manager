@@ -19,9 +19,7 @@ public sealed class ApiConnectionLossHandler : DelegatingHandler
 
     /// <param name="searchState">The app's search, whose found Api a failed connection loses.</param>
     /// <param name="eventBus">Where a loss is published.</param>
-    /// <param name="innerHandler">The handler that sends the requests.</param>
-    public ApiConnectionLossHandler(ApiSearchState searchState, IEventBus eventBus, HttpMessageHandler innerHandler)
-        : base(innerHandler)
+    public ApiConnectionLossHandler(ApiSearchState searchState, IEventBus eventBus)
     {
         _searchState = searchState;
         _eventBus = eventBus;

@@ -21,7 +21,7 @@ public sealed class StaleDirectoryClientTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         CreateOldOrphanDirectory(host, "orphan");
-        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(host.Client));
+        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         IReadOnlyList<StaleDirectoryInfo> staleDirectories = await client.GetAsync(CreateApi(host), TestContext.Current.CancellationToken);
 
@@ -34,7 +34,7 @@ public sealed class StaleDirectoryClientTests
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
-        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(host.Client));
+        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         IReadOnlyList<StaleDirectoryInfo> staleDirectories = await client.GetAsync(CreateApi(host), TestContext.Current.CancellationToken);
 
@@ -47,7 +47,7 @@ public sealed class StaleDirectoryClientTests
         using TemporaryDirectory directory = new TemporaryDirectory();
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         string orphanDirectory = CreateOldOrphanDirectory(host, "orphan");
-        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(host.Client));
+        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
         DeleteStaleDirectoriesResult result = await client.DeleteAsync(CreateApi(host), cancellationToken);
@@ -67,7 +67,7 @@ public sealed class StaleDirectoryClientTests
         await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
         string lockedDirectory = CreateOldOrphanDirectory(host, "locked orphan");
         CreateOldOrphanDirectory(host, "free orphan");
-        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(host.Client));
+        StaleDirectoryClient client = new StaleDirectoryClient(new ApiRequestSender(new FakeHttpClientFactory(host.Client)));
 
         DeleteStaleDirectoriesResult result;
         await using (FileStream openFile = new FileStream(Directory.GetFiles(lockedDirectory)[0], FileMode.Open, FileAccess.Read, FileShare.None))

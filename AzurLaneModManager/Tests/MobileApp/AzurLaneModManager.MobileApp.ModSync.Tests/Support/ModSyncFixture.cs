@@ -55,7 +55,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, _httpClient);
+        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, new FakeHttpClientFactory(_httpClient));
     }
 
     public ApiTestHost Api { get; }

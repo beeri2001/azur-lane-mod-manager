@@ -5,6 +5,7 @@ using AzurLaneModManager.ApiContract.Requests.FetchableResources;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources.Tests.Support;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.FetchableResources.Tests;
 
@@ -17,17 +18,19 @@ public sealed class FetchableResourceVersionServiceTests : IDisposable
     private readonly FakeModServer _server = new FakeModServer();
     private readonly Lock _changesLock = new Lock();
     private readonly List<FetchableResourceChanged> _changes = [];
+    private readonly HttpClient _httpClient = new HttpClient();
     private readonly FetchableResourceVersionService _service;
 
     public FetchableResourceVersionServiceTests()
     {
         _eventBus.Subscribe<FetchableResourceChanged>(RecordChange);
-        _service = new FetchableResourceVersionService(_discovery, _eventBus);
+        _service = new FetchableResourceVersionService(_discovery, _eventBus, new FakeHttpClientFactory(_httpClient));
     }
 
     public void Dispose()
     {
         _service.Dispose();
+        _httpClient.Dispose();
         _server.Dispose();
     }
 

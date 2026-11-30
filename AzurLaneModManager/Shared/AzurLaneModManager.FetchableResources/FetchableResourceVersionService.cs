@@ -15,14 +15,18 @@ namespace AzurLaneModManager.FetchableResources;
 /// </summary>
 public sealed class FetchableResourceVersionService : IDisposable
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the checks use.
+    /// </summary>
+    public const string HttpClientName = nameof(FetchableResourceVersionService);
+
     // Short, as a part of the app may wait for the check before it goes on.
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
+    internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
     private readonly IApiDiscovery _apiDiscovery;
     private readonly IEventBus _eventBus;
-    // Not through the system's proxy, as the search for the mod server: it is on this PC or the local network.
-    private readonly HttpClient _httpClient = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = RequestTimeout };
+    private readonly IHttpClientFactory _httpClientFactory;
     // One check at a time, so a check that waits behind another one sees the resources that one read again.
     private readonly SemaphoreSlim _checkLock = new SemaphoreSlim(1, 1);
     private readonly IDisposable _discoverySubscription;
@@ -30,10 +34,11 @@ public sealed class FetchableResourceVersionService : IDisposable
     // The mod server the seen versions are of; another one's resources are all told again.
     private Uri? _seenApiUri;
 
-    public FetchableResourceVersionService(IApiDiscovery apiDiscovery, IEventBus eventBus)
+    public FetchableResourceVersionService(IApiDiscovery apiDiscovery, IEventBus eventBus, IHttpClientFactory httpClientFactory)
     {
         _apiDiscovery = apiDiscovery;
         _eventBus = eventBus;
+        _httpClientFactory = httpClientFactory;
 
         // Subscribed before the search starts, so the first find is never missed.
         _discoverySubscription = eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChangedAsync);
@@ -51,7 +56,6 @@ public sealed class FetchableResourceVersionService : IDisposable
     public void Dispose()
     {
         _discoverySubscription.Dispose();
-        _httpClient.Dispose();
         _checkLock.Dispose();
     }
 
@@ -99,7 +103,7 @@ public sealed class FetchableResourceVersionService : IDisposable
         try
         {
             using HttpRequestMessage request = new GetFetchableResourceVersionsRequest().ToHttpRequest(api.BaseUri);
-            using HttpResponseMessage response = await _httpClient.SendAsync(request);
+            using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request);
             if (!response.IsSuccessStatusCode)
                 return null;
 

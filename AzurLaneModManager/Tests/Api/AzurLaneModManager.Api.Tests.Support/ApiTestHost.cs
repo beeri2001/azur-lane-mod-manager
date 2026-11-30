@@ -12,6 +12,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Tests.Support.Catalogs;
+using AzurLaneModManager.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -183,10 +184,10 @@ public sealed class ApiTestHost : IAsyncDisposable
         foreach (ServiceDescriptor networkService in networkServices)
             services.Remove(networkService);
 
-        services.AddSingleton(new GitHubReleaseClient(new HttpClient(new UnreachableHandler())));
+        services.AddSingleton(new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(new UnreachableHandler()))));
         services.AddHttpClient(ReleaseFileDownloader.HttpClientName).ConfigurePrimaryHttpMessageHandler(CreateUnreachableHandler);
         services.RemoveAll<GitHubFetchableResourceClient>();
-        services.AddSingleton(serviceProvider => new GitHubFetchableResourceClient(new HttpClient(new UnreachableHandler()), serviceProvider.GetRequiredService<FetchableResourceSettings>()));
+        services.AddSingleton(serviceProvider => new GitHubFetchableResourceClient(new FakeHttpClientFactory(new HttpClient(new UnreachableHandler())), serviceProvider.GetRequiredService<FetchableResourceSettings>()));
 
         static bool IsNetworkService(ServiceDescriptor descriptor) =>
             descriptor.ImplementationType == typeof(ApiAdvertiser) || descriptor.ImplementationType == typeof(FetchableResourceRefresher);

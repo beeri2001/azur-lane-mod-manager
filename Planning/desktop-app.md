@@ -145,9 +145,10 @@ the state on its card.
 two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
 
 - A request that cannot connect to the found Api at all (refused, or its name no longer resolves) goes through
-  `ApiConnectionLossHandler`, which sits under the apps' clients for the Api (the desktop's `ModCatalogClient` and
-  `ApiRequestSender`, the phone's sync `HttpClient`, which uses the managed `SocketsHttpHandler` for this, as Android's
-  own handler does not say what failed). It loses the Api (`ApiSearchState.TryReportLost`: not found) and publishes
+  `ApiConnectionLossHandler`, which sits under the apps' clients for the found Api (registered with
+  `AddFoundApiHttpClient`: the desktop's `ModCatalogClient` and `ApiRequestSender`, the phone's syncs, its update
+  check against the mod server and its APK download). Every client for the mod server uses the managed
+  `SocketsHttpHandler` without a proxy (`AddLocalNetworkHttpClient`), as Android's own handler does not say what failed. It loses the Api (`ApiSearchState.TryReportLost`: not found) and publishes
   `ApiConnectionLost` once, however many requests failed; the apps search again on it (the desktop's
   `FindModServer`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
   was made and a cancelled request lose nothing. The request still fails for its page, which says so as before.

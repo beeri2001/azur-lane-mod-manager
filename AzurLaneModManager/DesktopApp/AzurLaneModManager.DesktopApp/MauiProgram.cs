@@ -1,8 +1,8 @@
 using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.ApiSearch.Addresses;
 using AzurLaneModManager.ApiSearch.Connection;
 using AzurLaneModManager.ApiSearch.Discovery;
-using AzurLaneModManager.ApiSearch.Identity;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
@@ -116,10 +116,9 @@ public static class MauiProgram
 
         // The mod server: found like the phone finds it, or started from the "Api" directory that ships with the app.
         builder.Services.AddSingleton<ApiAddressParser>();
-        builder.Services.AddSingleton<ApiIdentityChecker>();
+        builder.Services.AddApiChecks();
         builder.Services.AddSingleton<ApiConnectionCheck>();
         builder.Services.AddSingleton<AppBuild>();
-        builder.Services.AddSingleton<ApiBuildChecker>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
         builder.Services.AddSingleton<IApiNetworkBrowser, MulticastApiBrowser>();
@@ -133,7 +132,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<OtherBuildApiRecheck>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<DesktopApiDiscovery>());
         builder.Services.AddSingleton<ModServerCardViewModel>();
-        builder.Services.AddSingleton<UpdateCheckService>();
+        builder.Services.AddUpdateCheck();
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton(new ReleaseZipUnpacker(ReleaseZipUnpacker.MaximumReleaseSize));
         builder.Services.AddSingleton<IFreeSpaceReader, DriveFreeSpaceReader>();
@@ -151,13 +150,15 @@ public static class MauiProgram
         builder.Services.AddSingleton<DesktopUpdateViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
         builder.Services.AddSingleton<FetchableResourcesViewModel>();
-        builder.Services.AddSingleton(services => ModCatalogClient.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
+        builder.Services.AddFoundApiHttpClient(ModCatalogClient.HttpClientName, ModCatalogClient.RequestTimeout);
+        builder.Services.AddSingleton<ModCatalogClient>();
         builder.Services.AddSingleton(services => new CardImageCache(storageLocations.CardImagesDirectory, services.GetRequiredService<ModCatalogClient>()));
         builder.Services.AddSingleton<ModSearch>();
         builder.Services.AddSingleton<ShipOrCharacterNameFormatter>();
         builder.Services.AddSingleton<ModCategoryNamer>();
         builder.Services.AddSingleton<ImageShapeReader>();
-        builder.Services.AddSingleton(services => ApiRequestSender.Factory.ForLocalNetwork(services.GetRequiredService<ApiSearchState>(), services.GetRequiredService<IEventBus>()));
+        builder.Services.AddFoundApiHttpClient(ApiRequestSender.HttpClientName, ApiRequestSender.RequestTimeout);
+        builder.Services.AddSingleton<ApiRequestSender>();
         builder.Services.AddSingleton<ModDraftClient>();
         builder.Services.AddSingleton<TakenNameReader>();
         builder.Services.AddSingleton<ModEditClient>();
@@ -173,7 +174,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<CharacterService>();
         builder.Services.AddSingleton<ShipAndCharacterService>();
-        builder.Services.AddSingleton<FetchableResourceVersionService>();
+        builder.Services.AddFetchableResourceVersions();
         builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();

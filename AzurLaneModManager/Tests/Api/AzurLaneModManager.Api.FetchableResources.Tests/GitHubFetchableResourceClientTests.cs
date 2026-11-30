@@ -1,4 +1,5 @@
 using System.Net;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.Api.FetchableResources.Tests;
 
@@ -82,5 +83,5 @@ public sealed class FetchableResourceClientTests
     }
 
     private GitHubFetchableResourceClient CreateClient() =>
-        new GitHubFetchableResourceClient(new HttpClient(_server), new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6)));
+        new GitHubFetchableResourceClient(new FakeHttpClientFactory(new HttpClient(_server)), new FetchableResourceSettings(BaseAddress, TimeSpan.FromHours(6)));
 }

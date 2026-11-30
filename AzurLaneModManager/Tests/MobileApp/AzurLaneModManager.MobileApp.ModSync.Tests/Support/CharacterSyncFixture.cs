@@ -35,7 +35,7 @@ internal sealed class CharacterSyncFixture : IAsyncDisposable
         Discovery = new FakeApiDiscovery { State = ApiDiscoveryState.Found, Api = new DiscoveredApi("Test Api", _httpClient.BaseAddress!) };
         EventBus = new EventBus(null, HandlerFailures.Add);
         CharacterService = new CharacterService(EventBus);
-        CharacterSyncService = new CharacterSyncService(Discovery, PhoneCatalog, CharacterService, EventBus, _httpClient);
+        CharacterSyncService = new CharacterSyncService(Discovery, PhoneCatalog, CharacterService, EventBus, new FakeHttpClientFactory(_httpClient));
     }
 
     public ApiTestHost Api { get; }

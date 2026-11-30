@@ -12,6 +12,18 @@ namespace AzurLaneModManager.Api.Updates;
 /// </summary>
 public sealed class GitHubReleaseClient
 {
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> GitHub is asked with.
+    /// </summary>
+    public const string HttpClientName = nameof(GitHubReleaseClient);
+
+    /// <summary>
+    /// How long GitHub gets to answer a question, and to send the whole file list.
+    /// </summary>
+    public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
+
+    private const string UserAgent = "AzurLaneModManager";
+    private const string GitHubMediaType = "application/vnd.github+json";
     private const string Sha256DigestPrefix = "sha256:";
     private const int Sha256DigestLength = 64;
     private static readonly Uri GitHubApiUri = new Uri("https://api.github.com/");
@@ -34,19 +46,19 @@ public sealed class GitHubReleaseClient
         ["diverged"] = BuildFreshness.Unknown
     };
 
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly Uri _gitHubApiUri;
     private readonly bool _allowsHttp;
 
-    /// <param name="httpClient">The client to ask GitHub with; its base address, when set, answers in place of GitHub's REST API.</param>
+    /// <param name="httpClientFactory">Creates the client to ask GitHub with (<see cref="HttpClientName"/>).</param>
+    /// <param name="gitHubApiAddress">An address that answers in place of GitHub's REST API, or null for GitHub's own.</param>
     /// <param name="allowsHttp">Whether files may be offered over http too, for a fake GitHub in a debug build; never for GitHub itself.</param>
-    public GitHubReleaseClient(HttpClient httpClient, bool allowsHttp = false)
+    public GitHubReleaseClient(IHttpClientFactory httpClientFactory, Uri? gitHubApiAddress = null, bool allowsHttp = false)
     {
-        _httpClient = httpClient;
+        _httpClientFactory = httpClientFactory;
         _allowsHttp = allowsHttp;
 
-        _httpClient.BaseAddress ??= GitHubApiUri;
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("AzurLaneModManager");
-        _httpClient.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        _gitHubApiUri = gitHubApiAddress ?? GitHubApiUri;
     }
 
     /// <summary>
@@ -63,7 +75,7 @@ public sealed class GitHubReleaseClient
     /// <exception cref="JsonException">An answer was not what GitHub answers.</exception>
     public async Task<(ReleaseLookup Lookup, GitHubRelease? Release)> FindLatestReleaseAsync(string repository, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage releaseResponse = await _httpClient.GetAsync($"repos/{repository}/releases/latest", cancellationToken);
+        using HttpResponseMessage releaseResponse = await AskGitHubAsync($"repos/{repository}/releases/latest", cancellationToken);
         if (releaseResponse.StatusCode == HttpStatusCode.NotFound)
             return (await RepositoryExistsAsync(repository, cancellationToken) ? ReleaseLookup.NoRelease : ReleaseLookup.Unreachable, null);
 
@@ -106,7 +118,7 @@ public sealed class GitHubReleaseClient
         if (string.Equals(buildCommit, releaseCommit, StringComparison.OrdinalIgnoreCase))
             return BuildFreshness.UpToDate;
 
-        using HttpResponseMessage response = await _httpClient.GetAsync($"repos/{repository}/compare/{buildCommit}...{releaseCommit}", cancellationToken);
+        using HttpResponseMessage response = await AskGitHubAsync($"repos/{repository}/compare/{buildCommit}...{releaseCommit}", cancellationToken);
         if (!response.IsSuccessStatusCode)
             return null;
 
@@ -116,10 +128,20 @@ public sealed class GitHubReleaseClient
         return FreshnessByCompareStatus.GetValueOrDefault(status, BuildFreshness.Unknown);
     }
 
+    // A question to GitHub's REST API; the client's time limit (RequestTimeout) covers the whole answer.
+    private async Task<HttpResponseMessage> AskGitHubAsync(string path, CancellationToken cancellationToken)
+    {
+        using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, new Uri(_gitHubApiUri, path));
+        request.Headers.UserAgent.ParseAdd(UserAgent);
+        request.Headers.Accept.ParseAdd(GitHubMediaType);
+
+        return await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
+    }
+
     // GitHub answers a repository it does not show as not found; any other failure may pass, and throws.
     private async Task<bool> RepositoryExistsAsync(string repository, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await _httpClient.GetAsync($"repos/{repository}", cancellationToken);
+        using HttpResponseMessage response = await AskGitHubAsync($"repos/{repository}", cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
             return false;
 
@@ -131,7 +153,7 @@ public sealed class GitHubReleaseClient
     // A tag GitHub does not have is answered as not found, or as a commit it cannot process; any other failure may pass, and throws.
     private async Task<string?> FindTagCommitAsync(string repository, string tag, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await _httpClient.GetAsync($"repos/{repository}/commits/{Uri.EscapeDataString(tag)}", cancellationToken);
+        using HttpResponseMessage response = await AskGitHubAsync($"repos/{repository}/commits/{Uri.EscapeDataString(tag)}", cancellationToken);
         if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity)
             return null;
 
@@ -201,17 +223,18 @@ public sealed class GitHubReleaseClient
     }
 
     // Null when the list is not there, or is larger than a file list is.
-    // Read as it arrives, so a large body is not held; the client's timeout covers the body too, as it covers the headers.
+    // Read as it arrives, so a large body is not held; the time limit covers the body too, as it covers the headers.
     // A host that fails, or does not send the list in time, throws as GitHub failing does.
     private async Task<byte[]?> DownloadFileListAsync(Uri downloadAddress, CancellationToken cancellationToken)
     {
         using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(_httpClient.Timeout);
+        timeout.CancelAfter(RequestTimeout);
         try
         {
             using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, downloadAddress);
+            request.Headers.UserAgent.ParseAdd(UserAgent);
             request.Headers.Accept.ParseAdd("application/octet-stream");
-            using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            using HttpResponseMessage response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             if (response.StatusCode == HttpStatusCode.NotFound)
                 return null;
 

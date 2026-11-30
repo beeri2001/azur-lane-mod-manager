@@ -600,8 +600,8 @@ public sealed class DesktopUpdateServiceTests : IAsyncLifetime
 
     private DesktopUpdateService CreateService(string? releaseDirectory) =>
         new DesktopUpdateService(
-            new ApiRequestSender(_httpClient),
-            new ReleaseZipDownloader(new ApiRequestSender(_httpClient)),
+            new ApiRequestSender(new FakeHttpClientFactory(_httpClient)),
+            new ReleaseZipDownloader(new ApiRequestSender(new FakeHttpClientFactory(_httpClient))),
             new AppBuild(),
             new ReleaseZipUnpacker(ReleaseZipUnpacker.MaximumReleaseSize),
             _freeSpaceReader,

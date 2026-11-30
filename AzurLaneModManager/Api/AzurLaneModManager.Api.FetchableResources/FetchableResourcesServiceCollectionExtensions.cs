@@ -19,7 +19,8 @@ public static class FetchableResourcesServiceCollectionExtensions
         FetchableResourceSettings settings = FetchableResourceSettings.Factory.FromConfiguration(configuration);
 
         services.AddSingleton(settings);
-        services.AddSingleton(new GitHubFetchableResourceClient(new HttpClient { Timeout = DownloadTimeout }, settings));
+        services.AddHttpClient(GitHubFetchableResourceClient.HttpClientName, ConfigureDownloadClient);
+        services.AddSingleton<GitHubFetchableResourceClient>();
         services.AddSingleton<TooNewResourceService>();
         services.AddSingleton<FetchableResourceFetchService>();
         services.AddSingleton<FetchableResourceVersionsReader>();
@@ -28,4 +29,7 @@ public static class FetchableResourcesServiceCollectionExtensions
 
         return services;
     }
+
+    private static void ConfigureDownloadClient(HttpClient client) =>
+        client.Timeout = DownloadTimeout;
 }

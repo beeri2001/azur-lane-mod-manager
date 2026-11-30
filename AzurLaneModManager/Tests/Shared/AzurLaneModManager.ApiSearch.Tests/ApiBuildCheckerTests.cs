@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Text;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiSearch.Identity;
+using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.ApiSearch.Tests;
 
@@ -11,15 +12,16 @@ public sealed class ApiBuildCheckerTests : IDisposable
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(3);
 
     private readonly AppBuild _appBuild = new AppBuild();
+    private readonly HttpClient _httpClient = new HttpClient();
     private readonly ApiBuildChecker _checker;
 
     public ApiBuildCheckerTests()
     {
-        _checker = new ApiBuildChecker(_appBuild);
+        _checker = new ApiBuildChecker(_appBuild, new FakeHttpClientFactory(_httpClient));
     }
 
     public void Dispose() =>
-        _checker.Dispose();
+        _httpClient.Dispose();
 
     [Fact]
     public async Task AnApiOfTheSameCommitIsTheSameBuild()
