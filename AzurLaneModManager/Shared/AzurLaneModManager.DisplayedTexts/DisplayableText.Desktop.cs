@@ -24,6 +24,8 @@ public static partial class DisplayableText
         public const string ModServerStartingHint = "Installed with this app";
         public const string ModServerConnected = "Connected";
         public const string ModServerChecking = "Checking connection…";
+        public const string ModServerRestarting = "Restarting…";
+        public const string RestartModServer = "Restart";
         public const string ModServerNotFound = "Not found";
         public const string ModServerNotFoundHint = "Click to search again";
         public const string ModServerVersionMismatch = "Version mismatch";

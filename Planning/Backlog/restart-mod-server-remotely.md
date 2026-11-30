@@ -1,6 +1,7 @@
 # Restart the mod server from another machine
 
-- **Status:** In progress: the Api has the routes (2026-11-17); the desktop app does not offer them yet
+- **Status:** In progress: the Api has the routes (2026-11-17), and the desktop settings restart the mod server
+  (2026-11-30); trying it on Linux is left
 - **Origin:** user, 2026-11-15 (with the tray's "Open settings file" and "Restart"): a mod server on another machine has
   no tray here, but could be restarted through a request
 - **Related:** [auth-and-pairing.md](auth-and-pairing.md), [pi-linux-test.md](pi-linux-test.md),
@@ -26,9 +27,17 @@ except for what the program does afterwards (user, 2026-11-17):
 - No auth for now (user, 2026-11-17: everything is local only); any device on the network can stop or restart the mod
   server, as it can use every other route ([auth-and-pairing.md](auth-and-pairing.md)).
 
+## Done (2026-11-30)
+
+- **Settings** has a "Restart" button in the mod server's status row, shown while the app is connected (user,
+  2026-11-30: in the row, not on the card); it does not ask first, since the mod server comes back by itself.
+- The app waits a second, then asks the same address until it answers again (at most 15 seconds), and then searches,
+  which finds a mod server that moved to another port ([../desktop-app.md](../desktop-app.md)). It does not check
+  that the old server stopped: the tray program is back after about a second (user, 2026-11-30).
+- The mod server cards show "Restarting…" until the search ends.
+- No stop in the app (user, 2026-11-30): its next search would start the shipped mod server again, so a stop on this
+  PC would be a restart.
+
 ## Open points
 
-- How the desktop app offers the restart (for example in **Settings**), and how it finds the mod server again if the
-  port changed.
-- Whether the desktop app offers the stop too: after it, the mod server on another machine has to be started there.
-- Trying both on Linux, with the Pi test ([pi-linux-test.md](pi-linux-test.md)).
+- Trying the restart on Linux, with the Pi test ([pi-linux-test.md](pi-linux-test.md)).

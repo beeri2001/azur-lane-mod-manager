@@ -153,6 +153,7 @@ public static partial class DisplayableText
             public const string ChooseTheme = "Choose theme";
             public const string EnterServerAddress = "Enter mod server address";
             public const string SwitchStartWithWindows = "Switch start with Windows";
+            public const string RestartModServer = "Restart mod server";
             public const string ChooseModCardSize = "Choose mod card size";
         }
 

@@ -68,7 +68,7 @@ Api is not started while another answers on this PC.
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
-card as the sidebar's), its address (checked, remembered and used at once; the line shows the address
+card as the sidebar's; since 2026-11-30 with a "Restart" button while it is connected, see below), its address (checked, remembered and used at once; the line shows the address
 typed in, or that there is none; since 2026-11-16 typed in the row itself, see below) and "Start with Windows" (the same `Run` registry entry as the tray program's menu,
 `WindowsStartupEntry`, read again whenever the page shows; without the tray program next to the app the switch is off and
 greyed); and About > Credits (Lucide only), a page of its own with a back arrow, as Windows' own back button is hidden.
@@ -159,7 +159,15 @@ two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
   check that takes longer than 100 ms says so (`ApiConnectionCheckChanged`), and the mod server cards show "Checking
   connection…" until it ends; one answered sooner says nothing, so the card does not flicker. Windows takes about two
   seconds to give up on a port where nothing listens, also on this PC, so the state shows on the desktop; on MuMu the
-  refusal comes within the 100 ms and the card goes straight to searching. The desktop settings read the library's
+  refusal comes within the 100 ms and the card goes straight to searching.
+  The settings' "Restart" (2026-11-30, `ApiRestarter`) sends `POST /server/restart` to the found mod server, on this
+  PC or on another machine, waits a second (the old server still answers for a moment after it accepted), asks the
+  same address every half second until it answers again, for at most 15 seconds, and then searches, since the
+  restarted one read its settings again and may listen on another port. Nothing checks that the old server stopped:
+  the tray program's restart is back after about a second. Until the search ends, the mod server cards show
+  "Restarting…" with its address (`ApiRestartChanged`), and the button is hidden. The app does not offer the stop:
+  its next search would start the shipped mod server again, so a stop on this PC would be a restart (user,
+  2026-11-30). The desktop settings read the library's
   maintenance after the check, and the maintenance reads again once the mod server is found, so it shows neither a
   failure nor "not connected" of before.
 

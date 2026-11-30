@@ -1,10 +1,12 @@
 using System.Security;
 using System.Windows.Input;
+using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 using AzurLaneModManager.DesktopApp.ViewModels.Home;
 using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
@@ -16,7 +18,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 /// <summary>
 /// The settings.
 /// Appearance: the theme.
-/// The mod server: where it stands, its address, and whether it starts with Windows.
+/// The mod server: where it stands (and restarting it), its address, and whether it starts with Windows.
 /// Library: the maintenance.
 /// About: the credits.
 /// </summary>
@@ -26,6 +28,8 @@ public sealed class SettingsViewModel : ViewModelBase
     private readonly ShippedApiLauncher _shippedApiLauncher;
     private readonly WindowsStartupEntry _startupEntry;
     private readonly IDialogService _dialogService;
+    private bool _isRestarting;
+    private bool _canRestartModServer;
     private string _serverAddressDetail = string.Empty;
     private bool _canStartWithWindows;
     private bool _startsWithWindows;
@@ -57,6 +61,15 @@ public sealed class SettingsViewModel : ViewModelBase
     /// The library's maintenance: its row says how many leftover directories there are, and opens their page.
     /// </summary>
     public LibraryMaintenanceViewModel Maintenance { get; }
+
+    /// <summary>
+    /// Whether the found mod server can be restarted: it is connected, and not restarting already.
+    /// </summary>
+    public bool CanRestartModServer
+    {
+        get => _canRestartModServer;
+        private set => SetProperty(ref _canRestartModServer, value);
+    }
 
     /// <summary>
     /// The line under "Mod server address": the address the user typed in, or that there is none.
@@ -102,6 +115,11 @@ public sealed class SettingsViewModel : ViewModelBase
     /// </summary>
     public InlineValueEntry ServerAddressEntry { get; }
 
+    /// <summary>
+    /// Restart the found mod server, which reads its settings again, and find it again afterwards.
+    /// </summary>
+    public ICommand RestartModServerCommand { get; }
+
     public ICommand ToggleStartWithWindowsCommand { get; }
 
     /// <summary>
@@ -116,10 +134,12 @@ public sealed class SettingsViewModel : ViewModelBase
         DesktopUpdateViewModel desktopUpdate,
         LibraryMaintenanceViewModel maintenance,
         DesktopApiDiscovery discovery,
+        ApiRestarter restarter,
         ShippedApiLauncher shippedApiLauncher,
         WindowsStartupEntry startupEntry,
         IDialogService dialogService,
         INavigationService navigationService,
+        IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -142,10 +162,14 @@ public sealed class SettingsViewModel : ViewModelBase
             UseServerAddressAsync,
             errorReporter,
             commandFailureHandler);
+        RestartModServerCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.RestartModServer, restarter.RestartAsync);
         ToggleStartWithWindowsCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.SwitchStartWithWindows, ToggleStartWithWindowsAsync);
         OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
 
+        eventBus.Subscribe<ApiDiscoveryStateChanged>(_ => ShowRestart(), EventDelivery.OnMainThread);
+        eventBus.Subscribe<ApiRestartChanged>(OnApiRestartChanged, EventDelivery.OnMainThread);
         Refresh();
+        ShowRestart();
     }
 
     // The connection is checked each time, so a mod server that went away (or moved to another port) is searched for again while the page shows it.
@@ -163,6 +187,15 @@ public sealed class SettingsViewModel : ViewModelBase
         ShowServerAddress();
         ShowStartWithWindows();
     }
+
+    private void OnApiRestartChanged(ApiRestartChanged restartChange)
+    {
+        _isRestarting = restartChange.RestartingBaseUri is not null;
+        ShowRestart();
+    }
+
+    private void ShowRestart() =>
+        CanRestartModServer = _discovery.State == ApiDiscoveryState.Found && !_isRestarting;
 
     private void ShowServerAddress() =>
         ServerAddressDetail = _discovery.SavedBaseUri?.Authority ?? DisplayableText.Desktop.ServerAddressNotEntered;

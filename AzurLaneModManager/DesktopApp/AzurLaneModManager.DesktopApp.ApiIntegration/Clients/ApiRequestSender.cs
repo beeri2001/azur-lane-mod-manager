@@ -6,8 +6,9 @@ using AzurLaneModManager.ApiSearch.Discovery;
 namespace AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 
 /// <summary>
-/// Sends the steps of uploads, edits and downloads to a mod server (for <see cref="ModDraftClient"/>, <see cref="ModEditClient"/> and
-///  <see cref="ModDownloadClient"/>): an answer in which the mod server names why it refused the step becomes a <see cref="ModServerRefusedException"/>.
+/// Sends the steps of uploads, edits and downloads to a mod server, and its restart (for <see cref="ModDraftClient"/>, <see cref="ModEditClient"/>,
+///  <see cref="ModDownloadClient"/> and <see cref="Discovery.ApiRestarter"/>): an answer in which the mod server names why it refused the step becomes a
+///  <see cref="ModServerRefusedException"/>.
 /// </summary>
 public sealed class ApiRequestSender
 {
