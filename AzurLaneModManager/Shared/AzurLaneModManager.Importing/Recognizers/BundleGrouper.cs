@@ -10,9 +10,9 @@ using AzurLaneModManager.ShipsAndCharacters;
 namespace AzurLaneModManager.Importing.Recognizers;
 
 /// <summary>
-/// Groups the bundles of a dump into one group per mod: a skin's bundles by the skin or character they belong to
-///  (<see cref="PaintingGroupFinder.FindGroups"/>), any other bundle by its base name
-/// (<see cref="BundleNameParser.GetBaseName"/>).
+/// Groups the bundles of a dump into one group per mod: a skin's bundles by the skin or character they belong to (<see cref="PaintingGroupFinder.FindGroups"/>),
+///  any other bundle by its base name (<see cref="BundleNameParser.GetBaseName"/>), a thumbnail of the gallery with its picture
+///  (<see cref="BundleNameParser.GetGalleryPictureName"/>).
 /// <see cref="GetModName"/> gives the name of a group's mod.
 /// </summary>
 internal sealed class BundleGrouper
@@ -44,7 +44,7 @@ internal sealed class BundleGrouper
 
         IEnumerable<IGrouping<string, ProposedFile>> groupQuery =
             from bundle in bundleList
-            group bundle by IsSkinBundle(bundle) ? paintingGroups[bundle.FileName].Key : _bundleNameParser.GetBaseName(bundle.FileName);
+            group bundle by IsSkinBundle(bundle) ? paintingGroups[bundle.FileName].Key : GetBaseName(bundle);
 
         return groupQuery.ToList();
     }
@@ -141,6 +141,13 @@ internal sealed class BundleGrouper
 
     private static bool IsSkinBundle(ProposedFile bundle) =>
         bundle.GameDirectory is not null && ModCategoryRules.GetCategory(bundle) == ModConstants.Categories.Skin;
+
+    // The base name of a bundle that is no skin's; a thumbnail of the gallery ("bg_17_t") has its picture's ("bg_17").
+    private string GetBaseName(ProposedFile bundle)
+    {
+        string name = bundle.GameDirectory == AzurLaneFileConstants.BundleDirectories.Gallery ? _bundleNameParser.GetGalleryPictureName(bundle.FileName) : bundle.FileName;
+        return _bundleNameParser.GetBaseName(name);
+    }
 
     // The character's name, with the outfit's name (or key, when it has none) after it for an outfit; the key alone when the character has no name.
     private static string GetCharacterModName(int characterId, string key, CharacterIndex characters)

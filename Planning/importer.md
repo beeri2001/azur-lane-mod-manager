@@ -164,7 +164,8 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   without its trailing number (`lingyangzhe1_1` and
   `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
   word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
-- Bundles of other types (`loadingbg`) keep their base names.
+- Bundles of other types (`loadingbg`, `gallerypic`) keep their base names; a thumbnail of the gallery goes with its
+  picture (`bg_17_t` with `bg_17`).
 The ship lookup (`ShipOrCharacterFinder`) uses the same rules, so a new skin of a known ship gets that ship.
 
 The game lists some skins twice, such as the Dual-Form skin `suweiaitongmeng_3` and `suweiaitongmeng_4`, and links the two
@@ -186,7 +187,9 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
 - Category and subcategory, from the bundles only, by the game directory each bundle goes to (not the name of the directory
   it was imported from), by `ModCategoryClassifier` in Mods (user, 2026-10-27): a file in a skin's directories is a
   skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
-  `login-screen` when its name starts with `login`, else a `loading-screen`. The mod's name decides nothing. A mod holds
+  `login-screen` when its name starts with `login`, else a `loading-screen`; one in `gallerypic` is a `loading-screen`
+  when its name starts with `bg_` (the gallery's copy and its thumbnail, `bg_17` and `bg_17_t`, which the game shows
+  with its custom loading screen setting on, user, 2026-11-30), and of no type otherwise. The mod's name decides nothing. A mod holds
   files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
   name and the preview, the others get their type added to the name and wait for the user's approval,
   `ManualReviewReason.SplitFromMixedTypeMod`); a file in any
@@ -215,10 +218,10 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
   left out. A mod without any image gets a preview
   created from its bundles, after the plan, in the desktop app's review (`BundlePreviewCreator`, since 2026-10-23): the
   whole plain painting, else its largest layer (a `_bj` background only when it brings no other), the dock card or a screen's background
-  ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
+  (from `loadingbg`, else the gallery's copy in `gallerypic`) ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
-  `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `herohrzicon`, `squareicon`, `storyicon`),
-  compared ignoring case.
+  `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `gallerypic`, `herohrzicon`, `squareicon`,
+  `storyicon`), compared ignoring case.
 
 ### Code structure (2026-10-04)
 
@@ -402,12 +405,12 @@ only need the right extension and a size), and the plan it must give. They are m
 - **The base variant** (game directories directly in a mod directory that also has variants) has the layout `Variant`.
 - **A loose bundle** goes where its bundle names, and gets its category from that (scenario 4; decision 3, since
   2026-10-22). Before, it had an unknown game directory and the review asked for it.
-- **Which game directories are known:** only the ones the importer handles today (the ten in
-  `AzurLaneFileConstants.BundleDirectories`), not the game's whole list (user, 2026-10-04). The game has many more, such
+- **Which game directories are known:** only the ones the importer handles today (the eleven in
+  `KnownGameDirectories`), not the game's whole list (user, 2026-10-04). The game has many more, such
   as `loadingbg_hx`, `commonbg`, `paintingsother`, `effect` and `ui` (seen on MuMu, 2026-10-04); some login screens
   also have bundles in `effect/` and `ui/`. Add one once the importer handles it. This list judges directory names
   only: a bundle that names a game path in another directory (`commonbg/x`) goes there, as its bundle says (since
-  2026-10-22), and such a mod is a skin unless the user chooses otherwise.
+  2026-10-22), and a file there no type claims is left out with an issue (`UnsupportedKind`, since 2026-10-27).
 - **The source path** of a proposed mod is always a directory: for a loose bundle the directory holding it, also when the
   planner is pointed at the file.
 - **An empty directory** given to the planner gives no mods and no issues.
