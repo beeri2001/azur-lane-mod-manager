@@ -147,14 +147,32 @@ public sealed class ModSyncService
             List<Mod> remoteMods = await FetchModsAsync(api);
             modListStep.Finish();
 
+            // The whole list is checked before anything on the phone changes: a mod the phone refuses is left out, and the others sync.
+            IEnumerable<Mod> validModQuery =
+                from mod in remoteMods
+                where HasValidFilePaths(mod)
+                select mod;
+
+            List<Mod> validMods = validModQuery.ToList();
+            int skippedModCount = remoteMods.Count - validMods.Count;
+
+            IEnumerable<Guid> remoteIdQuery =
+                from mod in remoteMods
+                select mod.Id;
+
+            // A skipped mod is still on the Api, so the phone keeps the version it already has.
+            HashSet<Guid> remoteIds = remoteIdQuery.ToHashSet();
+
             catalogStep.Start();
-            CatalogChanges changes = await UpdateLocalCatalogAsync(remoteMods);
+            CatalogChanges changes = await UpdateLocalCatalogAsync(validMods, remoteIds);
             catalogStep.Finish();
 
-            DownloadResult downloads = await DownloadMissingFilesAsync(api, remoteMods, downloadsGroup);
+            DownloadResult downloads = await DownloadMissingFilesAsync(api, validMods, downloadsGroup);
 
-            ModSyncResult result = new ModSyncResult(remoteMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount);
-            if (downloads.FailedCount > 0)
+            ModSyncResult result = new ModSyncResult(validMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount, skippedModCount);
+            if (skippedModCount > 0)
+                SetStatus(ModSyncStatus.Factory.ModsSkipped(result));
+            else if (downloads.FailedCount > 0)
                 SetStatus(ModSyncStatus.Factory.FilesFailed(result));
             else
                 SetStatus(ModSyncStatus.Factory.Synced(result));
@@ -173,8 +191,7 @@ public sealed class ModSyncService
         {
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.ApiUnreachable));
         }
-        // InvalidDataException: the layout refused a path that leaves the mod's directory.
-        catch (Exception exception) when (exception is JsonException or InvalidDataException)
+        catch (JsonException)
         {
             SetStatus(ModSyncStatus.Factory.Failed(ModSyncFailure.InvalidAnswer));
         }
@@ -202,14 +219,31 @@ public sealed class ModSyncService
         return await response.Content.ReadFromJsonAsync<List<Mod>>(JsonOptions) ?? [];
     }
 
-    // Adds new mods, updates the ones whose revision differs and removes the ones the Api no longer has, together with the local files that no longer belong to them.
-    private async Task<CatalogChanges> UpdateLocalCatalogAsync(List<Mod> remoteMods)
+    // Whether the layout accepts every file path of the mod: a path that leaves the mod's directory is refused.
+    private bool HasValidFilePaths(Mod mod)
+    {
+        try
+        {
+            foreach (ModFile file in mod.Files)
+                _modDirectoryLayout.GetRelativeFilePath(file.TargetPath);
+
+            return true;
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+    }
+
+    // Adds new mods, updates the ones whose revision differs and removes the ones the Api no longer has (not in remoteIds), together with the local files that no
+    //  longer belong to them.
+    private async Task<CatalogChanges> UpdateLocalCatalogAsync(List<Mod> validMods, HashSet<Guid> remoteIds)
     {
         Dictionary<Guid, Mod> localMods = (await _modCatalogStore.GetModsAsync()).ToDictionary(mod => mod.Id);
 
         List<Mod> addedMods = [];
         List<Mod> changedMods = [];
-        foreach (Mod remoteMod in remoteMods)
+        foreach (Mod remoteMod in validMods)
         {
             if (!localMods.TryGetValue(remoteMod.Id, out Mod? localMod))
             {
@@ -227,12 +261,6 @@ public sealed class ModSyncService
 
             await _modCatalogStore.UpsertModAsync(remoteMod);
         }
-
-        IEnumerable<Guid> remoteIdQuery =
-            from mod in remoteMods
-            select mod.Id;
-
-        HashSet<Guid> remoteIds = remoteIdQuery.ToHashSet();
 
         IEnumerable<Mod> goneModQuery =
             from mod in localMods.Values

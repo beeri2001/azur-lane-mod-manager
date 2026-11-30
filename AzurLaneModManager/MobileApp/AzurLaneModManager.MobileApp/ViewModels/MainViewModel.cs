@@ -38,7 +38,7 @@ public sealed class MainViewModel : ViewModelBase
         [ShizukuState.Ready] = DisplayableText.Home.ShizukuReadyHint
     };
 
-    // A sync that missed some files (ModSyncFailure.FilesFailed) is described by its result instead.
+    // A sync that ran to its end but skipped mods or missed files (ModSyncFailure.ModsSkipped, ModSyncFailure.FilesFailed) is described by its result instead.
     private static readonly Dictionary<ModSyncFailure, string> TextsBySyncFailure = new Dictionary<ModSyncFailure, string>
     {
         [ModSyncFailure.NoApiFound] = DisplayableText.Home.SyncNoApiFound,
@@ -316,6 +316,10 @@ public sealed class MainViewModel : ViewModelBase
                 break;
             case ModSyncState.Synced when status.Result is not null:
                 SyncCard.Show(DisplayableText.Home.SyncUpToDate, DescribeResult(status.Result), AppColors.StatusInstalled, needsAttention: false);
+                break;
+            case ModSyncState.Failed when status.Result is not null && status.Failure == ModSyncFailure.ModsSkipped:
+                // It ran to its end but skipped some mods, and maybe missed some files too; a retry gets the same answer, so the hint does not offer one.
+                SyncCard.Show(DisplayableText.Home.SyncModsSkipped, DisplayableText.Home.SyncModsSkippedHint(status.Result.SkippedModCount, status.Result.FailedFileCount), AppColors.StatusWarning, needsAttention: true);
                 break;
             case ModSyncState.Failed when status.Result is not null:
                 // It ran to its end but missed some files.

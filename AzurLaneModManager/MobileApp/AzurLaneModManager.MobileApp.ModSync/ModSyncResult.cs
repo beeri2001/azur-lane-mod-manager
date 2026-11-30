@@ -6,7 +6,7 @@ namespace AzurLaneModManager.MobileApp.ModSync;
 public sealed class ModSyncResult
 {
     /// <summary>
-    /// How many mods the Api has, and so the phone too after the sync.
+    /// How many of the Api's mods the sync took over: all of them, except the skipped ones.
     /// </summary>
     public int ModCount { get; }
 
@@ -23,7 +23,13 @@ public sealed class ModSyncResult
     /// </summary>
     public int FailedFileCount { get; }
 
-    public ModSyncResult(int modCount, int addedModCount, int changedModCount, int removedModCount, int downloadedFileCount, int failedFileCount)
+    /// <summary>
+    /// How many of the Api's mods were left out because the phone refuses how the answer describes them (a file path that leaves the mod's directory).
+    /// A new one is not added; a changed one stays at the version the phone already has.
+    /// </summary>
+    public int SkippedModCount { get; }
+
+    public ModSyncResult(int modCount, int addedModCount, int changedModCount, int removedModCount, int downloadedFileCount, int failedFileCount, int skippedModCount)
     {
         ModCount = modCount;
         AddedModCount = addedModCount;
@@ -31,5 +37,6 @@ public sealed class ModSyncResult
         RemovedModCount = removedModCount;
         DownloadedFileCount = downloadedFileCount;
         FailedFileCount = failedFileCount;
+        SkippedModCount = skippedModCount;
     }
 }

@@ -35,6 +35,7 @@ public static partial class DisplayableText
         public const string SyncSyncingHint = "Fetching new mods";
         public const string SyncUpToDate = "Up to date";
         public const string SyncFilesFailed = "Some files failed";
+        public const string SyncModsSkipped = "Some mods skipped";
         public const string SyncFailed = "Sync failed";
 
         public const string SyncNoApiFound = "No mod server found";
@@ -74,6 +75,19 @@ public static partial class DisplayableText
         /// <param name="failedFileCount">The files the sync could not download.</param>
         public static string SyncFilesFailedHint(int failedFileCount) =>
             $"{Count(failedFileCount, "file", "files")} not downloaded · tap to retry";
+
+        /// <summary>
+        /// The hint of a sync that skipped mods: "1 mod skipped · invalid data from mod server", or "1 mod skipped · 2 files not downloaded" when files failed too.
+        /// </summary>
+        /// <param name="skippedModCount">The mods the sync left out because the mod server described them in a way this device refuses.</param>
+        /// <param name="failedFileCount">The files the sync could not download.</param>
+        public static string SyncModsSkippedHint(int skippedModCount, int failedFileCount)
+        {
+            if (failedFileCount == 0)
+                return $"{Count(skippedModCount, "mod", "mods")} skipped · invalid data from mod server";
+
+            return $"{Count(skippedModCount, "mod", "mods")} skipped · {Count(failedFileCount, "file", "files")} not downloaded";
+        }
 
         /// <param name="reason">Why the sync failed, one of the sync failure texts.</param>
         public static string SyncFailedHint(string reason) =>

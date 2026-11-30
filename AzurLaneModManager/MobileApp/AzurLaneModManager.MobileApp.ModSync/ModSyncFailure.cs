@@ -27,7 +27,7 @@ public enum ModSyncFailure
     ApiError = 21,
 
     /// <summary>
-    /// The Api's answer could not be read, or it named a path that leaves the mod's directory.
+    /// The Api's answer could not be read.
     /// </summary>
     InvalidAnswer = 22,
 
@@ -52,12 +52,18 @@ public enum ModSyncFailure
 
     #endregion
 
-    #region The files
+    #region Ran to its end, but not completely
 
     /// <summary>
     /// The sync finished, but some files could not be downloaded; the next sync tries them again.
     /// </summary>
     FilesFailed = 40,
+
+    /// <summary>
+    /// The sync finished, but skipped some mods the Api's answer describes in a way the phone refuses (see <see cref="ModSyncResult.SkippedModCount"/>).
+    /// Some files may have failed as well.
+    /// </summary>
+    ModsSkipped = 41,
 
     #endregion
 

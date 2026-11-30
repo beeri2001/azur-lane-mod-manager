@@ -1,6 +1,6 @@
 # The sync stores a mod with an invalid file path before it notices
 
-- **Status:** Decided (2026-10-07): stays as it is; look at it again when the suite is first released
+- **Status:** Done (2026-11-30): the sync checks the whole mod list first; an invalid mod is skipped, the others sync
 - **Origin:** found by the sync tests, 2026-10-07 (`FailureTests.APathThatLeavesTheModsDirectoryIsAnInvalidAnswerAndNothingIsWrittenOutside`)
 - **Related:** [automated-tests.md](automated-tests.md), [version-match-check.md](version-match-check.md),
   [../Tasks/tests-mod-sync.md](../Tasks/tests-mod-sync.md)
@@ -34,3 +34,19 @@ A different version of the Api sending other paths is not a concern while nothin
 with the first release, together with the [version match check](version-match-check.md). If the sync should then check
 the whole answer before changing the catalog, the open point is whether an invalid mod fails the whole sync or is
 skipped while the other mods sync.
+
+## Done (2026-11-30)
+
+The user, 2026-11-30, before going public: the sync checks the whole answer first, and an invalid mod is skipped and
+shown as failed while the other mods still sync.
+
+- `ModSyncService` checks every mod's file paths with `ModDirectoryLayout.GetRelativeFilePath` before it changes the
+  phone's catalog. A mod with a refused path is left out: a new one is not added, a changed one stays at the version the
+  phone already has (it is still on the Api, so it is not removed either), and none of its files are downloaded.
+- The sync ends as `Failed` with the new `ModSyncFailure.ModsSkipped` and a result, like `FilesFailed`;
+  `ModSyncResult.SkippedModCount` says how many. `ModsSkipped` wins when files failed too.
+- The home page's sync card shows "Some mods skipped" with "1 mod skipped · invalid data from mod server", or
+  "1 mod skipped · 2 files not downloaded" when files failed too. It offers no retry: a retry gets the same answer.
+- An unreadable answer still fails the whole sync with `InvalidAnswer`.
+- Tests: `FailureTests` checks a new invalid mod, a changed invalid mod and an invalid mod together with a failed file;
+  the old test that expected `InvalidAnswer` is replaced.
