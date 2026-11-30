@@ -28,6 +28,11 @@ which files the bundle holds) is LZ4-compressed; the data blocks are LZ4 (most b
 some `_rw_tex` and `_hx_tex` textures). Nothing is encrypted. The block index sits right after the header (padded to 16
 bytes, and the data padded to 16 bytes after it) or at the end of the file; both kinds occur.
 
+**Bundles without an engine version (found 2026-11-17, MuMu).** Some bundles, by the look of it the ones the game built most recently, hold `0.0.0` in their header where the others hold the engine version.
+Of the skin directories, `painting` had 667 of 10,435 such bundles, `paintingface` 110 of 2,264, `live2d` 16 of 264, `spinepainting` 52 of 467, `shipyardicon` 99 of 683, `char` 99 of 3,283, and the small icons about half (`squareicon`, `herohrzicon`, `qicon`).
+Some other bundle tools take such a bundle for an encrypted one and refuse it, but it is not encrypted: the identity reader reads its game path (with `0.0.0` as its engine version), and the texture reader reads its pictures correctly.
+Found with the loading screens ([loading-screen-mods-and-custom-loading-setting.md](loading-screen-mods-and-custom-loading-setting.md)).
+
 **The Unity version** is per bundle: 2020.3.48f1, 2022.3.51f1 or 2022.3.62f3, all three in the game itself. The game
 rebuilds a bundle when its content changes, so an untouched older bundle keeps the older version: Amagi CV's wedding
 texture (`painting/tiancheng_cv_h_tex`) is 2022.3.62f3 today, its painting (`painting/tiancheng_cv_h`) still 2022.3.51f1.
