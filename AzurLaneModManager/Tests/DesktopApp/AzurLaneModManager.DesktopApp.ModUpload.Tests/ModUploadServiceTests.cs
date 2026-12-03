@@ -212,6 +212,40 @@ public sealed class ModUploadServiceTests
     }
 
     [Fact]
+    public async Task KeepsAFailedModBeforeTheNextModIsUploaded()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        string goneBundlePath = WriteMod(mods.Path, "Atago - Gone", "aidang_2", withPreview: false);
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        IReadOnlyList<FailedUpload> keptAtNextMod = [];
+        int startCount = 0;
+        RequestRecordingHandler recorder = new RequestRecordingHandler { BeforeSendAsync = ReadKeptAtNextModAsync };
+        UploadServices services = CreateServices(host, new EventBus(null, exception => throw exception), kept, recorder);
+        IEnumerable<ReviewedMod> reviewedQuery = PlanMods(mods.Path).OrderBy(mod => mod.Draft.Name, StringComparer.Ordinal);
+        List<ReviewedMod> reviewedMods = reviewedQuery.ToList();
+        File.Delete(goneBundlePath);
+
+        await services.Upload.UploadAsync(CreateApi(host), reviewedMods);
+
+        Assert.Equal(2, startCount);
+        Assert.Equal("Atago - Gone", Assert.Single(keptAtNextMod).ProposedMod.ModDraft.Name);
+
+        // The second draft that starts is the second mod's.
+        async Task ReadKeptAtNextModAsync(HttpRequestMessage request)
+        {
+            if (request.Method != HttpMethod.Post || !request.RequestUri!.AbsolutePath.EndsWith("/draft", StringComparison.Ordinal))
+                return;
+
+            startCount++;
+            if (startCount == 2)
+                keptAtNextMod = await kept.CreateStore().GetFailedUploadsAsync();
+        }
+    }
+
+    [Fact]
     public async Task AModCheckedAgainIsUploadedAndNoLongerKept()
     {
         using TemporaryDirectory mods = new TemporaryDirectory();
