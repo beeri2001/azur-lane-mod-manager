@@ -1,6 +1,6 @@
 # "Left out" means two things in the import review
 
-- **Status:** Built (2026-12-03), first line seen in the app, hint not seen yet
+- **Status:** Built (2026-12-03), both texts seen in the app
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [review-all-texts.md](review-all-texts.md)
 
