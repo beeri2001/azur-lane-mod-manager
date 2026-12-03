@@ -18,7 +18,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [The import review's Import button stays off after reconnecting](import-button-stays-off-after-reconnecting.md) | Open (bug): the review keeps the mod server it had when it opened |
 | [The import review ends without asking](import-review-ends-without-asking.md) | Open: choosing Import in the sidebar, or importing while some mods are not ready, loses edits |
 | ["Left out" means two things in the import review](import-review-left-out-texts.md) | Open: files and mods are counted with the same words; the "Not recognized" hint does not fit everything in its group |
-| [Closing the desktop app during an import loses the failed mods](closing-during-an-import-loses-failed-mods.md) | Built (2026-12-03), not tried in the app yet: each failed mod is kept as soon as it fails |
+| [Closing the desktop app during an import loses the failed mods](closing-during-an-import-loses-failed-mods.md) | Built (2026-12-03), tried in the app: each failed mod is kept as soon as it fails |
 | [Closing the desktop app loses unsaved mod details without asking](closing-with-unsaved-mod-details.md) | Open: only the navigation asks, not closing the window |
 | [The export window does not list the additional files](export-files-list-leaves-out-additional-files.md) | Open (bug): they are exported, but missing under "Files" |
 | ["Tap to retry" on the library sync does not search for the mod server](sync-without-a-mod-server-does-not-search.md) | Open: without a mod server the tap fails at once |

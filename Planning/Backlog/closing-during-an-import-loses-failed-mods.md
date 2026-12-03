@@ -1,6 +1,6 @@
 # Closing the desktop app during an import loses the failed mods
 
-- **Status:** Built (2026-12-03), covered by a test, not tried in the app yet
+- **Status:** Built (2026-12-03), covered by a test, tried in the app
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [continue-unfinished-uploads.md](continue-unfinished-uploads.md)
 
