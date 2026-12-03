@@ -1,6 +1,6 @@
 # Mods with a broken install cannot be uninstalled directly
 
-- **Status:** Built (2026-12-03), button seen in the app, uninstalling with it not tried yet
+- **Status:** Built (2026-12-03), tried in the app for both states
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [install-mods-on-the-phone.md](install-mods-on-the-phone.md),
   [deleted-mod-stays-installed.md](deleted-mod-stays-installed.md)
