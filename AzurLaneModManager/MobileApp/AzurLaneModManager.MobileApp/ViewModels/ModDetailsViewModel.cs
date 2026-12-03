@@ -143,10 +143,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
         : InstallButtonTextsByStatus.GetValueOrDefault(_item.Status, DisplayableText.ModDetails.Install);
 
     /// <summary>
-    /// Whether the page has a separate uninstall button: only for a mod that changed since it was installed, whose install button updates it.
+    /// Whether the page has a separate uninstall button: for a mod whose install button installs it, but whose files may be in the game (it changed since it was
+    ///  installed, its install broke, or it is no longer installed as a whole).
     /// It stays while the page offers to replace other mods, as an update that is in their way can still be taken out.
     /// </summary>
-    public bool IsUninstallButtonVisible => _item is not null && _item.Status == ModListStatus.InstalledOutdated;
+    public bool IsUninstallButtonVisible => _item is not null && _item.Status is ModListStatus.InstalledOutdated or ModListStatus.BrokenInstall or ModListStatus.NoLongerApplied;
 
     public string ReplaceText
     {
@@ -161,7 +162,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     public ICommand ToggleInstallCommand => _toggleInstallCommand;
 
     /// <summary>
-    /// Uninstall the mod, next to the update of a mod that changed since it was installed.
+    /// Uninstall the mod, next to the install button (see <see cref="IsUninstallButtonVisible"/>).
     /// Cannot run while the mod is being installed or uninstalled, or while Azur Lane is not installed.
     /// </summary>
     public ICommand UninstallCommand => _uninstallCommand;
