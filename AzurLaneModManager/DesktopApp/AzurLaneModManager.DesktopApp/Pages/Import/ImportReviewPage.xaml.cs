@@ -33,6 +33,8 @@ public partial class ImportReviewPage : ContentPage, ILeaveConfirmation
         _diskSpaceTimer.Tick += (_, _) => _viewModel.ReadDiskSpaceCommand.Execute(null);
     }
 
+    public string? UnsavedChanges => _viewModel.UnsavedChanges;
+
     public Task<bool> ConfirmLeaveAsync() =>
         _viewModel.ConfirmLeaveAsync();
 

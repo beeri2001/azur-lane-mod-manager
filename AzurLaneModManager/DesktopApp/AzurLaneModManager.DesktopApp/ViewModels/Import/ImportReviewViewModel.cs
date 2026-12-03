@@ -516,6 +516,11 @@ public sealed class ImportReviewViewModel : ViewModelBase
     /// </summary>
     public ICommand CheckShipAndCharacterListsCommand { get; }
 
+    /// <summary>
+    /// See <see cref="Navigation.ILeaveConfirmation.UnsavedChanges"/>: the review itself, also when the user changed nothing in it.
+    /// </summary>
+    public string? UnsavedChanges => IsLostWhenLeft ? DisplayableText.Close.ReviewLost : null;
+
     public ImportReviewViewModel(
         INavigationService navigationService,
         ImportReviewValidator validator,

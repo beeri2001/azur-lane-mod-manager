@@ -240,6 +240,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<INavigationService, NavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<SectionNavigator>();
+        builder.Services.AddSingleton<CloseConfirmation>();
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.DesktopApp));
 

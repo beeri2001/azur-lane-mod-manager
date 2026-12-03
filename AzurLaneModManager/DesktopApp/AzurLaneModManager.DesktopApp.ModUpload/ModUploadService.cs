@@ -33,6 +33,7 @@ public sealed class ModUploadService
     private readonly UnfinishedUploadService _unfinishedUploadService;
     // The names of the mods being uploaded, by the id their progress step carries, for the progress window.
     private readonly ConcurrentDictionary<Guid, string> _modNamesByStepId = new ConcurrentDictionary<Guid, string>();
+    private int _runningUploadCount;
 
     public ModUploadService(ModDraftClient modDraftClient, ICardImageCreator cardImageCreator, IProgressService progressService, IEventBus eventBus, FailedUploadService failedUploadService, UnfinishedUploadService unfinishedUploadService)
     {
@@ -45,6 +46,11 @@ public sealed class ModUploadService
     }
 
     /// <summary>
+    /// Whether mods are being uploaded right now.
+    /// </summary>
+    public bool IsUploading => Volatile.Read(ref _runningUploadCount) > 0;
+
+    /// <summary>
     /// Upload <paramref name="mods"/> to <paramref name="api"/>, in their order.
     /// Returns how each upload ended, in the same order; the same results are published as <see cref="ModsUploaded"/>, also when something unexpected stops the upload
     ///  (then with the mods done before it).
@@ -55,6 +61,7 @@ public sealed class ModUploadService
         List<Guid> stepIds = [];
         List<Guid> draftIds = [];
         using ProgressOperation operation = _progressService.StartOperation(ModUploadProgressKind.Upload);
+        Interlocked.Increment(ref _runningUploadCount);
         try
         {
             List<ProgressStep> steps = [];
@@ -106,6 +113,8 @@ public sealed class ModUploadService
                 // Only now that a failed mod's draft is kept with it: it is not an unfinished upload in between.
                 foreach (Guid draftId in draftIds)
                     _unfinishedUploadService.EndUpload(draftId);
+
+                Interlocked.Decrement(ref _runningUploadCount);
             }
         }
 

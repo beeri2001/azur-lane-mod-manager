@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
@@ -50,7 +51,7 @@ public class App : Application
         //  page's view model (the home page's tiles did nothing).
         ShellPage shellPage = _services.GetRequiredService<ShellPage>();
 
-        return new Window(shellPage)
+        Window window = new Window(shellPage)
         {
             Title = DisplayableText.Common.AppName,
             Width = StartWidth,
@@ -58,6 +59,9 @@ public class App : Application
             MinimumWidth = MinimumWidth,
             MinimumHeight = MinimumHeight
         };
+        _services.GetRequiredService<CloseConfirmation>().Attach(window);
+
+        return window;
     }
 
     private async Task RunAsync(IStartupJob job)
