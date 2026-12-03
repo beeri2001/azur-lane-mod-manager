@@ -31,7 +31,7 @@ public sealed class ReviewedModItem : ObservableObject
     private static readonly IReadOnlyDictionary<ModReviewState, string> StateTexts = new Dictionary<ModReviewState, string>
     {
         [ModReviewState.Ready] = DisplayableText.Import.StateReady,
-        [ModReviewState.ToCheck] = DisplayableText.Import.StateToCheck,
+        [ModReviewState.ToCheck] = DisplayableText.Import.StateToApprove,
         [ModReviewState.Invalid] = DisplayableText.Import.StateInvalid,
         [ModReviewState.Excluded] = DisplayableText.Import.StateExcluded
     };

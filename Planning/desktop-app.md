@@ -351,7 +351,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       then the page. Decided 2026-10-17 (user): a mod split from a dump needs a "Checked" tick; picking a loose
       bundle's game directory suggests its category; the list shows each mod's preview as a small picture. The page
       (done 2026-10-17): `ImportReviewPage` with a `ReviewedModItem` per proposed mod, one for as long as the review
-      shows. Along the top how many are ready, to check and invalid; on the left the proposed mods (small picture,
+      shows. Along the top how many are ready, to approve and invalid; on the left the proposed mods (small picture,
       name, kind, a dot for where it stands); on the right the chosen mod's details: whether it is imported, what
       keeps it from being uploaded, its name and ship, the game directory for a loose bundle, its category and (for
       a skin) how it is animated as choices (`ChoiceView`), the Checked tick for a split mod, and its files. The bar
@@ -393,7 +393,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       its draft is cancelled when the mod server can still be told. It reports one progress step per mod and publishes
       `ModsUploaded`, after which the import's start says how many were uploaded and which were not and why, and the
       library reads the mod server again. The review's Upload button shows while mods are ready and the review was
-      opened while connected; since 2026-11-16 it has the warning colour while one or more mods are to check, as the upload
+      opened while connected; since 2026-11-16 it has the warning colour while one or more mods are to approve, as the upload
       leaves them behind. Since 2026-11-15 the review also says how much the ready mods need on the mod server and
       how much its disk has free (`UploadSizeReader`, `GET /disk-space` every 10 seconds while the review shows), and
       the import is blocked while they do not fit with 500 MB kept free (`DiskSpaceRules.HasRoomFor`); the space is read

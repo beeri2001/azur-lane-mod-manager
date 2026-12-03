@@ -1033,7 +1033,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         int toCheckCount = stateCounts.GetValueOrDefault(ModReviewState.ToCheck);
         int invalidCount = stateCounts.GetValueOrDefault(ModReviewState.Invalid);
         ReadyText = DisplayableText.Import.ReadyCount(readyCount);
-        ToCheckText = DisplayableText.Import.ToCheckCount(toCheckCount);
+        ToCheckText = DisplayableText.Import.ToApproveCount(toCheckCount);
         InvalidText = DisplayableText.Import.InvalidCount(invalidCount);
         ExcludedText = DisplayableText.Import.ExcludedCount(stateCounts.GetValueOrDefault(ModReviewState.Excluded));
         UploadSummary = DisplayableText.Import.UploadSummary(readyCount, readyCount + toCheckCount + invalidCount, toCheckCount, invalidCount);
