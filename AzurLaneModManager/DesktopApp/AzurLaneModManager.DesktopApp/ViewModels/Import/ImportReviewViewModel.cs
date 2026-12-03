@@ -111,7 +111,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private int _readyCount;
     private string _uploadSpaceText = string.Empty;
     private bool _isUploadSpaceShort;
-    // The mod server the review was shown for, or null when it was not connected: the upload goes there.
+    // The mod server found last while the review shows, or null when there was none yet: the upload goes there.
     private DiscoveredApi? _api;
     // Whether the review's mods are on their way, so a second click does not send them again.
     private bool _isUploadStarted;
@@ -577,6 +577,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CheckShipAndCharacterListsCommand = CreateAsyncCommand(DisplayableText.Actions.ModDetails.CheckShipAndCharacterLists, _fetchableResourceVersionService.CheckAsync);
 
         // The view model lives as long as the app, so the subscriptions are never removed.
+        eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<UpdateStatusChanged>(_ => OnPropertyChanged(nameof(IsShipOrCharacterListTooNew)), EventDelivery.OnMainThread);
         _pictureCreator.PreviewProgressChanged += OnPreviewProgressChanged;
@@ -653,7 +654,6 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private void ShowMods(string source, string? leftOutRootPath, IReadOnlyList<ReviewedModItem> mods, IReadOnlyList<ImportIssue> leftOutIssues)
     {
         CancelReviewWork();
-        CancellationToken cancellationToken = _reviewCancellation.Token;
         _pictureCreator.Start(mods, _isUploadStarted);
         ShowPreviewProgress();
 
@@ -687,7 +687,29 @@ public sealed class ImportReviewViewModel : ViewModelBase
         if (api is null)
             TakenNamesNote = DisplayableText.Import.NotConnected;
         else
-            Task.Run(() => ReadTakenNamesAsync(api, ProposedModIdsOf(mods), cancellationToken));
+            StartReadingTakenNames(api);
+    }
+
+    // A mod server found while the review shows takes the place of the one before (or of none): its names and its disk's space count from now on.
+    // One that is lost stays, as the upload says then that it failed; so does the one an upload went to.
+    private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
+    {
+        if (discoveryChange.Api is not DiscoveredApi api || _mods.Count == 0 || _isUploadStarted)
+            return;
+
+        _api = api;
+        _diskSpace = null;
+        TakenNamesNote = null;
+        CheckMods();
+        StartReadingTakenNames(api);
+        await ReadDiskSpaceAsync();
+    }
+
+    private void StartReadingTakenNames(DiscoveredApi api)
+    {
+        CancellationToken cancellationToken = _reviewCancellation.Token;
+        HashSet<Guid> proposedModIds = ProposedModIdsOf(_mods);
+        Task.Run(() => ReadTakenNamesAsync(api, proposedModIds, cancellationToken));
     }
 
     // Stops what is still done for the shown review; the next one gets a new token.
@@ -1188,7 +1210,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
             HashSet<Guid> ownDraftIds = ownDraftIdQuery.ToHashSet();
             IReadOnlyList<string> takenNames = await _takenNameReader.ReadForNewModsAsync(api, ownDraftIds, cancellationToken);
-            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(takenNames, null, cancellationToken));
+            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(api, takenNames, null, cancellationToken));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -1197,19 +1219,20 @@ public sealed class ImportReviewViewModel : ViewModelBase
         catch (Exception exception)
             when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
         {
-            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames([], DisplayableText.Import.TakenNamesFailed, cancellationToken));
+            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(api, [], DisplayableText.Import.TakenNamesFailed, cancellationToken));
         }
         catch (Exception exception)
         {
             _errorReporter.Report(exception, "Reading the names taken on the mod server");
-            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames([], DisplayableText.Import.TakenNamesFailed, cancellationToken));
+            MainThread.BeginInvokeOnMainThread(() => ShowTakenNames(api, [], DisplayableText.Import.TakenNamesFailed, cancellationToken));
         }
     }
 
     // The answer may have been queued just before the review was left, so the token is checked here too.
-    private void ShowTakenNames(IReadOnlyCollection<string> takenNames, string? note, CancellationToken cancellationToken)
+    // An answer of a mod server another one took the place of is dropped.
+    private void ShowTakenNames(DiscoveredApi api, IReadOnlyCollection<string> takenNames, string? note, CancellationToken cancellationToken)
     {
-        if (cancellationToken.IsCancellationRequested)
+        if (cancellationToken.IsCancellationRequested || api != _api)
             return;
 
         _takenNames = takenNames;
