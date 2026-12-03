@@ -123,6 +123,11 @@ public static partial class DisplayableText
                 ? (totalCount == 1 ? "Imported 1 mod" : $"Imported {totalCount} mods")
                 : $"Imported {uploadedCount} of {totalCount} mods";
 
+        public const string LeaveTitle = "Discard import review?";
+        public const string LeaveMessage = "Proposed mods that are not imported yet and changes made to them are lost.";
+        public const string LeaveDiscard = ModEditing.LeaveDiscard;
+        public const string LeaveKeepReviewing = "Keep reviewing";
+
         public const string LeftOutTitle = "Left out";
         public const string LeftOutOfMod = "Left out of the mod";
         public const string UnusedFilesKept = "Included in mod directory, kept as additional files but not used";

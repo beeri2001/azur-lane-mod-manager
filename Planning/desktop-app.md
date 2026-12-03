@@ -355,7 +355,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       name, kind, a dot for where it stands); on the right the chosen mod's details: whether it is imported, what
       keeps it from being uploaded, its name and ship, the game directory for a loose bundle, its category and (for
       a skin) how it is animated as choices (`ChoiceView`), the Checked tick for a split mod, and its files. The bar
-      along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
+      along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Since 2026-12-03
+      the review stays open with the mods left to check or fix, and leaving it asks first, changed or not. Every edit checks all
       mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
       when it is not connected or they cannot be read, the page says they are not checked. The small pictures are
       created one after the other in the background (`ThumbnailCreator`, Windows' own imaging), so a large mod pack does

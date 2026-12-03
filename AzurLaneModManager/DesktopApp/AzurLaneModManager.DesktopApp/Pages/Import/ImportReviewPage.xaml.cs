@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.ViewModels.Import;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -10,8 +11,9 @@ namespace AzurLaneModManager.DesktopApp.Pages.Import;
 
 /// <summary>
 /// The review of an import, opened from the import's start once the chosen directory or file has been read.
+/// Left before its mods are imported, it asks first, also when nothing was changed: by its Cancel button, and when the sidebar's import is chosen again (<see cref="ILeaveConfirmation"/>).
 /// </summary>
-public partial class ImportReviewPage : ContentPage
+public partial class ImportReviewPage : ContentPage, ILeaveConfirmation
 {
     private static readonly TimeSpan DiskSpaceReadInterval = TimeSpan.FromSeconds(10);
 
@@ -30,6 +32,9 @@ public partial class ImportReviewPage : ContentPage
         _diskSpaceTimer.Interval = DiskSpaceReadInterval;
         _diskSpaceTimer.Tick += (_, _) => _viewModel.ReadDiskSpaceCommand.Execute(null);
     }
+
+    public Task<bool> ConfirmLeaveAsync() =>
+        _viewModel.ConfirmLeaveAsync();
 
     // A ship or character chosen with the keyboard takes its button away, and Windows would move the focus on to the next control; it goes back to the search, for
     //  the next one.

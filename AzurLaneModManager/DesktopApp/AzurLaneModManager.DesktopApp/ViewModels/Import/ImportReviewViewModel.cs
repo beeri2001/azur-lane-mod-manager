@@ -115,6 +115,12 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private DiscoveredApi? _api;
     // Whether the review's mods are on their way, so a second click does not send them again.
     private bool _isUploadStarted;
+    // Whether the ready mods are being uploaded while the review stays open with the others; they can be imported once that upload ended.
+    private bool _isUploadingOthers;
+
+    // Mods that were not sent would be lost with the review, changed or not.
+    private bool IsLostWhenLeft => _mods.Count > 0 && !_isUploadStarted;
+
     private IReadOnlyCollection<string> _takenNames = [];
     // One per shown review, cancelled when the next is shown or the review is left: what is still read for it stops, and answers that arrive afterwards are dropped.
     // A cancelled one is not disposed, since work that was given its token may still hold it.
@@ -619,6 +625,29 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ShowMods(title, null, items, []);
     }
 
+    /// <summary>
+    /// Whether the review may be left: true when nothing of it would be lost, or the user chooses to leave it.
+    /// What is still done for it stops then.
+    /// </summary>
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        if (IsLostWhenLeft)
+        {
+            bool discards = await _dialogService.ConfirmAsync(
+                DisplayableText.Import.LeaveTitle,
+                DisplayableText.Import.LeaveMessage,
+                DisplayableText.Import.LeaveDiscard,
+                DisplayableText.Import.LeaveKeepReviewing);
+            if (!discards)
+                return false;
+        }
+
+        CancelReviewWork();
+        _pictureCreator.Leave(_isUploadStarted);
+
+        return true;
+    }
+
     // Shown as the library shows its mods: by name, ignoring letter case.
     // A rename does not move a mod.
     private List<ReviewedModItem> CreateItems(ImportPlan plan)
@@ -677,6 +706,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             SelectMod(mods.FirstOrDefault());
         _takenNames = [];
         _isUploadStarted = false;
+        _isUploadingOthers = false;
         TakenNamesNote = null;
 
         DiscoveredApi? api = _discovery.Api;
@@ -906,9 +936,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     private async Task CancelAsync()
     {
-        CancelReviewWork();
-        _pictureCreator.Leave(_isUploadStarted);
-        await _navigationService.PopAsync();
+        if (await ConfirmLeaveAsync())
+            await _navigationService.PopAsync();
     }
 
     private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedModItem> mods)
@@ -1045,7 +1074,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         ApplyFilters();
     }
 
-    // Only the mods that are ready go; the rest stay behind with the review.
+    // Only the mods that are ready go; while some are left to check or fix, the review stays open with the rest, and its button waits for the upload to end.
     // The disk's space is read once more first: it may have run out since the last read.
     private async Task UploadAsync()
     {
@@ -1069,11 +1098,57 @@ public sealed class ImportReviewViewModel : ViewModelBase
             select mod.Mod;
 
         List<ReviewedMod> readyMods = readyModQuery.ToList();
+        bool hasModsLeft = _mods.Any(mod => mod.State is ModReviewState.ToCheck or ModReviewState.Invalid);
+
+        CanUpload = false;
+        if (hasModsLeft)
+        {
+            KeepOnlyModsNotReady();
+            StartUpload(api, readyMods);
+            return;
+        }
 
         _isUploadStarted = true;
-        CanUpload = false;
         StartUpload(api, readyMods);
         await _navigationService.PopAsync();
+    }
+
+    // The names of the mods that go are taken from now on.
+    private void KeepOnlyModsNotReady()
+    {
+        List<ReviewedModItem> keptMods = [];
+        List<string> takenNames = [.. _takenNames];
+        foreach (ReviewedModItem mod in _mods)
+        {
+            if (mod.State != ModReviewState.Ready)
+            {
+                keptMods.Add(mod);
+                continue;
+            }
+
+            mod.Changed -= OnModChanged;
+            _pictureCreator.Release(mod);
+            takenNames.Add(mod.Name.Trim());
+        }
+
+        _isUploadingOthers = true;
+        _mods = keptMods;
+        _takenNames = takenNames;
+        CheckMods();
+        SelectMod(keptMods.FirstOrDefault(mod => mod.State is ModReviewState.ToCheck or ModReviewState.Invalid));
+        ApplyFiltersAndKeepSelectionShown();
+    }
+
+    // The review still open may be imported again, with the names as they are on the mod server now; an upload of an earlier review does not matter to it.
+    private void ShowUploadOfOthersEnded(DiscoveredApi api, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested || _isUploadStarted)
+            return;
+
+        _isUploadingOthers = false;
+        CheckMods();
+        HashSet<Guid> proposedModIds = ProposedModIdsOf(_mods);
+        Task.Run(() => ReadTakenNamesAsync(api, proposedModIds, cancellationToken));
     }
 
     private async Task ReadDiskSpaceAsync()
@@ -1114,7 +1189,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
             _ => DisplayableText.Import.UploadSpaceNeeded(neededBytes)
         };
         IsUploadSpaceShort = !fits;
-        CanUpload = _readyCount > 0 && fits && _api is not null && !_isUploadStarted && !_pictureCreator.IsCreatingPreviews && !IsReimporting;
+        CanUpload = _readyCount > 0 && fits && _api is not null && !_isUploadStarted && !_isUploadingOthers && !_pictureCreator.IsCreatingPreviews && !IsReimporting;
     }
 
     private long GetUploadSize(ReviewedMod mod)
@@ -1139,6 +1214,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     // The upload runs on in the background while the app is used; how it ends is published (ModsUploaded).
     private void StartUpload(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods)
     {
+        CancellationToken cancellationToken = _reviewCancellation.Token;
         Task.Run(UploadInBackgroundAsync);
 
         async Task UploadInBackgroundAsync()
@@ -1151,6 +1227,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
             {
                 _errorReporter.Report(exception, "Uploading the reviewed mods");
             }
+
+            MainThread.BeginInvokeOnMainThread(() => ShowUploadOfOthersEnded(api, cancellationToken));
         }
     }
 
