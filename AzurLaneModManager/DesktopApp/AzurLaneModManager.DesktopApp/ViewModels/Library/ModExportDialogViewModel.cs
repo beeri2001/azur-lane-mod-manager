@@ -225,14 +225,21 @@ public sealed class ModExportDialogViewModel : ViewModelBase
         return text.ToString().TrimEnd();
     }
 
-    // The mod's directory with everything in it: its game files in their directories, its metadata file and its preview.
-    // A game path the layout does not take is left out; the export reports that mod as not written.
+    // The mod's directory with everything in it: its game files in their directories, its additional files in theirs, its metadata file and its preview.
+    // A path the layout does not take is left out; the export reports that mod as not written.
     private void AppendMod(StringBuilder text, Mod mod, string directoryName, string indent)
     {
         TreeDirectory modDirectory = new TreeDirectory();
         foreach (ModFile file in mod.Files)
         {
-            string? relativePath = FindRelativePath(file.TargetPath);
+            string? relativePath = FindRelativePath(_modDirectoryLayout.GetRelativeFilePath, file.TargetPath);
+            if (relativePath is not null)
+                modDirectory.AddFile(relativePath);
+        }
+
+        foreach (ModUnusedFile file in mod.UnusedFiles)
+        {
+            string? relativePath = FindRelativePath(_modDirectoryLayout.GetRelativeUnusedFilePath, file.Path);
             if (relativePath is not null)
                 modDirectory.AddFile(relativePath);
         }
@@ -258,11 +265,11 @@ public sealed class ModExportDialogViewModel : ViewModelBase
             text.AppendLine(indent + fileName);
     }
 
-    private string? FindRelativePath(string targetPath)
+    private static string? FindRelativePath(Func<string, string> getRelativePath, string path)
     {
         try
         {
-            return _modDirectoryLayout.GetRelativeFilePath(targetPath);
+            return getRelativePath(path);
         }
         catch (InvalidDataException)
         {
