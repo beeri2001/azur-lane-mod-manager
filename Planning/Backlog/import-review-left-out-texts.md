@@ -1,6 +1,6 @@
 # "Left out" means two things in the import review
 
-- **Status:** Open
+- **Status:** Built (2026-12-03), first line seen in the app, hint not seen yet
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [review-all-texts.md](review-all-texts.md)
 
@@ -13,8 +13,7 @@
   group also holds archives, damaged bundles, files that could not be read and second copies of a game file
   (`ImportPlanBuilder`), which the app does know. Read in the code.
 
-## Open points
+## Done
 
-- A different wording for one of the two counts, for example naming the files in the subtitle.
-- A hint that fits everything in the group, or another group for the files the app knows but cannot use.
-- A separate AI that reads [../writing-rules.md](../writing-rules.md) writes or reviews the new texts.
+- The first line counts "files left out" (chosen by the user, 2026-12-03). Directories count as files in it.
+- The hint of "Not recognized" covers unknown files and files that cannot be used.

@@ -131,7 +131,7 @@ public static partial class DisplayableText
         public const string LeftOutNotGameFile = "Not one of the mod's game files";
         public const string LeftOutIntro = "Files and directories in none of the proposed mods, and why.";
         public const string LeftOutNotRecognized = "Not recognized";
-        public const string LeftOutNotRecognizedHint = "Unknown to the app. Check that nothing needed is among them.";
+        public const string LeftOutNotRecognizedHint = "Unknown to the app, or not usable in a mod. Check that nothing needed is among them.";
         public const string LeftOutInvalid = "Not a valid mod";
         public const string LeftOutInvalidHint = "Meant as a mod, but they break a rule, so they are not proposed. Fix them on disk and import again.";
         public const string LeftOutIgnored = "Ignored";
@@ -363,7 +363,7 @@ public static partial class DisplayableText
             $"{kind} · {Mod.FileCount(fileCount)}";
 
         /// <summary>
-        /// What the review found: "14 mods found · 6 left out".
+        /// What the review found: "14 mods found · 6 files left out".
         /// </summary>
         /// <param name="modCount">The number of proposed mods.</param>
         /// <param name="issueCount">The number of files and directories that are not part of a proposed mod.</param>
@@ -371,7 +371,10 @@ public static partial class DisplayableText
         {
             string mods = modCount == 1 ? "1 mod found" : $"{modCount} mods found";
 
-            return issueCount == 0 ? mods : $"{mods} · {issueCount} left out";
+            if (issueCount == 0)
+                return mods;
+
+            return issueCount == 1 ? $"{mods} · 1 file left out" : $"{mods} · {issueCount} files left out";
         }
     }
 }
