@@ -1,6 +1,6 @@
 # Closing the desktop app loses unsaved mod details without asking
 
-- **Status:** Built (2026-12-03), tried in the app with mod details and the import review, not yet with a preview position or a running import
+- **Status:** Built (2026-12-03), tried in the app with mod details, a preview position, the import review and a running import
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [closing-during-an-import-loses-failed-mods.md](closing-during-an-import-loses-failed-mods.md),
   [import-review-ends-without-asking.md](import-review-ends-without-asking.md)
