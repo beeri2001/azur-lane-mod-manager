@@ -112,6 +112,11 @@ public sealed class SettingsViewModel : ViewModelBase
     public MobileUpdateViewModel MobileUpdate { get; }
 
     /// <summary>
+    /// The game files row: "Scan game files for unknown mods", what the last scan found, and the offer to send it to the mod server for import.
+    /// </summary>
+    public GameFileImportViewModel GameFileImport { get; }
+
+    /// <summary>
     /// Show the works of others the app uses, with their licences.
     /// </summary>
     public ICommand OpenCreditsCommand { get; }
@@ -129,6 +134,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ShizukuFormLauncher shizukuFormLauncher,
         UpdateCardViewModel updateCard,
         MobileUpdateViewModel mobileUpdate,
+        GameFileImportViewModel gameFileImport,
         INavigationService navigationService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
@@ -138,6 +144,7 @@ public sealed class SettingsViewModel : ViewModelBase
         _apiDiscovery = apiDiscovery;
         _shizukuService = shizukuService;
         MobileUpdate = mobileUpdate;
+        GameFileImport = gameFileImport;
 
         ServerAddressEntry = new InlineValueEntry(
             DisplayableText.Actions.Settings.EnterServerAddress,

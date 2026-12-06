@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.MobileApp.GameFileImport;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
 using AzurLaneModManager.Mods;
@@ -27,7 +28,9 @@ public sealed class ProgressTexts : IProgressTexts
         [ModSyncProgressKind.Sync] = DisplayableText.Progress.SyncingLibrary,
         [ModInstallProgressKind.Install] = DisplayableText.Progress.InstallingMod,
         [ModInstallProgressKind.Uninstall] = DisplayableText.Progress.UninstallingMod,
-        [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.CheckingInstalledMods
+        [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.CheckingInstalledMods,
+        [GameFileImportProgressKind.Scan] = DisplayableText.Progress.ScanningGameFiles,
+        [GameFileImportProgressKind.Send] = DisplayableText.Progress.SendingGameFiles
     };
 
     private static readonly Dictionary<Enum, Func<string, string>> TitlesWithModNameByKind = new Dictionary<Enum, Func<string, string>>
@@ -42,7 +45,8 @@ public sealed class ProgressTexts : IProgressTexts
         // One step per file written or removed, also those of a replaced mod.
         [ModInstallProgressKind.Install] = DescribeFiles,
         [ModInstallProgressKind.Uninstall] = DescribeFiles,
-        [ModInstallProgressKind.VerifyInstalled] = DescribeMods
+        [ModInstallProgressKind.VerifyInstalled] = DescribeMods,
+        [GameFileImportProgressKind.Send] = DescribeFiles
     };
 
     private readonly ModCatalogStore _modCatalogStore;
@@ -65,7 +69,10 @@ public sealed class ProgressTexts : IProgressTexts
             [ModSyncProgressKind.Downloads] = step => DescribeWithModName(step, DisplayableText.Progress.Downloading),
             [ModInstallProgressKind.Install] = step => DescribeWithFilePath(step, DisplayableText.Progress.Writing),
             [ModInstallProgressKind.Uninstall] = step => DescribeWithFilePath(step, DisplayableText.Progress.Removing),
-            [ModInstallProgressKind.VerifyInstalled] = step => DescribeWithModName(step, DisplayableText.Progress.Checking)
+            [ModInstallProgressKind.VerifyInstalled] = step => DescribeWithModName(step, DisplayableText.Progress.Checking),
+            // The scan's first step lists the game's files and reads the hash lists; every other step reads one file.
+            [GameFileImportProgressKind.Scan] = step => DescribeWithFilePath(step, DisplayableText.Progress.Reading) ?? DisplayableText.Progress.ListingGameFiles,
+            [GameFileImportProgressKind.Send] = step => DescribeWithFilePath(step, DisplayableText.Progress.Sending)
         };
 
         // Only a sync changes the local catalog, and it says how; it lives as long as the app, like this subscription.

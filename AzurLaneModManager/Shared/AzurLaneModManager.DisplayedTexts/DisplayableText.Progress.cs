@@ -21,6 +21,9 @@ public static partial class DisplayableText
         public const string InstallingMod = "Installing mod";
         public const string UninstallingMod = "Uninstalling mod";
         public const string CheckingInstalledMods = "Checking installed mods";
+        public const string ScanningGameFiles = "Scanning game files";
+        public const string SendingGameFiles = "Sending files to the mod server";
+        public const string ListingGameFiles = "Listing the game's files";
         public const string UploadingMods = "Uploading mods";
         public const string SavingMod = "Saving mod";
         public const string DeletingMods = "Deleting mods";
@@ -59,6 +62,14 @@ public static partial class DisplayableText
         /// <param name="filePath">The file written into the game, for example "painting/belfast_tex".</param>
         public static string Writing(string filePath) =>
             $"Writing {filePath}";
+
+        /// <param name="filePath">The game file read to compare it with what was sent before, for example "painting/belfast_tex".</param>
+        public static string Reading(string filePath) =>
+            $"Reading {filePath}";
+
+        /// <param name="filePath">The game file sent to the mod server, for example "painting/belfast_tex".</param>
+        public static string Sending(string filePath) =>
+            $"Sending {filePath}";
 
         /// <param name="filePath">The file removed from the game, for example "painting/belfast_tex".</param>
         public static string Removing(string filePath) =>

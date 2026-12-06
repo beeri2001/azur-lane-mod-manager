@@ -147,6 +147,13 @@ public static partial class DisplayableText
             public const string GoBack = "Leave library maintenance";
         }
 
+        public static class GameFileImport
+        {
+            public const string Scan = "Scan game files";
+            public const string Send = "Send game files to the mod server";
+            public const string HideCard = "Hide the mods found in the game";
+        }
+
         public static class Settings
         {
             public const string Appear = "Show settings";

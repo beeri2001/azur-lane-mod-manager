@@ -204,6 +204,54 @@
             </Border>
             <!--#endregion -->
 
+            <!--#region Game files -->
+            <Label Text="{x:Static texts:DisplayableText+GameFileImport.SettingsSection}"
+                   Style="{StaticResource SectionHeader}"
+                   Margin="4,14,0,0" />
+
+            <Border Style="{StaticResource SettingsCard}"
+                    Padding="0"
+                    BindingContext="{Binding GameFileImport}"
+                    x:DataType="viewModels:GameFileImportViewModel">
+                <VerticalStackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12"
+                          Padding="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ScanCommand}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0"
+                                             Spacing="2">
+                            <Label Text="{x:Static texts:DisplayableText+GameFileImport.ScanTitle}"
+                                   Style="{StaticResource EntryTitle}" />
+                            <Label Text="{Binding ScanDetail}"
+                                   Style="{StaticResource EntryDetail}" />
+                            <Label Text="{Binding SendResult}"
+                                   IsVisible="{Binding HasSendResult}"
+                                   Style="{StaticResource EntryDetail}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Style="{StaticResource EntryChevron}" />
+                    </Grid>
+
+                    <!-- Only while there are files the phone did not send yet. -->
+                    <Button Text="{x:Static texts:DisplayableText+GameFileImport.SendForImport}"
+                            Command="{Binding SendCommand}"
+                            IsVisible="{Binding CanSend}"
+                            Margin="14,0,14,14"
+                            HorizontalOptions="End"
+                            BackgroundColor="{x:Static theme:AppColors.AccentAction}"
+                            TextColor="{x:Static theme:AppColors.OnAccent}"
+                            FontSize="13"
+                            CornerRadius="10"
+                            HeightRequest="32"
+                            MinimumHeightRequest="0"
+                            MinimumWidthRequest="0"
+                            Padding="14,0" />
+                </VerticalStackLayout>
+            </Border>
+            <!--#endregion -->
+
             <!--#region About -->
             <Label Text="{x:Static texts:DisplayableText+Settings.About}"
                    Style="{StaticResource SectionHeader}"

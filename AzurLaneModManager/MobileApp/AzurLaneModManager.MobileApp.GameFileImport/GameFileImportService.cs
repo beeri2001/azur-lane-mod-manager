@@ -31,7 +31,7 @@ public sealed class GameFileImportService
     public GameFileScanResult? LastScan => _lastScan;
 
     /// <summary>
-    /// How the last send since the app started went; null before the first.
+    /// How the last send since the app started went; null before the first, and again once a scan starts.
     /// </summary>
     public GameFileSendResult? LastSend => _lastSend;
 
@@ -55,6 +55,7 @@ public sealed class GameFileImportService
         if (!await TryEnterAsync(GameFileImportActivity.Scanning))
             return null;
 
+        _lastSend = null;
         try
         {
             GameFileScanResult result = await _scanner.ScanAsync(cancellationToken);
