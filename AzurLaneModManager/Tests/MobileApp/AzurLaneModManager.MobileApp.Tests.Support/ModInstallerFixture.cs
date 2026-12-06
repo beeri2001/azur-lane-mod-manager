@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using AzurLaneModManager.AzurLaneFiles;
+using AzurLaneModManager.AzurLaneFiles.HashLists;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
@@ -11,8 +13,9 @@ using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
+using Xunit;
 
-namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+namespace AzurLaneModManager.MobileApp.Tests.Support;
 
 /// <summary>
 /// A <see cref="ModInstaller"/> wired up the way the app does it, over a catalog database and the phone's copy of the mods in a temporary directory, with the
@@ -20,7 +23,7 @@ namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 /// Records the progress events and the progress service's changes.
 /// Dispose to delete everything.
 /// </summary>
-internal sealed class ModInstallerFixture : IAsyncDisposable
+public sealed class ModInstallerFixture : IAsyncDisposable
 {
     private readonly ModCatalogFixture _catalog;
     private readonly TemporaryDirectory _phoneDirectory;
@@ -41,12 +44,15 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgressChange, EventDelivery.OnPublishingThread);
-        ModInstaller = new ModInstaller(GameFiles, GameFiles, ModCatalogStore, LocalModStorage, GameLauncher, ProcessChecker, EventBus, ProgressService);
+        GameHashListReader hashListReader = new GameHashListReader(GameFiles, new GameHashListParser());
+        ModInstaller = new ModInstaller(GameFiles, GameFiles, hashListReader, ModCatalogStore, LocalModStorage, GameLauncher, ProcessChecker, EventBus, ProgressService);
     }
 
     public ModInstaller ModInstaller { get; }
 
     public ModCatalogStore ModCatalogStore => _catalog.ModCatalogStore;
+
+    public SentGameFileStore SentGameFileStore => _catalog.SentGameFileStore;
 
     public LocalModStorage LocalModStorage { get; }
 
@@ -119,6 +125,25 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
     /// </summary>
     public static byte[] ContentOf(string modName, string targetPath) =>
         Encoding.UTF8.GetBytes($"{modName} for {targetPath}");
+
+    /// <summary>
+    /// Puts the file a mod made by <see cref="AddModAsync"/> with this name has at this target path into the game, without going through the installer, as a user
+    ///  copying it in by hand does.
+    /// </summary>
+    public void PutInGame(string modName, string targetPath) =>
+        GameFiles.SetFile(GamePath(targetPath), ContentOf(modName, targetPath));
+
+    /// <summary>
+    /// Writes the game's hash list, naming each of <paramref name="files"/> with its size and MD5 as the game's own file at that target path.
+    /// </summary>
+    public void SetGameHashList(IReadOnlyList<(string TargetPath, byte[] Content)> files)
+    {
+        IEnumerable<string> lineQuery =
+            from file in files
+            select $"{file.TargetPath[(AzurLaneFileConstants.AssetBundlesDirectory.Length + 1)..]},{file.Content.Length},{Convert.ToHexStringLower(MD5.HashData(file.Content))}\n";
+
+        GameFiles.SetFile($"{AzurLaneGamePaths.GameFilesPath}/hashes.csv", Encoding.UTF8.GetBytes(string.Concat(lineQuery)));
+    }
 
     /// <summary>
     /// Adds a mod with a file per target path to the catalog and, unless <paramref name="isSynced"/> is false, puts its files on the phone.

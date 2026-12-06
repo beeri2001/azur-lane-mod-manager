@@ -31,13 +31,13 @@ public sealed class ShizukuAzurLaneFileReader : IAzurLaneFileReader
         string allowedPath = _pathGuard.Validate(directoryPath);
 
         // One call lists the whole directory.
-        // Each kind of entry prints its own label ("d" or "f", which ShizukuListingParser reads back), then its size and name.
+        // Each kind of entry prints its own label ("d" or "f", which ShizukuListingParser reads back), then its size, the time it was last written and its name.
         string[] arguments =
         [
             "find", allowedPath, "-maxdepth", "1", "-mindepth", "1",
-            "(", "-type", "d", "-printf", @"d|%s|%f\n", ")",
+            "(", "-type", "d", "-printf", @"d|%s|%T@|%f\n", ")",
             "-o",
-            "(", "-type", "f", "-printf", @"f|%s|%f\n", ")"
+            "(", "-type", "f", "-printf", @"f|%s|%T@|%f\n", ")"
         ];
 
         ShizukuCommandResult result = await _executor.ExecuteAsync(ListCommandAsync);
@@ -45,6 +45,23 @@ public sealed class ShizukuAzurLaneFileReader : IAzurLaneFileReader
             throw ShizukuCommandFailure.ToException(allowedPath, "list", result);
 
         return ShizukuListingParser.Parse(allowedPath, result.StandardOutput);
+
+        Task<ShizukuCommandResult> ListCommandAsync() =>
+            _commandRunner.RunAsync(arguments, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<AzurLaneFileEntry>> ListFilesInTreeAsync(string directoryPath, CancellationToken cancellationToken = default)
+    {
+        string allowedPath = _pathGuard.Validate(directoryPath);
+
+        // One call lists every file in the tree: its size, the time it was last written and its path relative to the directory.
+        string[] arguments = ["find", allowedPath, "-type", "f", "-printf", @"%s|%T@|%P\n"];
+
+        ShizukuCommandResult result = await _executor.ExecuteAsync(ListCommandAsync);
+        if (result.ExitCode != 0)
+            throw ShizukuCommandFailure.ToException(allowedPath, "list", result);
+
+        return ShizukuListingParser.ParseTree(allowedPath, result.StandardOutput);
 
         Task<ShizukuCommandResult> ListCommandAsync() =>
             _commandRunner.RunAsync(arguments, cancellationToken);

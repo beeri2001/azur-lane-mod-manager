@@ -178,7 +178,12 @@ A stray file does not split a mod directory (user, 2026-11-05). A directory is s
 painting texture (a painting's `_tex` layer other than a `_bj` background, or a `live2d`, `spinepainting` or `paintings`
 bundle). A plain `_tex` counts even though it can be the background, as its name does not say. When all its bundles
 are skins and some have one, the bundles of the skins without one are stray files: the directory stays one mod, which is invalid (`ModReviewProblem.FilesOfOtherSkin`) and cannot be
-uploaded. That is a fault of the mod, so it is fixed in its directory, not in the app, and imported again.
+uploaded. That is a fault of the mod, so it is fixed in its directory, not in the app, and imported again. Only a skin of
+painting files alone (a layout file or a background layer, which do not work in the game on their own) is a stray: a
+skin with a bundle outside `painting`, such as a painting face or a dock card, works on its own and is split off as a
+mod of its own (user, 2026-12-01: modded game files, from Android or copied by hand, hold many skins of which only the
+face or the dock card is modded; they all became stray files of one mod). A stray dock card or face of another skin in
+a mod directory therefore splits it, and the review shows both mods to check.
 
 ### Other rules carried over from today
 
@@ -217,7 +222,12 @@ uploaded. That is a fault of the mod, so it is fixed in its directory, not in th
   words of their own ("Spring", "Bunny"), which do not say which skin they show. The images of no split mod stay only
   left out. A mod without any image gets a preview
   created from its bundles, after the plan, in the desktop app's review (`BundlePreviewCreator`, since 2026-10-23): the
-  whole plain painting, else its largest layer (a `_bj` background only when it brings no other), the dock card or a screen's background
+  whole plain painting, else the painting the mod's own layout puts together from the layers the mod brings (of its
+  layouts the one with the most of its layers in the mod, the plain one on a tie, 2026-12-01), else, for the files the phone sent, the painting a reference layout (the game's own layout
+  file, sent with the layers, 2026-12-01) puts together from the layers the mod brings, the others left out (of the
+  skin's layouts the one with the most of its layers in the mod, the plain one on a tie), else its largest layer (a `_rw` character layer first, the plain painting's before its `_n` and
+`_hx` variants, as the plain `_tex` next to one holds what goes behind the character, user, 2026-12-01; a `_bj`
+background only when it brings no other), the dock card or a screen's background
   (from `loadingbg`, else the gallery's copy in `gallerypic`) ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `gallerypic`, `herohrzicon`, `squareicon`,
@@ -380,7 +390,10 @@ only need the right extension and a size), and the plan it must give. They are m
 **Mod-packs sorted per game directory** (user, 2026-10-02)
 24. A directory holding only game directories, `live2d/`, `shipyardicon/` and `paintingface/`: with the bundles of one skin it
     is a mod directory (one mod, named after the directory); with two skins it is a merged dump (one mod per skin, each with
-    its bundles from all three game directories).
+    its bundles from all three game directories). A directory named `AssetBundles` (any letter case) is a copy of the
+    game's own, such as the files from Android the desktop app downloads, and its name names no mod: it is a merged
+    dump already with one skin, split and named as any dump (`MergedDumpRecognizer`, user, 2026-11-30). Nothing but
+    that name tells a copy with one skin from a mod directory.
 25. The same three game directories with two skins, next to a regular mod directory: the regular mod, plus one mod per skin
     with its bundles from all three game directories (loose game directories, taken together).
 

@@ -309,5 +309,6 @@ public sealed class ReleaseFileServiceTests : IDisposable
             Path.Combine(_directory.Path, "ModLibrary"),
             Path.Combine(_directory.Path, "ships.db"),
             Path.Combine(_directory.Path, "characters.db"),
-            Path.Combine(_directory.Path, "Updates"));
+            Path.Combine(_directory.Path, "Updates"),
+            Path.Combine(_directory.Path, "GameFileImport"));
 }

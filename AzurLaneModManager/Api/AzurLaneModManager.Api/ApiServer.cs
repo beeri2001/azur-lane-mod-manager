@@ -8,6 +8,7 @@ using AzurLaneModManager.Api.Endpoints.Server;
 using AzurLaneModManager.Api.Endpoints.Ships;
 using AzurLaneModManager.Api.Endpoints.Updates;
 using AzurLaneModManager.Api.FetchableResources;
+using AzurLaneModManager.Api.GameFileImport;
 using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Server;
 using AzurLaneModManager.Api.Ships;
@@ -187,6 +188,7 @@ public sealed class ApiServer : IAsyncDisposable
             builder.Services.AddSingleton<ModLibraryStorage>();
             builder.Services.AddSingleton<ModDraftService>();
             builder.Services.AddSingleton<ModEditService>();
+            builder.Services.AddSingleton<GameFileImportStorage>();
             builder.Services.AddHostedService<ApiAdvertiser>();
             builder.Services.AddSingleton<AppBuild>();
             builder.Services.AddSingleton(updateSettings);

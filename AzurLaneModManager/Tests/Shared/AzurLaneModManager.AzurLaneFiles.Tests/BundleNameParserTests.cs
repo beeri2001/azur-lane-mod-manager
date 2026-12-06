@@ -62,4 +62,13 @@ public sealed class BundleNameParserTests
 
         Assert.Equal(bundleName, baseName);
     }
+
+    // The painting directory holds the layers and the layout files that place them (user, 2026-12-01: the layout files are sent as references).
+    [Theory]
+    [InlineData("yunlong_tex", true)]
+    [InlineData("yunlong_n_rw_tex", true)]
+    [InlineData("yunlong", false)]
+    [InlineData("yunlong_2_n_hx", false)]
+    public void ABundleEndingInTheTextureEndingIsALayer(string bundleName, bool expected) =>
+        Assert.Equal(expected, _parser.IsLayer(bundleName));
 }

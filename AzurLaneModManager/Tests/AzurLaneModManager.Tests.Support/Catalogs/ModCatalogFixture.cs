@@ -34,6 +34,8 @@ public sealed class ModCatalogFixture : IAsyncDisposable
 
     public ModDraftStore ModDraftStore => _serviceProvider.GetRequiredService<ModDraftStore>();
 
+    public SentGameFileStore SentGameFileStore => _serviceProvider.GetRequiredService<SentGameFileStore>();
+
     public async ValueTask DisposeAsync()
     {
         CatalogConnectionPool.Clear(_serviceProvider);

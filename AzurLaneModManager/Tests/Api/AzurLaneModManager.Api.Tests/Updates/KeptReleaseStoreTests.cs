@@ -139,5 +139,6 @@ public sealed class KeptReleaseStoreTests : IDisposable
                 Path.Combine(_directory.Path, "ModLibrary"),
                 Path.Combine(_directory.Path, "ships.db"),
                 Path.Combine(_directory.Path, "characters.db"),
-                UpdatesDirectory));
+                UpdatesDirectory,
+                Path.Combine(_directory.Path, "GameFileImport")));
 }

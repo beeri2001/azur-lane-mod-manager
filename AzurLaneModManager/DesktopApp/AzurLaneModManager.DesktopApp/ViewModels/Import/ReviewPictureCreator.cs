@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.Importing.Models.Planning;
@@ -11,6 +12,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels.Import;
 /// The pictures of the shown import review's mods, created in the background: a preview from the bundles for each mod that has none, and the small picture of every
 ///  preview, found or created.
 /// The previews it created go when the review is left without uploading them.
+/// A mod from the files the phone sent is drawn with the reference layouts downloaded with them (<see cref="GameFileImportService.FindReferenceDirectory"/>).
 /// </summary>
 public sealed class ReviewPictureCreator
 {
@@ -22,6 +24,7 @@ public sealed class ReviewPictureCreator
     private readonly CreatedPreviewStorage _createdPreviewStorage;
     private readonly ThumbnailCreator _thumbnailCreator;
     private readonly IErrorReporter _errorReporter;
+    private readonly GameFileImportService _gameFileImportService;
     // The previews created from the bundles in the shown review, which go when it is left without uploading them.
     private readonly List<string> _createdPreviewPaths = [];
     // The shown review's mods: a preview created for a mod that left meanwhile goes.
@@ -59,12 +62,14 @@ public sealed class ReviewPictureCreator
         BundlePreviewCreator bundlePreviewCreator,
         CreatedPreviewStorage createdPreviewStorage,
         ThumbnailCreator thumbnailCreator,
-        IErrorReporter errorReporter)
+        IErrorReporter errorReporter,
+        GameFileImportService gameFileImportService)
     {
         _bundlePreviewCreator = bundlePreviewCreator;
         _createdPreviewStorage = createdPreviewStorage;
         _thumbnailCreator = thumbnailCreator;
         _errorReporter = errorReporter;
+        _gameFileImportService = gameFileImportService;
     }
 
     /// <summary>
@@ -206,7 +211,8 @@ public sealed class ReviewPictureCreator
     {
         try
         {
-            BundlePreview? preview = _bundlePreviewCreator.Create(proposedMod.Files, cancellationToken);
+            string? referenceDirectory = _gameFileImportService.FindReferenceDirectory(proposedMod.SourcePath);
+            BundlePreview? preview = _bundlePreviewCreator.Create(proposedMod.Files, referenceDirectory, cancellationToken);
             return preview is null ? null : _createdPreviewStorage.Write(proposedMod.Id, preview.Picture);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

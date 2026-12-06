@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Plain .NET: nothing here needs Android or MAUI (the game's files are reached through interfaces, the mod server through
+       IApiDiscovery and the HttpClient it is given), so the tests can run it off the device. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.ApiSearch\AzurLaneModManager.ApiSearch.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.AzurLaneFiles\AzurLaneModManager.AzurLaneFiles.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Progress\AzurLaneModManager.Progress.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModInstall\AzurLaneModManager.MobileApp.ModInstall.csproj" />
+  </ItemGroup>
+
+</Project>

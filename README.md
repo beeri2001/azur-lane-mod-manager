@@ -35,6 +35,7 @@ JP, CN and other clients are not supported yet.
 
 - [Syncing the mod library from the mod server](Docs/Features/Android/syncing-the-mod-library.md).
 - [Installing and uninstalling mods with one tap](Docs/Features/Android/installing-and-uninstalling-mods.md).
+- [Finding mods already in Azur Lane](Docs/Features/Android/finding-mods-already-in-azur-lane.md).
 - [Installing without the mod server running](Docs/Features/Android/installing-without-the-mod-server.md).
 - [Guided Shizuku setup](Docs/Features/Android/setting-up-shizuku.md).
 - [Opening Azur Lane from the app](Docs/Features/Android/opening-azur-lane.md).

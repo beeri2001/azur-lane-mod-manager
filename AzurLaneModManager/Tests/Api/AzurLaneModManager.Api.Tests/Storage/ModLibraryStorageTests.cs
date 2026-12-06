@@ -25,7 +25,8 @@ public sealed class ModLibraryStorageTests
                 Path.Combine(directory.Path, "Library"),
                 Path.Combine(directory.Path, "ship-catalog.db"),
                 Path.Combine(directory.Path, "character-catalog.db"),
-                Path.Combine(directory.Path, "Updates")),
+                Path.Combine(directory.Path, "Updates"),
+                Path.Combine(directory.Path, "GameFileImport")),
             new ModDirectoryLayout());
         Mod mod = new Mod { Id = Guid.NewGuid(), Name = "Reverted edit" };
         await storage.SaveFileAsync(mod, KeptPath, new MemoryStream([1]), cancellationToken);

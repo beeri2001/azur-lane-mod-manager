@@ -10,6 +10,7 @@ namespace AzurLaneModManager.Bundles.Paintings;
 /// A painting's bundle holds a prefab: a tree of GameObjects with RectTransforms, some with the game's Image component, whose sprite and mesh sit in a layer bundle
 ///  (a "_tex" bundle) that the painting names by CAB name.
 /// Every active Image becomes a layer, placed as Unity's UI lays out its rect: from its parent's rect, its anchors, pivot, position, size and scale.
+/// A painting can be read with only the layers that are there (<see cref="ReadPresentLayers"/>), and those counted first (<see cref="CountPresentLayers"/>).
 /// A layer bundle alone can be read too (<see cref="ReadLayer"/>).
 /// </summary>
 public sealed class UnityPaintingReader
@@ -28,7 +29,43 @@ public sealed class UnityPaintingReader
     /// Nothing is thrown for the files' content.
     /// </summary>
     public UnityPaintingReading Read(string paintingPath, IReadOnlyList<string> bundlePaths) =>
-        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths));
+        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths, leavesOutMissingLayers: false));
+
+    /// <summary>
+    /// The painting in the bundle at <paramref name="paintingPath"/> as <see cref="Read"/> reads it, but with only the layers whose bundles are among
+    ///  <paramref name="bundlePaths"/>: a missing one is left out, where the others keep their place.
+    /// For the game's own layout of a mod's layers, where the layers the mod does not change are the game's (user, 2026-12-01).
+    /// <see cref="UnityPaintingRead.LayerMissing"/> when none of its layers is there.
+    /// Nothing is thrown for the files' content.
+    /// </summary>
+    public UnityPaintingReading ReadPresentLayers(string paintingPath, IReadOnlyList<string> bundlePaths) =>
+        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths, leavesOutMissingLayers: true));
+
+    /// <summary>
+    /// How many of the painting's layers at <paramref name="paintingPath"/> have their bundles among <paramref name="bundlePaths"/>, without decoding a picture; 0 for
+    ///  a file that is no painting or cannot be read.
+    /// </summary>
+    public int CountPresentLayers(string paintingPath, IReadOnlyList<string> bundlePaths)
+    {
+        if (_signatureChecker.Check(paintingPath) != UnityBundleCheck.Bundle)
+            return 0;
+
+        try
+        {
+            using UnityBundleFile painting = UnityBundleFile.Factory.Open(paintingPath);
+            if (PlaceRootImages(painting) is not (_, List<PlacedImage> images))
+                return 0;
+
+            using LayerBundles layerBundles = new LayerBundles(painting, paintingPath, bundlePaths);
+
+            return images.Count(image => IsAmongFiles(painting, layerBundles, image));
+        }
+        // As for reading it: the file comes from the user, and whatever its parsing runs into means no layer can be counted.
+        catch (Exception)
+        {
+            return 0;
+        }
+    }
 
     /// <summary>
     /// A layer bundle (a "_tex" bundle) alone, without the painting that places it: its largest sprite through its mesh, in the layer's raw size, which its mesh spans.
@@ -61,19 +98,11 @@ public sealed class UnityPaintingReader
     }
 
     /// <exception cref="InvalidDataException">The painting points at something its bundles do not hold.</exception>
-    private UnityPaintingReading ReadPainting(string paintingPath, IReadOnlyList<string> bundlePaths)
+    private UnityPaintingReading ReadPainting(string paintingPath, IReadOnlyList<string> bundlePaths, bool leavesOutMissingLayers)
     {
         using UnityBundleFile painting = UnityBundleFile.Factory.Open(paintingPath);
-        (long PathId, AssetTypeValueField Fields) root = painting.GetObjects(AssetClassID.RectTransform)
-            .FirstOrDefault(transform => transform.Fields["m_Father"]["m_PathID"].AsLong == 0);
-        if (root.Fields is null)
-            return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.NotPainting);
-
-        float width = root.Fields["m_SizeDelta"]["x"].AsFloat;
-        float height = root.Fields["m_SizeDelta"]["y"].AsFloat;
-        List<PlacedImage> images = [];
-        PlaceImages(painting, root.PathId, new PlacedRect(0, 0, width, height), isRoot: true, images, []);
-        if (images.Count == 0)
+        (PlacedRect Rect, List<PlacedImage> Images)? placed = PlaceRootImages(painting);
+        if (placed is not (PlacedRect paintingRect, List<PlacedImage> images))
             return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.NotPainting);
 
         using LayerBundles layerBundles = new LayerBundles(painting, paintingPath, bundlePaths);
@@ -81,13 +110,43 @@ public sealed class UnityPaintingReader
         foreach (PlacedImage image in images)
         {
             UnityPaintingLayer? layer = ReadImageLayer(painting, layerBundles, image);
-            if (layer is null)
+            if (layer is not null)
+                layers.Add(layer);
+            else if (!leavesOutMissingLayers)
                 return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.LayerMissing);
-
-            layers.Add(layer);
         }
 
-        return UnityPaintingReading.Factory.Read(new UnityPainting(width, height, layers));
+        if (layers.Count == 0)
+            return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.LayerMissing);
+
+        return UnityPaintingReading.Factory.Read(new UnityPainting(paintingRect.Width, paintingRect.Height, layers));
+    }
+
+    // The painting's rect (its root's size) and the active Images of its prefab, each placed in its rect; null when the bundle holds no prefab with a root, or no
+    //  Image is shown.
+    /// <exception cref="InvalidDataException">The transforms form a loop.</exception>
+    private static (PlacedRect Rect, List<PlacedImage> Images)? PlaceRootImages(UnityBundleFile painting)
+    {
+        (long PathId, AssetTypeValueField Fields) root = painting.GetObjects(AssetClassID.RectTransform)
+            .FirstOrDefault(transform => transform.Fields["m_Father"]["m_PathID"].AsLong == 0);
+        if (root.Fields is null)
+            return null;
+
+        PlacedRect paintingRect = new PlacedRect(0, 0, root.Fields["m_SizeDelta"]["x"].AsFloat, root.Fields["m_SizeDelta"]["y"].AsFloat);
+        List<PlacedImage> images = [];
+        PlaceImages(painting, root.PathId, paintingRect, isRoot: true, images, []);
+
+        return images.Count == 0 ? null : (paintingRect, images);
+    }
+
+    // Whether the bundles the Image's sprite and its mesh are in are among the files.
+    private static bool IsAmongFiles(UnityBundleFile painting, LayerBundles layerBundles, PlacedImage image)
+    {
+        AssetTypeValueField meshPointer = image.Image["mMesh"];
+        bool hasMesh = !meshPointer.IsDummy && meshPointer["m_PathID"].AsLong != 0;
+
+        return layerBundles.Contains(painting.GetCabName(image.Image["m_Sprite"]["m_FileID"].AsInt))
+            && (!hasMesh || layerBundles.Contains(painting.GetCabName(meshPointer["m_FileID"].AsInt)));
     }
 
     // The active GameObjects under a transform, depth first in the prefab's order, each Image with the rect it is laid out in.
@@ -322,6 +381,12 @@ public sealed class UnityPaintingReader
             foreach (UnityBundleFile bundle in _opened.Values)
                 bundle.Dispose();
         }
+
+        /// <summary>
+        /// Whether the bundle whose Unity file has this CAB name is among the files, without opening it.
+        /// </summary>
+        internal bool Contains(string cabName) =>
+            _pathsByCabName.ContainsKey(cabName);
 
         /// <summary>
         /// The bundle whose Unity file has this CAB name, or null when it is not among the files.

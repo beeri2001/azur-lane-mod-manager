@@ -93,6 +93,11 @@ public sealed class MainViewModel : ViewModelBase
     public StatusCard SyncCard { get; }
 
     /// <summary>
+    /// The card with the mods found in the game that no library mod has, and the offer to send them to the mod server for import.
+    /// </summary>
+    public GameFileImportViewModel GameFileImport { get; }
+
+    /// <summary>
     /// The line on the library tile: how many mods the library has and how many are installed.
     /// Empty until it was counted.
     /// </summary>
@@ -153,6 +158,7 @@ public sealed class MainViewModel : ViewModelBase
         IGameLauncher gameLauncher,
         UpdateCardViewModel updateCard,
         MobileUpdateViewModel mobileUpdate,
+        GameFileImportViewModel gameFileImport,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
@@ -166,6 +172,7 @@ public sealed class MainViewModel : ViewModelBase
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
         _updateCard = updateCard;
+        GameFileImport = gameFileImport;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
         AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Home.Start, AppearAsync);
@@ -207,6 +214,10 @@ public sealed class MainViewModel : ViewModelBase
             _apiDiscovery.Start();
         }
 
+        // The game may have been installed, or Shizuku allowed, since the page last showed.
+        if (_shizukuService.State == ShizukuState.Ready)
+            GameFileImport.ScanIfNeverScanned();
+
         await RefreshLibraryCountsAsync();
     }
 
@@ -232,8 +243,14 @@ public sealed class MainViewModel : ViewModelBase
     private Task SyncModsAndResourcesAsync() =>
         Task.WhenAll(_modSyncService.SyncAsync(), _fetchableResourceVersionService.CheckAsync());
 
-    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs) =>
+    // The scan at the first start waits until the game's files can be reached.
+    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
+    {
         ShowShizukuState(_shizukuService.State);
+
+        if (_shizukuService.State == ShizukuState.Ready)
+            GameFileImport.ScanIfNeverScanned();
+    }
 
     private void OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange) =>
         ShowApiState(discoveryChange.State, discoveryChange.Api);

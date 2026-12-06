@@ -28,6 +28,8 @@ public class ModCatalogDbContext : DbContext
 
     public DbSet<InstalledModFile> InstalledModFiles => Set<InstalledModFile>();
 
+    public DbSet<SentGameFile> SentGameFiles => Set<SentGameFile>();
+
     public ModCatalogDbContext(DbContextOptions<ModCatalogDbContext> options)
         : base(options)
     {

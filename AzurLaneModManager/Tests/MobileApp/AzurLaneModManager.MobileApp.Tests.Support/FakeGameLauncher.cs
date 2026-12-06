@@ -1,10 +1,12 @@
-namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+using AzurLaneModManager.MobileApp.ModInstall;
+
+namespace AzurLaneModManager.MobileApp.Tests.Support;
 
 /// <summary>
 /// Says whether Azur Lane is installed as the test sets it; installed unless told otherwise.
 /// Never starts anything.
 /// </summary>
-internal sealed class FakeGameLauncher : IGameLauncher
+public sealed class FakeGameLauncher : IGameLauncher
 {
     public bool IsInstalled { get; set; } = true;
 

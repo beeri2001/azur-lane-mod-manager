@@ -17,7 +17,8 @@ public sealed class PreferencesSettingsStore : ISettingsStore
         [Setting.ApiAddress] = "ApiAddress",
         [Setting.DiskAlmostFullGigabytes] = "DiskAlmostFullGigabytes",
         [Setting.ExportDirectory] = "ExportDirectory",
-        [Setting.UpdatingToCommit] = "UpdatingToCommit"
+        [Setting.UpdatingToCommit] = "UpdatingToCommit",
+        [Setting.GameFilesScanned] = "GameFilesScanned"
     };
 
     public string? Read(Setting setting) =>

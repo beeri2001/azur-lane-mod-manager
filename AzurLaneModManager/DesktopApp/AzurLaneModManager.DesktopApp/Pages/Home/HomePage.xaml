@@ -81,10 +81,11 @@
                   RowSpacing="16">
 
                 <!--#region Import action -->
+                <!-- Another colour, and a hint that says so, while files from Android wait to be imported. -->
                 <Border Grid.Row="0"
                         Padding="24"
                         StrokeThickness="0"
-                        BackgroundColor="{x:Static theme:AppColors.AccentAction}">
+                        BackgroundColor="{Binding WaitingGameFiles.ImportTileColor}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="22" />
                     </Border.StrokeShape>
@@ -101,7 +102,7 @@
                                FontSize="24"
                                FontAttributes="Bold"
                                TextColor="{x:Static theme:AppColors.OnAccent}" />
-                        <Label Text="{x:Static texts:DisplayableText+Desktop.ImportModsHint}"
+                        <Label Text="{Binding WaitingGameFiles.ImportHint}"
                                FontSize="14"
                                TextColor="{x:Static theme:AppColors.OnAccent}"
                                Opacity="0.85" />

@@ -13,8 +13,9 @@ using AzurLaneModManager.Tests.Support.Importing;
 namespace AzurLaneModManager.Importing.Tests.Previews;
 
 /// <summary>
-/// A preview created from a mod's bundles, for a mod without one (user, 2026-10-22): the whole painting, or else the largest painting layer alone, or else the dock
-///  card, or for a loading or login screen its background; otherwise none.
+/// A preview created from a mod's bundles, for a mod without one (user, 2026-10-22): the whole painting, or else the painting the mod's own layout, or else the game's
+///  own layout (a reference file the phone sent), puts together from the mod's layers (both user, 2026-12-01), or else the largest painting layer alone (a character layer first, user, 2026-12-01), or
+///  else the dock card, or for a loading or login screen its background; otherwise none.
 /// </summary>
 public sealed class BundlePreviewCreatorTests
 {
@@ -44,20 +45,22 @@ public sealed class BundlePreviewCreatorTests
         Assert.Equal((0, 255, 0, 255), At(preview.Picture, 1, 1));
     }
 
-    // The painting relies on one of the game's own layer bundles, which the mod does not bring.
+    // The painting relies on one of the game's own layer bundles, which the mod does not bring: it is drawn without it (user, 2026-12-01).
     [Fact]
-    public void FallsBackToTheLargestLayerTheModBringsWhenThePaintingMissesOne()
+    public void DrawsTheModsOwnLayoutWithoutTheLayersTheModDoesNotBring()
     {
         using TemporaryDirectory directory = new TemporaryDirectory();
         string modPath = Path.Combine(directory.Path, ModDirectory);
         TestPaintingWriter painting = new TestPaintingWriter
         {
             GamePath = "painting/test_ship",
-            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) },
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0) },
             Layers =
             [
-                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0) },
-                new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 10, 10), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }
+                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0) },
+                new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }
             ]
         };
         painting.Write(modPath);
@@ -66,9 +69,47 @@ public sealed class BundlePreviewCreatorTests
         BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
 
         Assert.NotNull(preview);
-        Assert.Equal(BundlePreviewSource.PaintingLayer, preview.Source);
-        Assert.Equal((6, 6), (preview.Picture.Width, preview.Picture.Height));
-        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 3, 3));
+        Assert.Equal(BundlePreviewSource.PresentLayers, preview.Source);
+        Assert.Equal((4, 4), (preview.Picture.Width, preview.Picture.Height));
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 0, 0));
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    // Of the mod's own layouts, the one with the most of its layers in the mod is drawn.
+    [Fact]
+    public void TheModsOwnLayoutWithTheMostOfItsLayersIsChosen()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter plain = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 255, 0) },
+            Layers = [new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }]
+        };
+        TestPaintingWriter withoutBackground = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship_n",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship_n_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 0, 255) },
+            Layers =
+            [
+                new TestPaintingLayer { Name = "test_ship_n_bj", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) },
+                new TestPaintingLayer { Name = "test_ship_n_front", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0), IsBundleWritten = false }
+            ]
+        };
+        plain.Write(modPath);
+        withoutBackground.Write(modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.PresentLayers, preview.Source);
+        Assert.Equal((0, 0, 255, 255), At(preview.Picture, 0, 0));
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 2, 2));
     }
 
     [Fact]
@@ -86,12 +127,64 @@ public sealed class BundlePreviewCreatorTests
                 new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 10, 10), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }
             ]
         };
-        painting.Write(modPath);
+        WriteLayersOnly(painting, modPath);
 
         BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
 
         Assert.NotNull(preview);
         Assert.Equal(BundlePreviewSource.PaintingLayer, preview.Source);
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 3, 3));
+    }
+
+    // Modded game files bring a painting's layers without its layout file; the plain layer can then be what goes behind the character, and larger than her layer
+    //  (user, 2026-12-01: Unryuu's preview showed her background alone).
+    [Fact]
+    public void TheCharacterLayerIsShownBeforeALargerPlainLayer()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(20, 20, 255, 0, 0) },
+            Layers =
+            [
+                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0) },
+                new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 10, 10), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }
+            ]
+        };
+        WriteLayersOnly(painting, modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.PaintingLayer, preview.Source);
+        Assert.Equal((6, 6), (preview.Picture.Width, preview.Picture.Height));
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 3, 3));
+    }
+
+    // The character layer of the painting without background ("_n") or of the censored one ("_hx") only when the plain one is not there.
+    [Fact]
+    public void ThePlainCharacterLayerIsShownBeforeItsVariants()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            RootLayer = new TestPaintingLayer { Name = "test_ship_n_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(20, 20, 255, 0, 0) },
+            Layers =
+            [
+                new TestPaintingLayer { Name = "test_ship_rw_hx", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(12, 12, 0, 0, 255) },
+                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0) },
+                new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 10, 10), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255), IsBundleWritten = false }
+            ]
+        };
+        WriteLayersOnly(painting, modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
         Assert.Equal((0, 255, 0, 255), At(preview.Picture, 3, 3));
     }
 
@@ -106,7 +199,7 @@ public sealed class BundlePreviewCreatorTests
             RootLayer = new TestPaintingLayer { Name = "test_ship_bj", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0) },
             Layers = [new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 50, 50), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0), IsBundleWritten = false }]
         };
-        painting.Write(modPath);
+        WriteLayersOnly(painting, modPath);
 
         BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
 
@@ -231,6 +324,169 @@ public sealed class BundlePreviewCreatorTests
         Assert.Equal((0, 255, 0, 255), At(preview.Picture, 1, 1));
     }
 
+    // Modded game files bring a painting's layers without its layout file; the phone sends the game's own layout with them, as a reference (user, 2026-12-01).
+    [Fact]
+    public void AReferenceLayoutPutsTheModsLayersTogether()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0) },
+            Layers = [new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0) }]
+        };
+        WriteWithReferenceLayout(painting, modPath, referenceDirectory.Path);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.ReferencePainting, preview.Source);
+        Assert.Equal((4, 4), (preview.Picture.Width, preview.Picture.Height));
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 0, 0));
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    // A layer the mod does not change is the game's own, and not sent: the painting is drawn without it (user, 2026-12-01).
+    [Fact]
+    public void AReferenceLayoutLeavesOutTheLayersTheModDoesNotBring()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0) },
+            Layers = [new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0), IsBundleWritten = false }]
+        };
+        WriteWithReferenceLayout(painting, modPath, referenceDirectory.Path);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.ReferencePainting, preview.Source);
+        Assert.Equal((4, 4), (preview.Picture.Width, preview.Picture.Height));
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    [Fact]
+    public void TheReferenceLayoutWithTheMostOfTheModsLayersIsChosen()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter plain = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 255, 0) }
+        };
+        TestPaintingWriter withoutBackground = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship_n",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship_n_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 0, 255) },
+            Layers = [new TestPaintingLayer { Name = "test_ship_n_bj", Rect = TestRect.Factory.Centered(0, 0, 2, 2), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) }]
+        };
+        WriteWithReferenceLayout(plain, modPath, referenceDirectory.Path);
+        WriteWithReferenceLayout(withoutBackground, modPath, referenceDirectory.Path);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.ReferencePainting, preview.Source);
+        Assert.Equal((0, 0, 255, 255), At(preview.Picture, 0, 0));
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    [Fact]
+    public void ThePlainReferenceLayoutWinsATie()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter withoutBackground = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship_n",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship_n_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 0, 255) }
+        };
+        TestPaintingWriter plain = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 255, 0) }
+        };
+        WriteWithReferenceLayout(withoutBackground, modPath, referenceDirectory.Path);
+        WriteWithReferenceLayout(plain, modPath, referenceDirectory.Path);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 0, 0));
+    }
+
+    [Fact]
+    public void TheModsOwnLayoutComesBeforeAReference()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        using TemporaryDirectory otherDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        CreatePainting("painting/test_ship", TestPicture.Factory.Solid(4, 4, 0, 255, 0)).Write(modPath);
+        TestPaintingWriter reference = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            Width = 8,
+            Height = 8,
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 0, 255, 0) }
+        };
+        WriteWithReferenceLayout(reference, otherDirectory.Path, referenceDirectory.Path);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.WholePainting, preview.Source);
+        Assert.Equal((4, 4), (preview.Picture.Width, preview.Picture.Height));
+    }
+
+    // A reference layout of the same skin that uses none of the mod's layers is no candidate.
+    [Fact]
+    public void WithoutAReferenceLayoutThatUsesTheModsLayersTheLargestLayerIsShown()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter reference = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship",
+            RootLayer = new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0), IsBundleWritten = false }
+        };
+        TestPaintingWriter modded = new TestPaintingWriter
+        {
+            GamePath = "painting/test_ship_layers",
+            RootLayer = new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(6, 6, 0, 255, 0) }
+        };
+        WriteWithReferenceLayout(reference, modPath, referenceDirectory.Path);
+        WriteLayersOnly(modded, modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.PaintingLayer, preview.Source);
+        Assert.Equal((6, 6), (preview.Picture.Width, preview.Picture.Height));
+    }
+
     // A painting of one layer covering it, whose texture is drawn one to one.
     private static TestPaintingWriter CreatePainting(string gamePath, TestPicture texture)
     {
@@ -242,6 +498,21 @@ public sealed class BundlePreviewCreatorTests
             Height = texture.Height,
             RootLayer = new TestPaintingLayer { Name = name, Rect = TestRect.Factory.Stretched(), Texture = texture }
         };
+    }
+
+    // The painting's layers in the mod, and its layout file among the reference files, under the AssetBundles directory as the desktop app downloads them.
+    private static void WriteWithReferenceLayout(TestPaintingWriter painting, string modPath, string referenceDirectory)
+    {
+        IReadOnlyList<string> paths = painting.Write(modPath);
+        string referencePath = CreateFilePath(Path.Combine(referenceDirectory, AzurLaneFileConstants.AssetBundlesDirectory), painting.GamePath);
+        File.Move(paths[0], referencePath);
+    }
+
+    // The painting's layers in the mod without its layout file, as modded game files bring them.
+    private static void WriteLayersOnly(TestPaintingWriter painting, string modPath)
+    {
+        IReadOnlyList<string> paths = painting.Write(modPath);
+        File.Delete(paths[0]);
     }
 
     private static void WriteDockCard(string modPath)

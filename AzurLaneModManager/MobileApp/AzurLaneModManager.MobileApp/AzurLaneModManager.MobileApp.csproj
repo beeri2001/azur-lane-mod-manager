@@ -15,6 +15,7 @@
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ApiIntegration\AzurLaneModManager.MobileApp.ApiIntegration.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModSync\AzurLaneModManager.MobileApp.ModSync.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.ModInstall\AzurLaneModManager.MobileApp.ModInstall.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.GameFileImport\AzurLaneModManager.MobileApp.GameFileImport.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.MobileApp.Updating\AzurLaneModManager.MobileApp.Updating.csproj" />
   </ItemGroup>
   <PropertyGroup>

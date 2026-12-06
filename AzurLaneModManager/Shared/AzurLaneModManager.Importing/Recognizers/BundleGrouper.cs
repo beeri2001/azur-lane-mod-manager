@@ -103,7 +103,8 @@ internal sealed class BundleGrouper
 
     /// <summary>
     /// The stray files among these <paramref name="groups"/> (<see cref="Group"/>): when all of them are skins and at least one has a painting texture, the bundles of
-    ///  those without one, which that mod's directory holds by mistake.
+    ///  those that only hold painting files without one, which do not work in the game on their own and which that mod's directory holds by mistake.
+    /// A skin with a bundle outside the painting directory, such as a painting face or a dock card, works on its own and is no stray (user, 2026-12-01).
     /// Empty otherwise.
     /// </summary>
     internal IReadOnlyList<ProposedFile> FindFilesOfOtherSkins(IReadOnlyList<IGrouping<string, ProposedFile>> groups)
@@ -123,6 +124,7 @@ internal sealed class BundleGrouper
         IEnumerable<ProposedFile> strayFileQuery =
             from skin in groups
             where !skin.Any(IsPaintingTexture)
+            where skin.All(IsPaintingFile)
             from bundle in skin
             where bundle.GameDirectory is not null
             select bundle;
@@ -138,6 +140,10 @@ internal sealed class BundleGrouper
         || (bundle.GameDirectory == AzurLaneFileConstants.BundleDirectories.Painting
             && bundle.FileName.EndsWith(ImportingConstants.PaintingBundleSuffixes.Layer, StringComparison.OrdinalIgnoreCase)
             && !_bundleNameParser.IsBackgroundLayer(bundle.FileName));
+
+    // A file of the painting directory, or one placed nowhere, which follows its skin's bundles.
+    private static bool IsPaintingFile(ProposedFile file) =>
+        file.GameDirectory is null or AzurLaneFileConstants.BundleDirectories.Painting;
 
     private static bool IsSkinBundle(ProposedFile bundle) =>
         bundle.GameDirectory is not null && ModCategoryRules.GetCategory(bundle) == ModConstants.Categories.Skin;

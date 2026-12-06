@@ -26,11 +26,17 @@ public sealed record AzurLaneFileEntry
     /// </summary>
     public long Length { get; }
 
-    public AzurLaneFileEntry(string name, string fullPath, bool isDirectory, long length)
+    /// <summary>
+    /// When the entry was last written.
+    /// </summary>
+    public DateTimeOffset LastWriteTime { get; }
+
+    public AzurLaneFileEntry(string name, string fullPath, bool isDirectory, long length, DateTimeOffset lastWriteTime)
     {
         Name = name;
         FullPath = fullPath;
         IsDirectory = isDirectory;
         Length = length;
+        LastWriteTime = lastWriteTime;
     }
 }

@@ -30,6 +30,7 @@ public partial class ImportPage : ContentPage
 
         _viewModel.OpenWaitingReviewCommand.Execute(null);
         _viewModel.LoadFailedUploadsCommand.Execute(null);
+        _viewModel.LoadWaitingGameFilesCommand.Execute(null);
         _viewModel.UnfinishedUploads.LoadCommand.Execute(null);
     }
 

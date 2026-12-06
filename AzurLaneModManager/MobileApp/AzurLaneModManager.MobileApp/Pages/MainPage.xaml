@@ -96,6 +96,89 @@
                     </Grid>
                 </Border>
                 <!--#endregion -->
+
+                <!--#region Mods found in the game -->
+                <!-- Only while there are files to send that the user did not put off, while they are sent, and after a send until it is closed. -->
+                <Border Padding="0"
+                        StrokeThickness="0"
+                        BindingContext="{Binding GameFileImport}"
+                        x:DataType="viewModels:GameFileImportViewModel"
+                        IsVisible="{Binding IsCardVisible}"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto"
+                          ColumnSpacing="14"
+                          RowSpacing="10"
+                          Padding="14,12">
+                        <Border Grid.Column="0"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                VerticalOptions="Start"
+                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconTintLight}, Dark={x:Static theme:AppColors.AccentIconTintDark}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Label Text="{x:Static theme:AppIcons.FolderInput}"
+                                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                                   FontSize="22"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.AccentIconLight}, Dark={x:Static theme:AppColors.AccentIconDark}}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="2"
+                                             VerticalOptions="Center">
+                            <Label Text="{x:Static texts:DisplayableText+GameFileImport.CardTitle}"
+                                   FontSize="16"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding CardText}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        </VerticalStackLayout>
+                        <!-- In place of the buttons while the files are sent. -->
+                        <Label Grid.Row="1"
+                               Grid.Column="1"
+                               Text="{Binding SendProgress}"
+                               IsVisible="{Binding IsSending}"
+                               HorizontalOptions="End"
+                               HeightRequest="34"
+                               VerticalTextAlignment="Center"
+                               FontSize="13"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                        <HorizontalStackLayout Grid.Row="1"
+                                               Grid.Column="1"
+                                               Spacing="10"
+                                               IsVisible="{Binding AreCardButtonsVisible}"
+                                               HorizontalOptions="End">
+                            <Button Text="{Binding HideText}"
+                                    Command="{Binding HideCommand}"
+                                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}"
+                                    TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}"
+                                    FontSize="13"
+                                    CornerRadius="10"
+                                    HeightRequest="34"
+                                    MinimumHeightRequest="0"
+                                    MinimumWidthRequest="0"
+                                    Padding="14,0" />
+                            <Button Text="{x:Static texts:DisplayableText+GameFileImport.SendForImport}"
+                                    Command="{Binding SendCommand}"
+                                    IsVisible="{Binding CanSend}"
+                                    BackgroundColor="{x:Static theme:AppColors.AccentAction}"
+                                    TextColor="{x:Static theme:AppColors.OnAccent}"
+                                    FontSize="13"
+                                    CornerRadius="10"
+                                    HeightRequest="34"
+                                    MinimumHeightRequest="0"
+                                    MinimumWidthRequest="0"
+                                    Padding="14,0" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+                <!--#endregion -->
             </VerticalStackLayout>
             <!--#endregion -->
 

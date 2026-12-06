@@ -1,9 +1,11 @@
 using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.LibraryStorage;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.ApiSearch.Addresses;
 using AzurLaneModManager.ApiSearch.Connection;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.AzurLaneFiles.Files;
+using AzurLaneModManager.AzurLaneFiles.HashLists;
 using AzurLaneModManager.AzurLaneFiles.Processes;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Characters;
@@ -13,6 +15,7 @@ using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.MobileApp.ApiIntegration;
+using AzurLaneModManager.MobileApp.GameFileImport;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
 using AzurLaneModManager.MobileApp.Pages;
@@ -64,6 +67,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(new AzurLaneFilePathGuard(AzurLaneGamePaths.GameFilesPath));
         builder.Services.AddSingleton<IAzurLaneFileReader, ShizukuAzurLaneFileReader>();
         builder.Services.AddSingleton<IAzurLaneFileWriter, ShizukuAzurLaneFileWriter>();
+        builder.Services.AddSingleton<GameHashListParser>();
+        builder.Services.AddSingleton<GameHashListReader>();
         builder.Services.AddSingleton<AndroidProcessDumpReader>();
         builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
@@ -103,6 +108,8 @@ public static class MauiProgram
             new LocalModStorage(Path.Combine(FileSystem.AppDataDirectory, "ModLibrary"), services.GetRequiredService<ModDirectoryLayout>()));
         foreach (string httpClientName in FoundApiHttpClientNames)
             builder.Services.AddFoundApiHttpClient(httpClientName, FoundApiRequestTimeout);
+        // A game file can be large and the network slow: sending one must not time out.
+        builder.Services.AddFoundApiHttpClient(GameFileSender.HttpClientName, Timeout.InfiniteTimeSpan);
         builder.Services.AddSingleton<AndroidApkInstaller>();
         builder.Services.AddSingleton<IApkInstaller>(services => services.GetRequiredService<AndroidApkInstaller>());
         builder.Services.AddSingleton<IApkSignatureChecker, AndroidApkSignatureChecker>();
@@ -123,6 +130,12 @@ public static class MauiProgram
         builder.Services.AddFetchableResourceVersions();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
+        builder.Services.AddSingleton<UploadSpaceRule>();
+        builder.Services.AddSingleton<BundleNameParser>();
+        builder.Services.AddSingleton<GameFileScanner>();
+        builder.Services.AddSingleton<GameFileSender>();
+        builder.Services.AddSingleton<GameFileImportService>();
+        builder.Services.AddSingleton<GameFileImportViewModel>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();

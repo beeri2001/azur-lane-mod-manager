@@ -44,5 +44,6 @@ public partial class SettingsPage : SettingsPageBase
         base.OnAppearing();
 
         _viewModel.AppearingCommand.Execute(null);
+        _viewModel.GameFileImport.LoadSentCountCommand.Execute(null);
     }
 }

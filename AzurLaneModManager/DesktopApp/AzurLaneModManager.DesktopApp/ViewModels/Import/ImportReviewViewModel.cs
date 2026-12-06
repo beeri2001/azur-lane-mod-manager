@@ -6,6 +6,7 @@ using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
+using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DisplayedTexts;
@@ -93,6 +94,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly TakenNameReader _takenNameReader;
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModUploadService _modUploadService;
+    private readonly GameFileImportService _gameFileImportService;
     private readonly FailedUploadService _failedUploadService;
     private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
@@ -523,6 +525,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         TakenNameReader takenNameReader,
         DesktopApiDiscovery discovery,
         ModUploadService modUploadService,
+        GameFileImportService gameFileImportService,
         FailedUploadService failedUploadService,
         ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
@@ -550,6 +553,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _takenNameReader = takenNameReader;
         _discovery = discovery;
         _modUploadService = modUploadService;
+        _gameFileImportService = gameFileImportService;
         _failedUploadService = failedUploadService;
         _shipAndCharacterService = shipAndCharacterService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
@@ -662,6 +666,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         foreach (ReviewedModItem mod in mods)
             mod.Changed += OnModChanged;
+
+        // A review of the files from Android that another review takes the place of, before it was cancelled or uploaded, is cancelled.
+        if (!_isUploadStarted && !string.Equals(_leftOutRootPath, leftOutRootPath, StringComparison.OrdinalIgnoreCase))
+            CancelReviewOfGameFiles(_leftOutRootPath);
 
         Source = source;
         _leftOutRootPath = leftOutRootPath;
@@ -908,7 +916,40 @@ public sealed class ImportReviewViewModel : ViewModelBase
     {
         CancelReviewWork();
         _pictureCreator.Leave(_isUploadStarted);
+        if (!_isUploadStarted)
+            CancelReviewOfGameFiles(_leftOutRootPath);
+
         await _navigationService.PopAsync();
+    }
+
+    // A review of the files from Android was cancelled: they stay waiting on the mod server, and the copy on this PC goes once nothing needs it; any other review is
+    //  not the import from Android's, which leaves it alone.
+    private void CancelReviewOfGameFiles(string? rootPath) =>
+        RunGameFileReviewEnd(rootPath, _gameFileImportService.CancelReviewAsync);
+
+    // The upload of a review of the files from Android ended: they are deleted from the mod server, and the copy on this PC once nothing needs it; any other review
+    //  is not the import from Android's, which leaves it alone.
+    private void EndReviewOfGameFiles(DiscoveredApi api, string? rootPath) =>
+        RunGameFileReviewEnd(rootPath, path => _gameFileImportService.EndReviewAsync(api, path));
+
+    private void RunGameFileReviewEnd(string? rootPath, Func<string, Task> endAsync)
+    {
+        if (rootPath is null)
+            return;
+
+        Task.Run(EndInBackgroundAsync);
+
+        async Task EndInBackgroundAsync()
+        {
+            try
+            {
+                await endAsync(rootPath);
+            }
+            catch (Exception exception)
+            {
+                _errorReporter.Report(exception, "Ending the review of the files from Android");
+            }
+        }
     }
 
     private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedModItem> mods)
@@ -1072,7 +1113,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
         _isUploadStarted = true;
         CanUpload = false;
-        StartUpload(api, readyMods);
+        StartUpload(api, readyMods, _leftOutRootPath);
         await _navigationService.PopAsync();
     }
 
@@ -1137,7 +1178,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
     }
 
     // The upload runs on in the background while the app is used; how it ends is published (ModsUploaded).
-    private void StartUpload(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods)
+    // Once it ended, a review of the files from Android is over (see EndReviewOfGameFiles).
+    private void StartUpload(DiscoveredApi api, IReadOnlyList<ReviewedMod> mods, string? rootPath)
     {
         Task.Run(UploadInBackgroundAsync);
 
@@ -1151,6 +1193,8 @@ public sealed class ImportReviewViewModel : ViewModelBase
             {
                 _errorReporter.Report(exception, "Uploading the reviewed mods");
             }
+
+            EndReviewOfGameFiles(api, rootPath);
         }
     }
 

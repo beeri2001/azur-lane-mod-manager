@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.DesktopApp.ModExport;
 using AzurLaneModManager.DesktopApp.ModUpload;
@@ -9,7 +10,8 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 
 /// <summary>
 /// The progress window's texts for the jobs of the desktop app's features: the upload of reviewed mods and the export of mods, each with how many mods are done and
-///  which one it works on, the save of an edited mod, with how many files are sent and which one, and deleting several mods, with how many are done.
+///  which one it works on, the save of an edited mod and the download of the files from Android, each with how many files are done and which one, and deleting
+///  several mods, with how many are done.
 /// </summary>
 public sealed class DesktopProgressTexts : IProgressTexts
 {
@@ -18,7 +20,15 @@ public sealed class DesktopProgressTexts : IProgressTexts
         [ModUploadProgressKind.Upload] = DisplayableText.Progress.UploadingMods,
         [ModEditProgressKind.Save] = DisplayableText.Progress.SavingMod,
         [ModEditProgressKind.Delete] = DisplayableText.Progress.DeletingMods,
-        [ModExportProgressKind.Export] = DisplayableText.Progress.ExportingMods
+        [ModExportProgressKind.Export] = DisplayableText.Progress.ExportingMods,
+        [GameFileImportProgressKind.Download] = DisplayableText.Progress.DownloadingGameFiles
+    };
+
+    // The jobs whose steps are files, not mods.
+    private static readonly IReadOnlySet<Enum> FileJobKinds = new HashSet<Enum>
+    {
+        ModEditProgressKind.Save,
+        GameFileImportProgressKind.Download
     };
 
     private readonly ModUploadService _modUploadService;
@@ -38,7 +48,7 @@ public sealed class DesktopProgressTexts : IProgressTexts
         if (operation.TotalCount == 0)
             return null;
 
-        return Equals(operation.Kind, ModEditProgressKind.Save)
+        return FileJobKinds.Contains(operation.Kind)
             ? DisplayableText.Progress.FileCount(operation.DoneCount, operation.TotalCount)
             : DisplayableText.Progress.ModCount(operation.DoneCount, operation.TotalCount);
     }
@@ -46,7 +56,7 @@ public sealed class DesktopProgressTexts : IProgressTexts
     /// <summary>
     /// The detail line for <paramref name="operation"/>'s current step, naming the mod or the file it works on, or null when there is nothing to name.
     /// The upload's steps carry the id the upload gave each mod, by which it knows the mod's name, and the export's the mod's own id; a save's steps carry the game
-    ///  path of the file they send, or none for the preview.
+    ///  path of the file they send, or none for the preview, and the download's the game path of the file it downloads.
     /// Tagging or deleting several mods shows only the count.
     /// </summary>
     public string? DescribeDetail(ProgressSnapshot operation)
@@ -57,6 +67,9 @@ public sealed class DesktopProgressTexts : IProgressTexts
 
         if (Equals(operation.Kind, ModEditProgressKind.Save))
             return step.FilePath is null ? DisplayableText.Progress.UploadingPreview : DisplayableText.Progress.UploadingFile(step.FilePath);
+
+        if (Equals(operation.Kind, GameFileImportProgressKind.Download))
+            return step.FilePath is null ? null : DisplayableText.Progress.DownloadingFile(step.FilePath);
 
         if (step.ModId is not Guid modId)
             return null;

@@ -6,7 +6,8 @@ namespace AzurLaneModManager.Api.Storage;
 /// Where the Api keeps its databases, its mod library and the latest release, read from the "Storage" configuration section (<see cref="AppStorageSettings"/>).
 /// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\Api\Data), and the database file ("DatabasePath"), the mod
 ///  library ("ModLibraryDirectory"), the ship catalog's database file ("ShipDatabasePath"), the character catalog's ("CharacterDatabasePath") and the directory of
-///  the latest release ("UpdatesDirectory") each default to a place inside it but can be moved anywhere.
+///  the latest release ("UpdatesDirectory") and of the files the phone sent to import ("GameFileImportDirectory") each default to a place inside it but can be moved
+///  anywhere.
 /// The mod library holds one directory per mod, with the mod's files and its preview image in it.
 /// </summary>
 public sealed class StorageLocations
@@ -21,6 +22,8 @@ public sealed class StorageLocations
     private const string CharacterDatabaseFileName = "characters.db";
     private const string UpdatesDirectoryKey = "UpdatesDirectory";
     private const string UpdatesDirectoryName = "Updates";
+    private const string GameFileImportDirectoryKey = "GameFileImportDirectory";
+    private const string GameFileImportDirectoryName = "GameFileImport";
 
     /// <summary>
     /// The SQLite file holding the catalog.
@@ -47,13 +50,19 @@ public sealed class StorageLocations
     /// </summary>
     public string UpdatesDirectory { get; }
 
-    public StorageLocations(string databasePath, string modLibraryDirectory, string shipDatabasePath, string characterDatabasePath, string updatesDirectory)
+    /// <summary>
+    /// The directory with the game files the phone sent to import, at their game paths, until the desktop app has imported them (the pending import).
+    /// </summary>
+    public string GameFileImportDirectory { get; }
+
+    public StorageLocations(string databasePath, string modLibraryDirectory, string shipDatabasePath, string characterDatabasePath, string updatesDirectory, string gameFileImportDirectory)
     {
         DatabasePath = databasePath;
         ModLibraryDirectory = modLibraryDirectory;
         ShipDatabasePath = shipDatabasePath;
         CharacterDatabasePath = characterDatabasePath;
         UpdatesDirectory = updatesDirectory;
+        GameFileImportDirectory = gameFileImportDirectory;
     }
 
     /// <summary>
@@ -66,6 +75,7 @@ public sealed class StorageLocations
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(ShipDatabasePath))!);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(CharacterDatabasePath))!);
         Directory.CreateDirectory(UpdatesDirectory);
+        Directory.CreateDirectory(GameFileImportDirectory);
     }
 
     /// <summary>
@@ -85,7 +95,8 @@ public sealed class StorageLocations
                 settings.GetPath(ModLibraryDirectoryKey, ModLibraryDirectoryName),
                 settings.GetPath(ShipDatabasePathKey, ShipDatabaseFileName),
                 settings.GetPath(CharacterDatabasePathKey, CharacterDatabaseFileName),
-                settings.GetPath(UpdatesDirectoryKey, UpdatesDirectoryName));
+                settings.GetPath(UpdatesDirectoryKey, UpdatesDirectoryName),
+                settings.GetPath(GameFileImportDirectoryKey, GameFileImportDirectoryName));
         }
     }
 }

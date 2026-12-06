@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\MobileApp\AzurLaneModManager.MobileApp.ModInstall\AzurLaneModManager.MobileApp.ModInstall.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.Tests.Support\AzurLaneModManager.MobileApp.Tests.Support.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
   </ItemGroup>
 

@@ -32,10 +32,5 @@ public static partial class DisplayableText
         /// <param name="modCount">All mods in the library.</param>
         public static string MatchCount(int matchCount, int modCount) =>
             $"{matchCount} of {modCount} mods";
-
-        /// <param name="modName">The mod the user wants to install.</param>
-        /// <param name="conflictNames">The installed mods in the way (<see cref="Common.QuotedNames"/>).</param>
-        public static string ConflictProblem(string modName, string conflictNames) =>
-            $"'{modName}' replaces the same game files as {conflictNames}.";
     }
 }

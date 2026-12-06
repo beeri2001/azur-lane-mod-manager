@@ -16,7 +16,7 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261116150333_AddIsDeletedOnModServer";
+    public override string LastMigrationId => "20261130175540_AddSentGameFiles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -163,6 +163,26 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("ModId");
 
                 b.ToTable("ModInstallStates");
+            });
+
+        modelBuilder.Entity("AzurLaneModManager.Mods.Install.SentGameFile", b =>
+            {
+                b.Property<string>("TargetPath")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ContentHash")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("ContentLength")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("LastWriteTimeUtc")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("TargetPath");
+
+                b.ToTable("SentGameFiles");
             });
 
         modelBuilder.Entity("AzurLaneModManager.Mods.ModMetadata", b =>

@@ -33,6 +33,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private ModListItem? _item;
     private string? _problem;
     private IReadOnlyList<Mod> _conflicts = [];
+    private bool _isInTheWay;
     private string _summary = string.Empty;
     private string _description = string.Empty;
     private bool _hasDescription;
@@ -128,12 +129,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether the page offers to replace the installed mods that are in the way.
+    /// Whether the page offers to replace what is in the way: the installed mods that replace the same game files, the modded game files no library mod has, or both.
     /// While it does, the plain install button is left out: installing needs that answer first.
     /// </summary>
-    public bool CanReplace => _conflicts.Count > 0;
+    public bool CanReplace => _isInTheWay;
 
-    public bool IsInstallButtonVisible => _conflicts.Count == 0;
+    public bool IsInstallButtonVisible => !_isInTheWay;
 
     /// <summary>
     /// "Uninstall" for an installed mod and for one the mod server no longer has, "Update" for one that changed since it was installed, "Install" for every other state.
@@ -259,7 +260,13 @@ public sealed class ModDetailsViewModel : ViewModelBase
     {
         Problem = problem?.Text;
         _conflicts = problem is null ? [] : problem.Conflicts;
-        ReplaceText = _conflicts.Count == 0 ? string.Empty : DisplayableText.ModDetails.ReplaceAndInstall(DisplayableText.Common.QuotedNames(_conflicts.Select(conflict => conflict.Name)));
+        _isInTheWay = problem is not null && problem.IsInTheWay;
+        ReplaceText = (_isInTheWay, _conflicts.Count) switch
+        {
+            (false, _) => string.Empty,
+            (true, 0) => DisplayableText.ModDetails.InstallAnyway,
+            _ => DisplayableText.ModDetails.ReplaceAndInstall(DisplayableText.Common.QuotedNames(_conflicts.Select(conflict => conflict.Name)))
+        };
         OnPropertyChanged(nameof(CanReplace));
         OnPropertyChanged(nameof(IsInstallButtonVisible));
         OnPropertyChanged(nameof(IsUninstallButtonVisible));

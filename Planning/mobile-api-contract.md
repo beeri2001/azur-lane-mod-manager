@@ -51,6 +51,12 @@ This also answers the "does MobileApp cache a local copy" open question from
 Nothing. `MobileApp` never reports install state back - there is no endpoint for it, and none is planned. `DesktopApp`
 never shows "what's installed on the phone" for the same reason: it has no way to know, by design.
 
+The phone sends files only for one thing (2026-11-30): the modded game files no library mod has, when the user sends
+them for import (`PUT /game-file-import/files/{game path}`, see [api.md](api.md), "Pending import of game files"), with
+the game's own layout files of their paintings as reference files for the previews (`PUT
+/game-file-import/references/{game path}`). Before sending, it reads the mod server's free disk space. They are files to
+import, not install state.
+
 ## What DesktopApp needs from Api
 
 Included here since it shares the same catalog rather than a separate surface:
@@ -61,6 +67,10 @@ Included here since it shares the same catalog rather than a separate surface:
 - `PUT /mods/{id}/preview` - upload/replace the preview image.
 
 Nothing here touches install state; `DesktopApp` has no way to install, uninstall, or even see what is installed.
+
+The pending import of game files (2026-11-30): `GET /game-file-import` lists the files the phone sent,
+`GET /game-file-import/files/{game path}` downloads one, and `POST /game-file-import/delete` deletes those the desktop
+app imported or discarded.
 
 ## Sync flow (typical)
 

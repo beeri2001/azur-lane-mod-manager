@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Helpers that more than one of the Android app's test projects needs: the game's files in memory, the launcher and the
+       process check faked, and the mod installer wired up over a catalog per test. Not a test project itself. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\MobileApp\AzurLaneModManager.MobileApp.ModInstall\AzurLaneModManager.MobileApp.ModInstall.csproj" />
+    <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
+    <PackageReference Include="xunit.v3.extensibility.core" Version="4.0.1" />
+  </ItemGroup>
+
+</Project>

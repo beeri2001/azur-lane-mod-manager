@@ -48,7 +48,16 @@ public enum Setting
     /// <summary>
     /// The commit of the release the app started updating to, until its next start has compared itself with it.
     /// </summary>
-    UpdatingToCommit = 40
+    UpdatingToCommit = 40,
+
+    #endregion
+
+    #region The game's files
+
+    /// <summary>
+    /// Set once a scan of the game's files for modded files no library mod has ran to its end, so the scan at the app's first start does not run again.
+    /// </summary>
+    GameFilesScanned = 50
 
     #endregion
 }

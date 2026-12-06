@@ -15,6 +15,7 @@
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModEditing\AzurLaneModManager.DesktopApp.ModEditing.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModExport\AzurLaneModManager.DesktopApp.ModExport.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModUpload\AzurLaneModManager.DesktopApp.ModUpload.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.GameFileImport\AzurLaneModManager.DesktopApp.GameFileImport.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads.Data\AzurLaneModManager.DesktopApp.Uploads.Data.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.0" />

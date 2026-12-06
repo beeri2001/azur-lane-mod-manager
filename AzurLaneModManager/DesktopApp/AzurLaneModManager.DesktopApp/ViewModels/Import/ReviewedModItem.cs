@@ -347,7 +347,6 @@ public sealed class ReviewedModItem : ObservableObject
 
         if (Mod.CheckReasons.Contains(ManualReviewReason.SkinNameAdded))
             reasons.Add(DisplayableText.Import.ProblemSkinNameAdded);
-
         if (Mod.CheckReasons.Contains(ManualReviewReason.CharacterPainting))
             reasons.Add(DisplayableText.Import.ProblemCharacterPainting);
 
