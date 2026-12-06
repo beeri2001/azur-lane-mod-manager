@@ -13,6 +13,13 @@ public sealed class GameFileImportFile
     public string TargetPath { get; set; } = string.Empty;
 
     /// <summary>
+    /// Whether it is a reference file: one of the game's own layout files the phone sends with a modded painting's layers, for the preview of the painting, which is
+    ///  no part of a mod (user, 2026-12-01).
+    /// A reference file and a file can have the same target path.
+    /// </summary>
+    public bool IsReference { get; set; }
+
+    /// <summary>
     /// The file's size in bytes.
     /// </summary>
     public long Length { get; set; }

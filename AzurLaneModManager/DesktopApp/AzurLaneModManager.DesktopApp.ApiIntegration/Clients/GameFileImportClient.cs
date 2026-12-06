@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.GameFileImport;
+using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiContract.Requests.GameFileImport;
 using AzurLaneModManager.ApiSearch.Discovery;
 
@@ -36,14 +37,15 @@ public sealed class GameFileImportClient
     }
 
     /// <summary>
-    /// Download one file of the pending import into <paramref name="destination"/>.
+    /// Download one file or reference file of the pending import into <paramref name="destination"/>.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the request, or the file is gone.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the download was cancelled.</exception>
-    public async Task DownloadFileAsync(DiscoveredApi api, string targetPath, Stream destination, CancellationToken cancellationToken)
+    public async Task DownloadFileAsync(DiscoveredApi api, GameFileImportFile file, Stream destination, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await _sender.SendForDownloadAsync(api, new GetGameFileImportFileRequest(targetPath), cancellationToken);
+        ApiRequest request = file.IsReference ? new GetGameFileImportReferenceRequest(file.TargetPath) : new GetGameFileImportFileRequest(file.TargetPath);
+        using HttpResponseMessage response = await _sender.SendForDownloadAsync(api, request, cancellationToken);
         await using Stream content = await response.Content.ReadAsStreamAsync(cancellationToken);
 
         await content.CopyToAsync(destination, cancellationToken);

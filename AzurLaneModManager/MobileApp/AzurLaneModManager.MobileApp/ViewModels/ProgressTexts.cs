@@ -28,7 +28,7 @@ public sealed class ProgressTexts : IProgressTexts
         [ModSyncProgressKind.Sync] = DisplayableText.Progress.SyncingLibrary,
         [ModInstallProgressKind.Install] = DisplayableText.Progress.InstallingMod,
         [ModInstallProgressKind.Uninstall] = DisplayableText.Progress.UninstallingMod,
-        [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.CheckingInstalledMods,
+        [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.FindingInstalledMods,
         [GameFileImportProgressKind.Scan] = DisplayableText.Progress.ScanningGameFiles,
         [GameFileImportProgressKind.Send] = DisplayableText.Progress.SendingGameFiles
     };

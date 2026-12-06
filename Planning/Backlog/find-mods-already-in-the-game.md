@@ -131,12 +131,19 @@ already covers. A file that is not there yet is no problem.
   library mods, and asks first when one of them is a modded file no library mod has.
 - **What the scan found shows on the home screen**, as a card that says how many files, where and how large, with
   "Send to mod server for import" and "Not now"; and in the settings, by the scan button. Not in the library, which
-  has less room.
+  has less room. While it sends, the card shows how many files are sent in place of its buttons.
+- **The sent files can be offered again** from the settings, so the user can send them once more (user, 2026-12-01).
+  Nothing is deleted or sent by that, so it asks nothing first.
+- **The game's own layout files go with modded painting layers** (user, 2026-12-01), as reference files: no part of
+  a mod and never remembered as sent; the desktop app's preview puts the mod's layers together with them, leaving out
+  the layers the mod does not bring (not every layer has to be there: the layout with the most of them is drawn).
+  The game's unchanged layers are not sent.
 - **Sending is file by file, each staged:** when the connection drops, only the files not sent yet are left, as the
   phone remembers what it sent. The mod server keeps a pending import until the desktop app reviews it or the user
   discards it, with no time limit.
 - **The desktop app downloads the pending files** into its data directory and imports that directory as usual. The
-  mod server deletes the pending import once the review's upload is done or the review is cancelled.
+  mod server deletes the pending import once the review's upload is done. Cancelling the review keeps the files
+  waiting, to be imported later (user, 2026-12-01); only Discard deletes them without an import.
 - **All of it is built before the repository goes public**, sending included.
 
 ## Tried on MuMu (2026-11-30, read-only, as the shell user, the user Shizuku runs as on a phone)

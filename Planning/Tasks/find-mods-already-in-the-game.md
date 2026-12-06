@@ -66,8 +66,9 @@ The design's decisions are settled (see the backlog item). The technical decisio
   first failure that is not about one file: the mod server or the game's files cannot be reached. There is no
   cancel button. When the app closes, the files not sent yet are offered again at the next scan.
 - **Before sending, the phone checks the mod server's free space** (`GET` disk space, as the desktop app does before an
-  upload) with the same rule: the files must fit, with 500 MB kept free. `DiskSpaceRules` moves from
-  `DesktopApp.ApiIntegration` to a shared project for this, in its own commit.
+  upload) with the same rule: the files must fit, with 500 MB kept free. The rule moves from
+  `DiskSpaceRules` in `DesktopApp.ApiIntegration` into `UploadSpaceRule` in `ApiContract`, in its own commit;
+  `DiskSpaceRules` keeps the desktop's almost-full setting and uses it.
 - **One scan or send at a time:** a gate in the phone's `GameFileImportService`, with a `TryEnter`-style primitive
   (CLAUDE.md, "Only one at a time").
 - **The first-start scan** runs once on its own, the first time the game's files can be reached: Azur Lane is
@@ -90,8 +91,9 @@ The design's decisions are settled (see the backlog item). The technical decisio
   `StorageLocations` entry), with the files at their game paths. Each file is written under a name of its own first,
   like the mod server's. Then it opens the review through `ImportViewModel.ImportAsync([directory])`. The download
   reports one progress step per file.
-- **The mod server's pending files are deleted when the review ends:** when it is cancelled, or when its upload ends
-  (in `ImportReviewViewModel.StartUpload`'s background task, after `ModUploadService.UploadAsync` returns). The review
+- **The mod server's pending files are deleted when the review's upload ends** (in `ImportReviewViewModel.StartUpload`'s
+  background task, after `ModUploadService.UploadAsync` returns). A cancelled review keeps them waiting, to be imported
+  later, and only deletes the copy on the PC (`CancelReviewAsync`; user, 2026-12-01: cancelling is not discarding). The review
   tells the desktop's `GameFileImportService`, with the directory it imported. That service acts only for its own
   download directories.
 - **The desktop's downloaded copy stays as long as something uses it.** A failed upload is uploaded again from the
@@ -101,7 +103,8 @@ The design's decisions are settled (see the backlog item). The technical decisio
 - **The install check** is a new `ModInstaller.FindUnknownModdedFilesAsync(mod)`. It looks at the mod's game paths
   that no mod which may have game files holds, and returns those that are there and are not the game's own. A path
   with no file is no problem. `InstallAsync` checks again once it holds the gates, as it does for the conflicts, and
-  throws `ModOverwritesUnknownFilesException` unless the caller allowed it. On the phone, `ModInstallActions` shows it
+  throws `ModConflictException` with the files in its `UnknownModdedFiles` unless the caller allowed it (one exception,
+  so an install with both asks once, see below). On the phone, `ModInstallActions` shows it
   as a problem in the row with an action to install anyway, like an overlap.
 - **An install with an overlap and an unknown modded file asks once** (user, 2026-11-30). It happens when a mod has
   several files: one where an installed library mod has its file, another where the game has a modded file no library
@@ -120,13 +123,14 @@ The design's decisions are settled (see the backlog item). The technical decisio
 - **The desktop app shows the waiting files on the home page's "Import mods" tile** (user, 2026-11-30): the tile
   takes another colour, and its hint says that files from Android can be imported. It opens the import as always.
   The import's start page shows the waiting files, how many and how large, with "Import" and "Discard". Discard
-  deletes the pending import on the mod server. The tile follows the mod server's list when the mod server is found,
-  when the home page or the import's start shows, and after a review ends.
+  asks first, as deleting a mod does, then deletes the pending import on the mod server (user, 2026-11-30). The tile
+  follows the mod server's list when the mod server is found, when the home page or the import's start shows, when
+  the window becomes active (user, 2026-11-30), and after a review ends.
 - **The scan's result is kept in memory only** (user, 2026-11-30). After a restart, the settings row shows only the
   scan button until the next scan.
-- **Texts:** every new text follows [../writing-rules.md](../writing-rules.md). The home card's text names the files
-  by their game directory with a fixed lookup ("paintings", "painting faces", "dock icons", ...) and counts the rest
-  as other files.
+- **Texts:** every new text follows [../writing-rules.md](../writing-rules.md). The home card's text gives only how many files
+  were found and their size, without their kinds: "Found 212 modded files not known by mods in the library (1.4 GB)."
+  (user, 2026-12-06).
 
 ## Steps
 
@@ -143,7 +147,7 @@ Tests are written first in each step, then frozen.
 3. **The install check** (ModInstall, MobileApp): `FindUnknownModdedFilesAsync`, the check in `InstallAsync`, the
    exception, and the problem in the row. Tests: a file of another size, an unlisted file, the game's own file, a path
    with no file, a path an installed mod holds, the check after the gates.
-4. **`DiskSpaceRules` moves to a shared project.** No behaviour change.
+4. **The upload space rule moves to `ApiContract`** (`UploadSpaceRule`; `DiskSpaceRules` uses it). No behaviour change.
 5. **The mod server's pending import** (Api, ApiContract): storage, service, endpoints. Tests in `Api.Tests`: store,
    replace, list without partial files, download, delete only the unchanged files, a path that climbs out, a
    dropped upload leaves no file.
@@ -156,6 +160,81 @@ Tests are written first in each step, then frozen.
    of the downloaded copies, the "Import mods" tile and the import's start page. Tests for the client and the
    service.
 9. **Docs** (see "Docs").
+
+### Follow-ups from the user's test (2026-11-30 and 2026-12-01)
+
+Done:
+
+- The desktop's import tile and waiting files are read again when the home page shows and when the window becomes
+  active (`DesktopSectionShown`, `AppWindowActivated`); Discard asks first.
+- The importer: a directory named `AssetBundles` is a dump also with one skin (`MergedDumpRecognizer`); a skin with a
+  bundle outside `painting` is no stray file (`BundleGrouper.FindFilesOfOtherSkins`), so modded game files are split
+  into a mod per skin. Checked on the 3,485 files from MuMu (545 mods) and on the user's mod library (one directory
+  changes).
+- Cancelling the review keeps the files waiting on the mod server (`GameFileImportService.CancelReviewAsync`).
+- The texts were reviewed by a separate agent against the writing rules.
+- Points 0 to 4 below (2026-12-01): the character layer first in the previews; "Offer sent files again" in the
+  settings (`GameFileImportService.TryOfferSentFilesAgainAsync`, `SentGameFileStore.ClearAsync`/`CountAsync`); the
+  card's "Sending 120 of 3433 files…" in place of its buttons; the settings' details of the game files wrap; the
+  texts ("Finding installed mods"; the desktop's "Downloading game files", counted in files, naming each file),
+  reviewed by the text agent.
+- Point 5 below (2026-12-01), the reference layout files: the scan's `ReferenceFiles`, the sender's references with a
+  painting's first sent layer, the mod server's `References` directory and routes, the desktop's download beside the
+  imported directory, and the preview drawn from a reference layout (`UnityPaintingReader.ReadPresentLayers` and
+  `CountPresentLayers`, `BundlePreviewSource.ReferencePainting`), and a mod's own layout drawn the same way when a
+  layer is missing (`BundlePreviewSource.PresentLayers`). No new user-facing text.
+
+Still to build, in this order, each with its tests first:
+
+0. **The preview of a painting without its layout file** (importer, `BundlePreviewCreator`): modded game files bring a
+   painting's layers but not its layout file, which stays the game's own, so the preview shows one layer. It takes a
+   character layer (`_rw`) first, the plain one before its `_n` and `_hx` variants; then, as now, the largest layer
+   that is no known background; then any layer. A skin with a `_rw` layer holds what goes around or behind the
+   character in its plain `_tex` (checked on the modded files from MuMu, 2026-12-01: Unryuu's plain layer is the
+   background, larger than her character layer, and was shown alone). The layout file is in no data the suite has
+   (only in the game's files), so the layers cannot be put together.
+1. **Offer sent files again** (phone): a row in the settings' "Game files" section, below the scan button, with a hint
+   saying how many files were sent. It clears the list of sent files (`SentGameFileStore`) and works out the card's
+   offer again from the last scan (`GameFileImportService`), without a new scan; without a scan since the start, the
+   next scan offers them. No question first: nothing is deleted or sent. Disabled while a scan or a send runs, and
+   when nothing was sent.
+2. **The card while sending** (phone): "Send to mod server" and "Not now" give way to "Sending 120 of 3433 files…",
+   from the send's progress, until the send ends; the card then shows the send's result as now.
+3. **The settings' "Game files" sublabel** (phone) wraps over several lines instead of being cut off.
+4. **Texts:** the phone's progress text "Checking installed mods" becomes "Finding installed mods"; the desktop's
+   download gets a progress title of its own (`DesktopProgressTexts`, for `GameFileImportProgressKind.Download`)
+   instead of the default "Working", counts files instead of mods, and names the file it downloads. All new texts go
+   to the text agent.
+5. **The game's layout files as reference files** (user, 2026-12-01, after 0 to 4; planned with the user the same day):
+   - **Which files:** for each modded painting layer (`painting/<name>_tex`), the game's own layout files of its base
+     name (`<key>`, `<key>_n`, `<key>_hx`, `<key>_n_hx`, about 7 KB each, checked on MuMu): the files of
+     `painting/` without the layer ending whose base name is the layer's, which the hash lists name with their size.
+     A modded layout file is one of the modded files already, and no reference. The scan collects them from the
+     listing it reads anyway (`GameFileScanResult`, a list of its own). Only layout files: the game's unchanged layers
+     are not sent.
+   - **Sending (phone):** a skin's references are sent with its first new layer, in that file's progress step, so the
+     card counts the modded files only. Each is marked as a reference, never remembered as sent, and one that fails
+     counts for nothing (that mod's preview falls back). The check for room counts them.
+   - **Mod server:** the files are kept in the pending import directory's `Files` directory and the references
+     in its `References` directory (user, 2026-12-01: the earlier test that pinned the files at the directory's root was
+     outdated; files waiting from before are no longer listed, and are sent again after "Offer sent files again");
+     references have a route of their own (`/game-file-import/references/…`); the list marks each entry
+     (`GameFileImportFile.IsReference`); deleting and discarding take references as files.
+   - **Desktop:** references are downloaded into `<download>/References/AssetBundles/…`, beside the `AssetBundles`
+     directory that is imported, so they are never part of a mod. The count of waiting files and the import leave them
+     out; they are deleted from the mod server with the files (at the end of the review's upload, and by Discard). The
+     review passes the download's reference directory (`GameFileImportService`) to the preview.
+   - **Preview** (`BundlePreviewCreator`, user: not every layer has to be there): a layout is drawn with the layers the
+     mod brings, a missing layer left out. A mod's own layout file comes first: drawn whole when the mod brings all its
+     layers, else the one with the most of its layers in the mod, drawn without the others (user, 2026-12-01: point
+     0's tests that expected a single layer for it were outdated, and now leave the layout out); else, among the reference layouts of
+     its layers' base name, the one with the most of its layers in the mod (the reader lists a layout's layer bundles
+     without decoding a picture), the plain one before its variants on a tie; a layout with none of them is no
+     candidate. Without one, the fallback stays (the character layer first, then the largest).
+6. **Check** on MuMu and the desktop app with the real modded files, then the commits.
+
+Later, apart from this task: time a send of a few hundred files one by one against two or four at once, and send in
+parallel only when it is clearly faster.
 
 ## Out of scope
 

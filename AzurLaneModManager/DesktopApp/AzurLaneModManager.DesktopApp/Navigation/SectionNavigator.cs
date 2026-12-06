@@ -2,6 +2,7 @@ using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Pages.Home;
 using AzurLaneModManager.DesktopApp.Pages.Import;
 using AzurLaneModManager.DesktopApp.Pages.Library;
+using AzurLaneModManager.Events;
 
 namespace AzurLaneModManager.DesktopApp.Navigation;
 
@@ -13,6 +14,7 @@ namespace AzurLaneModManager.DesktopApp.Navigation;
 public sealed class SectionNavigator
 {
     private readonly IServiceProvider _services;
+    private readonly IEventBus _eventBus;
     private readonly Dictionary<DesktopSection, NavigationPage> _sectionPages = [];
     private FlyoutPage? _shellPage;
 
@@ -23,9 +25,10 @@ public sealed class SectionNavigator
     /// </summary>
     public event EventHandler? CurrentSectionChanged;
 
-    public SectionNavigator(IServiceProvider services)
+    public SectionNavigator(IServiceProvider services, IEventBus eventBus)
     {
         _services = services;
+        _eventBus = eventBus;
     }
 
     /// <summary>
@@ -75,6 +78,7 @@ public sealed class SectionNavigator
         CurrentSection = section;
         shellPage.Detail = GetSectionPage(section);
         CurrentSectionChanged?.Invoke(this, EventArgs.Empty);
+        _eventBus.Publish(new DesktopSectionShown(section));
     }
 
     private NavigationPage GetSectionPage(DesktopSection section)

@@ -24,7 +24,7 @@ public sealed class DiskSpaceRules
     private const long Gigabyte = 1024L * 1024 * 1024;
 
     private readonly ISettingsStore _settingsStore;
-    private readonly UploadSpaceRule _uploadSpaceRule = new UploadSpaceRule();
+    private readonly UploadSpaceRule _uploadSpaceRule;
 
     /// <summary>
     /// Below how many gigabytes free the disk is almost full; 0 means it never is.
@@ -40,9 +40,10 @@ public sealed class DiskSpaceRules
         }
     }
 
-    public DiskSpaceRules(ISettingsStore settingsStore)
+    public DiskSpaceRules(ISettingsStore settingsStore, UploadSpaceRule uploadSpaceRule)
     {
         _settingsStore = settingsStore;
+        _uploadSpaceRule = uploadSpaceRule;
     }
 
     /// <summary>

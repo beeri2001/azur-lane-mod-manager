@@ -20,14 +20,15 @@ public static partial class DisplayableText
         public const string SyncingLibrary = "Syncing library";
         public const string InstallingMod = "Installing mod";
         public const string UninstallingMod = "Uninstalling mod";
-        public const string CheckingInstalledMods = "Checking installed mods";
+        public const string FindingInstalledMods = "Finding installed mods";
         public const string ScanningGameFiles = "Scanning game files";
-        public const string SendingGameFiles = "Sending files to the mod server";
-        public const string ListingGameFiles = "Listing the game's files";
+        public const string SendingGameFiles = "Sending game files";
+        public const string ListingGameFiles = "Listing game files";
         public const string UploadingMods = "Uploading mods";
         public const string SavingMod = "Saving mod";
         public const string DeletingMods = "Deleting mods";
         public const string ExportingMods = "Exporting mods";
+        public const string DownloadingGameFiles = "Downloading game files";
 
         /// <param name="modName">The mod being installed.</param>
         public static string Installing(string modName) =>
@@ -54,6 +55,10 @@ public static partial class DisplayableText
             $"Uploading {filePath}";
 
         public const string UploadingPreview = "Uploading preview";
+
+        /// <param name="filePath">The game file the phone sent, downloaded from the mod server, for example "AssetBundles/painting/belfast_tex".</param>
+        public static string DownloadingFile(string filePath) =>
+            $"Downloading {filePath}";
 
         /// <param name="modName">The mod whose files and preview are written into the export's directory.</param>
         public static string Exporting(string modName) =>

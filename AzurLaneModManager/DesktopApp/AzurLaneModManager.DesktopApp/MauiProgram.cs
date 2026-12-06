@@ -1,4 +1,5 @@
 using AzurLaneModManager.ApiContract;
+using AzurLaneModManager.ApiContract.LibraryStorage;
 using AzurLaneModManager.ApiSearch;
 using AzurLaneModManager.ApiSearch.Addresses;
 using AzurLaneModManager.ApiSearch.Connection;
@@ -172,6 +173,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<LibraryStorageClient>();
         builder.Services.AddSingleton<GameFileImportClient>();
         builder.Services.AddSingleton<FetchableResourceClient>();
+        builder.Services.AddSingleton<UploadSpaceRule>();
         builder.Services.AddSingleton<DiskSpaceRules>();
         builder.Services.AddSingleton<UploadSizeReader>();
         builder.Services.AddSingleton<ModServerStorage>();

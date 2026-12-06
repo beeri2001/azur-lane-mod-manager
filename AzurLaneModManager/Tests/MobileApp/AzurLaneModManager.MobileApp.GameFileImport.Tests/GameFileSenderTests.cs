@@ -12,8 +12,14 @@ public sealed class GameFileSenderTests
 {
     private const string FirstPath = "AssetBundles/painting/first";
     private const string SecondPath = "AssetBundles/painting/second";
+    private const string RwLayerPath = "AssetBundles/painting/test_ship_rw_tex";
+    private const string PlainLayerPath = "AssetBundles/painting/test_ship_tex";
+    private const string LayoutPath = "AssetBundles/painting/test_ship";
+    private const string LayoutWithoutBackgroundPath = "AssetBundles/painting/test_ship_n";
+    private const string OtherLayoutPath = "AssetBundles/painting/other_ship";
     private static readonly byte[] FirstContent = [1, 1, 1];
     private static readonly byte[] SecondContent = [2, 2, 2, 2];
+    private static readonly byte[] LayoutContent = [7, 7];
     private static readonly DateTimeOffset WrittenAt = new DateTimeOffset(2026, 11, 30, 18, 0, 0, TimeSpan.Zero);
 
     [Fact]
@@ -128,6 +134,82 @@ public sealed class GameFileSenderTests
         GameFileSendResult result = await fixture.Sender.SendAsync(GameFileImportFixture.Api, files, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, result.SentPaths.Count);
+    }
+
+    // The game's own layout files of a modded painting go with its first layer, marked as reference files: no part of a mod, and never remembered as sent
+    //  (user, 2026-12-01).
+    [Fact]
+    public async Task SendsThePaintingsReferenceFilesWithItsFirstLayerWithoutRememberingThem()
+    {
+        await using GameFileImportFixture fixture = new GameFileImportFixture();
+        (IReadOnlyList<UnknownGameFile> layers, IReadOnlyList<ReferenceGameFile> references) = PutLayersAndReferencesInGame(fixture);
+        List<string> arrivals = [];
+        fixture.ModServer.FileArriving = arrivals.Add;
+        fixture.ModServer.ReferenceArriving = path => arrivals.Add($"reference {path}");
+
+        GameFileSendResult result = await fixture.Sender.SendAsync(GameFileImportFixture.Api, layers, references, TestContext.Current.CancellationToken);
+
+        Assert.Equal(GameFileSendOutcome.Sent, result.Outcome);
+        Assert.Equal([RwLayerPath, PlainLayerPath], result.SentPaths);
+        Assert.Equal(0, result.FailedCount);
+        Assert.Equal([RwLayerPath, $"reference {LayoutPath}", $"reference {LayoutWithoutBackgroundPath}", PlainLayerPath], arrivals);
+        Assert.Equal(LayoutContent, fixture.ModServer.References[LayoutPath]);
+        Assert.False(fixture.ModServer.Files.ContainsKey(LayoutPath));
+        IReadOnlyList<SentGameFile> sent = await fixture.Installer.SentGameFileStore.GetSentFilesAsync(TestContext.Current.CancellationToken);
+        Assert.Equal([RwLayerPath, PlainLayerPath], sent.Select(file => file.TargetPath).Order(StringComparer.Ordinal));
+    }
+
+    // That painting's preview then shows a layer alone, as without the reference.
+    [Fact]
+    public async Task AReferenceFileThatFailsCountsForNothing()
+    {
+        await using GameFileImportFixture fixture = new GameFileImportFixture();
+        (IReadOnlyList<UnknownGameFile> layers, IReadOnlyList<ReferenceGameFile> references) = PutLayersAndReferencesInGame(fixture);
+        fixture.ModServer.Refuse(LayoutPath);
+
+        GameFileSendResult result = await fixture.Sender.SendAsync(GameFileImportFixture.Api, layers, references, TestContext.Current.CancellationToken);
+
+        Assert.Equal(GameFileSendOutcome.Sent, result.Outcome);
+        Assert.Equal(2, result.SentPaths.Count);
+        Assert.Equal(0, result.FailedCount);
+        Assert.Equal([LayoutWithoutBackgroundPath], fixture.ModServer.References.Keys);
+    }
+
+    [Fact]
+    public async Task TheReferenceFilesOfAPaintingWhoseLayersWereNotSentAreNotSent()
+    {
+        await using GameFileImportFixture fixture = new GameFileImportFixture();
+        (IReadOnlyList<UnknownGameFile> layers, IReadOnlyList<ReferenceGameFile> references) = PutLayersAndReferencesInGame(fixture);
+        fixture.ModServer.Refuse(RwLayerPath);
+        fixture.ModServer.Refuse(PlainLayerPath);
+
+        GameFileSendResult result = await fixture.Sender.SendAsync(GameFileImportFixture.Api, layers, references, TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, result.FailedCount);
+        Assert.Empty(fixture.ModServer.References);
+    }
+
+    private static (IReadOnlyList<UnknownGameFile> Layers, IReadOnlyList<ReferenceGameFile> References) PutLayersAndReferencesInGame(GameFileImportFixture fixture)
+    {
+        fixture.PutInGame(RwLayerPath, FirstContent, WrittenAt);
+        fixture.PutInGame(PlainLayerPath, SecondContent, WrittenAt);
+        fixture.PutInGame(LayoutPath, LayoutContent);
+        fixture.PutInGame(LayoutWithoutBackgroundPath, LayoutContent);
+        fixture.PutInGame(OtherLayoutPath, LayoutContent);
+
+        IReadOnlyList<UnknownGameFile> layers =
+        [
+            new UnknownGameFile(RwLayerPath, FirstContent.Length, WrittenAt, UnknownGameFileReason.OtherSize),
+            new UnknownGameFile(PlainLayerPath, SecondContent.Length, WrittenAt, UnknownGameFileReason.OtherSize)
+        ];
+        IReadOnlyList<ReferenceGameFile> references =
+        [
+            new ReferenceGameFile(LayoutPath, LayoutContent.Length),
+            new ReferenceGameFile(LayoutWithoutBackgroundPath, LayoutContent.Length),
+            new ReferenceGameFile(OtherLayoutPath, LayoutContent.Length)
+        ];
+
+        return (layers, references);
     }
 
     private static IReadOnlyList<UnknownGameFile> PutFilesInGame(GameFileImportFixture fixture)

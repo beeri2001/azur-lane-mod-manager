@@ -30,7 +30,7 @@ public sealed class GameFileImportTests
         Assert.Equal(PaintingPath, receipt.TargetPath);
         Assert.Equal(PaintingContent.Length, receipt.Length);
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(PaintingContent)), receipt.ContentHash);
-        string storedPath = Path.Combine(host.Services.GetRequiredService<StorageLocations>().GameFileImportDirectory, "AssetBundles", "painting", "test_1");
+        string storedPath = Path.Combine(host.Services.GetRequiredService<StorageLocations>().GameFileImportDirectory, "Files", "AssetBundles", "painting", "test_1");
         Assert.Equal(PaintingContent, await File.ReadAllBytesAsync(storedPath, TestContext.Current.CancellationToken));
     }
 
@@ -140,6 +140,125 @@ public sealed class GameFileImportTests
         GameFileImportFile left = Assert.Single(await ListAsync(host));
         Assert.Equal(FacePath, left.TargetPath);
         Assert.Equal(6, left.Length);
+    }
+
+    // The game's own layout of a modded painting, which the phone sends with its layers for the preview, and which is no part of a mod (user, 2026-12-01).
+    [Fact]
+    public async Task KeepsAReferenceFileApartFromTheFileAtTheSamePath()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        await SendAsync(host, PaintingPath, PaintingContent);
+
+        GameFileImportReceipt receipt = await SendReferenceAsync(host, PaintingPath, FaceContent);
+
+        Assert.Equal(PaintingPath, receipt.TargetPath);
+        Assert.Equal(FaceContent.Length, receipt.Length);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(FaceContent)), receipt.ContentHash);
+        List<GameFileImportFile> files = await ListAsync(host);
+        Assert.Equal([(PaintingPath, false, PaintingContent.Length), (PaintingPath, true, FaceContent.Length)], files.Select(file => (file.TargetPath, file.IsReference, (int)file.Length)).OrderBy(file => file.IsReference));
+        Assert.Equal(PaintingContent, await DownloadAsync(host, PaintingPath));
+        Assert.Equal(FaceContent, await DownloadReferenceAsync(host, PaintingPath));
+    }
+
+    [Fact]
+    public async Task AReferenceFileThatIsNotThereIsNotFound()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        await SendAsync(host, PaintingPath, PaintingContent);
+
+        using HttpResponseMessage response = await host.SendAsync(new GetGameFileImportReferenceRequest(PaintingPath));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    // The files and the reference files are kept in directories of their own inside the import's (user, 2026-12-01), so any path of a file stays a file's.
+    [Fact]
+    public async Task AFilesPathStartingLikeTheReferenceFilesDirectoryIsAFile()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        const string targetPath = "References/AssetBundles/painting/test_1";
+
+        await SendAsync(host, targetPath, PaintingContent);
+
+        GameFileImportFile file = Assert.Single(await ListAsync(host));
+        Assert.Equal((targetPath, false), (file.TargetPath, file.IsReference));
+        Assert.Equal(PaintingContent, await DownloadAsync(host, targetPath));
+    }
+
+    [Fact]
+    public async Task StoresASentReferenceFileInTheReferencesDirectory()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+
+        await SendReferenceAsync(host, PaintingPath, PaintingContent);
+
+        string storedPath = Path.Combine(host.Services.GetRequiredService<StorageLocations>().GameFileImportDirectory, "References", "AssetBundles", "painting", "test_1");
+        Assert.Equal(PaintingContent, await File.ReadAllBytesAsync(storedPath, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task AReferenceFilesPathThatIsNotAPlainRelativePathIsRefused()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+
+        using HttpResponseMessage response = await host.SendAsync(new UploadGameFileImportReferenceRequest("AssetBundles\\..\\..\\outside", new MemoryStream(PaintingContent)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(await ListAsync(host));
+    }
+
+    [Fact]
+    public async Task DeletesTheListedReferenceFilesWithTheFiles()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        await SendAsync(host, PaintingPath, PaintingContent);
+        await SendReferenceAsync(host, PaintingPath, FaceContent);
+        await SendReferenceAsync(host, FacePath, FaceContent);
+        List<GameFileImportFile> files = await ListAsync(host);
+
+        using HttpResponseMessage response = await host.SendAsync(new DeleteGameFileImportFilesRequest(files));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty(await ListAsync(host));
+        string importDirectory = host.Services.GetRequiredService<StorageLocations>().GameFileImportDirectory;
+        Assert.Empty(Directory.EnumerateFileSystemEntries(importDirectory));
+    }
+
+    // Deleting the file at a path leaves the reference file at the same path, which the list did not name.
+    [Fact]
+    public async Task DeletingAFileLeavesTheReferenceFileAtItsPath()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        await SendAsync(host, PaintingPath, PaintingContent);
+        await SendReferenceAsync(host, PaintingPath, FaceContent);
+        List<GameFileImportFile> files = await ListAsync(host);
+
+        await host.SendAsync(new DeleteGameFileImportFilesRequest(files.Where(file => !file.IsReference).ToList()));
+
+        GameFileImportFile left = Assert.Single(await ListAsync(host));
+        Assert.True(left.IsReference);
+    }
+
+    private static async Task<GameFileImportReceipt> SendReferenceAsync(ApiTestHost host, string targetPath, byte[] content)
+    {
+        using HttpResponseMessage response = await host.SendAsync(new UploadGameFileImportReferenceRequest(targetPath, new MemoryStream(content)));
+
+        return await ApiTestHost.ReadJsonAsync<GameFileImportReceipt>(response);
+    }
+
+    private static async Task<byte[]> DownloadReferenceAsync(ApiTestHost host, string targetPath)
+    {
+        using HttpResponseMessage response = await host.SendAsync(new GetGameFileImportReferenceRequest(targetPath));
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
     }
 
     private static async Task<GameFileImportReceipt> SendAsync(ApiTestHost host, string targetPath, byte[] content)

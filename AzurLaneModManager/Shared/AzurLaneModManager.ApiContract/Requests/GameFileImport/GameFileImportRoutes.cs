@@ -19,4 +19,14 @@ public static class GameFileImportRoutes
     /// What a file's path starts with, before its target path.
     /// </summary>
     public const string FilesPrefix = "/game-file-import/files/";
+
+    /// <summary>
+    /// One reference file of the pending import (<see cref="ApiContract.GameFileImport.GameFileImportFile.IsReference"/>), by its target path.
+    /// </summary>
+    public const string Reference = $"{ReferencesPrefix}{{**targetPath}}";
+
+    /// <summary>
+    /// What a reference file's path starts with, before its target path.
+    /// </summary>
+    public const string ReferencesPrefix = "/game-file-import/references/";
 }

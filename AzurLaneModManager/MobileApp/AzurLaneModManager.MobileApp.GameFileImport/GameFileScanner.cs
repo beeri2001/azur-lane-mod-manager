@@ -19,10 +19,13 @@ namespace AzurLaneModManager.MobileApp.GameFileImport;
 ///  and so are empty files.
 /// Which of the files are new (not sent to the mod server before) is told from what the phone remembers it sent: the path, the size and the time it was last written;
 ///  a file whose time changed but not its size is read to compare its hash.
+/// With them it collects the game's own layout files of the modded painting layers, which are sent with those as reference files (user, 2026-12-01): the files of
+///  the painting directory that are no layer, have the base name of a modded layer, and are the game's own by the lists.
 /// </summary>
 public sealed class GameFileScanner
 {
     private static readonly string AssetBundlesPath = $"{AzurLaneGamePaths.GameFilesPath}/{AzurLaneFileConstants.AssetBundlesDirectory}";
+    private static readonly string PaintingPathPrefix = $"{AzurLaneFileConstants.AssetBundlesDirectory}/{AzurLaneFileConstants.BundleDirectories.Painting}/";
 
     private readonly IAzurLaneFileReader _fileReader;
     private readonly GameHashListReader _hashListReader;
@@ -30,8 +33,16 @@ public sealed class GameFileScanner
     private readonly SentGameFileStore _sentGameFileStore;
     private readonly IGameLauncher _gameLauncher;
     private readonly IProgressService _progressService;
+    private readonly BundleNameParser _bundleNameParser;
 
-    public GameFileScanner(IAzurLaneFileReader fileReader, GameHashListReader hashListReader, ModInstaller modInstaller, SentGameFileStore sentGameFileStore, IGameLauncher gameLauncher, IProgressService progressService)
+    public GameFileScanner(
+        IAzurLaneFileReader fileReader,
+        GameHashListReader hashListReader,
+        ModInstaller modInstaller,
+        SentGameFileStore sentGameFileStore,
+        IGameLauncher gameLauncher,
+        IProgressService progressService,
+        BundleNameParser bundleNameParser)
     {
         _fileReader = fileReader;
         _hashListReader = hashListReader;
@@ -39,6 +50,7 @@ public sealed class GameFileScanner
         _sentGameFileStore = sentGameFileStore;
         _gameLauncher = gameLauncher;
         _progressService = progressService;
+        _bundleNameParser = bundleNameParser;
     }
 
     /// <summary>
@@ -106,8 +118,38 @@ public sealed class GameFileScanner
             where newPaths.Contains(file.TargetPath)
             select file;
 
-        return GameFileScanResult.Factory.Scanned(files, newFileQuery.ToList());
+        return GameFileScanResult.Factory.Scanned(files, newFileQuery.ToList(), FindReferenceFiles(entries, files, hashList));
     }
+
+    private List<ReferenceGameFile> FindReferenceFiles(IReadOnlyList<AzurLaneFileEntry> entries, IReadOnlyList<UnknownGameFile> files, GameHashList hashList)
+    {
+        IEnumerable<string> baseNameQuery =
+            from file in files
+            let name = GetPaintingFileName(file.TargetPath)
+            where name is not null
+            where _bundleNameParser.IsLayer(name)
+            select _bundleNameParser.GetBaseName(name);
+
+        HashSet<string> baseNames = baseNameQuery.ToHashSet(StringComparer.Ordinal);
+
+        IEnumerable<ReferenceGameFile> referenceQuery =
+            from entry in entries
+            let targetPath = ToTargetPath(entry.FullPath)
+            let name = GetPaintingFileName(targetPath)
+            where name is not null
+            where !_bundleNameParser.IsLayer(name)
+            where baseNames.Contains(_bundleNameParser.GetBaseName(name))
+            where hashList.IsGameOwnSize(targetPath, entry.Length)
+            select new ReferenceGameFile(targetPath, entry.Length);
+
+        return referenceQuery.ToList();
+    }
+
+    // The file's name when it is right in the painting directory; null for any other file.
+    private static string? GetPaintingFileName(string targetPath) =>
+        targetPath.StartsWith(PaintingPathPrefix, StringComparison.Ordinal) && targetPath.IndexOf('/', PaintingPathPrefix.Length) < 0
+            ? targetPath[PaintingPathPrefix.Length..]
+            : null;
 
     // A file is new unless it was sent with the same size and time; one whose time changed but not its size is read, and is not new when its hash is still the one
     //  that was sent (the record then takes the new time, so the file is not read again).

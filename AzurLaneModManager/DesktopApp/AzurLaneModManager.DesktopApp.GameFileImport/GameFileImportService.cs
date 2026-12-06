@@ -15,15 +15,21 @@ namespace AzurLaneModManager.DesktopApp.GameFileImport;
 /// <summary>
 /// The import from Android on the desktop: the game files the phone sent to the mod server wait there (the pending import), and this app downloads them into a
 ///  directory of its own, one per download, and imports that directory as it imports any other.
-/// When the review of a download ends (cancelled, or its upload ended), the files it holds are deleted from the mod server; a file the phone sent again meanwhile stays.
+/// When the upload of a download's review ended, the files it holds are deleted from the mod server; a file the phone sent again meanwhile stays.
+/// A cancelled review keeps them waiting (user, 2026-12-01).
+/// The reference files the phone sends with them (the game's own layout files of modded paintings, for the previews) are downloaded into the download's References
+///  directory, beside the AssetBundles directory that is imported, so they are never part of a mod (<see cref="FindReferenceDirectory"/>); they are no waiting files,
+///  and are deleted from the mod server with the files.
+/// While a download's review shows or uploads, its files are not offered to import again (<see cref="ImportableFiles"/>).
 /// A downloaded copy is kept as long as a review shows it or a failed upload is uploaded again from it, and deleted after that (checked at start too, so a copy whose
 ///  review never ended goes then).
-/// Publishes <see cref="WaitingGameFilesChanged"/> when what waits on the mod server was read again.
+/// Publishes <see cref="WaitingGameFilesChanged"/> when what waits on the mod server was read again, and when a review starts or ends.
 /// The downloads are made in the directory the constructor is given, one directory each; nothing else may be in it.
 /// </summary>
 public sealed class GameFileImportService
 {
     private const string PartialFileSuffix = ".downloading";
+    private const string ReferencesDirectoryName = "References";
     private const string DownloadDirectoryNameFormat = "yyyyMMdd-HHmmss";
 
     private readonly GameFileImportClient _client;
@@ -32,14 +38,70 @@ public sealed class GameFileImportService
     private readonly IEventBus _eventBus;
     private readonly string _downloadsDirectory;
     private readonly Lock _lock = new();
-    // The downloads whose review may still show, by their directory, with the files as the mod server listed them.
+    // The downloads whose review may still show, by their directory, with the files and reference files as the mod server listed them.
     private readonly Dictionary<string, IReadOnlyList<GameFileImportFile>> _openDownloads = new Dictionary<string, IReadOnlyList<GameFileImportFile>>(StringComparer.OrdinalIgnoreCase);
-    private volatile IReadOnlyList<GameFileImportFile> _waitingFiles = [];
+    // The downloads still being written, by their directory, which no cleanup may delete under them.
+    private readonly HashSet<string> _downloadingDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    // The files and reference files on the mod server, as they were read last.
+    private volatile IReadOnlyList<GameFileImportFile> _listedFiles = [];
 
     /// <summary>
-    /// The files waiting on the mod server, as they were read last; empty before the first read.
+    /// The files waiting on the mod server, as they were read last, without the reference files; empty before the first read.
     /// </summary>
-    public IReadOnlyList<GameFileImportFile> WaitingFiles => _waitingFiles;
+    public IReadOnlyList<GameFileImportFile> WaitingFiles
+    {
+        get
+        {
+            IEnumerable<GameFileImportFile> waitingQuery =
+                from file in _listedFiles
+                where !file.IsReference
+                select file;
+
+            return waitingQuery.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The <see cref="WaitingFiles"/> that are in no review or its upload, which can be imported now; a file the phone sent while a review showed is among them.
+    /// </summary>
+    public IReadOnlyList<GameFileImportFile> ImportableFiles
+    {
+        get
+        {
+            IEnumerable<GameFileImportFile> importableQuery =
+                from file in TakeableFiles
+                where !file.IsReference
+                select file;
+
+            return importableQuery.ToList();
+        }
+    }
+
+    // The files and reference files on the mod server that are in no review or its upload.
+    private IReadOnlyList<GameFileImportFile> TakeableFiles
+    {
+        get
+        {
+            IReadOnlyList<GameFileImportFile> listedFiles = _listedFiles;
+            HashSet<HeldFileKey> heldFiles;
+            lock (_lock)
+            {
+                IEnumerable<HeldFileKey> heldQuery =
+                    from download in _openDownloads.Values
+                    from held in download
+                    select GetHeldFileKey(held);
+
+                heldFiles = heldQuery.ToHashSet();
+            }
+
+            IEnumerable<GameFileImportFile> takeableQuery =
+                from file in listedFiles
+                where !heldFiles.Contains(GetHeldFileKey(file))
+                select file;
+
+            return takeableQuery.ToList();
+        }
+    }
 
     public GameFileImportService(GameFileImportClient client, FailedUploadService failedUploadService, IProgressService progressService, IEventBus eventBus, string downloadsDirectory)
     {
@@ -51,7 +113,7 @@ public sealed class GameFileImportService
     }
 
     /// <summary>
-    /// Read which files wait on <paramref name="api"/>.
+    /// Read which files wait on <paramref name="api"/>; returns them without the reference files (<see cref="WaitingFiles"/>).
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the request (one without this route).</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -59,16 +121,16 @@ public sealed class GameFileImportService
     /// <exception cref="JsonException">The answer was not a list of files.</exception>
     public async Task<IReadOnlyList<GameFileImportFile>> RefreshAsync(DiscoveredApi api, CancellationToken cancellationToken)
     {
-        IReadOnlyList<GameFileImportFile> files = await _client.GetFilesAsync(api, cancellationToken);
-        _waitingFiles = files;
+        _listedFiles = await _client.GetFilesAsync(api, cancellationToken);
         _eventBus.Publish(new WaitingGameFilesChanged());
 
-        return files;
+        return WaitingFiles;
     }
 
     /// <summary>
-    /// Download every file waiting on <paramref name="api"/> into a new directory, at their game paths, one progress step per file.
-    /// Returns the directory to import: the AssetBundles directory in it, where the phone's files are.
+    /// Download every file waiting on <paramref name="api"/> into a new directory, at their game paths, and the reference files into its References directory, one
+    ///  progress step per file.
+    /// Returns the directory to import: the AssetBundles directory in it, where the phone's files are, and nothing else.
     /// A download that fails deletes what it wrote.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused a request, or a file went away meanwhile.</exception>
@@ -79,8 +141,16 @@ public sealed class GameFileImportService
     /// <exception cref="InvalidDataException">A file's path would leave the directory.</exception>
     public async Task<string> DownloadAsync(DiscoveredApi api, CancellationToken cancellationToken)
     {
-        IReadOnlyList<GameFileImportFile> files = await RefreshAsync(api, cancellationToken);
-        string directory = CreateDownloadDirectory();
+        await RefreshAsync(api, cancellationToken);
+        IReadOnlyList<GameFileImportFile> files = TakeableFiles;
+        string directory;
+        lock (_lock)
+        {
+            directory = CreateDownloadDirectory();
+            _downloadingDirectories.Add(directory);
+        }
+
+        string assetBundlesDirectory = Path.Combine(directory, AzurLaneFileConstants.AssetBundlesDirectory);
 
         try
         {
@@ -94,27 +164,61 @@ public sealed class GameFileImportService
             foreach ((GameFileImportFile file, ProgressStep step) in files.Zip(steps))
             {
                 step.Start();
-                await DownloadFileAsync(api, directory, file.TargetPath, cancellationToken);
+                await DownloadFileAsync(api, file.IsReference ? Path.Combine(directory, ReferencesDirectoryName) : directory, file, cancellationToken);
                 step.Finish();
             }
         }
         catch
         {
-            Directory.Delete(directory, recursive: true);
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+            finally
+            {
+                lock (_lock)
+                    _downloadingDirectories.Remove(directory);
+            }
 
             throw;
         }
 
         lock (_lock)
+        {
+            _downloadingDirectories.Remove(directory);
             _openDownloads[directory] = files;
+        }
 
-        string assetBundlesDirectory = Path.Combine(directory, AzurLaneFileConstants.AssetBundlesDirectory);
+        _eventBus.Publish(new WaitingGameFilesChanged());
 
-        return Directory.Exists(assetBundlesDirectory) ? assetBundlesDirectory : directory;
+        // A download of reference files alone still gives an AssetBundles directory, so the references are never imported.
+        Directory.CreateDirectory(assetBundlesDirectory);
+
+        return assetBundlesDirectory;
     }
 
     /// <summary>
-    /// The review of <paramref name="importedPath"/> ended: it was cancelled, or its upload ended.
+    /// The directory of the reference files downloaded with the download that holds <paramref name="importedPath"/>, while its review may show: the game files' root
+    ///  of the reference files, with their AssetBundles directory.
+    /// Null when no download of this service holds the path, or it has no reference files.
+    /// </summary>
+    public string? FindReferenceDirectory(string importedPath)
+    {
+        string fullPath = Path.GetFullPath(importedPath);
+        string? directory;
+        lock (_lock)
+            directory = _openDownloads.Keys.FirstOrDefault(candidate => IsInside(fullPath, candidate));
+
+        if (directory is null)
+            return null;
+
+        string referenceDirectory = Path.Combine(directory, ReferencesDirectoryName);
+
+        return Directory.Exists(referenceDirectory) ? referenceDirectory : null;
+    }
+
+    /// <summary>
+    /// The upload of the review of <paramref name="importedPath"/> ended.
     /// When that is a download of this service, its files are deleted from the mod server (<paramref name="api"/>, when one is known) and the copies no longer needed
     ///  are deleted; any other path is not this service's and nothing happens.
     /// A mod server that cannot be reached keeps the files; the user can import them again or discard them.
@@ -142,7 +246,21 @@ public sealed class GameFileImportService
     }
 
     /// <summary>
-    /// Delete every file waiting on <paramref name="api"/>, without importing them.
+    /// The review of <paramref name="importedPath"/> was cancelled.
+    /// When that is a download of this service, its files stay waiting on the mod server to be imported later (user, 2026-12-01), and the copies no longer needed are
+    ///  deleted; any other path is not this service's and nothing happens.
+    /// </summary>
+    public async Task CancelReviewAsync(string importedPath)
+    {
+        if (TakeOpenDownload(Path.GetFullPath(importedPath)) is null)
+            return;
+
+        await DeleteUnusedCopiesAsync();
+    }
+
+    /// <summary>
+    /// Delete every file waiting on <paramref name="api"/> that is in no review or its upload (<see cref="ImportableFiles"/>), and the reference files with them,
+    ///  without importing them.
     /// </summary>
     /// <exception cref="ModServerRefusedException">The mod server refused the request, or could not delete a file.</exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
@@ -150,8 +268,8 @@ public sealed class GameFileImportService
     /// <exception cref="JsonException">The list of files was not one.</exception>
     public async Task DiscardAsync(DiscoveredApi api)
     {
-        IReadOnlyList<GameFileImportFile> files = await _client.GetFilesAsync(api, CancellationToken.None);
-        await _client.DeleteFilesAsync(api, files, CancellationToken.None);
+        await RefreshAsync(api, CancellationToken.None);
+        await _client.DeleteFilesAsync(api, TakeableFiles, CancellationToken.None);
         await RefreshAsync(api, CancellationToken.None);
     }
 
@@ -189,17 +307,17 @@ public sealed class GameFileImportService
     }
 
     // Written under a name of its own first, so a download that breaks off never leaves part of a file that looks whole.
-    private async Task DownloadFileAsync(DiscoveredApi api, string directory, string targetPath, CancellationToken cancellationToken)
+    private async Task DownloadFileAsync(DiscoveredApi api, string directory, GameFileImportFile file, CancellationToken cancellationToken)
     {
-        string path = Path.GetFullPath(Path.Combine([directory, .. targetPath.Split('/')]));
+        string path = Path.GetFullPath(Path.Combine([directory, .. file.TargetPath.Split('/')]));
         if (!IsInside(path, directory))
-            throw new InvalidDataException($"'{targetPath}' would leave the download's directory.");
+            throw new InvalidDataException($"'{file.TargetPath}' would leave the download's directory.");
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string partialPath = path + PartialFileSuffix;
 
         await using (FileStream destination = File.Create(partialPath))
-            await _client.DownloadFileAsync(api, targetPath, destination, cancellationToken);
+            await _client.DownloadFileAsync(api, file, destination, cancellationToken);
 
         File.Move(partialPath, path, overwrite: true);
     }
@@ -218,25 +336,56 @@ public sealed class GameFileImportService
         return directory;
     }
 
+    // Ends the review of the download that holds importedPath, so its files can be imported again (or are deleted next); null when no download holds it.
     private IReadOnlyList<GameFileImportFile>? TakeOpenDownload(string importedPath)
     {
+        IReadOnlyList<GameFileImportFile>? files;
         lock (_lock)
         {
             string? directory = _openDownloads.Keys.FirstOrDefault(candidate => IsInside(importedPath, candidate));
-            if (directory is null || !_openDownloads.Remove(directory, out IReadOnlyList<GameFileImportFile>? files))
+            if (directory is null || !_openDownloads.Remove(directory, out files))
                 return null;
-
-            return files;
         }
+
+        _eventBus.Publish(new WaitingGameFilesChanged());
+
+        return files;
     }
 
+    // A download whose review may still show holds a file as the mod server listed it: the same path, size and time it was received, so a file the phone sent again
+    //  since is not held.
+    private static HeldFileKey GetHeldFileKey(GameFileImportFile file) =>
+        new HeldFileKey(file.TargetPath, file.IsReference, file.Length, file.ReceivedAt);
+
+    // A download still being written, or one whose review may still show.
     private bool IsOpen(string directory)
     {
+        string fullPath = Path.GetFullPath(directory);
         lock (_lock)
-            return _openDownloads.ContainsKey(Path.GetFullPath(directory));
+            return _downloadingDirectories.Contains(fullPath) || _openDownloads.ContainsKey(fullPath);
     }
 
     private static bool IsInside(string path, string directory) =>
         path.Equals(directory, StringComparison.OrdinalIgnoreCase)
         || path.StartsWith(directory.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    // What tells a file the mod server listed from one it lists later (GetHeldFileKey); equal by value.
+    private readonly record struct HeldFileKey
+    {
+        public string TargetPath { get; }
+
+        public bool IsReference { get; }
+
+        public long Length { get; }
+
+        public DateTimeOffset ReceivedAt { get; }
+
+        public HeldFileKey(string targetPath, bool isReference, long length, DateTimeOffset receivedAt)
+        {
+            TargetPath = targetPath;
+            IsReference = isReference;
+            Length = length;
+            ReceivedAt = receivedAt;
+        }
+    }
 }

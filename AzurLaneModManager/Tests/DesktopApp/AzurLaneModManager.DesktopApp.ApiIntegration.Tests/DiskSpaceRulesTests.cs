@@ -14,7 +14,7 @@ public sealed class DiskSpaceRulesTests
 
     public DiskSpaceRulesTests()
     {
-        _rules = new DiskSpaceRules(_settingsStore);
+        _rules = new DiskSpaceRules(_settingsStore, new UploadSpaceRule());
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed class DiskSpaceRulesTests
         _rules.SetAlmostFullGigabytes(20);
 
         Assert.Equal("20", _settingsStore.Read(Setting.DiskAlmostFullGigabytes));
-        Assert.Equal(20, new DiskSpaceRules(_settingsStore).AlmostFullGigabytes);
+        Assert.Equal(20, new DiskSpaceRules(_settingsStore, new UploadSpaceRule()).AlmostFullGigabytes);
     }
 
     [Fact]

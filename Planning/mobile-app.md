@@ -39,7 +39,12 @@ plan in [Tasks/find-mods-already-in-the-game.md](Tasks/find-mods-already-in-the-
   on the way and remembered as sent (`SentGameFile`, a table of the phone's catalog) only when the mod server stored
   exactly that, after checking the mod server's disk has room (`UploadSpaceRule`). A file sent before is offered again
   only when it changed (size, or time and hash). The home page's card ("Mods found in the game", with "Send to mod
-  server for import" and "Not now") and the settings' "Game files" row show it.
+  server for import" and "Not now", which give way to how many files are sent while it sends) and the settings'
+  "Game files" row show it. The settings' "Offer sent files again" forgets which files were sent
+  (`GameFileImportService.TryOfferSentFilesAgainAsync`), so the last scan's files are offered again, to send them once
+  more; it says how many files were sent. With the first sent layer of a modded painting go the game's own layout
+  files of that painting (`ReferenceGameFile`, collected by the scan from its listing), as reference files for the
+  desktop app's previews: never remembered as sent, and one that fails counts for nothing.
 - **The install check** (`ModInstaller.FindUnknownModdedFilesAsync`): an install that would overwrite a modded file no
   library mod has is refused like an overlap (`ModConflictException.UnknownModdedFiles`), and one question names both;
   installing anyway replaces the overlapping mods and overwrites the files.

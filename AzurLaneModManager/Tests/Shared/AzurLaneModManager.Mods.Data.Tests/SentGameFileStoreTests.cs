@@ -40,6 +40,31 @@ public sealed class SentGameFileStoreTests
         Assert.Equal("cc", file.ContentHash);
     }
 
+    [Fact]
+    public async Task CountsTheSentFiles()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        int before = await fixture.SentGameFileStore.CountAsync(cancellationToken);
+
+        await fixture.SentGameFileStore.SaveAsync([BuildFile(PaintingPath, 10, "aa"), BuildFile(FacePath, 20, "bb")], cancellationToken);
+
+        Assert.Equal(0, before);
+        Assert.Equal(2, await fixture.SentGameFileStore.CountAsync(cancellationToken));
+    }
+
+    [Fact]
+    public async Task ClearingForgetsEverySentFile()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await fixture.SentGameFileStore.SaveAsync([BuildFile(PaintingPath, 10, "aa"), BuildFile(FacePath, 20, "bb")], cancellationToken);
+
+        await fixture.SentGameFileStore.ClearAsync(cancellationToken);
+
+        Assert.Empty(await fixture.SentGameFileStore.GetSentFilesAsync(cancellationToken));
+    }
+
     private static SentGameFile BuildFile(string targetPath, long length, string hash) =>
         new SentGameFile { TargetPath = targetPath, ContentLength = length, LastWriteTimeUtc = WrittenAt, ContentHash = hash };
 }

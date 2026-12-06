@@ -21,9 +21,9 @@ internal sealed class GameFileImportFixture : IAsyncDisposable
         _client = new HttpClient(ModServer) { BaseAddress = FakeModServer.BaseUri };
 
         GameHashListReader hashListReader = new GameHashListReader(Installer.GameFiles, new GameHashListParser());
-        Scanner = new GameFileScanner(Installer.GameFiles, hashListReader, Installer.ModInstaller, Installer.SentGameFileStore, Installer.GameLauncher, Installer.ProgressService);
-        Sender = new GameFileSender(Installer.GameFiles, Installer.SentGameFileStore, new FakeHttpClientFactory(_client), Installer.ProgressService, new UploadSpaceRule());
-        Service = new GameFileImportService(Scanner, Sender, Discovery, Settings, Installer.EventBus);
+        Scanner = new GameFileScanner(Installer.GameFiles, hashListReader, Installer.ModInstaller, Installer.SentGameFileStore, Installer.GameLauncher, Installer.ProgressService, new BundleNameParser());
+        Sender = new GameFileSender(Installer.GameFiles, Installer.SentGameFileStore, new FakeHttpClientFactory(_client), Installer.ProgressService, new UploadSpaceRule(), new BundleNameParser());
+        Service = new GameFileImportService(Scanner, Sender, Installer.SentGameFileStore, Discovery, Settings, Installer.EventBus);
     }
 
     public ModInstallerFixture Installer { get; } = new ModInstallerFixture();

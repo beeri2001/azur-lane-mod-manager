@@ -19,6 +19,7 @@ internal sealed class FakeModServer : HttpMessageHandler
 
     private readonly Lock _lock = new();
     private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    private readonly Dictionary<string, byte[]> _references = new Dictionary<string, byte[]>(StringComparer.Ordinal);
     private readonly HashSet<string> _refusedPaths = new HashSet<string>(StringComparer.Ordinal);
     private readonly HashSet<string> _corruptedPaths = new HashSet<string>(StringComparer.Ordinal);
     private readonly HashSet<string> _droppedPaths = new HashSet<string>(StringComparer.Ordinal);
@@ -33,12 +34,26 @@ internal sealed class FakeModServer : HttpMessageHandler
     /// </summary>
     public Action<string>? FileArriving { get; set; }
 
+    /// <summary>
+    /// Called with each reference file's target path as it arrives, before it is answered.
+    /// </summary>
+    public Action<string>? ReferenceArriving { get; set; }
+
     public IReadOnlyDictionary<string, byte[]> Files
     {
         get
         {
             lock (_lock)
                 return new Dictionary<string, byte[]>(_files);
+        }
+    }
+
+    public IReadOnlyDictionary<string, byte[]> References
+    {
+        get
+        {
+            lock (_lock)
+                return new Dictionary<string, byte[]>(_references);
         }
     }
 
@@ -68,15 +83,19 @@ internal sealed class FakeModServer : HttpMessageHandler
             return JsonAnswer(new DiskSpaceInfo { FreeBytes = FreeBytes, TotalBytes = FreeBytes });
 
         if (request.Method == HttpMethod.Put && path.StartsWith(GameFileImportRoutes.FilesPrefix, StringComparison.Ordinal))
-            return await ReceiveFileAsync(path[GameFileImportRoutes.FilesPrefix.Length..], request.Content!, cancellationToken);
+            return await ReceiveFileAsync(path[GameFileImportRoutes.FilesPrefix.Length..], isReference: false, request.Content!, cancellationToken);
+
+        if (request.Method == HttpMethod.Put && path.StartsWith(GameFileImportRoutes.ReferencesPrefix, StringComparison.Ordinal))
+            return await ReceiveFileAsync(path[GameFileImportRoutes.ReferencesPrefix.Length..], isReference: true, request.Content!, cancellationToken);
 
         return new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 
-    private async Task<HttpResponseMessage> ReceiveFileAsync(string targetPath, HttpContent content, CancellationToken cancellationToken)
+    // A refused, corrupted or dropped path counts for files and reference files alike.
+    private async Task<HttpResponseMessage> ReceiveFileAsync(string targetPath, bool isReference, HttpContent content, CancellationToken cancellationToken)
     {
         byte[] bytes = await content.ReadAsByteArrayAsync(cancellationToken);
-        FileArriving?.Invoke(targetPath);
+        (isReference ? ReferenceArriving : FileArriving)?.Invoke(targetPath);
 
         lock (_lock)
         {
@@ -86,7 +105,7 @@ internal sealed class FakeModServer : HttpMessageHandler
             if (_refusedPaths.Contains(targetPath))
                 return new HttpResponseMessage(HttpStatusCode.BadRequest);
 
-            _files[targetPath] = bytes;
+            (isReference ? _references : _files)[targetPath] = bytes;
             string hash = _corruptedPaths.Contains(targetPath) ? new string('0', 64) : Convert.ToHexStringLower(SHA256.HashData(bytes));
 
             return JsonAnswer(new GameFileImportReceipt { TargetPath = targetPath, Length = bytes.Length, ContentHash = hash });

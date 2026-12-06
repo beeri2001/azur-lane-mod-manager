@@ -31,10 +31,16 @@ later version; it was taken off on 2026-11-14 (user: not needed at all times): t
 [Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). While files from Android wait on the
 mod server to be imported (2026-11-30, [Backlog/find-mods-already-in-the-game.md](Backlog/find-mods-already-in-the-game.md)),
 the import tile turns green and its hint says how many (`WaitingGameFilesViewModel`), and the import's start page says
-how many and how large, with Import and Discard. Import downloads them (`GameFileImportService`, in
+how many and how large, with Import and Discard (which asks first). The list is read again when the mod server is
+found, when the home page or the import's start shows (`DesktopSectionShown`) and when the window becomes active
+(`AppWindowActivated`); both are events on the event bus that other view models can use too. Import downloads them (`GameFileImportService`, in
 `DesktopApp.GameFileImport`) into a directory of their own under `GameFileImportsDirectory` (default
-`game-file-imports` in the data directory) and opens the review of its AssetBundles directory. When that review is
-cancelled or its upload ends, the files are deleted from the mod server; the copy stays while a failed upload is
+`game-file-imports` in the data directory) and opens the review of its AssetBundles directory. The reference files the
+phone sent with them (the game's own layout files of modded paintings) go into the download's `References` directory,
+beside it, so they are never imported; the review's previews use them (`GameFileImportService.FindReferenceDirectory`),
+they are not counted as waiting, and they are deleted from the mod server with the files. When that review is
+cancelled, the files stay waiting on the mod server (cancelling is not discarding, user, 2026-12-01); when its upload
+ends, they are deleted from the mod server. The copy stays while a failed upload is
 uploaded again from it, and goes after that (checked at start and when the failed uploads change). The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the

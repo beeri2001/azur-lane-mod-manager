@@ -109,9 +109,9 @@ public static partial class DisplayableText
         /// </summary>
         public static class Import
         {
-            public const string ImportGameFiles = "Import the files from Android";
-            public const string DiscardGameFiles = "Discard the files from Android";
-            public const string ReadGameFiles = "Read the files from Android";
+            public const string ImportGameFiles = "Import files from Android";
+            public const string DiscardGameFiles = "Discard files from Android";
+            public const string ReadGameFiles = "Read files from Android";
             public const string ChooseDirectory = "Choose directory to import";
             public const string ChooseFiles = "Choose files to import";
             public const string CancelReading = "Cancel reading import";
@@ -153,8 +153,10 @@ public static partial class DisplayableText
         public static class GameFileImport
         {
             public const string Scan = "Scan game files";
-            public const string Send = "Send game files to the mod server";
-            public const string HideCard = "Hide the mods found in the game";
+            public const string Send = "Send game files to mod server";
+            public const string HideCard = "Hide mods found in Azur Lane";
+            public const string OfferAgain = "Offer sent files again";
+            public const string LoadSentCount = "Count sent files";
         }
 
         public static class Settings

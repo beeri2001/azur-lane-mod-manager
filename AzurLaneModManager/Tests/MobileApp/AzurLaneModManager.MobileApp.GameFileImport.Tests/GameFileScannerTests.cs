@@ -158,6 +158,57 @@ public sealed class GameFileScannerTests
         Assert.Equal(GameFileScanOutcome.GameNotInstalled, result.Outcome);
     }
 
+    // Modded layers come without their layout file, which stays the game's own; the phone sends it with them as a reference for the preview (user, 2026-12-01).
+    [Fact]
+    public async Task CollectsTheGamesOwnLayoutFilesOfTheModdedLayersAsReferenceFiles()
+    {
+        await using GameFileImportFixture fixture = new GameFileImportFixture();
+        byte[] layout = [7, 7];
+        fixture.Installer.SetGameHashList(
+        [
+            ("AssetBundles/painting/test_ship", layout),
+            ("AssetBundles/painting/test_ship_n", layout),
+            ("AssetBundles/painting/test_ship_rw_tex", OwnContent),
+            ("AssetBundles/painting/other_ship", layout),
+            ("AssetBundles/painting/other_ship_tex", OwnContent)
+        ]);
+        fixture.PutInGame("AssetBundles/painting/test_ship", layout);
+        fixture.PutInGame("AssetBundles/painting/test_ship_n", layout);
+        fixture.PutInGame("AssetBundles/painting/test_ship_rw_tex", ModdedContent);
+        fixture.PutInGame("AssetBundles/painting/other_ship", layout);
+        fixture.PutInGame("AssetBundles/painting/other_ship_tex", OwnContent);
+
+        GameFileScanResult result = await fixture.Scanner.ScanAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(["AssetBundles/painting/test_ship_rw_tex"], result.Files.Select(file => file.TargetPath));
+        Assert.Equal(["AssetBundles/painting/test_ship", "AssetBundles/painting/test_ship_n"], result.ReferenceFiles.Select(file => file.TargetPath).Order(StringComparer.Ordinal));
+        Assert.All(result.ReferenceFiles, file => Assert.Equal(layout.Length, file.Length));
+    }
+
+    // A layout file the mod changed is one of the modded files, and no reference; a modded file that is no layer has no layout.
+    [Fact]
+    public async Task AModdedLayoutFileIsNoReferenceFile()
+    {
+        await using GameFileImportFixture fixture = new GameFileImportFixture();
+        byte[] layout = [7, 7];
+        fixture.Installer.SetGameHashList(
+        [
+            ("AssetBundles/painting/test_ship", layout),
+            ("AssetBundles/painting/test_ship_tex", OwnContent),
+            ("AssetBundles/painting/other_ship", layout),
+            ("AssetBundles/shipyardicon/other_ship", OwnContent)
+        ]);
+        fixture.PutInGame("AssetBundles/painting/test_ship", ModdedContent);
+        fixture.PutInGame("AssetBundles/painting/test_ship_tex", ModdedContent);
+        fixture.PutInGame("AssetBundles/painting/other_ship", layout);
+        fixture.PutInGame("AssetBundles/shipyardicon/other_ship", ModdedContent);
+
+        GameFileScanResult result = await fixture.Scanner.ScanAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, result.Files.Count);
+        Assert.Empty(result.ReferenceFiles);
+    }
+
     private static Task RememberSentAsync(GameFileImportFixture fixture, string targetPath, byte[] content, DateTimeOffset lastWriteTime)
     {
         SentGameFile sent = new SentGameFile

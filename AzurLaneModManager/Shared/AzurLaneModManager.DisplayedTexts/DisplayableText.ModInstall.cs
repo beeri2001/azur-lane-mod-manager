@@ -19,13 +19,13 @@ public static partial class DisplayableText
         /// <param name="modName">The mod the user wants to install.</param>
         /// <param name="fileCount">How many modded game files no library mod has the install would replace.</param>
         public static string UnknownModdedFiles(string modName, int fileCount) =>
-            $"'{modName}' replaces {ModdedFiles(fileCount)} that no mod in the library has. {NotBroughtBack(modName, fileCount)}";
+            $"'{modName}' replaces {ModdedFiles(fileCount)} that the library doesn't know. {NotBroughtBack(modName, fileCount)}";
 
         /// <param name="modName">The mod the user wants to install.</param>
         /// <param name="conflictNames">The installed mods in the way (<see cref="Common.QuotedNames"/>).</param>
         /// <param name="fileCount">How many modded game files no library mod has the install would replace.</param>
         public static string ConflictAndUnknownModdedFiles(string modName, string conflictNames, int fileCount) =>
-            $"'{modName}' replaces the same game files as {conflictNames}, and {ModdedFiles(fileCount)} that no mod in the library has. {NotBroughtBack(modName, fileCount)}";
+            $"'{modName}' replaces the same game files as {conflictNames}, and {ModdedFiles(fileCount)} that the library doesn't know. {NotBroughtBack(modName, fileCount)}";
 
         private static string ModdedFiles(int fileCount) =>
             fileCount == 1 ? "1 modded game file" : $"{fileCount} modded game files";

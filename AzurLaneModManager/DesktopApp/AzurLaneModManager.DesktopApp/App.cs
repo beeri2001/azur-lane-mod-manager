@@ -1,6 +1,7 @@
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Progress.Ui.Views;
 using AzurLaneModManager.Ui.Theme;
@@ -20,12 +21,14 @@ public class App : Application
     private readonly IServiceProvider _services;
     private readonly ThemeService _themeService;
     private readonly IErrorReporter _errorReporter;
+    private readonly IEventBus _eventBus;
 
-    public App(IServiceProvider services, ThemeService themeService, IErrorReporter errorReporter)
+    public App(IServiceProvider services, ThemeService themeService, IErrorReporter errorReporter, IEventBus eventBus)
     {
         _services = services;
         _themeService = themeService;
         _errorReporter = errorReporter;
+        _eventBus = eventBus;
 
         Resources.MergedDictionaries.Add(new Styles());
         // The page template with the floating progress window, which the shared page style lays over every page.
@@ -50,7 +53,7 @@ public class App : Application
         //  page's view model (the home page's tiles did nothing).
         ShellPage shellPage = _services.GetRequiredService<ShellPage>();
 
-        return new Window(shellPage)
+        Window window = new Window(shellPage)
         {
             Title = DisplayableText.Common.AppName,
             Width = StartWidth,
@@ -58,7 +61,14 @@ public class App : Application
             MinimumWidth = MinimumWidth,
             MinimumHeight = MinimumHeight
         };
+        // The window lives as long as the app, so the handler is never removed.
+        window.Activated += OnWindowActivated;
+
+        return window;
     }
+
+    private void OnWindowActivated(object? sender, EventArgs eventArgs) =>
+        _eventBus.Publish(new AppWindowActivated());
 
     private async Task RunAsync(IStartupJob job)
     {

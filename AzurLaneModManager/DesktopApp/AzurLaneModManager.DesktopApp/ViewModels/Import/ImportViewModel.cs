@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using System.Windows.Input;
+using AzurLaneModManager.ApiContract.GameFileImport;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
@@ -52,6 +53,7 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly CommonDirectoryFinder _commonDirectoryFinder;
     private readonly GameFileImportService _gameFileImportService;
     private readonly DesktopApiDiscovery _discovery;
+    private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _readingProgressText;
@@ -242,6 +244,7 @@ public sealed class ImportViewModel : ViewModelBase
         FailedUploadService failedUploadService,
         CreatedPreviewStorage createdPreviewStorage,
         CommonDirectoryFinder commonDirectoryFinder,
+        IDialogService dialogService,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
@@ -261,6 +264,7 @@ public sealed class ImportViewModel : ViewModelBase
         _failedUploadService = failedUploadService;
         _createdPreviewStorage = createdPreviewStorage;
         _commonDirectoryFinder = commonDirectoryFinder;
+        _dialogService = dialogService;
 
         ChooseDirectoryCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseDirectory, ImportChosenDirectoryAsync);
         ChooseFilesCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ChooseFiles, ImportChosenFilesAsync);
@@ -284,14 +288,15 @@ public sealed class ImportViewModel : ViewModelBase
     ///  the review opens once the import shows again (<see cref="OpenWaitingReviewAsync"/>).
     /// Several are named after the directory that holds them all, and the review shows its paths within it.
     /// Does nothing while something else is being read.
+    /// Returns whether the review was filled, to show now or once the import shows again; false when nothing was read, or the reading was cancelled or failed.
     /// </summary>
     /// <param name="paths">One or more full paths.</param>
-    public async Task ImportAsync(IReadOnlyList<string> paths)
+    public async Task<bool> ImportAsync(IReadOnlyList<string> paths)
     {
         MainThreadGuard.ThrowIfNotOnMainThread();
 
         if (IsReading)
-            return;
+            return false;
 
         string? rootPath = paths[0];
         string source = paths[0];
@@ -313,7 +318,7 @@ public sealed class ImportViewModel : ViewModelBase
             if (_shipAndCharacterService.Index.Ships.Ships.Count == 0)
             {
                 Problem = DisplayableText.Import.NoShipList;
-                return;
+                return false;
             }
 
             Progress<ImportPlanningProgress> progress = new Progress<ImportPlanningProgress>(ShowReadingProgress);
@@ -325,6 +330,8 @@ public sealed class ImportViewModel : ViewModelBase
             _isReviewWaiting = true;
             if (_sectionNavigator.CurrentSection == DesktopSection.Import)
                 await OpenWaitingReviewAsync();
+
+            return true;
         }
         catch (OperationCanceledException) when (readingCancellation.IsCancellationRequested)
         {
@@ -346,6 +353,8 @@ public sealed class ImportViewModel : ViewModelBase
             ReadingText = null;
             ReadingProgressText = null;
         }
+
+        return false;
     }
 
     /// <summary>
@@ -381,12 +390,31 @@ public sealed class ImportViewModel : ViewModelBase
             return;
         }
 
-        await ImportAsync(new List<string> { directory });
+        // A download no review shows, such as one whose reading was cancelled, ends at once: its files can be imported again, and its copy goes.
+        bool isReviewShown = false;
+        try
+        {
+            isReviewShown = await ImportAsync(new List<string> { directory });
+        }
+        finally
+        {
+            if (!isReviewShown)
+                await Task.Run(() => _gameFileImportService.CancelReviewAsync(directory));
+        }
     }
 
     private async Task DiscardGameFilesAsync()
     {
         if (_discovery.Api is not DiscoveredApi api)
+            return;
+
+        IReadOnlyList<GameFileImportFile> files = _gameFileImportService.ImportableFiles;
+        bool discards = await _dialogService.ConfirmAsync(
+            DisplayableText.Desktop.DiscardGameFilesTitle,
+            DisplayableText.Desktop.DiscardGameFilesMessage(files.Count, DisplayableText.ModEditing.Size(files.Sum(file => file.Length))),
+            DisplayableText.Desktop.DiscardGameFiles,
+            DisplayableText.Desktop.DiscardGameFilesKeep);
+        if (!discards)
             return;
 
         Problem = null;

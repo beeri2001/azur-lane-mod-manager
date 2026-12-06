@@ -4,30 +4,19 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.GameFileImport;
 using AzurLaneModManager.Mvvm;
+using AzurLaneModManager.Progress;
+using AzurLaneModManager.Progress.Snapshots;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The import from Android, as the home page's card and the settings' row show it: what the scan of the game's files found that no library mod has, the offer to
+/// The import from Android, as the home page's card and the settings' row show it: what the scan of the game's files found that the library doesn't know, the offer to
 ///  send it to the mod server for import, and how the sending went.
 /// The card shows while there are files to send and the user did not answer "Not now", and after a send until it is closed; a new scan shows it again.
+/// While it sends, the card's buttons give way to how far the send got.
 /// </summary>
 public sealed class GameFileImportViewModel : ViewModelBase
 {
-    private const int NamedKindCount = 3;
-
-    // The kinds of files the card names, by their game directory; the largest few are named, the rest count as other files.
-    private static readonly Dictionary<string, Func<int, string>> KindTextsByDirectory = new Dictionary<string, Func<int, string>>(StringComparer.Ordinal)
-    {
-        [AzurLaneFileConstants.BundleDirectories.Painting] = DisplayableText.GameFileImport.Paintings,
-        [AzurLaneFileConstants.BundleDirectories.PaintingFace] = DisplayableText.GameFileImport.PaintingFaces,
-        [AzurLaneFileConstants.BundleDirectories.ShipyardIcon] = DisplayableText.GameFileImport.ShipyardIcons,
-        [AzurLaneFileConstants.BundleDirectories.Live2D] = DisplayableText.GameFileImport.Live2DModels,
-        [AzurLaneFileConstants.BundleDirectories.SpinePainting] = DisplayableText.GameFileImport.SpinePaintings,
-        [AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds] = DisplayableText.GameFileImport.LoadingScreens,
-        [AzurLaneFileConstants.BundleDirectories.Gallery] = DisplayableText.GameFileImport.GalleryPictures
-    };
-
     private static readonly Dictionary<GameFileScanOutcome, string> TextsByUnscannedOutcome = new Dictionary<GameFileScanOutcome, string>
     {
         [GameFileScanOutcome.GameNotInstalled] = DisplayableText.GameFileImport.GameNotInstalled,
@@ -37,9 +26,11 @@ public sealed class GameFileImportViewModel : ViewModelBase
     };
 
     private readonly GameFileImportService _gameFileImportService;
+    private readonly IProgressService _progressService;
     private readonly IErrorReporter _errorReporter;
     private readonly AsyncRelayCommand _scanCommand;
     private readonly AsyncRelayCommand _sendCommand;
+    private readonly AsyncRelayCommand _offerAgainCommand;
     // What "Not now" or "Close" answered: the card stays hidden for these, until a new scan or send.
     private GameFileScanResult? _hiddenScan;
     private GameFileSendResult? _hiddenSend;
@@ -49,6 +40,10 @@ public sealed class GameFileImportViewModel : ViewModelBase
     private bool _canSend;
     private string _scanDetail = DisplayableText.GameFileImport.ScanHint;
     private string _sendResult = string.Empty;
+    private bool _isSending;
+    private string _sendProgress = string.Empty;
+    private bool _canOfferAgain;
+    private string _sentDetail = string.Empty;
 
     /// <summary>
     /// Whether the home page shows the card.
@@ -78,7 +73,31 @@ public sealed class GameFileImportViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Whether there are new files to send and nothing runs: the card and the settings offer "Send to mod server for import".
+    /// Whether the files are being sent: the card shows <see cref="SendProgress"/> in place of its buttons.
+    /// </summary>
+    public bool IsSending
+    {
+        get => _isSending;
+        private set
+        {
+            if (SetProperty(ref _isSending, value))
+                OnPropertyChanged(nameof(AreCardButtonsVisible));
+        }
+    }
+
+    public bool AreCardButtonsVisible => !_isSending;
+
+    /// <summary>
+    /// How far the send got: "Sending 120 of 3433 files…".
+    /// </summary>
+    public string SendProgress
+    {
+        get => _sendProgress;
+        private set => SetProperty(ref _sendProgress, value);
+    }
+
+    /// <summary>
+    /// Whether there are new files to send and nothing runs: the card and the settings offer "Send to mod server".
     /// </summary>
     public bool CanSend
     {
@@ -110,23 +129,52 @@ public sealed class GameFileImportViewModel : ViewModelBase
 
     public bool HasSendResult => _sendResult.Length > 0;
 
+    /// <summary>
+    /// Whether files were sent and nothing runs: the settings offer to forget which files were sent, so they are offered again.
+    /// </summary>
+    public bool CanOfferAgain
+    {
+        get => _canOfferAgain;
+        private set => SetProperty(ref _canOfferAgain, value);
+    }
+
+    /// <summary>
+    /// The settings row's line under "Offer sent files again": how many files were sent; empty until counted.
+    /// </summary>
+    public string SentDetail
+    {
+        get => _sentDetail;
+        private set => SetProperty(ref _sentDetail, value);
+    }
+
     public ICommand ScanCommand => _scanCommand;
 
     public ICommand SendCommand => _sendCommand;
 
+    public ICommand OfferAgainCommand => _offerAgainCommand;
+
     public ICommand HideCommand { get; }
 
-    public GameFileImportViewModel(GameFileImportService gameFileImportService, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler)
+    /// <summary>
+    /// Counts the sent files, for <see cref="SentDetail"/>; the settings run it when they show.
+    /// </summary>
+    public ICommand LoadSentCountCommand { get; }
+
+    public GameFileImportViewModel(GameFileImportService gameFileImportService, IProgressService progressService, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
     {
         _gameFileImportService = gameFileImportService;
+        _progressService = progressService;
         _errorReporter = errorReporter;
 
         _scanCommand = CreateAsyncCommand(DisplayableText.Actions.GameFileImport.Scan, ScanAsync, IsIdle);
         _sendCommand = CreateAsyncCommand(DisplayableText.Actions.GameFileImport.Send, SendAsync, () => _canSend);
+        _offerAgainCommand = CreateAsyncCommand(DisplayableText.Actions.GameFileImport.OfferAgain, OfferAgainAsync, () => _canOfferAgain);
         HideCommand = CreateCommand(DisplayableText.Actions.GameFileImport.HideCard, HideCard);
+        LoadSentCountCommand = CreateAsyncCommand(DisplayableText.Actions.GameFileImport.LoadSentCount, LoadSentCountAsync);
 
         eventBus.Subscribe<GameFileImportChanged>(_ => Refresh(), EventDelivery.OnMainThread);
+        eventBus.Subscribe<ProgressChanged>(OnProgressChanged, EventDelivery.OnMainThread);
         Refresh();
     }
 
@@ -155,8 +203,29 @@ public sealed class GameFileImportViewModel : ViewModelBase
     private Task ScanAsync() =>
         Task.Run(() => _gameFileImportService.TryScanAsync());
 
-    private Task SendAsync() =>
-        Task.Run(() => _gameFileImportService.TrySendAsync());
+    private Task SendAsync()
+    {
+        SendProgress = DisplayableText.GameFileImport.SendProgress(0, _gameFileImportService.LastScan?.NewFiles.Count ?? 0);
+
+        return Task.Run(() => _gameFileImportService.TrySendAsync());
+    }
+
+    // The send's steps are its files.
+    private void OnProgressChanged(ProgressChanged progress)
+    {
+        if (progress.Kind is not GameFileImportProgressKind.Send)
+            return;
+
+        ProgressSnapshot? snapshot = progress.FinalSnapshot ?? _progressService.GetOperation(progress.OperationId);
+        if (snapshot is not null)
+            SendProgress = DisplayableText.GameFileImport.SendProgress(snapshot.DoneCount, snapshot.TotalCount);
+    }
+
+    private Task OfferAgainAsync() =>
+        Task.Run(() => _gameFileImportService.TryOfferSentFilesAgainAsync());
+
+    private Task LoadSentCountAsync() =>
+        Task.Run(() => _gameFileImportService.LoadSentFileCountAsync());
 
     private bool IsIdle() =>
         _gameFileImportService.Activity == GameFileImportActivity.None;
@@ -178,14 +247,22 @@ public sealed class GameFileImportViewModel : ViewModelBase
         CanSend = activity == GameFileImportActivity.None && newCount > 0;
         ScanDetail = activity == GameFileImportActivity.Scanning ? DisplayableText.GameFileImport.Scanning : DescribeScan(scan);
         SendResult = send is null ? string.Empty : DescribeSend(send);
+        int? sentCount = _gameFileImportService.SentFileCount;
+        CanOfferAgain = activity == GameFileImportActivity.None && sentCount > 0;
+        SentDetail = sentCount switch
+        {
+            null => string.Empty,
+            0 => DisplayableText.GameFileImport.NothingSent,
+            _ => DisplayableText.GameFileImport.SentCount(sentCount.Value)
+        };
 
         bool isSendShown = send is not null && send != _hiddenSend;
         bool isScanShown = newCount > 0 && scan != _hiddenScan;
-        IsCardVisible = activity == GameFileImportActivity.Sending || isSendShown || isScanShown;
-        CardText = (activity, isSendShown) switch
+        IsSending = activity == GameFileImportActivity.Sending;
+        IsCardVisible = IsSending || isSendShown || isScanShown;
+        CardText = (IsSending, isSendShown) switch
         {
-            (GameFileImportActivity.Sending, _) => DisplayableText.GameFileImport.Sending(newCount),
-            (_, true) => SendResult,
+            (false, true) => SendResult,
             _ when scan is not null && newCount > 0 => DescribeFound(scan.NewFiles),
             _ => string.Empty
         };
@@ -193,6 +270,7 @@ public sealed class GameFileImportViewModel : ViewModelBase
 
         _scanCommand.RaiseCanExecuteChanged();
         _sendCommand.RaiseCanExecuteChanged();
+        _offerAgainCommand.RaiseCanExecuteChanged();
     }
 
     private static string DescribeScan(GameFileScanResult? scan)
@@ -221,37 +299,7 @@ public sealed class GameFileImportViewModel : ViewModelBase
             _ => DisplayableText.GameFileImport.Sent(send.SentPaths.Count, send.FailedCount)
         };
 
-    // "212 modded files that no mod in your library has: 180 paintings, 30 painting faces and 2 other files (1.4 GB)."
-    private static string DescribeFound(IReadOnlyList<UnknownGameFile> files)
-    {
-        IEnumerable<(string Directory, int Count)> groupQuery =
-            from file in files
-            group file by GetGameDirectory(file.TargetPath) into directoryGroup
-            where KindTextsByDirectory.ContainsKey(directoryGroup.Key)
-            orderby directoryGroup.Count() descending
-            select (directoryGroup.Key, directoryGroup.Count());
-
-        List<(string Directory, int Count)> namedGroups = groupQuery.Take(NamedKindCount).ToList();
-
-        IEnumerable<string> kindQuery =
-            from namedGroup in namedGroups
-            select KindTextsByDirectory[namedGroup.Directory](namedGroup.Count);
-
-        List<string> kinds = kindQuery.ToList();
-        int otherCount = files.Count - namedGroups.Sum(namedGroup => namedGroup.Count);
-        if (otherCount > 0)
-            kinds.Add(DisplayableText.GameFileImport.OtherFiles(otherCount));
-
-        string size = DisplayableText.ModEditing.Size(files.Sum(file => file.Length));
-
-        return DisplayableText.GameFileImport.Found(files.Count, DisplayableText.GameFileImport.Kinds(kinds), size);
-    }
-
-    // "AssetBundles/painting/x" is in "painting".
-    private static string GetGameDirectory(string targetPath)
-    {
-        string[] segments = targetPath.Split('/');
-
-        return segments.Length > 2 ? segments[1] : string.Empty;
-    }
+    // "Found 212 modded files not known by mods in the library (1.4 GB)."
+    private static string DescribeFound(IReadOnlyList<UnknownGameFile> files) =>
+        DisplayableText.GameFileImport.Found(files.Count, DisplayableText.ModEditing.Size(files.Sum(file => file.Length)));
 }

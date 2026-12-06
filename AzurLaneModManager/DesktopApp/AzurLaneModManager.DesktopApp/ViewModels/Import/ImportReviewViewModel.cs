@@ -667,6 +667,10 @@ public sealed class ImportReviewViewModel : ViewModelBase
         foreach (ReviewedModItem mod in mods)
             mod.Changed += OnModChanged;
 
+        // A review of the files from Android that another review takes the place of, before it was cancelled or uploaded, is cancelled.
+        if (!_isUploadStarted && !string.Equals(_leftOutRootPath, leftOutRootPath, StringComparison.OrdinalIgnoreCase))
+            CancelReviewOfGameFiles(_leftOutRootPath);
+
         Source = source;
         _leftOutRootPath = leftOutRootPath;
         _mods = mods;
@@ -913,14 +917,22 @@ public sealed class ImportReviewViewModel : ViewModelBase
         CancelReviewWork();
         _pictureCreator.Leave(_isUploadStarted);
         if (!_isUploadStarted)
-            EndReviewOfGameFiles(_api, _leftOutRootPath);
+            CancelReviewOfGameFiles(_leftOutRootPath);
 
         await _navigationService.PopAsync();
     }
 
-    // A review of the files from Android ended: they are deleted from the mod server, and the copy on this PC once nothing needs it; any other review is not
-    //  the import from Android's, which leaves it alone.
-    private void EndReviewOfGameFiles(DiscoveredApi? api, string? rootPath)
+    // A review of the files from Android was cancelled: they stay waiting on the mod server, and the copy on this PC goes once nothing needs it; any other review is
+    //  not the import from Android's, which leaves it alone.
+    private void CancelReviewOfGameFiles(string? rootPath) =>
+        RunGameFileReviewEnd(rootPath, _gameFileImportService.CancelReviewAsync);
+
+    // The upload of a review of the files from Android ended: they are deleted from the mod server, and the copy on this PC once nothing needs it; any other review
+    //  is not the import from Android's, which leaves it alone.
+    private void EndReviewOfGameFiles(DiscoveredApi api, string? rootPath) =>
+        RunGameFileReviewEnd(rootPath, path => _gameFileImportService.EndReviewAsync(api, path));
+
+    private void RunGameFileReviewEnd(string? rootPath, Func<string, Task> endAsync)
     {
         if (rootPath is null)
             return;
@@ -931,7 +943,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         {
             try
             {
-                await _gameFileImportService.EndReviewAsync(api, rootPath);
+                await endAsync(rootPath);
             }
             catch (Exception exception)
             {

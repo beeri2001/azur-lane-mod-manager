@@ -59,7 +59,8 @@ public sealed class ModInstallActions
         IReadOnlyList<string> unknownModdedFiles;
         try
         {
-            unknownModdedFiles = await _modInstaller.FindUnknownModdedFilesAsync(item.Mod);
+            // It reads and parses the game's hash lists, which takes a moment.
+            unknownModdedFiles = await Task.Run(() => _modInstaller.FindUnknownModdedFilesAsync(item.Mod));
         }
         catch (ModInstallFailedException exception)
         {

@@ -1,5 +1,6 @@
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Settings;
 
 namespace AzurLaneModManager.MobileApp.GameFileImport;
@@ -9,7 +10,8 @@ namespace AzurLaneModManager.MobileApp.GameFileImport;
 ///  (<see cref="GameFileSender"/>), which keeps them until the desktop app imports them.
 /// Only one scan or send runs at a time; one asked for while another runs does not start.
 /// The last scan is kept in memory only, and what was sent since is taken out of its new files.
-/// Publishes <see cref="GameFileImportChanged"/> when a scan or a send starts and when it ends.
+/// What was sent can be forgotten, so the files are offered again (<see cref="TryOfferSentFilesAgainAsync"/>).
+/// Publishes <see cref="GameFileImportChanged"/> when a scan, a send or forgetting what was sent starts and when it ends, and when the count of sent files is loaded.
 /// </summary>
 public sealed class GameFileImportService
 {
@@ -17,6 +19,7 @@ public sealed class GameFileImportService
 
     private readonly GameFileScanner _scanner;
     private readonly GameFileSender _sender;
+    private readonly SentGameFileStore _sentGameFileStore;
     private readonly IApiDiscovery _apiDiscovery;
     private readonly ISettingsStore _settingsStore;
     private readonly IEventBus _eventBus;
@@ -24,6 +27,8 @@ public sealed class GameFileImportService
     private volatile GameFileScanResult? _lastScan;
     private volatile GameFileSendResult? _lastSend;
     private volatile GameFileImportActivity _activity = GameFileImportActivity.None;
+    // -1 until loaded.
+    private volatile int _sentFileCount = -1;
 
     /// <summary>
     /// What the last scan since the app started found; null before the first.
@@ -37,10 +42,16 @@ public sealed class GameFileImportService
 
     public GameFileImportActivity Activity => _activity;
 
-    public GameFileImportService(GameFileScanner scanner, GameFileSender sender, IApiDiscovery apiDiscovery, ISettingsStore settingsStore, IEventBus eventBus)
+    /// <summary>
+    /// How many files the phone sent to the mod server and remembers; null until loaded (<see cref="LoadSentFileCountAsync"/>) or until the first send.
+    /// </summary>
+    public int? SentFileCount => _sentFileCount < 0 ? null : _sentFileCount;
+
+    public GameFileImportService(GameFileScanner scanner, GameFileSender sender, SentGameFileStore sentGameFileStore, IApiDiscovery apiDiscovery, ISettingsStore settingsStore, IEventBus eventBus)
     {
         _scanner = scanner;
         _sender = sender;
+        _sentGameFileStore = sentGameFileStore;
         _apiDiscovery = apiDiscovery;
         _settingsStore = settingsStore;
         _eventBus = eventBus;
@@ -96,11 +107,12 @@ public sealed class GameFileImportService
         try
         {
             GameFileSendResult result = _apiDiscovery.Api is DiscoveredApi api
-                ? await _sender.SendAsync(api, scan.NewFiles, cancellationToken)
+                ? await _sender.SendAsync(api, scan.NewFiles, scan.ReferenceFiles, cancellationToken)
                 : GameFileSendResult.Factory.NotSent(GameFileSendOutcome.NoModServer);
 
             _lastScan = scan.WithoutNew(result.SentPaths.ToHashSet(StringComparer.Ordinal));
             _lastSend = result;
+            _sentFileCount = await _sentGameFileStore.CountAsync(cancellationToken);
 
             return result;
         }
@@ -108,6 +120,40 @@ public sealed class GameFileImportService
         {
             Leave();
         }
+    }
+
+    /// <summary>
+    /// Forget which files were sent, so they are offered again: the last scan's files are all new again, without a new scan; without a scan yet, the next scan
+    ///  offers them.
+    /// Nothing is deleted or sent. Returns false, doing nothing, while a scan or a send runs.
+    /// </summary>
+    public async Task<bool> TryOfferSentFilesAgainAsync(CancellationToken cancellationToken = default)
+    {
+        if (!await TryEnterAsync(GameFileImportActivity.ForgettingSent))
+            return false;
+
+        try
+        {
+            await _sentGameFileStore.ClearAsync(cancellationToken);
+            _lastScan = _lastScan?.WithAllNew();
+            _lastSend = null;
+            _sentFileCount = 0;
+
+            return true;
+        }
+        finally
+        {
+            Leave();
+        }
+    }
+
+    /// <summary>
+    /// Read how many files were sent (<see cref="SentFileCount"/>).
+    /// </summary>
+    public async Task LoadSentFileCountAsync(CancellationToken cancellationToken = default)
+    {
+        _sentFileCount = await _sentGameFileStore.CountAsync(cancellationToken);
+        _eventBus.Publish(new GameFileImportChanged());
     }
 
     // The one place the gate is entered: false when a scan or a send runs.
