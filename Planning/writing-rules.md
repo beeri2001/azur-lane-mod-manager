@@ -77,6 +77,10 @@ Every text the apps show is in `DisplayableText` (`Shared/AzurLaneModManager.Dis
 7. When the app needs powerful access (Shizuku's adb or root rights), a note says what that access could reach, what the app actually uses it for (verified in the code), and where in the code that can be checked.<br>
    It speaks about the app, not to the reader: "the app is open source, so this can be verified by anyone", not "you can check this yourself".
 8. Something the app needs from the network, such as the resources the mod server downloads, gets its own short section: what it is, when it is downloaded, and what does not work without it.
+9. A feature page (`Docs/Features/`) gives an overview of its feature: what it does and what the user must know.<br>
+   Not every UI element, state or message is explained.<br>
+   Say what the feature is good for, simply: exceptions that do not matter to the user are left out.
+10. A feature page is in its app's directory (`Docs/Features/Desktop/` or `Docs/Features/Android/`), its title starts with [Desktop] or [Android], and the path to its feature is right under the title: "**Mod library** > Click a mod card > **Edit preview**".
 
 ### Notices
 
