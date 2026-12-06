@@ -99,7 +99,7 @@ Then click **Restart**.
    You can drop one mod's directory, a directory with several mods in it, or single bundle files.
 3. The app reads them and proposes the mods it finds.<br>
    It works out which files form one skin and which ship each mod is for, using a ship and skin list the mod server downloads.
-4. Each proposed mod is marked **Ready**, **To check** or **To fix**.<br>
+4. Each proposed mod is marked **Ready**, **To approve** or **To fix**.<br>
    Fix names, ships and previews where needed, and leave out mods you do not want.
 5. Click **Import [amount] mods** to upload them to the mod server.
 

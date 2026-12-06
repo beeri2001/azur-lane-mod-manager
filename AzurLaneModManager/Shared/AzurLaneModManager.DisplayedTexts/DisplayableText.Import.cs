@@ -72,7 +72,7 @@ public static partial class DisplayableText
         public const string Live2D = "Live2D";
 
         public const string StateReady = "Ready";
-        public const string StateToCheck = "To check";
+        public const string StateToApprove = "To approve";
         public const string StateInvalid = "To fix";
         public const string StateExcluded = "Left out";
 
@@ -239,7 +239,7 @@ public static partial class DisplayableText
                 : $"{count} files are not usable bundles. They are kept with the mod, but not installed (see below).";
 
         /// <summary>
-        /// The last line of what a mod to check says, under its reasons.
+        /// The last line of what a mod to approve says, under its reasons.
         /// </summary>
         public const string ProblemApprove = $"Tick '{Approved}' to import it this way.";
 
@@ -269,8 +269,8 @@ public static partial class DisplayableText
         public static string ReadyCount(int count) =>
             $"{count} ready";
 
-        public static string ToCheckCount(int count) =>
-            $"{count} to check";
+        public static string ToApproveCount(int count) =>
+            $"{count} to approve";
 
         public static string InvalidCount(int count) =>
             $"{count} to fix";
@@ -303,17 +303,17 @@ public static partial class DisplayableText
         }
 
         /// <summary>
-        /// The line in the review's bottom bar: "11 of 14 mods will be imported · 2 to check · 1 to fix".
+        /// The line in the review's bottom bar: "11 of 14 mods will be imported · 2 to approve · 1 to fix".
         /// </summary>
         /// <param name="readyCount">The mods that are ready.</param>
         /// <param name="includedCount">The mods that are imported (not left out).</param>
-        /// <param name="toCheckCount">The mods that only need the user's check.</param>
+        /// <param name="toApproveCount">The mods that only need the user's approval.</param>
         /// <param name="invalidCount">The mods with a problem to fix.</param>
-        public static string UploadSummary(int readyCount, int includedCount, int toCheckCount, int invalidCount)
+        public static string UploadSummary(int readyCount, int includedCount, int toApproveCount, int invalidCount)
         {
             string summary = includedCount == 1 ? $"{readyCount} of 1 mod will be imported" : $"{readyCount} of {includedCount} mods will be imported";
-            if (toCheckCount > 0)
-                summary += $" · {ToCheckCount(toCheckCount)}";
+            if (toApproveCount > 0)
+                summary += $" · {ToApproveCount(toApproveCount)}";
 
             if (invalidCount > 0)
                 summary += $" · {InvalidCount(invalidCount)}";
