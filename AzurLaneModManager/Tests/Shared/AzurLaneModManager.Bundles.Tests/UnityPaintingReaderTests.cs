@@ -184,6 +184,79 @@ public sealed class UnityPaintingReaderTests
         Assert.Null(reading.Painting);
     }
 
+    // The game's own layout of modded layers, sent with them for the preview: the layers the mod does not change are the game's, and not there (user, 2026-12-01).
+    [Fact]
+    public void ReadsThePresentLayersOfAPaintingAndLeavesOutTheMissingOnes()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPicture character = TestPicture.Factory.Solid(2, 2, 0, 255, 0);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            Width = 200,
+            Height = 100,
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0), IsBundleWritten = false },
+            Layers = [new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(10, 5, 50, 80), Texture = character }]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+
+        UnityPaintingReading reading = _reader.ReadPresentLayers(paths[0], paths);
+
+        Assert.Equal(UnityPaintingRead.Read, reading.Result);
+        Assert.Equal((200f, 100f), (reading.Painting!.Width, reading.Painting.Height));
+        UnityPaintingLayer layer = Assert.Single(reading.Painting.Layers);
+        Assert.Equal("test_ship_rw", layer.Name);
+        AssertPlaced(layer, 85, 15, 50, 80);
+        Assert.Equal(character.Pixels, layer.Texture.Pixels);
+    }
+
+    [Fact]
+    public void APaintingWithNoneOfItsLayersAmongTheFilesIsMissingALayerWhenItsPresentLayersAreRead()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            Layers = [new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 20, 20), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0), IsBundleWritten = false }]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+
+        UnityPaintingReading reading = _reader.ReadPresentLayers(paths[0], paths);
+
+        Assert.Equal(UnityPaintingRead.LayerMissing, reading.Result);
+        Assert.Null(reading.Painting);
+    }
+
+    // Counted without decoding a picture, to choose among the layouts of a skin the one that has the most of a mod's layers.
+    [Fact]
+    public void CountsAPaintingsLayersThatAreAmongTheFiles()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0), IsBundleWritten = false },
+            Layers =
+            [
+                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 20, 20), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0) },
+                new TestPaintingLayer { Name = "test_ship_front", Rect = TestRect.Factory.Centered(0, 0, 5, 5), Texture = TestPicture.Factory.Solid(2, 2, 0, 0, 255) },
+                new TestPaintingLayer { Name = "face", Rect = TestRect.Factory.Centered(0, 0, 5, 5), Texture = TestPicture.Factory.Solid(2, 2, 255, 255, 0), IsActive = false }
+            ]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+
+        Assert.Equal(2, _reader.CountPresentLayers(paths[0], paths));
+        Assert.Equal(1, _reader.CountPresentLayers(paths[0], [paths[0], paths[1]]));
+        Assert.Equal(0, _reader.CountPresentLayers(paths[0], [paths[0]]));
+    }
+
+    [Fact]
+    public void AFileThatIsNotAPaintingHasNoLayersToCount()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string path = Path.Combine(directory.Path, "notes");
+        File.WriteAllText(path, "not a bundle");
+
+        Assert.Equal(0, _reader.CountPresentLayers(path, [path]));
+    }
+
     [Fact]
     public void ALayersBundleIsNotAPainting()
     {

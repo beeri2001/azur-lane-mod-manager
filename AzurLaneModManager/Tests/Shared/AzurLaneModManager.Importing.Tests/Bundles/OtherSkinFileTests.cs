@@ -9,8 +9,8 @@ using AzurLaneModManager.Tests.Support.Importing;
 namespace AzurLaneModManager.Importing.Tests.Bundles;
 
 /// <summary>
-/// A mod directory with a stray file of another skin (user, 2026-11-05): when some of its skins have no character texture, it stays one mod, which is invalid: the
-///  stray files have to go from its directory, outside the app.
+/// A mod directory with a stray file of another skin (user, 2026-11-05): when some of its skins have no character texture, only painting files that do not work on their
+///  own (user, 2026-12-01), it stays one mod, which is invalid: the stray files have to go from its directory, outside the app.
 /// </summary>
 public sealed class OtherSkinFileTests
 {
@@ -75,6 +75,24 @@ public sealed class OtherSkinFileTests
 
         Assert.Equal([ModReviewProblem.FilesOfOtherSkin], FindProblems(mod));
         Assert.Equal(ModReviewState.Invalid, GetState(mod));
+    }
+
+    // A painting face, a dock card or another bundle outside the painting directory works in the game on its own, so its skin is a mod of its own, not a stray
+    //  (user, 2026-12-01: modded game files hold many of these).
+    [Theory]
+    [InlineData("paintingface")]
+    [InlineData("shipyardicon")]
+    [InlineData("squareicon")]
+    public void ASkinWithOnlyABundleThatWorksOnItsOwnNextToOneWithATextureIsSplit(string gameDirectory)
+    {
+        using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
+            .Bundle("Takao Default/painting/gaoxiong_tex")
+            .Bundle($"Takao Default/{gameDirectory}/gaoxiong_4");
+
+        ImportPlan plan = Plan(tree);
+
+        Assert.Equal(2, plan.Mods.Count);
+        Assert.DoesNotContain(plan.Mods.SelectMany(mod => mod.Files), file => file.IsOfOtherSkin);
     }
 
     [Fact]

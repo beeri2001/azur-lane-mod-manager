@@ -1,3 +1,4 @@
+using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Recognizers;
@@ -9,6 +10,7 @@ namespace AzurLaneModManager.Importing.Recognizers;
 /// <summary>
 /// A mod directory whose bundles belong to more than one mod (<see cref="BundleGrouper"/>) holds several skins (layout D): it is split into a mod per group, each
 ///  named after its group and marked for a manual review.
+/// A copy of the game's own AssetBundles directory is split the same way already with one skin, as its name names no mod (user, 2026-11-30).
 /// A bundle's group comes from the name it gives itself, not from the file's name.
 /// A split mod's preview is the largest image in the directory named after it (<see cref="SplitModImageMatcher"/>), and it keeps its other images as unused files; the
 ///  images of no split mod show the whole dump or nothing of it.
@@ -34,8 +36,10 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
             return;
 
         // A file that is not a usable bundle makes no skin of its own: a stray copy in a mod directory does not split it.
+        // A copy of the game's own AssetBundles directory is a dump already with one skin: its name names no mod, and nothing else tells it from a mod directory.
         List<IGrouping<string, ProposedFile>> skins = _bundleGrouper.Group(shape.Bundles);
-        if (skins.Count(skin => skin.Any(file => file.GameDirectory is not null)) < 2)
+        int fewestSkins = IsGameDirectoryCopy(shape.Directory) ? 1 : 2;
+        if (skins.Count(skin => skin.Any(file => file.GameDirectory is not null)) < fewestSkins)
             return;
 
         // Stray files of another skin do not split it either: it stays one mod (ModDirectoryRecognizer), which cannot be uploaded until they are gone from its directory.
@@ -68,6 +72,10 @@ internal sealed class MergedDumpRecognizer : IDirectoryRecognizer
         _modDirectoryReader.ReportLeftovers(shape, plan);
         directory.ClaimAllButBundles();
     }
+
+    // A directory named as the game's own AssetBundles directory (user, 2026-11-30): the files from Android the desktop app downloads, or a copy taken by hand.
+    private static bool IsGameDirectoryCopy(ScannedDirectory directory) =>
+        string.Equals(directory.Name, AzurLaneFileConstants.AssetBundlesDirectory, StringComparison.OrdinalIgnoreCase);
 
     // The mod's images other than its preview, such as small copies, go with it as its unused files, at their names; they lie directly in the directory, so a name is
     //  always a valid unused file path.

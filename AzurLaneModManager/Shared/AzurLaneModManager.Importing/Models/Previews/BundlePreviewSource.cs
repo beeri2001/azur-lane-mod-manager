@@ -13,7 +13,18 @@ public enum BundlePreviewSource
     WholePainting = 10,
 
     /// <summary>
-    /// The largest of the painting's layers the mod brings, alone: the painting needs a layer the mod does not bring.
+    /// The painting the mod's own layout puts together from the layers the mod brings; the others are left out.
+    /// </summary>
+    PresentLayers = 13,
+
+    /// <summary>
+    /// The painting the game's own layout (a reference file the phone sent with the mod's layers) puts together from the layers the mod brings; the others are left
+    ///  out.
+    /// </summary>
+    ReferencePainting = 12,
+
+    /// <summary>
+    /// The largest of the painting's layers the mod brings, alone: no layout, the mod's own or a reference, puts them together.
     /// </summary>
     PaintingLayer = 11,
 
