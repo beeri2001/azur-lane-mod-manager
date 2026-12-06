@@ -84,6 +84,22 @@ public sealed class ModInstaller
     }
 
     /// <summary>
+    /// The target paths the library mods may have files at in the game: those of every mod that is installed, a broken install, or being installed or uninstalled.
+    /// A modded file at one of these paths is a library mod's, not one the app knows nothing about.
+    /// </summary>
+    public async Task<IReadOnlySet<string>> FindHeldTargetPathsAsync(CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
+        IEnumerable<string> query =
+            from mod in mods
+            where MayHaveGameFiles(mod)
+            from file in GetFilesInGame(mod)
+            select file.TargetPath;
+
+        return query.ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
     /// The modded game files this mod would overwrite that no library mod has: copied into the game by hand or with another tool.
     /// Uninstalling the mod later deletes them, so the modded file is lost; the install asks first (see <see cref="InstallAsync"/>).
     /// A file at one of the mod's paths counts when the game's hash lists do not name it, or name it with another size.
@@ -95,14 +111,7 @@ public sealed class ModInstaller
     /// <exception cref="ModInstallFailedException">The game's files or hash lists could not be read for another reason.</exception>
     public async Task<IReadOnlyList<string>> FindUnknownModdedFilesAsync(Mod mod, CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
-        IEnumerable<string> heldPathQuery =
-            from other in mods
-            where MayHaveGameFiles(other)
-            from file in GetFilesInGame(other)
-            select file.TargetPath;
-
-        HashSet<string> heldPaths = heldPathQuery.ToHashSet();
+        IReadOnlySet<string> heldPaths = await FindHeldTargetPathsAsync(cancellationToken);
 
         IEnumerable<string> pathQuery =
             from file in mod.Files

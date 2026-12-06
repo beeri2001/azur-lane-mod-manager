@@ -14,6 +14,7 @@ public static class ModCatalogServiceCollectionExtensions
         services.AddSingleton<ModCatalogDatabase>();
         services.AddSingleton<ModCatalogStore>();
         services.AddSingleton<ModDraftStore>();
+        services.AddSingleton<SentGameFileStore>();
 
         return services;
 

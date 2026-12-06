@@ -50,6 +50,8 @@ internal sealed class ModInstallerFixture : IAsyncDisposable
 
     public ModCatalogStore ModCatalogStore => _catalog.ModCatalogStore;
 
+    public SentGameFileStore SentGameFileStore => _catalog.SentGameFileStore;
+
     public LocalModStorage LocalModStorage { get; }
 
     public EventBus EventBus { get; }

@@ -22,6 +22,13 @@ public sealed class GameHashList
     }
 
     /// <summary>
+    /// Whether the lists name a file at this path, whatever its size.
+    /// </summary>
+    /// <param name="targetPath">The path relative to the game's files root, as a mod file's target path is.</param>
+    public bool IsListed(string targetPath) =>
+        _entriesByTargetPath.ContainsKey(targetPath);
+
+    /// <summary>
     /// Whether a file of this size at this path is the game's own, going by its size alone: the lists name the path with this size.
     /// A file the lists do not name, or name with another size, is not the game's own.
     /// A modded file of exactly the original size counts as the game's own here; only <see cref="IsGameOwnFile"/> tells it apart.
