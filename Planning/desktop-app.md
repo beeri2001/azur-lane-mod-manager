@@ -370,7 +370,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       a skin) how it is animated as choices (`ChoiceView`), the Checked tick for a split mod, and its files. The bar
       along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
       mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
-      when it is not connected or they cannot be read, the page says they are not checked. The small pictures are
+      when it is not connected or they cannot be read, the page says they are not checked. Since 2026-12-03 a mod server
+      found while the review shows is used from then on. The small pictures are
       created one after the other in the background (`ThumbnailCreator`, Windows' own imaging), so a large mod pack does
       not decode every full-size preview. Windows' minimum width of a check box (120) is taken off in `MauiProgram`,
       as the app's check boxes have their label beside them. Checked in Windows Sandbox: the states and counts,

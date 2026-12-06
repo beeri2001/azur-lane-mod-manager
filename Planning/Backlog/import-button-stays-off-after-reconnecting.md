@@ -1,6 +1,6 @@
 # The import review's Import button stays off after reconnecting
 
-- **Status:** Open (bug): found in the code, not yet reproduced in the app
+- **Status:** Built (2026-12-03), tried in the app
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [import-button-warns-of-mods-to-check.md](import-button-warns-of-mods-to-check.md)
 
@@ -15,10 +15,7 @@ mod server connects. The only way on is to open the review again, which loses th
 `ApiDiscoveryStateChanged`, so `_api` stays null, and `CanUpload` needs it. The note that the mod server is not
 connected stays too, and the taken names and the disk's space are never read.
 
-## Open points
+## Done
 
-- Follow `ApiDiscoveryStateChanged` in the review: take over the new mod server, read its taken names and disk space,
-  and clear the note.
-- Decide what happens when the mod server changes or is lost while the review shows; the review keeps using the first
-  one today.
-- Reproduce it in the sandbox: the mod server must be gone before the review opens.
+- `ImportReviewViewModel` follows `ApiDiscoveryStateChanged`: a mod server found while the review shows is used from
+  then on, with its names and disk space. One that is lost stays until another is found.
