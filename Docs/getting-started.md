@@ -74,23 +74,10 @@ Once it has, the **Mod server** card on its main page says **Connected**.<br>
 An emulator on the same PC usually finds it straight away.<br>
 If not, see [If the Android app cannot find the mod server](#if-the-android-app-cannot-find-the-mod-server).
 
-## Resources the mod server downloads
+## Import mods already in Azur Lane
 
-The mod server downloads additional resources from this project's GitHub repository, so they stay current without a new release.<br>
-That is the ship and skin list, which the desktop app uses to work out which ship and skin each mod is for.<br>
-The mod server downloads them when it starts and every six hours after, so it needs internet access.<br>
-When a download fails, it keeps the copy it has.
-
-Until it has a first copy of the ship and skin list, the desktop app cannot import mods: the import page says the ship and skin lists are not there yet.
-
-The mod server also downloads new releases from GitHub, because the apps get their updates from it.<br>
-When an app connects, the mod server asks GitHub for the latest release and keeps the answer for six hours.<br>
-It downloads a newer release's files as soon as it finds that release.<br>
-While GitHub cannot be reached, it keeps offering the last release it found.<br>
-Without those files, the apps cannot update.
-
-To download the files only when an app first asks for them, click **Open settings file** in the tray menu and set `DownloadReleaseFiles` under `Updates` to `false`.<br>
-Then click **Restart**.
+Mods already in Azur Lane on your phone or emulator can be imported into Azur Lane Mod Manager by sending them from the phone or emulator to the mod server, and importing them in the desktop app.<br>
+See [Finding mods already in Azur Lane](Features/Android/finding-mods-already-in-azur-lane.md).
 
 ## Import mods
 
@@ -102,15 +89,6 @@ Then click **Restart**.
 4. Each proposed mod is marked **Ready**, **To approve** or **To fix**.<br>
    Fix names and ships where needed, and leave out mods you do not want.
 5. Click **Import [amount] mods** to import them.
-
-## Edit and export mods
-
-Open any mod in **Mod library** to change its details, game files and preview, or to keep additional files with it.<br>
-Those files stay with the mod but are not installed into Azur Lane.
-
-In **Mod library** you can select mods: Ctrl+click a card, Shift+click to select a range, or hold a card down.<br>
-With one or more mods selected, you can export them or delete them.<br>
-Export saves one mod, or several as a mod pack, to a directory you can import from again.
 
 ## Install mods
 
@@ -129,6 +107,33 @@ Mods install from the copy on your phone or emulator, so the mod server does not
 When two mods replace the same game files, installing the second opens its details, where you can replace the installed one.<br>
 Uninstalling deletes the mod's files, and Azur Lane downloads its own files again.<br>
 The "i" button on a mod card opens its details.
+
+## Edit and export mods
+
+Open any mod in **Mod library** to change its details, game files and preview, or to keep additional files with it.<br>
+Those files stay with the mod but are not installed into Azur Lane.
+
+In **Mod library** you can select mods: Ctrl+click a card, Shift+click to select a range, or hold a card down.<br>
+With one or more mods selected, you can export them or delete them.<br>
+Export saves one mod, or several as a mod pack, to a directory you can import from again.
+
+## Resources the mod server downloads
+
+The mod server downloads additional resources from this project's GitHub repository, so they stay current without a new release.<br>
+That is the ship and skin list, which the desktop app uses to work out which ship and skin each mod is for.<br>
+The mod server downloads them when it starts and every six hours after, so it needs internet access.<br>
+When a download fails, it keeps the copy it has.
+
+Until it has a first copy of the ship and skin list, the desktop app cannot import mods: the import page says the ship and skin lists are not there yet.
+
+The mod server also downloads new releases from GitHub, because the apps get their updates from it.<br>
+When an app connects, the mod server asks GitHub for the latest release and keeps the answer for six hours.<br>
+It downloads a newer release's files as soon as it finds that release.<br>
+While GitHub cannot be reached, it keeps offering the last release it found.<br>
+Without those files, the apps cannot update.
+
+To download the files only when an app first asks for them, click **Open settings file** in the tray menu and set `DownloadReleaseFiles` under `Updates` to `false`.<br>
+Then click **Restart**.
 
 ## Update the apps and mod server
 
