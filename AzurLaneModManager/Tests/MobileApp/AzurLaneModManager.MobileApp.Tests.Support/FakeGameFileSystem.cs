@@ -1,14 +1,14 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.AzurLaneFiles.Files;
 
-namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+namespace AzurLaneModManager.MobileApp.Tests.Support;
 
 /// <summary>
 /// The game's files in memory, read and written the way the Shizuku reader and writer do it: a write needs its directory, a delete of something that is not there
 ///  is no error, and every failure is an <see cref="AzurLaneFileAccessException"/>.
 /// A test can make single operations fail, change files behind the installer's back, and hold a read, a write or a delete until it lets it go.
 /// </summary>
-internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWriter
+public sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWriter
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -337,7 +337,7 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
     /// <summary>
     /// A read, write or delete held on its way to the game: <see cref="Reached"/> completes when it gets to the hold, and it goes on once <see cref="Release"/> is called.
     /// </summary>
-    internal sealed class OperationHold
+    public sealed class OperationHold
     {
         private readonly TaskCompletionSource _reached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

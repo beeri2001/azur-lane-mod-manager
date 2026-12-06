@@ -1,4 +1,5 @@
 using AzurLaneModManager.MobileApp.GameFileImport.Tests.Support;
+using AzurLaneModManager.MobileApp.Tests.Support;
 using AzurLaneModManager.Settings;
 
 namespace AzurLaneModManager.MobileApp.GameFileImport.Tests;
@@ -87,7 +88,7 @@ public sealed class GameFileImportServiceTests
         await using GameFileImportFixture fixture = new GameFileImportFixture();
         PutModdedFileInGame(fixture);
         // Holding the read of the hash list holds the scan halfway.
-        ModInstall.Tests.Support.FakeGameFileSystem.OperationHold hold = fixture.Installer.GameFiles.HoldNextReadOf($"{AzurLaneFiles.AzurLaneGamePaths.GameFilesPath}/hashes.csv");
+        FakeGameFileSystem.OperationHold hold = fixture.Installer.GameFiles.HoldNextReadOf($"{AzurLaneFiles.AzurLaneGamePaths.GameFilesPath}/hashes.csv");
         Task<GameFileScanResult?> running = fixture.Service.TryScanAsync(TestContext.Current.CancellationToken);
         await hold.Reached.WaitAsync(TestContext.Current.CancellationToken);
 

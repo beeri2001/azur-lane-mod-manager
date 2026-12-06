@@ -1,12 +1,12 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.AzurLaneFiles.Processes;
 
-namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+namespace AzurLaneModManager.MobileApp.Tests.Support;
 
 /// <summary>
 /// Says whether Azur Lane is running as the test sets it, or fails the check as if Shizuku were not running.
 /// </summary>
-internal sealed class FakeGameProcessChecker : IAzurLaneGameProcessChecker
+public sealed class FakeGameProcessChecker : IAzurLaneGameProcessChecker
 {
     public bool IsRunning { get; set; }
 

@@ -1,5 +1,5 @@
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
-using AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+using AzurLaneModManager.MobileApp.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Install;
 
@@ -103,7 +103,7 @@ public sealed class VerifyInstalledTests
     }
 
     [Fact]
-    public async Task ModsThatAreNotInstalledAreNotChecked()
+    public async Task ModsThatAreNotInstalledAndNotInTheGameStayAsTheyAre()
     {
         await using ModInstallerFixture fixture = new ModInstallerFixture();
         Mod notInstalled = await fixture.AddModAsync("Not installed", [FirstPath]);

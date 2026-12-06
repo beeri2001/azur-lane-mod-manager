@@ -3,6 +3,7 @@ using System.Text;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.AzurLaneFiles.HashLists;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
@@ -12,8 +13,9 @@ using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
 using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
+using Xunit;
 
-namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+namespace AzurLaneModManager.MobileApp.Tests.Support;
 
 /// <summary>
 /// A <see cref="ModInstaller"/> wired up the way the app does it, over a catalog database and the phone's copy of the mods in a temporary directory, with the
@@ -21,7 +23,7 @@ namespace AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
 /// Records the progress events and the progress service's changes.
 /// Dispose to delete everything.
 /// </summary>
-internal sealed class ModInstallerFixture : IAsyncDisposable
+public sealed class ModInstallerFixture : IAsyncDisposable
 {
     private readonly ModCatalogFixture _catalog;
     private readonly TemporaryDirectory _phoneDirectory;

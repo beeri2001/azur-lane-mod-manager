@@ -2,7 +2,7 @@ using AzurLaneModManager.ApiContract.LibraryStorage;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.AzurLaneFiles.HashLists;
-using AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+using AzurLaneModManager.MobileApp.Tests.Support;
 using AzurLaneModManager.Tests.Support;
 
 namespace AzurLaneModManager.MobileApp.GameFileImport.Tests.Support;

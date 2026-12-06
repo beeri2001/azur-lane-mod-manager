@@ -1,6 +1,6 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
-using AzurLaneModManager.MobileApp.ModInstall.Tests.Support;
+using AzurLaneModManager.MobileApp.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Install;
 

@@ -9,12 +9,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\MobileApp\AzurLaneModManager.MobileApp.GameFileImport\AzurLaneModManager.MobileApp.GameFileImport.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.MobileApp.Tests.Support\AzurLaneModManager.MobileApp.Tests.Support.csproj" />
     <ProjectReference Include="..\..\AzurLaneModManager.Tests.Support\AzurLaneModManager.Tests.Support.csproj" />
-  </ItemGroup>
-
-  <!-- The scan works on top of the installer: the installer tests' fakes of the game's files and the fixture that wires up the installer are used as they are. -->
-  <ItemGroup>
-    <Compile Include="..\AzurLaneModManager.MobileApp.ModInstall.Tests\Support\*.cs" LinkBase="ModInstallSupport" />
   </ItemGroup>
 
   <ItemGroup>
