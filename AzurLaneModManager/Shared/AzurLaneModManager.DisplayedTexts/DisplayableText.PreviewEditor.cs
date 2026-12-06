@@ -12,7 +12,10 @@ public static partial class DisplayableText
         /// </summary>
         public const string Open = "Edit preview";
 
-        public const string Title = "Preview position";
+        /// <summary>
+        /// The editor's title: the same as the button that opens it.
+        /// </summary>
+        public const string Title = Open;
         public const string CardTab = "Card";
         public const string DetailsTab = "Details page";
         public const string Zoom = "Zoom";
