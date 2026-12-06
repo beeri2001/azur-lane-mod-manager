@@ -30,6 +30,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; the mod cards' status chip fades in since 2026-11-17, when the library's check reaches its mod (a first try in 2026-10 that scaled it in was taken out again). Other elements open. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
 | [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Open (2026-12-06): the check took long on MuMu with a large library; time it on a real phone, and only then decide what to change |
+| [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Open (2026-12-06): leaving the library does not stop its check, opening it again during that check starts no check and does not read the library again, and closing a mod's details runs the whole check again. Decided: the check runs when the app starts and when it comes back from another app; opening the library only reads it |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
