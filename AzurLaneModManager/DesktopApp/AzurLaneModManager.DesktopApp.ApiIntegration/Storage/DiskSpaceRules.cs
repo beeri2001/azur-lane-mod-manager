@@ -12,9 +12,9 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
 public sealed class DiskSpaceRules
 {
     /// <summary>
-    /// What an upload must leave free on the disk, so it never fills the disk to the last byte.
+    /// What an upload must leave free on the disk, so it never fills the disk to the last byte (<see cref="UploadSpaceRule.KeptFreeBytes"/>).
     /// </summary>
-    public const long KeptFreeBytes = 500L * 1024 * 1024;
+    public const long KeptFreeBytes = UploadSpaceRule.KeptFreeBytes;
 
     /// <summary>
     /// Below how many gigabytes free the disk is almost full while the user has not set it.
@@ -24,6 +24,7 @@ public sealed class DiskSpaceRules
     private const long Gigabyte = 1024L * 1024 * 1024;
 
     private readonly ISettingsStore _settingsStore;
+    private readonly UploadSpaceRule _uploadSpaceRule = new UploadSpaceRule();
 
     /// <summary>
     /// Below how many gigabytes free the disk is almost full; 0 means it never is.
@@ -61,8 +62,9 @@ public sealed class DiskSpaceRules
     }
 
     /// <summary>
-    /// Whether an upload of <paramref name="neededBytes"/> fits on the disk with <see cref="KeptFreeBytes"/> still free afterwards.
+    /// Whether an upload of <paramref name="neededBytes"/> fits on the disk with <see cref="KeptFreeBytes"/> still free afterwards, by the rule every app that uploads
+    ///  shares (<see cref="UploadSpaceRule"/>).
     /// </summary>
     public bool HasRoomFor(long neededBytes, DiskSpaceInfo diskSpace) =>
-        diskSpace.FreeBytes is not long freeBytes || neededBytes + KeptFreeBytes <= freeBytes;
+        _uploadSpaceRule.HasRoomFor(neededBytes, diskSpace);
 }
