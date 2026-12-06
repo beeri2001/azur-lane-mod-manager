@@ -4,6 +4,7 @@ using AzurLaneModManager.AzurLaneFiles.Files;
 using AzurLaneModManager.AzurLaneFiles.Processes;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.AzurLaneFiles.HashLists;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.Mods.Files;
@@ -30,8 +31,11 @@ public sealed class ModInstaller
     // Each mod's check reads its game files and hashes them; half the processors leaves the other half for the library, which stays open and scrolls meanwhile.
     private static readonly int ModsCheckedAtOnce = Math.Max(1, Environment.ProcessorCount / 2);
 
+    private const int HashBufferSize = 81920;
+
     private readonly IAzurLaneFileReader _fileReader;
     private readonly IAzurLaneFileWriter _fileWriter;
+    private readonly GameHashListReader _hashListReader;
     private readonly ModCatalogStore _modCatalogStore;
     private readonly LocalModStorage _localModStorage;
     private readonly IGameLauncher _gameLauncher;
@@ -40,10 +44,11 @@ public sealed class ModInstaller
     private readonly IProgressService _progressService;
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _modGates = [];
 
-    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, ModCatalogStore modCatalogStore, LocalModStorage localModStorage, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus, IProgressService progressService)
+    public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, GameHashListReader hashListReader, ModCatalogStore modCatalogStore, LocalModStorage localModStorage, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus, IProgressService progressService)
     {
         _fileReader = fileReader;
         _fileWriter = fileWriter;
+        _hashListReader = hashListReader;
         _modCatalogStore = modCatalogStore;
         _localModStorage = localModStorage;
         _gameLauncher = gameLauncher;
@@ -178,10 +183,14 @@ public sealed class ModInstaller
     }
 
     /// <summary>
-    /// Compare the game's files with what the installed mods should have put there.
+    /// Compare the game's files with what the installed mods should have put there, and find the mods that are in the game although the app did not install them.
     /// A mod whose file is gone or different (a game update or repair replaced it) becomes "no longer applied".
+    /// A mod that is not installed, or no longer applied, whose files are in the game (copied in by hand, or installed before the app's data was cleared) becomes
+    ///  "installed", or a "broken install" when only some of them are; what it holds is the files that matched.
+    /// A matching file the game's hash lists name as the game's own counts for nothing: some mods include game files unchanged, and those match on every phone.
     /// A mod that is actually being installed or removed right now is left alone; one still marked that way with nothing actually running (the app was closed mid-way,
     ///  for example) becomes "broken install".
+    /// Each directory the mods' files are in is listed once for the whole check, and only a file with the size it should have is read.
     /// Every mod's chip hides together at the start (see <see cref="ModInstallActivity.Checking"/>), including a mod that is not installed and so has nothing to check,
     ///  and each one comes back as soon as its own turn is done.
     /// Several mods are checked at once, as many as half the processors.
@@ -201,17 +210,26 @@ public sealed class ModInstaller
         // Every mod the check looks at is planned before the first check.
         // When it stops early, the steps it did not reach stay unfinished; the operation ends all the same.
         using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.VerifyInstalled);
-        IEnumerable<Mod> checkedModQuery =
-            from mod in mods
-            where IsLookedAtByCheck(mod)
-            select mod;
+        IReadOnlyDictionary<string, AzurLaneFileEntry> gameFiles = new Dictionary<string, AzurLaneFileEntry>();
+        Dictionary<Guid, ProgressStep> steps = [];
 
-        Dictionary<Guid, ProgressStep> steps = checkedModQuery.ToDictionary(mod => mod.Id, mod => operation.AddStep(mod.Id));
+        // The hash lists are only read once a file matches a mod that may be in the game, and then only once.
+        Lazy<Task<GameHashList?>> hashList = new Lazy<Task<GameHashList?>>(ReadHashListOrNoneAsync);
 
         // When the game's files become unreachable, Parallel.ForEachAsync starts no further mods and passes the exception on once the running ones stopped.
         ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = ModsCheckedAtOnce, CancellationToken = cancellationToken };
         try
         {
+            gameFiles = await ListGameFilesAsync(mods, cancellationToken);
+
+            IEnumerable<Mod> checkedModQuery =
+                from mod in mods
+                where IsLookedAtByCheck(mod) || (MayBeFoundInGame(mod) && HasFileOfItsSize(mod, gameFiles))
+                select mod;
+
+            foreach (Mod mod in checkedModQuery)
+                steps[mod.Id] = operation.AddStep(mod.Id);
+
             await Parallel.ForEachAsync(mods, options, CheckAndReportAsync);
 
             return InstalledModsCheckResult.Checked;
@@ -232,10 +250,22 @@ public sealed class ModInstaller
             ProgressStep? step = steps.GetValueOrDefault(mod.Id);
             step?.Start();
 
-            await CheckOneAsync(mod, modCancellationToken);
+            await CheckOneAsync(mod, gameFiles, hashList, modCancellationToken);
 
             step?.Finish();
             Report(mod.Id);
+        }
+
+        async Task<GameHashList?> ReadHashListOrNoneAsync()
+        {
+            try
+            {
+                return await _hashListReader.ReadAsync(cancellationToken);
+            }
+            catch (AzurLaneFileNotFoundException)
+            {
+                return null;
+            }
         }
     }
 
@@ -317,8 +347,9 @@ public sealed class ModInstaller
 
     // An installed mod is compared against the files its install wrote.
     // A mod mid-install/removal is skipped when that is actually still running (its gate is held); when it is not, the mod was cut short and becomes a broken install.
-    // Anything else (not installed, or not fully synced) has nothing to check.
-    private async Task CheckOneAsync(Mod mod, CancellationToken cancellationToken)
+    // A mod that is not installed, or no longer applied, is looked for in the game.
+    // Anything else (a broken install) has nothing to check.
+    private async Task CheckOneAsync(Mod mod, IReadOnlyDictionary<string, AzurLaneFileEntry> gameFiles, Lazy<Task<GameHashList?>> hashList, CancellationToken cancellationToken)
     {
         if (mod.InstallState?.Status is ModInstallStatus.Installing or ModInstallStatus.Uninstalling)
         {
@@ -327,11 +358,70 @@ public sealed class ModInstaller
             return;
         }
 
+        if (MayBeFoundInGame(mod))
+        {
+            await FindInGameAsync(mod, gameFiles, hashList, cancellationToken);
+
+            return;
+        }
+
         if (mod.InstallState?.Status != ModInstallStatus.Installed)
             return;
 
-        if (!await IsIntactAsync(mod, cancellationToken))
+        if (!await IsIntactAsync(mod, gameFiles, cancellationToken))
             await MarkNoLongerAppliedIfFreeAsync(mod.Id, cancellationToken);
+    }
+
+    // A file of the mod is in the game when the game's file has its size and SHA-256.
+    // A matching file the hash lists name with its size and MD5 is the game's own, which some mods include unchanged: it is no sign of the mod, so a mod is only found
+    //  when at least one other file matches.
+    private async Task FindInGameAsync(Mod mod, IReadOnlyDictionary<string, AzurLaneFileEntry> gameFiles, Lazy<Task<GameHashList?>> hashList, CancellationToken cancellationToken)
+    {
+        List<InstalledModFile> matchingFiles = [];
+        bool hasChangedFile = false;
+
+        foreach (ModFile file in mod.Files)
+        {
+            string gamePath = GetGamePath(file);
+            if (!gameFiles.TryGetValue(gamePath, out AzurLaneFileEntry? entry) || entry.Length != file.ContentLength)
+                continue;
+
+            GameFileHashes? hashes = await HashGameFileIfThereAsync(gamePath, cancellationToken);
+            if (hashes is null || !string.Equals(hashes.Sha256, file.ContentHash, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            matchingFiles.Add(new InstalledModFile { ModId = mod.Id, TargetPath = file.TargetPath, ContentHash = file.ContentHash, ContentLength = file.ContentLength });
+
+            GameHashList? list = await hashList.Value;
+            if (list is null || !list.IsGameOwnFile(file.TargetPath, file.ContentLength, hashes.Md5))
+                hasChangedFile = true;
+        }
+
+        if (!hasChangedFile)
+            return;
+
+        ModInstallStatus status = matchingFiles.Count == mod.Files.Count ? ModInstallStatus.Installed : ModInstallStatus.BrokenInstall;
+        await MarkFoundIfFreeAsync(mod.Id, status, matchingFiles, cancellationToken);
+    }
+
+    // An install or uninstall since the check read the mod may have changed it, so only a mod that is free and still not installed is marked.
+    private async Task MarkFoundIfFreeAsync(Guid modId, ModInstallStatus status, IReadOnlyList<InstalledModFile> filesInGame, CancellationToken cancellationToken)
+    {
+        SemaphoreSlim gate = GetGate(modId);
+
+        if (!await gate.WaitAsync(TimeSpan.Zero, cancellationToken))
+            return;
+
+        try
+        {
+            Mod? current = await _modCatalogStore.GetModAsync(modId, cancellationToken);
+            if (current is not null && MayBeFoundInGame(current))
+                await SetStateAsync(modId, status, filesInGame);
+        }
+        finally
+        {
+            gate.Release();
+        }
     }
 
     // An uninstall since the check read the mod may have changed it or removed it from the catalog, so only a mod that is free and still installed is marked.
@@ -377,9 +467,50 @@ public sealed class ModInstaller
     private static bool MayHaveGameFiles(Mod mod) =>
         mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.BrokenInstall or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
 
-    // The mods CheckOneAsync does something with; the others have nothing to check.
+    // The installed mods CheckOneAsync does something with; the others have nothing to check, but for those it looks for in the game.
     private static bool IsLookedAtByCheck(Mod mod) =>
         mod.InstallState?.Status is ModInstallStatus.Installed or ModInstallStatus.Installing or ModInstallStatus.Uninstalling;
+
+    // A mod the check looks for in the game: nothing of it is installed as far as the app knows.
+    // A mod the mod server deleted is only kept while some of it may be in the game, and goes once it is not.
+    private static bool MayBeFoundInGame(Mod mod) =>
+        mod.Files.Count > 0
+        && (mod.InstallState is null || (mod.InstallState.Status is ModInstallStatus.NotInstalled or ModInstallStatus.NoLongerApplied && !mod.InstallState.IsDeletedOnModServer));
+
+    private static bool HasFileOfItsSize(Mod mod, IReadOnlyDictionary<string, AzurLaneFileEntry> gameFiles) =>
+        mod.Files.Any(file => gameFiles.TryGetValue(GetGamePath(file), out AzurLaneFileEntry? entry) && entry.Length == file.ContentLength);
+
+    // The game paths the check needs the size of, in each of their directories: an installed mod's files, and the files of a mod it looks for in the game.
+    private async Task<IReadOnlyDictionary<string, AzurLaneFileEntry>> ListGameFilesAsync(IReadOnlyList<Mod> mods, CancellationToken cancellationToken)
+    {
+        IEnumerable<string> installedPathQuery =
+            from mod in mods
+            where mod.InstallState?.Status == ModInstallStatus.Installed
+            from file in GetFilesInGame(mod)
+            select file.TargetPath;
+
+        IEnumerable<string> foundPathQuery =
+            from mod in mods
+            where MayBeFoundInGame(mod)
+            from file in mod.Files
+            select file.TargetPath;
+
+        IEnumerable<string> directoryQuery =
+            from targetPath in installedPathQuery.Concat(foundPathQuery)
+            select GetParentDirectory(GetGamePath(targetPath));
+
+        Dictionary<string, AzurLaneFileEntry> files = new Dictionary<string, AzurLaneFileEntry>(StringComparer.Ordinal);
+        foreach (string directory in directoryQuery.Distinct())
+        {
+            foreach (AzurLaneFileEntry entry in await ListOrEmptyAsync(directory, cancellationToken))
+            {
+                if (!entry.IsDirectory)
+                    files[entry.FullPath] = entry;
+            }
+        }
+
+        return files;
+    }
 
     // A step per path in progressGroup, in their order, each with mod's id and the path in the game.
     private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Guid modId, IEnumerable<string> targetPaths)
@@ -600,24 +731,12 @@ public sealed class ModInstaller
 
     // A file counts as intact when it has the size and hash the install wrote.
     // The size comes from the directory listing, so most changed files are found without reading them.
-    private async Task<bool> IsIntactAsync(Mod mod, CancellationToken cancellationToken)
+    private async Task<bool> IsIntactAsync(Mod mod, IReadOnlyDictionary<string, AzurLaneFileEntry> gameFiles, CancellationToken cancellationToken)
     {
-        Dictionary<string, IReadOnlyList<AzurLaneFileEntry>> listings = [];
-
         foreach (InstalledModFile file in GetFilesInGame(mod))
         {
             string gamePath = GetGamePath(file.TargetPath);
-            string directory = GetParentDirectory(gamePath);
-
-            if (!listings.TryGetValue(directory, out IReadOnlyList<AzurLaneFileEntry>? entries))
-            {
-                entries = await ListOrEmptyAsync(directory, cancellationToken);
-                listings[directory] = entries;
-            }
-
-            string fileName = gamePath[(gamePath.LastIndexOf('/') + 1)..];
-            AzurLaneFileEntry? entry = entries.FirstOrDefault(candidate => candidate.Name == fileName && !candidate.IsDirectory);
-            if (entry is null || entry.Length != file.ContentLength)
+            if (!gameFiles.TryGetValue(gamePath, out AzurLaneFileEntry? entry) || entry.Length != file.ContentLength)
                 return false;
 
             if (!string.Equals(await HashGameFileAsync(gamePath, cancellationToken), file.ContentHash, StringComparison.OrdinalIgnoreCase))
@@ -646,6 +765,32 @@ public sealed class ModInstaller
         return Convert.ToHexString(await SHA256.HashDataAsync(stream, cancellationToken)).ToLowerInvariant();
     }
 
+    // The file's SHA-256 and MD5 in one read; none when the file went away since it was listed.
+    private async Task<GameFileHashes?> HashGameFileIfThereAsync(string gamePath, CancellationToken cancellationToken)
+    {
+        using IncrementalHash sha256 = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using IncrementalHash md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+
+        try
+        {
+            await using Stream stream = await _fileReader.OpenReadAsync(gamePath, cancellationToken);
+            byte[] buffer = new byte[HashBufferSize];
+            int readCount;
+
+            while ((readCount = await stream.ReadAsync(buffer, cancellationToken)) > 0)
+            {
+                sha256.AppendData(buffer, 0, readCount);
+                md5.AppendData(buffer, 0, readCount);
+            }
+        }
+        catch (AzurLaneFileNotFoundException)
+        {
+            return null;
+        }
+
+        return new GameFileHashes(Convert.ToHexStringLower(sha256.GetHashAndReset()), Convert.ToHexStringLower(md5.GetHashAndReset()));
+    }
+
     private static string GetGamePath(ModFile file) =>
         GetGamePath(file.TargetPath);
 
@@ -670,4 +815,18 @@ public sealed class ModInstaller
 
     private void Report(Guid modId, ModInstallActivity activity = ModInstallActivity.None) =>
         _eventBus.Publish(new ModInstallProgressChanged(modId, activity));
+
+    // A game file's hashes, both lowercase hex: the SHA-256 a mod file is known by, and the MD5 the game's hash lists use.
+    private sealed class GameFileHashes
+    {
+        public string Sha256 { get; }
+
+        public string Md5 { get; }
+
+        public GameFileHashes(string sha256, string md5)
+        {
+            Sha256 = sha256;
+            Md5 = md5;
+        }
+    }
 }

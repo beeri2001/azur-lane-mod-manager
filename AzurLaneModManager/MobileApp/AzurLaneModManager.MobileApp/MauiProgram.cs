@@ -4,6 +4,7 @@ using AzurLaneModManager.ApiSearch.Addresses;
 using AzurLaneModManager.ApiSearch.Connection;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.AzurLaneFiles.Files;
+using AzurLaneModManager.AzurLaneFiles.HashLists;
 using AzurLaneModManager.AzurLaneFiles.Processes;
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Characters;
@@ -64,6 +65,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(new AzurLaneFilePathGuard(AzurLaneGamePaths.GameFilesPath));
         builder.Services.AddSingleton<IAzurLaneFileReader, ShizukuAzurLaneFileReader>();
         builder.Services.AddSingleton<IAzurLaneFileWriter, ShizukuAzurLaneFileWriter>();
+        builder.Services.AddSingleton<GameHashListParser>();
+        builder.Services.AddSingleton<GameHashListReader>();
         builder.Services.AddSingleton<AndroidProcessDumpReader>();
         builder.Services.AddSingleton<IAzurLaneGameProcessChecker, ShizukuAzurLaneGameProcessChecker>();
 
