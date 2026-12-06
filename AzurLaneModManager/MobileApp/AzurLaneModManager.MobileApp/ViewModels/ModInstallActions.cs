@@ -47,19 +47,30 @@ public sealed class ModInstallActions
 
     /// <summary>
     /// Install the mod, or install it again as its newer version.
-    /// A mod that is not fully on the phone, or that replaces the same game files as an installed mod, is not installed: that comes back as the problem.
+    /// A mod that is not fully on the phone, or that replaces the same game files as an installed mod or modded game files no library mod has, is not installed: that
+    ///  comes back as the problem.
     /// </summary>
     public async Task<ModInstallResult> InstallAsync(ModListItem item)
     {
         if (!item.IsFullySynced)
-            return new ModInstallResult(isDone: false, new ModInstallProblem(DisplayableText.ModList.NotFullySyncedProblem, []));
+            return new ModInstallResult(isDone: false, new ModInstallProblem(DisplayableText.ModList.NotFullySyncedProblem, [], []));
 
         IReadOnlyList<Mod> conflicts = await _modInstaller.FindConflictsAsync(item.Mod);
-        if (conflicts.Count > 0)
+        IReadOnlyList<string> unknownModdedFiles;
+        try
         {
-            string names = DisplayableText.Common.QuotedNames(conflicts.Select(conflict => conflict.Name));
+            unknownModdedFiles = await _modInstaller.FindUnknownModdedFilesAsync(item.Mod);
+        }
+        catch (ModInstallFailedException exception)
+        {
+            return new ModInstallResult(isDone: false, new ModInstallProblem(ModInstallExceptionMessages.Map.Describe(exception), [], []));
+        }
 
-            return new ModInstallResult(isDone: false, new ModInstallProblem(DisplayableText.ModList.ConflictProblem(item.Mod.Name, names), conflicts));
+        if (conflicts.Count > 0 || unknownModdedFiles.Count > 0)
+        {
+            string text = ModInstallExceptionMessages.DescribeInTheWay(item.Mod.Name, conflicts, unknownModdedFiles);
+
+            return new ModInstallResult(isDone: false, new ModInstallProblem(text, conflicts, unknownModdedFiles));
         }
 
         return await RunAsync(InstallModAsync);
@@ -80,7 +91,7 @@ public sealed class ModInstallActions
     }
 
     /// <summary>
-    /// Uninstall the installed mods that are in the way and install this one.
+    /// Uninstall the installed mods that are in the way, and install this one over the modded game files no library mod has.
     /// </summary>
     public Task<ModInstallResult> ReplaceAndInstallAsync(ModListItem item)
     {
@@ -101,9 +112,11 @@ public sealed class ModInstallActions
         catch (Exception exception) when (exception is ModConflictException or ModBusyException or ModNotFullySyncedException
             or ModInstallFailedException or ModUninstallFailedException or RequiresAzurLaneInstalledException or RequiresAzurLaneClosedException)
         {
-            IReadOnlyList<Mod> conflicts = exception is ModConflictException conflictException ? conflictException.Conflicts : [];
+            ModConflictException? inTheWay = exception as ModConflictException;
+            IReadOnlyList<Mod> conflicts = inTheWay?.Conflicts ?? [];
+            IReadOnlyList<string> unknownModdedFiles = inTheWay?.UnknownModdedFiles ?? [];
 
-            return new ModInstallResult(isDone: false, new ModInstallProblem(ModInstallExceptionMessages.Map.Describe(exception), conflicts));
+            return new ModInstallResult(isDone: false, new ModInstallProblem(ModInstallExceptionMessages.Map.Describe(exception), conflicts, unknownModdedFiles));
         }
     }
 }
