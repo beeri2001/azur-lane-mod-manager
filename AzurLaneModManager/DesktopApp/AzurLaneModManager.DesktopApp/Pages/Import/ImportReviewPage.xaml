@@ -962,7 +962,7 @@
                 </Border>
                 <!-- Only while there is something to upload, and somewhere to upload it to (the note at the top says when
                      the mod server is not connected).
-                     The warning colour while mods are still to check: the upload leaves them behind, but stays usable. -->
+                     The warning colour while mods are still to approve: the upload leaves them behind, but stays usable. -->
                 <Border Grid.Column="3"
                         Style="{StaticResource SecondaryButton}"
                         BackgroundColor="{x:Static theme:AppColors.AccentAction}"
