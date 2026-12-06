@@ -121,7 +121,7 @@ public sealed class ShipDetectionTests
         Assert.Equal([TestShips.Takao], mod.ModDraft.ShipOrCharacterIds);
     }
 
-    // Only the ships, so a character's painting stands for one the data does not know.
+    // Without the test characters, so a character's painting stands for one the data does not know.
     private static ImportPlan Plan(DirectoryTreeBuilder tree) =>
         TestImportPlanner.Create(TestShips.Index).Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
 }

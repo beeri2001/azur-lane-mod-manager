@@ -103,6 +103,18 @@ public sealed class ShipAndCharacterIndexTests
         Assert.Same(characters, index.Characters);
     }
 
+    [Fact]
+    public void HasShipsAndCharactersWhenBothListsHoldSome() =>
+        Assert.True(new ShipAndCharacterIndex(TestShips.Index, TestCharacters.Index).HasShipsAndCharacters);
+
+    [Fact]
+    public void HasNoShipsAndCharactersWhenEitherListIsEmpty()
+    {
+        Assert.False(new ShipAndCharacterIndex(new ShipIndex([]), TestCharacters.Index).HasShipsAndCharacters);
+        Assert.False(new ShipAndCharacterIndex(TestShips.Index, new CharacterIndex([])).HasShipsAndCharacters);
+        Assert.False(new ShipAndCharacterIndex(new ShipIndex([]), new CharacterIndex([])).HasShipsAndCharacters);
+    }
+
     private int[] Search(string text) =>
         _searchIndex.Search(text).ToArray();
 }

@@ -98,7 +98,7 @@ public sealed class ShipReviewTests
         Assert.Empty(Validate(mod));
     }
 
-    // Only the ships, so a character's painting stands for one the data does not know.
+    // Without the test characters, so a character's painting stands for one the data does not know.
     private static ReviewedMod PlanSingleMod(DirectoryTreeBuilder tree) =>
         new ReviewedMod(Assert.Single(TestImportPlanner.Create(TestShips.Index).Plan(tree.RootPath, null, TestContext.Current.CancellationToken).Mods));
 

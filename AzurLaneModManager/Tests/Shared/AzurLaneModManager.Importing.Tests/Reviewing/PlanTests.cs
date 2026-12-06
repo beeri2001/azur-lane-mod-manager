@@ -1,3 +1,4 @@
+using AzurLaneModManager.Characters;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Importing.Tests.Layouts;
@@ -89,6 +90,19 @@ public sealed class PlanTests
         Assert.Throws<InvalidOperationException>(PlanWithoutShips);
 
         void PlanWithoutShips() =>
+            planner.Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
+    }
+
+    // Without the characters, every painting of one would become a mod of its own.
+    [Fact]
+    public void PlanningWithoutTheGamesCharactersThrows()
+    {
+        using DirectoryTreeBuilder tree = MixedModPackTests.BuildMixedModPack();
+        ImportPlanner planner = TestImportPlanner.Create(TestShips.Index, new CharacterIndex([]));
+
+        Assert.Throws<InvalidOperationException>(PlanWithoutCharacters);
+
+        void PlanWithoutCharacters() =>
             planner.Plan(tree.RootPath, null, TestContext.Current.CancellationToken);
     }
 

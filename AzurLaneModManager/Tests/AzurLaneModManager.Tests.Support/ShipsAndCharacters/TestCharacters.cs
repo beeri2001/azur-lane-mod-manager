@@ -17,6 +17,13 @@ public static class TestCharacters
     public static readonly CharacterIndex Index = new CharacterIndex(CreateCharacters());
 
     /// <summary>
+    /// A made-up character instead of the ones above, whose paintings no test's files hold: for a test of a character the list does not know, such as one the game
+    ///  added after the list was published.
+    /// </summary>
+    public static readonly CharacterIndex OtherCharacterIndex = new CharacterIndex(
+        [CreateCharacter(999999, "Stand-in", "Stand-in", "standin1_1", ["standin1_1"], ("standin1_2", "Stand-in Outfit"))]);
+
+    /// <summary>
     /// The characters above, created anew for each call so a test may change them.
     /// </summary>
     public static List<Character> CreateCharacters() =>

@@ -809,9 +809,9 @@ public sealed class ImportReviewViewModel : ViewModelBase
         {
             // The plan depends on the game's ships and characters, as for the first import.
             await _fetchableResourceVersionService.CheckAsync();
-            if (_shipAndCharacterService.Index.Ships.Ships.Count == 0)
+            if (!_shipAndCharacterService.Index.HasShipsAndCharacters)
             {
-                await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipList, DisplayableText.Common.Ok);
+                await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipOrCharacterList, DisplayableText.Common.Ok);
                 return;
             }
 
