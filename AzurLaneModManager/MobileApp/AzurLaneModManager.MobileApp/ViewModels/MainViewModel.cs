@@ -189,7 +189,7 @@ public sealed class MainViewModel : ViewModelBase
             CreateAsyncCommand(DisplayableText.Actions.Home.TapModServerStatus, TapApiCardAsync));
         SyncCard = new StatusCard(
             DisplayableText.Home.SyncTitle,
-            CreateAsyncCommand(DisplayableText.Actions.Home.SyncLibrary, SyncAsync));
+            CreateAsyncCommand(DisplayableText.Actions.Home.SyncLibrary, TapSyncCardAsync));
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
@@ -233,6 +233,19 @@ public sealed class MainViewModel : ViewModelBase
         }
 
         _apiDiscovery.Start();
+    }
+
+    // With no mod server found, it is searched for again: once found, the library is synced by itself.
+    // An unsuccessful search shows on the mod server's card.
+    private Task TapSyncCardAsync()
+    {
+        if (_apiDiscovery.State == ApiDiscoveryState.NotFound)
+        {
+            _apiDiscovery.Start();
+            return Task.CompletedTask;
+        }
+
+        return SyncAsync();
     }
 
     // The sync hashes and copies files, which must not happen on the main thread.

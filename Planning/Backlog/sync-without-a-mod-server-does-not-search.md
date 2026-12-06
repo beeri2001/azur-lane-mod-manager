@@ -1,6 +1,6 @@
 # "Tap to retry" on the library sync does not search for the mod server
 
-- **Status:** Open
+- **Status:** Built (2026-12-03), tried in the app
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [sync-when-the-api-host-is-off.md](sync-when-the-api-host-is-off.md)
 
@@ -14,7 +14,7 @@ same way at once: only the mod server card starts a new search. Read in the code
 The sync card's command (`MainViewModel.SyncAsync`) runs `ModSyncService.SyncAsync`, which fails with `NoApiFound`
 without a connected mod server. `MobileApiDiscovery.Start` is only called by the mod server card and at the start.
 
-## Open points
+## Done
 
-- Let a tap search first when the last sync failed with `NoApiFound`. A found mod server starts the sync by itself.
-- Or leave "tap to retry" out of that text, and point to the mod server card instead.
+- `MainViewModel.TapSyncCardAsync` starts a new search when the last one ended without a mod server. A mod server found
+  then starts the sync by itself.

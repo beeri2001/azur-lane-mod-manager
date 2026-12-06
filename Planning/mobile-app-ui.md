@@ -67,7 +67,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    in portrait). It also has an empty state. Verified on the MuMu emulator with sample mods (one per status, added from the debug
    page's "add sample mods" button, since syncing with the Api didn't exist yet). **Sync built 2026-09-25:** the home
    page has a "Library" chip that shows the sync state (it starts by itself when the Api is found, and tapping it syncs
-   again), and cards show the mod's real preview image once it is on the phone (the letter placeholder until then, and
+   again, or since 2026-12-03 searches for the mod server when none was found), and cards show the mod's real preview image once it is on the phone (the letter placeholder until then, and
    for mods without a preview). Not built then: tapping into a mod (it opens the mod details page since the UI redesign, 2026-10-13); still not built: a refresh on the library page itself.
    **Filters (built 2026-09-25, user's request):** a search box (broad since 2026-09-26: every word typed must appear
    somewhere in the mod's name, ship, category, subcategory, description, authors or file names; case, accents and
