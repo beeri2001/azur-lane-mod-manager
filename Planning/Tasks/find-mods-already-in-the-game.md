@@ -3,7 +3,7 @@
 - **Design:** backlog item [find-mods-already-in-the-game.md](../Backlog/find-mods-already-in-the-game.md), with the
   user's decisions of 2026-11-17 and 2026-11-30
 - **Branch:** `feature/find-mods-already-in-the-game` (holds the design, 0b1ef25)
-- **Status:** Built (2026-11-30); still to check: sending from MuMu, the desktop side in the Windows Sandbox
+- **Status:** Built (2026-11-30), with the follow-ups below; checked (2026-12-06) on MuMu and in the Windows Sandbox
 
 ## Goal
 
@@ -34,6 +34,9 @@ The design's decisions are settled (see the backlog item). The technical decisio
 - **Part 1 is in `ModInstaller.VerifyInstalledAsync`:**
   - It looks at the mods that are `NotInstalled` (or have no install state) and at the `NoLongerApplied` ones, whose
     files may be back.
+  - **Broken installs are checked again too** (user, 2026-12-06; the MuMu check found a broken install that stayed
+    broken after all its files were back): all files match → `Installed`; some match → stays `BrokenInstall`, with its
+    `InstalledModFile` rows set to the matching files; none match → `NoLongerApplied`.
   - Before the mods are checked, it lists each directory their files are in once, for the whole run. The
     installed mods' check uses the same listings. Today every mod lists its own directories, and with a large library
     that means listing `painting` once per mod.
@@ -184,7 +187,7 @@ Done:
   `CountPresentLayers`, `BundlePreviewSource.ReferencePainting`), and a mod's own layout drawn the same way when a
   layer is missing (`BundlePreviewSource.PresentLayers`). No new user-facing text.
 
-Still to build, in this order, each with its tests first:
+The follow-ups as planned, built in this order, each with its tests first:
 
 0. **The preview of a painting without its layout file** (importer, `BundlePreviewCreator`): modded game files bring a
    painting's layers but not its layout file, which stays the game's own, so the preview shows one layer. It takes a
@@ -231,7 +234,7 @@ Still to build, in this order, each with its tests first:
      its layers' base name, the one with the most of its layers in the mod (the reader lists a layout's layer bundles
      without decoding a picture), the plain one before its variants on a tie; a layout with none of them is no
      candidate. Without one, the fallback stays (the character layer first, then the largest).
-6. **Check** on MuMu and the desktop app with the real modded files, then the commits.
+6. **Check** on MuMu and the desktop app with the real modded files, then the commits. Done 2026-12-06.
 
 Later, apart from this task: time a send of a few hundred files one by one against two or four at once, and send in
 parallel only when it is clearly faster.

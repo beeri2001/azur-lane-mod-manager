@@ -2,8 +2,8 @@
 
 - **Status:** Built (2026-11-30) after the technical plan
   ([../Tasks/find-mods-already-in-the-game.md](../Tasks/find-mods-already-in-the-game.md)): the library check, the scan,
-  the sending, the mod server's pending import, the desktop's download and review, the install check; the first-start
-  scan and its card checked on MuMu; still to check: sending from MuMu and the desktop side in the Windows Sandbox
+  the sending, the mod server's pending import, the desktop's download and review, the install check; checked
+  (2026-12-06) on MuMu and in the Windows Sandbox, with the follow-ups from the user's tests
 - **Origin:** user, 2026-11-16: when someone starts the Android app for the first time, mods may already be in the game
 - **Related:** [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md),
   [game-hash-manifest-files.md](game-hash-manifest-files.md), [install-mods-on-the-phone.md](install-mods-on-the-phone.md),
