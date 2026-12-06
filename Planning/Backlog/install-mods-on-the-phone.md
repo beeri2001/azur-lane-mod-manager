@@ -45,6 +45,9 @@ the library.
    the app's other services (`ModSyncService`, `MobileApiDiscovery`, `ShizukuService`, `ThemeService`,
    `GameLauncher`); all already report a plain enum and, where they also carry a message string, only interpolate
    it into a sentence rather than branch on it - `ModInstaller` was the only place with the smell.
+   A card does not react to taps until the check is done with its own mod (user, 2026-12-06): until then the stored
+   state may be about to change, and the hidden chip does not say which way a tap goes. The card comes back once the
+   list has read the mod's new state (`ModListItem.IsBeingChecked`).
 
 ## How it works (built)
 

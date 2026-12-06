@@ -226,8 +226,21 @@ public sealed class ModListViewModel : ViewModelBase
     private async Task OnModInstallStateChanged(ModInstallStateChanged change) =>
         await LoadAsync();
 
-    private void OnModInstallProgressChanged(ModInstallProgressChanged progress) =>
-        _allItems.FirstOrDefault(item => item.Id == progress.ModId)?.SetActivity(progress.Activity);
+    // The installer publishes a mod's new state before it reports the work on that mod done, and the load that reads the new state is queued first.
+    // So the card waits for that load, and when it can be tapped again, the tap goes by the mod's new state.
+    // Every change waits its turn the same way, so they are shown in the order they came.
+    private async Task OnModInstallProgressChanged(ModInstallProgressChanged progress)
+    {
+        await _loadLock.WaitAsync();
+        try
+        {
+            _allItems.FirstOrDefault(item => item.Id == progress.ModId)?.SetActivity(progress.Activity);
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
 
     // Tapping a card swaps the mod between installed and not installed, with no question asked.
     // What stops that (the mod is not fully on the phone, it overlaps an installed mod, writing failed) is shown in the mod's details, which open on the problem.
@@ -271,15 +284,19 @@ public sealed class ModListViewModel : ViewModelBase
     //  itself while running) without blocking every other card too.
     // The command also will not run while the card shows the game as not installed (the UI's own defence; ModInstaller checks this again itself regardless, since this
     //  command is not the only way to reach it - see ModDetailsViewModel).
+    // Nor while the library's check has yet to finish with the mod: the card would act on a state the check is about to change.
     private ModListItem CreateModListItem(Mod mod, string? previewPath, string? cardImagePath, bool isFullySynced, bool isGameInstalled)
     {
         ModListItem item = null!;
-        AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), () => item.IsGameInstalled);
+        AsyncRelayCommand cardTapCommand = CreateAsyncCommand(DisplayableText.Actions.ModInstall.InstallOrRemove, () => SelectModAsync(item), CanTap);
         item = new ModListItem(mod, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
 
         return item;
+
+        bool CanTap() =>
+            item.IsGameInstalled && !item.IsBeingChecked;
     }
 
     private void OnShipsAndCharactersChanged(ShipsAndCharactersChanged change)

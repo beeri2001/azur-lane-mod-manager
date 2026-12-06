@@ -52,9 +52,16 @@ public sealed class ModListItem : ObservableObject
     /// <summary>
     /// Tapping the card runs this.
     /// Each card has its own instance, so installing or removing this mod cannot be started again while it runs, without blocking any other card.
-    /// Does nothing while <see cref="IsGameInstalled"/> is false.
+    /// Does nothing while <see cref="IsGameInstalled"/> is false, or while <see cref="IsBeingChecked"/> is true.
     /// </summary>
     public AsyncRelayCommand CardTapCommand { get; }
+
+    /// <summary>
+    /// Whether the library's check of the installed mods (<see cref="ModInstallActivity.Checking"/>) has yet to finish with this mod.
+    /// Until it has, the stored state may be about to change, and the chip that says which way a tap goes is hidden, so the card does not react to taps.
+    /// </summary>
+    public bool IsBeingChecked =>
+        _activity == ModInstallActivity.Checking;
 
     /// <summary>
     /// The card's small button runs this with the card as its parameter, to open the mod's details.
@@ -137,8 +144,13 @@ public sealed class ModListItem : ObservableObject
     /// </summary>
     public void SetActivity(ModInstallActivity activity)
     {
+        bool wasBeingChecked = IsBeingChecked;
+
         _activity = activity;
         ShowStatus();
+
+        if (IsBeingChecked != wasBeingChecked)
+            CardTapCommand.RaiseCanExecuteChanged();
     }
 
     /// <summary>
