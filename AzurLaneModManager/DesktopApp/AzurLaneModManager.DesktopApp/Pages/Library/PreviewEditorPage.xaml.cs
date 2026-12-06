@@ -10,6 +10,10 @@ namespace AzurLaneModManager.DesktopApp.Pages.Library;
 /// </summary>
 public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
 {
+    // The Android app's fades over the band's edges are 40 and 64 wide; a 20:9 phone held sideways shows a page about 900 wide, of which the band is 56%.
+    private const double LeftFadePerBandWidth = 40.0 / (900 * 0.56);
+    private const double RightFadePerBandWidth = 64.0 / (900 * 0.56);
+
     private readonly PreviewEditorViewModel _viewModel;
 
     public PreviewEditorPage(PreviewEditorViewModel viewModel)
@@ -38,12 +42,12 @@ public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
     // The Landscape frame and its small version in the result.
     private void ShowSidewaysFrames()
     {
-        ShowSidewaysFrame(SidewaysBand, SidewaysFrame);
-        ShowSidewaysFrame(SmallSidewaysBand, SmallSidewaysFrame);
+        ShowSidewaysFrame(SidewaysBand, SidewaysFrame, SidewaysLeftFade, SidewaysRightFade);
+        ShowSidewaysFrame(SmallSidewaysBand, SmallSidewaysFrame, SmallSidewaysLeftFade, SmallSidewaysRightFade);
     }
 
-    // In landscape, the details page shows the image as tall as the page, as wide as its shape makes that within its band.
-    private void ShowSidewaysFrame(Grid band, Grid frame)
+    // In landscape, the details page shows the image as tall as the page, as wide as its shape makes that within its band, its edges fading into the page.
+    private void ShowSidewaysFrame(Grid band, Grid frame, BoxView leftFade, BoxView rightFade)
     {
         double bandWidth = band.Width;
         double height = band.Height;
@@ -51,5 +55,7 @@ public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
             return;
 
         frame.WidthRequest = Math.Min(height * _viewModel.PreviewWidthPerHeight, bandWidth);
+        leftFade.WidthRequest = bandWidth * LeftFadePerBandWidth;
+        rightFade.WidthRequest = bandWidth * RightFadePerBandWidth;
     }
 }
