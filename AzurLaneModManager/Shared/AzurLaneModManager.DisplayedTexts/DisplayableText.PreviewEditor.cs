@@ -19,16 +19,18 @@ public static partial class DisplayableText
         public const string Reset = "Reset";
         public const string Save = ModEditing.Save;
         public const string Saving = ModEditing.Saving;
-        public const string CardHint = "Drag to move · scroll to zoom · square stays filled";
+        public const string CardHint = "Drag to move · scroll to zoom";
         public const string DetailsHint = "Image stays centred · zoom is mostly for landscape";
         public const string Upright = "Portrait · fills page";
         public const string Sideways = "Landscape · band next to cards";
         public const string WholeImage = "Whole image";
         public const string Result = "Result";
-        public const string SmallCard = "Card";
-        public const string SmallDetails = "Portrait";
-        public const string SmallDetailsSideways = "Landscape";
-        public const string CardImageNote = "Saving also creates the small image the mod cards show.";
+        /// <summary>
+        /// The shape of each result, in italics under it: the square card, and the details page on a phone of 20:9.
+        /// </summary>
+        public const string CardShape = "Card";
+        public const string PortraitAspect = "9:20";
+        public const string LandscapeAspect = "20:9";
 
         public const string SaveNotConnected = ModEditing.SaveNotConnected;
         public const string SaveRefused = "Not saved · mod is being edited elsewhere";

@@ -666,9 +666,9 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       (`CroppedImageView`), dragged with the app's own `PointerDragGestureRecognizer` (MAUI's pan follows only touch on
       Windows) and zoomed with `WheelGestureRecognizer` (0.1 a notch) or the slider, a zoom to the hundredth; the centre
       is kept where the square stays filled, so dragging back at an edge works at once. The Details page tab shows an
-      upright page the image covers and a sideways one with the image in a band as wide as its shape makes it, both
+      upright page the image covers and a sideways one with the image in a band as wide as its shape makes it (from 10% to 66% of the width, its edges fading into the page and the cards over its right end, as in the Android app), both
       enlarged by the zoom. The panel shows the whole image with the card's part marked (`CropOverviewView`) and the
-      phone's small card and details. Reset puts the tab's values back to the mod's saved placement (since step 7.2). Save edits the mod
+      phone's small card next to the portrait details page (the card as tall as the page), and the landscape details page under both, as wide as the two together. Under each is its shape in italics: "Card", and the 20:9 screen the details pages assume (the most common phone shape), because they differ per screen. The frames, the panel (30% of the width) and the results grow and shrink with the window and keep their shapes (`ShrinkToHeightView` narrows them where the height runs out; the whole image and the results share the panel's height), so everything fits a window of the smallest size. Reset puts the tab's values back to the mod's saved placement (since step 7.2). Save edits the mod
       with the placement and a card image made from the preview at the new crop (`ModEditService.SavePlacementAsync`,
       the rest of the mod kept), goes back to the details page, which shows the saved mod (`ModEdited`), and the
       library's card shows the new card image. Leaving with a placement not saved asks first (the page's back arrow,
