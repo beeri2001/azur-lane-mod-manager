@@ -77,8 +77,8 @@
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
-            <!-- Only for an installed mod that changed since: the install button then updates it, and this one still
-                 takes it out. -->
+            <!-- Only for a mod whose install button installs it although its files may be in the game (it changed since,
+                 its install broke, or it is no longer installed): this one takes it out. -->
             <Button Grid.Column="1"
                     Style="{StaticResource InstallButton}"
                     IsVisible="{Binding IsUninstallButtonVisible}"

@@ -24,7 +24,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Closing the desktop app loses unsaved mod details without asking](closing-with-unsaved-mod-details.md) | Built (2026-12-03), tried in the app: closing the window asks first |
 | [The export window does not list the additional files](export-files-list-leaves-out-additional-files.md) | Built (2026-12-03), tried in the app: the list also shows the additional files |
 | ["Tap to retry" on the library sync does not search for the mod server](sync-without-a-mod-server-does-not-search.md) | Built (2026-12-03), tried in the app: a tap searches for the mod server when none was found |
-| [Mods with a broken install cannot be uninstalled directly](uninstall-broken-installs.md) | Open: "Broken install" and "No longer installed" only offer Install; the installer itself can already uninstall them |
+| [Mods with a broken install cannot be uninstalled directly](uninstall-broken-installs.md) | Built (2026-12-03), tried in the app: the details page has Uninstall next to Install for both states |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship; the list is published by hand after a game update |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
