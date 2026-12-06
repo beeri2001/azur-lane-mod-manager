@@ -60,6 +60,21 @@ public sealed class SectionNavigator
             await SwitchToSectionAsync(section);
         });
 
+    /// <summary>
+    /// What would be lost in the pages of every section if the app closed now, also those of sections that do not show.
+    /// </summary>
+    public IReadOnlyList<string> GetUnsavedChanges()
+    {
+        IEnumerable<string> query =
+            from sectionPage in _sectionPages.Values
+            from page in sectionPage.Navigation.NavigationStack
+            let unsavedChanges = (page as ILeaveConfirmation)?.UnsavedChanges
+            where unsavedChanges is not null
+            select unsavedChanges;
+
+        return query.ToList();
+    }
+
     private async Task SwitchToSectionAsync(DesktopSection section)
     {
         FlyoutPage shellPage = _shellPage

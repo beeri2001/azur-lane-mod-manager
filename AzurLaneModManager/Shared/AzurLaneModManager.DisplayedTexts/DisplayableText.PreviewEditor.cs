@@ -41,7 +41,7 @@ public static partial class DisplayableText
         public const string SaveFailed = ModEditing.SaveFailed;
 
         public const string LeaveTitle = "Discard new position?";
-        public const string LeaveMessage = "The new preview position is not saved.";
+        public const string LeaveMessage = "New preview position is not saved.";
         public const string LeaveDiscard = ModEditing.LeaveDiscard;
         public const string LeaveKeepEditing = ModEditing.LeaveKeepEditing;
 

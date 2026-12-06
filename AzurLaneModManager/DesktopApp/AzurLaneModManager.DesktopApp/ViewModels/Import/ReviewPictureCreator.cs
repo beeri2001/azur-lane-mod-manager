@@ -114,6 +114,17 @@ public sealed class ReviewPictureCreator
     }
 
     /// <summary>
+    /// Take <paramref name="mod"/>, which is being uploaded, out of the shown review: a preview created for it stays, as the upload needs it.
+    /// </summary>
+    public void Release(ReviewedModItem mod)
+    {
+        _mods.Remove(mod);
+
+        if (mod.Mod.ProposedMod.PreviewImagePath is string path)
+            _createdPreviewPaths.Remove(path);
+    }
+
+    /// <summary>
     /// Leave the shown review: what is still being created for it stops, and the previews created in it go, unless its mods were sent
     ///  (<paramref name="isUploadStarted"/>): those go once uploaded, and a failed upload keeps its own.
     /// </summary>

@@ -37,6 +37,8 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
         _viewModel.Preview.PropertyChanged += OnPreviewPropertyChanged;
     }
 
+    public string? UnsavedChanges => _viewModel.UnsavedChanges;
+
     public Task<bool> ConfirmLeaveAsync() =>
         _viewModel.ConfirmLeaveAsync();
 

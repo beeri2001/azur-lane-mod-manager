@@ -392,6 +392,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand OpenModDirectoryCommand { get; }
 
+    /// <summary>
+    /// See <see cref="Navigation.ILeaveConfirmation.UnsavedChanges"/>.
+    /// </summary>
+    public string? UnsavedChanges => HasChanges ? DisplayableText.Close.ModDetailsNotSaved : null;
+
     public ModDetailsViewModel(
         INavigationService navigationService,
         IDialogService dialogService,

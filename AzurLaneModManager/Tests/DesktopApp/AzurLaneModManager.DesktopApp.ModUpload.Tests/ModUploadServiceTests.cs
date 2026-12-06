@@ -246,6 +246,34 @@ public sealed class ModUploadServiceTests
     }
 
     [Fact]
+    public async Task SaysThatItUploadsOnlyWhileItDoes()
+    {
+        using TemporaryDirectory mods = new TemporaryDirectory();
+        using TemporaryDirectory data = new TemporaryDirectory();
+        WriteMod(mods.Path, "Takao - Bunny", "gaoxiong_4", withPreview: false);
+        await using ApiTestHost host = await ApiTestHost.StartAsync(data.Path);
+        await using FailedUploadFixture kept = new FailedUploadFixture();
+        UploadServices? services = null;
+        List<bool> seenWhileUploading = [];
+        RequestRecordingHandler recorder = new RequestRecordingHandler { BeforeSendAsync = NoteWhetherItUploads };
+        services = CreateServices(host, new EventBus(null, exception => throw exception), kept, recorder);
+        bool isUploadingBefore = services.Upload.IsUploading;
+
+        await services.Upload.UploadAsync(CreateApi(host), PlanMods(mods.Path));
+
+        Assert.False(isUploadingBefore);
+        Assert.NotEmpty(seenWhileUploading);
+        Assert.DoesNotContain(false, seenWhileUploading);
+        Assert.False(services.Upload.IsUploading);
+
+        Task NoteWhetherItUploads(HttpRequestMessage request)
+        {
+            seenWhileUploading.Add(services!.Upload.IsUploading);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
     public async Task AModCheckedAgainIsUploadedAndNoLongerKept()
     {
         using TemporaryDirectory mods = new TemporaryDirectory();

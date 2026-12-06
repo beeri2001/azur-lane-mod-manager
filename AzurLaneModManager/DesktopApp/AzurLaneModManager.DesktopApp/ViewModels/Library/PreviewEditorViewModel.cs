@@ -138,6 +138,11 @@ public sealed class PreviewEditorViewModel : ViewModelBase
 
     public ICommand BackCommand => _backCommand;
 
+    /// <summary>
+    /// See <see cref="Navigation.ILeaveConfirmation.UnsavedChanges"/>.
+    /// </summary>
+    public string? UnsavedChanges => HasChanges ? DisplayableText.PreviewEditor.LeaveMessage : null;
+
     public PreviewEditorViewModel(
         INavigationService navigationService,
         IDialogService dialogService,

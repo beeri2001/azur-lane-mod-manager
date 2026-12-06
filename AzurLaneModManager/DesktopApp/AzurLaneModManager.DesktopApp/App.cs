@@ -1,3 +1,4 @@
+using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
 using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
@@ -63,6 +64,7 @@ public class App : Application
         };
         // The window lives as long as the app, so the handler is never removed.
         window.Activated += OnWindowActivated;
+        _services.GetRequiredService<CloseConfirmation>().Attach(window);
 
         return window;
     }

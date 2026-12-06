@@ -368,7 +368,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       name, kind, a dot for where it stands); on the right the chosen mod's details: whether it is imported, what
       keeps it from being uploaded, its name and ship, the game directory for a loose bundle, its category and (for
       a skin) how it is animated as choices (`ChoiceView`), the Checked tick for a split mod, and its files. The bar
-      along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Every edit checks all
+      along the bottom says how many will be uploaded, with "Mark all as checked" and Cancel. Since 2026-12-03
+      the review stays open with the mods left to check or fix, and leaving it asks first, changed or not. Every edit checks all
       mods again. The names taken on the mod server (its mods and unfinished uploads) are read when the review shows;
       when it is not connected or they cannot be read, the page says they are not checked. Since 2026-12-03 a mod server
       found while the review shows is used from then on. The small pictures are
@@ -514,7 +515,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       or a draft among them. The changes are the last card of the details (user, 2026-10-18: not floating over the
       fields), with what changed and Discard and Save; Save waits for the problems to be solved, and while it runs the
       fields cannot be changed, discarded or left. Leaving with changes asks first (`ILeaveConfirmation`): by the page's back button, by Windows' arrow in the title bar (hidden since step 7.6) and when the
-      sidebar's library is chosen again. Checked in the Windows Sandbox against the test Api: the name, the authors,
+      sidebar's library is chosen again. Since 2026-12-03 closing the window asks too (`CloseConfirmation`), also while
+      an import review is open or an import runs. Checked in the Windows Sandbox against the test Api: the name, the authors,
       the description and the tags were changed and saved (the mod's revision went up, the library showed the new
       name), a taken name was named as a problem, and each way of leaving asked, Discard going back to the library.
    3. The files and the preview (user, 2026-10-18): per file, each row of the game files can be replaced by choosing a

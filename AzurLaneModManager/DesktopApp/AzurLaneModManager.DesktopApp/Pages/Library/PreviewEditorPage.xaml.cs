@@ -27,6 +27,8 @@ public partial class PreviewEditorPage : ContentPage, ILeaveConfirmation
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
+    public string? UnsavedChanges => _viewModel.UnsavedChanges;
+
     public Task<bool> ConfirmLeaveAsync() =>
         _viewModel.ConfirmLeaveAsync();
 
