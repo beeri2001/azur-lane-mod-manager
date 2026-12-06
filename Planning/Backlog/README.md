@@ -29,6 +29,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; the mod cards' status chip fades in since 2026-11-17, when the library's check reaches its mod (a first try in 2026-10 that scaled it in was taken out again). Other elements open. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
+| [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Open (2026-12-06): the check took long on MuMu with a large library; time it on a real phone, and only then decide what to change |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
