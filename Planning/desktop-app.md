@@ -355,7 +355,7 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       is read into one review, as are several files chosen with "Choose files", see
       [Backlog/import-several-dropped-items.md](Backlog/import-several-dropped-items.md)) and Windows' own pickers (`PathPicker`); the `ImportPlanner` reads the choice in the background, and the
       review page (`ImportReviewPage`, `ImportReviewViewModel`) lists the proposed mods with how many files and
-      directories were left out; when another section shows by the time the choice is read, the review opens once the
+      directories were left out ("2 files left out" since 2026-12-03); when another section shows by the time the choice is read, the review opens once the
       import shows again. A choice that is gone or cannot be read says so on the start page. Checked in Windows
       Sandbox with a directory of real mods and loose backgrounds; the drop by the user on their PC (the sandbox
       cannot take drops).
