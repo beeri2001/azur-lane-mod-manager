@@ -37,7 +37,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; the mod cards' status chip fades in since 2026-11-17, when the library's check reaches its mod (a first try in 2026-10 that scaled it in was taken out again). Other elements open. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Open (2026-12-06): slow with every mod installed, because every file's bytes come through Shizuku one process per file; next step: hash the files on the Shizuku side, then maybe skip files that did not change |
 | [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Open (2026-12-06): leaving the library does not stop its check, opening it again during that check starts no check and does not read the library again, and closing a mod's details runs the whole check again. Decided: the check runs when the app starts and when it comes back from another app; opening the library only reads it |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
@@ -52,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Done (2026-12-06): the game's files are hashed on the Shizuku side, many mods' files per command; skipping files that did not change is not needed for now |
 | [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Done (2026-11-30): the battle loading screen shows a random `loadingbg/bg_N` with the setting off, and the chosen gallery pictures (`gallerypic/bg_N`) with it on (Profile → Style → Load Screens); the importer counts `gallerypic/bg_*` and their thumbnails as loading screens |
 | [The services' HTTP clients through dependency injection](shared-http-client.md) | Done (2026-11-30): every client comes from `IHttpClientFactory`, a named client per service, created for each request; no service creates an `HttpClient` or a handler itself |
 | [The mod cards ignore taps while the library scrolls](mod-cards-ignore-taps-while-scrolling.md) | Decided (2026-11-18): stays as it is; the first tap during a fling only stops the list, as Android's lists normally do, so it cannot install or uninstall a mod by accident |

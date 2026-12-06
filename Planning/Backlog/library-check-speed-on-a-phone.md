@@ -1,6 +1,7 @@
 # How fast the library's check is on a phone
 
-- **Status:** Open (2026-12-06): timed and measured; with every mod installed the check is slow because every file is read through Shizuku; next step: hash the files on the Shizuku side
+- **Status:** Done (2026-12-06): the game's files are hashed on the Shizuku side, many mods' files per command
+  (`ccf96cd`, `64a8a8b`); skipping the files that did not change is not needed for now (user)
 - **Origin:** user, 2026-12-06, testing finding mods that are already in the game on MuMu: with a library of over 500
   mods, the check the library runs when it opens took long
 - **Related:** [find-mods-already-in-the-game.md](find-mods-already-in-the-game.md),
@@ -39,18 +40,18 @@ time the app needed. So neither the storage nor the hashing is the limit; the wa
 
 ## To do
 
-1. **Hash on the Shizuku side (next step).** Run one command over many files at once (`sha256sum`, and `md5sum` where
+1. **Hash on the Shizuku side (done).** Run one command over many files at once (`sha256sum`, and `md5sum` where
    finding a mod in the game needs the MD5 for the game's hash lists) and read back only the hashes. No file's bytes
    cross the pipe, and far fewer processes start. This speeds up every case, also the first check that finds mods in
    the game, and the check stays as exact as it is now.
 2. **Skip the files that did not change.** Keep each file's size and modified time when it is installed or checked, and
    hash it again only when one of them changed. An open of the library then costs about as much as listing the
    directories. This needs a migration of the mod catalog, and it trusts the modified time the game's files report.
-
-Both can be used together.
+   **Not needed for now** (user, 2026-12-06): with step 1 the check is fast enough.
 
 ## Open points
 
-- Whether the listing already gives the modified time, or a second command is needed for it (for step 2).
-- How many files one command can take (command line length), and how a file that went away between the listing and the
-  hashing is reported.
+- Whether the listing already gives the modified time, or a second command is needed for it (for step 2, if it is ever
+  built).
+- Answered by step 1: one command takes the files of a group of up to 20 mods, and a file that went away between the
+  listing and the hashing counts as not in the game.
