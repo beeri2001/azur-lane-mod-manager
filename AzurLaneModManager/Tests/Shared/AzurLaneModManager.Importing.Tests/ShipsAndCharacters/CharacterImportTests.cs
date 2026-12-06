@@ -84,9 +84,9 @@ public sealed class CharacterImportTests
         Assert.Equal([ManualReviewReason.SplitFromDump, ManualReviewReason.CharacterPainting], unknown.ManualReviewReasons);
     }
 
-    // Without characters in the data, a character's painting is a character painting to check, as before.
+    // A painting of a character the data does not know, such as one the game added after the list was published, is a character painting to check.
     [Fact]
-    public void WithoutCharactersAPaintingOfOneIsACharacterPaintingToCheck()
+    public void APaintingOfACharacterTheDataDoesNotKnowIsACharacterPaintingToCheck()
     {
         using DirectoryTreeBuilder tree = new DirectoryTreeBuilder()
             .Bundle("Explorer/painting/tansuozhe1_1_tex");

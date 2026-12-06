@@ -438,10 +438,12 @@ only need the right extension and a size), and the plan it must give. They are m
   as an alternative preview) is still open.
 - **Only with the ship list** (user, 2026-11-06): the plan depends on the game's ships (which bundles form one skin,
   each mod's name and ship, which painting is no skin), so `ImportPlanner.Plan` throws an `InvalidOperationException`
-  while the app's `ShipAndCharacterService` knows no ships. Without the characters (since 2026-11-15) it still plans: their paintings are
-  then those of characters it does not know, which wait for a check. The desktop import and "Import again" refuse with a message while the ship and skin lists are
-  not there, and so does the prototyping app's `import` command; see
-  [import-needs-the-ship-list.md](Backlog/import-needs-the-ship-list.md).
+  while the app's `ShipAndCharacterService` knows no ships. Since 2026-12-06 it also throws while it knows no characters
+  (`ShipAndCharacterIndex.HasShipsAndCharacters`): without them, every painting of a character would be a mod of its own.
+  A character the list does not know, such as one the game added after the list was published, still waits for a check.
+  The desktop import and "Import again" refuse with a message while either list is not there; see
+  [import-needs-the-ship-list.md](Backlog/import-needs-the-ship-list.md) and
+  [import-checks-character-list.md](Backlog/import-checks-character-list.md).
 - **The ship** (2026-10-23): a skin gets the id of its ship from its bundles' names (`ShipOrCharacterFinder`): each bundle
   belongs to a known skin, or a new skin of a known ship, by the rules in "Bundle names" (since 2026-10-28), and the skin
   gets that ship when every bundle that belongs to a ship belongs to the same one. Any other mod gets no ship, and a mod in the suite's own format keeps

@@ -313,11 +313,11 @@ public sealed class ImportViewModel : ViewModelBase
         try
         {
             // The plan depends on the game's ships and characters: they are read again first when the mod server holds another version, and there is no import before
-            //  it has sent the ships.
+            //  it has sent both.
             await _fetchableResourceVersionService.CheckAsync();
-            if (_shipAndCharacterService.Index.Ships.Ships.Count == 0)
+            if (!_shipAndCharacterService.Index.HasShipsAndCharacters)
             {
-                Problem = DisplayableText.Import.NoShipList;
+                Problem = DisplayableText.Import.NoShipOrCharacterList;
                 return false;
             }
 

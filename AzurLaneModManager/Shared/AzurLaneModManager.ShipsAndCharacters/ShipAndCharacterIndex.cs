@@ -21,6 +21,13 @@ public sealed class ShipAndCharacterIndex
 
     public CharacterIndex Characters { get; }
 
+    /// <summary>
+    /// Whether both the ships and the characters hold some: an app knows no ships or no characters until it has read that list from the mod server, and the mod
+    ///  server holds none until it has fetched that list once.
+    /// </summary>
+    public bool HasShipsAndCharacters =>
+        Ships.Ships.Count > 0 && Characters.Characters.Count > 0;
+
     public ShipAndCharacterIndex(ShipIndex ships, CharacterIndex characters)
     {
         Ships = ships;

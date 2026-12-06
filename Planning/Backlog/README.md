@@ -51,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The import does not check the character list](import-checks-character-list.md) | Done (2026-12-06): the import stops while the app knows no ships or no characters, instead of making each painting of TB, Navi or Explorer a mod of its own |
 | [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Done (2026-12-06): the game's files are hashed on the Shizuku side, many mods' files per command; skipping files that did not change is not needed for now |
 | [Loading screen mods and the game's custom loading screen setting](loading-screen-mods-and-custom-loading-setting.md) | Done (2026-11-30): the battle loading screen shows a random `loadingbg/bg_N` with the setting off, and the chosen gallery pictures (`gallerypic/bg_N`) with it on (Profile → Style → Load Screens); the importer counts `gallerypic/bg_*` and their thumbnails as loading screens |
 | [The services' HTTP clients through dependency injection](shared-http-client.md) | Done (2026-11-30): every client comes from `IHttpClientFactory`, a named client per service, created for each request; no service creates an `HttpClient` or a handler itself |

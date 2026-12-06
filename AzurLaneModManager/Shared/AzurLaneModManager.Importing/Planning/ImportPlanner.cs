@@ -93,7 +93,7 @@ public sealed class ImportPlanner
     /// The plan depends on the game's ships and characters: they decide which bundles form one skin or character painting, what each mod is named, and which
     ///  painting is no skin.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The app knows no ships yet.</exception>
+    /// <exception cref="InvalidOperationException">The app knows no ships or no characters yet.</exception>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold <paramref name="path"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like <paramref name="path"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
@@ -109,7 +109,7 @@ public sealed class ImportPlanner
     /// A path inside a directory that is also in <paramref name="paths"/> is part of that directory, and is not planned again.
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="paths"/> is empty.</exception>
-    /// <exception cref="InvalidOperationException">The app knows no ships yet.</exception>
+    /// <exception cref="InvalidOperationException">The app knows no ships or no characters yet.</exception>
     /// <exception cref="DirectoryNotFoundException">The directory that should hold one of the <paramref name="paths"/> does not exist.</exception>
     /// <exception cref="FileNotFoundException">That directory exists, but holds no file or directory named like that path.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
@@ -118,8 +118,8 @@ public sealed class ImportPlanner
         if (paths.Count == 0)
             throw new ArgumentException("An import is planned for at least one path.", nameof(paths));
 
-        if (_shipAndCharacterService.Index.Ships.Ships.Count == 0)
-            throw new InvalidOperationException("An import is only planned with the game's ships.");
+        if (!_shipAndCharacterService.Index.HasShipsAndCharacters)
+            throw new InvalidOperationException("An import is only planned with the game's ships and characters.");
 
         cancellationToken.ThrowIfCancellationRequested();
 

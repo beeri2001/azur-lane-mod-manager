@@ -1,3 +1,4 @@
+using AzurLaneModManager.Characters;
 using AzurLaneModManager.Importing;
 using AzurLaneModManager.Importing.Planning;
 using AzurLaneModManager.Ships;
@@ -17,10 +18,17 @@ public static class TestImportPlanner
         Create(TestShipsAndCharacters.CreateService());
 
     /// <summary>
-    /// A planner that knows only <paramref name="ships"/>, without any character.
+    /// A planner that knows <paramref name="ships"/> and a character none of the test's files paint (<see cref="TestCharacters.OtherCharacterIndex"/>), so a
+    ///  painting of <see cref="TestCharacters"/>' characters is one of a character the list does not know.
     /// </summary>
     public static ImportPlanner Create(ShipIndex ships) =>
-        Create(TestShipsAndCharacters.CreateService(ships));
+        Create(ships, TestCharacters.OtherCharacterIndex);
+
+    /// <summary>
+    /// A planner that knows <paramref name="ships"/> and <paramref name="characters"/>.
+    /// </summary>
+    public static ImportPlanner Create(ShipIndex ships, CharacterIndex characters) =>
+        Create(TestShipsAndCharacters.CreateService(ships, characters));
 
     private static ImportPlanner Create(ShipAndCharacterService shipAndCharacterService)
     {
