@@ -117,6 +117,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    (`ModDetailsPage`, opened by a small button on every card, or automatically when installing hits a problem) - see
    [install-mods-on-the-phone.md](Backlog/install-mods-on-the-phone.md). The install/uninstall toggle itself lives on the
    card, not this page: tapping a card installs or removes it directly, no confirmation popup (decided 2026-09-26).
+   While the library's check has yet to finish with a card's mod, the card does not react to taps (2026-12-06).
    **Rebuilt 2026-10-13** ([main-form-ui-redesign.md](Backlog/main-form-ui-redesign.md)): the mod's preview is the
    background of the whole page, which opens as a modal page over the whole window (so it has no navigation bar, and
    nothing shifts while it opens and closes) with a round back button; over it the name, a line with the

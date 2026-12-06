@@ -1,3 +1,4 @@
+using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.Tests.Support;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Install;
@@ -178,5 +179,32 @@ public sealed class FoundInGameTests
         Assert.Equal(1, last.DoneCount);
         Assert.Equal(found.Id, Assert.Single(last.Steps).ModId);
         Assert.Empty(fixture.HandlerFailures);
+    }
+
+    [Fact]
+    public async Task AFoundModsNewStateIsPublishedBeforeItsCheckIsReportedDone()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod found = await fixture.AddModAsync("Found", [FirstPath]);
+        fixture.PutInGame("Found", FirstPath);
+        Lock eventLock = new Lock();
+        List<AppEvent> events = [];
+        fixture.EventBus.Subscribe<ModInstallStateChanged>(Record, EventDelivery.OnPublishingThread);
+        fixture.EventBus.Subscribe<ModInstallProgressChanged>(Record, EventDelivery.OnPublishingThread);
+
+        await fixture.ModInstaller.VerifyInstalledAsync(TestContext.Current.CancellationToken);
+
+        // The library lets a card be tapped again once its check is done, so by then the card must be able to know the mod's new state.
+        int stateChanged = events.FindIndex(appEvent => appEvent is ModInstallStateChanged change && change.ModId == found.Id);
+        int done = events.FindIndex(appEvent => appEvent is ModInstallProgressChanged progress && progress.ModId == found.Id && progress.Activity == ModInstallActivity.None);
+        Assert.NotEqual(-1, stateChanged);
+        Assert.True(stateChanged < done);
+        Assert.Empty(fixture.HandlerFailures);
+
+        void Record(AppEvent appEvent)
+        {
+            lock (eventLock)
+                events.Add(appEvent);
+        }
     }
 }
