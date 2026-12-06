@@ -7,7 +7,8 @@ namespace AzurLaneModManager.DesktopApp.Storage;
 /// Where the desktop app keeps its own files, read from the "Storage" configuration section the way the Api reads its own (<see cref="AppStorageSettings"/>).
 /// Every setting is optional: "DataDirectory" is the base (default: %LocalAppData%\AzurLaneModManager\DesktopApp\Data, the directory MAUI's
 ///  FileSystem.AppDataDirectory gives the app), and the failed uploads' database ("FailedUploadsDatabasePath"), the previews created from mods' bundles
-///  ("CreatedPreviewsDirectory"), the library cards' pictures ("CardImagesDirectory") and the error log ("LogDirectory"), names the Api does not use, default to places inside it but can be moved anywhere.
+///  ("CreatedPreviewsDirectory"), the library cards' pictures ("CardImagesDirectory"), the error log ("LogDirectory") and the downloads of the files from Android
+///  ("GameFileImportsDirectory"), names the Api does not use, default to places inside it but can be moved anywhere.
 /// MAUI's own files (the preferences, a cache) stay in MAUI's directory whatever the settings say.
 /// </summary>
 public sealed class StorageLocations
@@ -20,6 +21,8 @@ public sealed class StorageLocations
     private const string CardImagesDirectoryName = "card-images";
     private const string LogDirectoryKey = "LogDirectory";
     private const string LogDirectoryName = "logs";
+    private const string GameFileImportsDirectoryKey = "GameFileImportsDirectory";
+    private const string GameFileImportsDirectoryName = "game-file-imports";
 
     /// <summary>
     /// The SQLite file holding the failed uploads.
@@ -41,12 +44,18 @@ public sealed class StorageLocations
     /// </summary>
     public string LogDirectory { get; }
 
-    public StorageLocations(string failedUploadsDatabasePath, string createdPreviewsDirectory, string cardImagesDirectory, string logDirectory)
+    /// <summary>
+    /// The directory of the downloads of the files from Android (<see cref="GameFileImport.GameFileImportService"/>), one directory each, created with the first.
+    /// </summary>
+    public string GameFileImportsDirectory { get; }
+
+    public StorageLocations(string failedUploadsDatabasePath, string createdPreviewsDirectory, string cardImagesDirectory, string logDirectory, string gameFileImportsDirectory)
     {
         FailedUploadsDatabasePath = failedUploadsDatabasePath;
         CreatedPreviewsDirectory = createdPreviewsDirectory;
         CardImagesDirectory = cardImagesDirectory;
         LogDirectory = logDirectory;
+        GameFileImportsDirectory = gameFileImportsDirectory;
     }
 
     /// <summary>
@@ -74,7 +83,8 @@ public sealed class StorageLocations
                 settings.GetPath(FailedUploadsDatabasePathKey, FailedUploadsDatabaseFileName),
                 settings.GetPath(CreatedPreviewsDirectoryKey, CreatedPreviewsDirectoryName),
                 settings.GetPath(CardImagesDirectoryKey, CardImagesDirectoryName),
-                settings.GetPath(LogDirectoryKey, LogDirectoryName));
+                settings.GetPath(LogDirectoryKey, LogDirectoryName),
+                settings.GetPath(GameFileImportsDirectoryKey, GameFileImportsDirectoryName));
         }
     }
 }

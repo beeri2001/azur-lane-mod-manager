@@ -109,6 +109,9 @@ public static partial class DisplayableText
         /// </summary>
         public static class Import
         {
+            public const string ImportGameFiles = "Import the files from Android";
+            public const string DiscardGameFiles = "Discard the files from Android";
+            public const string ReadGameFiles = "Read the files from Android";
             public const string ChooseDirectory = "Choose directory to import";
             public const string ChooseFiles = "Choose files to import";
             public const string CancelReading = "Cancel reading import";

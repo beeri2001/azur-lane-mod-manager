@@ -11,6 +11,7 @@ using AzurLaneModManager.Characters;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
+using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Updating;
@@ -149,6 +150,7 @@ public static class MauiProgram
             new ReleaseDirectoryLocator().Find(AppContext.BaseDirectory, LaunchedProgram.DesktopApp)));
         builder.Services.AddSingleton<DesktopUpdateViewModel>();
         builder.Services.AddSingleton<UnfinishedUploadsViewModel>();
+        builder.Services.AddSingleton<WaitingGameFilesViewModel>();
         builder.Services.AddSingleton<FetchableResourcesViewModel>();
         builder.Services.AddFoundApiHttpClient(ModCatalogClient.HttpClientName, ModCatalogClient.RequestTimeout);
         builder.Services.AddSingleton<ModCatalogClient>();
@@ -168,6 +170,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<CharacterCatalogClient>();
         builder.Services.AddSingleton<StaleDirectoryClient>();
         builder.Services.AddSingleton<LibraryStorageClient>();
+        builder.Services.AddSingleton<GameFileImportClient>();
         builder.Services.AddSingleton<FetchableResourceClient>();
         builder.Services.AddSingleton<DiskSpaceRules>();
         builder.Services.AddSingleton<UploadSizeReader>();
@@ -193,6 +196,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<UnfinishedUploadService>();
         builder.Services.AddSingleton<FailedUploadService>();
         builder.Services.AddSingleton<ModUploadService>();
+        builder.Services.AddSingleton(services => new GameFileImportService(
+            services.GetRequiredService<GameFileImportClient>(),
+            services.GetRequiredService<FailedUploadService>(),
+            services.GetRequiredService<IProgressService>(),
+            services.GetRequiredService<IEventBus>(),
+            storageLocations.GameFileImportsDirectory));
         builder.Services.AddSingleton<ModDownloadClient>();
         builder.Services.AddSingleton<ModDirectoryLayout>();
         builder.Services.AddSingleton<ModMetadataFileWriter>();

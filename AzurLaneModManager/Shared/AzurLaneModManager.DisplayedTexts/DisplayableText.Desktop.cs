@@ -53,6 +53,24 @@ public static partial class DisplayableText
 
         public const string ImportMods = "Import mods";
         public const string ImportModsHint = "Drop a directory or file, or choose one";
+        public const string ImportGameFiles = "Import";
+        public const string DiscardGameFiles = "Discard";
+        public const string GameFilesDownloadFailed = "The files from Android could not be downloaded. Try again.";
+        public const string GameFilesDiscardFailed = "The files from Android could not be discarded. Try again.";
+
+        /// <summary>
+        /// The import tile's hint while files from Android wait on the mod server.
+        /// </summary>
+        public static string ImportGameFilesHint(int fileCount) =>
+            $"{(fileCount == 1 ? "1 file" : $"{fileCount} files")} from Android to import";
+
+        /// <summary>
+        /// The import's start page while files from Android wait on the mod server: "212 files from Android are waiting to be imported (1.4 GB)."
+        /// </summary>
+        /// <param name="fileCount">How many files wait.</param>
+        /// <param name="size">Their size together (<see cref="ModEditing.Size"/>).</param>
+        public static string GameFilesWaiting(int fileCount, string size) =>
+            $"{(fileCount == 1 ? "1 file from Android is" : $"{fileCount} files from Android are")} waiting to be imported ({size}).";
         public const string LibraryMaintenance = "Library maintenance";
         public const string LibraryMaintenanceHint = "Storage, online resources and leftover directories of mod server";
 

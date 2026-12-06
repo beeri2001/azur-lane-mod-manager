@@ -1,5 +1,10 @@
 using System.ComponentModel;
+using System.Text.Json;
 using System.Windows.Input;
+using AzurLaneModManager.ApiSearch.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
+using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Services;
@@ -45,6 +50,8 @@ public sealed class ImportViewModel : ViewModelBase
     private readonly FailedUploadService _failedUploadService;
     private readonly CreatedPreviewStorage _createdPreviewStorage;
     private readonly CommonDirectoryFinder _commonDirectoryFinder;
+    private readonly GameFileImportService _gameFileImportService;
+    private readonly DesktopApiDiscovery _discovery;
     private readonly SemaphoreSlim _failedUploadsLoadLock = new SemaphoreSlim(1, 1);
     private string? _readingText;
     private string? _readingProgressText;
@@ -171,6 +178,26 @@ public sealed class ImportViewModel : ViewModelBase
     /// </summary>
     public UnfinishedUploadsViewModel UnfinishedUploads { get; }
 
+    /// <summary>
+    /// The files from Android waiting on the mod server to be imported.
+    /// </summary>
+    public WaitingGameFilesViewModel WaitingGameFiles { get; }
+
+    /// <summary>
+    /// Download the files from Android and open the review of them.
+    /// </summary>
+    public ICommand ImportGameFilesCommand { get; }
+
+    /// <summary>
+    /// Delete the files from Android from the mod server, without importing them.
+    /// </summary>
+    public ICommand DiscardGameFilesCommand { get; }
+
+    /// <summary>
+    /// Read again which files from Android wait, for when the start shows.
+    /// </summary>
+    public ICommand LoadWaitingGameFilesCommand { get; }
+
     public ICommand ChooseDirectoryCommand { get; }
 
     public ICommand ChooseFilesCommand { get; }
@@ -209,6 +236,9 @@ public sealed class ImportViewModel : ViewModelBase
         ImportReviewViewModel importReviewViewModel,
         SectionNavigator sectionNavigator,
         UnfinishedUploadsViewModel unfinishedUploads,
+        WaitingGameFilesViewModel waitingGameFiles,
+        GameFileImportService gameFileImportService,
+        DesktopApiDiscovery discovery,
         FailedUploadService failedUploadService,
         CreatedPreviewStorage createdPreviewStorage,
         CommonDirectoryFinder commonDirectoryFinder,
@@ -225,6 +255,9 @@ public sealed class ImportViewModel : ViewModelBase
         _importReviewViewModel = importReviewViewModel;
         _sectionNavigator = sectionNavigator;
         UnfinishedUploads = unfinishedUploads;
+        WaitingGameFiles = waitingGameFiles;
+        _gameFileImportService = gameFileImportService;
+        _discovery = discovery;
         _failedUploadService = failedUploadService;
         _createdPreviewStorage = createdPreviewStorage;
         _commonDirectoryFinder = commonDirectoryFinder;
@@ -236,6 +269,9 @@ public sealed class ImportViewModel : ViewModelBase
         LoadFailedUploadsCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ReadFailedUploads, LoadFailedUploadsAsync);
         CheckAgainCommand = CreateAsyncCommand(DisplayableText.Actions.Import.CheckFailedUploadsAgain, CheckAgainAsync);
         ForgetCommand = CreateAsyncCommand<FailedUploadItem>(DisplayableText.Actions.Import.ForgetFailedUpload, ForgetAsync);
+        ImportGameFilesCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ImportGameFiles, ImportGameFilesAsync);
+        DiscardGameFilesCommand = CreateAsyncCommand(DisplayableText.Actions.Import.DiscardGameFiles, DiscardGameFilesAsync);
+        LoadWaitingGameFilesCommand = CreateAsyncCommand(DisplayableText.Actions.Import.ReadGameFiles, WaitingGameFiles.LoadAsync);
 
         // The view model lives as long as the app, as does the unfinished uploads' one, so the subscriptions are never removed.
         eventBus.Subscribe<ModsUploaded>(ShowUploadResult, EventDelivery.OnMainThread);
@@ -324,6 +360,44 @@ public sealed class ImportViewModel : ViewModelBase
 
         _isReviewWaiting = false;
         await _navigationService.PushAsync<ImportReviewViewModel>();
+    }
+
+    // The download shows in the progress window; the review then opens as for any other import.
+    private async Task ImportGameFilesAsync()
+    {
+        if (IsReading || _discovery.Api is not DiscoveredApi api)
+            return;
+
+        Problem = null;
+        string directory;
+        try
+        {
+            directory = await Task.Run(() => _gameFileImportService.DownloadAsync(api, CancellationToken.None));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException
+            or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Problem = DisplayableText.Desktop.GameFilesDownloadFailed;
+            return;
+        }
+
+        await ImportAsync(new List<string> { directory });
+    }
+
+    private async Task DiscardGameFilesAsync()
+    {
+        if (_discovery.Api is not DiscoveredApi api)
+            return;
+
+        Problem = null;
+        try
+        {
+            await _gameFileImportService.DiscardAsync(api);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or ModServerRefusedException)
+        {
+            Problem = DisplayableText.Desktop.GameFilesDiscardFailed;
+        }
     }
 
     private void CancelReading()

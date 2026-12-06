@@ -34,6 +34,11 @@ public sealed class HomeViewModel : ViewModelBase
     /// </summary>
     public StatusCard UpdatesCard { get; }
 
+    /// <summary>
+    /// The files from Android waiting to be imported, which colour the import tile.
+    /// </summary>
+    public WaitingGameFilesViewModel WaitingGameFiles { get; }
+
     public ICommand OpenLibraryCommand { get; }
 
     public ICommand OpenImportCommand { get; }
@@ -53,6 +58,7 @@ public sealed class HomeViewModel : ViewModelBase
         INavigationService navigationService,
         ModServerCardViewModel modServerCard,
         UnfinishedUploadsViewModel unfinishedUploads,
+        WaitingGameFilesViewModel waitingGameFiles,
         UpdateCardViewModel updateCard,
         DesktopUpdateViewModel desktopUpdate,
         IErrorReporter errorReporter,
@@ -65,6 +71,7 @@ public sealed class HomeViewModel : ViewModelBase
 
         ModServerCard = modServerCard.Card;
         UploadsCard = unfinishedUploads.Card;
+        WaitingGameFiles = waitingGameFiles;
         UpdatesCard = updateCard.CreateOverviewCard(CreateAsyncCommand(DisplayableText.Actions.Home.ClickUpdates, OpenUpdatesAsync));
         ReportFinishedUpdateCommand = desktopUpdate.ReportFinishedUpdateCommand;
         OpenLibraryCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenModLibrary, DesktopSection.ModLibrary);
