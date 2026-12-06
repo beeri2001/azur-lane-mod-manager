@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Lies over the whole page, but only the window and the pill take touches: everywhere else they reach the page below.
      The window is a layout itself, as only a layout can let touches through while its children still take them; a view
-     around it took every click on the page below on Windows. No safe area of its own, as the view before it had none: the
-     page template places it. -->
+     around it took every click on the page below on Windows. It keeps the window and the pill clear of the system bars and
+     the camera cutout itself, as the page template lets every page reach the screen's edges. -->
 <Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
       xmlns:viewModels="clr-namespace:AzurLaneModManager.Progress.Ui.ViewModels"
@@ -13,7 +13,7 @@
       x:DataType="viewModels:ProgressWindowViewModel"
       InputTransparent="True"
       CascadeInputTransparent="False"
-      SafeAreaEdges="None">
+      SafeAreaEdges="Container">
     <!--#region Sizes the code-behind applies -->
     <Grid.Resources>
         <!-- In landscape the window sits in the bottom-right corner at this width; in portrait it spans the page. -->
