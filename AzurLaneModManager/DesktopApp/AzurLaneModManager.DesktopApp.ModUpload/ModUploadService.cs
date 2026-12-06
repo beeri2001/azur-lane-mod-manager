@@ -88,6 +88,7 @@ public sealed class ModUploadService
                 ModUploadResult result = await UploadModAsync(api, mods[index], draftId, continuesDraft[index], serverDrafts.GetValueOrDefault(draftId));
                 step.Finish();
                 results.Add(result);
+                await _failedUploadService.KeepResultAsync(api, result);
             }
         }
         finally

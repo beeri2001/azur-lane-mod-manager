@@ -9,8 +9,8 @@ namespace AzurLaneModManager.DesktopApp.ModUpload;
 /// <summary>
 /// The mods whose upload failed, kept on this PC (<see cref="FailedUploadStore"/>) until they are uploaded or forgotten, each by its proposal, with the draft the
 ///  upload left on the mod server: the next upload of the mod goes on with it (<see cref="GetLeftDraftsAsync"/>).
-/// When an upload ends its failed mods are kept (<see cref="KeepAsync"/>); a mod reviewed again (<see cref="CheckAgainAsync"/>) keeps its proposal, so once it is
-///  uploaded its failed upload goes, and when it fails again its failed upload is updated with the new reason.
+/// A failed mod is kept as soon as its upload fails (<see cref="KeepResultAsync"/>), so it stays kept when the app ends before the whole upload does.
+/// A mod reviewed again (<see cref="CheckAgainAsync"/>) keeps its proposal, so once it is uploaded its failed upload goes, and when it fails again its failed upload is updated with the new reason.
 /// Publishes <see cref="FailedUploadsChanged"/>.
 /// </summary>
 public sealed class FailedUploadService
@@ -105,6 +105,14 @@ public sealed class FailedUploadService
     }
 
     /// <summary>
+    /// Keep the mod of <paramref name="result"/> when its upload to <paramref name="api"/> failed, or stop keeping its earlier failed upload when it was uploaded, while
+    ///  the upload of the mods after it goes on.
+    /// The mod is listed once the whole upload ends (<see cref="KeepAsync"/>).
+    /// </summary>
+    public Task KeepResultAsync(DiscoveredApi api, ModUploadResult result) =>
+        SaveResultsAsync(api, [result]);
+
+    /// <summary>
     /// Keep the mods of an upload to <paramref name="api"/> that ended whose upload failed, and stop keeping the failed uploads of mods reviewed again that were uploaded now.
     /// A mod that fails once more without leaving a draft keeps the draft its earlier failure left.
     /// A mod of <paramref name="mods"/> without a result (the upload stopped before it) keeps its failed upload, which is listed again.
@@ -113,22 +121,7 @@ public sealed class FailedUploadService
     {
         try
         {
-            IReadOnlyList<FailedUpload> keptFailedUploads = await _store.GetFailedUploadsAsync();
-            Dictionary<Guid, FailedUpload> keptByProposedModId = keptFailedUploads.ToDictionary(failedUpload => failedUpload.ProposedMod.Id);
-
-            List<FailedUpload> failedUploads = [];
-            List<Guid> uploadedIds = [];
-            foreach (ModUploadResult result in results)
-            {
-                Guid proposedModId = result.Mod.ProposedMod.Id;
-                FailedUpload? earlierFailedUpload = keptByProposedModId.GetValueOrDefault(proposedModId);
-                if (result.Outcome != ModUploadOutcome.Uploaded)
-                    failedUploads.Add(FailedUpload.Factory.Create(result, api.BaseUri, earlierFailedUpload));
-                else if (earlierFailedUpload is not null)
-                    uploadedIds.Add(proposedModId);
-            }
-
-            await _store.SaveAsync(failedUploads, uploadedIds);
+            await SaveResultsAsync(api, results);
         }
         finally
         {
@@ -138,6 +131,26 @@ public sealed class FailedUploadService
         }
 
         _eventBus.Publish(new FailedUploadsChanged());
+    }
+
+    private async Task SaveResultsAsync(DiscoveredApi api, IReadOnlyList<ModUploadResult> results)
+    {
+        IReadOnlyList<FailedUpload> keptFailedUploads = await _store.GetFailedUploadsAsync();
+        Dictionary<Guid, FailedUpload> keptByProposedModId = keptFailedUploads.ToDictionary(failedUpload => failedUpload.ProposedMod.Id);
+
+        List<FailedUpload> failedUploads = [];
+        List<Guid> uploadedIds = [];
+        foreach (ModUploadResult result in results)
+        {
+            Guid proposedModId = result.Mod.ProposedMod.Id;
+            FailedUpload? earlierFailedUpload = keptByProposedModId.GetValueOrDefault(proposedModId);
+            if (result.Outcome != ModUploadOutcome.Uploaded)
+                failedUploads.Add(FailedUpload.Factory.Create(result, api.BaseUri, earlierFailedUpload));
+            else if (earlierFailedUpload is not null)
+                uploadedIds.Add(proposedModId);
+        }
+
+        await _store.SaveAsync(failedUploads, uploadedIds);
     }
 
     private static HashSet<Guid> ProposedModIdsOf(IReadOnlyList<ReviewedMod> mods)

@@ -484,7 +484,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
       dropped first at the time; since step 7, part 8, they are kept and the next upload goes on with them. A mod
       reviewed again takes the place of the failed upload it came from (`FailedUploadService`):
       once uploaded it is no longer kept, and when it fails again it is kept with the new reason; while it is being
-      uploaded it is not listed or reviewed again. With mods not uploaded or unfinished uploads to list, the drop area
+      uploaded it is not listed or reviewed again. Since 2026-12-03 a failed mod is kept as soon as its upload fails, not
+      once the whole upload ends (`KeepResultAsync`). With mods not uploaded or unfinished uploads to list, the drop area
       takes only the height it needs and the lists scroll in the rest. Checked in Windows Sandbox (with the JSON file
       the failed uploads were first kept in): a mod whose bundle was moved away failed, was still listed after the app
       restarted, and once the bundle was back it was renamed in the review and uploaded; the review said why it failed;

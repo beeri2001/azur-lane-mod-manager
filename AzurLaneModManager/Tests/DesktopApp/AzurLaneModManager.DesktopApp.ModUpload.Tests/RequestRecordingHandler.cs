@@ -11,6 +11,11 @@ internal sealed class RequestRecordingHandler : DelegatingHandler
     private readonly List<(HttpMethod Method, string Path)> _requests = [];
 
     /// <summary>
+    /// Runs before a request is passed on, or null.
+    /// </summary>
+    public Func<HttpRequestMessage, Task>? BeforeSendAsync { get; init; }
+
+    /// <summary>
     /// How many requests so far had the method and the path of <paramref name="request"/>.
     /// </summary>
     public int CountOf(ApiRequest request)
@@ -25,11 +30,14 @@ internal sealed class RequestRecordingHandler : DelegatingHandler
             _requests.Clear();
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         lock (_lock)
             _requests.Add((request.Method, request.RequestUri!.AbsolutePath));
 
-        return base.SendAsync(request, cancellationToken);
+        if (BeforeSendAsync is not null)
+            await BeforeSendAsync(request);
+
+        return await base.SendAsync(request, cancellationToken);
     }
 }
