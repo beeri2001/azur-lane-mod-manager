@@ -135,5 +135,10 @@ public sealed class GameHashListTests
 
             return Task.FromResult<Stream>(new MemoryStream(Encoding.UTF8.GetBytes(content)));
         }
+
+        // Reading the hash lists never hashes files.
+        public Task<IReadOnlyDictionary<string, string>> HashFilesAsync(IReadOnlyCollection<string> paths, AzurLaneFileHashAlgorithm algorithm,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

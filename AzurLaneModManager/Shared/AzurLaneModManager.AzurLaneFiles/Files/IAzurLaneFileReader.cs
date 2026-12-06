@@ -57,4 +57,16 @@ public interface IAzurLaneFileReader
     /// <exception cref="AzurLaneFilePermissionDeniedException">The file cannot be read (thrown when reading).</exception>
     /// <exception cref="AzurLaneFileOperationFailedException">Reading failed for another reason.</exception>
     Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Hashes files where they are, so only their hashes are read back, not their content.
+    /// A file that is not there is left out of the result.
+    /// </summary>
+    /// <returns>Each file's hash in lowercase hex, by its path as given in <paramref name="paths"/>.</returns>
+    /// <exception cref="AzurLaneFilePathNotAllowedException">A path is outside the allowed area.</exception>
+    /// <exception cref="AzurLaneFileAccessUnavailableException">The files cannot be reached right now.</exception>
+    /// <exception cref="AzurLaneFilePermissionDeniedException">A file cannot be read.</exception>
+    /// <exception cref="AzurLaneFileOperationFailedException">Hashing failed for another reason.</exception>
+    Task<IReadOnlyDictionary<string, string>> HashFilesAsync(IReadOnlyCollection<string> paths, AzurLaneFileHashAlgorithm algorithm,
+        CancellationToken cancellationToken = default);
 }

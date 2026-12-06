@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
 using AzurLaneModManager.AzurLaneFiles.Files;
 
@@ -21,6 +22,8 @@ public sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWrite
     private readonly Dictionary<string, OperationHold> _heldWrites = new Dictionary<string, OperationHold>(StringComparer.Ordinal);
     private readonly Dictionary<string, OperationHold> _heldDeletes = new Dictionary<string, OperationHold>(StringComparer.Ordinal);
     private readonly List<string> _writtenPaths = [];
+    private readonly List<string> _openedPaths = [];
+    private readonly List<IReadOnlyList<string>> _hashedPathGroups = [];
     private bool _isUnavailable;
 
     /// <summary>
@@ -32,6 +35,30 @@ public sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWrite
         {
             lock (_lock)
                 return _writtenPaths.ToList();
+        }
+    }
+
+    /// <summary>
+    /// Every path opened for reading so far, in the order they were opened.
+    /// </summary>
+    public IReadOnlyList<string> OpenedPaths
+    {
+        get
+        {
+            lock (_lock)
+                return _openedPaths.ToList();
+        }
+    }
+
+    /// <summary>
+    /// The paths of every call that hashed files where they are, one group per call, in the order the calls were made.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<string>> HashedPathGroups
+    {
+        get
+        {
+            lock (_lock)
+                return _hashedPathGroups.ToList();
         }
     }
 
@@ -125,7 +152,7 @@ public sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWrite
     }
 
     /// <summary>
-    /// The next read of this path waits until the returned hold is released (or the read is cancelled).
+    /// The next read or hash of this path waits until the returned hold is released (or the read is cancelled).
     /// </summary>
     public OperationHold HoldNextReadOf(string path)
     {
@@ -231,6 +258,7 @@ public sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWrite
         lock (_lock)
         {
             ThrowIfUnavailable();
+            _openedPaths.Add(path);
             _heldReads.Remove(path, out hold);
         }
 
@@ -246,6 +274,37 @@ public sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWrite
 
             return new MemoryStream(content, writable: false);
         }
+    }
+
+    public async Task<IReadOnlyDictionary<string, string>> HashFilesAsync(IReadOnlyCollection<string> paths, AzurLaneFileHashAlgorithm algorithm,
+        CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            ThrowIfUnavailable();
+            _hashedPathGroups.Add(paths.ToList());
+        }
+
+        Dictionary<string, string> hashes = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (string path in paths)
+        {
+            OperationHold? hold;
+            lock (_lock)
+                _heldReads.Remove(path, out hold);
+
+            if (hold is not null)
+                await hold.WaitAsync(cancellationToken);
+
+            lock (_lock)
+            {
+                ThrowIfUnavailable();
+
+                if (_files.TryGetValue(path, out byte[]? content))
+                    hashes[path] = Convert.ToHexStringLower(algorithm == AzurLaneFileHashAlgorithm.Md5 ? MD5.HashData(content) : SHA256.HashData(content));
+            }
+        }
+
+        return hashes;
     }
 
     public async Task WriteAsync(string path, Stream content, CancellationToken cancellationToken = default)

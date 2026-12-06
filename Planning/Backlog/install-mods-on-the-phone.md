@@ -52,8 +52,8 @@ the library.
 ## How it works (built)
 
 - **Install:** refuses when the mod is not fully synced, or when it would replace files an installed mod already uses
-  (unless told to replace). Each file is written from the phone's copy to its game path and read back to check its
-  SHA-256; a failure deletes what this attempt wrote and the mod goes back to Not installed (or Broken install if even
+  (unless told to replace). Each file is written from the phone's copy to its game path, and its SHA-256 is checked
+  where it is (hashed through Shizuku, so the file is not read back); a failure deletes what this attempt wrote and the mod goes back to Not installed (or Broken install if even
   that fails).
 - **Uninstall:** deletes each of the mod's files (idempotent); a failure halfway leaves Broken install and can be
   repeated.
@@ -67,7 +67,8 @@ the library.
   the *same* mod (or mods that conflict) are serialized. `VerifyInstalledAsync` takes no lock of its own: a mod actually
   Installing/Uninstalling is checked for "is its gate still held" instead - held means it is genuinely busy (left alone), free
   means the app was closed mid-way (marked Broken install) - so one mod's active install never blocks the check for every
-  other mod. Since 2026-11-17 the check takes several mods at once, as many as half the processors. A mod's gate is forgotten (not held ones, just the dictionary entry) when a sync removes it from the catalog,
+  other mod. Since 2026-11-17 the check takes several mods at once, as many as half the processors; since 2026-12-06
+  it takes them in groups of up to 20 mods, whose files are hashed in one command, and several groups at once. A mod's gate is forgotten (not held ones, just the dictionary entry) when a sync removes it from the catalog,
   via a new `ModCatalogChanged` event (`AddedMods`/`ChangedMods`/`RemovedMods`, published by `ModSyncService` as soon as the
   catalog itself is updated, before the sync's downloads even start).
 - **Started from the library:** tapping a card installs, uninstalls, or opens the details page on a problem; a small
