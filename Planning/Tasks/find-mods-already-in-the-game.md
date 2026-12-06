@@ -3,7 +3,7 @@
 - **Design:** backlog item [find-mods-already-in-the-game.md](../Backlog/find-mods-already-in-the-game.md), with the
   user's decisions of 2026-11-17 and 2026-11-30
 - **Branch:** `feature/find-mods-already-in-the-game` (holds the design, 0b1ef25)
-- **Status:** Plan agreed with the user (2026-11-30); next: step 1
+- **Status:** Built (2026-11-30); still to check: sending from MuMu, the desktop side in the Windows Sandbox
 
 ## Goal
 

@@ -233,7 +233,8 @@ phone's own.** The Api and `DesktopApp` have no say over which mods are installe
 phone to pick up, and the phone reports nothing back. `ModInstallState` still lives in the shared `Mod` model (so the
 same `ModCatalogDbContext` mapping works on both the Api and the phone), but only `MobileApp` ever reads or writes it;
 the Api's own copy of the table is an unused mapping detail, not a second source of truth. A future move of
-`ModInstallState` to a phone-only type is a known possible cleanup, not done yet.
+`ModInstallState` to a phone-only type is a known possible cleanup, not done yet. The same holds for `SentGameFile`
+(2026-11-30): the game files the phone sent to the mod server to import, which only the phone reads and writes.
 
 **Scope decision: v1 assumes exactly one MobileApp device.** No per-device tracking - install state is a
 single flag per mod, not a table keyed by device. Multiple phones discovering the same Api is architecturally

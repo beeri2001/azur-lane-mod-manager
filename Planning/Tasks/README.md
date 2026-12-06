@@ -16,7 +16,7 @@ A task comes from a backlog item in [../Backlog/](../Backlog/README.md); the bac
 | [Tests for the new importer](importer-tests.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `feature/importer` | Done (2026-10-02), implemented locally; they pass since the importer was built |
 | [Implement the new importer](importer-implementation.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `feature/importer` (on top of the tests) | Done (2026-10-04), implemented and reviewed locally; merged together with the tests |
 | [Tests for the phone's sync](tests-mod-sync.md) | [Automated tests in the repository](../Backlog/automated-tests.md) | `feature/mobile-service-tests` | Done (2026-10-07), implemented locally; the MuMu check found the Android `WebException` |
-| [Find mods that are already in the game](find-mods-already-in-the-game.md) | [Find mods that are already in the game](../Backlog/find-mods-already-in-the-game.md) | `feature/find-mods-already-in-the-game` | Plan agreed (2026-11-30); next: step 1 |
+| [Find mods that are already in the game](find-mods-already-in-the-game.md) | [Find mods that are already in the game](../Backlog/find-mods-already-in-the-game.md) | `feature/find-mods-already-in-the-game` | Built (2026-11-30); still to check: sending from MuMu, the desktop side in the Sandbox |
 
 ## Layout of a task file
 

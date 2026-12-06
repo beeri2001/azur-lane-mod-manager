@@ -270,6 +270,25 @@ write through it rather than holding their own independent copies of the truth. 
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
 
+### Pending import of game files (built 2026-11-30)
+
+The modded game files the phone found and sent to import
+([Backlog/find-mods-already-in-the-game.md](Backlog/find-mods-already-in-the-game.md)) wait as plain files in
+`StorageLocations.GameFileImportDirectory` (default `GameFileImport` in the data directory, setting
+`GameFileImportDirectory`), at their target paths, with no database table (`GameFileImportStorage`). Each file is
+written under a name of its own (`.receiving`) and moved into place once complete, so the list never shows part of
+a file. Requests in `ApiContract/Requests/GameFileImport`:
+
+- `PUT /game-file-import/files/{**targetPath}` stores one file (no size limit) and answers a
+  `GameFileImportReceipt` (path, size, SHA-256); sending it again replaces it; `400` for a path that is not a plain
+  relative one.
+- `GET /game-file-import` lists them (`GameFileImportFile`: path, size, time received), without hashes.
+- `GET /game-file-import/files/{**targetPath}` streams one; `404` when it is not there.
+- `POST /game-file-import/delete` with the files as listed deletes those that still have that size and time, so a
+  file the phone sent again meanwhile stays; empty directories go too; `409` when a file is in use.
+
+Tested in `GameFileImport/GameFileImportTests`.
+
 ### Networking and discovery (built 2026-09-25, on the `feature/api-discovery` branch)
 
 - The Api listens on **every network interface** (so the phone can reach it) on a **fixed port from the

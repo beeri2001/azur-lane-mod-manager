@@ -22,6 +22,28 @@ APK from the mod server and installs it through Android's installer, where the u
 `MobileUpdateService`, 2026-11-18; the app has the `REQUEST_INSTALL_PACKAGES` permission for it): see
 [Backlog/self-update.md](Backlog/self-update.md).
 
+Mods already in the game (2026-11-30, [Backlog/find-mods-already-in-the-game.md](Backlog/find-mods-already-in-the-game.md),
+plan in [Tasks/find-mods-already-in-the-game.md](Tasks/find-mods-already-in-the-game.md)):
+
+- **The check of the installed mods** (`ModInstaller.VerifyInstalledAsync`, each time the library opens) also looks for
+  the mods that are not installed or no longer applied: a mod whose files are all in the game (size, then SHA-256)
+  becomes installed, one with only some of them a broken install that holds those. A matching file the game's hash
+  lists name with its size and MD5 is the game's own and counts for nothing. Each directory is listed once per check.
+- **The scan for modded files no library mod has** (`GameFileScanner`, in `MobileApp.GameFileImport`) lists the whole
+  AssetBundles tree in one `find` and compares it with the hash lists (`GameHashListReader` in `AzurLaneFiles`): a file
+  in no list, or of another size, is not the game's own. It runs the library check first and leaves out the files
+  the library mods hold and empty files. It runs once on its own when the game's files can first be reached
+  (`Setting.GameFilesScanned`), and from the settings ("Scan game files for unknown mods"); its result is kept in
+  memory only.
+- **Sending them to the mod server for import** (`GameFileSender`, `GameFileImportService`): file by file, each hashed
+  on the way and remembered as sent (`SentGameFile`, a table of the phone's catalog) only when the mod server stored
+  exactly that, after checking the mod server's disk has room (`UploadSpaceRule`). A file sent before is offered again
+  only when it changed (size, or time and hash). The home page's card ("Mods found in the game", with "Send to mod
+  server for import" and "Not now") and the settings' "Game files" row show it.
+- **The install check** (`ModInstaller.FindUnknownModdedFilesAsync`): an install that would overwrite a modded file no
+  library mod has is refused like an overlap (`ModConflictException.UnknownModdedFiles`), and one question names both;
+  installing anyway replaces the overlapping mods and overwrites the files.
+
 ## Responsibilities (target)
 
 - Discover the Api automatically via mDNS/DNS-SD (Android `NsdManager`), falling back to manual IP entry if

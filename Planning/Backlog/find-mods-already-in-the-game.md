@@ -1,7 +1,9 @@
 # Find mods that are already in the game
 
-- **Status:** Designed (2026-11-30), with the user's decisions; to be built before the repository goes public; technical
-  plan agreed (2026-11-30): [../Tasks/find-mods-already-in-the-game.md](../Tasks/find-mods-already-in-the-game.md)
+- **Status:** Built (2026-11-30) after the technical plan
+  ([../Tasks/find-mods-already-in-the-game.md](../Tasks/find-mods-already-in-the-game.md)): the library check, the scan,
+  the sending, the mod server's pending import, the desktop's download and review, the install check; the first-start
+  scan and its card checked on MuMu; still to check: sending from MuMu and the desktop side in the Windows Sandbox
 - **Origin:** user, 2026-11-16: when someone starts the Android app for the first time, mods may already be in the game
 - **Related:** [mod-detection-via-file-ownership.md](mod-detection-via-file-ownership.md),
   [game-hash-manifest-files.md](game-hash-manifest-files.md), [install-mods-on-the-phone.md](install-mods-on-the-phone.md),
@@ -97,8 +99,8 @@ An install overwrites the game's file at each of the mod's paths. When that file
 mod has, the app asks first, as it does when two library mods overlap: an uninstall later deletes the file so the game
 downloads its own, and the modded file the user had is lost.
 
-Not in the app yet: the overlap check (`ModInstaller.FindConflictsAsync`) only looks at the library mods in the
-catalog. The install compares each file it would overwrite with the game's hash lists, the same way as the scan (size
+Built (2026-11-30) next to the overlap check (`ModInstaller.FindConflictsAsync`, which only looks at the library mods
+in the catalog), as `ModInstaller.FindUnknownModdedFilesAsync`; one question names both. The install compares each file it would overwrite with the game's hash lists, the same way as the scan (size
 against the entry, or in no list), and leaves out the files an installed library mod holds, which the overlap check
 already covers. A file that is not there yet is no problem.
 

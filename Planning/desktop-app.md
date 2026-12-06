@@ -28,7 +28,14 @@ the import action and maintenance; the mod server's card follows the connection 
 counts the mod server's drafts (step 3, part 5). A fourth card, library storage, only ever said it would come in a
 later version; it was taken off on 2026-11-14 (user: not needed at all times): the storage is in maintenance since
 2026-11-15, and the mod server's card warns when its disk is almost full, see
-[Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). The library and the settings are below; the import (step 3 of "The order to build it in")
+[Backlog/library-storage-in-maintenance.md](Backlog/library-storage-in-maintenance.md). While files from Android wait on the
+mod server to be imported (2026-11-30, [Backlog/find-mods-already-in-the-game.md](Backlog/find-mods-already-in-the-game.md)),
+the import tile turns green and its hint says how many (`WaitingGameFilesViewModel`), and the import's start page says
+how many and how large, with Import and Discard. Import downloads them (`GameFileImportService`, in
+`DesktopApp.GameFileImport`) into a directory of their own under `GameFileImportsDirectory` (default
+`game-file-imports` in the data directory) and opens the review of its AssetBundles directory. When that review is
+cancelled or its upload ends, the files are deleted from the mod server; the copy stays while a failed upload is
+uploaded again from it, and goes after that (checked at start and when the failed uploads change). The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
 details' fields at their smallest width still fit side by side.
