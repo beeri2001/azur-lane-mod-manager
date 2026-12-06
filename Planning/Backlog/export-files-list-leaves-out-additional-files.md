@@ -1,6 +1,6 @@
 # The export window does not list the additional files
 
-- **Status:** Open (bug): read in the code, not yet tried in the app
+- **Status:** Built (2026-12-03), tried in the app
 - **Origin:** found 2026-12-03, while writing the feature pages
 - **Related:** [export-and-import-own-format.md](export-and-import-own-format.md)
 
@@ -13,6 +13,7 @@ and the preview, but not the additional files kept with the mod, though they are
 
 `ModExportDialogViewModel.AppendMod` adds `Mod.Files`, but not `Mod.UnusedFiles`. `ModExportService` writes both.
 
-## Open points
+## Done
 
-- Add the unused files, at `ModDirectoryLayout.GetRelativeUnusedFilePath`, and a test for the list.
+- `ModExportDialogViewModel.AppendMod` also lists the unused files, at the place the export writes them to.
+- No test: the desktop app's view models have no test project.
