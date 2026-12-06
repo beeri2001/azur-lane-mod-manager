@@ -12,6 +12,7 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    private readonly Dictionary<string, DateTimeOffset> _lastWriteTimes = new Dictionary<string, DateTimeOffset>(StringComparer.Ordinal);
     private readonly HashSet<string> _directories = new HashSet<string>(StringComparer.Ordinal);
     private readonly HashSet<string> _failingWrites = new HashSet<string>(StringComparer.Ordinal);
     private readonly HashSet<string> _corruptedWrites = new HashSet<string>(StringComparer.Ordinal);
@@ -62,13 +63,15 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
 
     /// <summary>
     /// Puts a file in place without going through the writer, as the game does when it repairs or updates a file.
+    /// It counts as written at <paramref name="lastWriteTime"/>, or now when none is given.
     /// </summary>
-    public void SetFile(string path, byte[] content)
+    public void SetFile(string path, byte[] content, DateTimeOffset? lastWriteTime = null)
     {
         lock (_lock)
         {
             AddDirectoryWithParents(GetParentDirectory(path));
             _files[path] = content;
+            _lastWriteTimes[path] = lastWriteTime ?? DateTimeOffset.UtcNow;
         }
     }
 
@@ -78,7 +81,10 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
     public void RemoveFile(string path)
     {
         lock (_lock)
+        {
             _files.Remove(path);
+            _lastWriteTimes.Remove(path);
+        }
     }
 
     /// <summary>
@@ -187,15 +193,34 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
             IEnumerable<AzurLaneFileEntry> fileQuery =
                 from file in _files
                 where GetParentDirectory(file.Key) == directoryPath
-                select new AzurLaneFileEntry(GetName(file.Key), file.Key, false, file.Value.Length);
+                select new AzurLaneFileEntry(GetName(file.Key), file.Key, false, file.Value.Length, _lastWriteTimes[file.Key]);
 
             IEnumerable<AzurLaneFileEntry> directoryQuery =
                 from directory in _directories
                 where directory != directoryPath
                 where GetParentDirectory(directory) == directoryPath
-                select new AzurLaneFileEntry(GetName(directory), directory, true, 0);
+                select new AzurLaneFileEntry(GetName(directory), directory, true, 0, DateTimeOffset.UnixEpoch);
 
             List<AzurLaneFileEntry> entries = fileQuery.Concat(directoryQuery).ToList();
+            return Task.FromResult<IReadOnlyList<AzurLaneFileEntry>>(entries);
+        }
+    }
+
+    public Task<IReadOnlyList<AzurLaneFileEntry>> ListFilesInTreeAsync(string directoryPath, CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            ThrowIfUnavailable();
+
+            if (!_directories.Contains(directoryPath))
+                throw new AzurLaneFileNotFoundException(directoryPath);
+
+            IEnumerable<AzurLaneFileEntry> query =
+                from file in _files
+                where file.Key.StartsWith(directoryPath + "/", StringComparison.Ordinal)
+                select new AzurLaneFileEntry(GetName(file.Key), file.Key, false, file.Value.Length, _lastWriteTimes[file.Key]);
+
+            List<AzurLaneFileEntry> entries = query.ToList();
             return Task.FromResult<IReadOnlyList<AzurLaneFileEntry>>(entries);
         }
     }
@@ -250,6 +275,7 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
                 throw new AzurLaneFileNotFoundException(GetParentDirectory(path));
 
             _files[path] = _corruptedWrites.Contains(path) ? [.. bytes, 0] : bytes;
+            _lastWriteTimes[path] = DateTimeOffset.UtcNow;
             _writtenPaths.Add(path);
         }
     }
@@ -274,6 +300,7 @@ internal sealed class FakeGameFileSystem : IAzurLaneFileReader, IAzurLaneFileWri
                 throw new AzurLaneFileOperationFailedException("delete", $"The test made deleting '{path}' fail.");
 
             _files.Remove(path);
+            _lastWriteTimes.Remove(path);
         }
     }
 
