@@ -60,7 +60,7 @@ public static class AppColors
 
     public static readonly Color DetailsPage = FromHex(AppPalette.Details.Page);
     public static readonly Color DetailsScrimClear = FromHex(AppPalette.Details.ScrimClear);
-    public static readonly Color DetailsScrimLight = FromHex(AppPalette.Details.ScrimLight);
+    public static readonly Color DetailsScrimFaint = FromHex(AppPalette.Details.ScrimFaint);
     public static readonly Color DetailsScrimStrong = FromHex(AppPalette.Details.ScrimStrong);
     public static readonly Color DetailsScrimFull = FromHex(AppPalette.Details.ScrimFull);
     public static readonly Color DetailsPageLight = FromHex(AppPalette.Details.PageLight);
@@ -77,6 +77,10 @@ public static class AppColors
     public static readonly Color DetailsChangesDotLight = FromHex(AppPalette.Details.ChangesDotLight);
     public static readonly Color DetailsChangesSecondaryTextLight = FromHex(AppPalette.Details.ChangesSecondaryTextLight);
     public static readonly Color DetailsDeleteCardLight = FromHex(AppPalette.Details.DeleteCardLight);
+    public static readonly Color DetailsScrimFaintLight = FromHex(AppPalette.Details.ScrimFaintLight);
+    public static readonly Color DetailsScrimFullLight = FromHex(AppPalette.Details.ScrimFullLight);
+    public static readonly Color DetailsDividerLight = FromHex(AppPalette.Details.DividerLight);
+    public static readonly Color DetailsProblemIconLight = FromHex(AppPalette.Details.ProblemIconLight);
     public static readonly Color DetailsText = FromHex(AppPalette.Details.Text);
     public static readonly Color DetailsSecondaryText = FromHex(AppPalette.Details.SecondaryText);
     public static readonly Color DetailsLabelText = FromHex(AppPalette.Details.LabelText);

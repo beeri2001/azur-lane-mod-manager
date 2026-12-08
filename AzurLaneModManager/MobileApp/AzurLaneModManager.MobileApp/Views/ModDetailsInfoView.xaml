@@ -14,7 +14,7 @@
         <Style x:Key="DetailsCard"
                TargetType="Border">
             <Setter Property="StrokeThickness" Value="0" />
-            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsCard}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
             <Setter Property="StrokeShape">
                 <Setter.Value>
                     <RoundRectangle CornerRadius="16" />
@@ -26,20 +26,20 @@
                TargetType="Label">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="WidthRequest" Value="72" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
         </Style>
 
         <Style x:Key="RowValue"
                TargetType="Label">
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
         </Style>
 
         <Style x:Key="RowDivider"
                TargetType="BoxView">
             <Setter Property="HeightRequest" Value="1" />
             <Setter Property="Margin" Value="14,0" />
-            <Setter Property="Color" Value="{x:Static theme:AppColors.DetailsDivider}" />
+            <Setter Property="Color" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsDividerLight}, Dark={x:Static theme:AppColors.DetailsDivider}}" />
         </Style>
         <!--#endregion -->
 
@@ -52,7 +52,7 @@
                                    FontSize="14"
                                    FontFamily="monospace"
                                    LineBreakMode="CharacterWrap"
-                                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
         </DataTemplate>
         <!--#endregion -->
     </ContentView.Resources>
@@ -62,7 +62,7 @@
         <Border IsVisible="{Binding HasProblem}"
                 Padding="14"
                 StrokeThickness="0"
-                BackgroundColor="{x:Static theme:AppColors.DetailsProblemCard}">
+                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsProblemCardLight}, Dark={x:Static theme:AppColors.DetailsProblemCard}}">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="16" />
             </Border.StrokeShape>
@@ -73,12 +73,12 @@
                            Text="{x:Static theme:AppIcons.TriangleAlert}"
                            FontFamily="{x:Static theme:AppIcons.FontFamily}"
                            FontSize="20"
-                           TextColor="{x:Static theme:AppColors.DetailsProblemIcon}"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsProblemIconLight}, Dark={x:Static theme:AppColors.DetailsProblemIcon}}"
                            VerticalOptions="Start" />
                     <Label Grid.Column="1"
                            Text="{Binding Problem}"
                            FontSize="14"
-                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                 </Grid>
                 <Button IsVisible="{Binding CanReplace}"
                         Text="{Binding ReplaceText}"
@@ -102,16 +102,16 @@
                        FontSize="13"
                        TextTransform="Uppercase"
                        CharacterSpacing="0.8"
-                       TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
                 <Label Text="{Binding Description}"
                        FontSize="14"
                        LineHeight="1.3"
-                       TextColor="{x:Static theme:AppColors.DetailsLabelText}">
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}">
                     <Label.Triggers>
                         <DataTrigger TargetType="Label"
                                      Binding="{Binding HasDescription}"
                                      Value="True">
-                            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                         </DataTrigger>
                     </Label.Triggers>
                 </Label>
@@ -154,7 +154,7 @@
                            Text="{x:Static theme:AppIcons.ChevronDown}"
                            FontFamily="{x:Static theme:AppIcons.FontFamily}"
                            FontSize="18"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                            VerticalOptions="Center">
                         <Label.Triggers>
                             <DataTrigger TargetType="Label"

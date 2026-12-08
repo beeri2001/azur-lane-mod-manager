@@ -155,8 +155,8 @@ public static class AppPalette
 
     /// <summary>
     /// The mod details page, which lies over the mod's preview image, in both apps.
-    /// On the phone it looks the same in the light and the dark theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
-    /// The desktop app's details page uses these colours in the dark theme, and the light ones, whose name ends in Light, in the light theme, where the image fades into white.
+    /// Where the text sits, the image is darkened in the dark theme and faded into white in the light theme; the texts and the see-through cards are made for that.
+    /// Each colour comes as the dark one and the light one, whose name ends in Light; the round back button over the image is the same in both themes.
     /// </summary>
     public static class Details
     {
@@ -166,11 +166,13 @@ public static class AppPalette
 
         /// <summary>The fades over the image, from not at all to almost covering it.</summary>
         public const string ScrimClear = "#00121212";
-        public const string ScrimLight = "#59121212";
+        public const string ScrimFaint = "#59121212";
         public const string ScrimStrong = "#D1121212";
         public const string ScrimFull = "#F0121212";
         public const string ScrimClearLight = "#00FFFFFF";
+        public const string ScrimFaintLight = "#59FFFFFF";
         public const string ScrimStrongLight = "#D1FFFFFF";
+        public const string ScrimFullLight = "#F0FFFFFF";
 
         public const string Text = "#F1F3F5";
         public const string TextLight = AppPalette.Text.BodyLight;
@@ -189,6 +191,7 @@ public static class AppPalette
         public const string ControlLight = "#DCE1E8";
         /// <summary>The line between two rows of a card.</summary>
         public const string Divider = "#14FFFFFF";
+        public const string DividerLight = "#14000000";
         /// <summary>The round back button over the image, the same in both themes.</summary>
         public const string BackButton = "#8C121212";
 
@@ -196,6 +199,7 @@ public static class AppPalette
         public const string ProblemCard = "#F03A2A1A";
         public const string ProblemCardLight = "#FFF3E0";
         public const string ProblemIcon = "#FFB74D";
+        public const string ProblemIconLight = "#B85C00";
 
         /// <summary>A text field on a card (the desktop's editing of a mod): darker than the card in the dark theme, white in the light theme.</summary>
         public const string Field = "#1B1E23";

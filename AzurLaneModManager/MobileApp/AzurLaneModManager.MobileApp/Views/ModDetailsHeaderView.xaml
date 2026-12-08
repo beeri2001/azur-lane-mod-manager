@@ -19,8 +19,8 @@
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontAttributes" Value="Bold" />
-            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsControl}" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
             <Setter Property="VisualStateManager.VisualStateGroups">
                 <VisualStateGroupList>
                     <VisualStateGroup x:Name="CommonStates">
@@ -46,10 +46,10 @@
             <Label Text="{Binding Item.Card.Name}"
                    FontSize="26"
                    FontAttributes="Bold"
-                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
             <Label Text="{Binding Summary}"
                    FontSize="14"
-                   TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
         </VerticalStackLayout>
         <!--#endregion -->
 
@@ -60,7 +60,7 @@
             <Border Grid.Column="0"
                     Padding="14,12"
                     StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsCard}">
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="14" />
                 </Border.StrokeShape>
@@ -73,7 +73,7 @@
                     <Label Text="{Binding Item.StatusText}"
                            FontSize="15"
                            FontAttributes="Bold"
-                           TextColor="{x:Static theme:AppColors.DetailsText}"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>

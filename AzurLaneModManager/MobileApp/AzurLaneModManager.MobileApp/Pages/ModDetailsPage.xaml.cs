@@ -159,7 +159,7 @@ public partial class ModDetailsPage : ContentPage
             imageView.SetImageBitmap(_preview);
     }
 
-    // The page is dark in both themes and lies under the status bar, so the clock and the icons there are light.
+    // The page lies under the status bar, so the clock and the icons there take the theme's text colour: light on the dark page, dark on the white one.
     // As a modal page it has a window of its own: the setting is made on that window, and is gone with it when the page closes.
     // Android versions before 11 keep their own colours.
     private void OnLoaded(object? sender, EventArgs eventArgs)
@@ -170,7 +170,9 @@ public partial class ModDetailsPage : ContentPage
         if (Handler?.PlatformView is not Android.Views.View pageView)
             return;
 
-        pageView.WindowInsetsController?.SetSystemBarsAppearance(0, (int)Android.Views.WindowInsetsControllerAppearance.LightStatusBars);
+        int lightStatusBars = (int)Android.Views.WindowInsetsControllerAppearance.LightStatusBars;
+        int appearance = Application.Current?.RequestedTheme == AppTheme.Light ? lightStatusBars : 0;
+        pageView.WindowInsetsController?.SetSystemBarsAppearance(appearance, lightStatusBars);
     }
 
     private void ShowLayoutForSize()
