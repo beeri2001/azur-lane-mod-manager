@@ -40,6 +40,8 @@ large library. Since 2026-12-08 closing the details page reads and checks nothin
   when the app starts, and each time it comes back from another app. Android's own screens (the installer, a
   permission screen) pause the activity too, so the check also runs after them; that is harmless, as the check is
   quiet. No event is needed for it: the activity calls the service, as it does for Shizuku.
+- **MuMu:** the app is not paused while another app is in front, but Android pauses and resumes it on the return, so
+  the check runs then too (checked with a file manager and the game).
 - **When the game's files cannot be reached:** the service says the installed mods' state is not known
   (`InstallStateUnknownChanged`), at once when Shizuku stops being ready, and runs the check again once it is. The
   library's cards follow that event; the library page no longer runs the check.
