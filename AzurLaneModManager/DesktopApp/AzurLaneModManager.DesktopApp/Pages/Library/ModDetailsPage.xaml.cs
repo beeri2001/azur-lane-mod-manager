@@ -66,13 +66,14 @@ public partial class ModDetailsPage : ContentPage, ILeaveConfirmation
     private void OnShipOrCharacterSearchFocused(object? sender, FocusEventArgs eventArgs) =>
         _viewModel.CheckShipAndCharacterListsCommand.Execute(null);
 
-    // Windows outlines a button that has the focus twice, in two colours; on this always dark page only the light one shows well, so it is the only one.
+    // Windows outlines a button that has the focus twice, in two colours; only one of them shows well on the page, so it is the only one: the page's text colour.
     private void OnShipOrCharacterChoiceHandlerChanged(object? sender, EventArgs eventArgs)
     {
         if (sender is not Button button || button.Handler?.PlatformView is not Microsoft.UI.Xaml.Controls.Button nativeButton)
             return;
 
-        nativeButton.FocusVisualPrimaryBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(AppColors.DetailsText.ToWindowsColor());
+        Color focusColor = Application.Current?.RequestedTheme == AppTheme.Light ? AppColors.DetailsTextLight : AppColors.DetailsText;
+        nativeButton.FocusVisualPrimaryBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(focusColor.ToWindowsColor());
         nativeButton.FocusVisualSecondaryBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
     }
 

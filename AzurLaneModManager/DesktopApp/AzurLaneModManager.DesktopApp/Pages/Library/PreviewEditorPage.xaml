@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- The preview editor, as in the mockup: the mod's name and a tab per place the preview shows (the card, the details page)
      along the top; on the left the place's frames over a quiet area, with the zoom, Reset and Save below; on the right the
-     whole image with the card's part marked and the phone's small views. The page follows the theme; the views of the
-     details page keep its dark look, as they show how it will look. -->
+     whole image with the card's part marked and the phone's small views. The page follows the theme, and so do the views of
+     the details page, as they show how that page will look in it. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
@@ -212,7 +212,7 @@
                                 <uiViews:AspectRatioView HeightPerWidth="{x:Static views:PreviewEditorShapes.PortraitPhoneHeightPerWidth}">
                                     <Border Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
                                             StrokeThickness="2"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="18" />
                                         </Border.StrokeShape>
@@ -238,7 +238,7 @@
                                     <uiViews:AspectRatioView HeightPerWidth="{x:Static views:PreviewEditorShapes.LandscapePhoneHeightPerWidth}">
                                         <Border Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
                                                 StrokeThickness="2"
-                                                BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="18" />
                                             </Border.StrokeShape>
@@ -262,8 +262,8 @@
                                                                 <BoxView.Background>
                                                                     <LinearGradientBrush StartPoint="0,0"
                                                                                          EndPoint="1,0">
-                                                                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
-                                                                        <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                                                                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
+                                                                        <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
                                                                     </LinearGradientBrush>
                                                                 </BoxView.Background>
                                                             </BoxView>
@@ -272,8 +272,8 @@
                                                                 <BoxView.Background>
                                                                     <LinearGradientBrush StartPoint="0,0"
                                                                                          EndPoint="1,0">
-                                                                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                                                                        <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                                                                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                                                                        <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
                                                                     </LinearGradientBrush>
                                                                 </BoxView.Background>
                                                             </BoxView>
@@ -286,15 +286,15 @@
                                                     <BoxView Grid.Column="2"
                                                              Grid.Row="1"
                                                              CornerRadius="4"
-                                                             Color="{x:Static theme:AppColors.DetailsCard}" />
+                                                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                                     <BoxView Grid.Column="2"
                                                              Grid.Row="3"
                                                              CornerRadius="4"
-                                                             Color="{x:Static theme:AppColors.DetailsCard}" />
+                                                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                                     <BoxView Grid.Column="2"
                                                              Grid.Row="5"
                                                              CornerRadius="4"
-                                                             Color="{x:Static theme:AppColors.DetailsCard}" />
+                                                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                                 </Grid>
                                             </Grid>
                                         </Border>
@@ -425,7 +425,7 @@
                             <uiViews:AspectRatioView Grid.Column="1"
                                                      HeightPerWidth="{x:Static views:PreviewEditorShapes.PortraitPhoneHeightPerWidth}">
                                 <Border StrokeThickness="0"
-                                        BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="10" />
                                     </Border.StrokeShape>
@@ -448,7 +448,7 @@
                                                      Margin="0,4,0,0"
                                                      HeightPerWidth="{x:Static views:PreviewEditorShapes.LandscapePhoneHeightPerWidth}">
                                 <Border StrokeThickness="0"
-                                        BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="10" />
                                     </Border.StrokeShape>
@@ -472,8 +472,8 @@
                                                     <BoxView.Background>
                                                         <LinearGradientBrush StartPoint="0,0"
                                                                              EndPoint="1,0">
-                                                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
-                                                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                                                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
+                                                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
                                                         </LinearGradientBrush>
                                                     </BoxView.Background>
                                                 </BoxView>
@@ -482,8 +482,8 @@
                                                     <BoxView.Background>
                                                         <LinearGradientBrush StartPoint="0,0"
                                                                              EndPoint="1,0">
-                                                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                                                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                                                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                                                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
                                                         </LinearGradientBrush>
                                                     </BoxView.Background>
                                                 </BoxView>
@@ -496,15 +496,15 @@
                                         <BoxView Grid.Column="2"
                                                  Grid.Row="1"
                                                  CornerRadius="4"
-                                                 Color="{x:Static theme:AppColors.DetailsCard}" />
+                                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                         <BoxView Grid.Column="2"
                                                  Grid.Row="3"
                                                  CornerRadius="4"
-                                                 Color="{x:Static theme:AppColors.DetailsCard}" />
+                                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                         <BoxView Grid.Column="2"
                                                  Grid.Row="5"
                                                  CornerRadius="4"
-                                                 Color="{x:Static theme:AppColors.DetailsCard}" />
+                                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                     </Grid>
                                     </Grid>
                                 </Border>
