@@ -40,6 +40,8 @@ public sealed class ModListViewModel : ViewModelBase
     private string _emptyText = DisplayableText.ModList.Loading;
     // The last check of the installed mods could not reach the game's files, so every card says its state is not known.
     private bool _isInstallStateUnknown;
+    // A mod's details page is open on top of the library, so the page appears again when it closes.
+    private bool _isDetailsOpen;
 
     /// <summary>
     /// The cards that pass the search and the filters.
@@ -69,6 +71,7 @@ public sealed class ModListViewModel : ViewModelBase
     /// <summary>
     /// Read the local catalog and show it (<see cref="LoadAsync"/>), then compare the game's files with the installed mods (<see cref="VerifyInstalledCommand"/>), for
     ///  when the page appears.
+    /// Does nothing when the page appears because a mod's details page closed: what the user did there already updated the cards.
     /// </summary>
     public ICommand OpenCommand { get; }
 
@@ -190,8 +193,15 @@ public sealed class ModListViewModel : ViewModelBase
     }
 
     // The check hides every card's chip while it runs, so it starts once the cards exist: a card created after that would show its chip throughout.
+    // Reading the whole library again while the details page slides out stopped the slide partway.
     private async Task OpenAsync()
     {
+        if (_isDetailsOpen)
+        {
+            _isDetailsOpen = false;
+            return;
+        }
+
         await LoadAsync();
         await VerifyInstalledAsync();
     }
@@ -259,6 +269,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         _modDetailsViewModel.Show(item, problem);
         await _navigationService.PushModalAsync<ModDetailsViewModel>();
+        _isDetailsOpen = true;
     }
 
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.

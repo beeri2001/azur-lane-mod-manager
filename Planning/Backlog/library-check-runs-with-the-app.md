@@ -17,14 +17,17 @@ The cause: the page runs `ModListViewModel.OpenCommand` each time it appears. Th
 runs the check, as one command that does not start again while it runs, and leaving the page does not cancel it. So
 opening the library again during the check does nothing: no new check, and no new read of the library either.
 
-Closing a mod's details page also runs the whole check again, because the library page appears again under it. That
-is not needed: what the user does on the details page (install, uninstall) already updates the mod's state, and the
-game's files change outside the app only while the user is in another app (a file manager, the game).
+Closing a mod's details page also ran the whole check again, and read the whole library again, because the library page
+appears again under it. That is not needed: what the user does on the details page (install, uninstall) already
+updates the mod's state, and the game's files change outside the app only while the user is in another app (a file
+manager, the game). Reading the library again also stopped the details page's slide-out partway on a phone with a
+large library. Since 2026-12-08 closing the details page reads and checks nothing.
 
 ## Decisions (user, 2026-12-06)
 
 - **The check runs with the app, not with the library page:** when the app starts, and when it comes back from another
-  app. Opening the library only reads it, and so does closing a page on top of it, such as a mod's details.
+  app. Opening the library only reads it. Closing a page on top of it, such as a mod's details, does not even read it
+  (user, 2026-12-08): the cards follow every change through events.
 - With that, leaving the library has nothing to stop, and opening it again has nothing to wait for.
 - **The check follows the window's activation,** as the desktop app's `AppWindowActivated` does (from MAUI's
   `Window.Activated`). On Android that comes from the activity's resume: once when the app starts, and each time it
