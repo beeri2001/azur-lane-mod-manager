@@ -77,10 +77,25 @@ public static class AppColors
     public static readonly Color DetailsChangesDot = FromHex(AppPalette.Details.ChangesDot);
     public static readonly Color DetailsChangesSecondaryText = FromHex(AppPalette.Details.ChangesSecondaryText);
     public static readonly Color DetailsDeleteCard = FromHex(AppPalette.Details.DeleteCard);
-    public static readonly Color DetailsEditorCanvas = FromHex(AppPalette.Details.EditorCanvas);
-    public static readonly Color DetailsEditorPanel = FromHex(AppPalette.Details.EditorPanel);
-    public static readonly Color DetailsEditorFrame = FromHex(AppPalette.Details.EditorFrame);
-    public static readonly Color DetailsEditorTabs = FromHex(AppPalette.Details.EditorTabs);
+
+    public static readonly Color EditorPageLight = FromHex(AppPalette.Editor.PageLight);
+    public static readonly Color EditorPageDark = FromHex(AppPalette.Editor.PageDark);
+    public static readonly Color EditorCanvasLight = FromHex(AppPalette.Editor.CanvasLight);
+    public static readonly Color EditorCanvasDark = FromHex(AppPalette.Editor.CanvasDark);
+    public static readonly Color EditorPanelLight = FromHex(AppPalette.Editor.PanelLight);
+    public static readonly Color EditorPanelDark = FromHex(AppPalette.Editor.PanelDark);
+    public static readonly Color EditorTabsLight = FromHex(AppPalette.Editor.TabsLight);
+    public static readonly Color EditorTabsDark = FromHex(AppPalette.Editor.TabsDark);
+    public static readonly Color EditorControlLight = FromHex(AppPalette.Editor.ControlLight);
+    public static readonly Color EditorControlDark = FromHex(AppPalette.Editor.ControlDark);
+    public static readonly Color EditorTextLight = FromHex(AppPalette.Editor.TextLight);
+    public static readonly Color EditorTextDark = FromHex(AppPalette.Editor.TextDark);
+    public static readonly Color EditorLabelTextLight = FromHex(AppPalette.Editor.LabelTextLight);
+    public static readonly Color EditorLabelTextDark = FromHex(AppPalette.Editor.LabelTextDark);
+    public static readonly Color EditorFrameLight = FromHex(AppPalette.Editor.FrameLight);
+    public static readonly Color EditorFrameDark = FromHex(AppPalette.Editor.FrameDark);
+    public static readonly Color EditorProblemTextLight = FromHex(AppPalette.Editor.ProblemTextLight);
+    public static readonly Color EditorProblemTextDark = FromHex(AppPalette.Editor.ProblemTextDark);
 
     public static readonly Color SearchBackgroundLight = FromHex(AppPalette.Surface.SearchLight);
     public static readonly Color SearchBackgroundDark = FromHex(AppPalette.Surface.SearchDark);

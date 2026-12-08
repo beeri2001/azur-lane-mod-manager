@@ -12,7 +12,7 @@
                Opacity="0.45" />
         <views:CroppedImageView x:Name="CroppedPart" />
         <Border x:Name="CropLine"
-                Stroke="{x:Static theme:AppColors.DetailsEditorFrame}"
+                Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
                 StrokeThickness="2"
                 BackgroundColor="Transparent" />
     </AbsoluteLayout>
