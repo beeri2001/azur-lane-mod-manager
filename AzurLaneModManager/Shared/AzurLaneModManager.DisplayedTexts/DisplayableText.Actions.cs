@@ -49,7 +49,6 @@ public static partial class DisplayableText
         public static class ModList
         {
             public const string Open = "Open mod library";
-            public const string CheckInstalledMods = "Check installed mods";
             public const string OpenModDetails = "Open mod details";
         }
 

@@ -25,7 +25,12 @@ APK from the mod server and installs it through Android's installer, where the u
 Mods already in the game (2026-11-30, [Backlog/find-mods-already-in-the-game.md](Backlog/find-mods-already-in-the-game.md),
 plan in [Tasks/find-mods-already-in-the-game.md](Tasks/find-mods-already-in-the-game.md)):
 
-- **The check of the installed mods** (`ModInstaller.VerifyInstalledAsync`, each time the library opens) also looks for
+- **The check of the installed mods** (`ModInstaller.VerifyInstalledAsync`) runs with the app since 2026-12-08, not with
+  the library page: `InstalledModsCheckService` starts it when the app starts and each time it comes back from another
+  app (`MainActivity.OnResume`), and again once Shizuku is ready after the game's files could not be reached. One
+  check runs at a time; a second call waits for the running one and gets its result. Opening the library only reads
+  it, and closing a mod's details page reads nothing. A card created while the check runs starts from its mod's
+  activity (`ModInstaller.GetActivity`). The check also looks for
   the mods that are not installed or no longer applied: a mod whose files are all in the game (size, then SHA-256)
   becomes installed, one with only some of them a broken install that holds those. A matching file the game's hash
   lists name with its size and MD5 is the game's own and counts for nothing. Each directory is listed once per check.

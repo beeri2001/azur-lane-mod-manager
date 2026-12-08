@@ -1,6 +1,7 @@
 # The library's check runs with the app, not with the library page
 
-- **Status:** Open (2026-12-06)
+- **Status:** Done (2026-12-08): the check runs when the app starts and each time it comes back from another app, one
+  at a time; opening the library only reads it, and closing a mod's details page reads nothing
 - **Origin:** user, 2026-12-06, on MuMu: opening the library, going back to the home page, and opening the library
   again while the first check was still running
 - **Related:** [install-mods-on-the-phone.md](install-mods-on-the-phone.md),
@@ -33,20 +34,21 @@ large library. Since 2026-12-08 closing the details page reads and checks nothin
   `Window.Activated`). On Android that comes from the activity's resume: once when the app starts, and each time it
   comes back from another app. A mod's details page is a page of the same activity, so closing it raises nothing.
 
-## Open points
+## Done (2026-12-08)
 
-- **A library that opens while the check runs:** its cards are created after the check hid every chip, so they would
-  show their chips and react to taps while their mods are still to be checked. The cards need to know which mods the
-  running check has yet to reach (for example from `ModInstaller`), and start hidden and not tappable for those.
-- **The scan at the first start** (`GameFileScanner`) runs the check first. At the first start the app's own check and
-  the scan's would both run: the scan should use the app's check, or the app's check should leave the first start to
-  the scan.
-- **Where the event lives:** the mobile app's own, or one event both apps share in the shared UI project.
-- **MuMu:** when Shizuku opens on top of the app there, the activity is not paused and resumed, only its window focus
-  changes (`MainActivity` refreshes Shizuku on both for that). Check whether coming back from a file manager or the
-  game resumes the activity on MuMu. Focus alone is no good to follow: it also changes when the notification shade
-  opens.
-- **Android's own screens** (the installer, a permission screen) also pause the activity, so the check runs after them
-  too. That looks harmless, as the check is quiet.
-- **When the game's files cannot be reached** (Shizuku not ready): the check runs once Shizuku is ready again, as the
-  library does now, but from the app.
+- **`InstalledModsCheckService`** (mobile app) starts the check in the background from `MainActivity.OnResume`: once
+  when the app starts, and each time it comes back from another app. Android's own screens (the installer, a
+  permission screen) pause the activity too, so the check also runs after them; that is harmless, as the check is
+  quiet. No event is needed for it: the activity calls the service, as it does for Shizuku.
+- **When the game's files cannot be reached:** the service says the installed mods' state is not known
+  (`InstallStateUnknownChanged`), at once when Shizuku stops being ready, and runs the check again once it is. The
+  library's cards follow that event; the library page no longer runs the check.
+- **One check at a time:** `ModInstaller.VerifyInstalledAsync` starts a check only when none runs; a call while one
+  runs waits for it and gets its result, and cancelling a call only stops its waiting. So the scan at the first start
+  (`GameFileScanner`) keeps running the check first, and shares the app's check when both start together.
+- **A library that opens while the check runs:** `ModInstaller.GetActivity` says what is being done to a mod right
+  now, and a new card starts from it, hidden and not tappable until the check reaches its mod.
+- **Closing a mod's details page** reads and checks nothing (fixed first, on its own, because reading the library
+  again stopped the details page's slide-out partway).
+- **Tests:** `SharedCheckTests` (a second call joins the running check; a caller that stops waiting leaves it
+  running; a mod the check has yet to reach is being checked).

@@ -37,7 +37,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
 | [Animations for UI elements appearing on screen](ui-appear-animations.md) | Idea; the mod cards' status chip fades in since 2026-11-17, when the library's check reaches its mod (a first try in 2026-10 that scaled it in was taken out again). Other elements open. Animations are tweens from a view's code-behind, not behaviours in XAML |
 | [Staggered loading of the mod cards](staggered-card-loading.md) | Only if needed |
-| [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Open (2026-12-06): leaving the library does not stop its check, opening it again during that check starts no check and does not read the library again, and closing a mod's details runs the whole check again. Decided: the check runs when the app starts and when it comes back from another app; opening the library only reads it |
 | [A mobile-app wrapper class around Mod](mobile-mod-wrapper-class.md) | Later, when a fourth per-mod value would become another parameter |
 | [Mod groups and group installing](mod-groups.md) | Idea, after installing individual mods works |
 | [Recognize and consolidate mods of the same skin](recognize-and-consolidate-mods.md) | Idea |
@@ -51,6 +50,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Done (2026-12-08): the check runs when the app starts and each time it comes back from another app, one at a time; opening the library only reads it, and closing a mod's details page reads nothing |
 | [The progress window sits under Android's navigation bar](progress-window-under-the-navigation-bar.md) | Done (2026-12-06): the progress window and its pill keep clear of the system bars and the camera cutout, in portrait and in landscape |
 | [The import does not check the character list](import-checks-character-list.md) | Done (2026-12-06): the import stops while the app knows no ships or no characters, instead of making each painting of TB, Navi or Explorer a mod of its own |
 | [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Done (2026-12-06): the game's files are hashed on the Shizuku side, many mods' files per command; skipping files that did not change is not needed for now |

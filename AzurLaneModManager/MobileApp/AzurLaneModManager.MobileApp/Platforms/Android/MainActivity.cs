@@ -40,6 +40,10 @@ public class MainActivity : MauiAppCompatActivity
 
         RefreshShizukuState();
         IPlatformApplication.Current?.Services.GetService<AndroidApkInstaller>()?.OnActivityResumed();
+
+        // Once when the app starts, and each time it comes back from another app: the game's files change only while the user is elsewhere.
+        // A page of the app closing (a mod's details) resumes nothing.
+        IPlatformApplication.Current?.Services.GetService<InstalledModsCheckService>()?.Start();
     }
 
     protected override void OnPause()
