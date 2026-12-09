@@ -1,3 +1,4 @@
+using System.Globalization;
 using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using AzurLaneModManager.Bundles.Identity;
@@ -11,11 +12,15 @@ namespace AzurLaneModManager.Bundles.Paintings;
 ///  (a "_tex" bundle) that the painting names by CAB name.
 /// Every active Image becomes a layer, placed as Unity's UI lays out its rect: from its parent's rect, its anchors, pivot, position, size and scale.
 /// A painting can be read with only the layers that are there (<see cref="ReadPresentLayers"/>), and those counted first (<see cref="CountPresentLayers"/>).
+/// The game lays the skin's face bundle ("paintingface/" and the painting's key) into a piece named "face"; given that bundle, a shown face piece whose own picture is
+///  not among the files gets the bundle's lowest-numbered expression (user, 2026-12-09): a modded face bundle rebuilt under a new CAB name is not the one the layout names.
+/// The face alone does not make a painting: one of its other layers must be among the files too.
 /// A layer bundle alone can be read too (<see cref="ReadLayer"/>).
 /// </summary>
 public sealed class UnityPaintingReader
 {
     private const int SerializedFileFlag = 4;
+    private const string FacePieceName = "face";
 
     private readonly UnityBundleSignatureChecker _signatureChecker;
 
@@ -25,11 +30,12 @@ public sealed class UnityPaintingReader
     }
 
     /// <summary>
-    /// The painting in the bundle at <paramref name="paintingPath"/>, its layers read from the bundles among <paramref name="bundlePaths"/> (a mod's files) that it names.
+    /// The painting in the bundle at <paramref name="paintingPath"/>, its layers read from the bundles among <paramref name="bundlePaths"/> (a mod's files) that it names,
+    ///  and its face piece from the face bundle at <paramref name="faceBundlePath"/> when its own picture is not among them.
     /// Nothing is thrown for the files' content.
     /// </summary>
-    public UnityPaintingReading Read(string paintingPath, IReadOnlyList<string> bundlePaths) =>
-        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths, leavesOutMissingLayers: false));
+    public UnityPaintingReading Read(string paintingPath, IReadOnlyList<string> bundlePaths, string? faceBundlePath = null) =>
+        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths, faceBundlePath, leavesOutMissingLayers: false));
 
     /// <summary>
     /// The painting in the bundle at <paramref name="paintingPath"/> as <see cref="Read"/> reads it, but with only the layers whose bundles are among
@@ -38,14 +44,14 @@ public sealed class UnityPaintingReader
     /// <see cref="UnityPaintingRead.LayerMissing"/> when none of its layers is there.
     /// Nothing is thrown for the files' content.
     /// </summary>
-    public UnityPaintingReading ReadPresentLayers(string paintingPath, IReadOnlyList<string> bundlePaths) =>
-        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths, leavesOutMissingLayers: true));
+    public UnityPaintingReading ReadPresentLayers(string paintingPath, IReadOnlyList<string> bundlePaths, string? faceBundlePath = null) =>
+        ReadSafely(paintingPath, () => ReadPainting(paintingPath, bundlePaths, faceBundlePath, leavesOutMissingLayers: true));
 
     /// <summary>
-    /// How many of the painting's layers at <paramref name="paintingPath"/> have their bundles among <paramref name="bundlePaths"/>, without decoding a picture; 0 for
-    ///  a file that is no painting or cannot be read.
+    /// How many of the painting's layers at <paramref name="paintingPath"/> have their bundles among <paramref name="bundlePaths"/>, without decoding a picture, a face
+    ///  piece that the face bundle at <paramref name="faceBundlePath"/> fills included; 0 for a file that is no painting or cannot be read.
     /// </summary>
-    public int CountPresentLayers(string paintingPath, IReadOnlyList<string> bundlePaths)
+    public int CountPresentLayers(string paintingPath, IReadOnlyList<string> bundlePaths, string? faceBundlePath = null)
     {
         if (_signatureChecker.Check(paintingPath) != UnityBundleCheck.Bundle)
             return 0;
@@ -56,9 +62,12 @@ public sealed class UnityPaintingReader
             if (PlaceRootImages(painting) is not (_, List<PlacedImage> images))
                 return 0;
 
-            using LayerBundles layerBundles = new LayerBundles(painting, paintingPath, bundlePaths);
+            using LayerBundles layerBundles = new LayerBundles(painting, paintingPath, bundlePaths, faceBundlePath);
 
-            return images.Count(image => IsAmongFiles(painting, layerBundles, image));
+            int ownLayerCount = images.Count(image => IsAmongFiles(painting, layerBundles, image));
+            int filledFaceCount = images.Count(image => !IsAmongFiles(painting, layerBundles, image) && IsFilledFacePiece(layerBundles, image));
+
+            return ownLayerCount == 0 ? 0 : ownLayerCount + filledFaceCount;
         }
         // As for reading it: the file comes from the user, and whatever its parsing runs into means no layer can be counted.
         catch (Exception)
@@ -97,26 +106,35 @@ public sealed class UnityPaintingReader
         }
     }
 
+    /// <exception cref="IOException">The face bundle could not be opened.</exception>
     /// <exception cref="InvalidDataException">The painting points at something its bundles do not hold.</exception>
-    private UnityPaintingReading ReadPainting(string paintingPath, IReadOnlyList<string> bundlePaths, bool leavesOutMissingLayers)
+    private UnityPaintingReading ReadPainting(string paintingPath, IReadOnlyList<string> bundlePaths, string? faceBundlePath, bool leavesOutMissingLayers)
     {
         using UnityBundleFile painting = UnityBundleFile.Factory.Open(paintingPath);
         (PlacedRect Rect, List<PlacedImage> Images)? placed = PlaceRootImages(painting);
         if (placed is not (PlacedRect paintingRect, List<PlacedImage> images))
             return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.NotPainting);
 
-        using LayerBundles layerBundles = new LayerBundles(painting, paintingPath, bundlePaths);
+        using LayerBundles layerBundles = new LayerBundles(painting, paintingPath, bundlePaths, faceBundlePath);
         List<UnityPaintingLayer> layers = [];
+        int ownLayerCount = 0;
         foreach (PlacedImage image in images)
         {
-            UnityPaintingLayer? layer = ReadImageLayer(painting, layerBundles, image);
+            bool isFilledFace = !IsAmongFiles(painting, layerBundles, image) && IsFilledFacePiece(layerBundles, image);
+            UnityPaintingLayer? layer = isFilledFace ? ReadFaceLayer(layerBundles, image) : ReadImageLayer(painting, layerBundles, image);
             if (layer is not null)
+            {
                 layers.Add(layer);
+                if (!isFilledFace)
+                    ownLayerCount++;
+            }
             else if (!leavesOutMissingLayers)
+            {
                 return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.LayerMissing);
+            }
         }
 
-        if (layers.Count == 0)
+        if (ownLayerCount == 0)
             return UnityPaintingReading.Factory.NotRead(UnityPaintingRead.LayerMissing);
 
         return UnityPaintingReading.Factory.Read(new UnityPainting(paintingRect.Width, paintingRect.Height, layers));
@@ -148,6 +166,10 @@ public sealed class UnityPaintingReader
         return layerBundles.Contains(painting.GetCabName(image.Image["m_Sprite"]["m_FileID"].AsInt))
             && (!hasMesh || layerBundles.Contains(painting.GetCabName(meshPointer["m_FileID"].AsInt)));
     }
+
+    // A face piece (a shown one, as only those are placed), when there is a face bundle to fill it from in place of its own picture.
+    private static bool IsFilledFacePiece(LayerBundles layerBundles, PlacedImage image) =>
+        layerBundles.HasFaceBundle && string.Equals(image.Name, FacePieceName, StringComparison.Ordinal);
 
     // The active GameObjects under a transform, depth first in the prefab's order, each Image with the rect it is laid out in.
     // The root's rect is the painting's; a plain Transform takes its parent's rect.
@@ -225,7 +247,6 @@ public sealed class UnityPaintingReader
         AssetTypeValueField sprite = spriteBundle.GetObject(spritePointer["m_PathID"].AsLong);
         AssetTypeValueField rawSize = image.Image["mRawSpriteSize"];
         AssetTypeValueField meshPointer = image.Image["mMesh"];
-        AssetTypeValueField color = image.Image["m_Color"];
         bool hasMesh = !meshPointer.IsDummy && meshPointer["m_PathID"].AsLong != 0;
         UnityBundleFile? meshBundle = hasMesh ? layerBundles.Find(painting.GetCabName(meshPointer["m_FileID"].AsInt)) : null;
         if (hasMesh && meshBundle is null)
@@ -237,12 +258,59 @@ public sealed class UnityPaintingReader
         (List<UnityMeshVertex> vertices, List<int> indices) = meshBundle is not null
             ? meshBundle.ReadMesh(meshPointer["m_PathID"].AsLong)
             : CreateSpriteQuad(sprite, texture, rawWidth, rawHeight);
-        UnityColor tint = color.IsDummy
-            ? new UnityColor(1, 1, 1, 1)
-            : new UnityColor(color["r"].AsFloat, color["g"].AsFloat, color["b"].AsFloat, color["a"].AsFloat);
 
         PlacedRect rect = image.Rect;
-        return new UnityPaintingLayer(image.Name, rect.Left, rect.Bottom, rect.Width, rect.Height, rawWidth, rawHeight, texture, vertices, indices, tint);
+        return new UnityPaintingLayer(image.Name, rect.Left, rect.Bottom, rect.Width, rect.Height, rawWidth, rawHeight, texture, vertices, indices, ReadTint(image));
+    }
+
+    private static UnityColor ReadTint(PlacedImage image)
+    {
+        AssetTypeValueField color = image.Image["m_Color"];
+        return color.IsDummy
+            ? new UnityColor(1, 1, 1, 1)
+            : new UnityColor(color["r"].AsFloat, color["g"].AsFloat, color["b"].AsFloat, color["a"].AsFloat);
+    }
+
+    /// <summary>
+    /// The face piece's layer with the face bundle's lowest-numbered expression (names that are no number after those that are, by text), stretched over the piece's
+    ///  rect as the game does; null when the face bundle holds no sprite.
+    /// </summary>
+    /// <exception cref="IOException">The face bundle could not be opened.</exception>
+    /// <exception cref="InvalidDataException">The face bundle holds no Unity file, or its sprite points at a texture elsewhere.</exception>
+    private static UnityPaintingLayer? ReadFaceLayer(LayerBundles layerBundles, PlacedImage image)
+    {
+        UnityBundleFile faceBundle = layerBundles.OpenFaceBundle();
+        IEnumerable<AssetTypeValueField> spriteQuery =
+            from sprite in faceBundle.GetObjects(AssetClassID.Sprite)
+            select sprite.Fields;
+
+        List<AssetTypeValueField> sprites = spriteQuery.ToList();
+        if (sprites.Count == 0)
+            return null;
+
+        sprites.Sort(CompareExpressions);
+        AssetTypeValueField expression = sprites[0];
+        UnityPicture texture = ReadSpriteTexture(faceBundle, expression);
+        float rawWidth = expression["m_Rect"]["width"].AsFloat;
+        float rawHeight = expression["m_Rect"]["height"].AsFloat;
+        (List<UnityMeshVertex> vertices, List<int> indices) = CreateSpriteQuad(expression, texture, rawWidth, rawHeight);
+
+        PlacedRect rect = image.Rect;
+        return new UnityPaintingLayer(image.Name, rect.Left, rect.Bottom, rect.Width, rect.Height, rawWidth, rawHeight, texture, vertices, indices, ReadTint(image));
+    }
+
+    // Numbered expressions by number ("2" before "10"), then the others by name.
+    private static int CompareExpressions(AssetTypeValueField first, AssetTypeValueField second)
+    {
+        string firstName = first["m_Name"].AsString;
+        string secondName = second["m_Name"].AsString;
+        bool isFirstNumbered = int.TryParse(firstName, NumberStyles.None, CultureInfo.InvariantCulture, out int firstNumber);
+        bool isSecondNumbered = int.TryParse(secondName, NumberStyles.None, CultureInfo.InvariantCulture, out int secondNumber);
+        if (isFirstNumbered && isSecondNumbered)
+            return firstNumber.CompareTo(secondNumber);
+
+        int byNumbering = isSecondNumbered.CompareTo(isFirstNumbered);
+        return byNumbering != 0 ? byNumbering : string.CompareOrdinal(firstName, secondName);
     }
 
     /// <exception cref="InvalidDataException">The bundle holds no sprite, or its sprite points at a texture elsewhere.</exception>
@@ -352,18 +420,24 @@ public sealed class UnityPaintingReader
 
     /// <summary>
     /// The bundles a painting's layers may be in, by the CAB name of their Unity file: the painting's own, and those among the files given, each opened once when first
-    ///  needed.
+    ///  needed; and the face bundle given for its face piece, if any.
     /// Disposing it closes the ones it opened.
     /// </summary>
     private sealed class LayerBundles : IDisposable
     {
         private readonly UnityBundleFile _painting;
+        private readonly string? _faceBundlePath;
         private readonly Dictionary<string, string> _pathsByCabName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, UnityBundleFile> _opened = new Dictionary<string, UnityBundleFile>(StringComparer.OrdinalIgnoreCase);
 
-        internal LayerBundles(UnityBundleFile painting, string paintingPath, IReadOnlyList<string> bundlePaths)
+        private UnityBundleFile? _faceBundle;
+
+        internal bool HasFaceBundle => _faceBundlePath is not null;
+
+        internal LayerBundles(UnityBundleFile painting, string paintingPath, IReadOnlyList<string> bundlePaths, string? faceBundlePath)
         {
             _painting = painting;
+            _faceBundlePath = faceBundlePath;
 
             foreach (string path in bundlePaths)
             {
@@ -380,6 +454,23 @@ public sealed class UnityPaintingReader
         {
             foreach (UnityBundleFile bundle in _opened.Values)
                 bundle.Dispose();
+
+            _faceBundle?.Dispose();
+        }
+
+        /// <summary>
+        /// The face bundle, opened once.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">No face bundle was given.</exception>
+        /// <exception cref="IOException">Its file could not be opened.</exception>
+        /// <exception cref="InvalidDataException">It holds no Unity file.</exception>
+        internal UnityBundleFile OpenFaceBundle()
+        {
+            if (_faceBundlePath is null)
+                throw new InvalidOperationException("No face bundle was given.");
+
+            _faceBundle ??= UnityBundleFile.Factory.Open(_faceBundlePath);
+            return _faceBundle;
         }
 
         /// <summary>

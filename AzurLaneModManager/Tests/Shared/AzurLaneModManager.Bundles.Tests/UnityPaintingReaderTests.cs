@@ -247,6 +247,142 @@ public sealed class UnityPaintingReaderTests
         Assert.Equal(0, _reader.CountPresentLayers(paths[0], [paths[0]]));
     }
 
+    // A modded face bundle rebuilt under a new CAB name is no longer the one the layout's face piece names, but the game loads it by its path (2026-12-09).
+    // The lowest-numbered expression is laid into the piece, by number and not by text (user, 2026-12-09).
+    [Fact]
+    public void FillsAShownFacePieceWhosePictureIsNotAmongTheFilesWithTheFaceBundlesLowestExpression()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPicture lowest = TestPicture.Factory.Solid(3, 3, 0, 255, 0);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            Width = 200,
+            Height = 100,
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) },
+            Layers = [CreateFacePiece(TestRect.Factory.Centered(10, 5, 50, 80))]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+        string facePath = WriteFaceBundle(directory.Path, ("10", TestPicture.Factory.Solid(3, 3, 0, 0, 255)), ("2", lowest), ("3", TestPicture.Factory.Solid(3, 3, 255, 255, 255)));
+
+        UnityPaintingReading reading = _reader.Read(paths[0], [.. paths, facePath], facePath);
+
+        Assert.Equal(UnityPaintingRead.Read, reading.Result);
+        Assert.Equal(["test_ship", "face"], reading.Painting!.Layers.Select(layer => layer.Name));
+        UnityPaintingLayer face = reading.Painting.Layers[1];
+        AssertPlaced(face, 85, 15, 50, 80);
+        Assert.Equal((3f, 3f), (face.RawWidth, face.RawHeight));
+        Assert.Equal(lowest.Pixels, face.Texture.Pixels);
+    }
+
+    [Fact]
+    public void FillsAShownFacePieceWhenThePaintingsPresentLayersAreRead()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPicture lowest = TestPicture.Factory.Solid(2, 2, 0, 0, 255);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0), IsBundleWritten = false },
+            Layers =
+            [
+                new TestPaintingLayer { Name = "test_ship_rw", Rect = TestRect.Factory.Centered(0, 0, 40, 40), Texture = TestPicture.Factory.Solid(2, 2, 0, 255, 0) },
+                CreateFacePiece(TestRect.Factory.Centered(0, 0, 20, 20))
+            ]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+        string facePath = WriteFaceBundle(directory.Path, ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)), ("0", lowest));
+
+        UnityPaintingReading reading = _reader.ReadPresentLayers(paths[0], [.. paths, facePath], facePath);
+
+        Assert.Equal(UnityPaintingRead.Read, reading.Result);
+        Assert.Equal(["test_ship_rw", "face"], reading.Painting!.Layers.Select(layer => layer.Name));
+        Assert.Equal(lowest.Pixels, reading.Painting.Layers[1].Texture.Pixels);
+    }
+
+    // A layout that uses none of the mod's layers is no painting of the mod's, whatever face its face bundle would lay into it.
+    [Fact]
+    public void AFacePieceAloneDoesNotMakeAPainting()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0), IsBundleWritten = false },
+            Layers = [CreateFacePiece(TestRect.Factory.Centered(0, 0, 20, 20))]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+        string facePath = WriteFaceBundle(directory.Path, ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        Assert.Equal(UnityPaintingRead.LayerMissing, _reader.ReadPresentLayers(paths[0], [.. paths, facePath], facePath).Result);
+        Assert.Equal(UnityPaintingRead.LayerMissing, _reader.Read(paths[0], [.. paths, facePath], facePath).Result);
+        Assert.Equal(0, _reader.CountPresentLayers(paths[0], [.. paths, facePath], facePath));
+    }
+
+    // A switched-off face piece belongs to a painting with its face drawn in; the game only lays the changing expressions over it.
+    [Fact]
+    public void LeavesOutASwitchedOffFacePieceAlsoWithAFaceBundle()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) },
+            Layers = [CreateFacePiece(TestRect.Factory.Centered(0, 0, 20, 20), isActive: false)]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+        string facePath = WriteFaceBundle(directory.Path, ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        UnityPaintingReading reading = _reader.Read(paths[0], [.. paths, facePath], facePath);
+
+        Assert.Equal(["test_ship"], reading.Painting!.Layers.Select(layer => layer.Name));
+    }
+
+    // The face bundle is only for a picture that is missing: a face piece whose own picture is among the files shows that.
+    [Fact]
+    public void KeepsTheFacePiecesOwnPictureWhenItIsAmongTheFiles()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPicture own = TestPicture.Factory.Solid(2, 2, 255, 255, 0);
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            Layers = [new TestPaintingLayer { Name = "face", Rect = TestRect.Factory.Centered(0, 0, 20, 20), Texture = own, HasMesh = false }]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+        string facePath = WriteFaceBundle(directory.Path, ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        UnityPaintingReading reading = _reader.Read(paths[0], [.. paths, facePath], facePath);
+
+        Assert.Equal(own.Pixels, Assert.Single(reading.Painting!.Layers).Texture.Pixels);
+    }
+
+    [Fact]
+    public void AShownFacePieceWhosePictureIsNotAmongTheFilesIsMissingWithoutAFaceBundle()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) },
+            Layers = [CreateFacePiece(TestRect.Factory.Centered(0, 0, 20, 20))]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+
+        Assert.Equal(UnityPaintingRead.LayerMissing, _reader.Read(paths[0], paths).Result);
+        Assert.Equal(["test_ship"], _reader.ReadPresentLayers(paths[0], paths).Painting!.Layers.Select(layer => layer.Name));
+    }
+
+    [Fact]
+    public void CountsAFacePieceTheFaceBundleFillsAsPresent()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        TestPaintingWriter painting = new TestPaintingWriter
+        {
+            RootLayer = new TestPaintingLayer { Name = "test_ship", Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 0) },
+            Layers = [CreateFacePiece(TestRect.Factory.Centered(0, 0, 20, 20))]
+        };
+        IReadOnlyList<string> paths = painting.Write(directory.Path);
+        string facePath = WriteFaceBundle(directory.Path, ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        Assert.Equal(2, _reader.CountPresentLayers(paths[0], [.. paths, facePath], facePath));
+        Assert.Equal(1, _reader.CountPresentLayers(paths[0], [.. paths, facePath]));
+    }
+
     [Fact]
     public void AFileThatIsNotAPaintingHasNoLayersToCount()
     {
@@ -324,4 +460,21 @@ public sealed class UnityPaintingReaderTests
 
     private static void AssertPlaced(UnityPaintingLayer layer, float left, float bottom, float width, float height) =>
         Assert.Equal((left, bottom, width, height), (layer.Left, layer.Bottom, layer.Width, layer.Height));
+
+    // The layout's face piece, as the game lays it out: an Image without a mesh whose sprite is in the face bundle the layout was built with, which is not written.
+    private static TestPaintingLayer CreateFacePiece(TestRect rect, bool isActive = true) =>
+        new TestPaintingLayer
+        {
+            Name = "face",
+            GamePath = "paintingface/test_ship",
+            Rect = rect,
+            Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 255),
+            HasMesh = false,
+            IsActive = isActive,
+            IsBundleWritten = false
+        };
+
+    // The modded face bundle of the test painting, rebuilt under a CAB name of its own.
+    private static string WriteFaceBundle(string directory, params (string Name, TestPicture Picture)[] expressions) =>
+        new TestFaceBundleWriter { GamePath = "paintingface/test_ship", Expressions = expressions }.Write(directory);
 }

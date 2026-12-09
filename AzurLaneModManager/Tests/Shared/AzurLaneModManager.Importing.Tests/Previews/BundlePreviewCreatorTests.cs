@@ -529,6 +529,104 @@ public sealed class BundlePreviewCreatorTests
         Assert.Equal((6, 6), (preview.Picture.Width, preview.Picture.Height));
     }
 
+    // A modded face bundle rebuilt under a new CAB name is no longer the one the layout's face piece names; its lowest-numbered expression is laid into the piece
+    //  (user, 2026-12-09).
+    [Fact]
+    public void TheModsFaceBundleFillsTheFacePieceOfItsOwnLayout()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        CreatePaintingWithFacePiece("painting/test_ship").Write(modPath);
+        WriteFaceBundle(modPath, "paintingface/test_ship", ("2", TestPicture.Factory.Solid(2, 2, 0, 0, 255)), ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.WholePainting, preview.Source);
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 0, 0));
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    [Fact]
+    public void TheModsFaceBundleFillsTheFacePieceOfAReferenceLayout()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory referenceDirectory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        WriteWithReferenceLayout(CreatePaintingWithFacePiece("painting/test_ship"), modPath, referenceDirectory.Path);
+        WriteFaceBundle(modPath, "paintingface/test_ship", ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, referenceDirectory.Path, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.ReferencePainting, preview.Source);
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 0, 0));
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    // The game has no face bundle of a painting without background ("_n"): its layout takes the skin's.
+    [Fact]
+    public void AVariantLayoutTakesTheSkinsFaceBundle()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        CreatePaintingWithFacePiece("painting/test_ship_n").Write(modPath);
+        WriteFaceBundle(modPath, "paintingface/test_ship", ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    // The censored painting ("_hx") has a face bundle of its own.
+    [Fact]
+    public void AVariantLayoutTakesItsOwnFaceBundleBeforeTheSkins()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        CreatePaintingWithFacePiece("painting/test_ship_hx").Write(modPath);
+        WriteFaceBundle(modPath, "paintingface/test_ship", ("1", TestPicture.Factory.Solid(2, 2, 0, 0, 255)));
+        WriteFaceBundle(modPath, "paintingface/test_ship_hx", ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal((0, 255, 0, 255), At(preview.Picture, 2, 2));
+    }
+
+    // A layout of which the mod brings only the face bundle is no painting of the mod's.
+    [Fact]
+    public void AFaceBundleAloneDoesNotMakeAPainting()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestPaintingWriter painting = CreatePaintingWithFacePiece("painting/test_ship");
+        IReadOnlyList<string> paths = painting.Write(modPath);
+        File.Delete(paths[1]);
+        WriteFaceBundle(modPath, "paintingface/test_ship", ("1", TestPicture.Factory.Solid(2, 2, 0, 255, 0)));
+        WriteDockCard(modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.DockCard, preview.Source);
+    }
+
+    [Fact]
+    public void WithoutAFaceBundleTheFacePieceStaysOut()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        CreatePaintingWithFacePiece("painting/test_ship").Write(modPath);
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.PresentLayers, preview.Source);
+        Assert.Equal((255, 0, 0, 255), At(preview.Picture, 2, 2));
+    }
+
     // A painting of one layer covering it, whose texture is drawn one to one.
     private static TestPaintingWriter CreatePainting(string gamePath, TestPicture texture)
     {
@@ -541,6 +639,34 @@ public sealed class BundlePreviewCreatorTests
             RootLayer = new TestPaintingLayer { Name = name, Rect = TestRect.Factory.Stretched(), Texture = texture }
         };
     }
+
+    // A red painting of 4 by 4 with a shown face piece in its middle, whose picture is in a face bundle the mod does not bring.
+    private static TestPaintingWriter CreatePaintingWithFacePiece(string gamePath)
+    {
+        string name = gamePath[(gamePath.LastIndexOf('/') + 1)..];
+        return new TestPaintingWriter
+        {
+            GamePath = gamePath,
+            Width = 4,
+            Height = 4,
+            RootLayer = new TestPaintingLayer { Name = name, Rect = TestRect.Factory.Stretched(), Texture = TestPicture.Factory.Solid(4, 4, 255, 0, 0) },
+            Layers =
+            [
+                new TestPaintingLayer
+                {
+                    Name = "face",
+                    GamePath = $"paintingface/{name}",
+                    Rect = TestRect.Factory.Centered(0, 0, 2, 2),
+                    Texture = TestPicture.Factory.Solid(2, 2, 255, 0, 255),
+                    HasMesh = false,
+                    IsBundleWritten = false
+                }
+            ]
+        };
+    }
+
+    private static void WriteFaceBundle(string modPath, string gamePath, params (string Name, TestPicture Picture)[] expressions) =>
+        new TestFaceBundleWriter { GamePath = gamePath, Expressions = expressions }.Write(modPath);
 
     // The painting's layers in the mod, and its layout file among the reference files, under the AssetBundles directory as the desktop app downloads them.
     private static void WriteWithReferenceLayout(TestPaintingWriter painting, string modPath, string referenceDirectory)

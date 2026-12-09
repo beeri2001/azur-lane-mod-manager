@@ -231,6 +231,10 @@ a mod directory therefore splits it, and the review shows both mods to check.
 `_hx` variants, as the plain `_tex` next to one holds what goes behind the character, user, 2026-12-01; a `_bj`
 background only when it brings no other), the dock card or a screen's background
   (from `loadingbg`, else the gallery's copy in `gallerypic`, else a faction loading screen in `newloading`, put together from its prefab as the game shows it by `UnityScreenReader`) ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
+  A layout's shown `face` piece whose picture is not among the mod's files gets the lowest-numbered expression of the
+  mod's face bundle (`paintingface/` and the layout's name, else its base name), as a modded face bundle rebuilt under a
+  new name is no longer the one the layout names (user, 2026-12-09,
+  [faces-in-import-previews.md](Backlog/faces-in-import-previews.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
   `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `newloading`, `gallerypic`, `herohrzicon`, `squareicon`,
   `storyicon`), compared ignoring case.
