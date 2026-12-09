@@ -13,5 +13,7 @@ removed rather than left stale.
 - [desktop-app.md](desktop-app.md) - the `DesktopApp` project: role, current state, open items.
 - [mobile-app.md](mobile-app.md) - the `MobileApp` project: role, what's already built (Shizuku file access), what's next.
 - [mobile-app-ui.md](mobile-app-ui.md) - screen/flow planning for `MobileApp`'s real UI.
+- [importer.md](importer.md) - the importer: how it recognizes the mods in any directory and proposes them for review.
+- [writing-rules.md](writing-rules.md) - the rules for every text a user reads: the apps' texts, the READMEs and `Docs/`.
 
 Read `architecture-overview.md` first; the per-project docs assume it.
