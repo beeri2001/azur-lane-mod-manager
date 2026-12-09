@@ -1,7 +1,7 @@
 # More mod types, before the first release
 
 - **Status:** Faction loading screens built (2026-12-09), with the screen as their preview; tried through the apps on
-  MuMu. Which other types to support is still open: first the mods on disk are looked through for new ones.
+  MuMu. The mods on disk hold no other new type (2026-12-09); which other types to support is still open.
 - **Origin:** user, 2026-12-08 ("Add more mod-types")
 - **Related:** [mod-type-follows-its-bundles.md](mod-type-follows-its-bundles.md),
   [assetbundles-directory-survey.md](assetbundles-directory-survey.md),
@@ -69,3 +69,12 @@ Find out which other kinds of mod exist (for example backgrounds, chibis, UI and
 them the apps should support before the first release. The directory survey lists what each game directory holds; a
 new type needs the directories it touches. Among the mods looked at so far, `newloading` was the only game directory
 the suite did not know.
+
+### The mods on disk (2026-12-09)
+
+All mods on disk were looked through, and the archives that could be read: every bundle is in a game directory the
+suite already knows.
+Nearly all are skins (`painting`, `paintingface`, `shipyardicon`, `spinepainting`, `live2d`, with a few `storyicon`,
+`herohrzicon` and `squareicon`), next to loading screens, login screens and the faction loading screens.
+One 7z archive could not be read; the directories next to it look like its contents.
+The other types have to come from mods shared elsewhere, or from the directory survey.
