@@ -27,7 +27,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | ["Tap to retry" on the library sync does not search for the mod server](sync-without-a-mod-server-does-not-search.md) | Built (2026-12-03), tried in the app: a tap searches for the mod server when none was found |
 | [Mods with a broken install cannot be uninstalled directly](uninstall-broken-installs.md) | Built (2026-12-03), tried in the app: the details page has Uninstall next to Install for both states |
 | [A section of the desktop app slides in again when the user comes back to it](desktop-section-slides-in-again.md) | Open (bug): WinUI's frame plays the last page change again; the fixes tried failed, the one left was turned down for now |
-| ["Choose files" fails before the import starts](choose-files-picker-fails.md) | Open (bug, 2026-12-09): Windows' file picker threw on nine bundles in a directory under `%LocalAppData%\Temp`; the same files from a normal directory worked; the cause is not known yet |
 | [The ship list lags behind the game](ship-list-lags-behind-the-game.md) | Open: a new ship's skin gets no ship or is taken for a character painting; the import review says to leave it out and import it again once the list has the ship; the list is published by hand after a game update |
 | [Test the Api on the Raspberry Pi (Linux)](pi-linux-test.md) | Waiting for the user, with a reminder |
 | [The structure of a release](release-structure.md) | Open: the release tool is built (2026-11-16: `Scripts/publish-release.cs`, `DesktopApp`, `Api`, `MobileApp` and `ApiData` under one directory, optionally zipped) and the release key is created, the release is standalone with two launchers at the top, and the whole release was tested; the GitHub release is not |
@@ -52,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| ["Choose files" fails before the import starts](choose-files-picker-fails.md) | Done (2026-12-09): Windows' older pickers failed on anything under the Temp directory, whatever the number of files; the desktop app now uses the Windows App SDK's pickers, which return paths |
 | [The preview editor cannot show the whole image](preview-zoom-below-one.md) | Done (2026-12-09): a zoom goes below 1, down to where the whole image fits; the card image gets see-through edges, and the details pages and the editor show the image whole over the grey |
 | [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Done (2026-12-08): the check runs when the app starts and each time it comes back from another app, one at a time; opening the library only reads it, and closing a mod's details page reads nothing |
 | [The preview editor has no light theme](preview-editor-light-theme.md) | Done (2026-12-08): the preview editor and the details pages of both apps follow the app's theme |
