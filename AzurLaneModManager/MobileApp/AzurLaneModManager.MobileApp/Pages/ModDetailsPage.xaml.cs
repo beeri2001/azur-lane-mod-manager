@@ -20,6 +20,8 @@ public partial class ModDetailsPage : ContentPage
     // The band of the page the image may use in landscape, as shares of the page's width: it starts a little in from the left edge and ends where the cards begin.
     private const double LandscapeBandStartShare = 0.10;
     private const double LandscapeBandWidthShare = 0.56;
+    // How bright what lies under the status bar is at least, from 0 (black) to 1 (white), for the clock and the icons there to turn dark.
+    private const double LightUnderStatusBar = 0.6;
 
     private readonly ModDetailsViewModel _viewModel;
     private readonly PreviewImageLoader _previewImageLoader;
@@ -29,6 +31,7 @@ public partial class ModDetailsPage : ContentPage
     private ModListItem? _watchedItem;
     private string? _shownPreviewPath;
     private Bitmap? _preview;
+    private bool _isShown;
 
     public ModDetailsPage(ModDetailsViewModel viewModel, PreviewImageLoader previewImageLoader, IErrorReporter errorReporter)
     {
@@ -42,7 +45,8 @@ public partial class ModDetailsPage : ContentPage
         _previewFadeIn = new Tween(PreviewImage)
             .OpacityTo(1)
             .Over(AppAnimations.ImageFade)
-            .Ease(AppAnimations.Easing);
+            .Ease(AppAnimations.Easing)
+            .AfterFinish(_ => ShowStatusBarIconsForPage());
         _previewHide = new Tween(PreviewImage)
             .OpacityTo(0);
 
@@ -55,16 +59,20 @@ public partial class ModDetailsPage : ContentPage
     {
         base.OnAppearing();
 
+        _isShown = true;
         WatchItem(_viewModel.Item);
         ShowPreview();
         ShowLayoutForSize();
     }
 
+    // The page slides away over the dark navigation bar, so the status bar's icons turn light as it starts closing, not only once its window is gone.
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
 
+        _isShown = false;
         WatchItem(null);
+        ShowStatusBarIcons(dark: false);
     }
 
     private void OnRootGridSizeChanged(object? sender, EventArgs eventArgs) =>
@@ -148,6 +156,7 @@ public partial class ModDetailsPage : ContentPage
         _preview = preview;
         PreviewZoom.ImageWidthPerHeight = preview is not null && preview.Height > 0 ? (double)preview.Width / preview.Height : null;
         ShowPreviewInImage();
+        ShowStatusBarIconsForPage();
     }
 
     // The image may get its Android view after the preview arrived.
@@ -160,19 +169,74 @@ public partial class ModDetailsPage : ContentPage
             imageView.SetImageBitmap(_preview);
     }
 
-    // The page lies under the status bar, so the clock and the icons there take the theme's text colour: light on the dark page, dark on the white one.
-    // As a modal page it has a window of its own: the setting is made on that window, and is gone with it when the page closes.
-    // Android versions before 11 keep their own colours.
+    // The page opens over the library's dark navigation bar, so its icons start light, like the library's, until the page has read what it shows.
     private void OnLoaded(object? sender, EventArgs eventArgs)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+        ShowStatusBarIcons(dark: false);
+        ShowStatusBarIconsForPage();
+    }
+
+    // The page lies under the status bar, with the preview at its top, whose colours are only known once it shows: the clock and the icons there turn dark over a
+    //  light top and light over a dark one.
+    // The page reads what it shows there once it has laid itself out again.
+    private void ShowStatusBarIconsForPage()
+    {
+        if (Handler?.PlatformView is not Android.Views.View pageView)
             return;
 
+        pageView.Post(ShowStatusBarIconsForWhatIsShown);
+
+        void ShowStatusBarIconsForWhatIsShown()
+        {
+            if (!_isShown)
+                return;
+
+            // A preview that is still loading or fading in is read once it shows fully, so the icons do not follow what lies under it until then.
+            if (_shownPreviewPath is not null && PreviewImage.Opacity < 1)
+                return;
+
+            double? brightness = ReadBrightnessUnderStatusBar(pageView);
+            if (brightness is double shownBrightness)
+                ShowStatusBarIcons(dark: shownBrightness >= LightUnderStatusBar);
+        }
+    }
+
+    // Draws the top of the page, as high as the status bar, into an image of its own, and averages how bright its pixels are; null when the page has no size yet.
+    private double? ReadBrightnessUnderStatusBar(Android.Views.View pageView)
+    {
+        if (RootGrid.Handler?.PlatformView is not Android.Views.View rootView)
+            return null;
+
+        int width = rootView.Width;
+        int height = pageView.RootWindowInsets?.GetInsets(Android.Views.WindowInsets.Type.StatusBars()).Top ?? 0;
+        if (width <= 0 || height <= 0)
+            return null;
+
+        using Bitmap strip = Bitmap.CreateBitmap(width, height, Bitmap.Config.Argb8888!);
+        using (Canvas canvas = new Canvas(strip))
+            rootView.Draw(canvas);
+
+        int[] pixels = new int[width * height];
+        strip.GetPixels(pixels, 0, width, 0, 0, width, height);
+
+        double total = 0;
+        foreach (int pixel in pixels)
+        {
+            Android.Graphics.Color color = new Android.Graphics.Color(pixel);
+            total += (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255;
+        }
+
+        return total / pixels.Length;
+    }
+
+    // As a modal page it has a window of its own: the setting is made on that window, and is gone with it when the page closes.
+    private void ShowStatusBarIcons(bool dark)
+    {
         if (Handler?.PlatformView is not Android.Views.View pageView)
             return;
 
         int lightStatusBars = (int)Android.Views.WindowInsetsControllerAppearance.LightStatusBars;
-        int appearance = Application.Current?.RequestedTheme == AppTheme.Light ? lightStatusBars : 0;
+        int appearance = dark ? lightStatusBars : 0;
         pageView.WindowInsetsController?.SetSystemBarsAppearance(appearance, lightStatusBars);
     }
 
@@ -193,6 +257,8 @@ public partial class ModDetailsPage : ContentPage
             ShowPreviewInBand(width, height);
         else
             ShowPreviewCoveringThePage();
+
+        ShowStatusBarIconsForPage();
     }
 
     private void ShowPreviewCoveringThePage()
