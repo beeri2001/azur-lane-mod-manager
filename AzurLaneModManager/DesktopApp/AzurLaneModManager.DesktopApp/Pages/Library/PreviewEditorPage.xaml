@@ -185,7 +185,8 @@
                                                   IsVisible="{Binding IsCardTab}">
                             <uiViews:AspectRatioView HeightPerWidth="1">
                                 <Border Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
-                                        StrokeThickness="2">
+                                        StrokeThickness="2"
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="16" />
                                     </Border.StrokeShape>
@@ -200,7 +201,7 @@
                         </views:ShrinkToHeightView>
 
                         <!-- The details page on a 20:9 phone: upright the image covers the page, sideways it fills a band as tall as the page
-                             next to the cards; both enlarged around the middle by the zoom. The landscape page is twice as wide as the portrait one. -->
+                             next to the cards; both enlarged around the middle by the zoom, or below 1 shown whole over the grey. The landscape page is twice as wide as the portrait one. -->
                         <views:ShrinkToHeightView Margin="24"
                                                   HorizontalOptions="Center"
                                                   VerticalOptions="Center"
@@ -220,9 +221,12 @@
                                              clicks: those still reach it where it is cut off, over the tabs. -->
                                         <Grid IsClippedToBounds="True">
                                             <uiViews:FadingImage Source="{Binding Preview}"
-                                                                 InputTransparent="True"
-                                                                 Aspect="AspectFill"
-                                                                 Scale="{Binding DetailsZoom}" />
+                                                                 InputTransparent="True">
+                                                <uiViews:FadingImage.Behaviors>
+                                                    <uiViews:PreviewZoomBehavior Zoom="{Binding DetailsZoom}"
+                                                                                 ImageWidthPerHeight="{Binding PreviewWidthPerHeight}" />
+                                                </uiViews:FadingImage.Behaviors>
+                                            </uiViews:FadingImage>
                                         </Grid>
                                     </Border>
                                 </uiViews:AspectRatioView>
@@ -253,9 +257,12 @@
                                                               HorizontalOptions="Center"
                                                               IsClippedToBounds="True">
                                                             <uiViews:FadingImage Source="{Binding Preview}"
-                                                                                 InputTransparent="True"
-                                                                                 Aspect="AspectFill"
-                                                                                 Scale="{Binding DetailsZoom}" />
+                                                                                 InputTransparent="True">
+                                                                <uiViews:FadingImage.Behaviors>
+                                                                    <uiViews:PreviewZoomBehavior Zoom="{Binding DetailsZoom}"
+                                                                                                 ImageWidthPerHeight="{Binding PreviewWidthPerHeight}" />
+                                                                </uiViews:FadingImage.Behaviors>
+                                                            </uiViews:FadingImage>
                                                             <!-- The frame's left and right edge fade into the page, as in the Android app (the code-behind sets their widths). -->
                                                             <BoxView x:Name="SidewaysLeftFade"
                                                                      HorizontalOptions="Start">
@@ -319,9 +326,9 @@
                            VerticalOptions="Center"
                            TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorLabelTextLight}, Dark={x:Static theme:AppColors.EditorLabelTextDark}}" />
                     <Slider Grid.Column="1"
-                            Minimum="{Binding MinimumZoom}"
-                            Maximum="{Binding MaximumZoom}"
-                            Value="{Binding Zoom}"
+                            Minimum="0"
+                            Maximum="1"
+                            Value="{Binding ZoomPosition}"
                             VerticalOptions="Center"
                             MinimumTrackColor="{x:Static theme:AppColors.AccentAction}"
                             ThumbColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}" />
@@ -409,7 +416,8 @@
                               ColumnSpacing="12"
                               RowSpacing="6">
                             <uiViews:AspectRatioView HeightPerWidth="1">
-                                <Border StrokeThickness="0">
+                                <Border StrokeThickness="0"
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="10" />
                                     </Border.StrokeShape>
@@ -431,9 +439,12 @@
                                     </Border.StrokeShape>
                                     <Grid IsClippedToBounds="True">
                                         <uiViews:FadingImage Source="{Binding Preview}"
-                                                             InputTransparent="True"
-                                                             Aspect="AspectFill"
-                                                             Scale="{Binding DetailsZoom}" />
+                                                             InputTransparent="True">
+                                            <uiViews:FadingImage.Behaviors>
+                                                <uiViews:PreviewZoomBehavior Zoom="{Binding DetailsZoom}"
+                                                                             ImageWidthPerHeight="{Binding PreviewWidthPerHeight}" />
+                                            </uiViews:FadingImage.Behaviors>
+                                        </uiViews:FadingImage>
                                     </Grid>
                                 </Border>
                             </uiViews:AspectRatioView>
@@ -463,9 +474,12 @@
                                                   HorizontalOptions="Center"
                                                   IsClippedToBounds="True">
                                                 <uiViews:FadingImage Source="{Binding Preview}"
-                                                                     InputTransparent="True"
-                                                                     Aspect="AspectFill"
-                                                                     Scale="{Binding DetailsZoom}" />
+                                                                     InputTransparent="True">
+                                                    <uiViews:FadingImage.Behaviors>
+                                                        <uiViews:PreviewZoomBehavior Zoom="{Binding DetailsZoom}"
+                                                                                     ImageWidthPerHeight="{Binding PreviewWidthPerHeight}" />
+                                                    </uiViews:FadingImage.Behaviors>
+                                                </uiViews:FadingImage>
                                                 <!-- The frame's left and right edge fade into the page, as in the Android app (the code-behind sets their widths). -->
                                                 <BoxView x:Name="SmallSidewaysLeftFade"
                                                          HorizontalOptions="Start">

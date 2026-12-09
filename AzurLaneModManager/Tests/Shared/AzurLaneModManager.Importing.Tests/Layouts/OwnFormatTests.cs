@@ -259,7 +259,7 @@ public sealed class OwnFormatTests
         Assert.Equal(["AssetBundles/painting/beierfasite_2_n"], mod.MissingFilePaths);
         Assert.Null(mod.PreviewImagePath);
         Assert.False(mod.ModDraft.HasPreviewImage);
-        Assert.Equal(ModPreviewPlacement.MinimumZoom, mod.ModDraft.PreviewPlacement.CardZoom);
+        Assert.Equal(ModPreviewPlacement.DefaultZoom, mod.ModDraft.PreviewPlacement.CardZoom);
         Assert.Empty(plan.Issues);
     }
 

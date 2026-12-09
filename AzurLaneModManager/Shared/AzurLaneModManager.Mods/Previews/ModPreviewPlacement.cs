@@ -4,11 +4,18 @@ namespace AzurLaneModManager.Mods.Previews;
 /// How a mod's preview image is placed where the apps show it, set in the desktop app's preview editor.
 /// The card's frame is a square in both apps, so its part of the image is one fixed crop: a centre point and a zoom.
 /// The details page shows the image in a different shape per device and orientation, so it only has a zoom around the image's middle.
-/// The image always fills its frame: a zoom of 1 is the image just covering it.
+/// A zoom of 1 is the image just covering its frame; below 1 it shrinks until the whole image fits (<see cref="ModPreviewCrop.Factory.FindFittingZoom"/>),
+///  with empty edges where it does not reach.
 /// </summary>
 public class ModPreviewPlacement
 {
-    public const double MinimumZoom = 1;
+    /// <summary>
+    /// The lowest zoom stored: the whole of an image five times as wide as tall fits a square at it.
+    /// Each frame limits the zoom further, to the zoom at which the whole image fits it.
+    /// </summary>
+    public const double MinimumZoom = 0.2;
+
+    public const double DefaultZoom = 1;
 
     public const double MaximumZoom = 5;
 
@@ -23,9 +30,9 @@ public class ModPreviewPlacement
     /// </summary>
     public double CardCenterY { get; set; } = 0.5;
 
-    public double CardZoom { get; set; } = MinimumZoom;
+    public double CardZoom { get; set; } = DefaultZoom;
 
-    public double DetailsZoom { get; set; } = MinimumZoom;
+    public double DetailsZoom { get; set; } = DefaultZoom;
 
     /// <summary>
     /// Whether every value is within its limits: the centre inside the image, each zoom from <see cref="MinimumZoom"/> to <see cref="MaximumZoom"/>.

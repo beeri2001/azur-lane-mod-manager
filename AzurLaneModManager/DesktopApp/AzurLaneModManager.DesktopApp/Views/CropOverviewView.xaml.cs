@@ -64,7 +64,8 @@ public partial class CropOverviewView : ContentView
     private void OnSizeChanged(object? sender, EventArgs eventArgs) =>
         PlaceImage();
 
-    // The image as large as fits, centred; the card's part lies over it where the crop says.
+    // The image and the card's part, which lies over it where the crop says, as large as both fit, centred.
+    // Below zoom 1 the part reaches past the image, so the image is shrunk until the part fits too.
     private void PlaceImage()
     {
         double? widthPerHeight = ImageWidthPerHeight;
@@ -76,11 +77,15 @@ public partial class CropOverviewView : ContentView
         if (!canPlace)
             return;
 
-        double imageWidth = Math.Min(Width, Height * widthPerHeight!.Value);
+        double shownLeft = Math.Min(0, crop!.Left);
+        double shownTop = Math.Min(0, crop.Top);
+        double shownWidth = Math.Max(1, crop.Left + crop.Width) - shownLeft;
+        double shownHeight = Math.Max(1, crop.Top + crop.Height) - shownTop;
+        double imageWidth = Math.Min(Width / shownWidth, Height * widthPerHeight!.Value / shownHeight);
         double imageHeight = imageWidth / widthPerHeight.Value;
-        double imageLeft = (Width - imageWidth) / 2;
-        double imageTop = (Height - imageHeight) / 2;
-        Rect cropBounds = new Rect(imageLeft + (crop!.Left * imageWidth), imageTop + (crop.Top * imageHeight), crop.Width * imageWidth, crop.Height * imageHeight);
+        double imageLeft = ((Width - (shownWidth * imageWidth)) / 2) - (shownLeft * imageWidth);
+        double imageTop = ((Height - (shownHeight * imageHeight)) / 2) - (shownTop * imageHeight);
+        Rect cropBounds = new Rect(imageLeft + (crop.Left * imageWidth), imageTop + (crop.Top * imageHeight), crop.Width * imageWidth, crop.Height * imageHeight);
 
         AbsoluteLayout.SetLayoutBounds(WholeImage, new Rect(imageLeft, imageTop, imageWidth, imageHeight));
         AbsoluteLayout.SetLayoutBounds(CroppedPart, cropBounds);

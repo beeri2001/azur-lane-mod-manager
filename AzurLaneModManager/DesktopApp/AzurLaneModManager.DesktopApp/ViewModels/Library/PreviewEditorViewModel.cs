@@ -4,6 +4,7 @@ using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 using AzurLaneModManager.DesktopApp.Gestures;
 using AzurLaneModManager.DesktopApp.ModEditing;
 using AzurLaneModManager.DesktopApp.ModEditing.Results;
+using AzurLaneModManager.DesktopApp.Views;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Previews;
@@ -80,17 +81,30 @@ public sealed class PreviewEditorViewModel : ViewModelBase
     public bool IsDetailsTab => !_isCardTab;
 
     /// <summary>
-    /// The zoom of the tab that shows, for the slider: the card's or the details page's.
+    /// The zoom of the tab that shows: the card's or the details page's.
     /// </summary>
-    public double Zoom
+    public double Zoom => _isCardTab ? _placement.CardZoom : _placement.DetailsZoom;
+
+    /// <summary>
+    /// Where the slider stands: 0 at the tab's lowest zoom (<see cref="MinimumZoom"/>), 1 at <see cref="ModPreviewPlacement.MaximumZoom"/>.
+    /// The slider's own limits never change, so it never pulls its value into new limits and sets that back on the other tab.
+    /// A saved zoom below the tab's lowest one (a hand-edited file, or one just under the rounded-up minimum) stands at 0, so opening the editor changes nothing.
+    /// </summary>
+    public double ZoomPosition
     {
-        get => _isCardTab ? _placement.CardZoom : _placement.DetailsZoom;
-        set => SetZoom(value);
+        get => Math.Clamp((Zoom - MinimumZoom) / (ModPreviewPlacement.MaximumZoom - MinimumZoom), 0, 1);
+        set => SetZoom(MinimumZoom + (value * (ModPreviewPlacement.MaximumZoom - MinimumZoom)));
     }
 
-    public double MinimumZoom => ModPreviewPlacement.MinimumZoom;
-
-    public double MaximumZoom => ModPreviewPlacement.MaximumZoom;
+    /// <summary>
+    /// The lowest zoom of the tab that shows: where the whole image fits the card, or the upright details page.
+    /// Rounded up to the zoom's steps, so a zoom rounded to them never falls below it.
+    /// </summary>
+    public double MinimumZoom =>
+        Math.Round(
+            Math.Max(ModPreviewPlacement.MinimumZoom, ModPreviewCrop.Factory.FindFittingZoom(_widthPerHeight, _isCardTab ? 1 : 1 / PreviewEditorShapes.PortraitPhoneHeightPerWidth)),
+            ZoomDecimals,
+            MidpointRounding.ToPositiveInfinity);
 
     public string ZoomText => DisplayableText.PreviewEditor.ZoomValue(Zoom);
 
@@ -214,12 +228,13 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsCardTab));
         OnPropertyChanged(nameof(IsDetailsTab));
         OnPropertyChanged(nameof(Zoom));
+        OnPropertyChanged(nameof(ZoomPosition));
         OnPropertyChanged(nameof(ZoomText));
         OnPropertyChanged(nameof(StatusText));
     }
 
     // A drag moves the image with the pointer: the card's part moves the other way, by the share of it the pointer crossed.
-    // The centre is kept where the part fits in the image, so dragging back undoes a drag at the edge at once.
+    // The centre is kept where the part fits in the image, so dragging back undoes a drag at the edge at once; a part larger than the image stays centred.
     private void MoveCard(PointerDrag drag)
     {
         if (_isSaving)
@@ -227,8 +242,11 @@ public sealed class PreviewEditorViewModel : ViewModelBase
 
         ModPreviewCrop crop = CardCrop;
         ModPreviewPlacement placement = _placement.Copy();
-        placement.CardCenterX = Math.Clamp(crop.Left - (drag.DeltaX * crop.Width), 0, 1 - crop.Width) + (crop.Width / 2);
-        placement.CardCenterY = Math.Clamp(crop.Top - (drag.DeltaY * crop.Height), 0, 1 - crop.Height) + (crop.Height / 2);
+        placement.CardCenterX = crop.CenterX - (drag.DeltaX * crop.Width);
+        placement.CardCenterY = crop.CenterY - (drag.DeltaY * crop.Height);
+        ModPreviewCrop movedCrop = placement.FindCardCrop(_widthPerHeight);
+        placement.CardCenterX = movedCrop.CenterX;
+        placement.CardCenterY = movedCrop.CenterY;
         ShowPlacement(placement);
     }
 
@@ -238,7 +256,7 @@ public sealed class PreviewEditorViewModel : ViewModelBase
             return;
 
         // To the hundredth: finer is not seen, and the wheel's steps add up without odd remainders.
-        double clampedZoom = Math.Round(Math.Clamp(zoom, ModPreviewPlacement.MinimumZoom, ModPreviewPlacement.MaximumZoom), ZoomDecimals);
+        double clampedZoom = Math.Round(Math.Clamp(zoom, MinimumZoom, ModPreviewPlacement.MaximumZoom), ZoomDecimals);
         ModPreviewPlacement placement = _placement.Copy();
         if (_isCardTab)
         {
@@ -287,6 +305,7 @@ public sealed class PreviewEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(CardCrop));
         OnPropertyChanged(nameof(DetailsZoom));
         OnPropertyChanged(nameof(Zoom));
+        OnPropertyChanged(nameof(ZoomPosition));
         OnPropertyChanged(nameof(ZoomText));
         OnPropertyChanged(nameof(HasChanges));
         _saveCommand.RaiseCanExecuteChanged();

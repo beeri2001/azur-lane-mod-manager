@@ -50,6 +50,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The preview editor cannot show the whole image](preview-zoom-below-one.md) | Done (2026-12-09): a zoom goes below 1, down to where the whole image fits; the card image gets see-through edges, and the details pages and the editor show the image whole over the grey |
 | [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Done (2026-12-08): the check runs when the app starts and each time it comes back from another app, one at a time; opening the library only reads it, and closing a mod's details page reads nothing |
 | [The preview editor has no light theme](preview-editor-light-theme.md) | Done (2026-12-08): the preview editor and the details pages of both apps follow the app's theme |
 | [The progress window sits under Android's navigation bar](progress-window-under-the-navigation-bar.md) | Done (2026-12-06): the progress window and its pill keep clear of the system bars and the camera cutout, in portrait and in landscape |
