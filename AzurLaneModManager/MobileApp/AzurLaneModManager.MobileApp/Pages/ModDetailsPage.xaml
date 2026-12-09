@@ -9,13 +9,17 @@
              x:Class="AzurLaneModManager.MobileApp.Pages.ModDetailsPage"
              x:DataType="viewModels:ModDetailsViewModel"
              Title="{x:Static texts:DisplayableText+ModDetails.Title}"
-             SafeAreaEdges="Container"
+             SafeAreaEdges="Container,None,Container,Container"
              BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
     <!-- The mod's preview fills the page, faded into the page's colour where the text sits: dark in the dark theme, white
          in the light theme. The head and the cards lie over it, under each other in portrait and next to each other in
          landscape; the code-behind shows the layout that fits. The page's colour also shows in the strips a phone keeps
-         free next to the content, for the camera cutout and the system buttons. -->
+         free next to the content, for the camera cutout and the system buttons. At the top, the page reaches under the
+         status bar, so the image goes up to the screen's edge: a layout keeps clear of the status bar unless it is told
+         not to, so the ones that reach the top say so. The back button and the landscape layout keep clear of
+         it themselves. -->
     <Grid x:Name="RootGrid"
+          SafeAreaEdges="None"
           SizeChanged="OnRootGridSizeChanged"
           BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
 
@@ -28,8 +32,10 @@
              PreviewImageLoader has loaded it. PreviewZoomBehavior places it by the zoom saved in the desktop app's
              preview editor: from 1 enlarged around its middle, the frame cutting off what that pushes out; below 1
              whole and smaller, with the grey around it. -->
-        <Grid x:Name="PreviewBand">
+        <Grid x:Name="PreviewBand"
+              SafeAreaEdges="None">
             <Grid x:Name="PreviewFrame"
+                  SafeAreaEdges="None"
                   IsClippedToBounds="True"
                   BackgroundColor="{Binding Item.Card.PlaceholderColor}">
                 <Grid.Triggers>
@@ -77,7 +83,8 @@
         <!--#endregion -->
 
         <!--#region Portrait: the image shows at the top, the head and the cards follow under it -->
-        <Grid x:Name="PortraitLayout">
+        <Grid x:Name="PortraitLayout"
+              SafeAreaEdges="None">
             <!-- Fades the top edge a little, behind the back button. -->
             <BoxView>
                 <BoxView.Background>
@@ -88,10 +95,11 @@
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>
-            <ScrollView>
+            <ScrollView SafeAreaEdges="None">
                 <!-- At least as tall as the page (set by the code-behind), so the head and the cards sit at its bottom;
                      more of them than fit scroll. -->
                 <Grid x:Name="PortraitContent"
+                      SafeAreaEdges="None"
                       RowDefinitions="*,Auto,Auto"
                       RowSpacing="14"
                       Padding="16,0,16,24">
@@ -137,6 +145,7 @@
 
         <!--#region Landscape: the image shows on the left with the head in its bottom corner, the cards on the right -->
         <Grid x:Name="LandscapeLayout"
+              SafeAreaEdges="Container"
               IsVisible="False"
               ColumnDefinitions="55*,45*"
               RowDefinitions="52*,48*">
@@ -164,28 +173,30 @@
         <!--#endregion -->
 
         <!--#region Back button -->
-        <!-- The page has no navigation bar, so it brings its own way back. -->
-        <Border WidthRequest="44"
-                HeightRequest="44"
-                Margin="12"
-                HorizontalOptions="Start"
-                VerticalOptions="Start"
-                StrokeThickness="0"
-                BackgroundColor="{x:Static theme:AppColors.DetailsBackButton}"
-                SemanticProperties.Description="{x:Static texts:DisplayableText+ModDetails.Back}">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="22" />
-            </Border.StrokeShape>
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding BackCommand}" />
-            </Border.GestureRecognizers>
-            <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
-                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
-                   FontSize="22"
-                   TextColor="{x:Static theme:AppColors.DetailsText}"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center" />
-        </Border>
+        <!-- The page has no navigation bar, so it brings its own way back, under the status bar. -->
+        <Grid SafeAreaEdges="Container"
+              HorizontalOptions="Start"
+              VerticalOptions="Start">
+            <Border WidthRequest="44"
+                    HeightRequest="44"
+                    Margin="12"
+                    StrokeThickness="0"
+                    BackgroundColor="{x:Static theme:AppColors.DetailsBackButton}"
+                    SemanticProperties.Description="{x:Static texts:DisplayableText+ModDetails.Back}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="22" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding BackCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="{x:Static theme:AppIcons.ArrowLeft}"
+                       FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                       FontSize="22"
+                       TextColor="{x:Static theme:AppColors.DetailsText}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+        </Grid>
         <!--#endregion -->
     </Grid>
 </ContentPage>

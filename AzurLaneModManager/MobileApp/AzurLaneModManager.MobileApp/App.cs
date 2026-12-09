@@ -36,7 +36,10 @@ public class App : Application
 
         _navigationPage = new NavigationPage(mainPage) { BarTextColor = AppColors.NavigationBarText };
         _navigationPage.SizeChanged += OnNavigationPageSizeChanged;
-        _window = new Window(_navigationPage);
+
+        // The navigation bar is dark in both themes and its colour reaches under the status bar, so the clock and the icons there are light.
+        // A modal page has a window of its own and decides for itself (see ModDetailsPage).
+        _window = new Window(_navigationPage) { StatusBarTheme = StatusBarTheme.Dark };
 
         return _window;
     }

@@ -51,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The status bar's icons are dark on the Android app's dark header](status-bar-icons-on-the-dark-header.md) | Done (2026-12-09): the icons are light over the header in both themes; the details page's preview reaches under the status bar again, and the icons there turn dark over a light top and light over a dark one |
 | ["Choose files" fails before the import starts](choose-files-picker-fails.md) | Done (2026-12-09): Windows' older pickers failed on anything under the Temp directory, whatever the number of files; the desktop app now uses the Windows App SDK's pickers, which return paths |
 | [The preview editor cannot show the whole image](preview-zoom-below-one.md) | Done (2026-12-09): a zoom goes below 1, down to where the whole image fits; the card image gets see-through edges, and the details pages and the editor show the image whole over the grey |
 | [The library's check runs with the app, not with the library page](library-check-runs-with-the-app.md) | Done (2026-12-08): the check runs when the app starts and each time it comes back from another app, one at a time; opening the library only reads it, and closing a mod's details page reads nothing |

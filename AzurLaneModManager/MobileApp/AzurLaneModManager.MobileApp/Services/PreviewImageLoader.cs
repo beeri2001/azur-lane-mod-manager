@@ -31,6 +31,7 @@ public sealed class PreviewImageLoader
     }
 
     // Large enough to cover the screen in portrait, where the page fills the screen with the image; landscape shows it smaller, so the same image does after a rotation.
+    // Kept in the app's own memory rather than the graphics memory, so the page can read the colours it shows under the status bar.
     private static Bitmap? Load(string previewPath)
     {
         Android.Util.DisplayMetrics screen = Android.App.Application.Context.Resources!.DisplayMetrics!;
@@ -39,6 +40,7 @@ public sealed class PreviewImageLoader
 
         IFutureTarget target = Glide.With(Android.App.Application.Context)
             .AsBitmap()
+            .Apply(new RequestOptions().DisallowHardwareConfig())
             .Load(previewPath)
             .Submit(width, height);
 
