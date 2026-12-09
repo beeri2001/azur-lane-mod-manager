@@ -130,6 +130,7 @@ public static class MauiProgram
         builder.Services.AddFetchableResourceVersions();
         builder.Services.AddSingleton<ModInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
+        builder.Services.AddSingleton<InstalledModsCheckService>();
         builder.Services.AddSingleton<UploadSpaceRule>();
         builder.Services.AddSingleton<BundleNameParser>();
         builder.Services.AddSingleton<GameFileScanner>();

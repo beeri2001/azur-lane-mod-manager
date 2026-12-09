@@ -4,7 +4,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
-using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
+using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
@@ -29,7 +29,6 @@ public sealed class ModListViewModel : ViewModelBase
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
-    private readonly ShizukuService _shizukuService;
     private readonly ModSearch _modSearch;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
@@ -40,6 +39,8 @@ public sealed class ModListViewModel : ViewModelBase
     private string _emptyText = DisplayableText.ModList.Loading;
     // The last check of the installed mods could not reach the game's files, so every card says its state is not known.
     private bool _isInstallStateUnknown;
+    // A mod's details page is open on top of the library, so the page appears again when it closes.
+    private bool _isDetailsOpen;
 
     /// <summary>
     /// The cards that pass the search and the filters.
@@ -67,17 +68,13 @@ public sealed class ModListViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Read the local catalog and show it (<see cref="LoadAsync"/>), then compare the game's files with the installed mods (<see cref="VerifyInstalledCommand"/>), for
-    ///  when the page appears.
+    /// Read the local catalog and show it (<see cref="LoadAsync"/>), for when the page appears.
+    /// The check of the installed mods runs with the app, not with the page (<see cref="InstalledModsCheckService"/>); the cards follow it through its events.
+    /// Does nothing when the page appears because a mod's details page closed: what the user did there already updated the cards.
     /// </summary>
     public ICommand OpenCommand { get; }
 
-    /// <summary>
-    /// Compare the game's files with the installed mods and mark the ones the game has changed (<see cref="ModInstaller.VerifyInstalledAsync"/>).
-    /// </summary>
-    public ICommand VerifyInstalledCommand { get; }
-
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, ShizukuService shizukuService, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, InstalledModsCheckService installedModsCheckService, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
@@ -86,13 +83,13 @@ public sealed class ModListViewModel : ViewModelBase
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
-        _shizukuService = shizukuService;
         _modSearch = modSearch;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
 
-        // The service and this view model live as long as the app, so the subscription is never removed.
-        _shizukuService.StateChanged += OnShizukuStateChanged;
+        // While the game's files cannot be reached, every card says its state is not known, until a check succeeds.
+        eventBus.Subscribe<InstallStateUnknownChanged>(OnInstallStateUnknownChanged, EventDelivery.OnMainThread);
+        _isInstallStateUnknown = installedModsCheckService.IsInstallStateUnknown;
 
         // A sync that ended may have added, changed or removed mods, so the list shows them without being reopened.
         eventBus.Subscribe<SyncStateChanged>(OnSyncStateChanged, EventDelivery.OnMainThread);
@@ -105,7 +102,6 @@ public sealed class ModListViewModel : ViewModelBase
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
 
         OpenCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.Open, OpenAsync);
-        VerifyInstalledCommand = CreateAsyncCommand(DisplayableText.Actions.ModList.CheckInstalledMods, VerifyInstalledAsync);
         _openDetailsCommand = CreateAsyncCommand<ModListItem>(DisplayableText.Actions.ModList.OpenModDetails, OpenDetailsAsync);
 
         Filters = new ModFilters(modSearch, categoryNamer, errorReporter);
@@ -189,30 +185,20 @@ public sealed class ModListViewModel : ViewModelBase
         await LoadAsync();
     }
 
-    // The check hides every card's chip while it runs, so it starts once the cards exist: a card created after that would show its chip throughout.
+    // Reading the whole library again while the details page slides out stopped the slide partway.
     private async Task OpenAsync()
     {
+        if (_isDetailsOpen)
+        {
+            _isDetailsOpen = false;
+            return;
+        }
+
         await LoadAsync();
-        await VerifyInstalledAsync();
     }
 
-    // The check stays quiet when it cannot reach the game's files: the cards then say their state is not known, until a check succeeds.
-    private async Task VerifyInstalledAsync()
-    {
-        InstalledModsCheckResult result = await _modInstaller.VerifyInstalledAsync();
-
-        ShowInstallStateUnknown(result == InstalledModsCheckResult.GameFilesUnreachable);
-    }
-
-    // Without Shizuku the game's files cannot be reached, so the cards say their state is not known at once, without a check.
-    // Once it is ready again, the check runs, so the cards show their state without the library being opened again.
-    private void OnShizukuStateChanged(object? sender, EventArgs eventArgs)
-    {
-        if (_shizukuService.State != ShizukuState.Ready)
-            ShowInstallStateUnknown(true);
-        else if (_isInstallStateUnknown)
-            VerifyInstalledCommand.Execute(null);
-    }
+    private void OnInstallStateUnknownChanged(InstallStateUnknownChanged change) =>
+        ShowInstallStateUnknown(change.IsInstallStateUnknown);
 
     private void ShowInstallStateUnknown(bool isInstallStateUnknown)
     {
@@ -259,6 +245,7 @@ public sealed class ModListViewModel : ViewModelBase
     {
         _modDetailsViewModel.Show(item, problem);
         await _navigationService.PushModalAsync<ModDetailsViewModel>();
+        _isDetailsOpen = true;
     }
 
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
@@ -292,6 +279,8 @@ public sealed class ModListViewModel : ViewModelBase
         item = new ModListItem(mod, previewPath, cardImagePath, isFullySynced, cardTapCommand, _openDetailsCommand, _modSearch, _shipOrCharacterNameFormatter, _categoryNamer);
         item.SetGameInstalled(isGameInstalled);
         item.SetInstallStateUnknown(_isInstallStateUnknown);
+        // A card created while the check runs missed the report that it began, so it starts hidden and not tappable until its mod is checked.
+        item.SetActivity(_modInstaller.GetActivity(mod.Id));
 
         return item;
 

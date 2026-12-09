@@ -45,6 +45,10 @@ public sealed class ModInstaller
     private readonly IEventBus _eventBus;
     private readonly IProgressService _progressService;
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _modGates = [];
+    // What is being done to each mod right now; a mod with nothing going on is not in it.
+    private readonly ConcurrentDictionary<Guid, ModInstallActivity> _activities = [];
+    private readonly Lock _checkLock = new Lock();
+    private Task<InstalledModsCheckResult>? _runningCheck;
 
     public ModInstaller(IAzurLaneFileReader fileReader, IAzurLaneFileWriter fileWriter, GameHashListReader hashListReader, ModCatalogStore modCatalogStore, LocalModStorage localModStorage, IGameLauncher gameLauncher, IAzurLaneGameProcessChecker gameProcessChecker, IEventBus eventBus, IProgressService progressService)
     {
@@ -271,13 +275,36 @@ public sealed class ModInstaller
     /// The mods are checked in groups, each group's files hashed together, and several groups at once, as many as half the processors.
     /// Does nothing while Azur Lane is not installed: there are no game files to compare against.
     /// When the game's files cannot be reached, the check stops quietly and says so in its result; it never asks for Shizuku itself.
+    /// One check runs at a time: a call while one runs waits for that one and gets its result.
+    /// Cancelling <paramref name="cancellationToken"/> only stops this call's waiting; the check itself runs to its end.
     /// </summary>
-    public async Task<InstalledModsCheckResult> VerifyInstalledAsync(CancellationToken cancellationToken = default)
+    public Task<InstalledModsCheckResult> VerifyInstalledAsync(CancellationToken cancellationToken = default)
+    {
+        Task<InstalledModsCheckResult> check;
+        lock (_checkLock)
+        {
+            if (_runningCheck is null || _runningCheck.IsCompleted)
+                _runningCheck = Task.Run(CheckInstalledAsync, CancellationToken.None);
+
+            check = _runningCheck;
+        }
+
+        return check.WaitAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// What is being done to the mod right now: <see cref="ModInstallActivity.Checking"/> while the running check has yet to finish with it, for example.
+    /// A card created while something runs starts from this, as it missed the report that the activity began.
+    /// </summary>
+    public ModInstallActivity GetActivity(Guid modId) =>
+        _activities.GetValueOrDefault(modId, ModInstallActivity.None);
+
+    private async Task<InstalledModsCheckResult> CheckInstalledAsync()
     {
         if (!_gameLauncher.IsInstalled)
             return InstalledModsCheckResult.GameNotInstalled;
 
-        IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
+        IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync();
 
         foreach (Mod mod in mods)
             Report(mod.Id, ModInstallActivity.Checking);
@@ -292,10 +319,10 @@ public sealed class ModInstaller
         Lazy<Task<GameHashList?>> hashList = new Lazy<Task<GameHashList?>>(ReadHashListOnceAsync);
 
         // When the game's files become unreachable, Parallel.ForEachAsync starts no further groups and passes the exception on once the running ones stopped.
-        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = GroupsCheckedAtOnce, CancellationToken = cancellationToken };
+        ParallelOptions options = new ParallelOptions { MaxDegreeOfParallelism = GroupsCheckedAtOnce };
         try
         {
-            gameFiles = await ListGameFilesAsync(mods, cancellationToken);
+            gameFiles = await ListGameFilesAsync(mods, CancellationToken.None);
 
             IEnumerable<Mod> checkedModQuery =
                 from mod in mods
@@ -337,7 +364,7 @@ public sealed class ModInstaller
         }
 
         Task<GameHashList?> ReadHashListOnceAsync() =>
-            ReadHashListOrNoneAsync(cancellationToken);
+            ReadHashListOrNoneAsync(CancellationToken.None);
     }
 
     // The actual install: no awareness of any gate at all, so it is safe to call directly (never through InstallAsync) while mod's and every one of conflicts' gates
@@ -995,8 +1022,15 @@ public sealed class ModInstaller
         _eventBus.Publish(new ModInstallStateChanged(modId));
     }
 
-    private void Report(Guid modId, ModInstallActivity activity = ModInstallActivity.None) =>
+    private void Report(Guid modId, ModInstallActivity activity = ModInstallActivity.None)
+    {
+        if (activity == ModInstallActivity.None)
+            _activities.TryRemove(modId, out ModInstallActivity _);
+        else
+            _activities[modId] = activity;
+
         _eventBus.Publish(new ModInstallProgressChanged(modId, activity));
+    }
 
     // The files of a mod that are in the game as the mod has them, and whether one of those is not the game's own.
     private sealed class ModFilesInGame
