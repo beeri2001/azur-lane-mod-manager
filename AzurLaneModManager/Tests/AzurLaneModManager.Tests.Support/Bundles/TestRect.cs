@@ -2,7 +2,7 @@ namespace AzurLaneModManager.Tests.Support.Bundles;
 
 /// <summary>
 /// The layout of a RectTransform in a test painting, as Unity's UI stores it: its anchors in its parent's rect (0 to 1), its position from the anchors, its size
-///  beyond them, its pivot and its scale.
+///  beyond them, its pivot, its scale and its rotation.
 /// </summary>
 public sealed class TestRect
 {
@@ -27,6 +27,11 @@ public sealed class TestRect
     public float PivotY { get; init; } = 0.5f;
 
     public float Scale { get; init; } = 1;
+
+    /// <summary>
+    /// Its rotation as Unity stores it, a quaternion; none by default.
+    /// </summary>
+    public (float X, float Y, float Z, float W) Rotation { get; init; } = (0, 0, 0, 1);
 
     public static class Factory
     {

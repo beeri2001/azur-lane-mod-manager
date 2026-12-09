@@ -61,6 +61,17 @@ public sealed class ModCategoryClassifierTests
     }
 
     [Theory]
+    [InlineData("loading_01")]
+    [InlineData("loading_10")]
+    [InlineData("Loading_04")]
+    public void ABundleInTheFactionLoadingScreensDirectoryIsAFactionLoadingScreen(string fileName)
+    {
+        string? category = _classifier.Classify("newloading", fileName);
+
+        Assert.Equal(ModConstants.Categories.FactionLoadingScreen, category);
+    }
+
+    [Theory]
     [InlineData("gallerypic12")]
     [InlineData("gallerypic12_t")]
     [InlineData("login")]
@@ -98,6 +109,9 @@ public sealed class ModCategoryClassifierTests
     [InlineData(ModConstants.Categories.Skin, ModConstants.Categories.LoadingScreen, false)]
     [InlineData(ModConstants.Categories.CharacterPainting, ModConstants.Categories.LoginScreen, false)]
     [InlineData(ModConstants.Categories.LoadingScreen, ModConstants.Categories.LoginScreen, false)]
+    [InlineData(ModConstants.Categories.FactionLoadingScreen, ModConstants.Categories.FactionLoadingScreen, true)]
+    [InlineData(ModConstants.Categories.LoadingScreen, ModConstants.Categories.FactionLoadingScreen, false)]
+    [InlineData(ModConstants.Categories.FactionLoadingScreen, ModConstants.Categories.LoadingScreen, false)]
     public void AModHoldsTheFilesOfItsOwnCategoryAndACharacterPaintingASkins(string category, string fileCategory, bool expected)
     {
         bool holds = _classifier.CanHold(category, fileCategory);

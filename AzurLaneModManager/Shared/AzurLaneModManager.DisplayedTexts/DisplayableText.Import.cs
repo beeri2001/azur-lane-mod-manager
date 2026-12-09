@@ -66,6 +66,7 @@ public static partial class DisplayableText
         public const string Skin = "Skin";
         public const string LoadingScreen = "Loading screen";
         public const string LoginScreen = "Login screen";
+        public const string FactionLoadingScreen = "Faction loading screen";
         public const string CharacterPainting = "Character painting";
         public const string Static = "Static";
         public const string Dynamic = "Dynamic";

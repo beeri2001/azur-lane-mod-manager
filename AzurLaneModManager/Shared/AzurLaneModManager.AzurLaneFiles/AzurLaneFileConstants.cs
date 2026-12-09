@@ -50,6 +50,13 @@ public static class AzurLaneFileConstants
         public const string LoadingBackgrounds = "loadingbg";
 
         /// <summary>
+        /// The faction loading screens (loading_01 to loading_10), one per faction, which the game shows while it starts: the faction's name, one of its ships and a
+        ///  background.
+        /// The game keeps them in its OBB; a mod's copy goes in this directory among the downloaded bundles.
+        /// </summary>
+        public const string FactionLoadingScreens = "newloading";
+
+        /// <summary>
         /// The gallery's pictures, each with a thumbnail of its own (see <see cref="GalleryPrefixes"/> and <see cref="GallerySuffixes"/>).
         /// </summary>
         public const string Gallery = "gallerypic";

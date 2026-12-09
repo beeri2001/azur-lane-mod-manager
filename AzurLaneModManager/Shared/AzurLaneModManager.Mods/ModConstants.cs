@@ -28,6 +28,11 @@ public static class ModConstants
         public const string LoginScreen = "login-screen";
 
         /// <summary>
+        /// A faction's loading screen, which the game shows while it starts: the faction's name, one of its ships and a background (newloading).
+        /// </summary>
+        public const string FactionLoadingScreen = "faction-loading-screen";
+
+        /// <summary>
         /// A painting of a character of the game that is not a ship, such as TB, Navi or the Explorer; its files go where a skin's go.
         /// </summary>
         public const string CharacterPainting = "character-painting";

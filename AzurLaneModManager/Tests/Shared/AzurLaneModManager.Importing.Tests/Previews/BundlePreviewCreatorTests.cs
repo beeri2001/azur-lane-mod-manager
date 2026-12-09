@@ -2,6 +2,7 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
+using AzurLaneModManager.Bundles.Screens;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;
 using AzurLaneModManager.Importing.Planning;
@@ -26,7 +27,12 @@ public sealed class BundlePreviewCreatorTests
     public BundlePreviewCreatorTests()
     {
         UnityBundleSignatureChecker signatureChecker = new UnityBundleSignatureChecker();
-        _creator = new BundlePreviewCreator(new UnityPaintingReader(signatureChecker), new UnityPaintingComposer(), new UnityTextureReader(signatureChecker), new BundleNameParser());
+        _creator = new BundlePreviewCreator(
+            new UnityPaintingReader(signatureChecker),
+            new UnityPaintingComposer(),
+            new UnityTextureReader(signatureChecker),
+            new UnityScreenReader(signatureChecker),
+            new BundleNameParser());
     }
 
     [Fact]
@@ -267,6 +273,42 @@ public sealed class BundlePreviewCreatorTests
         Assert.NotNull(preview);
         Assert.Equal(BundlePreviewSource.LoadingBackground, preview.Source);
         Assert.Equal(picture.Pixels, preview.Picture.Pixels);
+    }
+
+    // The screen as the game shows it, put together from its prefab, not one of its textures: here a green ship over a red background that stretches over the screen.
+    [Fact]
+    public void AFactionLoadingScreenGetsItsScreen()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        string modPath = Path.Combine(directory.Path, ModDirectory);
+        TestBundleWriter screenBundle = new TestBundleWriter
+        {
+            GamePath = "newloading/loading_04",
+            Objects =
+            [
+                TestObject.Factory.GameObject(101, "Loading_04", true, [102]),
+                TestObject.Factory.RectTransform(102, 101, 0, [121, 131], TestRect.Factory.Stretched()),
+                TestObject.Factory.GameObject(120, "bg_04", true, [121, 122]),
+                TestObject.Factory.RectTransform(121, 120, 102, [], TestRect.Factory.Stretched()),
+                TestObject.Factory.Image(122, 120, true, 0, 111, 0, 2, 2),
+                TestObject.Factory.GameObject(130, "qiye", true, [131, 132]),
+                TestObject.Factory.RectTransform(131, 130, 102, [], TestRect.Factory.Centered(0, 0, 960, 540)),
+                TestObject.Factory.Image(132, 130, true, 0, 113, 0, 2, 2),
+                TestObject.Factory.Texture(110, "tex_loading_04_bg", TestPicture.Factory.Solid(2, 2, 255, 0, 0)),
+                TestObject.Factory.Sprite(111, "tex_loading_04_bg", 110, 0, 0, 2, 2),
+                TestObject.Factory.Texture(112, "tex_loading_04_char", TestPicture.Factory.Solid(2, 2, 0, 255, 0)),
+                TestObject.Factory.Sprite(113, "tex_loading_04_char", 112, 0, 0, 2, 2)
+            ]
+        };
+        screenBundle.Write(CreateFilePath(modPath, "newloading/loading_04"));
+
+        BundlePreview? preview = _creator.Create(PlanSingleMod(directory.Path).Files, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(preview);
+        Assert.Equal(BundlePreviewSource.FactionLoadingScreen, preview.Source);
+        UnityPicture picture = preview.Picture;
+        Assert.Equal((255, 0, 0, 255), At(picture, 0, 0));
+        Assert.Equal((0, 255, 0, 255), At(picture, picture.Width / 2, picture.Height / 2));
     }
 
     [Fact]

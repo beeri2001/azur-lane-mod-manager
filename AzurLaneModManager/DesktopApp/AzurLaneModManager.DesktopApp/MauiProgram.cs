@@ -8,6 +8,7 @@ using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Identity;
 using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
+using AzurLaneModManager.Bundles.Screens;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
@@ -224,6 +225,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<UnityBundleSignatureChecker>();
         builder.Services.AddSingleton<UnityBundleIdentityReader>();
         builder.Services.AddSingleton<UnityPaintingReader>();
+        builder.Services.AddSingleton<UnityScreenReader>();
         builder.Services.AddSingleton<UnityPaintingComposer>();
         builder.Services.AddSingleton<UnityTextureReader>();
         builder.Services.AddSingleton<BundlePreviewCreator>();

@@ -378,7 +378,9 @@ login screen. They are stored as a `Category` (`skin`, `loading-screen`, `login-
 each, and no other in-game mod type turned up in the user's sources. Since 2026-10-28 there is one more `Category`,
 `character-painting` (called `story-painting` until 2026-11-15, when a migration renamed it): the painting of a
 character that is not a ship, which the importer tells apart from a skin by the ships and the characters it knows. Such a
-mod of a known character has the character's id among its ships or characters (see "Character catalog").
+mod of a known character has the character's id among its ships or characters (see "Character catalog"). Since
+2026-12-09 there is also `faction-loading-screen`: a faction's loading screen (its name, one of its ships and a
+background), which the game shows while it starts ([more-mod-types.md](Backlog/more-mod-types.md)).
 
 The catalog database is migrated since 2026-11-06: the Api brings a database of an older build up to date, and refuses
 one with migrations it does not know, a file of a version before the migrations other than the last, and a file that
