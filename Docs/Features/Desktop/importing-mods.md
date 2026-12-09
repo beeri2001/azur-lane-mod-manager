@@ -16,7 +16,7 @@ When the app receives mods to import, it will open the [review](reviewing-mods-b
 Directories can hold one mod, many mods, or game files of many mods mixed together.<br>
 Single bundles work too.
 
-The app imports skins, character paintings, loading screens and login screens.<br>
+The app imports skins, character paintings, loading screens, faction loading screens and login screens.<br>
 It cannot import other kinds of mods yet.<br>
 The app does not read archives, so extract them first.
 

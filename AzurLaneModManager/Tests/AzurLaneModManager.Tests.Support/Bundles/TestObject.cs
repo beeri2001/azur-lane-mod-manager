@@ -26,9 +26,12 @@ public sealed class TestObject
         private const int GameObjectClassId = 1;
         private const int Texture2DClassId = 28;
         private const int MeshClassId = 43;
+        private const int AnimationClipClassId = 74;
+        private const int AnimationClassId = 111;
         private const int MonoBehaviourClassId = 114;
         private const int SpriteClassId = 213;
         private const int RectTransformClassId = 224;
+        private const int CanvasGroupClassId = 225;
         private const int Rgba32Format = 4;
         private const int FloatFormat = 0;
         private const int ChannelCount = 14;
@@ -84,6 +87,31 @@ public sealed class TestObject
                 TestField.Factory.Text("m_Name", name),
                 TestField.Factory.Rectangle("m_Rect", x, y, width, height),
                 TestField.Factory.Structure("SpriteRenderData", "m_RD", TestField.Factory.Pointer("texture", 0, texturePathId))));
+
+        /// <summary>
+        /// A trimmed sprite of <paramref name="width"/> by <paramref name="height"/>, of which the texture <paramref name="texturePathId"/> holds only a part: the
+        ///  <paramref name="part"/> of the texture, placed at <paramref name="offsetX"/>, <paramref name="offsetY"/> from the sprite's bottom-left corner.
+        /// </summary>
+        public static TestObject TrimmedSprite(
+            long pathId,
+            string name,
+            long texturePathId,
+            float width,
+            float height,
+            (float X, float Y, float Width, float Height) part,
+            float offsetX,
+            float offsetY) =>
+            new TestObject(SpriteClassId, pathId, TestField.Factory.Structure(
+                "Sprite",
+                "Base",
+                TestField.Factory.Text("m_Name", name),
+                TestField.Factory.Rectangle("m_Rect", 0, 0, width, height),
+                TestField.Factory.Structure(
+                    "SpriteRenderData",
+                    "m_RD",
+                    TestField.Factory.Pointer("texture", 0, texturePathId),
+                    TestField.Factory.Rectangle("textureRect", part.X, part.Y, part.Width, part.Height),
+                    TestField.Factory.Vector2("textureRectOffset", offsetX, offsetY))));
 
         /// <summary>
         /// A mesh of triangles (three <paramref name="indices"/> each, 16-bit) over <paramref name="vertices"/>, each a position in the sprite's raw size (bottom-left
@@ -179,6 +207,7 @@ public sealed class TestObject
                 "RectTransform",
                 "Base",
                 TestField.Factory.Pointer("m_GameObject", 0, gameObjectPathId),
+                TestField.Factory.Quaternion("m_LocalRotation", rect.Rotation.X, rect.Rotation.Y, rect.Rotation.Z, rect.Rotation.W),
                 TestField.Factory.Vector3("m_LocalScale", rect.Scale, rect.Scale, 1),
                 TestField.Factory.Vector("vector", "m_Children", TestField.Factory.Pointer("data", 0, 0), children),
                 TestField.Factory.Pointer("m_Father", 0, fatherPathId),
@@ -202,5 +231,72 @@ public sealed class TestObject
                 TestField.Factory.Pointer("m_Sprite", fileId, spritePathId),
                 TestField.Factory.Vector2("mRawSpriteSize", rawWidth, rawHeight),
                 TestField.Factory.Pointer("mMesh", meshPathId == 0 ? 0 : fileId, meshPathId)));
+
+        /// <summary>
+        /// A CanvasGroup, whose <paramref name="alpha"/> multiplies the alpha of everything under its GameObject.
+        /// </summary>
+        public static TestObject CanvasGroup(long pathId, long gameObjectPathId, float alpha) =>
+            new TestObject(CanvasGroupClassId, pathId, TestField.Factory.Structure(
+                "CanvasGroup",
+                "Base",
+                TestField.Factory.Pointer("m_GameObject", 0, gameObjectPathId),
+                TestField.Factory.Float("m_Alpha", alpha)));
+
+        /// <summary>
+        /// A legacy Animation component and the clips it plays.
+        /// </summary>
+        public static TestObject Animation(long pathId, long gameObjectPathId, IReadOnlyList<long> clipPathIds)
+        {
+            IEnumerable<TestField> clipQuery =
+                from clipPathId in clipPathIds
+                select TestField.Factory.Pointer("data", 0, clipPathId);
+
+            List<TestField> clips = clipQuery.ToList();
+
+            return new TestObject(AnimationClassId, pathId, TestField.Factory.Structure(
+                "Animation",
+                "Base",
+                TestField.Factory.Pointer("m_GameObject", 0, gameObjectPathId),
+                TestField.Factory.Byte("m_Enabled", 1),
+                TestField.Factory.Vector("vector", "m_Animations", TestField.Factory.Pointer("data", 0, 0), clips)));
+        }
+
+        /// <summary>
+        /// An animation clip with float curves, each a property (<paramref name="floatCurves"/>' attribute, such as m_Alpha) of the object at a path below the animated
+        ///  GameObject, with its keys (time and value).
+        /// </summary>
+        public static TestObject AnimationClip(long pathId, string name, IReadOnlyList<(string Path, string Attribute, IReadOnlyList<(float Time, float Value)> Keys)> floatCurves)
+        {
+            IEnumerable<TestField> curveQuery =
+                from floatCurve in floatCurves
+                select FloatCurve(floatCurve.Path, floatCurve.Attribute, floatCurve.Keys);
+
+            List<TestField> curves = curveQuery.ToList();
+
+            return new TestObject(AnimationClipClassId, pathId, TestField.Factory.Structure(
+                "AnimationClip",
+                "Base",
+                TestField.Factory.Text("m_Name", name),
+                TestField.Factory.Vector("vector", "m_FloatCurves", FloatCurve("", "", []), curves)));
+
+            static TestField FloatCurve(string path, string attribute, IReadOnlyList<(float Time, float Value)> keys)
+            {
+                IEnumerable<TestField> keyQuery =
+                    from key in keys
+                    select Keyframe(key.Time, key.Value);
+
+                List<TestField> keyframes = keyQuery.ToList();
+
+                return TestField.Factory.Structure(
+                    "FloatCurve",
+                    "data",
+                    TestField.Factory.Structure("AnimationCurve", "curve", TestField.Factory.Vector("vector", "m_Curve", Keyframe(0, 0), keyframes)),
+                    TestField.Factory.Text("attribute", attribute),
+                    TestField.Factory.Text("path", path));
+            }
+
+            static TestField Keyframe(float time, float value) =>
+                TestField.Factory.Structure("Keyframe", "data", TestField.Factory.Float("time", time), TestField.Factory.Float("value", value));
+        }
     }
 }

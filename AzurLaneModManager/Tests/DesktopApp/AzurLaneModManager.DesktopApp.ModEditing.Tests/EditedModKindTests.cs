@@ -45,6 +45,21 @@ public sealed class EditedModKindTests
         Assert.Equal(EditedModFileProblem.OtherKind, loginFile.Problem);
     }
 
+    [Fact]
+    public void AFactionLoadingScreenTakesFactionLoadingScreensButNoLoadingBackgrounds()
+    {
+        EditedModDetails details = new EditedModDetails(CreateMod(ModConstants.Categories.FactionLoadingScreen, [], "AssetBundles/newloading/loading_01"));
+
+        details.AddFile(Path.Combine("Downloads", "loading_02"), "newloading/loading_02", _categoryClassifier);
+        EditedModFile factionFile = details.Files[^1];
+        details.AddFile(Path.Combine("Downloads", "bg_2"), "loadingbg/bg_2", _categoryClassifier);
+        EditedModFile loadingBackground = details.Files[^1];
+
+        Assert.Null(factionFile.Problem);
+        Assert.Equal("AssetBundles/newloading/loading_02", factionFile.TargetPath);
+        Assert.Equal(EditedModFileProblem.OtherKind, loadingBackground.Problem);
+    }
+
     // Its files go where a skin's go; it stays a character painting, even with a bundle named after a known skin.
     [Fact]
     public void ACharacterPaintingTakesASkinsBundlesAndStaysACharacterPainting()

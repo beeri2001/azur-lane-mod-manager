@@ -17,7 +17,8 @@ internal sealed class MixedTypeModSplitter
     [
         ModConstants.Categories.Skin,
         ModConstants.Categories.LoadingScreen,
-        ModConstants.Categories.LoginScreen
+        ModConstants.Categories.LoginScreen,
+        ModConstants.Categories.FactionLoadingScreen
     ];
 
     /// <summary>

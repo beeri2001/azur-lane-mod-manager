@@ -27,7 +27,7 @@ public abstract class ModDetails
     public string? Source { get; set; }
 
     /// <summary>
-    /// The kind of mod, free-form: "skin", "character-painting", "loading-screen" or "login-screen".
+    /// The kind of mod, free-form: "skin", "character-painting", "loading-screen", "login-screen" or "faction-loading-screen".
     /// Has no bearing on where files are written.
     /// </summary>
     public string Category { get; set; } = string.Empty;

@@ -1,6 +1,7 @@
 using AzurLaneModManager.AzurLaneFiles;
 using AzurLaneModManager.Bundles.Paintings;
 using AzurLaneModManager.Bundles.Pictures;
+using AzurLaneModManager.Bundles.Screens;
 using AzurLaneModManager.Importing.Building;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Previews;
@@ -15,7 +16,8 @@ namespace AzurLaneModManager.Importing.Previews;
 ///  2026-12-01).
 /// Then the largest painting layer the mod brings, alone: a character layer first (the plain painting's before its variants, user, 2026-12-01), a background only
 ///  when it brings no other.
-/// Last the dock card, and then the background of a loading or login screen, else the gallery's copy of a loading screen.
+/// Last the dock card, and then the background of a loading or login screen, else the gallery's copy of a loading screen, else a faction loading screen as the game
+///  shows it (<see cref="UnityScreenReader"/>).
 /// Of the mod's own layouts, the one with the most of its layers in the mod is drawn, the plain one first on a tie.
 /// The reference layouts are the game's own layout files the phone sends with modded layers, which are no part of a mod: of those with the base name of one of the
 ///  mod's layers, the one with the most of its layers in the mod is drawn, the plain one first on a tie.
@@ -23,16 +25,27 @@ namespace AzurLaneModManager.Importing.Previews;
 /// </summary>
 public sealed class BundlePreviewCreator
 {
+    // The screen size the game lays its UI out for, as large as a faction loading screen's background.
+    private const float ScreenWidth = 1920;
+    private const float ScreenHeight = 1080;
+
     private readonly UnityPaintingReader _paintingReader;
     private readonly UnityPaintingComposer _composer;
     private readonly UnityTextureReader _textureReader;
+    private readonly UnityScreenReader _screenReader;
     private readonly BundleNameParser _bundleNameParser;
 
-    public BundlePreviewCreator(UnityPaintingReader paintingReader, UnityPaintingComposer composer, UnityTextureReader textureReader, BundleNameParser bundleNameParser)
+    public BundlePreviewCreator(
+        UnityPaintingReader paintingReader,
+        UnityPaintingComposer composer,
+        UnityTextureReader textureReader,
+        UnityScreenReader screenReader,
+        BundleNameParser bundleNameParser)
     {
         _paintingReader = paintingReader;
         _composer = composer;
         _textureReader = textureReader;
+        _screenReader = screenReader;
         _bundleNameParser = bundleNameParser;
     }
 
@@ -133,7 +146,12 @@ public sealed class BundlePreviewCreator
         cancellationToken.ThrowIfCancellationRequested();
         UnityPicture? background = ReadFirstPicture(files, AzurLaneFileConstants.BundleDirectories.LoadingBackgrounds)
             ?? ReadFirstPicture(files, AzurLaneFileConstants.BundleDirectories.Gallery);
-        return background is null ? null : new BundlePreview(background, BundlePreviewSource.LoadingBackground);
+        if (background is not null)
+            return new BundlePreview(background, BundlePreviewSource.LoadingBackground);
+
+        cancellationToken.ThrowIfCancellationRequested();
+        UnityPainting? screen = ReadFirstScreen(files, AzurLaneFileConstants.BundleDirectories.FactionLoadingScreens);
+        return screen is null ? null : new BundlePreview(_composer.Compose(screen), BundlePreviewSource.FactionLoadingScreen);
     }
 
     private static bool IsLayer(ProposedFile file) =>
@@ -238,6 +256,26 @@ public sealed class BundlePreviewCreator
             UnityPicture? picture = _textureReader.ReadLargest(candidate.SourcePath);
             if (picture is not null)
                 return picture;
+        }
+
+        return null;
+    }
+
+    // The screen of the first file in the game directory, by name, that has one, laid out on the screen the game lays its screens out for.
+    private UnityPainting? ReadFirstScreen(IReadOnlyList<ProposedFile> files, string gameDirectory)
+    {
+        IEnumerable<ProposedFile> query =
+            from file in files
+            where file.GameDirectory == gameDirectory
+            select file;
+
+        List<ProposedFile> candidates = ImportPlanBuilder.SortFiles(query);
+
+        foreach (ProposedFile candidate in candidates)
+        {
+            UnityPainting? screen = _screenReader.Read(candidate.SourcePath, ScreenWidth, ScreenHeight);
+            if (screen is not null)
+                return screen;
         }
 
         return null;

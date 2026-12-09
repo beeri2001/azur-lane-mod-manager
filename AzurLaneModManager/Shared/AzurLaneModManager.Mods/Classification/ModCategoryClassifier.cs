@@ -35,12 +35,16 @@ public sealed class ModCategoryClassifier
     /// The category (<see cref="ModConstants.Categories"/>) of a mod with the file <paramref name="fileName"/> in the game directory <paramref name="gameDirectory"/>:
     ///  a skin in a skin's directories, a login screen in the loading backgrounds directory when its name starts with "login", else a loading screen there.
     /// The gallery's copy of a loading screen, and its thumbnail, is a loading screen too (bg_17, bg_17_t): the game shows it with its custom loading screen setting on.
+    /// Any file in the faction loading screens' directory is a faction loading screen.
     /// Null for a file of a type the suite does not support yet, the gallery's other pictures among them.
     /// </summary>
     public string? Classify(string gameDirectory, string fileName)
     {
         if (SkinDirectories.Contains(gameDirectory))
             return ModConstants.Categories.Skin;
+
+        if (gameDirectory.Equals(AzurLaneFileConstants.BundleDirectories.FactionLoadingScreens, StringComparison.OrdinalIgnoreCase))
+            return ModConstants.Categories.FactionLoadingScreen;
 
         if (gameDirectory.Equals(AzurLaneFileConstants.BundleDirectories.Gallery, StringComparison.OrdinalIgnoreCase))
             return fileName.StartsWith(AzurLaneFileConstants.GalleryPrefixes.LoadingScreen, StringComparison.OrdinalIgnoreCase) ? ModConstants.Categories.LoadingScreen : null;

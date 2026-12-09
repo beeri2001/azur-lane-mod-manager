@@ -165,7 +165,8 @@ dump's skin bundles are grouped by the game's ships when the planner has them (`
   `lingyangzhe1_2` are `lingyangzhe1`), unless exactly one skin in the same dump has a key that starts with the same
   word: then it is that skin's (`mengmeng_pt` next to `mengmeng_tolove`).
 - Bundles of other types (`loadingbg`, `gallerypic`) keep their base names; a thumbnail of the gallery goes with its
-  picture (`bg_17_t` with `bg_17`).
+  picture (`bg_17_t` with `bg_17`). A set of faction loading screens (`newloading`) is split the same way, one mod per
+  faction, so each gets its own preview (user, 2026-12-09).
 The ship lookup (`ShipOrCharacterFinder`) uses the same rules, so a new skin of a known ship gets that ship.
 
 The game lists some skins twice, such as the Dual-Form skin `suweiaitongmeng_3` and `suweiaitongmeng_4`, and links the two
@@ -194,7 +195,8 @@ a mod directory therefore splits it, and the review shows both mods to check.
   skin (`live2d` with a live2d bundle, `dynamic` with a spinepainting bundle, else `static`); one in `loadingbg` is a
   `login-screen` when its name starts with `login`, else a `loading-screen`; one in `gallerypic` is a `loading-screen`
   when its name starts with `bg_` (the gallery's copy and its thumbnail, `bg_17` and `bg_17_t`, which the game shows
-  with its custom loading screen setting on, user, 2026-11-30), and of no type otherwise. The mod's name decides nothing. A mod holds
+  with its custom loading screen setting on, user, 2026-11-30), and of no type otherwise; one in `newloading` is a
+  `faction-loading-screen` (user, 2026-12-09, [more-mod-types.md](Backlog/more-mod-types.md)). The mod's name decides nothing. A mod holds
   files of one type: files of different types in one mod become one mod per type (`MixedTypeModSplitter`; the skin keeps the
   name and the preview, the others get their type added to the name and wait for the user's approval,
   `ManualReviewReason.SplitFromMixedTypeMod`); a file in any
@@ -228,9 +230,9 @@ a mod directory therefore splits it, and the review shows both mods to check.
   skin's layouts the one with the most of its layers in the mod, the plain one on a tie), else its largest layer (a `_rw` character layer first, the plain painting's before its `_n` and
 `_hx` variants, as the plain `_tex` next to one holds what goes behind the character, user, 2026-12-01; a `_bj`
 background only when it brings no other), the dock card or a screen's background
-  (from `loadingbg`, else the gallery's copy in `gallerypic`) ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
+  (from `loadingbg`, else the gallery's copy in `gallerypic`, else a faction loading screen in `newloading`, put together from its prefab as the game shows it by `UnityScreenReader`) ([previews-from-bundles.md](Backlog/previews-from-bundles.md)).
 - Known game directories: the allow-list in AzurLaneFiles' `AzurLaneFileConstants.BundleDirectories` (`live2d`, `painting`,
-  `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `gallerypic`, `herohrzicon`, `squareicon`,
+  `paintingface`, `paintings`, `shipyardicon`, `spinepainting`, `loadingbg`, `newloading`, `gallerypic`, `herohrzicon`, `squareicon`,
   `storyicon`), compared ignoring case.
 
 ### Code structure (2026-10-04)

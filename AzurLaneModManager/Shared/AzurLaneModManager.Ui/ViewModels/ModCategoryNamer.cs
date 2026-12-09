@@ -14,6 +14,7 @@ public sealed class ModCategoryNamer
         [ModConstants.Categories.Skin] = DisplayableText.Import.Skin,
         [ModConstants.Categories.LoadingScreen] = DisplayableText.Import.LoadingScreen,
         [ModConstants.Categories.LoginScreen] = DisplayableText.Import.LoginScreen,
+        [ModConstants.Categories.FactionLoadingScreen] = DisplayableText.Import.FactionLoadingScreen,
         [ModConstants.Categories.CharacterPainting] = DisplayableText.Import.CharacterPainting
     };
 

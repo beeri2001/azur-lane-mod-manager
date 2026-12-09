@@ -40,7 +40,12 @@ public enum BundlePreviewSource
     /// <summary>
     /// The background of a loading or login screen (loadingbg), or the gallery's copy of a loading screen (gallerypic).
     /// </summary>
-    LoadingBackground = 21
+    LoadingBackground = 21,
+
+    /// <summary>
+    /// A faction loading screen (newloading), put together from its prefab as the game shows it.
+    /// </summary>
+    FactionLoadingScreen = 22
 
     #endregion
 }

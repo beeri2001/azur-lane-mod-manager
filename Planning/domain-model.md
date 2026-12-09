@@ -85,10 +85,11 @@ A single importable mod, made of one or more target files.
   details page's zoom (see "Preview image" below). Stored as columns of the mod's own row.
 - `Category` (free-form string, not a closed enum - see `ModFile` below for why) - the in-game kind of mod:
   `"skin"`, `"character-painting"` (a painting of a character that is not a ship, such as TB, Navi or the Explorer; its
-  files go where a skin's go; `"story-painting"` until 2026-11-15), `"loading-screen"` or `"login-screen"`. Purely for
+  files go where a skin's go; `"story-painting"` until 2026-11-15), `"loading-screen"`, `"login-screen"` or `"faction-loading-screen"` (a faction's loading screen, which the game shows
+  while it starts, since 2026-12-09). Purely for
   UI grouping/filtering; has no bearing on where a file gets written.
 - `SubCategory` (optional, free-form string) - narrows the category; for skins and character paintings it is how the
-  painting is animated: `"static"`, `"dynamic"` or `"live2d"`. Empty for loading and login screens.
+  painting is animated: `"static"`, `"dynamic"` or `"live2d"`. Empty for loading, login and faction loading screens.
 - `ShipOrCharacterIds` (list of the game's ids of ships or characters, see "Ships" below; `ShipIds` until 2026-11-15) -
   the ships or characters the mod is for, each once: exactly one ship for a skin (the import review insists on it), any
   number for other mods (the ships a loading screen shows, the character of a character painting). A character that is

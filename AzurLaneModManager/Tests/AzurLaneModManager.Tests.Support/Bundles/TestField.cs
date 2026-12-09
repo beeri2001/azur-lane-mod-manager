@@ -215,6 +215,9 @@ public sealed class TestField
         public static TestField Vector3(string name, float x, float y, float z) =>
             Structure("Vector3f", name, Float("x", x), Float("y", y), Float("z", z));
 
+        public static TestField Quaternion(string name, float x, float y, float z, float w) =>
+            Structure("Quaternionf", name, Float("x", x), Float("y", y), Float("z", z), Float("w", w));
+
         public static TestField Color(string name, float red, float green, float blue, float alpha) =>
             Structure("ColorRGBA", name, Float("r", red), Float("g", green), Float("b", blue), Float("a", alpha));
 
