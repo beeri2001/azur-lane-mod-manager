@@ -94,7 +94,7 @@ public partial class ModDetailsPage : ContentPage
     // A changed zoom comes with a new revision of the mod, whose preview is downloaded again, so it is set with the preview.
     private void ShowPreview()
     {
-        PreviewImage.Scale = _viewModel.Item?.Mod.PreviewPlacement.DetailsZoom ?? ModPreviewPlacement.MinimumZoom;
+        PreviewZoom.Zoom = _viewModel.Item?.Mod.PreviewPlacement.DetailsZoom ?? ModPreviewPlacement.DefaultZoom;
 
         string? previewPath = _viewModel.Item?.PreviewPath;
         if (previewPath == _shownPreviewPath)
@@ -146,6 +146,7 @@ public partial class ModDetailsPage : ContentPage
     private void SetPreview(Bitmap? preview)
     {
         _preview = preview;
+        PreviewZoom.ImageWidthPerHeight = preview is not null && preview.Height > 0 ? (double)preview.Width / preview.Height : null;
         ShowPreviewInImage();
     }
 

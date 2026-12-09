@@ -383,11 +383,14 @@
                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.PreviewBackgroundLight}, Dark={x:Static theme:AppColors.PreviewBackgroundDark}}" />
                     </DataTrigger>
                 </Grid.Triggers>
-                <!-- The saved zoom enlarges the image around its middle; the frame cuts off what it pushes out. -->
+                <!-- The saved zoom enlarges the image around its middle, the frame cutting off what it pushes out; below 1 the whole image shows, smaller, over the grey. -->
                 <uiViews:FadingImage Source="{Binding Preview.Image}"
-                                     IsVisible="{Binding Preview.HasImage}"
-                                     Scale="{Binding Preview.Zoom}"
-                                     Aspect="AspectFill" />
+                                     IsVisible="{Binding Preview.HasImage}">
+                    <uiViews:FadingImage.Behaviors>
+                        <uiViews:PreviewZoomBehavior Zoom="{Binding Preview.Zoom}"
+                                                     ImageWidthPerHeight="{Binding Preview.WidthPerHeight}" />
+                    </uiViews:FadingImage.Behaviors>
+                </uiViews:FadingImage>
 
                 <!--#region The frame's left edge fades out of the sidebar, its right edge into the page -->
                 <BoxView WidthRequest="16"

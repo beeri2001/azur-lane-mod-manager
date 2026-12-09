@@ -66,11 +66,11 @@ public sealed class ModDetailsPreview : ObservableObject
     public double? WidthPerHeight => FindShownImage()?.WidthPerHeight;
 
     /// <summary>
-    /// How much <see cref="Image"/> is enlarged around its middle (<see cref="ModPreviewPlacement.DetailsZoom"/>).
+    /// The zoom <see cref="Image"/> is shown at around its middle (<see cref="ModPreviewPlacement.DetailsZoom"/>): enlarged from 1, shown whole below it.
     /// The mod server's zoom for its preview; none for a preview replacing it, which starts centred.
     /// </summary>
     public double Zoom =>
-        _details is not null && _details.PreviewChange == ModPreviewChange.Keep ? _details.Mod.PreviewPlacement.DetailsZoom : ModPreviewPlacement.MinimumZoom;
+        _details is not null && _details.PreviewChange == ModPreviewChange.Keep ? _details.Mod.PreviewPlacement.DetailsZoom : ModPreviewPlacement.DefaultZoom;
 
     /// <summary>
     /// Whether the mod has a preview image as the edit leaves it, also while it is still loading.

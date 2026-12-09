@@ -8,8 +8,9 @@ namespace AzurLaneModManager.DesktopApp.Services;
 
 /// <summary>
 /// Creates card images with Windows' own imaging.
-/// The card's part of the preview is the placement's card crop (<see cref="ModPreviewPlacement.FindCardCrop"/>): the largest square the zoom leaves (the shorter
+/// The card's part of the preview is the placement's card crop (<see cref="ModPreviewPlacement.FindCardCrop"/>): the square the zoom leaves (the shorter
 ///  side divided by the zoom), as close to centred on the placement's centre point as fits in the image, as a card shows it.
+/// Below a zoom of 1 the square is larger than the image on one side, and stays see-through where the image does not reach.
 /// It is scaled down to at most <see cref="Size"/> pixels square (a smaller part keeps its size), and saved as a JPEG, or as a PNG when it has see-through pixels,
 ///  which a JPEG would turn black.
 /// </summary>
@@ -53,8 +54,7 @@ public sealed class WindowsCardImageCreator : ICardImageCreator
             using SoftwareBitmap scaledImage = await decoder.GetSoftwareBitmapAsync(
                 BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, transform, ExifOrientationMode.RespectExifOrientation, ColorManagementMode.DoNotColorManage);
 
-            BitmapBounds bounds = FitBounds(scaledImage, cropLeft * scale, cropTop * scale, outputSide);
-            using SoftwareBitmap cardImage = Crop(scaledImage, bounds);
+            using SoftwareBitmap cardImage = Crop(scaledImage, (int)Math.Round(cropLeft * scale), (int)Math.Round(cropTop * scale), (int)outputSide);
 
             return await EncodeAsync(cardImage);
         }
@@ -64,31 +64,35 @@ public sealed class WindowsCardImageCreator : ICardImageCreator
         }
     }
 
-    // The crop in the scaled image's pixels, kept inside it (rounding can push it a pixel out).
-    private static BitmapBounds FitBounds(SoftwareBitmap scaledImage, double left, double top, uint side)
+    // The square of side pixels whose top left corner lies at left and top in the scaled image's pixels.
+    // A square that fits in the image is kept inside it (rounding can push it a pixel out); where a larger one (a zoom below 1) reaches past the image, its pixels
+    //  stay see-through.
+    private static SoftwareBitmap Crop(SoftwareBitmap scaledImage, int cropLeft, int cropTop, int side)
     {
-        uint width = Math.Min(side, (uint)scaledImage.PixelWidth);
-        uint height = Math.Min(side, (uint)scaledImage.PixelHeight);
-        uint x = (uint)Math.Clamp(Math.Round(left), 0, scaledImage.PixelWidth - width);
-        uint y = (uint)Math.Clamp(Math.Round(top), 0, scaledImage.PixelHeight - height);
-
-        return new BitmapBounds { X = x, Y = y, Width = width, Height = height };
-    }
-
-    private static SoftwareBitmap Crop(SoftwareBitmap scaledImage, BitmapBounds bounds)
-    {
-        byte[] pixels = new byte[scaledImage.PixelWidth * scaledImage.PixelHeight * BytesPerPixel];
+        int imageWidth = scaledImage.PixelWidth;
+        int imageHeight = scaledImage.PixelHeight;
+        int left = side <= imageWidth ? Math.Clamp(cropLeft, 0, imageWidth - side) : cropLeft;
+        int top = side <= imageHeight ? Math.Clamp(cropTop, 0, imageHeight - side) : cropTop;
+        byte[] pixels = new byte[imageWidth * imageHeight * BytesPerPixel];
         scaledImage.CopyToBuffer(pixels.AsBuffer());
 
-        int rowLength = (int)bounds.Width * BytesPerPixel;
-        byte[] cropped = new byte[rowLength * bounds.Height];
-        for (int row = 0; row < bounds.Height; row++)
+        int firstColumn = Math.Max(0, -left);
+        int lastColumn = Math.Min(side, imageWidth - left);
+        int firstRow = Math.Max(0, -top);
+        int lastRow = Math.Min(side, imageHeight - top);
+        byte[] cropped = new byte[side * side * BytesPerPixel];
+        if (lastColumn > firstColumn)
         {
-            int sourceIndex = ((((int)bounds.Y + row) * scaledImage.PixelWidth) + (int)bounds.X) * BytesPerPixel;
-            Array.Copy(pixels, sourceIndex, cropped, row * rowLength, rowLength);
+            int rowLength = (lastColumn - firstColumn) * BytesPerPixel;
+            for (int row = firstRow; row < lastRow; row++)
+            {
+                int sourceIndex = (((top + row) * imageWidth) + left + firstColumn) * BytesPerPixel;
+                int targetIndex = ((row * side) + firstColumn) * BytesPerPixel;
+                Array.Copy(pixels, sourceIndex, cropped, targetIndex, rowLength);
+            }
         }
 
-        return SoftwareBitmap.CreateCopyFromBuffer(cropped.AsBuffer(), BitmapPixelFormat.Bgra8, (int)bounds.Width, (int)bounds.Height, BitmapAlphaMode.Premultiplied);
+        return SoftwareBitmap.CreateCopyFromBuffer(cropped.AsBuffer(), BitmapPixelFormat.Bgra8, side, side, BitmapAlphaMode.Premultiplied);
     }
 
     private static async Task<byte[]> EncodeAsync(SoftwareBitmap cardImage)

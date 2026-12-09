@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
              xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme;assembly=AzurLaneModManager.Ui"
+             xmlns:uiViews="clr-namespace:AzurLaneModManager.Ui.Views;assembly=AzurLaneModManager.Ui"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.MobileApp.ViewModels"
              xmlns:views="clr-namespace:AzurLaneModManager.MobileApp.Views"
              x:Class="AzurLaneModManager.MobileApp.Pages.ModDetailsPage"
@@ -24,8 +25,9 @@
              shows whole; an image too wide for the band fills the band and loses its sides.
              Behind a preview sits the same quiet grey as on the mod's card, which shows where the image is see-through.
              The code-behind puts the preview into the image: the page opens at once and the preview fades in when
-             PreviewImageLoader has loaded it. It also enlarges the image around its middle by the zoom saved in the
-             desktop app's preview editor; the frame cuts off what that pushes out. -->
+             PreviewImageLoader has loaded it. PreviewZoomBehavior places it by the zoom saved in the desktop app's
+             preview editor: from 1 enlarged around its middle, the frame cutting off what that pushes out; below 1
+             whole and smaller, with the grey around it. -->
         <Grid x:Name="PreviewBand">
             <Grid x:Name="PreviewFrame"
                   IsClippedToBounds="True"
@@ -38,8 +40,11 @@
                     </DataTrigger>
                 </Grid.Triggers>
                 <Image x:Name="PreviewImage"
-                       IsVisible="{Binding Item.Card.HasPreview}"
-                       Aspect="AspectFill" />
+                       IsVisible="{Binding Item.Card.HasPreview}">
+                    <Image.Behaviors>
+                        <uiViews:PreviewZoomBehavior x:Name="PreviewZoom" />
+                    </Image.Behaviors>
+                </Image>
 
                 <!--#region Landscape: the frame's left and right edge fade into the page -->
                 <BoxView x:Name="PreviewLeftFade"

@@ -61,6 +61,48 @@ public sealed class ModPreviewCropTests
         Assert.Equal(1 / ModPreviewPlacement.MaximumZoom, crop.Width, Precision);
     }
 
+    [Theory]
+    [InlineData(2, 1, 0.5)]
+    [InlineData(0.5, 2, 0.25)]
+    [InlineData(1.5, 1.5, 1)]
+    public void TheFittingZoomShowsTheWholeImageTouchingTheFrameOnTwoSides(double imageWidthPerHeight, double frameWidthPerHeight, double expectedZoom) =>
+        Assert.Equal(expectedZoom, ModPreviewCrop.Factory.FindFittingZoom(imageWidthPerHeight, frameWidthPerHeight), Precision);
+
+    [Fact]
+    public void AZoomBelowOneShowsTheWholeImageCentredWithEmptyEdges()
+    {
+        ModPreviewCrop crop = ModPreviewCrop.Factory.Covering(2, 1, 0.5, 0.5, 0.5);
+
+        Assert.Equal((0.0, -0.5, 1.0, 2.0), Round(crop));
+    }
+
+    [Fact]
+    public void ACropLargerThanTheImageOnOneSideIsCentredOnThatSideAndMovesOnTheOther()
+    {
+        ModPreviewCrop crop = ModPreviewCrop.Factory.Covering(2, 1, 0, 0, 0.75);
+
+        Assert.Equal(0.0, crop.Left, Precision);
+        Assert.Equal(-1.0 / 6, crop.Top, Precision);
+        Assert.Equal(2.0 / 3, crop.Width, Precision);
+        Assert.Equal(4.0 / 3, crop.Height, Precision);
+    }
+
+    [Fact]
+    public void AZoomBelowTheFittingZoomIsRaisedToIt()
+    {
+        ModPreviewCrop crop = ModPreviewCrop.Factory.Covering(2, 1, 0.5, 0.5, 0.3);
+
+        Assert.Equal((0.0, -0.5, 1.0, 2.0), Round(crop));
+    }
+
+    [Fact]
+    public void AZoomIsNeverBelowTheLowestZoomStored()
+    {
+        ModPreviewCrop crop = ModPreviewCrop.Factory.Covering(10, 1, 0.5, 0.5, 0.01);
+
+        Assert.Equal(1 / ModPreviewPlacement.MinimumZoom, crop.Height, Precision);
+    }
+
     private static (double Left, double Top, double Width, double Height) Round(ModPreviewCrop crop) =>
         (Math.Round(crop.Left, Precision), Math.Round(crop.Top, Precision), Math.Round(crop.Width, Precision), Math.Round(crop.Height, Precision));
 }
