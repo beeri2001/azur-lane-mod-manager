@@ -21,6 +21,8 @@ namespace AzurLaneModManager.Importing.Previews;
 /// Of the mod's own layouts, the one with the most of its layers in the mod is drawn, the plain one first on a tie.
 /// The reference layouts are the game's own layout files the phone sends with modded layers, which are no part of a mod: of those with the base name of one of the
 ///  mod's layers, the one with the most of its layers in the mod is drawn, the plain one first on a tie.
+/// A painting is drawn with the skin's face bundle the mod brings, which fills the layout's face piece when the piece's own picture is not among the files
+///  (<see cref="UnityPaintingReader"/>): the face bundle with the layout's name, else the one with its base name, as a layout without background ("_n") has none of its own.
 /// Live2D and Spine textures are sprite sheets, no picture of the skin, so a mod with only those gets none.
 /// </summary>
 public sealed class BundlePreviewCreator
@@ -81,15 +83,24 @@ public sealed class BundlePreviewCreator
             where IsLayer(file)
             select file;
 
+        IEnumerable<ProposedFile> faceQuery =
+            from file in files
+            where file.GameDirectory == AzurLaneFileConstants.BundleDirectories.PaintingFace
+            select file;
+
         List<string> paths = pathQuery.ToList();
         List<ProposedFile> paintings = paintingQuery.ToList();
         List<ProposedFile> layers = layerQuery.ToList();
+        Dictionary<string, string> facePathsByName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ProposedFile face in ImportPlanBuilder.SortFiles(faceQuery))
+            facePathsByName.TryAdd(face.FileName, face.SourcePath);
+
         paintings.Sort(ComparePaintings);
 
         cancellationToken.ThrowIfCancellationRequested();
         if (paintings.Count > 0)
         {
-            UnityPaintingReading reading = _paintingReader.Read(paintings[0].SourcePath, paths);
+            UnityPaintingReading reading = _paintingReader.Read(paintings[0].SourcePath, paths, FindFaceBundle(paintings[0].FileName, facePathsByName));
             if (reading.Painting is not null)
                 return new BundlePreview(_composer.Compose(reading.Painting), BundlePreviewSource.WholePainting);
         }
@@ -99,14 +110,14 @@ public sealed class BundlePreviewCreator
             from painting in paintings
             select painting.SourcePath;
 
-        UnityPainting? presentLayers = ReadMostLayersPainting(ownLayoutQuery, paths);
+        UnityPainting? presentLayers = ReadMostLayersPainting(ownLayoutQuery, paths, facePathsByName);
         if (presentLayers is not null)
             return new BundlePreview(_composer.Compose(presentLayers), BundlePreviewSource.PresentLayers);
 
         cancellationToken.ThrowIfCancellationRequested();
         if (referenceDirectory is not null && layers.Count > 0)
         {
-            UnityPainting? referencePainting = ReadReferencePainting(referenceDirectory, layers, paths);
+            UnityPainting? referencePainting = ReadReferencePainting(referenceDirectory, layers, paths, facePathsByName);
             if (referencePainting is not null)
                 return new BundlePreview(_composer.Compose(referencePainting), BundlePreviewSource.ReferencePainting);
         }
@@ -175,7 +186,11 @@ public sealed class BundlePreviewCreator
 
     // The painting of the reference layout with the most of the mod's layers, drawn without those it does not bring; null when no reference layout of the layers'
     //  base names uses one of them.
-    private UnityPainting? ReadReferencePainting(string referenceDirectory, IReadOnlyList<ProposedFile> layers, IReadOnlyList<string> paths)
+    private UnityPainting? ReadReferencePainting(
+        string referenceDirectory,
+        IReadOnlyList<ProposedFile> layers,
+        IReadOnlyList<string> paths,
+        IReadOnlyDictionary<string, string> facePathsByName)
     {
         string paintingDirectory = Path.Combine(referenceDirectory, AzurLaneFileConstants.AssetBundlesDirectory, AzurLaneFileConstants.BundleDirectories.Painting);
         if (!Directory.Exists(paintingDirectory))
@@ -194,30 +209,36 @@ public sealed class BundlePreviewCreator
             where baseNames.Contains(_bundleNameParser.GetBaseName(name))
             select path;
 
-        return ReadMostLayersPainting(layoutQuery, paths);
+        return ReadMostLayersPainting(layoutQuery, paths, facePathsByName);
     }
 
     // The painting of the layout with the most of its layers among the mod's files, drawn without those it does not bring; null when none uses one of them.
-    private UnityPainting? ReadMostLayersPainting(IEnumerable<string> layoutPaths, IReadOnlyList<string> paths)
+    private UnityPainting? ReadMostLayersPainting(IEnumerable<string> layoutPaths, IReadOnlyList<string> paths, IReadOnlyDictionary<string, string> facePathsByName)
     {
         IEnumerable<LayoutCandidate> candidateQuery =
             from path in layoutPaths
-            let layerCount = _paintingReader.CountPresentLayers(path, paths)
+            let name = Path.GetFileName(path)
+            let facePath = FindFaceBundle(name, facePathsByName)
+            let layerCount = _paintingReader.CountPresentLayers(path, paths, facePath)
             where layerCount > 0
-            select new LayoutCandidate(path, Path.GetFileName(path), layerCount);
+            select new LayoutCandidate(path, name, facePath, layerCount);
 
         List<LayoutCandidate> candidates = candidateQuery.ToList();
         candidates.Sort(CompareLayoutCandidates);
 
         foreach (LayoutCandidate candidate in candidates)
         {
-            UnityPaintingReading reading = _paintingReader.ReadPresentLayers(candidate.Path, paths);
+            UnityPaintingReading reading = _paintingReader.ReadPresentLayers(candidate.Path, paths, candidate.FaceBundlePath);
             if (reading.Painting is not null)
                 return reading.Painting;
         }
 
         return null;
     }
+
+    // The mod's face bundle of the layout's name, else of its base name; null when it brings neither.
+    private string? FindFaceBundle(string layoutName, IReadOnlyDictionary<string, string> facePathsByName) =>
+        facePathsByName.GetValueOrDefault(layoutName) ?? facePathsByName.GetValueOrDefault(_bundleNameParser.GetBaseName(layoutName));
 
     // The most layers first, then as paintings.
     private int CompareLayoutCandidates(LayoutCandidate first, LayoutCandidate second)
@@ -282,7 +303,7 @@ public sealed class BundlePreviewCreator
     }
 
     /// <summary>
-    /// A layout file, the mod's own or a reference, and how many of its layers the mod brings.
+    /// A layout file, the mod's own or a reference, the mod's face bundle for it, and how many of its layers the mod brings.
     /// </summary>
     private sealed class LayoutCandidate
     {
@@ -290,12 +311,15 @@ public sealed class BundlePreviewCreator
 
         internal string Name { get; }
 
+        internal string? FaceBundlePath { get; }
+
         internal int LayerCount { get; }
 
-        internal LayoutCandidate(string path, string name, int layerCount)
+        internal LayoutCandidate(string path, string name, string? faceBundlePath, int layerCount)
         {
             Path = path;
             Name = name;
+            FaceBundlePath = faceBundlePath;
             LayerCount = layerCount;
         }
     }
