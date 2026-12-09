@@ -1,6 +1,7 @@
 # "Choose files" fails before the import starts
 
-- **Status:** Open (bug, 2026-12-09)
+- **Status:** Done (2026-12-09): Windows' older pickers failed on anything under the Temp directory; the app now uses the
+  Windows App SDK's pickers
 - **Origin:** user, 2026-12-09, while trying the faction loading screens on MuMu
 - **Related:** [../importer.md](../importer.md)
 
@@ -28,13 +29,25 @@ The app did not run as administrator.
 
 ## Cause
 
-Not known yet.
-The location is the only difference found between the failed and the working try; it was not tried again in the hidden
-directory, nor with fewer files there.
+The Temp directory.
+The same nine bundles were chosen in five directories, each once as one file and once all nine:
 
-## Open
+| Directory | Result |
+|---|---|
+| Under `%LocalAppData%\Temp`, with a long path | Failed |
+| Under `%LocalAppData%\Temp`, with a short path | Failed |
+| A hidden directory on another drive | Worked |
+| A long path on another drive, not hidden | Worked |
+| Under `%LocalAppData%`, not in Temp | Worked |
 
-- Reproduce it: the same files under `%LocalAppData%\Temp`, once with one file and once with all of them, and in another
-  hidden directory, to see whether the hidden directory, the Temp directory or the number of files is the cause.
-- Depending on the cause, either work around it (for example the Win32 file dialog instead of the WinRT picker), or
-  show a failure that says what to do, such as moving the files or dragging them onto the app.
+The number of files, the hidden attribute and the path's length made no difference.
+**Choose directory** failed the same way on a directory under Temp.
+The pickers of `Windows.Storage.Pickers` hand back a `StorageFile` or `StorageFolder`, and that fails for anything under
+Temp.
+
+## Done
+
+- `PathPicker` now uses the Windows App SDK's pickers (`Microsoft.Windows.Storage.Pickers`), which return paths, for
+  files, directories and the preview image.
+- Tried in the app: **Choose files** with one file and with all nine, in both Temp directories, **Choose directory**
+  under Temp, a hidden directory on another drive, and the preview image on a mod's details page; none failed.
