@@ -3,6 +3,7 @@ using AzurLaneModManager.DesktopApp.Pages.Home;
 using AzurLaneModManager.DesktopApp.Pages.Import;
 using AzurLaneModManager.DesktopApp.Pages.Library;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.DesktopApp.Navigation;
 
@@ -106,6 +107,8 @@ public sealed class SectionNavigator
         // By default the flyout page disconnects the handlers of the detail it replaces, and the section was built again when it came back: its lists started at the top
         //  and loaded their pictures again.
         HandlerProperties.SetDisconnectPolicy(sectionPage, HandlerDisconnectPolicy.Manual);
+        // What shows behind a page while it slides in or out: the page colour, so the dark theme does not flash white.
+        sectionPage.SetAppThemeColor(VisualElement.BackgroundColorProperty, AppColors.PageBackgroundLight, AppColors.PageBackgroundDark);
         _sectionPages[section] = sectionPage;
 
         return sectionPage;
