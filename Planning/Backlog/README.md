@@ -51,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The preview editor has no light theme](preview-editor-light-theme.md) | Done (2026-12-08): the preview editor and the details pages of both apps follow the app's theme |
 | [The progress window sits under Android's navigation bar](progress-window-under-the-navigation-bar.md) | Done (2026-12-06): the progress window and its pill keep clear of the system bars and the camera cutout, in portrait and in landscape |
 | [The import does not check the character list](import-checks-character-list.md) | Done (2026-12-06): the import stops while the app knows no ships or no characters, instead of making each painting of TB, Navi or Explorer a mod of its own |
 | [How fast the library's check is on a phone](library-check-speed-on-a-phone.md) | Done (2026-12-06): the game's files are hashed on the Shizuku side, many mods' files per command; skipping files that did not change is not needed for now |

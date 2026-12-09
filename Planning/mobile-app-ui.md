@@ -125,7 +125,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    install and uninstall a mod too), a tinted card for what stopped an install with "Replace ... and install" inside
    it, "About", and a card with the authors and the files (closed to "N game files", a tap shows the list).
    Portrait puts all of it at the bottom of the page under the image; landscape puts the head in the image's
-   bottom-left corner and the cards on the right. The page looks the same in the light and the dark theme. What a
+   bottom-left corner and the cards on the right. Since 2026-12-08 the page follows the theme: the image fades into
+   white with light cards in the light theme, and into the dark page with dark cards in the dark theme. What a
    card tap and the page's buttons do is in one place, `ModInstallActions`. Since 2026-12-03 a mod with a broken install
    or no longer installed has **Uninstall** next to **Install**.
 5. **Apply/remove progress + result.** Triggered by tapping the card: writes the mod's already-synced local files via

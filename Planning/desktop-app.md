@@ -134,9 +134,10 @@ downloaded its image again, and a download cut off left it empty (2026-11-15). W
 says it is loading); not found, or a catalog that cannot be read, says so instead of "no mods", and the chosen filters
 stay for the next load. A click on a card opens its details
 (`ModDetailsPage`, `ModDetailsViewModel`), read only, laid out as the phone's details held sideways (the mockup's fixed
-band was its look, not its layout): a dark page whatever the theme, the whole preview on the left with the name and the
-summary over its darkened bottom, and the ship, type, subtype, authors, description, source and game files in the
-phone's dark cards in the right 45%. The preview is its own image, not the card's picture, since a card shows the
+band was its look, not its layout): the whole preview on the left with the name and the summary over its bottom, which
+fades into the page, and the ship, type, subtype, authors, description, source and game files in cards in the right
+45%. Unlike the phone's, the page follows the theme (since 2026-12-08): white with light cards in the light theme, the
+phone's dark page and cards in the dark theme. The preview is its own image, not the card's picture, since a card shows the
 crop saved in the preview editor and the details the whole image with a zoom of its own. As on the phone, the image is
 as tall as the page in a frame as wide as its shape makes that, within a band of the page's width: here from the left
 edge, coming out of the sidebar with a short fade from the sidebar's colour, to two thirds of the page, where the

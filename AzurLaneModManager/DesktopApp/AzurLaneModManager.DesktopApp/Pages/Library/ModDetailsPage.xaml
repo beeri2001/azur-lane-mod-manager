@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- A mod's details, laid out as the phone's details held sideways: the page is dark whatever the theme, the preview
-     shows on the left with the name in its bottom corner, and the fields lie on the right, to be edited, with the game
+<!-- A mod's details, laid out as the phone's details held sideways: unlike the phone's, the page follows the theme, the
+     preview shows on the left with the name in its bottom corner, and the fields lie on the right, to be edited, with the game
      files and the preview, which take files dropped from the Explorer. The last card says what changed, with Discard
      and Save. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -21,7 +21,7 @@
                TargetType="Border">
             <Setter Property="StrokeThickness" Value="0" />
             <Setter Property="Padding" Value="16" />
-            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsCard}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
             <Setter Property="StrokeShape">
                 <Setter.Value>
                     <RoundRectangle CornerRadius="16" />
@@ -32,13 +32,13 @@
         <Style x:Key="FieldName"
                TargetType="Label">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
         </Style>
 
         <Style x:Key="FieldValue"
                TargetType="Label">
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
         </Style>
 
         <!-- A text field: the field is the border, the text box inside it has no frame of its own (see MauiProgram). -->
@@ -47,7 +47,7 @@
             <Setter Property="MinimumHeightRequest" Value="40" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="StrokeThickness" Value="0" />
-            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsField}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsFieldLight}, Dark={x:Static theme:AppColors.DetailsField}}" />
             <Setter Property="StrokeShape">
                 <Setter.Value>
                     <RoundRectangle CornerRadius="10" />
@@ -58,8 +58,8 @@
         <Style TargetType="Entry">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsText}" />
-            <Setter Property="PlaceholderColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
+            <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
             <Setter Property="VerticalOptions" Value="Center" />
         </Style>
 
@@ -86,7 +86,7 @@
                 <Border Padding="12,0,4,0"
                         HeightRequest="30"
                         StrokeThickness="0"
-                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="15" />
                     </Border.StrokeShape>
@@ -94,7 +94,7 @@
                         <Label Text="{Binding Name}"
                                FontSize="13"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                         <Label Text="{x:Static theme:AppIcons.X}"
                                FontFamily="{x:Static theme:AppIcons.FontFamily}"
                                FontSize="14"
@@ -103,7 +103,7 @@
                                HorizontalTextAlignment="Center"
                                VerticalTextAlignment="Center"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                                SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShipOrCharacter}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}"
@@ -122,7 +122,7 @@
                 <Border Padding="12,0,4,0"
                         HeightRequest="30"
                         StrokeThickness="0"
-                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="15" />
                     </Border.StrokeShape>
@@ -130,7 +130,7 @@
                         <Label Text="{Binding Name}"
                                FontSize="13"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                         <Label Text="{x:Static theme:AppIcons.X}"
                                FontFamily="{x:Static theme:AppIcons.FontFamily}"
                                FontSize="14"
@@ -139,7 +139,7 @@
                                HorizontalTextAlignment="Center"
                                VerticalTextAlignment="Center"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                                SemanticProperties.Description="{x:Static texts:DisplayableText+Import.RemoveShipOrCharacter}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}"
@@ -167,10 +167,10 @@
                         Padding="12,0"
                         CornerRadius="15"
                         BorderWidth="1"
-                        BorderColor="{x:Static theme:AppColors.DetailsControl}"
+                        BorderColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}"
                         BackgroundColor="Transparent"
                         FontSize="13"
-                        TextColor="{x:Static theme:AppColors.DetailsText}" />
+                        TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
             </ContentView>
         </DataTemplate>
 
@@ -187,7 +187,7 @@
                        Text="{Binding}"
                        FontSize="14"
                        VerticalOptions="Center"
-                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
             </Grid>
         </DataTemplate>
 
@@ -198,7 +198,7 @@
                       x:DataType="viewModels:GameFileRow">
             <Border Padding="12,8,6,8"
                     StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsField}">
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsFieldLight}, Dark={x:Static theme:AppColors.DetailsField}}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
@@ -213,12 +213,12 @@
                                 <Span Text="{Binding Name}"
                                       FontSize="13"
                                       FontFamily="Consolas"
-                                      TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                      TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                 <Span Text="   "
                                       FontSize="13" />
                                 <Span Text="{Binding Details}"
                                       FontSize="12"
-                                      TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                      TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
@@ -228,7 +228,7 @@
                            IsVisible="{Binding HasSource}"
                            FontSize="11"
                            LineBreakMode="CharacterWrap"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
                     <Label Grid.Row="2"
                            Grid.ColumnSpan="3"
                            Text="{Binding NameNote}"
@@ -251,13 +251,13 @@
                             VerticalOptions="Center"
                             StrokeThickness="0"
                             IsVisible="{Binding HasBadge}"
-                            BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesBarLight}, Dark={x:Static theme:AppColors.DetailsChangesBar}}">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="8" />
                         </Border.StrokeShape>
                         <Label Text="{Binding Badge}"
                                FontSize="11"
-                               TextColor="{x:Static theme:AppColors.DetailsChangesDot}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesDotLight}, Dark={x:Static theme:AppColors.DetailsChangesDot}}" />
                     </Border>
                     <Label Grid.Column="2"
                            Text="{x:Static theme:AppIcons.X}"
@@ -269,7 +269,7 @@
                            VerticalTextAlignment="Center"
                            VerticalOptions="Center"
                            Margin="0,-6"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                            SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveFile}">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding RemoveFileCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
@@ -287,7 +287,7 @@
                       x:DataType="viewModels:UnusedFileRow">
             <Border Padding="12,8,6,8"
                     StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsField}">
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsFieldLight}, Dark={x:Static theme:AppColors.DetailsField}}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
@@ -302,12 +302,12 @@
                                 <Span Text="{Binding Name}"
                                       FontSize="13"
                                       FontFamily="Consolas"
-                                      TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                      TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                 <Span Text="   "
                                       FontSize="13" />
                                 <Span Text="{Binding Details}"
                                       FontSize="12"
-                                      TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                      TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
@@ -317,7 +317,7 @@
                            IsVisible="{Binding HasSource}"
                            FontSize="11"
                            LineBreakMode="CharacterWrap"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
 
                     <!--#region Badge and remove -->
                     <!-- The remove's click area reaches into the row's padding, so a one-line row is as high as its text. -->
@@ -326,13 +326,13 @@
                             VerticalOptions="Center"
                             StrokeThickness="0"
                             IsVisible="{Binding HasBadge}"
-                            BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesBarLight}, Dark={x:Static theme:AppColors.DetailsChangesBar}}">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="8" />
                         </Border.StrokeShape>
                         <Label Text="{Binding Badge}"
                                FontSize="11"
-                               TextColor="{x:Static theme:AppColors.DetailsChangesDot}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesDotLight}, Dark={x:Static theme:AppColors.DetailsChangesDot}}" />
                     </Border>
                     <Label Grid.Column="2"
                            Text="{x:Static theme:AppIcons.X}"
@@ -344,7 +344,7 @@
                            VerticalTextAlignment="Center"
                            VerticalOptions="Center"
                            Margin="0,-6"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}"
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                            SemanticProperties.Description="{x:Static texts:DisplayableText+ModEditing.RemoveFile}">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding RemoveUnusedFileCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModDetailsViewModel}}, x:DataType=viewModels:ModDetailsViewModel}"
@@ -360,7 +360,7 @@
 
     <Grid x:Name="RootGrid"
           SizeChanged="OnRootGridSizeChanged"
-          BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+          BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
 
         <!--#region Preview -->
         <!-- As on the phone held sideways, the code-behind keeps the preview to a band of the page left of the fields, in
@@ -405,8 +405,8 @@
                     <BoxView.Background>
                         <LinearGradientBrush StartPoint="0,0"
                                              EndPoint="1,0">
-                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
                         </LinearGradientBrush>
                     </BoxView.Background>
                 </BoxView>
@@ -420,14 +420,14 @@
              MinimumWidthRequest); the name has the rest. -->
         <Grid ColumnDefinitions="*,Auto"
               RowDefinitions="52*,48*">
-            <!-- Darkens the bottom of the image, behind the name: the lower row. -->
+            <!-- Fades the bottom of the image into the page's colour, behind the name: the lower row. -->
             <BoxView Grid.Row="1"
                      Grid.ColumnSpan="2">
                 <BoxView.Background>
                     <LinearGradientBrush StartPoint="0,0"
                                          EndPoint="0,1">
-                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                        <GradientStop Offset="0.7" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
+                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                        <GradientStop Offset="0.7" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimStrongLight}, Dark={x:Static theme:AppColors.DetailsScrimStrong}}" />
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>
@@ -450,10 +450,10 @@
                 <Label Text="{Binding Card.Name}"
                        FontSize="28"
                        FontAttributes="Bold"
-                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                 <Label Text="{Binding Summary}"
                        FontSize="14"
-                       TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
             </VerticalStackLayout>
 
             <ScrollView x:Name="FieldsScrollView"
@@ -467,7 +467,7 @@
                     <!--#region Problems -->
                     <!-- What keeps the details from being saved, and when the names on the mod server are not checked. -->
                     <Border Style="{StaticResource DetailsCard}"
-                            BackgroundColor="{x:Static theme:AppColors.DetailsProblemCard}"
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsProblemCardLight}, Dark={x:Static theme:AppColors.DetailsProblemCard}}"
                             IsVisible="{Binding HasProblems}">
                         <VerticalStackLayout Spacing="6"
                                              BindableLayout.ItemsSource="{Binding Problems}"
@@ -476,7 +476,7 @@
                     <Label Text="{Binding TakenNamesNote}"
                            IsVisible="{Binding HasTakenNamesNote}"
                            FontSize="13"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}" />
                     <!--#endregion -->
 
                     <!--#region Fields -->
@@ -542,14 +542,14 @@
                                     <Border Padding="12,0"
                                             HeightRequest="30"
                                             StrokeThickness="0"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="15" />
                                         </Border.StrokeShape>
                                         <Label Text="{Binding CategoryText}"
                                                FontSize="13"
                                                VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                     </Border>
                                 </ContentView>
                                 <!-- Only a skin is animated. -->
@@ -558,14 +558,14 @@
                                     <Border Padding="12,0"
                                             HeightRequest="30"
                                             StrokeThickness="0"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="15" />
                                         </Border.StrokeShape>
                                         <Label Text="{Binding SubCategoryText}"
                                                FontSize="13"
                                                VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                     </Border>
                                 </ContentView>
                             </HorizontalStackLayout>
@@ -582,7 +582,7 @@
                                             MinimumHeightRequest="56"
                                             FontSize="14"
                                             BackgroundColor="Transparent"
-                                            TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                            TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                 </Border>
                             </VerticalStackLayout>
                             <VerticalStackLayout Spacing="6">
@@ -622,21 +622,21 @@
                                         HeightRequest="28"
                                         Padding="12,0"
                                         IsVisible="{Binding IsModDirectoryOnThisPc}"
-                                        BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding OpenModDirectoryCommand}" />
                                     </Border.GestureRecognizers>
                                     <Label Text="{x:Static texts:DisplayableText+ModEditing.OpenInExplorer}"
                                            FontSize="13"
                                            VerticalOptions="Center"
-                                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                 </Border>
                             </Grid>
                             <VerticalStackLayout Spacing="6"
                                                  BindableLayout.ItemsSource="{Binding GameFiles}"
                                                  BindableLayout.ItemTemplate="{StaticResource GameFileTemplate}" />
                             <Border Padding="14,12"
-                                    Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                    Stroke="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                                     StrokeThickness="1"
                                     StrokeDashArray="4,3"
                                     BackgroundColor="Transparent">
@@ -652,19 +652,19 @@
                                     <Label Text="{x:Static texts:DisplayableText+ModEditing.DropFilesHint}"
                                            FontSize="13"
                                            VerticalOptions="Center"
-                                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                                     <Border Grid.Column="1"
                                             Style="{StaticResource BarButton}"
                                             HeightRequest="32"
                                             Padding="12,0"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding ChooseNewFilesCommand}" />
                                         </Border.GestureRecognizers>
                                         <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
                                                FontSize="13"
                                                VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                     </Border>
                                 </Grid>
                             </Border>
@@ -684,7 +684,7 @@
 
                             <!--#region Without unused files: a smaller drop area -->
                             <Border Padding="14,8"
-                                    Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                    Stroke="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                                     StrokeThickness="1"
                                     StrokeDashArray="4,3"
                                     BackgroundColor="Transparent">
@@ -708,19 +708,19 @@
                                     <Label Text="{x:Static texts:DisplayableText+ModEditing.UnusedFilesDropHint}"
                                            FontSize="13"
                                            VerticalOptions="Center"
-                                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                                     <Border Grid.Column="1"
                                             Style="{StaticResource BarButton}"
                                             HeightRequest="32"
                                             Padding="12,0"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding ChooseUnusedFilesCommand}" />
                                         </Border.GestureRecognizers>
                                         <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
                                                FontSize="13"
                                                VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                     </Border>
                                 </Grid>
                             </Border>
@@ -733,7 +733,7 @@
                                                      BindableLayout.ItemsSource="{Binding UnusedFiles}"
                                                      BindableLayout.ItemTemplate="{StaticResource UnusedFileTemplate}" />
                                 <Border Padding="14,12"
-                                        Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                        Stroke="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                                         StrokeThickness="1"
                                         StrokeDashArray="4,3"
                                         BackgroundColor="Transparent">
@@ -749,19 +749,19 @@
                                         <Label Text="{x:Static texts:DisplayableText+ModEditing.UnusedFilesHint}"
                                                FontSize="13"
                                                VerticalOptions="Center"
-                                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                                         <Border Grid.Column="1"
                                                 Style="{StaticResource BarButton}"
                                                 HeightRequest="32"
                                                 Padding="12,0"
-                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding ChooseUnusedFilesCommand}" />
                                             </Border.GestureRecognizers>
                                             <Label Text="{x:Static texts:DisplayableText+ModEditing.ChooseFiles}"
                                                    FontSize="13"
                                                    VerticalOptions="Center"
-                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                         </Border>
                                     </Grid>
                                 </Border>
@@ -796,11 +796,11 @@
                                     <Label Text="{x:Static texts:DisplayableText+ModEditing.RemovePreview}"
                                            FontSize="13"
                                            VerticalOptions="Center"
-                                           TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                                 </Border>
                             </Grid>
                             <Border Padding="14,12"
-                                    Stroke="{x:Static theme:AppColors.DetailsLabelText}"
+                                    Stroke="{AppThemeBinding Light={x:Static theme:AppColors.DetailsLabelTextLight}, Dark={x:Static theme:AppColors.DetailsLabelText}}"
                                     StrokeThickness="1"
                                     StrokeDashArray="4,3"
                                     BackgroundColor="Transparent">
@@ -818,10 +818,10 @@
                                         <Label Text="{Binding Preview.Text}"
                                                FontSize="13"
                                                LineBreakMode="CharacterWrap"
-                                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                         <Label Text="{x:Static texts:DisplayableText+ModEditing.DropPreviewHint}"
                                                FontSize="13"
-                                               TextColor="{x:Static theme:AppColors.DetailsSecondaryText}" />
+                                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}" />
                                     </VerticalStackLayout>
                                     <!-- Replace with a chosen image, or with the clipboard's (dimmed while it holds
                                          none). -->
@@ -831,7 +831,7 @@
                                         <Border Style="{StaticResource BarButton}"
                                                 HeightRequest="32"
                                                 Padding="12,0"
-                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding Preview.ChooseCommand}" />
                                             </Border.GestureRecognizers>
@@ -839,12 +839,12 @@
                                                    FontSize="13"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center"
-                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                         </Border>
                                         <Border Style="{StaticResource BarButton}"
                                                 HeightRequest="32"
                                                 Padding="12,0"
-                                                BackgroundColor="{x:Static theme:AppColors.DetailsControl}">
+                                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsControlLight}, Dark={x:Static theme:AppColors.DetailsControl}}">
                                             <Border.Triggers>
                                                 <DataTrigger TargetType="Border"
                                                              Binding="{Binding Preview.CanPaste}"
@@ -859,7 +859,7 @@
                                                    FontSize="13"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center"
-                                                   TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                                   TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                         </Border>
                                     </VerticalStackLayout>
                                 </Grid>
@@ -897,7 +897,7 @@
                     <Border Style="{StaticResource DetailsCard}"
                             Padding="16,12"
                             IsVisible="{Binding HasChanges}"
-                            BackgroundColor="{x:Static theme:AppColors.DetailsChangesBar}">
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesBarLight}, Dark={x:Static theme:AppColors.DetailsChangesBar}}">
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
                               RowDefinitions="Auto,Auto"
                               ColumnSpacing="10"
@@ -905,7 +905,7 @@
                             <Ellipse WidthRequest="8"
                                      HeightRequest="8"
                                      VerticalOptions="Center"
-                                     Fill="{x:Static theme:AppColors.DetailsChangesDot}">
+                                     Fill="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesDotLight}, Dark={x:Static theme:AppColors.DetailsChangesDot}}">
                                 <Ellipse.Triggers>
                                     <DataTrigger TargetType="Ellipse"
                                                  Binding="{Binding HasSaveFailure}"
@@ -920,11 +920,11 @@
                                                  VerticalOptions="Center">
                                 <Label Text="{Binding ChangesText}"
                                        FontSize="14"
-                                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.SaveAsNewNeedsName}"
                                        IsVisible="{Binding NeedsNameForNewMod}"
                                        FontSize="13"
-                                       TextColor="{x:Static theme:AppColors.DetailsChangesSecondaryText}" />
+                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsChangesSecondaryText}}" />
                             </VerticalStackLayout>
                             <Border Grid.Row="1"
                                     Grid.Column="2"
@@ -942,7 +942,7 @@
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.Discard}"
                                        FontSize="14"
                                        VerticalOptions="Center"
-                                       TextColor="{x:Static theme:AppColors.DetailsChangesSecondaryText}" />
+                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsChangesSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsChangesSecondaryText}}" />
                             </Border>
                             <Border Grid.Row="1"
                                     Grid.Column="3"
@@ -962,7 +962,7 @@
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.SaveAsNew}"
                                        FontSize="14"
                                        VerticalOptions="Center"
-                                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsTextLight}, Dark={x:Static theme:AppColors.DetailsText}}" />
                             </Border>
                             <Border Grid.Row="1"
                                     Grid.Column="4"
@@ -993,7 +993,7 @@
                     <Border Style="{StaticResource DetailsCard}"
                             Padding="16,12"
                             IsEnabled="{Binding IsEditable}"
-                            BackgroundColor="{x:Static theme:AppColors.DetailsDeleteCard}">
+                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsDeleteCardLight}, Dark={x:Static theme:AppColors.DetailsDeleteCard}}">
                         <Border Style="{StaticResource BarButton}"
                                 HorizontalOptions="End"
                                 BackgroundColor="{x:Static theme:AppColors.StatusProblem}">

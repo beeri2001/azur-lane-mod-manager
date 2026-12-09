@@ -9,14 +9,14 @@
              x:DataType="viewModels:ModDetailsViewModel"
              Title="{x:Static texts:DisplayableText+ModDetails.Title}"
              SafeAreaEdges="Container"
-             BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
-    <!-- The mod's preview fills the page, darkened where the text sits. The head and the cards lie over it, under each
-         other in portrait and next to each other in landscape; the code-behind shows the layout that fits.
-         The page itself is dark too, whatever the theme: its colour shows in the strips a phone keeps free next to the
-         content, for the camera cutout and the system buttons. -->
+             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
+    <!-- The mod's preview fills the page, faded into the page's colour where the text sits: dark in the dark theme, white
+         in the light theme. The head and the cards lie over it, under each other in portrait and next to each other in
+         landscape; the code-behind shows the layout that fits. The page's colour also shows in the strips a phone keeps
+         free next to the content, for the camera cutout and the system buttons. -->
     <Grid x:Name="RootGrid"
           SizeChanged="OnRootGridSizeChanged"
-          BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+          BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
 
         <!--#region Background: the preview, or the placeholder colour -->
         <!-- Portrait: the image covers the page. Landscape: the code-behind keeps it to a band of the page left of the
@@ -49,8 +49,8 @@
                     <BoxView.Background>
                         <LinearGradientBrush StartPoint="0,0"
                                              EndPoint="1,0">
-                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
-                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
+                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
                         </LinearGradientBrush>
                     </BoxView.Background>
                 </BoxView>
@@ -61,8 +61,8 @@
                     <BoxView.Background>
                         <LinearGradientBrush StartPoint="0,0"
                                              EndPoint="1,0">
-                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
                         </LinearGradientBrush>
                     </BoxView.Background>
                 </BoxView>
@@ -73,13 +73,13 @@
 
         <!--#region Portrait: the image shows at the top, the head and the cards follow under it -->
         <Grid x:Name="PortraitLayout">
-            <!-- Darkens the top edge a little, behind the back button. -->
+            <!-- Fades the top edge a little, behind the back button. -->
             <BoxView>
                 <BoxView.Background>
                     <LinearGradientBrush StartPoint="0,0"
                                          EndPoint="0,1">
-                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimLight}" />
-                        <GradientStop Offset="0.14" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimFaintLight}, Dark={x:Static theme:AppColors.DetailsScrimFaint}}" />
+                        <GradientStop Offset="0.14" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>
@@ -95,7 +95,7 @@
                              x:Name="PortraitImageSpace"
                              Color="Transparent" />
 
-                    <!--#region Darkening behind the head and the cards -->
+                    <!--#region The fade behind the head and the cards -->
                     <!-- It moves with them, so the image is clear above the head however many cards there are. The
                          margins take it to the page's edges, through the padding and the space between the rows. -->
                     <BoxView Grid.Row="0"
@@ -105,8 +105,8 @@
                         <BoxView.Background>
                             <LinearGradientBrush StartPoint="0,0"
                                                  EndPoint="0,1">
-                                <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                                <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
+                                <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                                <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimStrongLight}, Dark={x:Static theme:AppColors.DetailsScrimStrong}}" />
                             </LinearGradientBrush>
                         </BoxView.Background>
                     </BoxView>
@@ -116,8 +116,8 @@
                         <BoxView.Background>
                             <LinearGradientBrush StartPoint="0,0"
                                                  EndPoint="0,1">
-                                <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
-                                <GradientStop Offset="0.4" Color="{x:Static theme:AppColors.DetailsScrimFull}" />
+                                <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimStrongLight}, Dark={x:Static theme:AppColors.DetailsScrimStrong}}" />
+                                <GradientStop Offset="0.4" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimFullLight}, Dark={x:Static theme:AppColors.DetailsScrimFull}}" />
                             </LinearGradientBrush>
                         </BoxView.Background>
                     </BoxView>
@@ -135,14 +135,14 @@
               IsVisible="False"
               ColumnDefinitions="55*,45*"
               RowDefinitions="52*,48*">
-            <!-- Darkens the bottom of the image, behind the head: the lower row. -->
+            <!-- Fades the bottom of the image, behind the head: the lower row. -->
             <BoxView Grid.Row="1"
                      Grid.ColumnSpan="2">
                 <BoxView.Background>
                     <LinearGradientBrush StartPoint="0,0"
                                          EndPoint="0,1">
-                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                        <GradientStop Offset="0.7" Color="{x:Static theme:AppColors.DetailsScrimStrong}" />
+                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                        <GradientStop Offset="0.7" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimStrongLight}, Dark={x:Static theme:AppColors.DetailsScrimStrong}}" />
                     </LinearGradientBrush>
                 </BoxView.Background>
             </BoxView>

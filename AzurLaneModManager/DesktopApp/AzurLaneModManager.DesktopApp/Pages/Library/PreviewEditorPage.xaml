@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The preview editor, as in the mockup, in the details page's dark look: the mod's name and a tab per place the preview
-     shows (the card, the details page) along the top; on the left the place's frames over a dark area, with the zoom,
-     Reset and Save below; on the right the whole image with the card's part marked and the phone's small views. -->
+<!-- The preview editor, as in the mockup: the mod's name and a tab per place the preview shows (the card, the details page)
+     along the top; on the left the place's frames over a quiet area, with the zoom, Reset and Save below; on the right the
+     whole image with the card's part marked and the phone's small views. The page follows the theme, and so do the views of
+     the details page, as they show how that page will look in it. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:texts="clr-namespace:AzurLaneModManager.DisplayedTexts;assembly=AzurLaneModManager.DisplayedTexts"
@@ -14,7 +15,7 @@
              x:DataType="viewModels:PreviewEditorViewModel"
              Title="{x:Static texts:DisplayableText+PreviewEditor.Title}"
              NavigationPage.HasNavigationBar="False"
-             BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+             BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorPageLight}, Dark={x:Static theme:AppColors.EditorPageDark}}">
     <ContentPage.Resources>
         <!--#region Styles -->
         <Style x:Key="Button"
@@ -22,7 +23,7 @@
             <Setter Property="HeightRequest" Value="40" />
             <Setter Property="Padding" Value="18,0" />
             <Setter Property="StrokeThickness" Value="0" />
-            <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.DetailsControl}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.EditorControlLight}, Dark={x:Static theme:AppColors.EditorControlDark}}" />
             <Setter Property="StrokeShape">
                 <Setter.Value>
                     <RoundRectangle CornerRadius="12" />
@@ -48,13 +49,13 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="CharacterSpacing" Value="1" />
             <Setter Property="TextTransform" Value="Uppercase" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.EditorLabelTextLight}, Dark={x:Static theme:AppColors.EditorLabelTextDark}}" />
         </Style>
 
         <Style x:Key="Caption"
                TargetType="Label">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsLabelText}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.EditorLabelTextLight}, Dark={x:Static theme:AppColors.EditorLabelTextDark}}" />
         </Style>
         <!--#endregion -->
     </ContentPage.Resources>
@@ -69,7 +70,7 @@
             <Border WidthRequest="44"
                     HeightRequest="44"
                     StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsControl}"
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorControlLight}, Dark={x:Static theme:AppColors.EditorControlDark}}"
                     SemanticProperties.Description="{x:Static texts:DisplayableText+Common.Back}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="22" />
@@ -82,7 +83,7 @@
                        InputTransparent="True"
                        FontFamily="{x:Static theme:AppIcons.FontFamily}"
                        FontSize="22"
-                       TextColor="{x:Static theme:AppColors.DetailsText}"
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTextLight}, Dark={x:Static theme:AppColors.EditorTextDark}}"
                        HorizontalOptions="Center"
                        VerticalOptions="Center" />
             </Border>
@@ -92,17 +93,17 @@
                        FontSize="13"
                        MaxLines="1"
                        LineBreakMode="TailTruncation"
-                       TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorLabelTextLight}, Dark={x:Static theme:AppColors.EditorLabelTextDark}}" />
                 <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Title}"
                        FontSize="22"
                        FontAttributes="Bold"
-                       TextColor="{x:Static theme:AppColors.DetailsText}" />
+                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTextLight}, Dark={x:Static theme:AppColors.EditorTextDark}}" />
             </VerticalStackLayout>
             <Border Grid.Column="2"
                     Padding="4"
                     VerticalOptions="Center"
                     StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsEditorTabs}">
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTabsLight}, Dark={x:Static theme:AppColors.EditorTabsDark}}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="12" />
                 </Border.StrokeShape>
@@ -121,7 +122,15 @@
                         <Label Text="{x:Static texts:DisplayableText+PreviewEditor.CardTab}"
                                FontSize="14"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTextLight}, Dark={x:Static theme:AppColors.EditorTextDark}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding IsCardTab}"
+                                             Value="True">
+                                    <Setter Property="TextColor" Value="{x:Static theme:AppColors.OnAccent}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
                     </Border>
                     <Border Style="{StaticResource Tab}">
                         <Border.Triggers>
@@ -137,7 +146,15 @@
                         <Label Text="{x:Static texts:DisplayableText+PreviewEditor.DetailsTab}"
                                FontSize="14"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTextLight}, Dark={x:Static theme:AppColors.EditorTextDark}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding IsDetailsTab}"
+                                             Value="True">
+                                    <Setter Property="TextColor" Value="{x:Static theme:AppColors.OnAccent}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
                     </Border>
                 </HorizontalStackLayout>
             </Border>
@@ -153,7 +170,7 @@
                 <!--#region The frames -->
                 <!-- The wheel zooms the tab that shows, anywhere over its area. -->
                 <Border StrokeThickness="0"
-                        BackgroundColor="{x:Static theme:AppColors.DetailsEditorCanvas}">
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorCanvasLight}, Dark={x:Static theme:AppColors.EditorCanvasDark}}">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="18" />
                     </Border.StrokeShape>
@@ -167,7 +184,7 @@
                                                   VerticalOptions="Center"
                                                   IsVisible="{Binding IsCardTab}">
                             <uiViews:AspectRatioView HeightPerWidth="1">
-                                <Border Stroke="{x:Static theme:AppColors.DetailsEditorFrame}"
+                                <Border Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
                                         StrokeThickness="2">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="16" />
@@ -193,9 +210,9 @@
                                   ColumnSpacing="24"
                                   RowSpacing="8">
                                 <uiViews:AspectRatioView HeightPerWidth="{x:Static views:PreviewEditorShapes.PortraitPhoneHeightPerWidth}">
-                                    <Border Stroke="{x:Static theme:AppColors.DetailsEditorFrame}"
+                                    <Border Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
                                             StrokeThickness="2"
-                                            BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                            BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="18" />
                                         </Border.StrokeShape>
@@ -219,9 +236,9 @@
                                                      VerticalOptions="Center"
                                                      Spacing="8">
                                     <uiViews:AspectRatioView HeightPerWidth="{x:Static views:PreviewEditorShapes.LandscapePhoneHeightPerWidth}">
-                                        <Border Stroke="{x:Static theme:AppColors.DetailsEditorFrame}"
+                                        <Border Stroke="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}"
                                                 StrokeThickness="2"
-                                                BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                                BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="18" />
                                             </Border.StrokeShape>
@@ -245,8 +262,8 @@
                                                                 <BoxView.Background>
                                                                     <LinearGradientBrush StartPoint="0,0"
                                                                                          EndPoint="1,0">
-                                                                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
-                                                                        <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                                                                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
+                                                                        <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
                                                                     </LinearGradientBrush>
                                                                 </BoxView.Background>
                                                             </BoxView>
@@ -255,8 +272,8 @@
                                                                 <BoxView.Background>
                                                                     <LinearGradientBrush StartPoint="0,0"
                                                                                          EndPoint="1,0">
-                                                                        <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                                                                        <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                                                                        <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                                                                        <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
                                                                     </LinearGradientBrush>
                                                                 </BoxView.Background>
                                                             </BoxView>
@@ -269,15 +286,15 @@
                                                     <BoxView Grid.Column="2"
                                                              Grid.Row="1"
                                                              CornerRadius="4"
-                                                             Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                                     <BoxView Grid.Column="2"
                                                              Grid.Row="3"
                                                              CornerRadius="4"
-                                                             Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                                     <BoxView Grid.Column="2"
                                                              Grid.Row="5"
                                                              CornerRadius="4"
-                                                             Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                                             Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                                 </Grid>
                                             </Grid>
                                         </Border>
@@ -300,20 +317,20 @@
                     <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Zoom}"
                            FontSize="14"
                            VerticalOptions="Center"
-                           TextColor="{x:Static theme:AppColors.DetailsLabelText}" />
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorLabelTextLight}, Dark={x:Static theme:AppColors.EditorLabelTextDark}}" />
                     <Slider Grid.Column="1"
                             Minimum="{Binding MinimumZoom}"
                             Maximum="{Binding MaximumZoom}"
                             Value="{Binding Zoom}"
                             VerticalOptions="Center"
                             MinimumTrackColor="{x:Static theme:AppColors.AccentAction}"
-                            ThumbColor="{x:Static theme:AppColors.DetailsEditorFrame}" />
+                            ThumbColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorFrameLight}, Dark={x:Static theme:AppColors.EditorFrameDark}}" />
                     <Label Grid.Column="2"
                            Text="{Binding ZoomText}"
                            FontSize="14"
                            HorizontalTextAlignment="End"
                            VerticalOptions="Center"
-                           TextColor="{x:Static theme:AppColors.DetailsText}" />
+                           TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTextLight}, Dark={x:Static theme:AppColors.EditorTextDark}}" />
                     <Border Grid.Column="3"
                             Style="{StaticResource Button}">
                         <Border.GestureRecognizers>
@@ -322,7 +339,7 @@
                         <Label Text="{x:Static texts:DisplayableText+PreviewEditor.Reset}"
                                FontSize="14"
                                VerticalOptions="Center"
-                               TextColor="{x:Static theme:AppColors.DetailsText}" />
+                               TextColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorTextLight}, Dark={x:Static theme:AppColors.EditorTextDark}}" />
                     </Border>
                     <Border Grid.Column="4"
                             Style="{StaticResource Button}"
@@ -354,7 +371,7 @@
                         <DataTrigger TargetType="Label"
                                      Binding="{Binding HasSaveFailure}"
                                      Value="True">
-                            <Setter Property="TextColor" Value="{x:Static theme:AppColors.DetailsProblemIcon}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={x:Static theme:AppColors.EditorProblemTextLight}, Dark={x:Static theme:AppColors.EditorProblemTextDark}}" />
                         </DataTrigger>
                     </Label.Triggers>
                 </Label>
@@ -365,7 +382,7 @@
             <Border Grid.Column="1"
                     Padding="18"
                     StrokeThickness="0"
-                    BackgroundColor="{x:Static theme:AppColors.DetailsEditorPanel}">
+                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.EditorPanelLight}, Dark={x:Static theme:AppColors.EditorPanelDark}}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="18" />
                 </Border.StrokeShape>
@@ -408,7 +425,7 @@
                             <uiViews:AspectRatioView Grid.Column="1"
                                                      HeightPerWidth="{x:Static views:PreviewEditorShapes.PortraitPhoneHeightPerWidth}">
                                 <Border StrokeThickness="0"
-                                        BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="10" />
                                     </Border.StrokeShape>
@@ -431,7 +448,7 @@
                                                      Margin="0,4,0,0"
                                                      HeightPerWidth="{x:Static views:PreviewEditorShapes.LandscapePhoneHeightPerWidth}">
                                 <Border StrokeThickness="0"
-                                        BackgroundColor="{x:Static theme:AppColors.DetailsPage}">
+                                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="10" />
                                     </Border.StrokeShape>
@@ -455,8 +472,8 @@
                                                     <BoxView.Background>
                                                         <LinearGradientBrush StartPoint="0,0"
                                                                              EndPoint="1,0">
-                                                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsPage}" />
-                                                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
+                                                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
+                                                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
                                                         </LinearGradientBrush>
                                                     </BoxView.Background>
                                                 </BoxView>
@@ -465,8 +482,8 @@
                                                     <BoxView.Background>
                                                         <LinearGradientBrush StartPoint="0,0"
                                                                              EndPoint="1,0">
-                                                            <GradientStop Offset="0" Color="{x:Static theme:AppColors.DetailsScrimClear}" />
-                                                            <GradientStop Offset="1" Color="{x:Static theme:AppColors.DetailsPage}" />
+                                                            <GradientStop Offset="0" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsScrimClearLight}, Dark={x:Static theme:AppColors.DetailsScrimClear}}" />
+                                                            <GradientStop Offset="1" Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsPageLight}, Dark={x:Static theme:AppColors.DetailsPage}}" />
                                                         </LinearGradientBrush>
                                                     </BoxView.Background>
                                                 </BoxView>
@@ -479,15 +496,15 @@
                                         <BoxView Grid.Column="2"
                                                  Grid.Row="1"
                                                  CornerRadius="4"
-                                                 Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                         <BoxView Grid.Column="2"
                                                  Grid.Row="3"
                                                  CornerRadius="4"
-                                                 Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                         <BoxView Grid.Column="2"
                                                  Grid.Row="5"
                                                  CornerRadius="4"
-                                                 Color="{x:Static theme:AppColors.DetailsEditorTabs}" />
+                                                 Color="{AppThemeBinding Light={x:Static theme:AppColors.DetailsCardLight}, Dark={x:Static theme:AppColors.DetailsCard}}" />
                                     </Grid>
                                     </Grid>
                                 </Border>

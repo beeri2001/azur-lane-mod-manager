@@ -154,57 +154,108 @@ public static class AppPalette
     }
 
     /// <summary>
-    /// The mod details page, which lies over the mod's preview image.
-    /// It looks the same in the light and the dark theme: the image is darkened where the text sits, and the text and the see-through cards are made for that.
+    /// The mod details page, which lies over the mod's preview image, in both apps.
+    /// Where the text sits, the image is darkened in the dark theme and faded into white in the light theme; the texts and the see-through cards are made for that.
+    /// Each colour comes as the dark one and the light one, whose name ends in Light; the round back button over the image is the same in both themes.
     /// </summary>
     public static class Details
     {
-        /// <summary>The page where the image does not reach, and what the darkening ends in there.</summary>
+        /// <summary>The page where the image does not reach, and what the fades end in there.</summary>
         public const string Page = "#121212";
+        public const string PageLight = AppPalette.Page.BackgroundLight;
 
-        /// <summary>The darkening over the image, from not at all to almost covering it.</summary>
+        /// <summary>The fades over the image, from not at all to almost covering it.</summary>
         public const string ScrimClear = "#00121212";
-        public const string ScrimLight = "#59121212";
+        public const string ScrimFaint = "#59121212";
         public const string ScrimStrong = "#D1121212";
         public const string ScrimFull = "#F0121212";
+        public const string ScrimClearLight = "#00FFFFFF";
+        public const string ScrimFaintLight = "#59FFFFFF";
+        public const string ScrimStrongLight = "#D1FFFFFF";
+        public const string ScrimFullLight = "#F0FFFFFF";
 
         public const string Text = "#F1F3F5";
+        public const string TextLight = AppPalette.Text.BodyLight;
         /// <summary>The line under the name.</summary>
         public const string SecondaryText = "#C3CAD3";
+        public const string SecondaryTextLight = "#3E4C59";
         /// <summary>The names of the rows, and a text that stands in for a missing one.</summary>
         public const string LabelText = "#9AA3AE";
+        public const string LabelTextLight = "#5F6B7A";
 
         /// <summary>A card, slightly see-through so the image shows.</summary>
         public const string Card = "#D123272E";
+        public const string CardLight = "#F2E9ECF1";
         /// <summary>A button or a chip on the page or on a card.</summary>
         public const string Control = "#2F343C";
+        public const string ControlLight = "#DCE1E8";
         /// <summary>The line between two rows of a card.</summary>
         public const string Divider = "#14FFFFFF";
-        /// <summary>The round back button over the image.</summary>
+        public const string DividerLight = "#14000000";
+        /// <summary>The round back button over the image, the same in both themes.</summary>
         public const string BackButton = "#8C121212";
 
         /// <summary>The card that says what stopped an install, and its warning icon.</summary>
         public const string ProblemCard = "#F03A2A1A";
+        public const string ProblemCardLight = "#FFF3E0";
         public const string ProblemIcon = "#FFB74D";
+        public const string ProblemIconLight = "#B85C00";
 
-        /// <summary>A text field on a card (the desktop's editing of a mod), darker than the card.</summary>
+        /// <summary>A text field on a card (the desktop's editing of a mod): darker than the card in the dark theme, white in the light theme.</summary>
         public const string Field = "#1B1E23";
+        public const string FieldLight = "#FFFFFF";
         /// <summary>The bar along the bottom that says what changed, with Discard and Save.</summary>
         public const string ChangesBar = "#1A2A44";
+        public const string ChangesBarLight = Accent.TileLight;
         /// <summary>The dot in that bar, and the text of its Discard button.</summary>
         public const string ChangesDot = "#42A5F5";
+        public const string ChangesDotLight = Accent.Action;
         public const string ChangesSecondaryText = "#B7C3D3";
+        public const string ChangesSecondaryTextLight = "#46607E";
         /// <summary>The card with the button that deletes the mod: tinted red, as the changes bar is tinted blue.</summary>
         public const string DeleteCard = "#3A1C20";
+        public const string DeleteCardLight = Selection.DeleteLight;
+    }
 
-        /// <summary>The preview editor (desktop, a page of the details' look): the area its frames lie on.</summary>
-        public const string EditorCanvas = "#0B0C0E";
+    /// <summary>
+    /// The desktop app's preview editor, which follows the theme.
+    /// Its views of the details page use the <see cref="Details"/> colours, as they show how that page will look.
+    /// </summary>
+    public static class Editor
+    {
+        public const string PageLight = Page.BackgroundLight;
+        public const string PageDark = Page.BackgroundDark;
+
+        /// <summary>The area the frames lie on: a quiet grey in the light theme, so a bright image still has an edge.</summary>
+        public const string CanvasLight = "#E4E7EC";
+        public const string CanvasDark = "#0B0C0E";
+
         /// <summary>The panel beside it with the whole image and the phone's views.</summary>
-        public const string EditorPanel = "#181A1F";
-        /// <summary>The line around a frame, and the part of the whole image the card shows.</summary>
-        public const string EditorFrame = ChangesDot;
+        public const string PanelLight = Surface.CardLight;
+        public const string PanelDark = "#181A1F";
+
         /// <summary>The tabs' track.</summary>
-        public const string EditorTabs = "#23272E";
+        public const string TabsLight = "#E6EAF0";
+        public const string TabsDark = "#23272E";
+
+        /// <summary>The back button and Reset.</summary>
+        public const string ControlLight = SecondaryButton.BackgroundLight;
+        public const string ControlDark = Details.Control;
+
+        public const string TextLight = Text.BodyLight;
+        public const string TextDark = Details.Text;
+
+        /// <summary>The panel's titles and the captions, darker than a hint in the light theme so the small text stays readable.</summary>
+        public const string LabelTextLight = "#5F6B7A";
+        public const string LabelTextDark = Details.LabelText;
+
+        /// <summary>The line around a frame, the part of the whole image the card shows, and the zoom's handle.</summary>
+        public const string FrameLight = Accent.Action;
+        public const string FrameDark = Details.ChangesDot;
+
+        /// <summary>Why saving failed.</summary>
+        public const string ProblemTextLight = "#B85C00";
+        public const string ProblemTextDark = Details.ProblemIcon;
     }
 
     /// <summary>The desktop app's sidebar: a quiet strip next to the page, with the chosen section tinted in the accent.</summary>
