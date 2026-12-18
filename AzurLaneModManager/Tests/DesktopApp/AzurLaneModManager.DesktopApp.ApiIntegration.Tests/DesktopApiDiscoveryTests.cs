@@ -246,6 +246,39 @@ public sealed class DesktopApiDiscoveryTests : IDisposable
         Assert.Equal(localApi.BaseUri, discovery.Api?.BaseUri);
     }
 
+    // Shown as another version, so the user updates it instead of the app quietly using an Api of its own.
+    [Fact]
+    public async Task DoesNotStartTheShippedApiWhenTheNetworkAdvertisesAnApiOfAnotherBuild()
+    {
+        int localPort = _localPorts.FindFree();
+        await using IdentityServer networkApi = await IdentityServer.Factory.StartOtherBuildAsync(_localPorts.FindFree());
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.AnsweringOn(localPort);
+        DesktopApiDiscovery discovery = CreateDiscovery(localPort, new FakeNetworkBrowser(networkApi.BaseUri), launcher, StartTimeout);
+
+        await discovery.SearchAsync();
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, discovery.State);
+        Assert.Equal(networkApi.BaseUri, discovery.AnsweringApi?.BaseUri);
+        Assert.Equal(0, launcher.StartCount);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.OtherVersion], GetPublishedStates());
+    }
+
+    [Fact]
+    public async Task DoesNotStartTheShippedApiWhenTheSavedAddressIsAnApiOfAnotherBuild()
+    {
+        int localPort = _localPorts.FindFree();
+        await using IdentityServer savedApi = await IdentityServer.Factory.StartOtherBuildAsync(_localPorts.FindFree());
+        _settingsStore.Write(Setting.ApiAddress, savedApi.BaseUri.ToString());
+        await using FakeShippedApiLauncher launcher = FakeShippedApiLauncher.Factory.AnsweringOn(localPort);
+        DesktopApiDiscovery discovery = CreateDiscovery(localPort, new FakeNetworkBrowser(), launcher, StartTimeout);
+
+        await discovery.SearchAsync();
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, discovery.State);
+        Assert.Equal(savedApi.BaseUri, discovery.AnsweringApi?.BaseUri);
+        Assert.Equal(0, launcher.StartCount);
+    }
+
     [Fact]
     public async Task RemembersATypedAddressOfAnotherBuildButDoesNotUseIt()
     {
