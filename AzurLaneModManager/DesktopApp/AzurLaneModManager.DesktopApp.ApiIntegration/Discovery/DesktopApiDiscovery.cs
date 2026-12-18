@@ -10,8 +10,8 @@ namespace AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
 
 /// <summary>
 /// Finds the Api for the desktop app: the address the user typed in last time, then this PC, then the Apis that advertise themselves on the network.
-/// When none answers, it starts the Api that ships with the desktop app and waits for it; an Api on another device is never started.
-/// An Api built from another commit is not used (<see cref="ApiDiscoveryState.OtherVersion"/>).
+/// When no Api answers at all, it starts the Api that ships with the desktop app and waits for it; an Api on another device is never started.
+/// An Api built from another commit is not used (<see cref="ApiDiscoveryState.OtherVersion"/>), and the shipped one is not started in its place.
 /// </summary>
 public sealed class DesktopApiDiscovery : IApiDiscovery
 {
@@ -66,7 +66,7 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         _connectionCheck.CheckAsync(ApiIdentityChecker.DefaultTimeout);
 
     /// <summary>
-    /// Look for the Api, and start the shipped one when none answers; ends with <see cref="ApiDiscoveryState.Found"/>, <see cref="ApiDiscoveryState.OtherVersion"/>
+    /// Look for the Api, and start the shipped one when no Api answers; ends with <see cref="ApiDiscoveryState.Found"/>, <see cref="ApiDiscoveryState.OtherVersion"/>
     ///  (only Apis of another build answered) or
     /// <see cref="ApiDiscoveryState.NotFound"/>.
     /// A search that still runs is overtaken and stops reporting.
@@ -116,8 +116,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
 
         try
         {
-            // Another Api on this PC holds the port the shipped one would take.
-            if (!await FindRunningApiAsync(searchId, findings) && !findings.IsLocalPortTaken)
+            // An Api of another build is shown as such, so it gets updated, instead of the shipped one taking its place.
+            if (!await FindRunningApiAsync(searchId, findings) && !findings.HasApiAnswered)
                 await StartShippedApiAsync(searchId, findings);
         }
         finally
@@ -139,13 +139,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         if (await _savedAddress.FindSavedApiAsync(_searchSettings.VerifyTimeout) is Uri savedUri && await IsSameBuildAsync(savedUri, findings))
             return true;
 
-        if (_searchState.IsCurrent(searchId) && await AnswersLikeApiAsync(_searchSettings.LocalBaseUri))
-        {
-            if (await IsSameBuildAsync(_searchSettings.LocalBaseUri, findings))
-                return true;
-
-            findings.IsLocalPortTaken = true;
-        }
+        if (_searchState.IsCurrent(searchId) && await AnswersLikeApiAsync(_searchSettings.LocalBaseUri) && await IsSameBuildAsync(_searchSettings.LocalBaseUri, findings))
+            return true;
 
         if (!_searchState.IsCurrent(searchId))
             return false;
@@ -180,9 +175,11 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         }
     }
 
-    // Notes what the Api at baseUri is in findings; returns whether it is of the app's own build.
+    // Notes what the Api at baseUri, which answered like the Api, is in findings; returns whether it is of the app's own build.
     private async Task<bool> IsSameBuildAsync(Uri baseUri, SearchFindings findings)
     {
+        findings.HasApiAnswered = true;
+
         ApiBuildMatch buildMatch = await _buildChecker.CompareAsync(baseUri, _searchSettings.VerifyTimeout);
         if (buildMatch == ApiBuildMatch.OtherBuild)
             findings.OtherBuildUri ??= baseUri;
@@ -211,8 +208,8 @@ public sealed class DesktopApiDiscovery : IApiDiscovery
         public Uri? OtherBuildUri { get; set; }
 
         /// <summary>
-        /// Whether an Api of another build (or one whose build is unknown) answered on this PC, so the shipped one cannot take its port.
+        /// Whether any Api answered, of any build (or one whose build is unknown), here or on another device, so the shipped one is not started.
         /// </summary>
-        public bool IsLocalPortTaken { get; set; }
+        public bool HasApiAnswered { get; set; }
     }
 }

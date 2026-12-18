@@ -59,7 +59,7 @@ directories on this PC, since 2026-10-20); the upload's models are in
 address the user typed in last time, then this PC (`127.0.0.1`, the default port: Windows waits a while on each of
 `localhost`'s two addresses when nothing listens), then the Apis that advertise themselves on the network for a few
 seconds (`MulticastApiBrowser`, mDNS with the library the Api advertises with); an address only counts once it answered
-like the Api. When none answers, `ShippedApiLauncher` starts the tray program from the `Api` directory next to the app
+like the Api. When no Api answers at all, `ShippedApiLauncher` starts the tray program from the `Api` directory next to the app
 and the search waits up to 20 seconds for it (`ApiDiscoveryState.Starting`); without a tray program there, or when a
 step fails, the search ends as not found. A new search, or a typed address (`UseAddressAsync`, checked and remembered;
 the settings page that asks for it is the next part), overtakes a search that runs: that one stops reporting and does
@@ -77,7 +77,9 @@ otherwise the search ends as `ApiDiscoveryState.OtherVersion`, the card is red w
 server differ), and the library says so in place of "not connected". That Api is the search's `AnsweringApi` (not its
 `Api`), which only the update check asks. An Api of another build is passed over, so an old
 one on another device, or an old tray program still running, does not keep the app from finding its own; the shipped
-Api is not started while another answers on this PC.
+Api is not started while any other answers, on this PC or on the network (since 2026-12-09; before, only one on this
+PC kept it from starting), so an Api of another build shows as "Version mismatch" and gets updated instead of being
+quietly replaced by the shipped one.
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same
