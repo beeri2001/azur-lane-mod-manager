@@ -29,7 +29,7 @@ public sealed class PreviewZoomBehavior : Behavior<Image>
     }
 
     /// <summary>
-    /// The shape of the picture, its width per height; without it, the image is enlarged by the zoom from 1 only.
+    /// The shape of the picture, its width per height; without it, the image covers the frame and is enlarged by the zoom from 1 only.
     /// </summary>
     public double? ImageWidthPerHeight
     {
@@ -67,7 +67,8 @@ public sealed class PreviewZoomBehavior : Behavior<Image>
     private void OnImageSizeChanged(object? sender, EventArgs eventArgs) =>
         PlaceImage();
 
-    // Below 1 the whole picture shows: fitted to the frame it is drawn at the fitting zoom, so it is scaled by the share of that the zoom is.
+    // Fitted to the frame the picture is drawn at the fitting zoom, so it is scaled by the share of that the zoom is; at 1 that just covers the frame.
+    // Always fitted and scaled, at every zoom, as switching to filling the frame from 1 drew a wide picture in a narrow frame far too large on Windows.
     private void PlaceImage()
     {
         Image? image = _image;
@@ -75,7 +76,7 @@ public sealed class PreviewZoomBehavior : Behavior<Image>
             return;
 
         double zoom = Zoom;
-        if (zoom >= 1 || ImageWidthPerHeight is not double imageWidthPerHeight || imageWidthPerHeight <= 0 || image.Width <= 0 || image.Height <= 0)
+        if (ImageWidthPerHeight is not double imageWidthPerHeight || imageWidthPerHeight <= 0 || image.Width <= 0 || image.Height <= 0)
         {
             image.Aspect = Aspect.AspectFill;
             image.Scale = Math.Max(1, zoom);
@@ -83,12 +84,6 @@ public sealed class PreviewZoomBehavior : Behavior<Image>
         }
 
         double fittingZoom = ModPreviewCrop.Factory.FindFittingZoom(imageWidthPerHeight, image.Width / image.Height);
-        if (fittingZoom >= 1)
-        {
-            image.Aspect = Aspect.AspectFill;
-            image.Scale = 1;
-            return;
-        }
 
         image.Aspect = Aspect.AspectFit;
         image.Scale = Math.Max(zoom, fittingZoom) / fittingZoom;
