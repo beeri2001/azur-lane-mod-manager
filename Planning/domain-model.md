@@ -199,6 +199,16 @@ name a character too), in place of the free-text
 `CharacterOrShip` it had until then (mod catalog schema 9). The importer finds a skin's ship from its bundles' names (see
 [importer.md](importer.md)); a mod refers to a ship, not to one of its skins.
 
+## Mod groups
+
+**Decided 2026-12-18 (user).** A `ModGroup` is a set of mods the user keeps together, kept by the Api and shared by the
+apps: an id, a name (a column, so groups can be added later without a schema change), a `ModGroupKind`, and its `ModGroupMember`s (the mod's id and when it was added). A mod can be in several
+groups, at most once in each, and leaves them when it is deleted. A group says nothing about what is installed: installing
+a group installs its mods one by one on the phone, whose install state stays its own. The kinds are `Favourites`, a
+group every catalog has from the start, and `Custom`, for groups the user will make; for now the apps show only the
+favourites. See
+[Backlog/mod-groups.md](Backlog/mod-groups.md).
+
 ## Change tracking and conflicts
 
 Both the Api and the phone hold a full copy of every mod (see [mobile-api-contract.md](mobile-api-contract.md)),

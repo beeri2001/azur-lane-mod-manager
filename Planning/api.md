@@ -270,6 +270,23 @@ write through it rather than holding their own independent copies of the truth. 
   endpoint - install state is entirely the phone's own (decided 2026-09-26), so no such endpoint is coming;
   see [domain-model.md](domain-model.md)'s "Install state" and [mobile-api-contract.md](mobile-api-contract.md).
 
+### Mod groups (built 2026-12-18)
+
+Sets of mods the user keeps together, shared by the apps ([Backlog/mod-groups.md](Backlog/mod-groups.md)): a
+`ModGroup` (id, name and `ModGroupKind`) with its `ModGroupMember`s (group, mod, `AddedAt`), in the catalog, read and changed
+through `ModGroupStore`. The favourites group comes with the catalog (the `AddModGroups` migration adds it, named "Favourites",
+under a fixed id), so there is always exactly one; the name is a column, so groups the user makes later (`Custom`)
+need no other change to the table; no route creates or deletes groups yet. Removing a mod from the catalog
+removes its memberships (a cascading foreign key). Requests in `ApiContract/Requests/ModGroups`:
+
+- `GET /mod-groups` lists every group with its members.
+- `PUT /mod-groups/{groupId}/mods/{modId}` adds a mod; a mod already in the group keeps its `AddedAt`. `404` when there
+  is no such group or mod.
+- `DELETE /mod-groups/{groupId}/mods/{modId}` takes a mod out; `404` only when there is no such group.
+- Both answer `204` also when nothing changed, so an app can send them again after a lost answer.
+
+Tested in `ModGroups/ModGroupTests`.
+
 ### Pending import of game files (built 2026-11-30)
 
 The modded game files the phone found and sent to import
