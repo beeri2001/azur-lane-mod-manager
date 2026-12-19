@@ -12,6 +12,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [The library's first row gets taller each time a card leaves the list](library-row-grows-when-a-card-leaves.md) | Open (bug, 2026-12-19), to be fixed right after the favourites: with a filter on, each install adds a little empty space under the first row's cards |
+| [The card of a mod deleted on the mod server loses its picture while it is uninstalled](deleted-mod-card-loses-its-picture.md) | Open (bug, 2026-12-19): the mod's pictures are deleted while the library still shows its card |
 | [The filter buttons show the letter "v" instead of a chevron](filter-buttons-real-chevrons.md) | Open (2026-12-19): the icon font already has the chevron, and both apps share the button |
 | [More mod types, before the first release](more-mod-types.md) | Faction loading screens built (2026-12-09) and tried through the apps on MuMu: `newloading` is a type of its own, one mod per faction, the screen as the game shows it as preview; the mods on disk hold no other new type; which other types to support is still open |
 | [The preview editor's landscape result is cut off](preview-editor-landscape-result-off-screen.md) | Done (2026-12-06): the editor's frames and results scale with the window and always fit, the details pages show the 20:9 screen they assume, and the landscape page has the image behind its cards |
